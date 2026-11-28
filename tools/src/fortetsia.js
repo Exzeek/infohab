@@ -194,7 +194,12 @@ async function animBlock(bad){ const o=cur.obj; cur.state="anim"; SFX.laser(); c
 const CH={mail:"📧",sms:"💬",tg:"✈️",game:"🎮",qr:"🔳",site:"🌐",file:"📎",dragon:"🐉"};
 let stage=null, queue=[], qi=0, mistakes=0, looked=false, busy=false, autoNext=null;
 const card=$("#card");
-function pool(){ const lim=K===4?5:K; const all=MSG.filter(m=>m.g<=lim); const seen=ls.get("fort-seen-"+K,[]); let fresh=all.filter(m=>!seen.includes(MSG.indexOf(m))); if(fresh.length<GRADE[K].n){ ls.set("fort-seen-"+K,[]); fresh=all; } return shuffle(fresh); }
+function pool(){ // переважно повідомлення свого класу й на клас нижче, трохи простіших для розминки
+ const top=MSG.filter(m=>m.g===K||m.g===K-1||(K===4&&m.g===5)), low=MSG.filter(m=>m.g<K-1);
+ const seen=ls.get("fort-seen-"+K,[]); const fr=a=>a.filter(m=>!seen.includes(MSG.indexOf(m)));
+ let T=fr(top), Lw=fr(low); if(T.length<GRADE[K].n-1){ ls.set("fort-seen-"+K,[]); T=top; Lw=low; }
+ const n=GRADE[K].n, nLow=K<=5?0:1; const pick=shuffle(T).slice(0,n-nLow).concat(shuffle(Lw).slice(0,nLow));
+ return shuffle(pick); }
 function markSeen(m){ const s=ls.get("fort-seen-"+K,[]); const i=MSG.indexOf(m); if(i>=0&&!s.includes(i)){ s.push(i); ls.set("fort-seen-"+K,s); } }
 function updHp(){ $("#hp").textContent="🛡️ "+"💙".repeat(Math.max(0,hp))+"🖤".repeat(Math.max(0,hpMax-hp)); }
 function updTimer(f){ const i=card.querySelector(".timer i"); if(i) i.style.width=(f*100)+"%"; }
@@ -239,7 +244,7 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  const tm=card.querySelector(".timer"); if(tm) tm.remove();
  if(allow) await animAllow(!!m.bad); else await animBlock(!!m.bad);
  if(right) SFX.good();
- autoNext=setTimeout(nextCourier, m.drag?1600:(right?6000:9000));
+ if(m.drag) autoNext=setTimeout(nextCourier,1800);
 }
 function stageEnd(win){ clearTimeout(autoNext); removeCur(); cur=null; card.hidden=true;
  if(win){ const s=mistakes===0?3:mistakes===1?2:1; const a=starsOf(K); a[SI]=Math.max(a[SI]||0,s); save(); SFX.win(); burst(new THREE.Vector3(0,8,9),"#ffd43b",120,8,8,2);

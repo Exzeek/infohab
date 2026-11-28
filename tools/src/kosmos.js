@@ -1,0 +1,399 @@
+// Гра «Космодиспетчер» — алгоритми з блоками (як у Scratch) і марсохід у 3D. Збірка: bash tools/build_kosmos.sh
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { LEVELS, KIT, COND, parse, count, mapsOf, run, limitOf, ORDER } from './kosmos_core.js';
+
+const $ = s => document.querySelector(s);
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const Q = new URLSearchParams(location.search);
+const ALL = Q.get("all")==="1";
+let K = +(Q.get("k")||ls.get("kos-k",3)); if(!LEVELS[K]) K=3;
+const SAVE = Object.assign({}, ls.get("kos-save",{}));
+const starsOf = k => SAVE[k]||(SAVE[k]=[]);
+let LI = Math.min(ls.get("kos-cur",{})[K]||0, unlockedMax());
+function unlockedMax(){ if(ALL) return 9; const s=starsOf(K); let i=0; while(i<9&&s[i]) i++; return i; }
+
+/* ================== ЗВУК ================== */
+let AC=null, soundOn=ls.get("kos-sound",false);
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function tone(f,d,type,vol,slide){ if(!soundOn) return; const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.value=f; if(slide) o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d); g.gain.value=vol||.1; g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
+function noise(d,vol,freq){ if(!soundOn) return; const a=ac(); if(!a) return; const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*(1-i/x.length); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq||600; const g=a.createGain(); g.gain.value=vol||.15; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const SFX={ move:()=>noise(.25,.08,300), turn:()=>tone(520,.07,"square",.025), gem:()=>{tone(1318,.25,"sine",.08);setTimeout(()=>tone(1976,.3,"sine",.06),80)}, bump:()=>{noise(.3,.3,200);tone(90,.25,"sawtooth",.08)}, fall:()=>tone(500,.8,"sine",.08,60), win:()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.08),i*100)), lose:()=>tone(330,.5,"triangle",.07,140), click:()=>tone(1600,.03,"square",.02) };
+
+/* ================== 3D ================== */
+const canvas = $("#gl");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); } catch(e) { $("#nogl").hidden=false; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+const scene = new THREE.Scene();
+const HOR = new THREE.Color("#e2a57c");
+scene.fog = new THREE.Fog(HOR, 40, 150);
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 500);
+
+// небо
+const skyMat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false, uniforms:{top:{value:new THREE.Color("#3d1f33")},mid:{value:new THREE.Color("#b5654a")},hor:{value:HOR.clone()},sun:{value:new THREE.Vector3(-.5,.35,-.8).normalize()}},
+ vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vP;uniform vec3 top,mid,hor,sun;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(hor,mid,smoothstep(0.,.25,h));c=mix(c,top,smoothstep(.25,.9,h));float s=max(dot(vP,sun),0.);c+=vec3(1.,.85,.65)*pow(s,400.)*1.2+vec3(.9,.6,.4)*pow(s,8.)*.25;gl_FragColor=vec4(c,1.);}`});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(300,32,16), skyMat));
+// Фобос і Земля-зірочка
+const phobos = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,2), new THREE.MeshBasicMaterial({color:"#b9a89a",fog:false})); phobos.position.set(60,70,-160); phobos.scale.set(1.3,1,1); scene.add(phobos);
+const starC=document.createElement("canvas");starC.width=starC.height=64;{const g=starC.getContext("2d");const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.25,"rgba(255,240,220,.7)");r.addColorStop(1,"rgba(255,200,150,0)");g.fillStyle=r;g.fillRect(0,0,64,64);}
+const glowTex=new THREE.CanvasTexture(starC);
+const earth=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#9fd3ff",fog:false,depthWrite:false})); earth.position.set(-90,95,-150); earth.scale.setScalar(5); scene.add(earth);
+
+// світло
+scene.add(new THREE.HemisphereLight("#ffd9c0","#5a2a18",1.1));
+const sun = new THREE.DirectionalLight("#ffe2c4",2.3); sun.position.set(-12,18,-8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60}); sun.shadow.bias=-.0008; scene.add(sun); scene.add(sun.target);
+
+// шум для рельєфу
+function hash(x,y){ const s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); }
+function vnoise(x,y){ const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi; const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+const fbm=(x,y)=>vnoise(x,y)*.5+vnoise(x*2.1,y*2.1)*.25+vnoise(x*4.3,y*4.3)*.125+vnoise(x*8.7,y*8.7)*.0625;
+
+// дно каньйону навколо плато
+const floorG = new THREE.PlaneGeometry(400,400,160,160); floorG.rotateX(-Math.PI/2);
+{ const p=floorG.attributes.position, col=[]; const c1=new THREE.Color("#8a3b1c"),c2=new THREE.Color("#c4703f"),c3=new THREE.Color("#5e2611"),t=new THREE.Color();
+ for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i); const d=Math.hypot(x,z); let h=fbm(x*.05,z*.05)*5 + Math.max(0,d-55)*.35*fbm(x*.02+3,z*.02+7)*2.2; h-=6; p.setY(i,h);
+  const n=fbm(x*.12+9,z*.12); t.copy(c1).lerp(c2,n).lerp(c3,Math.max(0,.5-h*.05)*.3); col.push(t.r,t.g,t.b); }
+ floorG.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); floorG.computeVertexNormals(); }
+const floor = new THREE.Mesh(floorG, new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true})); floor.receiveShadow=true; scene.add(floor);
+// далекі гори
+{ const g=new THREE.CylinderGeometry(150,170,40,96,6,true); const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i),y=p.getY(i); const a=Math.atan2(z,x); const top=(y+20)/40; const h=fbm(a*3+5,1.3)*30*top+fbm(a*11,2)*8*top; p.setY(i,y-12+h); }
+ g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:"#7d3a22",roughness:1,side:THREE.BackSide,flatShading:true})); scene.add(m); }
+
+// пил у повітрі
+const DUSTN=900; const dustG=new THREE.BufferGeometry(); const dustP=new Float32Array(DUSTN*3);
+for(let i=0;i<DUSTN;i++){ dustP[i*3]=(Math.random()-.5)*60; dustP[i*3+1]=Math.random()*14-2; dustP[i*3+2]=(Math.random()-.5)*60; }
+dustG.setAttribute("position",new THREE.BufferAttribute(dustP,3));
+const dust=new THREE.Points(dustG,new THREE.PointsMaterial({size:.09,map:glowTex,transparent:true,opacity:.5,depthWrite:false,color:"#ffcfa8"})); scene.add(dust);
+
+/* ---------- об'єкти рівня ---------- */
+const S=1.6; let world=null, W=5, H=5, M=null;
+const cell=(r,c)=>new THREE.Vector3((c-(W-1)/2)*S,0,(r-(H-1)/2)*S);
+const tileGeo = new RoundedBoxGeometry(S*.94,.36,S*.94,2,.07);
+const tileMat = new THREE.MeshStandardMaterial({roughness:.9});
+const rockMat = new THREE.MeshStandardMaterial({color:"#6e3624",roughness:.95,flatShading:true});
+const gemMat = new THREE.MeshStandardMaterial({color:"#7ff3ff",emissive:"#12b8e6",emissiveIntensity:1.4,metalness:.1,roughness:.15,transparent:true,opacity:.92});
+function rockMesh(seed){ const g=new THREE.Group(); const n=2+Math.floor(hash(seed,1)*2);
+ for(let i=0;i<n;i++){ const geo=new THREE.IcosahedronGeometry(.32+hash(seed,i)*.3,1); const p=geo.attributes.position;
+  for(let j=0;j<p.count;j++){ const v=new THREE.Vector3(p.getX(j),p.getY(j),p.getZ(j)); v.multiplyScalar(.8+hash(seed+j,i)*.45); p.setXYZ(j,v.x,v.y*.8,v.z); }
+  geo.computeVertexNormals(); const m=new THREE.Mesh(geo,rockMat); m.position.set((hash(seed,i+5)-.5)*.6,.25+i*.05,(hash(seed,i+9)-.5)*.6); m.rotation.set(hash(i,seed)*3,hash(seed,i)*3,0); m.castShadow=m.receiveShadow=true; g.add(m); }
+ return g; }
+function gemMesh(){ const g=new THREE.Group(); [[0,0,0,1],[.18,-.06,.08,.6],[-.15,-.08,-.1,.55]].forEach(([x,y,z,s],i)=>{ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),gemMat); m.scale.set(s,s*1.9,s); m.position.set(x,.5+y,z); m.rotation.set(i*.4,0,i*.3); m.castShadow=true; g.add(m); });
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#5fe0ff",transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.setScalar(1.5); glow.position.y=.5; g.add(glow); g.userData.glow=glow; return g; }
+function baseMesh(){ const g=new THREE.Group(); const mm=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.3},o||{}));
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(.72,.76,.08,40),mm("#7d7f86")); pad.position.y=.22; pad.receiveShadow=true; g.add(pad);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.6,.035,8,48),mm("#ffd43b",{emissive:"#ffb000",emissiveIntensity:.6})); ring.rotation.x=Math.PI/2; ring.position.y=.27; g.add(ring);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(.42,32,16,0,Math.PI*2,0,Math.PI/2),mm("#f1f3f5",{metalness:.2})); dome.position.set(-.18,.26,-.18); dome.castShadow=true; g.add(dome);
+ const win=new THREE.Mesh(new THREE.TorusGeometry(.4,.04,8,40,Math.PI),mm("#4dabf7",{emissive:"#1c7ed6",emissiveIntensity:.8})); win.position.set(-.18,.4,-.18); win.rotation.y=Math.PI*.75; g.add(win);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.1),mm("#adb5bd")); mast.position.set(.38,.8,-.3); g.add(mast);
+ const dish=new THREE.Mesh(new THREE.SphereGeometry(.16,20,8,0,Math.PI*2,0,Math.PI/3),mm("#e9ecef",{side:THREE.DoubleSide})); dish.position.set(.38,1.3,-.3); dish.rotation.x=-.9; g.add(dish);
+ const flag=new THREE.Mesh(new THREE.PlaneGeometry(.34,.22),new THREE.MeshStandardMaterial({color:"#ffd43b",side:THREE.DoubleSide})); flag.position.set(.55,1.1,-.3); g.add(flag);
+ const flag2=new THREE.Mesh(new THREE.PlaneGeometry(.34,.11),new THREE.MeshStandardMaterial({color:"#1c7ed6",side:THREE.DoubleSide})); flag2.position.set(.55,1.155,-.299); g.add(flag2);
+ const bea=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:"#ff6b6b"})); bea.position.set(.38,1.38,-.3); g.add(bea); g.userData.bea=bea;
+ const bglow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#ff6b6b",transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); bglow.scale.setScalar(.6); bglow.position.copy(bea.position); g.add(bglow); g.userData.bglow=bglow;
+ return g; }
+
+// марсохід
+const rover = new THREE.Group(); scene.add(rover); rover.scale.setScalar(1.3);
+const roverBody = new THREE.Group(); rover.add(roverBody);
+const wheels=[];
+{ const mm=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.35},o||{}));
+ const deck=new THREE.Mesh(new RoundedBoxGeometry(.7,.18,.9,2,.04),mm("#f1f3f5")); deck.position.y=.5; deck.castShadow=true; roverBody.add(deck);
+ const box=new THREE.Mesh(new RoundedBoxGeometry(.5,.22,.55,2,.04),mm("#dee2e6")); box.position.set(0,.68,.1); box.castShadow=true; roverBody.add(box);
+ const pc=document.createElement("canvas");pc.width=128;pc.height=128;{const g=pc.getContext("2d");g.fillStyle="#173b6b";g.fillRect(0,0,128,128);g.strokeStyle="#5c9be0";g.lineWidth=3;for(let i=0;i<=128;i+=21){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke();}}
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(.95,.03,.6),[mm("#adb5bd"),mm("#adb5bd"),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(pc),roughness:.3,metalness:.6}),mm("#adb5bd"),mm("#adb5bd"),mm("#adb5bd")]); panel.position.set(0,.81,.18); panel.castShadow=true; roverBody.add(panel);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55),mm("#ced4da")); mast.position.set(.18,.95,-.3); roverBody.add(mast);
+ const head=new THREE.Mesh(new RoundedBoxGeometry(.3,.16,.16,2,.03),mm("#f8f9fa")); head.position.set(.18,1.25,-.32); head.castShadow=true; roverBody.add(head);
+ [-.07,.07].forEach(x=>{ const eye=new THREE.Mesh(new THREE.CircleGeometry(.045,16),new THREE.MeshBasicMaterial({color:"#22d3ff"})); eye.position.set(.18+x,1.25,-.405); eye.rotation.y=Math.PI; roverBody.add(eye); });
+ const ant=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.4),mm("#868e96")); ant.position.set(-.25,1.05,.35); roverBody.add(ant);
+ const ab=new THREE.Mesh(new THREE.SphereGeometry(.04,10,8),new THREE.MeshBasicMaterial({color:"#ffd43b"})); ab.position.set(-.25,1.26,.35); roverBody.add(ab);
+ const wg=new THREE.CylinderGeometry(.16,.16,.12,20); wg.rotateZ(Math.PI/2); const wm=mm("#343a40",{roughness:.9}), hm=mm("#adb5bd");
+ [-.32,0,.32].forEach(z=>[-.42,.42].forEach(x=>{ const w=new THREE.Group(); const t=new THREE.Mesh(wg,wm); t.castShadow=true; w.add(t); const hub=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.13,8).rotateZ(Math.PI/2),hm); w.add(hub); w.position.set(x,.17,z); roverBody.add(w); wheels.push(w); }));
+ [-.42,.42].forEach(x=>{ const arm=new THREE.Mesh(new THREE.BoxGeometry(.04,.05,.72),mm("#868e96")); arm.position.set(x*.92,.36,0); roverBody.add(arm); });
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshBasicMaterial({color:"#000",transparent:true,opacity:.18,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.y=.19; rover.add(sh);
+}
+const marker = new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,40),new THREE.MeshBasicMaterial({color:"#ffd43b"})); marker.rotation.x=Math.PI/2; marker.visible=false; scene.add(marker);
+const hoverM = new THREE.Mesh(new THREE.PlaneGeometry(S*.9,S*.9),new THREE.MeshBasicMaterial({color:"#fff",transparent:true,opacity:.25,depthWrite:false})); hoverM.rotation.x=-Math.PI/2; hoverM.visible=false; scene.add(hoverM);
+
+// частинки
+const parts=[];
+function burst(pos,color,n,spd,up,life){ const g=new THREE.BufferGeometry(); const p=new Float32Array(n*3), v=[]; for(let i=0;i<n;i++){ p[i*3]=pos.x;p[i*3+1]=pos.y;p[i*3+2]=pos.z; const a=Math.random()*Math.PI*2,e=Math.random(); v.push([Math.cos(a)*spd*(.3+e),up*(.4+Math.random()),Math.sin(a)*spd*(.3+e)]); }
+ g.setAttribute("position",new THREE.BufferAttribute(p,3)); const m=new THREE.Points(g,new THREE.PointsMaterial({size:.22,map:glowTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); scene.add(m); parts.push({m,v,t:0,life:life||1.2}); }
+// сліди коліс
+const trackMat=new THREE.MeshBasicMaterial({color:"#3a160a",transparent:true,opacity:.35,depthWrite:false}); const trackGeo=new THREE.PlaneGeometry(.12,S); trackGeo.rotateX(-Math.PI/2);
+let tracks=[];
+function addTrack(a,b){ const mid=a.clone().add(b).multiplyScalar(.5); const ang=Math.atan2(b.x-a.x,b.z-a.z); [-.3,.3].forEach(o=>{ const t=new THREE.Mesh(trackGeo,trackMat); t.position.set(mid.x+Math.cos(ang)*o,.185,mid.z-Math.sin(ang)*o); t.rotation.y=ang; scene.add(t); tracks.push(t); }); }
+function clearTracks(){ tracks.forEach(t=>scene.remove(t)); tracks=[]; }
+
+let tiles=null, gems=[], baseObj=null, rocks=[];
+function buildWorld(Mm){
+ if(world){ scene.remove(world); world.traverse(o=>{ if(o.geometry&&o.geometry!==tileGeo) o.geometry.dispose?.(); }); }
+ M=Mm; W=M.W; H=M.H; world=new THREE.Group(); scene.add(world); gems=[]; rocks=[];
+ const n=W*H; tiles=new THREE.InstancedMesh(tileGeo,tileMat,n); tiles.receiveShadow=true; const m4=new THREE.Matrix4(), c=new THREE.Color(); let i=0;
+ for(let r=0;r<H;r++) for(let q=0;q<W;q++){ const p=cell(r,q); m4.makeTranslation(p.x,0,p.z); tiles.setMatrixAt(i,m4); const k=(r+q)%2; c.set(k?"#dd8e5c":"#cf7d4b").offsetHSL(0,0,(hash(r,q)-.5)*.06); tiles.setColorAt(i,c); tiles.userData[i]=[r,q]; i++; }
+ world.add(tiles);
+ // плато (скелясті стінки)
+ const pw=W*S+.5, pd=H*S+.5; const pg=new THREE.BoxGeometry(pw,6,pd,Math.ceil(pw*3),12,Math.ceil(pd*3)); const pp=pg.attributes.position;
+ for(let j=0;j<pp.count;j++){ const x=pp.getX(j),y=pp.getY(j),z=pp.getZ(j); if(y<2.99){ const s=1+ (fbm(x*.9+z*.7,y*.8)-.5)*.12*(1-(y+3)/6); pp.setX(j,x*s); pp.setZ(j,z*s); } }
+ pg.computeVertexNormals(); const plat=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({color:"#b25a32",roughness:1,flatShading:true})); plat.position.y=-3.18; plat.receiveShadow=true; plat.castShadow=true; world.add(plat);
+ for(let r=0;r<H;r++) for(let q=0;q<W;q++){ if(M.g[r][q]==="#"){ const rk=rockMesh(r*31+q*7); rk.position.copy(cell(r,q)); world.add(rk); rocks.push(rk); } }
+ M.crystals.forEach(([r,q])=>{ const g=gemMesh(); g.position.copy(cell(r,q)); world.add(g); gems.push(g); });
+ baseObj=null; if(M.base){ baseObj=baseMesh(); baseObj.position.copy(cell(M.base[0],M.base[1])); world.add(baseObj); }
+ // камера
+ const R=Math.max(W,H*1.1)*S; camDist=(R*1.08+6)*(camera.aspect<1.4?.86:1); camTarget.set(0,0,0); sun.position.set(-R-4,R+14,R*.9); sun.target.position.set(0,0,0);
+ const sh=Math.max(W,H)*S*.75+2; Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh}); sun.shadow.camera.updateProjectionMatrix();
+ resetRover();
+}
+let curR=0,curC=0,curD=0;
+function resetRover(){ if(!M) return; [curR,curC]=M.start; curD=ORDER.indexOf(M.dir); rover.position.copy(cell(curR,curC)); rover.rotation.set(0,-curD*Math.PI/2,0); roverBody.rotation.set(0,0,0); roverBody.position.set(0,0,0); rover.visible=true;
+ gems.forEach(g=>{ g.visible=true; g.scale.setScalar(1); }); clearTracks(); }
+
+// камера: обертання пальцем
+let camDist=12, camYaw=.35, camPitch=.74; const camTarget=new THREE.Vector3(); let shake=0;
+function placeCam(t){ const y=camYaw+Math.sin(t*.15)*.03; camera.position.set(camTarget.x+Math.sin(y)*Math.cos(camPitch)*camDist, camTarget.y+Math.sin(camPitch)*camDist, camTarget.z+Math.cos(y)*Math.cos(camPitch)*camDist);
+ if(shake>0){ camera.position.x+=(Math.random()-.5)*shake; camera.position.y+=(Math.random()-.5)*shake; } camera.lookAt(camTarget); }
+let drag=null; const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+function pickCell(e){ const r=canvas.getBoundingClientRect(); ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr,camera); const hit=ray.intersectObject(tiles); if(!hit.length) return null; return tiles.userData[hit[0].instanceId]; }
+canvas.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,yaw:camYaw,pitch:camPitch,moved:false}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove",e=>{ if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; if(drag.moved){ camYaw=drag.yaw-dx*.006; camPitch=Math.min(1.35,Math.max(.45,drag.pitch+dy*.004)); } return; }
+ if(mode==="predict"&&!running){ const c=pickCell(e); if(c){ hoverM.visible=true; hoverM.position.copy(cell(c[0],c[1])).setY(.2); } else hoverM.visible=false; } });
+canvas.addEventListener("pointerup",e=>{ const d=drag; drag=null; if(d&&!d.moved&&mode==="predict"&&!running){ const c=pickCell(e); if(c){ predSel=c; marker.visible=true; marker.position.copy(cell(c[0],c[1])).setY(.24); SFX.click(); $("#pred").textContent="✅ Обрано клітинку. Натисни «▶ Перевірити»."; updCount(); } } });
+canvas.addEventListener("wheel",e=>{ camDist=Math.min(40,Math.max(6,camDist*(1+Math.sign(e.deltaY)*.08))); e.preventDefault(); },{passive:false});
+
+function resize(){ const r=$("#stage").getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(1,r.height); camera.updateProjectionMatrix(); }
+addEventListener("resize",resize);
+
+/* ---------- анімації ---------- */
+const tweens=[];
+function tween(dur,fn){ return new Promise(res=>{ tweens.push({t:0,dur:dur/speed(),fn,res}); }); }
+const wait=ms=>new Promise(r=>setTimeout(r,ms/speed()));
+let storm=0, stormT=0;
+let last=performance.now();
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
+ for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt*1000; const k=Math.min(1,w.t/w.dur); w.fn(k); if(k>=1){ tweens.splice(i,1); w.res(); } }
+ gems.forEach((g,i)=>{ if(!g.visible) return; g.children.forEach((m,j)=>{ if(m.isMesh) m.rotation.y=t*(1.2+j*.3); }); g.position.y=Math.sin(t*2+i)*.06; g.userData.glow.material.opacity=.55+Math.sin(t*3+i)*.2; });
+ if(baseObj){ const on=(Math.sin(t*4)>0); baseObj.userData.bea.material.color.set(on?"#ff6b6b":"#5c1a1a"); baseObj.userData.bglow.visible=on; }
+ for(let i=parts.length-1;i>=0;i--){ const P=parts[i]; P.t+=dt; const p=P.m.geometry.attributes.position; for(let j=0;j<P.v.length;j++){ P.v[j][1]-=dt*3; p.setXYZ(j,p.getX(j)+P.v[j][0]*dt,p.getY(j)+P.v[j][1]*dt,p.getZ(j)+P.v[j][2]*dt); } p.needsUpdate=true; P.m.material.opacity=1-P.t/P.life; if(P.t>P.life){ scene.remove(P.m); P.m.geometry.dispose(); parts.splice(i,1); } }
+ // пил / буря
+ stormT+= (storm-stormT)*dt*1.5; const wind=.4+stormT*9;
+ for(let i=0;i<DUSTN;i++){ dustP[i*3]+=dt*wind*(1+(i%5)*.2); dustP[i*3+1]+=Math.sin(t+i)*dt*.1; if(dustP[i*3]>30) dustP[i*3]-=60; }
+ dustG.attributes.position.needsUpdate=true; dust.material.size=.09+stormT*.2; dust.material.opacity=.45+stormT*.4;
+ scene.fog.near=40-stormT*34; scene.fog.far=150-stormT*118; scene.fog.color.copy(HOR).lerp(new THREE.Color("#b86a3c"),stormT);
+ if(running){ /* камера трохи стежить */ camTarget.lerp(rover.position.clone().multiplyScalar(.35),dt*1.5); } else camTarget.lerp(new THREE.Vector3(),dt*1.5);
+ shake=Math.max(0,shake-dt*1.2); placeCam(t);
+ renderer.render(scene,camera); requestAnimationFrame(frame); }
+
+async function aMove(r,c){ const a=rover.position.clone(), b=cell(r,c); SFX.move(); await tween(420,k=>{ const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; rover.position.lerpVectors(a,b,e); roverBody.position.y=Math.abs(Math.sin(k*Math.PI*3))*.03; wheels.forEach(w=>w.rotation.x-=.25); }); addTrack(a,b); }
+async function aTurn(d,dir){ const a=rover.rotation.y, b=a-dir*Math.PI/2; SFX.turn(); await tween(300,k=>{ const e=k*k*(3-2*k); rover.rotation.y=a+(b-a)*e; wheels.forEach((w,i)=>w.rotation.x+=(i%2?1:-1)*.12*dir); }); }
+async function aBump(r,c){ const a=rover.position.clone(), b=a.clone().lerp(cell(r,c),.3); await tween(180,k=>rover.position.lerpVectors(a,b,k*k)); SFX.bump(); shake=.35; burst(b.clone().setY(.6),"#ffb070",30,2.5,2,.8); roverBody.rotation.x=.25; await tween(380,k=>{ rover.position.lerpVectors(b,a,k); roverBody.rotation.x=.25*(1-k); }); }
+async function aFall(r,c){ const a=rover.position.clone(), b=cell(r,c); SFX.fall(); await tween(380,k=>rover.position.lerpVectors(a,a.clone().lerp(b,.75),k)); const p=rover.position.clone(); await tween(900,k=>{ rover.position.set(p.x+(b.x-p.x)*k*.6,p.y-k*k*7,p.z+(b.z-p.z)*k*.6); roverBody.rotation.x=k*1.6; }); burst(rover.position.clone(),"#ffb070",40,3,3,1); }
+async function aGem(i){ const g=gems[i]; if(!g) return; SFX.gem(); burst(g.position.clone().setY(.6),"#7ff3ff",36,2,3,1); const y0=g.position.y; await tween(350,k=>{ g.position.y=y0+k*1.2; g.scale.setScalar(1-k*.9); }); g.visible=false; g.position.y=y0; }
+async function aWin(){ SFX.win(); if(baseObj){ for(let i=0;i<4;i++){ burst(baseObj.position.clone().setY(2+Math.random()),["#ffd43b","#7ff3ff","#ff8787","#b2f2bb"][i],50,3,4,1.6); await wait(220); } }
+ const y0=rover.rotation.y; await tween(700,k=>{ rover.rotation.y=y0+k*Math.PI*2; roverBody.position.y=Math.sin(k*Math.PI)*.35; }); }
+
+/* ================== РЕДАКТОР БЛОКІВ ================== */
+let uid=1; const nid=()=>uid++;
+function mk(t){ const x={id:nid(),t}; if(t==="mv") x.n=1; if(t==="rep") x.n=3; if(t==="if"||t==="ife") x.c=(KIT[K].conds||["rock"])[0]; if(t==="rep"||t==="if"||t==="ife"||t==="until") x.b=[]; if(t==="ife") x.e=[]; return x; }
+function withIds(list){ return list.map(x=>{ const y=Object.assign({},x,{id:nid()}); if(x.b) y.b=withIds(x.b); if(x.e) y.e=withIds(x.e); return y; }); }
+const LBL={mv:"вперед",tl:"поворот ↺ ліворуч",tr:"поворот ↻ праворуч",rep:"повторити",if:"якщо",ife:"якщо",until:"повторювати, поки не на базі"};
+let prog=[], cursor=null, mode="build", L=null, MAPS=[], mi=0, running=false, abort=false, predSel=null, fails=0, spd=1;
+const speed=()=>spd;
+const nodeEl=new Map(); let slots=[];
+
+function blockHTML(x,pal){
+ const num=(v,kind)=>`<span class="num" data-num="${kind}" ${pal?"":`data-id="${x.id}"`}>${v}</span>`;
+ const condSel=()=>`<select data-cond ${pal?"tabindex=-1":`data-id="${x.id}"`}>${(KIT[K].conds||["rock"]).map(c=>`<option value="${c}" ${c===x.c?"selected":""}>${COND[c]}</option>`).join("")}</select>`;
+ const xb=pal?"":`<button class="x" type="button" data-del="${x.id}" aria-label="Видалити блок">✕</button>`;
+ if(x.t==="mv") return KIT[K].num? `<div class="hd">вперед на ${num(x.n,"mv")} кр.${xb}</div>` : `<div class="hd">рухатися вперед 1 крок${xb}</div>`;
+ if(x.t==="tl"||x.t==="tr") return `<div class="hd">${LBL[x.t]}${xb}</div>`;
+ if(x.t==="rep") return `<div class="hd">повторити ${num(x.n,"rep")} разів${xb}</div><div class="mouth" data-list="b"></div><div class="ft"></div>`;
+ if(x.t==="until") return `<div class="hd">🔁 повторювати, поки не на базі ⛺${xb}</div><div class="mouth" data-list="b"></div><div class="ft"></div>`;
+ if(x.t==="if") return `<div class="hd">якщо ${condSel()} то${xb}</div><div class="mouth" data-list="b"></div><div class="ft"></div>`;
+ if(x.t==="ife") return `<div class="hd">якщо ${condSel()} то${xb}</div><div class="mouth" data-list="b"></div><div class="mid">інакше</div><div class="mouth" data-list="e"></div><div class="ft"></div>`;
+}
+function renderPal(){ const P=$("#pal"); P.innerHTML="";
+ const kit=KIT[K].blocks; const cats=[["Рух",["mv","tl","tr"]],["Керування",["rep","until","if","ife"]]];
+ cats.forEach(([nm,ts])=>{ const have=ts.filter(t=>kit.includes(t)); if(!have.length) return; const h=document.createElement("div"); h.className="cat"; h.textContent=nm; P.appendChild(h);
+  have.forEach(t=>{ const x=mk(t); const el=document.createElement("div"); el.className="blk "+t+(x.b?"":" simple"); el.dataset.pal=t; el.innerHTML=x.b?blockHTML(x,true):blockHTML(x,true).replace(/^<div class="hd">|<\/div>$/g,""); P.appendChild(el); }); });
+}
+function renderScript(){ const S0=$("#scr"); S0.innerHTML=""; nodeEl.clear(); slots=[];
+ S0.classList.toggle("ro",mode==="predict");
+ const hat=document.createElement("div"); hat.className="hat"; hat.textContent="🚩 коли натиснуто «Пуск»"; S0.appendChild(hat);
+ const root=document.createElement("div"); S0.appendChild(root); renderList(prog,root);
+ if(!cursor||!listAlive(cursor.list)) cursor={list:prog,idx:prog.length};
+ markCursor(); updCount();
+}
+function listAlive(l){ if(l===prog) return true; let ok=false; (function walk(a){ a.forEach(x=>{ if(x.b===l||x.e===l) ok=true; if(x.b) walk(x.b); if(x.e) walk(x.e); }); })(prog); return ok; }
+function renderList(list,el){
+ const mkSlot=(i)=>{ const s=document.createElement("div"); s.className="slot"; s.dataset.si=slots.length; slots.push({list,idx:i,el:s}); el.appendChild(s); };
+ list.forEach((x,i)=>{ mkSlot(i); const b=document.createElement("div"); b.className="blk "+x.t+(x.b?"":" simple"); b.dataset.id=x.id;
+  if(x.b){ b.innerHTML=blockHTML(x); b.querySelectorAll(":scope>.mouth").forEach(m=>renderList(x[m.dataset.list],m)); }
+  else b.innerHTML=blockHTML(x).replace(/^<div class="hd">|<\/div>$/g,"");
+  nodeEl.set(x.id,b); b._node=x; b._list=list; el.appendChild(b); });
+ mkSlot(list.length);
+}
+function markCursor(){ slots.forEach(s=>s.el.classList.toggle("cur",cursor&&s.list===cursor.list&&s.idx===cursor.idx)); }
+function findNode(id,list=prog){ for(const x of list){ if(x.id===id) return {x,list}; for(const k of ["b","e"]) if(x[k]){ const f=findNode(id,x[k]); if(f) return f; } } return null; }
+function updCount(){ const n=count(prog); const lim=L?limitOf(L):Infinity; const c=$("#cnt");
+ if(mode==="predict"){ c.textContent=""; $("#go").textContent="▶ Перевірити"; $("#go").disabled=!predSel; return; }
+ $("#go").textContent="▶ Пуск"; $("#go").disabled=false;
+ c.textContent=`Блоків: ${n}`+(lim<Infinity?` / ліміт ${lim}`:""); c.classList.toggle("over",n>lim); }
+function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {list:x.b,idx:0} : {list:target.list,idx:target.idx+1}; renderScript(); SFX.click(); }
+function removeNode(x,list){ const i=list.indexOf(x); if(i>=0) list.splice(i,1); if(cursor&&cursor.list===list&&cursor.idx>i) cursor.idx--; }
+
+// перетягування й дотики
+let dr=null;
+document.addEventListener("pointerdown",e=>{
+ if(running) return;
+ const num=e.target.closest(".num[data-id]"); if(num){ openNum(num); e.preventDefault(); return; }
+ if(e.target.closest("select,.x")) return;
+ const slot=e.target.closest("#scr .slot"); if(slot&&mode!=="predict"){ const s=slots[+slot.dataset.si]; cursor={list:s.list,idx:s.idx}; markCursor(); return; }
+ const mouth=e.target.closest("#scr .mouth"); if(mouth&&e.target===mouth&&mode!=="predict"){ const owner=mouth.parentElement._node; const l=owner[mouth.dataset.list]; cursor={list:l,idx:l.length}; markCursor(); return; }
+ if(e.target.id==="scr"&&mode!=="predict"){ cursor={list:prog,idx:prog.length}; markCursor(); return; }
+ const pb=e.target.closest("#pal .blk"); const sb=e.target.closest("#scr .blk");
+ if(pb) dr={src:"pal",t:pb.dataset.pal,el:pb,x:e.clientX,y:e.clientY,moved:false};
+ else if(sb&&mode!=="predict") dr={src:"scr",node:sb._node,list:sb._list,el:sb,x:e.clientX,y:e.clientY,moved:false};
+});
+document.addEventListener("pointermove",e=>{ if(!dr) return; const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+ if(!dr.moved&&Math.hypot(dx,dy)>7){ dr.moved=true; const g=dr.el.cloneNode(true); g.classList.add("ghost"); g.style.width=Math.min(260,dr.el.offsetWidth)+"px"; document.body.appendChild(g); dr.g=g; const r=dr.el.getBoundingClientRect(); dr.ox=e.clientX-r.left; dr.oy=e.clientY-r.top; if(dr.src==="scr") dr.el.style.opacity=.35; }
+ if(!dr.moved) return; e.preventDefault();
+ dr.g.style.left=(e.clientX-dr.ox)+"px"; dr.g.style.top=(e.clientY-dr.oy)+"px";
+ const sr=$("#scr").getBoundingClientRect(); let best=null,bd=1e9;
+ if(e.clientX>sr.left&&e.clientX<sr.right&&e.clientY>sr.top&&e.clientY<sr.bottom){ const gx=e.clientX-dr.ox+12, gy=e.clientY-dr.oy+6;
+  slots.forEach(s=>{ if(dr.src==="scr"&&dr.el.contains(s.el)) return; const r=s.el.getBoundingClientRect(); const d=Math.abs(gy-(r.top+r.height/2))+Math.max(0,r.left-gx)*.6+Math.max(0,gx-r.right)*.3; if(d<bd){bd=d;best=s;} }); }
+ slots.forEach(s=>s.el.classList.toggle("hov",s===best)); dr.hov=best;
+ // автопрокрутка
+ if(e.clientY>sr.bottom-30) $("#scr").scrollTop+=8; else if(e.clientY<sr.top+30) $("#scr").scrollTop-=8;
+},{passive:false});
+document.addEventListener("pointerup",e=>{ if(!dr) return; const d=dr; dr=null;
+ if(d.g) d.g.remove(); slots.forEach(s=>s.el.classList.remove("hov")); d.el.style.opacity="";
+ if(!d.moved){ if(d.src==="pal"){ insertAt(cursor,mk(d.t)); } return; }
+ if(d.src==="pal"){ if(d.hov) insertAt({list:d.hov.list,idx:d.hov.idx},mk(d.t)); return; }
+ // переміщення наявного блока
+ if(!d.hov){ removeNode(d.node,d.list); renderScript(); SFX.click(); toast("🗑 Блок видалено"); return; }
+ let idx=d.hov.idx; const same=d.hov.list===d.list, old=d.list.indexOf(d.node);
+ d.list.splice(old,1); if(same&&idx>old) idx--; d.hov.list.splice(idx,0,d.node); cursor={list:d.hov.list,idx:idx+1}; renderScript(); SFX.click();
+});
+document.addEventListener("click",e=>{ const x=e.target.closest(".x[data-del]"); if(!x||running) return; const f=findNode(+x.dataset.del); if(f){ removeNode(f.x,f.list); renderScript(); SFX.click(); } });
+document.addEventListener("change",e=>{ const s=e.target.closest("select[data-cond][data-id]"); if(!s) return; const f=findNode(+s.dataset.id); if(f) f.x.c=s.value; });
+let popEl=null;
+function openNum(el){ closePop(); const f=findNode(+el.dataset.id); if(!f) return; const vals=f.x.t==="mv"?[1,2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9,10,11,12,15,20];
+ popEl=document.createElement("div"); popEl.className="pop"; popEl.innerHTML=vals.map(v=>`<button type="button" class="${v===f.x.n?"on":""}">${v}</button>`).join("");
+ document.body.appendChild(popEl); const r=el.getBoundingClientRect(); const pw=popEl.offsetWidth, ph=popEl.offsetHeight;
+ popEl.style.left=Math.max(6,Math.min(innerWidth-pw-6,r.left-20))+"px"; popEl.style.top=(r.bottom+ph+8>innerHeight? r.top-ph-6 : r.bottom+6)+"px";
+ popEl.onclick=ev=>{ const b=ev.target.closest("button"); if(!b) return; f.x.n=+b.textContent; closePop(); renderScript(); SFX.click(); };
+ setTimeout(()=>document.addEventListener("pointerdown",outPop),0); }
+function outPop(e){ if(popEl&&!popEl.contains(e.target)) closePop(); }
+function closePop(){ if(popEl){ popEl.remove(); popEl=null; } document.removeEventListener("pointerdown",outPop); }
+
+/* ================== РІВНІ ================== */
+const AB="АБВГ";
+function toast(t,ms){ const el=$("#toast"); el.textContent=t; clearTimeout(toast.h); toast.h=setTimeout(()=>el.textContent="",ms||2600); }
+function sayText(){ return L.say.replace("{lim}",limitOf(L)); }
+function loadLevel(i){ LI=i; const cur=ls.get("kos-cur",{}); cur[K]=i; ls.set("kos-cur",cur); ls.set("kos-k",K);
+ L=LEVELS[K][i]; MAPS=mapsOf(L); mi=0; fails=0; predSel=null; marker.visible=false; hoverM.visible=false; $("#hint").hidden=true;
+ mode=L.t==="predict"?"predict":"build";
+ prog = L.t==="predict"? withIds(parse(L.prog)) : L.t==="fix"? withIds(parse(L.bug)) : [];
+ cursor=null;
+ const kind={build:"Місія",fix:"🐞 Знайди помилку",predict:"🔮 Передбач",boss:"⚡ БОС"}[L.t];
+ $("#tkind").innerHTML=`Рівень ${i+1} з 10 · ${L.t==="boss"?'<span class="boss">'+kind+'</span>':kind}`+(MAPS.length>1?` · ${MAPS.length} карти`:"");
+ $("#tname").textContent=L.n; $("#tsay").textContent=sayText(); $("#lvn").textContent=i+1;
+ $("#pal").hidden=mode==="predict"; $("#pred").hidden=mode!=="predict"; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер";
+ $("#clr").hidden=mode==="predict";
+ storm=L.t==="boss"?1:0;
+ renderPal(); renderScript(); showMap(0); renderTabs();
+}
+function showMap(i){ mi=i; buildWorld(MAPS[i]); renderTabs(); }
+function renderTabs(st){ const T=$("#tabs"); if(MAPS.length<2){ T.innerHTML=""; return; }
+ T.innerHTML=MAPS.map((_,i)=>`<button type="button" data-map="${i}" class="${i===mi?"on":""} ${st&&st[i]||""}">Карта ${AB[i]}</button>`).join("");
+ T.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(!running) showMap(+b.dataset.map); }); }
+
+const WHY={edge:"Ровер з'їхав з плато! 😱 Подивись, куди він дивився перед кроком.",rock:"Бум! 💥 Ровер врізався в скелю.",nobase:"Програма закінчилась, а ровер ще не на базі ⛺.",gems:"Не всі кристали 💎 зібрано.",loop:"Програма не закінчується — ровер ходить по колу 🔄. Перевір умову."};
+async function play(){
+ if(running) return; closePop();
+ if(mode!=="predict"){
+  if(!prog.length){ toast("Спершу додай блоки з лівої колонки 👈"); return; }
+  const n=count(prog), lim=limitOf(L); if(n>lim){ toast(`⚡ Буря! Зв'язок витримає лише ${lim} блоків, а в тебе ${n}. Скороти програму.`,3800); SFX.lose(); return; }
+ } else if(!predSel){ toast("Спершу натисни клітинку на карті 👆"); return; }
+ running=true; abort=false; document.body.classList.add("running"); $("#go").disabled=true;
+ const st=[]; let allOk=true, failInfo=null;
+ for(let i=0;i<MAPS.length;i++){
+  if(i!==mi||i>0) showMap(i); else resetRover();
+  renderTabs(st); await wait(250);
+  const res=run(MAPS[i],prog);
+  const ok=await animate(res);
+  if(abort){ running=false; document.body.classList.remove("running"); clearRun(); resetRover(); updCount(); return; }
+  if(mode==="predict"){ const hit=res.end[0]===predSel[0]&&res.end[1]===predSel[1]; finish(hit?"pred-ok":"pred-bad",res); return; }
+  st[i]=res.ok?"ok":"bad"; renderTabs(st);
+  if(!res.ok){ allOk=false; failInfo={i,res}; break; }
+  if(i<MAPS.length-1){ toast(`✅ Карта ${AB[i]} пройдена! Тепер та сама програма на карті ${AB[i+1]}…`); await wait(1100); }
+ }
+ finish(allOk?"win":"fail",failInfo);
+}
+function clearRun(){ nodeEl.forEach(el=>el.classList.remove("run","yes","no")); }
+async function animate(res){ let prevEl=null;
+ for(const s of res.steps){ if(abort) return false;
+  const el=nodeEl.get(s.node.id); if(prevEl&&prevEl!==el) prevEl.classList.remove("run"); if(el){ el.classList.add("run"); prevEl=el; el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  if(s.k==="mv"){ await aMove(s.r,s.c); curR=s.r; curC=s.c; if(s.gem!=null) await aGem(s.gem); }
+  else if(s.k==="turn") await aTurn(s.d,s.dir);
+  else if(s.k==="bump") await aBump(s.to[0],s.to[1]);
+  else if(s.k==="fall") await aFall(s.to[0],s.to[1]);
+  else if(s.k==="test"){ el&&el.classList.add(s.v?"yes":"no"); await wait(260); el&&el.classList.remove("yes","no"); }
+  else await wait(160);
+ }
+ if(prevEl) prevEl.classList.remove("run"); return res.ok; }
+
+function starsFor(){ const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
+async function finish(kind,info){
+ let html="";
+ if(kind==="win"){ await aWin(); const s=starsFor(); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
+  const par=count(parse(L.sol)); const n=count(prog);
+  html=`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${L.t==="boss"?"🏆 Бурю подолано!":"Місію виконано!"}</h2>
+   <p>Блоків у програмі: <b>${n}</b>. ${s<3?`Можна коротше — найкоротша програма має <b>${par}</b> ${par<5?"блоки":"блоків"}. Спробуєш?`:"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
+   ${LI===9?`<p>🎉 Ти пройшов усі рівні ${K} класу! Спробуй наступний клас угорі.</p>`:""}
+   <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${LI<9?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="map">🗺️ Рівні</button>`}</div>`;
+ } else if(kind==="pred-ok"||kind==="pred-bad"){ const ok=kind==="pred-ok"; if(ok) await aWin(); else SFX.lose();
+  const arr=starsOf(K); arr[LI]=Math.max(arr[LI]||0, ok?(fails?2:3):1); ls.set("kos-save",SAVE); if(!ok) fails++;
+  html=`<div class="stars">${ok?"⭐".repeat(fails?2:3)+(fails?"<s>⭐</s>":""):"⭐<s>⭐</s><s>⭐</s>"}</div><h2>${ok?"Влучно передбачив! 🔮":"Ровер зупинився деінде"}</h2>
+   <p>${ok?"Ти виконав програму в голові — так роблять справжні програмісти.":"Жовте кільце — твоя відповідь, а ровер стоїть там, де справді закінчилась програма. Пройди її ще раз крок за кроком."}</p>
+   <div class="row">${ok?"":`<button type="button" data-a="again">🔁 Спробувати ще</button>`}<button type="button" class="pr" data-a="next">Далі ▶</button></div>`;
+ } else { fails++; SFX.lose(); const r=info.res; let why=WHY[r.fail.why]; if(r.fail.why==="gems") why=`Не всі кристали 💎 зібрано — лишилось ${MAPS[info.i].crystals.length-r.got}.`;
+  html=`<h2>Ой! 😬</h2><p>${MAPS.length>1?`<b>Карта ${AB[info.i]}:</b> `:""}${why}</p>${fails>=2?`<p style="color:#7a4b00">💡 Є підказка — кнопка 💡 внизу.</p>`:""}<div class="row"><button type="button" class="pr" data-a="fix">🔧 Виправити програму</button></div>`;
+  if(fails>=2) $("#hint").hidden=false; }
+ const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false;
+ ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const a=b.dataset.a; ov.hidden=true; running=false; document.body.classList.remove("running"); clearRun();
+  if(a==="next") loadLevel(Math.min(9,LI+1)); else if(a==="map") openMap(); else { if(mi!==0) showMap(0); else resetRover(); if(a==="again"&&mode==="predict"){ predSel=null; marker.visible=false; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер"; } updCount(); } };
+}
+function hint(){ const sol=parse(L.sol); const par=count(sol); const first=sol[0]; const nm=first.t==="mv"?"вперед":first.t==="rep"?"повторити "+first.n+" разів":first.t==="until"?"повторювати, поки не на базі":first.t.startsWith("if")?"якщо "+COND[first.c]:LBL[first.t];
+ const t = L.t==="fix" ? "Помилка лише в одному блоці. Прокрути програму в голові й порівняй з картою: де ровер повертає не туди?" : L.t==="predict" ? "Візьми палець і пройди по карті крок за кроком, повторюючи блоки." : `Найкоротший розв'язок має ${par} ${par<5?"блоки":"блоків"} і починається з блоку «${nm}».`;
+ const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>${t}</p><div class="row"><button type="button" class="pr" data-a="ok">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }
+function openMap(){ const arr=starsOf(K), um=unlockedMax(); const ov=$("#ov");
+ ov.innerHTML=`<div class="cd"><h2>🗺️ Рівні · ${K} клас</h2><p>Пройди рівень — відкриється наступний. ⚡ — пилові бурі-боси.</p><div class="lvls">${LEVELS[K].map((l,i)=>`<button type="button" class="lv ${l.t==="boss"?"boss":""} ${i>um?"lock":""} ${i===LI?"cur":""}" data-l="${i}" ${i>um?"disabled":""}>${i>um?"🔒":l.t==="boss"?"⚡"+(i+1):i+1}<small>${arr[i]?"⭐".repeat(arr[i]):l.t==="predict"?"🔮":l.t==="fix"?"🐞":"·"}</small></button>`).join("")}</div>
+ <p style="font-size:14px;color:#5c6375">Зірок: ${arr.reduce((a,b)=>a+(b||0),0)} з 30</p><div class="row"><button type="button" data-a="close">Закрити</button></div></div>`;
+ ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; ov.hidden=true; if(b.dataset.l!=null) loadLevel(+b.dataset.l); };
+}
+
+$("#go").onclick=play;
+$("#stop").onclick=()=>{ if(running) abort=true; else { if(mi!==0) showMap(0); else resetRover(); } };
+$("#spd").onclick=()=>{ spd=spd===1?2.2:1; $("#spd").textContent=spd===1?"🐢":"🐇"; toast(spd===1?"Звичайна швидкість":"Швидко!"); };
+$("#clr").onclick=()=>{ if(running||!prog.length) return; if(!confirm("Очистити всю програму?")) return; prog=[]; cursor=null; renderScript(); };
+$("#hint").onclick=hint;
+$("#lvb").onclick=()=>{ if(!running) openMap(); };
+const snd=$("#snd"); const updSnd=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; updSnd();
+snd.onclick=()=>{ soundOn=!soundOn; ls.set("kos-sound",soundOn); updSnd(); if(soundOn){ ac()?.resume?.(); SFX.gem(); } };
+const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!running&&$("#ov").hidden&&!e.target.closest("select,button")){ play(); } if(e.key==="Escape"){ closePop(); } });
+
+window.__kos={ get mode(){return mode}, get running(){return running}, get level(){return LI}, get prog(){return prog},
+ solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; } };
+
+resize(); loadLevel(LI); requestAnimationFrame(frame);
+if(!ls.get("kos-seen",false)){ ls.set("kos-seen",true); const ov=$("#ov");
+ ov.innerHTML=`<div class="cd"><div style="font-size:54px">🚀🪐</div><h2>Космодиспетчер</h2><p>Ти — диспетчер місії на Марсі. Марсохід виконує лише те, що написано в програмі.</p><p>👈 Перетягни або натисни блоки, склади програму й тисни <b>▶ Пуск</b>. Збирай кристали 💎 і веди ровер до бази ⛺.</p><p style="font-size:14px;color:#5c6375">Карту можна обертати пальцем або мишею.</p><div class="row"><button type="button" class="pr" data-a="ok">Почати місію</button></div></div>`;
+ ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }

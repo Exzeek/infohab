@@ -43,6 +43,34 @@
   ft.innerHTML='<div><a href="/pro-proekt/">Про проєкт</a><a href="/yak-korystuvatysia/">Як користуватися</a><a href="/vchyteliu/">Для вчителя</a><a href="/start/">Старт за 5 хвилин</a><a href="/konstruktor/">Конструктор уроку</a><a href="/vse/">Бібліотека</a><a href="/tema/">Теми</a><a href="/kody/">Усі коди</a><a href="/pro-proekt/#dani">Які дані збираються</a><a href="#" onclick="UFBgo(\'bug\');return false">🐞 Повідомити про помилку</a><a href="#" onclick="UFBgo(\'idea\');return false">💡 Запропонувати ідею</a><a href="#" onclick="UFBgo(\'teacher\');return false">🍎 Відгук учителя</a><span class="sp"></span><span>urokinfo.com.ua · оновлено '+(isNaN(d)?"":d.toLocaleDateString("uk-UA"))+'</span></div><div class="ufd" style="font-size:12px;margin-top:6px">© urokinfo.com.ua · Незалежний освітній проєкт, не є офіційним продуктом видавництв шкільних підручників. <a href="/pro-proekt/#prava">Авторські права</a></div>';
   document.body.appendChild(ft);
 })();
+/* 💻 «Надіслати собі на комп'ютер» — для вчителів, які відкрили сайт з телефона */
+(function(){try{
+if(window.__s2pc)return;window.__s2pc=1;
+var mob=matchMedia("(pointer:coarse)").matches&&innerWidth<820;if(!mob)return;
+if(/^\/(a|klas|pult)\//.test(location.pathname))return;
+if(sessionStorage.getItem("s2pc-x")||localStorage.getItem("s2pc-done"))return;
+function ev(n){try{window.goatcounter&&goatcounter.count({path:"s2pc-"+n,title:"Надіслати на ПК: "+n,event:true})}catch(e){}}
+function url(){return location.origin+location.pathname+"?utm_campaign=s2pc"}
+function go(){var b=document.createElement("div");b.id="s2pc";
+ b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9990;display:flex;align-items:center;gap:4px;background:#1b1e28;color:#fff;border-radius:999px;padding:4px 4px 4px 14px;box-shadow:0 6px 20px #0005;font:800 15px Nunito,system-ui,sans-serif;max-width:calc(100% - 24px)";
+ b.innerHTML='<button type="button" class="s2-go" style="all:unset;cursor:pointer;padding:8px 4px;white-space:nowrap">💻 Надіслати собі на комп\'ютер</button><button type="button" class="s2-x" aria-label="Закрити" style="all:unset;cursor:pointer;padding:8px 12px;opacity:.7">✕</button>';
+ document.body.appendChild(b);
+ b.querySelector(".s2-x").onclick=function(){b.remove();try{sessionStorage.setItem("s2pc-x","1")}catch(e){}};
+ b.querySelector(".s2-go").onclick=function(){ev("open");var u=url(),t="urokinfo — інтерактивні уроки інформатики: відкрити на комп'ютері";
+  if(navigator.share){navigator.share({title:t,text:"Відкрити на комп'ютері перед уроком 👉",url:u}).then(function(){done();ev("share")}).catch(function(){})}else panel(u,t)}}
+function done(){try{localStorage.setItem("s2pc-done","1")}catch(e){}var b=document.getElementById("s2pc");if(b)b.remove()}
+function panel(u,t){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:9995;background:#0008;display:flex;align-items:flex-end;justify-content:center";
+ var e=encodeURIComponent,L=[["✈️ Telegram","https://t.me/share/url?url="+e(u)+"&text="+e(t)],["💜 Viber","viber://forward?text="+e(t+" "+u)],["✉️ Пошта","mailto:?subject="+e(t)+"&body="+e(u)]];
+ w.innerHTML='<div style="background:#fff;color:#1b1e28;border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:520px;font:16px/1.45 Nunito,system-ui,sans-serif"><b style="font-size:18px">Надіслати посилання собі</b><p style="margin:4px 0 12px;color:#5c6375">Відкриєте на комп\'ютері в кабінеті — і одразу до уроку.</p>'+
+  L.map(function(x){return '<a href="'+x[1]+'" target="_blank" rel="noopener" style="display:block;padding:12px 14px;margin:0 0 8px;border:2px solid #e3e6ee;border-radius:14px;color:#1b1e28;text-decoration:none;font-weight:800">'+x[0]+'</a>'}).join("")+
+  '<button type="button" class="cp" style="width:100%;padding:12px;border:2px solid #e3e6ee;border-radius:14px;background:#fff;font:800 16px Nunito,sans-serif;color:#1b1e28">📋 Скопіювати посилання</button><p style="margin:10px 0 0;font-size:14px;color:#5c6375">Або просто наберіть на комп\'ютері <b>urokinfo.com.ua</b></p></div>';
+ document.body.appendChild(w);w.onclick=function(x){if(x.target===w)w.remove()};
+ [].forEach.call(w.querySelectorAll("a"),function(a){a.addEventListener("click",function(){ev("link");done();setTimeout(function(){w.remove()},300)})});
+ w.querySelector(".cp").onclick=function(){var me=this;try{navigator.clipboard.writeText(u).then(function(){me.textContent="✅ Скопійовано";ev("copy");done();setTimeout(function(){w.remove()},900)})}catch(e){}}}
+function tch(){var p=location.pathname;if(p==="/"||p==="/index.html"){var m=document.getElementById("m-t");return !!(m&&m.getAttribute("aria-pressed")==="true")}return /^\/(start|vchyteliu|tema|vse|kody|konstruktor|pro-proekt|[0-9]{1,2}-?[0-9]*-klas)\b/.test(p)}
+function tryGo(){if(document.getElementById("s2pc"))return;if(tch())go()}
+setTimeout(tryGo,2500);document.addEventListener("click",function(e){if(e.target&&e.target.id==="m-t")setTimeout(tryGo,1200)});
+}catch(e){}})();
 /* Лічильник відвідувань GoatCounter: без cookies і без персональних даних. Вмикається, коли GC_ON=true. */
 (function(){var GC_ON=true,GC="https://urokinfo.goatcounter.com/count";if(!GC_ON||window.__gc||!/urokinfo\.com\.ua$/.test(location.hostname))return;window.__gc=1;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter",GC);document.head.appendChild(s)})();
 (function(){if(window.LIVE||document.getElementById("liveJs"))return;var s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";s.defer=true;document.head.appendChild(s)})();

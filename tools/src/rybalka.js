@@ -1,0 +1,293 @@
+// Гра «Рибалка» — клавіатурний тренажер у 3D (three.js). Збірка: bash tools/build_rybalka.sh
+import * as THREE from 'three';
+
+/* ================== ДАНІ ================== */
+const $ = s => document.querySelector(s);
+const UA = {Backquote:"'",KeyQ:"й",KeyW:"ц",KeyE:"у",KeyR:"к",KeyT:"е",KeyY:"н",KeyU:"г",KeyI:"ш",KeyO:"щ",KeyP:"з",BracketLeft:"х",BracketRight:"ї",Backslash:"ґ",KeyA:"ф",KeyS:"і",KeyD:"в",KeyF:"а",KeyG:"п",KeyH:"р",KeyJ:"о",KeyK:"л",KeyL:"д",Semicolon:"ж",Quote:"є",KeyZ:"я",KeyX:"ч",KeyC:"с",KeyV:"м",KeyB:"и",KeyN:"т",KeyM:"ь",Comma:"б",Period:"ю",Slash:".",Space:" ",Digit1:"1",Digit2:"2",Digit3:"3",Digit4:"4",Digit5:"5",Digit6:"6",Digit7:"7",Digit8:"8",Digit9:"9",Digit0:"0",Minus:"-",Equal:"="};
+const SH = {Digit1:"!",Digit2:'"',Digit3:"№",Digit4:";",Digit5:"%",Digit6:":",Digit7:"?",Digit8:"*",Digit9:"(",Digit0:")",Minus:"_",Equal:"+",Slash:","};
+const FING = {lp:"лівий мізинець",lr:"лівий безіменний",lm:"лівий середній",li:"лівий вказівний",ri:"правий вказівний",rm:"правий середній",rr:"правий безіменний",rp:"правий мізинець",th:"великий палець"};
+const FG = {};[["lp","Backquote Digit1 KeyQ KeyA KeyZ"],["lr","Digit2 KeyW KeyS KeyX"],["lm","Digit3 KeyE KeyD KeyC"],["li","Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB"],["ri","Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM"],["rm","Digit8 KeyI KeyK Comma"],["rr","Digit9 KeyO KeyL Period"],["rp","Digit0 Minus Equal KeyP BracketLeft BracketRight Semicolon Quote Slash Backslash"],["th","Space"]].forEach(([f,s])=>s.split(" ").forEach(c=>FG[c]=f));
+function codeFor(ch){ if(ch==null) return null; const low=ch.toLowerCase(); for(const c in UA) if(UA[c]===ch) return {c,sh:false}; for(const c in SH) if(SH[c]===ch) return {c,sh:true}; for(const c in UA) if(UA[c]===low && low!==ch) return {c,sh:true}; return null; }
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const STAT = ls.get("kbd-stat",{});
+function stat(ch,ok){const t=codeFor(ch);if(!t)return;const s=STAT[t.c]||(STAT[t.c]={n:0,e:0});s.n++;if(!ok)s.e++;ls.set("kbd-stat",STAT)}
+function weakLetters(n){return Object.keys(STAT).filter(c=>UA[c]&&/[а-яіїєґ]/.test(UA[c])&&STAT[c].n>=3).sort((a,b)=>(STAT[b].e/STAT[b].n)-(STAT[a].e/STAT[a].n)).slice(0,n).map(c=>UA[c])}
+
+// Класи: кількість літер-приманки, секунд на знак, тексти для риб різного розміру
+const GR = {
+ 2:{bait:1,spc:2.2,pool:"аоілвнмкрстдупея",t:[
+   ["ма","ла","на","ра","ок","ус","лі","ко","то","ми"],
+   ["кіт","ліс","сом","рак","мак","око","дуб","сад","лук","сік","дім","мох"],
+   ["риба","вода","літо","небо","сова","човен","вудка","річка","ставок"]]},
+ 3:{bait:2,spc:1.5,pool:"аоілвнмкрстдупеяигзбьш",t:[
+   ["кіт","сом","рак","ліс","мак","лин","ставок","вудка"],
+   ["тиха вода","синя річка","зелений лист","мокрий човен","довга вудка"],
+   ["рибалка встає рано","окунь ховається в очереті","вода блищить на сонці"]]},
+ 4:{bait:3,spc:1.1,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєф",t:[
+   ["Окунь клює.","Тиха вода.","Ранок на озері."],
+   ["Біт ловить рибу.","Над озером туман.","Щука любить глибину."],
+   ["Вранці над озером стоїть густий туман.","Справжній рибалка не поспішає.","Карась ховається серед латаття."]]},
+ 5:{bait:3,spc:.85,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєфйґ",t:[
+   ["Файл зберігся.","Риба клює!","Пароль надійний?"],
+   ["Інформацію зберігають у файлах.","Щука чатує біля берега.","Браузер відкриває сайти."],
+   ["Надійний пароль має бути довгим і складним.","Рибалка тихо сидить на дерев'яному містку.","Операційна система керує роботою комп'ютера."]]},
+ 6:{bait:3,spc:.7,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєфйґ",t:[
+   ["Алгоритм виконано.","Клює окунь!","Змінна змінилась."],
+   ["Цикл повторює команди кілька разів.","На світанку риба клює найкраще.","Презентація складається зі слайдів."],
+   ["Умова в алгоритмі допомагає вибрати правильну дію.","Велика щука несподівано схопила блешню біля очерету.","Електронна таблиця сама обчислює формули й будує діаграми."]]}
+};
+// Види риб: ярус (довжина тексту), вага, кольори, візерунок
+const FISH = [
+ {id:"plitka",n:"Плітка",tier:0,w:[.1,.4],c:["#5c6f80","#e8eef3"],p:"plain",r:12},
+ {id:"karas",n:"Карась",tier:0,w:[.2,.8],c:["#8a6418","#f2d27a"],p:"plain",r:12},
+ {id:"okun",n:"Окунь",tier:0,w:[.2,.9],c:["#3f5a1e","#d9e3a0"],p:"stripes",r:10,fin:"#e8592c"},
+ {id:"lyashch",n:"Лящ",tier:1,w:[.8,2.5],c:["#5b4b2e","#d8c9a4"],p:"plain",r:8},
+ {id:"korop",n:"Короп",tier:1,w:[1,5],c:["#6b4510","#e2b257"],p:"scales",r:8},
+ {id:"sudak",n:"Судак",tier:1,w:[1,4],c:["#4b5548","#d7dccd"],p:"stripes",r:6},
+ {id:"shchuka",n:"Щука",tier:2,w:[2,8],c:["#2f4a22","#dfe8b8"],p:"spots",r:6,long:1.45},
+ {id:"som",n:"Сом",tier:2,w:[8,30],c:["#2c2a22","#a59c86"],p:"spots",r:2,big:1.6,rare:1},
+ {id:"zolota",n:"Золота рибка",tier:2,w:[.1,.2],c:["#c2410c","#ffd166"],p:"plain",r:1.5,rare:1,gold:1}
+];
+
+/* ================== ЗВУК (Web Audio, вимкнено за замовчуванням) ================== */
+let AC=null, soundOn=ls.get("ryb-sound",false);
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function tone(f,d,type,vol,slide){ if(!soundOn) return; const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.value=f; if(slide) o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d); g.gain.value=vol||.12; g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
+function noise(d,vol,freq){ if(!soundOn) return; const a=ac(); if(!a) return; const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*(1-i/x.length); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq||900; const g=a.createGain(); g.gain.value=vol||.25; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const SFX={ plop:()=>{noise(.25,.3,700);tone(320,.18,"sine",.08,120)}, nibble:()=>tone(660,.08,"triangle",.06), bell:()=>{tone(1318,.6,"sine",.1);setTimeout(()=>tone(1760,.5,"sine",.07),90)}, click:()=>tone(1900,.03,"square",.03), bad:()=>tone(160,.15,"sawtooth",.06), splash:()=>noise(.6,.35,1400), win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.09),i*110)), lose:()=>tone(400,.5,"sine",.08,120) };
+
+/* ================== СЦЕНА ================== */
+const canvas = $("#gl");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:"high-performance"}); }
+catch(e){ $("#nogl").hidden=false; throw e; }
+let PR = Math.min(window.devicePixelRatio||1, 1.5);
+renderer.setPixelRatio(PR);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(52, 1, .1, 900);
+const CAM0 = new THREE.Vector3(0, 2.35, 7.2);
+camera.position.copy(CAM0); camera.lookAt(0, .7, -6);
+
+const SUN = new THREE.Vector3(-.45, .2, -1).normalize();
+const HOR = new THREE.Color("#ffd9b0"), TOP = new THREE.Color("#4a86c9"), FOGC = new THREE.Color("#e9d6c0");
+scene.fog = new THREE.Fog(FOGC, 35, 230);
+
+// Небо
+const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
+ side:THREE.BackSide, depthWrite:false, fog:false,
+ uniforms:{uTop:{value:TOP},uHor:{value:HOR},uSun:{value:SUN}},
+ vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform vec3 uTop,uHor,uSun;varying vec3 vD;void main(){float y=max(vD.y,0.);vec3 c=mix(uHor,uTop,pow(y,.55));float s=max(dot(normalize(vD),uSun),0.);c+=vec3(1.,.8,.55)*pow(s,350.)*3.+vec3(1.,.7,.45)*pow(s,8.)*.35;gl_FragColor=vec4(c,1.);}`
+}));
+scene.add(sky);
+
+// Світло
+scene.add(new THREE.HemisphereLight("#cfe6ff", "#4a5a3a", 1.1));
+const sun = new THREE.DirectionalLight("#ffe2bd", 2.2); sun.position.copy(SUN).multiplyScalar(50).setY(30); scene.add(sun);
+
+// Вода (хвилі в шейдері; та сама функція h() у JS для поплавця)
+const W = (x,z,t)=> Math.sin(x*.35+t*1.1)*.12 + Math.sin(z*.5+t*1.4)*.08 + Math.sin((x+z)*.9+t*2.1)*.04 + Math.sin((x*1.7-z*1.3)+t*2.7)*.025;
+const waterU = {uT:{value:0},uSun:{value:SUN},uDeep:{value:new THREE.Color("#0f3b4f")},uShal:{value:new THREE.Color("#2f7f86")},uSky:{value:TOP},uHor:{value:HOR},uFog:{value:FOGC},uFN:{value:35},uFF:{value:230},uRip:{value:new THREE.Vector4(0,0,-99,0)}};
+const water = new THREE.Mesh(new THREE.PlaneGeometry(600, 600, 160, 160), new THREE.ShaderMaterial({
+ uniforms:waterU, fog:false,
+ vertexShader:`uniform float uT;uniform vec4 uRip;varying vec3 vW;varying vec3 vN;
+ float h(vec2 p){float r=0.;float d=distance(p,uRip.xy);float a=uT-uRip.z;if(a>0.&&a<3.)r=sin(d*7.-a*9.)*.06*exp(-d*.6)*(1.-a/3.)*smoothstep(a*3.2+.3,a*3.2-.6,d);
+  return sin(p.x*.35+uT*1.1)*.12+sin(p.y*.5+uT*1.4)*.08+sin((p.x+p.y)*.9+uT*2.1)*.04+sin((p.x*1.7-p.y*1.3)+uT*2.7)*.025+r;}
+ void main(){vec4 w=modelMatrix*vec4(position,1.);float e=.06;float y=h(w.xz);float hx=h(w.xz+vec2(e,0.))-y;float hz=h(w.xz+vec2(0.,e))-y;vN=normalize(vec3(-hx/e,1.,-hz/e));w.y+=y;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uT,uFN,uFF;uniform vec3 uSun,uDeep,uShal,uSky,uHor,uFog;varying vec3 vW;varying vec3 vN;
+ void main(){vec3 v=normalize(cameraPosition-vW);vec2 q=vW.xz;
+  vec3 n=normalize(vN+vec3(sin(q.x*6.+uT*3.)*.03+sin(q.y*9.-uT*2.3)*.02,0.,cos(q.y*7.+uT*2.6)*.03+sin(q.x*11.+uT*1.7)*.02));
+  float fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);vec3 sk=mix(uHor,uSky,clamp(r.y*1.6,0.,1.));
+  vec3 c=mix(uShal,uDeep,clamp(length(q-vec2(0.,6.))/40.,0.,1.));c=mix(c,sk,clamp(fr*.9+.12,0.,1.));
+  float sp=pow(max(dot(r,uSun),0.),260.)*2.2+pow(max(dot(r,uSun),0.),20.)*.18;c+=vec3(1.,.85,.6)*sp;
+  float d=distance(cameraPosition,vW);c=mix(c,uFog,smoothstep(uFN,uFF,d));gl_FragColor=vec4(c,1.);}`
+}));
+water.rotation.x = -Math.PI/2; scene.add(water);
+
+// Пагорби й ліс
+const hillM = new THREE.MeshStandardMaterial({color:"#557a4c", roughness:1, flatShading:true});
+for(let i=0;i<9;i++){ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1), hillM); const x=-150+i*38+Math.random()*12; m.scale.set(26+Math.random()*16, 7+Math.random()*9, 14+Math.random()*6); m.position.set(x,-2,-120-Math.random()*25); scene.add(m); }
+const treeG = new THREE.ConeGeometry(1,3.4,7); treeG.translate(0,1.7,0);
+const trees = new THREE.InstancedMesh(treeG, new THREE.MeshStandardMaterial({color:"#2f5233",roughness:.9,flatShading:true}), 340);
+const tm = new THREE.Matrix4(), tq=new THREE.Quaternion(), ts=new THREE.Vector3(), tp=new THREE.Vector3();
+for(let i=0;i<340;i++){ const x=-110+Math.random()*220, z=-62-Math.random()*26; const s=1+Math.random()*1.6; ts.set(s*1.2,s*(1.4+Math.random()*.8),s*1.2); tp.set(x,-.3,z); tm.compose(tp,tq,ts); trees.setMatrixAt(i,tm); trees.setColorAt(i,new THREE.Color().setHSL(.31+Math.random()*.06,.4,.24+Math.random()*.12)); }
+scene.add(trees);
+// Бічні береги
+const bankM = new THREE.MeshStandardMaterial({color:"#5f7d3a",roughness:1,flatShading:true});
+[[-15,-6],[16,-9]].forEach(([x,z])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),bankM);b.scale.set(9,1.3,16);b.position.set(x,-.6,z);scene.add(b)});
+// Очерет
+const reedG = new THREE.CylinderGeometry(.018,.03,1,4); reedG.translate(0,.5,0);
+const reeds = new THREE.InstancedMesh(reedG, new THREE.MeshStandardMaterial({color:"#7c8a3c",roughness:.8}), 220);
+const headG = new THREE.CapsuleGeometry(.04,.18,3,6); const heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({color:"#5a3a1e",roughness:.9}), 60);
+const REED=[]; for(let i=0;i<220;i++){ const side=i%2?1:-1; const x=side*(5.2+Math.random()*4.5), z=1.5-Math.random()*13, h=1.1+Math.random()*1.4; REED.push({x,z,h,ph:Math.random()*6,head:i<60}); }
+function placeReeds(t){ for(let i=0;i<REED.length;i++){ const r=REED[i]; const sw=Math.sin(t*1.3+r.ph)*.07+Math.sin(t*.4+r.x)*.04; tq.setFromEuler(new THREE.Euler(sw,0,sw*.6)); ts.set(1,r.h,1); tp.set(r.x,-.1,r.z); tm.compose(tp,tq,ts); reeds.setMatrixAt(i,tm);
+  if(r.head){ const hp=new THREE.Vector3(0,r.h*.92,0).applyQuaternion(tq).add(tp); ts.set(1,1,1); tm.compose(hp,tq,ts); heads.setMatrixAt(i,tm); } }
+ reeds.instanceMatrix.needsUpdate=true; heads.instanceMatrix.needsUpdate=true; }
+scene.add(reeds, heads);
+// Латаття
+const padM = new THREE.MeshStandardMaterial({color:"#3f7f3a",roughness:.7,side:THREE.DoubleSide});
+const PADS=[]; for(let i=0;i<14;i++){ const g=new THREE.CircleGeometry(.35+Math.random()*.25,20,.35,Math.PI*2-.5); const m=new THREE.Mesh(g,padM); m.rotation.x=-Math.PI/2; m.rotation.z=Math.random()*6; const x=(i%2?1:-1)*(2.8+Math.random()*3), z=-1-Math.random()*9; m.position.set(x,0,z); scene.add(m); PADS.push(m);
+ if(i%4===0){ const f=new THREE.Mesh(new THREE.ConeGeometry(.12,.14,8,1,true),new THREE.MeshStandardMaterial({color:"#fff5f8",side:THREE.DoubleSide,emissive:"#553344",emissiveIntensity:.2})); f.position.y=.06; f.rotation.x=Math.PI; m.add(f); f.rotation.set(Math.PI/2,0,0); } }
+// Місток
+const woodM = new THREE.MeshStandardMaterial({color:"#8a5a33",roughness:.85});
+for(let i=0;i<14;i++){ const p=new THREE.Mesh(new THREE.BoxGeometry(2.6,.08,.3),woodM.clone()); p.material.color.offsetHSL(0,0,(Math.random()-.5)*.08); p.position.set(0,.45,9.6-i*.34); scene.add(p); }
+[[-1.2,5.3],[1.2,5.3],[-1.2,8],[1.2,8]].forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,2.2,8),woodM);c.position.set(x,-.5,z);scene.add(c)});
+// Хмари
+function softTex(){ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"); for(let i=0;i<14;i++){ const x=30+Math.random()*68,y=45+Math.random()*38;const r=Math.min(14+Math.random()*24,x-2,126-x,y-2,126-y); const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,"rgba(255,255,255,.9)"); gr.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+const CLOUDS=[]; for(let i=0;i<9;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex(),transparent:true,opacity:.85,fog:false,depthWrite:false,color:"#fff4ea"})); s.scale.set(70+Math.random()*50,30+Math.random()*16,1); s.position.set(-220+i*55+Math.random()*20,45+Math.random()*35,-300-Math.random()*60); scene.add(s); CLOUDS.push(s); }
+// Птахи
+const BIRDS=[]; for(let i=0;i<4;i++){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([-.6,0,0, 0,0,0, 0,0,0, .6,0,0],3)); const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#2b2b33",fog:false})); l.position.set(-60-i*9,24+i*2.5,-90-i*4); l.scale.setScalar(1.6); scene.add(l); BIRDS.push({l,ph:i*1.3}); }
+
+// Вудка, волосінь, поплавець
+const rod = new THREE.Group(); scene.add(rod);
+const rodLen = 4.6;
+const rodMesh = new THREE.Mesh(new THREE.CylinderGeometry(.012,.032,rodLen,8), new THREE.MeshStandardMaterial({color:"#7a4a24",roughness:.45,metalness:.15})); rodMesh.position.y=rodLen/2; rod.add(rodMesh);
+const reel = new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.08,16), new THREE.MeshStandardMaterial({color:"#9aa3ad",metalness:.8,roughness:.3})); reel.rotation.z=Math.PI/2; reel.position.set(.06,.6,0); rod.add(reel);
+rod.position.set(1.45, .55, 6.4); rod.rotation.set(-1.05, .32, .16);
+const tip = new THREE.Object3D(); tip.position.y = rodLen; rod.add(tip);
+const LINE_N = 40; const lineG = new THREE.BufferGeometry(); lineG.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(LINE_N*3),3));
+const line = new THREE.Line(lineG, new THREE.LineBasicMaterial({color:"#f1f1f1",transparent:true,opacity:.75})); scene.add(line);
+const bob = new THREE.Group(); scene.add(bob);
+const bt = new THREE.Mesh(new THREE.SphereGeometry(.09,16,8,0,Math.PI*2,0,Math.PI/2), new THREE.MeshStandardMaterial({color:"#ff2d2d",roughness:.4,emissive:"#550000"}));
+const bb = new THREE.Mesh(new THREE.SphereGeometry(.09,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2), new THREE.MeshStandardMaterial({color:"#ffffff",roughness:.4}));
+const bs = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.16,6), new THREE.MeshStandardMaterial({color:"#ff2d2d"})); bs.position.y=.14;
+bob.add(bt,bb,bs); bob.scale.setScalar(2.2);
+// Тінь риби під водою
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(.5,24), new THREE.MeshBasicMaterial({color:"#06212b",transparent:true,opacity:0,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2; shadow.scale.set(1.8,.6,1); scene.add(shadow);
+// Бризки
+const SPL_N=140; const splG=new THREE.BufferGeometry(); const splP=new Float32Array(SPL_N*3), splV=new Float32Array(SPL_N*3), splL=new Float32Array(SPL_N);
+splG.setAttribute("position",new THREE.BufferAttribute(splP,3));
+const dotC=document.createElement("canvas"); dotC.width=dotC.height=32; { const g=dotC.getContext("2d"),gr=g.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gr; g.fillRect(0,0,32,32); }
+const splash = new THREE.Points(splG, new THREE.PointsMaterial({size:.12,map:new THREE.CanvasTexture(dotC),transparent:true,depthWrite:false,color:"#e6f6ff"})); scene.add(splash);
+let splI=0; function doSplash(p,n,pow){ for(let k=0;k<n;k++){ const i=(splI++)%SPL_N; splP[i*3]=p.x; splP[i*3+1]=p.y+.02; splP[i*3+2]=p.z; const a=Math.random()*6.28, s=(.6+Math.random())*(pow||1); splV[i*3]=Math.cos(a)*s*.9; splV[i*3+1]=1.6+Math.random()*2.2*(pow||1); splV[i*3+2]=Math.sin(a)*s*.9; splL[i]=1; } }
+const RINGS=[]; function ring(p){ const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.6,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(p.x,.03,p.z); m.scale.setScalar(.1); scene.add(m); RINGS.push({m,t:0}); waterU.uRip.value.set(p.x,p.z,clock.getElapsedTime(),0); }
+
+// Модель риби
+function fishTex(F){ const c=document.createElement("canvas"); c.width=256; c.height=128; const g=c.getContext("2d"); const gr=g.createLinearGradient(0,0,0,128); gr.addColorStop(0,F.c[0]); gr.addColorStop(.55,F.c[1]); gr.addColorStop(1,"#f8f8f2"); g.fillStyle=gr; g.fillRect(0,0,256,128);
+ if(F.p==="stripes"){ g.fillStyle="rgba(20,30,10,.55)"; for(let i=0;i<7;i++){ g.fillRect(18+i*34,0,12,62); } }
+ if(F.p==="spots"){ g.fillStyle="rgba(230,240,190,.55)"; for(let i=0;i<60;i++){ g.beginPath(); g.ellipse(Math.random()*256,10+Math.random()*60,4+Math.random()*5,2.5+Math.random()*3,0,0,7); g.fill(); } }
+ if(F.p==="scales"){ g.strokeStyle="rgba(80,40,0,.35)"; g.lineWidth=2; for(let y=6;y<90;y+=10) for(let x=(y/10%2)*8;x<256;x+=16){ g.beginPath(); g.arc(x,y,8,0,Math.PI); g.stroke(); } }
+ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function makeFish(F){ const g=new THREE.Group(); const L=(F.long||1)*(F.big||1);
+ const mat=new THREE.MeshStandardMaterial({map:fishTex(F),roughness:.35,metalness:F.gold?.6:.25,emissive:F.gold?"#7a2e00":"#000000",emissiveIntensity:F.gold?.35:0});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.5,32,16),mat); body.scale.set(1.6*L,.62*(F.big||1)*(F.long?.8:1),.42*(F.big||1)); g.add(body);
+ const finM=new THREE.MeshStandardMaterial({color:F.fin||F.c[0],roughness:.6,side:THREE.DoubleSide,transparent:true,opacity:.92});
+ const tail=new THREE.Group(); const tm1=new THREE.Mesh(new THREE.ConeGeometry(.32*(F.big||1),.55,3),finM); tm1.rotation.z=-Math.PI/2; tm1.scale.z=.15; tm1.position.x=-.25; tail.add(tm1); tail.position.x=-.78*L; g.add(tail);
+ const dor=new THREE.Mesh(new THREE.ConeGeometry(.16,.36,3),finM); dor.scale.z=.12; dor.position.set(.05,.3*(F.big||1),0); dor.rotation.z=-.3; g.add(dor);
+ [-1,1].forEach(s=>{ const e=new THREE.Mesh(new THREE.SphereGeometry(.05,12,8),new THREE.MeshStandardMaterial({color:"#111",roughness:.2})); e.position.set(.58*L,.07,s*.15*(F.big||1)); g.add(e); const w=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshStandardMaterial({color:"#f3f3e8"})); w.position.copy(e.position).add(new THREE.Vector3(-.01,0,-s*.012)); g.add(w); });
+ if(F.id==="som"){ [-1,1].forEach(s=>{ const w=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.6,4),finM); w.position.set(.85*L,-.02,s*.12); w.rotation.set(s*.6,0,-1.1); g.add(w); }); }
+ g.userData.tail=tail; return g; }
+
+/* ================== СТАН ГРИ ================== */
+let K = +(new URLSearchParams(location.search).get("k")) || ls.get("ryb-k",3); if(!GR[K]) K=3;
+const SAVE = ls.get("ryb-save",{caught:{},total:0,lost:0,best:{}});
+let state="idle", bait="", baitPos=0, text="", pos=0, errs=0, tLeft=0, tMax=0, curF=null, fish=null, fishT=0, castT=0, nibble=0, t0Reel=0;
+const bobTarget=new THREE.Vector3(0,0,-9), bobPos=new THREE.Vector3(0,0,-9);
+const clock=new THREE.Clock();
+const ui={ msg:$("#msg"), tgt:$("#tgt"), hint:$("#hint"), bar:$("#bar"), barI:$("#bar i"), btn:$("#cast"), lay:$("#lay") };
+
+function pickFish(){ const r=Math.random(); const tier = K<=2 ? (r<.62?0:r<.92?1:2) : K===3 ? (r<.45?0:r<.85?1:2) : (r<.35?0:r<.75?1:2);
+ let pool=FISH.filter(f=>f.tier===tier); const tot=pool.reduce((s,f)=>s+f.r,0); let x=Math.random()*tot; for(const f of pool){ x-=f.r; if(x<=0) return f; } return pool[0]; }
+function pickText(F){ const arr=GR[K].t[F.tier]; const weak=weakLetters(4); const scored=arr.map(s=>({s,w:[...s.toLowerCase()].filter(c=>weak.includes(c)).length+Math.random()*1.5})); scored.sort((a,b)=>b.w-a.w); return scored[0].s; }
+function pickBait(){ const n=GR[K].bait; const pool=[...GR[K].pool]; const weak=weakLetters(4).filter(c=>pool.includes(c)); let s=""; for(let i=0;i<n;i++){ const p=(weak.length&&Math.random()<.45)?weak:pool; s+=p[Math.floor(Math.random()*p.length)]; } return s; }
+
+function paintTarget(str,p,cls){ ui.tgt.className="tgt"+(cls?" "+cls:""); ui.tgt.innerHTML=[...str].map((c,i)=>`<span class="${i<p?"d":i===p?"c":""}">${c===" "?"&nbsp;":c.replace(/[<&]/g,"")}</span>`).join(""); hintFor(str[p]); }
+function hintFor(ch){ if(ch==null){ ui.hint.textContent=""; return; } const t=codeFor(ch); if(!t){ ui.hint.textContent=""; return; } const f=FG[t.c]; ui.hint.innerHTML=`Наступна: <b>${ch===" "?"Пробіл":ch.toUpperCase()}</b>${t.sh?" + Shift":""}${f?` · ${FING[f]}`:""}`; }
+function say(t,bad){ ui.msg.textContent=t; ui.msg.className="msg"+(bad?" bad":""); }
+
+function cast(){ if(state!=="idle"&&state!=="done") return; ac(); clearFish(); $("#card").hidden=true;
+ state="cast"; castT=0; bobTarget.set((Math.random()-.5)*4.5,0,-7.5-Math.random()*5); ui.btn.hidden=true; say("Закидаємо вудку…"); ui.tgt.innerHTML=""; ui.hint.textContent=""; ui.bar.hidden=true; }
+function startWait(){ state="wait"; bait=pickBait(); baitPos=0; nibble=0; curF=pickFish(); say("Набери приманку — і риба почне клювати 🪱"); paintTarget(bait,0,"bait");
+ shadow.material.opacity=0; shadow.position.set(bobPos.x+(Math.random()-.5)*6,-.04,bobPos.z-5); }
+function startReel(){ state="reel"; text=pickText(curF); pos=0; errs=0; tMax=4+text.length*GR[K].spc*(curF.rare?.85:1); tLeft=tMax; t0Reel=performance.now();
+ SFX.bell(); say(`🎣 Клює! ${curF.rare?"Це щось велике! ":""}Тягни — набирай швидко:`); paintTarget(text,0,"reel"); ui.bar.hidden=false;
+ fish=makeFish(curF); fish.position.set(bobPos.x,-.35,bobPos.z); fish.scale.setScalar(.01); scene.add(fish); fishT=0; doSplash(bobPos,18,.6); ring(bobPos); SFX.splash(); }
+function caught(){ state="jump"; fishT=0; SFX.win(); const w=+(curF.w[0]+Math.random()*(curF.w[1]-curF.w[0])).toFixed(curF.w[1]<1?2:1);
+ const sec=(performance.now()-t0Reel)/1000, cpm=Math.round(text.length/sec*60);
+ const rec=SAVE.caught[curF.id]||{n:0,best:0}; rec.n++; const isRec=w>rec.best; rec.best=Math.max(rec.best,w); SAVE.caught[curF.id]=rec; SAVE.total++; SAVE.best.cpm=Math.max(SAVE.best.cpm||0,cpm); ls.set("ryb-save",SAVE);
+ doSplash(fish.position,60,1.2); ring(fish.position); SFX.splash(); ui.bar.hidden=true; ui.hint.textContent="";
+ setTimeout(()=>{ showCard(curF,w,cpm,isRec,rec.n===1); },900); updHud(); }
+function lost(why){ state="lose"; fishT=0; SAVE.lost++; ls.set("ryb-save",SAVE); SFX.lose(); SFX.splash(); doSplash(fish?fish.position:bobPos,50,1); ring(fish?fish.position:bobPos);
+ say(why||"Ех, зірвалася! 🐟💨 Спробуй ще раз — закинь вудку.",true); ui.tgt.innerHTML=""; ui.bar.hidden=true; ui.hint.textContent=""; setTimeout(()=>{ state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути знову"; ui.btn.focus(); },1600); }
+function clearFish(){ if(fish){ scene.remove(fish); fish=null; } }
+function showCard(F,w,cpm,isRec,isNew){ const c=$("#card"); c.hidden=false;
+ c.className="ov low";c.innerHTML=`<div class="cd"><div class="ct">${isNew?"🆕 Новий вид у колекції!":isRec?"🏆 Рекорд!":"Улов!"}</div><div class="cn">${F.n}</div><div class="cw">${w} кг</div><div class="cs">Швидкість ${cpm} знаків/хв · помилок ${errs}</div><button type="button" id="cNext">🎣 Ловити далі <small>Пробіл / Enter</small></button></div>`;
+ $("#cNext").onclick=()=>{ c.hidden=true; state="done"; cast(); }; state="card"; say(""); ui.tgt.innerHTML=""; }
+
+/* ================== ВВІД ================== */
+function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok=ch.toLowerCase()===need; stat(need,ok); flashKey(ok);
+   if(ok){ baitPos++; nibble=1; SFX.nibble(); paintTarget(bait,baitPos,"bait"); shadow.material.opacity=Math.min(.42,.12+baitPos/bait.length*.3); if(baitPos>=bait.length) setTimeout(startReel,350); else say("Поплавець смикнувся… ще!"); }
+   else { say("Риба принюхується… Шукай літеру "+need.toUpperCase(),true); }
+   return; }
+ if(state==="reel"){ const need=text[pos]; const ok=ch===need; stat(need,ok); flashKey(ok);
+   if(ok){ pos++; SFX.click(); paintTarget(text,pos,"reel"); if(pos>=text.length) caught(); }
+   else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(6,Math.round(text.length*.35))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
+ } }
+function flashKey(ok){ ui.tgt.style.boxShadow=ok?"0 0 0 3px #40c05788":"0 0 0 3px #fa525288"; clearTimeout(flashKey.h); flashKey.h=setTimeout(()=>ui.tgt.style.boxShadow="",180); }
+document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.target&&/SELECT|INPUT/.test(e.target.tagName)&&e.target.id!=="mob") return;
+ if((e.code==="Space"||e.code==="Enter")&&(state==="idle"||state==="done"||state==="card")){ e.preventDefault(); if(state==="card") $("#cNext").click(); else cast(); return; }
+ if(state!=="wait"&&state!=="reel") return;
+ let ch=null; const k=e.key;
+ if(k&&k.length===1){ if(/[a-z]/i.test(k)&&UA[e.code]){ const caps=e.getModifierState&&e.getModifierState("CapsLock"); const u=UA[e.code]; ch=/[а-яіїєґ]/.test(u)?((e.shiftKey!==caps)?u.toUpperCase():u):(e.shiftKey&&SH[e.code]?SH[e.code]:u); ui.lay.textContent="Перемкни розкладку на УКР: Alt + Shift або Win + Пробіл"; }
+  else { ch=/[ʼ’`]/.test(k)?"'":k; if(/[а-яіїєґ]/i.test(k)) ui.lay.textContent=""; } }
+ if(ch==null) return; e.preventDefault(); onChar(ch,e.code); });
+const mob=$("#mob"); mob.addEventListener("input",()=>{ const v=mob.value; mob.value=""; for(const c of v) onChar(/[ʼ’`]/.test(c)?"'":c); });
+$("#stage").addEventListener("pointerdown",()=>{ if(matchMedia("(pointer:coarse)").matches&&(state==="wait"||state==="reel")) mob.focus(); });
+ui.btn.onclick=()=>{ cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); };
+
+/* ================== HUD ================== */
+const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
+const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); ac(); SFX.nibble(); };
+function updHud(){ $("#cnt").textContent=SAVE.total; }
+$("#col").onclick=()=>{ const m=$("#colm"); m.hidden=false; const got=FISH.filter(f=>SAVE.caught[f.id]).length;
+ m.innerHTML=`<div class="cd wide"><div class="ct">🐟 Мій садок · ${got} з ${FISH.length} видів</div><div class="grid">${FISH.map(f=>{const r=SAVE.caught[f.id];return`<div class="fc ${r?"":"un"}" style="--a:${f.c[0]};--b:${f.c[1]}"><i></i><b>${r?f.n:"???"}</b><small>${r?`спіймано: ${r.n} · рекорд ${r.best} кг`:(f.rare?"рідкісна":"ще не спіймано")}</small></div>`}).join("")}</div><div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div><button type="button" id="colX">Закрити</button></div>`;
+ $("#colX").onclick=()=>m.hidden=true; };
+updHud();
+
+/* ================== ЦИКЛ АНІМАЦІЇ ================== */
+let camShake=0, fpsAcc=0, fpsN=0, lowQ=false;
+const tmpV=new THREE.Vector3(), tipW=new THREE.Vector3();
+function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w/h<1 ? 68 : 52; camera.updateProjectionMatrix(); }
+window.addEventListener("resize",resize); resize();
+function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
+ const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime; waterU.uT.value=t;
+ // автоякість
+ fpsAcc+=dt; fpsN++; if(fpsAcc>3){ const fps=fpsN/fpsAcc; if(fps<32&&!lowQ){ lowQ=true; renderer.setPixelRatio(1); resize(); } fpsAcc=0; fpsN=0; }
+ placeReeds(t); CLOUDS.forEach((c,i)=>{ c.position.x+=dt*(.6+i*.05); if(c.position.x>260) c.position.x=-260; });
+ BIRDS.forEach(b=>{ b.l.position.x+=dt*4.5; if(b.l.position.x>80) b.l.position.x=-80; const f=Math.sin(t*7+b.ph)*.35; const p=b.l.geometry.attributes.position; p.setY(0,f); p.setY(3,f); p.needsUpdate=true; });
+ PADS.forEach((p,i)=>{ p.position.y=W(p.position.x,p.position.z,t)+.01; });
+ // камера
+ camShake=Math.max(0,camShake-dt*1.5); camera.position.set(CAM0.x+Math.sin(t*.4)*.06+(Math.random()-.5)*camShake*.12, CAM0.y+Math.sin(t*.7)*.04+(Math.random()-.5)*camShake*.12, CAM0.z); camera.lookAt(0,.7,-6);
+ // поплавець
+ if(state==="cast"){ castT+=dt/1.1; const k=Math.min(castT,1); rod.rotation.x=-.95+Math.sin(k*Math.PI)*.75; tip.getWorldPosition(tipW);
+   bobPos.lerpVectors(tipW,bobTarget,k); bobPos.y=tipW.y*(1-k)+Math.sin(k*Math.PI)*3.2*(1-k*.3); if(k>=1){ bobPos.y=0; SFX.plop(); doSplash(bobPos,14,.4); ring(bobPos); startWait(); } }
+ if(state!=="cast"){ const h=W(bobPos.x,bobPos.z,t); let dip=0;
+   if(state==="wait"){ nibble=Math.max(0,nibble-dt*3); dip=-Math.sin(nibble*Math.PI)*.12; shadow.position.lerp(tmpV.set(bobPos.x+.4,-.04,bobPos.z),dt*.4*(1+baitPos)); }
+   if(state==="reel"){ const pr=pos/text.length; dip=-.14-Math.sin(t*14)*.04; const from=bobTarget, to=tmpV.set(0,0,3.2); bobPos.x+= ((from.x+(to.x-from.x)*pr*.8)-bobPos.x)*dt*3; bobPos.z+=((from.z+(to.z-from.z)*pr*.8)-bobPos.z)*dt*3;
+     tLeft-=dt; ui.barI.style.width=Math.max(0,tLeft/tMax*100)+"%"; ui.barI.style.background=tLeft/tMax>.5?"#40c057":tLeft/tMax>.25?"#fab005":"#fa5252"; if(tLeft<=0) lost("Не встиг — риба зірвалася з гачка! 🐟💨"); }
+   bob.position.set(bobPos.x,h+dip+.02,bobPos.z); bob.rotation.z=Math.sin(t*2)*.08; bob.visible = !(state==="jump"||state==="card");
+   if(state==="idle"||state==="done"){ bob.visible=state==="done"&&false; } }
+ else { bob.position.copy(bobPos); bob.visible=true; }
+ if(state==="idle"){ bob.visible=false; }
+ shadow.material.opacity = state==="wait" ? shadow.material.opacity : Math.max(0,shadow.material.opacity-dt);
+ // риба
+ if(fish){ fishT+=dt; const tl=fish.userData.tail; tl.rotation.y=Math.sin(t*(state==="reel"?16:9))*.55;
+   if(state==="reel"){ fish.scale.setScalar(Math.min(1,fish.scale.x+dt*3)); fish.position.lerp(tmpV.set(bobPos.x+Math.sin(t*3)*.25,-.32+Math.sin(t*5)*.05,bobPos.z-.25),dt*4); fish.rotation.y=Math.atan2(-(fish.position.x-0),(fish.position.z-6))+Math.sin(t*4)*.3+Math.PI/2; fish.rotation.z=Math.sin(t*6)*.15; }
+   if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=new THREE.Vector3(-.1,2.6,3.6); fish.scale.setScalar(1-k*.35); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; fish.rotation.set(0,.35*Math.sin(t*1.5)*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
+   if(state==="lose"){ const k=Math.min(fishT/1.2,1); fish.position.y=-.3+Math.sin(k*Math.PI)*1.4; fish.position.z-=dt*3; fish.rotation.z=k*3; if(k>=1) clearFish(); } }
+ // вудка гнеться
+ const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tLeft/tMax)*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
+ reel.rotation.x += state==="reel"&&pos>0 ? dt*18 : 0;
+ // волосінь
+ tip.getWorldPosition(tipW); const end = (state==="jump"||state==="card")&&fish ? fish.position : bob.position; const lp=line.geometry.attributes.position; const sag = state==="reel"?.05: state==="cast"?.2:.7;
+ line.visible = state!=="idle";
+ for(let i=0;i<LINE_N;i++){ const a=i/(LINE_N-1); lp.setXYZ(i, tipW.x+(end.x-tipW.x)*a, tipW.y+(end.y+.16-tipW.y)*a - Math.sin(a*Math.PI)*sag, tipW.z+(end.z-tipW.z)*a); } lp.needsUpdate=true;
+ // бризки й кола
+ for(let i=0;i<SPL_N;i++){ if(splL[i]<=0){ splP[i*3+1]=-50; continue; } splL[i]-=dt*.9; splV[i*3+1]-=9.8*dt; splP[i*3]+=splV[i*3]*dt; splP[i*3+1]+=splV[i*3+1]*dt; splP[i*3+2]+=splV[i*3+2]*dt; if(splP[i*3+1]<0) splL[i]=0; } splG.attributes.position.needsUpdate=true;
+ for(let i=RINGS.length-1;i>=0;i--){ const r=RINGS[i]; r.t+=dt; r.m.scale.setScalar(.15+r.t*1.6); r.m.material.opacity=.55*(1-r.t/1.4); if(r.t>1.4){ scene.remove(r.m); RINGS.splice(i,1); } }
+ renderer.render(scene,camera); }
+say("Натисни «Закинути вудку» або Пробіл 🎣"); loop();
+window.__ryb={get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};

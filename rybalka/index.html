@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Рибалка — 3D-гра на швидкість друку для 2–6 класу</title>
+<meta name="description" content="3D-гра «Рибалка»: набери літери-приманку — почнеться покльовка, а щоб витягнути рибу, швидко надрукуй слово чи речення. Колекція риб, рекорди, підказки пальців. Для 2–6 класу, українською, без реєстрації.">
+<link rel="canonical" href="https://urokinfo.com.ua/rybalka/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Рибалка — 3D-гра на швидкість друку"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9cc3e6;font-family:Nunito,system-ui,sans-serif;color:#1b1e28}
+#stage{position:fixed;inset:0}#gl{width:100%;height:100%;display:block;touch-action:manipulation}
+.top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:10px 12px;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);border-radius:999px;box-shadow:0 4px 18px #0002}
+.top a.home{padding:8px 14px;font-weight:800;color:#1b1e28;text-decoration:none}.top h1{margin:0;padding:6px 14px;font:800 18px Unbounded,sans-serif;color:#0b4b6f}
+.sp{flex:1}.top select,.top button{border:0;background:none;font:800 15px Nunito,sans-serif;padding:8px 12px;color:#1b1e28;cursor:pointer}
+.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(860px,94vw);z-index:5;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.msg{font:800 clamp(16px,2.4vw,20px) Nunito,sans-serif;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border-radius:14px;padding:6px 14px;box-shadow:0 4px 16px #0002}.msg.bad{color:#c92a2a}
+.tgt{font:800 clamp(24px,4.6vw,44px)/1.3 "JetBrains Mono",monospace;background:rgba(255,255,255,.92);border-radius:18px;padding:8px 18px;box-shadow:0 8px 30px #0003;max-width:100%;word-break:break-word;transition:box-shadow .15s}
+.tgt:empty{display:none}.tgt.bait{background:#fff7d6;border:3px dashed #e8a317}.tgt .d{color:#2b8a3e}.tgt .c{background:#ffe066;border-radius:6px;box-shadow:0 0 0 2px #f08c00}
+.tgt.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hint{font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 3px #0009;min-height:1.2em}.hint b{font-size:18px}
+.lay{font-weight:800;font-size:14px;color:#ffe3e3;text-shadow:0 1px 3px #000a;min-height:1em}
+.bar{width:min(520px,90%);height:14px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;box-shadow:inset 0 1px 3px #0005}.bar i{display:block;height:100%;width:100%;background:#40c057;transition:width .1s linear}
+#cast{font:800 22px Unbounded,sans-serif;border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(#ffb020,#f08c00);color:#2a1a00;box-shadow:0 6px 0 #b35c00,0 10px 24px #0004;cursor:pointer}
+#cast:active{transform:translateY(3px);box-shadow:0 3px 0 #b35c00}
+.ov{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:rgba(10,30,50,.35)}
+.ov.low .cd{pointer-events:auto}.ov.low{pointer-events:none;place-items:end center;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent 55%,rgba(10,30,50,.35))}
+.cd{background:#fff;border-radius:24px;padding:22px 26px;text-align:center;box-shadow:0 20px 60px #0006;max-width:92vw;animation:pop .35s}@keyframes pop{from{transform:scale(.7);opacity:0}}
+.cd.wide{width:min(760px,94vw);max-height:86vh;overflow:auto}.ct{font-weight:800;color:#e8590c}.cn{font:800 34px Unbounded,sans-serif;color:#0b4b6f;margin:4px 0}.cw{font:800 26px "JetBrains Mono",monospace}.cs{color:#5c6375;margin:8px 0 14px}
+.cd button{font:800 18px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;background:#0b7285;color:#fff;cursor:pointer}.cd button small{opacity:.7;font-size:12px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.fc{border:2px solid #e3e6ee;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.fc i{width:90px;height:34px;border-radius:50% 40% 40% 50%/50%;background:linear-gradient(var(--a),var(--b));position:relative}
+.fc i::after{content:"";position:absolute;left:-18px;top:6px;border:11px solid transparent;border-right:20px solid var(--a)}.fc.un i{filter:brightness(0) opacity(.25)}.fc small{color:#5c6375;font-size:12px}
+.inp{position:fixed;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:9;padding:20px;text-align:center}
+@media (max-width:600px){.top h1{display:none}}
+@media (prefers-reduced-motion:reduce){.cd,.tgt.shake{animation:none}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<div id="stage"><canvas id="gl" aria-label="3D-озеро з вудкою й поплавцем"></canvas></div>
+<div class="top">
+ <a class="home glass" href="/">← urokinfo</a><h1 class="glass">🎣 Рибалка</h1><span class="sp"></span>
+ <span class="glass"><select id="ksel" aria-label="Клас"><option value="2">2 клас</option><option value="3">3 клас</option><option value="4">4 клас</option><option value="5">5 клас</option><option value="6">6 клас</option></select></span>
+ <button class="glass" id="col" type="button" title="Мій садок">🐟 <span id="cnt">0</span></button>
+ <button class="glass" id="snd" type="button" aria-label="Звук" aria-pressed="false">🔇</button>
+</div>
+<div class="panel">
+ <div class="msg" id="msg" role="status"></div>
+ <div class="tgt" id="tgt"></div>
+ <div class="bar" id="bar" hidden><i></i></div>
+ <div class="hint" id="hint"></div><div class="lay" id="lay"></div>
+ <button id="cast" type="button">🎣 Закинути вудку</button>
+</div>
+<div class="ov" id="card" hidden></div><div class="ov" id="colm" hidden></div>
+<input class="inp" id="mob" autocomplete="off" autocapitalize="off" aria-hidden="true">
+<div id="nogl" hidden><div><h2>На цьому пристрої не працює 3D-графіка 😔</h2><p>Спробуйте інший браузер (Chrome, Edge) або потренуйтеся в <a href="/seredovyshcha/klaviatura/">клавіатурному тренажері</a>.</p></div></div>
+<script type="module" src="game.js"></script>
+<script>(function(){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://urokinfo.goatcounter.com/count");document.head.appendChild(s)})();</script>
+</body></html>

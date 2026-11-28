@@ -18,6 +18,7 @@ python3 /home/claude/infohab/tools/codes.py >/dev/null
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
 node /home/claude/infohab/tools/build_lib.js >/dev/null
 python3 /home/claude/infohab/tools/post_pages.py
+python3 /home/claude/infohab/tools/topic_pages.py
 python3 /home/claude/infohab/tools/codes_apply.py
 python3 /home/claude/infohab/tools/nav_apply.py
 python3 /home/claude/infohab/tools/env_index.py

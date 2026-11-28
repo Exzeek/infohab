@@ -48,7 +48,11 @@ button{font:inherit;cursor:pointer}
  .k-wrap{flex-direction:column}
  .k-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46vh}
  .k-side.min .k-tasks,.k-side.min .story,.k-side.min .k-prog{display:none}
- .k-side.min .k-act{padding:8px 12px;grid-template-columns:1fr 1fr}
+ .k-side.min .k-act,.k-side.min .k-res{display:none}
+ .k-side.min{max-height:none}.k-side h2{cursor:pointer;padding:10px 14px}
+ .k-top{padding:6px 10px;gap:6px}.k-top .sub:not(label){display:none}.k-top h1{font-size:16px}
+ #uSpeak{bottom:62px!important}
+ html.kbd-open .k-top,html.kbd-open .k-side,html.kbd-open #uSpeak,html.kbd-open #s2pc{display:none!important}
  .k-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--ink);font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

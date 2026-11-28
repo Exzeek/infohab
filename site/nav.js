@@ -71,6 +71,15 @@ function tch(){var p=location.pathname;if(p==="/"||p==="/index.html"){var m=docu
 function tryGo(){if(document.getElementById("s2pc"))return;if(tch())go()}
 setTimeout(tryGo,2500);document.addEventListener("click",function(e){if(e.target&&e.target.id==="m-t")setTimeout(tryGo,1200)});
 }catch(e){}})();
+/* Екранна клавіатура на телефоні: тримаємо поле вводу видимим, ховаємо зайві панелі (клас html.kbd-open, змінна --kb) */
+(function(){var vv=window.visualViewport;if(!vv||window.__kbdv)return;window.__kbdv=1;var R=document.documentElement,last=0;
+function view(){var a=document.activeElement;if(!a||a===document.body)return;var t=a,st=getComputedStyle(a);
+ if(st.opacity==="0"||a.offsetWidth<4||st.pointerEvents==="none")t=document.querySelector(".target,#tgt,.tgt,.typ,.xdoc,#area,.stage,main")||a;
+ setTimeout(function(){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},80)}
+function fixed(on){var a=document.activeElement;if(on){[].forEach.call(document.querySelectorAll("body *"),function(el){if(el.offsetParent===null&&getComputedStyle(el).position!=="fixed")return;var st=getComputedStyle(el);if(st.position!=="fixed"||el.contains(a)||el.offsetHeight>innerHeight*.5)return;el.setAttribute("data-kbh",el.style.visibility||"");el.style.visibility="hidden"})}else{[].forEach.call(document.querySelectorAll("[data-kbh]"),function(el){el.style.visibility=el.getAttribute("data-kbh");el.removeAttribute("data-kbh")})}}
+function upd(){var kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px");var open=kb>120&&matchMedia("(pointer:coarse)").matches;
+ if(open!==R.classList.contains("kbd-open")){R.classList.toggle("kbd-open",open);fixed(open);if(open)view()}else if(open&&Math.abs(kb-last)>60)view();last=kb}
+vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);document.addEventListener("focusin",function(){setTimeout(upd,350)});})();
 /* Лічильник відвідувань GoatCounter: без cookies і без персональних даних. Вмикається, коли GC_ON=true. */
 (function(){var GC_ON=true,GC="https://urokinfo.goatcounter.com/count";if(!GC_ON||window.__gc||!/urokinfo\.com\.ua$/.test(location.hostname))return;window.__gc=1;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter",GC);document.head.appendChild(s)})();
 (function(){if(window.LIVE||document.getElementById("liveJs"))return;var s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";s.defer=true;document.head.appendChild(s)})();

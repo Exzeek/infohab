@@ -142,7 +142,7 @@ $("#kbw").addEventListener("click",e=>{const k=e.target.closest(".k[data-c]");if
  fire({code,shift,ctrl,alt,meta,real:false,ch:(ctrl||alt||meta)?null:charOf(code,shift,false),pd(){}});
  sticky.clear();document.querySelectorAll("#kbw .k.mod").forEach(x=>x.classList.remove("mod"))});
 $("#mob").addEventListener("input",()=>{const m=$("#mob"),v=m.value;m.value="";for(const ch of v){const t=codeFor(ch)||{c:"Space"};fire({code:t.c,shift:t.sh,ctrl:false,alt:false,meta:false,real:true,ch,pd(){}})}});
-function focusMob(){if(matchMedia("(pointer:coarse)").matches&&!/combo|editor/.test(curKind()))$("#mob").focus()}
+function focusMob(){}
 $("#tFing").onclick=function(){fing=!fing;this.setAttribute("aria-pressed",fing);drawKB()};
 $("#tHeat").onclick=function(){heat=!heat;this.setAttribute("aria-pressed",heat);if(heat)paintHeat();else document.querySelectorAll("#kbw .k").forEach(k=>k.style.boxShadow="");say(heat?"Зелений — точно, жовтий — інколи помиляєшся, червоний — потренуй цю клавішу.":"")};
 $("#tWeak").onclick=()=>{const w=weakest(5);say(w.length?"Найчастіше помиляєшся: "+w.map(c=>UA[c].toUpperCase()+" ("+Math.round(acc(c)*100)+"%)").join(", "):"Ще мало даних — потренуйся трохи, і тут з’являться твої слабкі клавіші.",!w.length)};

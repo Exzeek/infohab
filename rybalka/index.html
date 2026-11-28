@@ -12,7 +12,7 @@
 .top>*{pointer-events:auto}.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);border-radius:999px;box-shadow:0 4px 18px #0002}
 .top a.home{padding:8px 14px;font-weight:800;color:#1b1e28;text-decoration:none}.top h1{margin:0;padding:6px 14px;font:800 18px Unbounded,sans-serif;color:#0b4b6f}
 .sp{flex:1}.top select,.top button{border:0;background:none;font:800 15px Nunito,sans-serif;padding:8px 12px;color:#1b1e28;cursor:pointer}
-.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(860px,94vw);z-index:5;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kb,0px) + max(18px,env(safe-area-inset-bottom)));width:min(860px,94vw);z-index:5;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .msg{font:800 clamp(16px,2.4vw,20px) Nunito,sans-serif;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border-radius:14px;padding:6px 14px;box-shadow:0 4px 16px #0002}.msg.bad{color:#c92a2a}
 .tgt{font:800 clamp(24px,4.6vw,44px)/1.3 "JetBrains Mono",monospace;background:rgba(255,255,255,.92);border-radius:18px;padding:8px 18px;box-shadow:0 8px 30px #0003;max-width:100%;word-break:break-word;transition:box-shadow .15s}
 .tgt:empty{display:none}.tgt.bait{background:#fff7d6;border:3px dashed #e8a317}.tgt .d{color:#2b8a3e}.tgt .c{background:#ffe066;border-radius:6px;box-shadow:0 0 0 2px #f08c00}
@@ -33,6 +33,7 @@
 .inp{position:fixed;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:9;padding:20px;text-align:center}
 @media (max-width:600px){.top h1{display:none}}
+html.kbd-open .top,html.kbd-open #cast{display:none}html.kbd-open .panel{gap:4px}html.kbd-open .tgt{font-size:22px;padding:6px 12px}
 @media (prefers-reduced-motion:reduce){.cd,.tgt.shake{animation:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <div id="stage"><canvas id="gl" aria-label="3D-озеро з вудкою й поплавцем"></canvas></div>

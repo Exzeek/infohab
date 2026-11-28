@@ -95,7 +95,9 @@ function build(){
   $("#kSubmit").onclick=submit;
   $("#kRedo").onclick=()=>{S.res=null;S.tEnd=0;save();renderRes();refresh();toast("Доробляй завдання й здавай ще раз")};
   $("#kAgain").onclick=()=>{if(!confirm("Почати цей набір завдань заново? Поточна робота зникне."))return;ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)};
-  $("#kTog").onclick=()=>{side.classList.toggle("min");$("#kTog").textContent=side.classList.contains("min")?"розгорнути":"згорнути"};
+  const togSide=()=>{side.classList.toggle("min");$("#kTog").textContent=side.classList.contains("min")?"розгорнути ▴":"згорнути ▾"};
+  $("#kTog").onclick=e=>{e.stopPropagation();togSide()};side.querySelector("h2").onclick=()=>{if(matchMedia("(max-width:860px)").matches)togSide()};
+  if(matchMedia("(max-width:860px)").matches){side.classList.add("min");$("#kTog").textContent="розгорнути ▴"}
   $("#kSend").onclick=e=>{const n=$("#kName").value.trim(),c=$("#kCls").value.trim(),m=$("#kMsg");
     if(!S.res){e.preventDefault();m.textContent="Спершу натисни «Здати роботу»";return}
     if(!n||!c){e.preventDefault();m.textContent="Впиши прізвище, ім'я та клас";(n?$("#kCls"):$("#kName")).focus();return}

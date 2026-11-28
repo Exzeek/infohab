@@ -290,4 +290,6 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  for(let i=RINGS.length-1;i>=0;i--){ const r=RINGS[i]; r.t+=dt; r.m.scale.setScalar(.15+r.t*1.6); r.m.material.opacity=.55*(1-r.t/1.4); if(r.t>1.4){ scene.remove(r.m); RINGS.splice(i,1); } }
  renderer.render(scene,camera); }
 say("Натисни «Закинути вудку» або Пробіл 🎣"); loop();
+// Екранна клавіатура телефона: піднімаємо панель з текстом над клавіатурою
+(function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px");R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
 window.__ryb={get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};

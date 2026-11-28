@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Клавіатурний тренажер 2–4 клас — клавіші, пальці, комбінації, ігри</title>
+<meta name="description" content="Тренажер клавіатури для 2–4 класу українською: що робить кожна клавіша, пальці на домашньому ряду, адаптивні вправи на слабкі клавіші, кульки, гонка з роботом Бітом, комбінації Ctrl+C, Ctrl+V, Alt+Tab. Автоперевірка й оцінка.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/klaviatura/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Клавіатурний тренажер 2–4 клас"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#0b7285;--u:min(46px,calc((100vw - 34px)/15.6));--fp:#ffb3c6;--fr:#ffd8a8;--fm:#fff3a3;--fli:#b2f2bb;--fri:#a5d8ff;--fth:#e9ecef}
+@media (prefers-color-scheme:dark){:root{--acc:#66d9e8}}
+body{font-size:18px}
+.lvbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.lvbar button{border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px var(--f-body);padding:6px 12px}
+.lvbar button.done{background:var(--ok);border-color:var(--ok);color:#fff}.lvbar button.cur{border-color:var(--acc)}
+.task{padding:14px 16px 2px;font-weight:800;font-size:20px;text-align:center}.task small{display:block;color:var(--muted);font-weight:600;font-size:15px}
+.say{text-align:center;font-weight:800;min-height:1.5em;color:var(--ok);padding:0 10px}.say.bad{color:var(--bad)}
+.info{margin:8px auto;width:min(900px,96%);background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;gap:12px;align-items:center;min-height:64px}
+.info .ik{font:800 22px var(--f-mono);min-width:64px;text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.info .it{flex:1}.info .it b{display:block}.info .it small{color:var(--muted)}
+.tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tools button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 12px;font:700 14px var(--f-body)}
+.tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.kbw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px auto 18px;user-select:none;-webkit-user-select:none}
+.kb{display:flex;flex-direction:column;gap:calc(var(--u)*.1)}
+.kr{display:flex;gap:calc(var(--u)*.1)}
+.k{width:calc(var(--u)*var(--w,1) + var(--u)*.1*(var(--w,1) - 1));height:var(--u);border-radius:calc(var(--u)*.18);background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 calc(var(--u)*.36) var(--f-body);color:var(--ink);position:relative;cursor:pointer;line-height:1.05;padding:0 2px;text-align:center;transition:transform .08s}
+.k small{font-size:.62em;color:var(--muted);font-weight:700}.k .en{position:absolute;right:3px;top:1px;font-size:.5em;color:var(--muted)}
+.k.sm{height:calc(var(--u)*.7);font-size:calc(var(--u)*.28)}
+.k.bump::after{content:"";position:absolute;bottom:4px;width:30%;height:2px;border-radius:2px;background:currentColor;opacity:.6}
+.k.hi{background:#ffd43b;border-color:#f08c00;color:#222;animation:bl 1s infinite}.k.hi small,.k.hi .en{color:#5c4400}
+.k.down{transform:translateY(2px);border-color:var(--acc)}
+.k.ok{background:#8ce99a!important;color:#123}.k.no{background:#ffa8a8!important;color:#311}
+.k.mod{border-color:var(--acc);background:#c5f6fa;color:#0b4b56}
+.kb.fing .k{color:#222}.kb.fing .k small,.kb.fing .k .en{color:#555}
+@keyframes bl{50%{transform:translateY(-3px)}}
+.nav{display:flex;flex-direction:column;gap:calc(var(--u)*.1);justify-content:flex-end}
+.stage{position:relative;margin:6px auto 8px;width:min(900px,96%);height:330px;background:linear-gradient(#d0ebff,#fff9db);border-radius:22px;overflow:hidden;border:2px solid var(--line)}
+@media (prefers-color-scheme:dark){.stage{background:linear-gradient(#1b2b40,#2b2a1e)}}
+.bal{position:absolute;bottom:-90px;min-width:62px;height:76px;padding:0 10px;border-radius:40px 40px 34px 34px;display:grid;place-items:center;font:800 26px var(--f-mono);color:#222;box-shadow:inset -6px -8px 0 #0002}
+.bal::after{content:"";position:absolute;bottom:-26px;left:50%;width:1px;height:26px;background:#8888}
+.bal .t{color:#16a34a}.bal.pop{transform:scale(1.6);opacity:0;transition:.25s}
+.hud{position:absolute;left:12px;top:8px;font-weight:800;background:#fff9;border-radius:12px;padding:2px 10px;color:#222}
+.typ{text-align:center;padding:6px 10px}
+.target{font:800 clamp(24px,5vw,40px)/1.35 var(--f-mono);letter-spacing:.03em;color:#222;background:#fff;border-radius:16px;display:inline-block;padding:8px 16px;border:2px solid var(--line);max-width:100%;word-break:break-word}
+.target .d{color:#16a34a}.target .c{background:#ffe08a;border-radius:6px}.target .e{color:#dc2626;text-decoration:underline}
+.stats{color:var(--muted);text-align:center;font-weight:700;font-size:15px}
+.lay{color:var(--bad);font-weight:800;text-align:center;min-height:1.2em;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.chips span{border:2px dashed var(--line);border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}.chips span.on{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.track{position:relative;height:54px;margin:6px auto;width:min(860px,94%);background:repeating-linear-gradient(90deg,var(--surface) 0 30px,var(--bg) 30px 60px);border-radius:12px;border:2px solid var(--line)}
+.track .car{position:absolute;top:6px;font-size:34px;transition:left .2s linear}.track .fin{position:absolute;right:6px;top:8px;font-size:30px}
+.combo{font:800 clamp(22px,4vw,30px) var(--f-body);text-align:center;margin:8px 0}
+.ed{display:block;margin:8px auto;width:min(760px,94%);height:110px;font:18px/1.5 var(--f-body);border-radius:14px;border:2px solid var(--line);padding:10px;background:var(--surface);color:var(--ink)}
+.steps{width:min(760px,94%);margin:4px auto;padding:0;list-style:none}.steps li{padding:5px 10px;border-radius:10px;margin:3px 0;background:var(--surface);border:2px solid var(--line);font-weight:700}.steps li.on{border-color:var(--acc)}.steps li.ok{border-color:var(--ok);color:var(--ok)}
+.hands{display:flex;justify-content:center;gap:28px;margin:4px 0;font-size:14px;font-weight:800}.hands div{display:flex;gap:4px;align-items:flex-end}.hands i{display:block;width:22px;border-radius:10px 10px 6px 6px}
+.k.long{font-size:calc(var(--u)*.25)}
+.kbw{padding-bottom:64px}
+@media (max-width:900px){main{flex:none;overflow:visible}}
+.inp{position:absolute;opacity:0;pointer-events:none;left:0;top:0}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.k.hi,.shake{animation:none}.bal.pop{transition:none}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+ <div class="lvbar" id="lvbar"></div>
+ <div class="task" id="task"></div>
+ <div class="say" id="say" role="status"></div>
+ <div id="area"></div>
+ <div class="info" id="info"><div class="ik" id="ik">⌨️</div><div class="it" id="it"><b>Натисни будь-яку клавішу</b><small>Тут з’явиться пояснення: що вона робить і яким пальцем її натискати.</small></div></div>
+ <div class="tools"><button type="button" id="tFing" aria-pressed="false">🖐 Кольори пальців</button><button type="button" id="tHeat" aria-pressed="false">🔥 Карта помилок</button><button type="button" id="tWeak">🎯 Мої слабкі клавіші</button></div>
+ <div class="kbw" id="kbw"></div>
+ <input class="inp" id="mob" autocomplete="off" autocapitalize="off" aria-hidden="true">
+</main>
+<script src="../kit.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+/* ===== Клавіатура: фізичні коди, українська розкладка, пальці, пояснення ===== */
+const UA={Backquote:"'",KeyQ:"й",KeyW:"ц",KeyE:"у",KeyR:"к",KeyT:"е",KeyY:"н",KeyU:"г",KeyI:"ш",KeyO:"щ",KeyP:"з",BracketLeft:"х",BracketRight:"ї",Backslash:"ґ",KeyA:"ф",KeyS:"і",KeyD:"в",KeyF:"а",KeyG:"п",KeyH:"р",KeyJ:"о",KeyK:"л",KeyL:"д",Semicolon:"ж",Quote:"є",KeyZ:"я",KeyX:"ч",KeyC:"с",KeyV:"м",KeyB:"и",KeyN:"т",KeyM:"ь",Comma:"б",Period:"ю",Slash:".",Space:" ",Digit1:"1",Digit2:"2",Digit3:"3",Digit4:"4",Digit5:"5",Digit6:"6",Digit7:"7",Digit8:"8",Digit9:"9",Digit0:"0",Minus:"-",Equal:"="};
+const SH={Digit1:"!",Digit2:'"',Digit3:"№",Digit4:";",Digit5:"%",Digit6:":",Digit7:"?",Digit8:"*",Digit9:"(",Digit0:")",Minus:"_",Equal:"+",Slash:",",Backquote:"₴"};
+const EN={KeyQ:"Q",KeyW:"W",KeyE:"E",KeyR:"R",KeyT:"T",KeyY:"Y",KeyU:"U",KeyI:"I",KeyO:"O",KeyP:"P",KeyA:"A",KeyS:"S",KeyD:"D",KeyF:"F",KeyG:"G",KeyH:"H",KeyJ:"J",KeyK:"K",KeyL:"L",KeyZ:"Z",KeyX:"X",KeyC:"C",KeyV:"V",KeyB:"B",KeyN:"N",KeyM:"M"};
+const FING={lp:"лівий мізинець",lr:"лівий безіменний",lm:"лівий середній",li:"лівий вказівний",ri:"правий вказівний",rm:"правий середній",rr:"правий безіменний",rp:"правий мізинець",th:"великий палець"};
+const FCOL={lp:"--fp",rp:"--fp",lr:"--fr",rr:"--fr",lm:"--fm",rm:"--fm",li:"--fli",ri:"--fri",th:"--fth"};
+const FG={};[["lp","Backquote Digit1 KeyQ KeyA KeyZ Tab CapsLock ShiftLeft ControlLeft Escape"],["lr","Digit2 KeyW KeyS KeyX"],["lm","Digit3 KeyE KeyD KeyC"],["li","Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB"],["ri","Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM"],["rm","Digit8 KeyI KeyK Comma"],["rr","Digit9 KeyO KeyL Period"],["rp","Digit0 Minus Equal KeyP BracketLeft BracketRight Semicolon Quote Slash Backslash Enter Backspace ShiftRight ControlRight"],["th","Space AltLeft AltRight MetaLeft"]].forEach(([f,s])=>s.split(" ").forEach(c=>FG[c]=f));
+const NAME={Escape:"Esc",Backspace:"⌫ Backspace",Tab:"Tab ↹",CapsLock:"Caps Lock",Enter:"Enter ↵",ShiftLeft:"Shift ⇧",ShiftRight:"Shift ⇧",ControlLeft:"Ctrl",ControlRight:"Ctrl",MetaLeft:"Win",AltLeft:"Alt",AltRight:"Alt",Space:"Пробіл",Delete:"Delete",Home:"Home",End:"End",PageUp:"PgUp",PageDown:"PgDn",ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",PrintScreen:"PrtSc"};
+const WHAT={Escape:"«Втеча»: скасовує або закриває — меню, вікно, повноекранний режим.",F1:"Відкриває довідку в більшості програм.",F2:"Перейменувати виділений файл чи папку.",F5:"Оновити (перезавантажити) сторінку.",F11:"Повноекранний режим браузера.",
+ Backspace:"Стирає символ ЛІВОРУЧ від курсора.",Tab:"Відступ у тексті або перехід до наступного поля чи кнопки.",CapsLock:"Вмикає ВЕЛИКІ літери, доки не натиснеш її знову. На клавіатурі світиться лампочка.",Enter:"Новий абзац у тексті або «Так, виконати» у вікні.",
+ ShiftLeft:"Тримай і натискай літеру — вийде велика літера. З цифрами дає знаки: ! ? № ;",ShiftRight:"Тримай і натискай літеру — вийде велика літера. Велику літеру лівої руки зручно набирати з правим Shift.",
+ ControlLeft:"Клавіша для комбінацій: Ctrl + C копіює, Ctrl + V вставляє, Ctrl + Z скасовує.",ControlRight:"Клавіша для комбінацій, як і лівий Ctrl.",MetaLeft:"Відкриває меню «Пуск». Win + D — показати робочий стіл, Win + E — Провідник.",
+ AltLeft:"Для комбінацій: Alt + Tab — перемкнути вікно, Alt + Shift — змінити мову.",AltRight:"Правий Alt (Alt Gr) — для комбінацій і додаткових символів.",Space:"Найбільша клавіша. Ставить проміжок між словами. Натискай великим пальцем.",
+ Delete:"Стирає символ ПРАВОРУЧ від курсора або видаляє виділений файл.",Home:"Курсор — на початок рядка.",End:"Курсор — у кінець рядка.",PageUp:"Гортає на сторінку вгору.",PageDown:"Гортає на сторінку вниз.",
+ ArrowUp:"Пересуває курсор угору, нічого не стираючи.",ArrowDown:"Пересуває курсор униз.",ArrowLeft:"Пересуває курсор ліворуч.",ArrowRight:"Пересуває курсор праворуч.",PrintScreen:"Робить знімок екрана. Win + Shift + S — знімок частини екрана.",
+ Backquote:"Апостроф — для слів «м’яч», «п’ять». З Shift — знак гривні ₴.",Slash:"В українській розкладці — крапка «.». З Shift — кома «,».",Minus:"Дефіс «-» (як у «будь-який»). З Shift — підкреслення «_».",Equal:"Знак «=». З Shift — плюс «+».",Backslash:"Літера «Ґ» (як у «ґудзик»)."};
+const ROWS=[
+ [["Escape"],["F1"],["F2"],["F3"],["F4"],["F5"],["F6"],["F7"],["F8"],["F9"],["F10"],["F11"],["F12"],["PrintScreen"]],
+ [["Backquote"],["Digit1"],["Digit2"],["Digit3"],["Digit4"],["Digit5"],["Digit6"],["Digit7"],["Digit8"],["Digit9"],["Digit0"],["Minus"],["Equal"],["Backspace",2]],
+ [["Tab",1.5],["KeyQ"],["KeyW"],["KeyE"],["KeyR"],["KeyT"],["KeyY"],["KeyU"],["KeyI"],["KeyO"],["KeyP"],["BracketLeft"],["BracketRight"],["Backslash",1.5]],
+ [["CapsLock",1.75],["KeyA"],["KeyS"],["KeyD"],["KeyF"],["KeyG"],["KeyH"],["KeyJ"],["KeyK"],["KeyL"],["Semicolon"],["Quote"],["Enter",2.25]],
+ [["ShiftLeft",2.25],["KeyZ"],["KeyX"],["KeyC"],["KeyV"],["KeyB"],["KeyN"],["KeyM"],["Comma"],["Period"],["Slash"],["ShiftRight",2.75]],
+ [["ControlLeft",1.5],["MetaLeft",1.25],["AltLeft",1.25],["Space",6.5],["AltRight",1.25],["ControlRight",1.5]]];
+const NAV=[[["Delete"],["Home"],["End"]],[["PageUp"],["PageDown"],[""]],[[""],["ArrowUp"],[""]],[["ArrowLeft"],["ArrowDown"],["ArrowRight"]]];
+const MODS=["ControlLeft","ControlRight","AltLeft","AltRight","ShiftLeft","ShiftRight","MetaLeft"];
+function label(c){if(NAME[c])return NAME[c];if(/^F\d+$/.test(c))return c;const u=UA[c];if(u==null)return c;if(/^Digit/.test(c)||SH[c])return`<small>${SH[c]||""}</small>${u}`;return u.toUpperCase()}
+function zone(c){if(/^F\d+$/.test(c))return"функціональна";if(/^Arrow|Home|End|Page/.test(c))return"клавіша керування курсором";if(/^Digit/.test(c))return"цифрова";if(c==="Space")return"пробіл";if(UA[c]&&/[а-яіїєґ]/.test(UA[c]))return"літерна";if(NAME[c])return"службова";return"знак"}
+function explain(c,shift){const f=FG[c];let head,what;
+ if(UA[c]&&/[а-яіїєґ]/.test(UA[c])){const L=UA[c].toUpperCase();head=`Літера «${L}»`;what=`Shift + ${L} — велика літера. ${c==="KeyF"||c==="KeyJ"?"На ній є горбочок — так її знаходять наосліп, не дивлячись. ":""}${["KeyA","KeyS","KeyD","KeyF","KeyJ","KeyK","KeyL","Semicolon"].includes(c)?"Це клавіша домашнього ряду: тут пальці відпочивають.":""}`}
+ else if(/^Digit/.test(c)){head=`Цифра ${UA[c]}`;what=`З Shift — знак «${SH[c]}» (в українській розкладці).`}
+ else{head=NAME[c]||(/^F\d+$/.test(c)?c:label(c).replace(/<[^>]+>/g,""));what=WHAT[c]||(/^F\d+$/.test(c)?"Функціональна клавіша: у кожній програмі своя дія.":"")}
+ return{head,what,f:f?FING[f]:"",z:zone(c)}}
+function showInfo(c){if(!c)return;const x=explain(c);$("#ik").innerHTML=label(c);$("#it").innerHTML=`<b>${x.head} · ${x.z}</b>${x.what}${x.f?`<small> Палець: ${x.f}.</small>`:""}`}
+let fing=false,heat=false;
+function keyHTML(c,w,sm){if(!c)return`<span style="width:calc(var(--u));visibility:hidden" class="k"></span>`;const f=FG[c];
+ const lb=label(c).replace(/<[^>]+>/g,"");return`<span class="k${sm?" sm":""}${!UA[c]&&lb.length>4?" long":""}${c==="KeyF"||c==="KeyJ"?" bump":""}" data-c="${c}" style="--w:${w||1}${fing&&f?`;background:var(${FCOL[f]})`:""}" role="button" aria-label="${(explain(c).head)}">${label(c)}${EN[c]?`<span class="en">${EN[c]}</span>`:""}</span>`}
+function drawKB(){$("#kbw").innerHTML=`<div class="kb${fing?" fing":""}" id="kb">${ROWS.map((r,i)=>`<div class="kr">${r.map(([c,w])=>keyHTML(c,w,i===0)).join("")}</div>`).join("")}</div><div class="nav">${NAV.map(r=>`<div class="kr">${r.map(([c])=>keyHTML(c,1)).join("")}</div>`).join("")}</div>`;if(heat)paintHeat();hi(hiNow)}
+/* ===== Статистика по клавішах (як у keybr): точність кожної клавіші ===== */
+const ST=KIT.ls.get("kbd-stat",{});function stat(c,ok){if(!c)return;const s=ST[c]||(ST[c]={n:0,e:0});s.n++;if(!ok)s.e++;KIT.ls.set("kbd-stat",ST)}
+function acc(c){const s=ST[c];return s&&s.n?1-s.e/s.n:null}
+function paintHeat(){document.querySelectorAll("#kbw .k[data-c]").forEach(k=>{const a=acc(k.dataset.c);if(a==null){k.style.boxShadow="";return}const col=a>=.95?"#40c057":a>=.85?"#fab005":"#fa5252";k.style.boxShadow=`inset 0 -6px 0 ${col}`})}
+function weakest(n){return Object.keys(ST).filter(c=>UA[c]&&/[а-яіїєґ]/.test(UA[c])&&ST[c].n>=3).sort((a,b)=>acc(a)-acc(b)).slice(0,n)}
+let hiNow=null;
+function hi(ch){hiNow=ch;document.querySelectorAll("#kbw .hi").forEach(e=>e.classList.remove("hi"));if(ch==null)return;const t=codeFor(ch);if(!t)return;
+ const e=document.querySelector(`#kbw [data-c="${t.c}"]`);if(e)e.classList.add("hi");if(t.sh){const f=FG[t.c],side=f&&f[0]==="l"?"ShiftRight":"ShiftLeft";const s=document.querySelector(`#kbw [data-c="${side}"]`);s&&s.classList.add("hi")}}
+function codeFor(ch){if(ch==null)return null;const low=ch.toLowerCase();for(const c in UA)if(UA[c]===ch)return{c,sh:false};for(const c in SH)if(SH[c]===ch)return{c,sh:true};for(const c in UA)if(UA[c]===low&&low!==ch)return{c,sh:true};return null}
+function flash(c,cls){const e=document.querySelector(`#kbw [data-c="${c}"]`);if(!e)return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),280)}
+/* ===== Ввід: справжня клавіатура + екранна (з «липкими» Shift/Ctrl/Alt/Win) ===== */
+let sticky=new Set(),handler=null;
+function charOf(code,shift,caps){const u=UA[code];if(u==null)return null;if(/[а-яіїєґ]/.test(u))return(shift!==caps)?u.toUpperCase():u;if(shift&&SH[code])return SH[code];return u}
+function fire(ev){showInfo(ev.code);if(handler)handler(ev)}
+document.addEventListener("keydown",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("ed"))return;if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.id!=="mob")return;
+ const code=e.code;if(!code)return;const caps=e.getModifierState&&e.getModifierState("CapsLock");
+ if(code==="PrintScreen")return;const ev={code,key:e.key,shift:e.shiftKey,ctrl:e.ctrlKey,alt:e.altKey,meta:e.metaKey,caps,real:true,ch:charOf(code,e.shiftKey,caps),pd:()=>e.preventDefault()};
+ if(/^(Tab|Backspace|Space|Slash|Quote|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|PageUp|PageDown|Home|End)$/.test(code)&&!e.ctrlKey&&!e.altKey)e.preventDefault();
+ if(e.ctrlKey&&/^Key[ACVXZSPFY]$/.test(code))e.preventDefault();if(/^F\d+$/.test(code)||/^Alt/.test(code))e.preventDefault();
+ if(/^Key|^Digit|Backquote|Bracket|Semicolon|Comma|Period|Backslash|Minus|Equal/.test(code)&&e.key&&e.key.length===1&&/[a-z]/i.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&UA[code]&&/[а-яіїєґ]/.test(UA[code]))$("#lay")&&($("#lay").textContent="Перемкни розкладку на УКР: Alt + Shift або Win + Пробіл");
+ else if(e.key&&/[а-яіїєґ]/i.test(e.key)&&$("#lay"))$("#lay").textContent="";
+ const d=document.querySelector(`#kbw [data-c="${code}"]`);if(d){d.classList.add("down");setTimeout(()=>d.classList.remove("down"),140)}
+ KIT.touch();fire(ev)});
+document.addEventListener("keyup",e=>{if(e.code==="PrintScreen"){KIT.touch();fire({code:"PrintScreen",real:true,ch:null,pd(){}})}});
+$("#kbw").addEventListener("click",e=>{const k=e.target.closest(".k[data-c]");if(!k)return;const code=k.dataset.c;KIT.touch();
+ if(MODS.includes(code)){const base=code.replace(/Left|Right/,"");const has=[...sticky].some(m=>m.startsWith(base));if(has)[...sticky].filter(m=>m.startsWith(base)).forEach(m=>sticky.delete(m));else sticky.add(code);
+   document.querySelectorAll("#kbw .k.mod").forEach(x=>x.classList.remove("mod"));sticky.forEach(m=>{const x=document.querySelector(`#kbw [data-c="${m}"]`);x&&x.classList.add("mod")});
+   fire({code,shift:sticky.has("ShiftLeft")||sticky.has("ShiftRight"),ctrl:[...sticky].some(m=>m.startsWith("Control")),alt:[...sticky].some(m=>m.startsWith("Alt")),meta:sticky.has("MetaLeft"),real:false,modOnly:true,ch:null,pd(){}});return}
+ const shift=[...sticky].some(m=>m.startsWith("Shift")),ctrl=[...sticky].some(m=>m.startsWith("Control")),alt=[...sticky].some(m=>m.startsWith("Alt")),meta=sticky.has("MetaLeft");
+ fire({code,shift,ctrl,alt,meta,real:false,ch:(ctrl||alt||meta)?null:charOf(code,shift,false),pd(){}});
+ sticky.clear();document.querySelectorAll("#kbw .k.mod").forEach(x=>x.classList.remove("mod"))});
+$("#mob").addEventListener("input",()=>{const m=$("#mob"),v=m.value;m.value="";for(const ch of v){const t=codeFor(ch)||{c:"Space"};fire({code:t.c,shift:t.sh,ctrl:false,alt:false,meta:false,real:true,ch,pd(){}})}});
+function focusMob(){if(matchMedia("(pointer:coarse)").matches&&!/combo|editor/.test(curKind()))$("#mob").focus()}
+$("#tFing").onclick=function(){fing=!fing;this.setAttribute("aria-pressed",fing);drawKB()};
+$("#tHeat").onclick=function(){heat=!heat;this.setAttribute("aria-pressed",heat);if(heat)paintHeat();else document.querySelectorAll("#kbw .k").forEach(k=>k.style.boxShadow="");say(heat?"Зелений — точно, жовтий — інколи помиляєшся, червоний — потренуй цю клавішу.":"")};
+$("#tWeak").onclick=()=>{const w=weakest(5);say(w.length?"Найчастіше помиляєшся: "+w.map(c=>UA[c].toUpperCase()+" ("+Math.round(acc(c)*100)+"%)").join(", "):"Ще мало даних — потренуйся трохи, і тут з’являться твої слабкі клавіші.",!w.length)};
+/* ===== Рівні ===== */
+const say=(t,bad)=>{const s=$("#say");s.textContent=t||"";s.className="say"+(bad?" bad":"")};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const FIND2=[["Яка клавіша ставить проміжок між словами?",["Space"]],["Яка клавіша стирає літеру ліворуч від курсора?",["Backspace"]],["Яка клавіша починає новий рядок (абзац)?",["Enter"]],["Знайди літеру «А» — на ній є горбочок",["KeyF"]],["Знайди літеру «О» — теж з горбочком",["KeyJ"]],["Яка стрілка пересуває курсор угору?",["ArrowUp"]],["Яку клавішу тримають, щоб вийшла велика літера?",["ShiftLeft","ShiftRight"]],["Знайди цифру 7",["Digit7"]],["Знайди літеру «Ї»",["BracketRight"]],["Знайди літеру «Є»",["Quote"]],["Знайди літеру «Ґ»",["Backslash"]]];
+const FIND3=[["Яка клавіша вмикає ВЕЛИКІ літери надовго?",["CapsLock"]],["Яка клавіша стирає символ ПРАВОРУЧ від курсора?",["Delete"]],["Яка клавіша робить відступ або переходить до наступного поля?",["Tab"]],["Яка клавіша скасовує й закриває меню чи вікно?",["Escape"]],["Яка клавіша відкриває меню «Пуск»?",["MetaLeft"]],["Яка клавіша переносить курсор на початок рядка?",["Home"]],["Яка клавіша переносить курсор у кінець рядка?",["End"]],["Яка клавіша оновлює сторінку в браузері?",["F5"]],["Яка клавіша відкриває довідку?",["F1"]],["Яка клавіша робить знімок екрана?",["PrintScreen"]],["Де в українській розкладці крапка?",["Slash"]],["Яка клавіша з Shift дає знак питання «?»",["Digit7"]],["Яка клавіша з Shift дає знак оклику «!»",["Digit1"]]];
+const ZONES=[{q:"Торкнись усіх чотирьох стрілок",codes:["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]},{q:"Торкнись обох клавіш, які стирають текст",codes:["Backspace","Delete"]},{q:"Торкнись обох клавіш Shift",codes:["ShiftLeft","ShiftRight"]},{q:"Торкнись клавіш домашнього ряду для лівої руки: Ф І В А",codes:["KeyA","KeyS","KeyD","KeyF"]}];
+const COMBOS=[
+ {q:"Скопіювати виділене",c:"Ctrl+KeyC",n:"Ctrl + C",why:"C — copy, копіювати."},{q:"Вставити скопійоване",c:"Ctrl+KeyV",n:"Ctrl + V",why:"V стоїть поруч із C."},{q:"Вирізати виділене",c:"Ctrl+KeyX",n:"Ctrl + X",why:"X схожа на ножиці ✂️."},
+ {q:"Скасувати останню дію (повернути як було)",c:"Ctrl+KeyZ",n:"Ctrl + Z",why:"Ctrl + Z — «ой, назад!»."},{q:"Виділити все",c:"Ctrl+KeyA",n:"Ctrl + A",why:"A — all, усе."},{q:"Зберегти файл",c:"Ctrl+KeyS",n:"Ctrl + S",why:"S — save, зберегти."},
+ {q:"Надрукувати документ",c:"Ctrl+KeyP",n:"Ctrl + P",why:"P — print, друк."},{q:"Знайти слово на сторінці",c:"Ctrl+KeyF",n:"Ctrl + F",why:"F — find, знайти."},
+ {q:"Змінити мову введення (УКР ↔ ENG)",c:"Alt+Shift",n:"Alt + Shift",why:"Або Win + Пробіл.",scr:false},{q:"Перемкнутися на інше відкрите вікно",c:"Alt+Tab",n:"Alt + Tab",why:"Тримай Alt і натискай Tab — побачиш усі вікна.",scr:true},
+ {q:"Показати робочий стіл (згорнути все)",c:"Win+KeyD",n:"Win + D",why:"D — desktop, робочий стіл.",scr:true},{q:"Відкрити Провідник (папки й файли)",c:"Win+KeyE",n:"Win + E",why:"E — explorer, провідник.",scr:true},
+ {q:"Велика літера «Т»",c:"Shift+KeyN",n:"Shift + Т",why:"Shift робить літеру великою."},{q:"Знак питання «?» (українська розкладка)",c:"Shift+Digit7",n:"Shift + 7",why:"В українській розкладці ? — на сімці."}];
+const LV={
+ explore:{name:"Дослідник",t:"Натискай клавіші й читай, що вони роблять. Знайди 10 різних, серед них Пробіл, Enter, Backspace і Shift",kind:"explore",need:10,must:["Space","Enter","Backspace","Shift"]},
+ find2:{name:"Знайди клавішу",t:"Натисни клавішу, про яку питають (на клавіатурі або на екрані)",kind:"find",bank:FIND2,n:7},
+ zones:{name:"Групи клавіш",t:"Торкнись на екранній клавіатурі всіх клавіш групи",kind:"zones"},
+ bal2:{name:"Кульки",t:"Лопай кульки: натискай літеру, яка на кульці. Не дай кулькам відлетіти!",kind:"balloons",pool:"аоіфвлдж",goal:15,speed:30},
+ home:{name:"Пальці на місці",t:"Постав пальці на домашній ряд: ліва рука — Ф І В А, права — О Л Д Ж. Натискай клавішу, що світиться, своїм пальцем",kind:"drill",keys:"фівалджо",len:24,need:.9},
+ learn:{name:"Нові літери",t:"Як у справжніх тренажерах: нова літера відкривається, коли попередні набираєш точно. Відкрий 4 нові літери",kind:"learn"},
+ punct:{name:"Shift і знаки",t:"Надрукуй речення: велика літера — з Shift, «?» — Shift + 7, «!» — Shift + 1, кома — Shift + крапка",kind:"type",seq:["Привіт, Біте!","Як справи?","Київ — столиця України.","Сонце, небо й ліс!"]},
+ bal3:{name:"Кульки-слова",t:"На кульках слова. Друкуй слово — кулька лопне. Почни з будь-якої",kind:"balloons",words:["кіт","ліс","сад","мак","дім","сік","око","лід","вода","сова","мама","тато","небо","сало","лама"],goal:12,speed:26},
+ find3:{name:"Службові клавіші",t:"Натисни клавішу, про яку питають",kind:"find",bank:FIND3,n:8},
+ combo:{name:"Комбінації",t:"Натисни комбінацію клавіш. Можна на справжній клавіатурі, а Win і Alt + Tab — на екранній: торкнись Ctrl / Alt / Win, потім літери",kind:"combo",n:8},
+ editor:{name:"Редактор",t:"Попрацюй комбінаціями в справжньому полі тексту (на комп’ютері)",kind:"editor"},
+ race:{name:"Гонка з Бітом",t:"Друкуй речення швидше за робота Біта 🤖! Помилку виправ — і їдь далі",kind:"race",seq:["Мій друг Біт любить читати книжки.","Сьогодні ми граємо в ігри на уроці.","Кіт спить на теплій подушці."],cpm:55}};
+const SETS={
+ k2:{name:"Знайомство з клавіатурою (2 клас)",cls:2,norm:15,lv:["explore","find2","zones","bal2"],story:"Познайомся з клавіатурою: що робить кожна клавіша, де літери, цифри, стрілки й пробіл. А наприкінці — гра «Кульки»!",
+   bits:{1:{say:"Backspace і Delete — це одне й те саме: обидві стирають ліворуч.",ok:false,why:"Backspace стирає ліворуч від курсора, а Delete — праворуч."}}},
+ k3:{name:"Пальці й знаки (3 клас)",cls:3,norm:15,lv:["home","learn","punct","bal3"],story:"Вчимося друкувати правильними пальцями, не дивлячись на клавіші. Тренажер сам помічає твої слабкі клавіші й дає їх частіше.",
+   bits:{0:{say:"Горбочки на А та О потрібні, щоб клавіатура не ковзала по столу.",ok:false,why:"Горбочки — щоб наосліп знайти домашній ряд вказівними пальцями."},2:{say:"Щоб надрукувати «?» в українській розкладці, треба Shift + 7.",ok:true,why:"Так, в українській розкладці знак питання — на клавіші 7 разом із Shift."}}},
+ k4:{name:"Комбінації клавіш (4 клас)",cls:4,norm:15,lv:["find3","combo","editor","race"],story:"Справжні фішки користувача: службові клавіші, комбінації Ctrl + C / V / X / Z / A, перемикання вікон і мови. А ще — гонка з роботом Бітом!",
+   bits:{1:{say:"Ctrl + Z повертає назад останню дію — навіть видалений текст.",ok:true,why:"Так, Ctrl + Z скасовує останню дію."},2:{say:"Ctrl + X копіює текст і залишає його на місці.",ok:false,why:"Ctrl + X вирізає: текст зникає й чекає в буфері, щоб його вставили Ctrl + V."}}}};
+Object.entries(SETS).forEach(([k,s])=>{s.tasks=s.lv.map((v,i)=>({t:"<b>"+LV[v].name+"</b>: "+LV[v].t[0].toLowerCase()+LV[v].t.slice(1).split(". ")[0],ok:()=>!!done[v],bit:s.bits&&s.bits[i]}))});
+let done={},cur=null,cleanup=null;
+const curKind=()=>cur?LV[cur].kind:"";
+function lvbar(){const s=SETS[KIT.set];$("#lvbar").innerHTML=s.lv.map((k,i)=>`<button data-k="${k}" class="${done[k]?"done":""} ${k===cur?"cur":""}">${i+1}. ${LV[k].name}</button>`).join("")}
+$("#lvbar").onclick=e=>{const b=e.target.closest("button");if(b)load(b.dataset.k)};
+function win(msg){if(!done[cur]){done[cur]=1;KIT.store(Object.assign(KIT.load({}),{done}));KIT.refresh()}lvbar();say(msg||"Молодець! Рівень пройдено 🎉");const s=SETS[KIT.set];const nx=s.lv.find(k=>!done[k]);const was=cur;if(nx)setTimeout(()=>{if(cur===was)load(nx)},1800)}
+function load(k){if(cleanup){cleanup();cleanup=null}handler=null;cur=k;lvbar();say("");hi(null);const L=LV[k];$("#task").innerHTML=L.t+(L.kind==="editor"?"":"<small>Друкуй на клавіатурі або торкайся екранної</small>");
+ const a=$("#area");a.innerHTML="";({explore,find,zones,balloons,drill,learn,type,combo,editor,race})[L.kind](L,a);focusMob()}
+/* — Дослідник — */
+function explore(L,a){const seen=new Set();const must=()=>L.must.every(m=>[...seen].some(c=>c.startsWith(m)));
+ a.innerHTML=`<div class="chips" id="ch"></div><div class="stats" id="sx"></div>`;const paint=()=>{$("#ch").innerHTML=L.must.map(m=>`<span class="${[...seen].some(c=>c.startsWith(m))?"on":""}">${m==="Space"?"Пробіл":m}</span>`).join("");$("#sx").textContent=`Знайдено різних клавіш: ${seen.size} з ${L.need}`};
+ handler=ev=>{if(!ev.code)return;seen.add(ev.code);paint();if(seen.size>=L.need&&must())win("Чудово! Ти дослідник клавіатури 🔍")};paint()}
+/* — Знайди клавішу — */
+function find(L,a){const qs=shuf(L.bank).slice(0,L.n);let i=0,err=0;a.innerHTML=`<div class="combo" id="fq"></div><div class="stats" id="sx"></div><div class="lay" id="lay"></div>`;
+ const paint=()=>{$("#fq").textContent=qs[i][0];$("#sx").textContent=`Питання ${i+1} з ${qs.length}`+(err?` · помилок: ${err}`:"")};
+ handler=ev=>{if(i>=qs.length)return;if(MODS.includes(ev.code)&&!qs[i][1].some(c=>MODS.includes(c)))return;const ok=qs[i][1].includes(ev.code);flash(ev.code,ok?"ok":"no");
+  if(ok){say("Так! "+explain(ev.code).what);i++;if(i>=qs.length)return win("Усі клавіші знайдено! 🎯");setTimeout(paint,500)}else{err++;say("Це «"+explain(ev.code).head+"». Шукай іншу!",true);$("#fq").classList.remove("shake");void $("#fq").offsetWidth;$("#fq").classList.add("shake");paint()}};paint()}
+/* — Групи клавіш — */
+function zones(L,a){const rs=shuf(ZONES).slice(0,3);let r=0,got=new Set();a.innerHTML=`<div class="combo" id="fq"></div><div class="stats" id="sx"></div>`;
+ const paint=()=>{$("#fq").textContent=rs[r].q;$("#sx").textContent=`Група ${r+1} з ${rs.length} · знайдено ${got.size} з ${rs[r].codes.length}`};
+ handler=ev=>{if(!ev.code||r>=rs.length)return;const R=rs[r];if(R.codes.includes(ev.code)){if(!got.has(ev.code)){got.add(ev.code);flash(ev.code,"ok")}if(got.size===R.codes.length){r++;got=new Set();if(r>=rs.length)return win("Ти знаєш групи клавіш! 🧩");say("Групу зібрано!");}paint()}else{flash(ev.code,"no");say("«"+explain(ev.code).head+"» — не з цієї групи",true)}};paint()}
+/* — Кульки (Type-a-Balloon / ZType) — */
+function balloons(L,a){a.innerHTML=`<div class="stage" id="sg"><div class="hud" id="hud"></div></div><div class="lay" id="lay"></div>`;const sg=$("#sg");let popped=0,lives=3,list=[],lock=null,raf,last=0,spawnT=0,over=false;
+ const cols=["#ff8787","#ffa94d","#ffd43b","#69db7c","#4dabf7","#b197fc","#f783ac"];
+ const hud=()=>$("#hud").textContent=`🎈 ${popped} з ${L.goal}   ${"❤️".repeat(lives)}${"🤍".repeat(3-lives)}`;
+ function spawn(){const txt=L.words?L.words[Math.floor(Math.random()*L.words.length)]:pick();const b=document.createElement("div");b.className="bal";b.style.background=cols[Math.floor(Math.random()*cols.length)];b.style.left=(5+Math.random()*80)+"%";b.innerHTML=`<span class="t"></span><span class="r">${txt}</span>`;sg.append(b);list.push({b,txt,y:-90,typed:0})}
+ function pick(){const w=weakest(3).map(c=>UA[c]).filter(c=>L.pool.includes(c));const p=Math.random()<.4&&w.length?w:[...L.pool];return p[Math.floor(Math.random()*p.length)]}
+ function paint(o){o.b.querySelector(".t").textContent=o.txt.slice(0,o.typed);o.b.querySelector(".r").textContent=o.txt.slice(o.typed);hi(o.txt[o.typed])}
+ function step(t){if(over)return;const dt=last?(t-last)/1000:0;last=t;spawnT-=dt;if(spawnT<=0&&list.length<4){spawn();spawnT=L.words?2.6:1.6}
+  const H=sg.clientHeight;for(const o of list.slice()){o.y+=L.speed*dt*(1+popped/40);o.b.style.bottom=o.y+"px";if(o.y>H){o.b.remove();list.splice(list.indexOf(o),1);if(lock===o)lock=null;lives--;hud();say("Кулька відлетіла!",true);if(lives<=0){over=true;say("Ой, кульки відлетіли. Спробуй ще раз!",true);setTimeout(()=>load(cur),1600);return}}}
+  if(!lock&&list.length)hi(list.reduce((m,o)=>o.y>m.y?o:m,list[0]).txt[0]);raf=requestAnimationFrame(step)}
+ handler=ev=>{if(!ev.ch||over)return;let o=lock;if(!o){const c=list.filter(x=>x.txt[0]===ev.ch.toLowerCase()).sort((x,y)=>y.y-x.y);o=c[0]}
+  const need=o&&o.txt[o.typed];const ok=!!o&&ev.ch.toLowerCase()===need;stat(codeFor(need||ev.ch)?.c||ev.code,ok);
+  if(!ok){flash(ev.code,"no");return}flash(ev.code,"ok");o.typed++;lock=o;paint(o);if(o.typed>=o.txt.length){o.b.classList.add("pop");const bb=o.b;setTimeout(()=>bb.remove(),250);list.splice(list.indexOf(o),1);lock=null;popped++;hud();hi(null);if(popped>=L.goal){over=true;win("Усі кульки лопнули! 🎈🎉")}}};
+ hud();raf=requestAnimationFrame(step);cleanup=()=>{over=true;cancelAnimationFrame(raf)}}
+/* — Друк рядка (спільне для drill/type/race) — */
+function typer(a,lines,opt){let item=0,pos=0,err=0,ok=0,t0=0,botT=0;opt=opt||{};
+ a.innerHTML=(opt.race?`<div class="track"><span class="car" id="me" style="left:4px">🚗</span><span class="fin">🏁</span></div><div class="track"><span class="car" id="bot" style="left:4px">🤖</span><span class="fin">🏁</span></div>`:"")+`<div class="typ"><div class="target" id="tg"></div><div class="stats" id="sx"></div><div class="lay" id="lay"></div></div>`;
+ const tg=$("#tg"),total=()=>lines.reduce((s,l)=>s+l.length,0),doneCh=()=>lines.slice(0,item).reduce((s,l)=>s+l.length,0)+pos;let tm;
+ function paint(){const s=lines[item];tg.innerHTML=[...s].map((c,i)=>`<span class="${i<pos?"d":i===pos?"c":""}">${c===" "?"&nbsp;":KIT.esc(c)}</span>`).join("");hi(s[pos]);
+  const sec=t0?(Date.now()-t0)/1000:0;$("#sx").textContent=`Рядок ${item+1} з ${lines.length} · точність ${ok+err?Math.round(ok/(ok+err)*100):100}%`+(sec>2?` · ${Math.round(doneCh()/sec*60)} знаків/хв`:"")+(opt.extra?opt.extra():"");
+  if(opt.race){$("#me").style.left=`calc(${doneCh()/total()*88}% + 4px)`}}
+ if(opt.race)tm=setInterval(()=>{if(!t0)return;const p=Math.min(1,((Date.now()-t0)/60000*opt.race)/total());$("#bot").style.left=`calc(${p*88}% + 4px)`;if(p>=1&&!opt.fin){opt.fin=1;clearInterval(tm);say("Біт фінішував першим! Спробуй ще раз — ти зможеш 💪",true);setTimeout(()=>load(cur),2200)}},200);
+ handler=ev=>{if(opt.fin)return;if(ev.code==="Backspace"||!ev.ch)return;if(!t0)t0=Date.now();const need=lines[item][pos];const good=ev.ch===need;const nc=codeFor(need);stat(nc&&nc.c,good);
+  if(good){ok++;flash(ev.code,"ok");pos++;if(pos>=lines[item].length){item++;pos=0;if(item>=lines.length){hi(null);clearInterval(tm);opt.fin=1;tg.textContent="✓";opt.done({acc:ok/(ok+err),cpm:Math.round(total()/((Date.now()-t0)/60000))});return}}}else{err++;flash(ev.code,"no");tg.classList.remove("shake");void tg.offsetWidth;tg.classList.add("shake")}
+  paint()};cleanup=()=>{clearInterval(tm)};paint()}
+function drill(L,a){const ks=[...L.keys];const seq=[];for(let i=0;i<L.len;i++)seq.push(ks[Math.floor(Math.random()*ks.length)]);const lines=[];for(let i=0;i<seq.length;i+=8)lines.push(seq.slice(i,i+8).join(" "));
+ a.innerHTML="";const h=document.createElement("div");a.append(h);
+ a.insertAdjacentHTML("afterbegin",`<div class="hands" aria-hidden="true"><div>${["--fp","--fr","--fm","--fli"].map((v,i)=>`<i style="height:${[34,42,46,40][i]}px;background:var(${v})"></i>`).join("")} ліва</div><div>права ${["--fri","--fm","--fr","--fp"].map((v,i)=>`<i style="height:${[40,46,42,34][i]}px;background:var(${v})"></i>`).join("")}</div></div>`);
+ if(!fing){fing=true;$("#tFing").setAttribute("aria-pressed",true);drawKB()}
+ typer(h,lines,{done:r=>{if(r.acc>=L.need)win(`Точність ${Math.round(r.acc*100)}% — пальці знають дорогу! 🖐`);else{say(`Точність ${Math.round(r.acc*100)}%. Потрібно щонайменше ${Math.round(L.need*100)}%. Ще раз!`,true);setTimeout(()=>load(cur),1800)}}})}
+/* — Нові літери (адаптивно, як keybr) — */
+const ORDER="фівалджоепнгмтрсьикшбцую.яґчхїзщєй".split("");
+function learn(L,a){const st=KIT.load({});let open=(st.open||8),need=open+4;if(st.learnStart==null){st.learnStart=open}const goal=(st.learnStart||8)+4;
+ a.innerHTML=`<div class="chips" id="ch"></div><div id="tw"></div>`;
+ function chips(){$("#ch").innerHTML=ORDER.slice(0,Math.max(goal,open+1)).map((c,i)=>{const code=codeFor(c);const ac=code&&acc(code.c);return`<span class="${i<open?"on":""}" title="${ac!=null?Math.round(ac*100)+"%":""}">${c.toUpperCase()}${i===open-1&&open>8?" ✨":""}</span>`}).join("")}
+ function words(){const L2=ORDER.slice(0,open);const nw=ORDER[open-1];const weak=weakest(3).map(c=>UA[c]).filter(c=>L2.includes(c));const out=[];
+  for(let w=0;w<6;w++){let s="";const n=3+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const r=Math.random();s+=(r<.35?nw:r<.55&&weak.length?weak[Math.floor(Math.random()*weak.length)]:L2[Math.floor(Math.random()*L2.length)])}out.push(s)}return[out.slice(0,3).join(" "),out.slice(3).join(" ")]}
+ function round(){chips();const box=$("#tw");typer(box,words(),{extra:()=>` · відкрито ${open} літер`,done:r=>{if(r.acc>=.9){open=Math.min(ORDER.length,open+1);KIT.store(Object.assign(KIT.load({}),{done,open,learnStart:st.learnStart}));
+   say(`Точність ${Math.round(r.acc*100)}% — відкрито нову літеру «${ORDER[open-1].toUpperCase()}»! ✨`);showInfo(codeFor(ORDER[open-1]).c);if(open>=goal){chips();return win("Ти відкрив 4 нові літери! 🔓")}}
+   else say(`Точність ${Math.round(r.acc*100)}%. Для нової літери треба 90% — ще раз!`,true);setTimeout(round,1400)}})}
+ round()}
+function type(L,a){typer(a,L.seq,{done:r=>win(`Готово! Точність ${Math.round(r.acc*100)}% ✍️`)})}
+function race(L,a){typer(a,[L.seq[Math.floor(Math.random()*L.seq.length)]],{race:L.cpm,done:r=>win(`Ти обігнав Біта! ${r.cpm} знаків за хвилину 🏆`)})}
+/* — Комбінації (як KeyCombiner / ShortcutFoo) — */
+function comboOf(ev){const m=[];if(ev.ctrl)m.push("Ctrl");if(ev.alt)m.push("Alt");if(ev.meta)m.push("Win");let k=ev.code;if(/^Shift/.test(k)){return m.length?m.join("+")+"+Shift":null}if(/^(Control|Alt|Meta)/.test(k))return null;if(ev.shift)m.unshift("Shift");return m.concat([k]).join("+")}
+function combo(L,a){const qs=shuf(COMBOS).slice(0,L.n);let i=0,err=0;a.innerHTML=`<div class="combo" id="fq"></div><div class="stats" id="sx"></div><div class="stats" id="hint"></div>`;
+ const paint=()=>{$("#fq").textContent="Як "+qs[i].q[0].toLowerCase()+qs[i].q.slice(1)+"?";$("#sx").textContent=`Комбінація ${i+1} з ${qs.length}`+(err?` · помилок: ${err}`:"");$("#hint").textContent=qs[i].scr?"Цю комбінацію набери на ЕКРАННІЙ клавіатурі: спершу торкнись модифікатора, потім клавіші.":""};
+ handler=ev=>{if(i>=qs.length)return;let c=comboOf(ev);if(c&&c.startsWith("Shift+")&&!/Ctrl|Alt|Win/.test(c)&&!/Shift\+/.test(qs[i].c))return;if(!c)return;if(ev.real&&qs[i].scr&&/^(Alt\+Tab|Win)/.test(qs[i].c))return;
+  if(c===qs[i].c){say(`Так! ${qs[i].n} — ${qs[i].q.toLowerCase()}. ${qs[i].why}`);i++;if(i>=qs.length)return win("Ти знаєш головні комбінації! ⌨️🏆");setTimeout(paint,900)}
+  else if(/Ctrl|Alt|Win/.test(c)||/^Shift\+/.test(c)){err++;const w=COMBOS.find(x=>x.c===c);say((w?`Це ${w.n} — «${w.q.toLowerCase()}». `:"Не та комбінація. ")+"Спробуй ще!",true);paint()}};paint()}
+/* — Редактор: справжні Ctrl + A / C / V / Z — */
+function editor(L,a){const T="Сонце світить ясно.";const S=[{t:"Клацни в поле й виділи весь текст: Ctrl + A",k:"KeyA"},{t:"Скопіюй виділене: Ctrl + C",k:"KeyC"},{t:"Натисни End, щоб курсор став у кінець, і встав: Ctrl + V — речення має повторитися",k:"KeyV",chk:v=>v.split("Сонце світить ясно.").length-1>=2},{t:"Скасуй вставку: Ctrl + Z — має залишитися одне речення",k:"KeyZ",chk:v=>v.split("Сонце світить ясно.").length-1===1}];let s=0;
+ a.innerHTML=`<textarea class="ed" id="ed" spellcheck="false">${T}</textarea><ol class="steps" id="st"></ol><div class="stats">На телефоні цей рівень незручний — виконай його на комп’ютері.</div>`;const ed=$("#ed");
+ const paint=()=>{$("#st").innerHTML=S.map((x,i)=>`<li class="${i<s?"ok":i===s?"on":""}">${i<s?"✅ ":""}${x.t}</li>`).join("")};
+ const check=()=>{const x=S[s];if(!x||!x.pressed)return;if(x.chk&&!x.chk(ed.value))return;s++;paint();if(s>=S.length)win("Комбінації працюють! Тепер ти справжній користувач 💻")};
+ ed.addEventListener("keydown",e=>{KIT.touch();if(!(e.ctrlKey||e.metaKey))return;const x=S[s];if(x&&e.code===x.k){x.pressed=1;setTimeout(check,60)}});ed.addEventListener("input",()=>setTimeout(check,60));paint();
+ handler=ev=>{}}
+KIT.start({id:"klaviatura",title:"Клавіатура",sub:"клавіші, пальці, комбінації · 2–4 клас",cls:2,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);done=d?d.done||{}:{};if(fresh)KIT.store({done:{}});drawKB();const s=SETS[k];load(s.lv.find(x=>!done[x])||s.lv[0])}});
+</script>
+</body></html>

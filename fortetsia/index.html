@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кібер-фортеця — 3D-гра про безпеку в Інтернеті для 4–9 класу</title>
+<meta name="description" content="3D-гра «Кібер-фортеця»: захисти фортецю свого комп'ютера — пропускай справжні листи й блокуй фішинг, віруси, фальшиві сайти. Боси: зламник паролів, віруси-дракони, шахрай «з банку», діпфейк. Для 4–9 класу, українською, без реєстрації.">
+<link rel="canonical" href="https://urokinfo.com.ua/fortetsia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Кібер-фортеця — 3D-гра про безпеку в Інтернеті"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#070b1f;font-family:Nunito,system-ui,sans-serif;color:#e9f1ff}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:10px 12px;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}.glass{background:rgba(15,25,60,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(120,200,255,.35);border-radius:999px;box-shadow:0 4px 18px #0006;white-space:nowrap;display:flex;align-items:center;color:#e9f1ff}
+.top a.home{padding:8px 14px;font-weight:800;text-decoration:none}.top h1{margin:0;padding:6px 14px;font:800 18px Unbounded,sans-serif;color:#7ee0ff}
+.sp{flex:1}.top select,.top button{border:0;background:none;font:800 15px Nunito,sans-serif;padding:8px 12px;color:#e9f1ff;cursor:pointer}.top select option{color:#000}
+.hud{padding:7px 14px;font-weight:800;gap:8px}
+.card{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(680px,95vw);z-index:6;background:rgba(10,18,44,.92);backdrop-filter:blur(12px);border:1px solid rgba(126,224,255,.4);border-radius:20px;box-shadow:0 12px 40px #000a;padding:14px 16px 12px;color:#e9f1ff}
+.card .hdr{display:flex;align-items:center;gap:10px}.card .ch{font-size:30px;line-height:1}
+.card .from{font-weight:800;font-size:17px}.card .addr{font:600 13px "JetBrains Mono",monospace;color:#ffd43b;word-break:break-all}.card .addr.hid{color:#8aa0c8;font-family:Nunito,sans-serif}
+.card .subj{font-weight:800;margin-top:8px;font-size:16px}.card .txt{margin:6px 0;font-size:16.5px;line-height:1.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:6px 10px;background:#1b2a5c;border:1px solid #3a5aa8;font-weight:700;font-size:14px;cursor:pointer;color:#cfe3ff}
+.chip.lnk{color:#74c0fc;text-decoration:underline}.chip .real{font:600 12.5px "JetBrains Mono",monospace;color:#ffd43b;text-decoration:none;word-break:break-all}
+.timer{height:7px;border-radius:9px;background:#1b2a5c;overflow:hidden;margin:8px 0 10px}.timer i{display:block;height:100%;background:linear-gradient(90deg,#40c057,#fab005,#fa5252);width:100%}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1;min-width:120px;font:800 17px Nunito,sans-serif;border:0;border-radius:14px;padding:12px 10px;cursor:pointer;color:#fff}
+.bOk{background:#2b8a3e;box-shadow:0 4px 0 #1b5e2a}.bNo{background:#c92a2a;box-shadow:0 4px 0 #7f1d1d}.bLook{background:#364fc7;box-shadow:0 4px 0 #233494;flex:.7!important}
+.acts button:active{transform:translateY(2px)}
+.res{border-radius:14px;padding:10px 12px;margin-top:4px}.res.ok{background:#0f3d24;border:1px solid #2f9e44}.res.bad{background:#4a1111;border:1px solid #e03131}
+.res b.t{font-size:18px}.sgn{display:inline-flex;gap:6px;align-items:center;background:#ffffff18;border-radius:99px;padding:3px 10px;font-weight:800;margin:6px 0;font-size:14px}
+.big{font:800 clamp(26px,6vw,40px) "JetBrains Mono",monospace;text-align:center;margin:6px 0 10px;word-break:break-all;color:#fff}
+.ov{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:rgba(3,6,20,.66);padding:12px}
+.cd{background:#0e1838;border:1px solid #3a5aa8;border-radius:22px;padding:20px 22px;text-align:center;box-shadow:0 20px 60px #000c;max-width:min(600px,95vw);max-height:90vh;overflow:auto;animation:pop .35s;color:#e9f1ff}@keyframes pop{from{transform:scale(.8);opacity:0}}
+.cd h2{font:800 22px Unbounded,sans-serif;margin:4px 0 8px;color:#7ee0ff}.cd p{margin:8px 0;line-height:1.45}
+.cd .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.cd button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:11px 20px;background:#1b2a5c;color:#e9f1ff;cursor:pointer}.cd button.pr{background:#ffb020;color:#2a1a00}
+.stars{font-size:38px;letter-spacing:5px}.stars s{text-decoration:none;filter:grayscale(1) opacity(.3)}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stg button{border-radius:14px!important;padding:10px 6px!important;display:flex;flex-direction:column;gap:2px;align-items:center;font-size:14px!important;background:#1b2a5c!important}
+.stg button.boss{background:#4a1111!important;border:1px solid #ff6b6b}.stg button[disabled]{opacity:.4}.stg button.cur{outline:3px solid #ffb020}.stg small{font-weight:700;opacity:.85;font-size:12px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;text-align:left;margin:12px 0}
+.book div{background:#1b2a5c;border-radius:14px;padding:10px 12px}.book b{display:block}.book small{opacity:.85;font-size:13px}.book .lk{opacity:.4}
+.chat{width:min(460px,95vw);background:#0b1430;border:1px solid #3a5aa8;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #000c;display:flex;flex-direction:column;max-height:92vh}
+.chat .ch-h{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#13204a;font-weight:800}.chat .ch-h .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#c92a2a}
+.chat .ch-b{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.bub{max-width:88%;padding:9px 12px;border-radius:16px;line-height:1.4;font-size:15.5px}.bub.l{background:#1f2f66;align-self:flex-start;border-bottom-left-radius:4px}.bub.r{background:#2b8a3e;align-self:flex-end;border-bottom-right-radius:4px}.bub.n{background:#ffd43b22;color:#ffe8a3;align-self:center;font-size:14px;text-align:center}
+.bub.r.bad{background:#a61e1e}
+.chat .ch-o{padding:10px 12px;display:flex;flex-direction:column;gap:7px;background:#0e1838}
+.chat .ch-o button{text-align:left;font:700 15px Nunito,sans-serif;border:1px solid #3a5aa8;background:#1b2a5c;color:#e9f1ff;border-radius:14px;padding:10px 12px;cursor:pointer}
+.vid{width:100%;aspect-ratio:4/3;max-height:30vh;object-fit:contain;background:#000;display:block}
+.pw{width:min(520px,95vw)}.pw input{width:100%;font:700 20px "JetBrains Mono",monospace;padding:12px 14px;border-radius:14px;border:2px solid #3a5aa8;background:#060c22;color:#fff;margin:8px 0}
+.meter{height:12px;border-radius:9px;background:#1b2a5c;overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.ck{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:14.5px;columns:2}.ck li{margin:3px 0}
+.cracks{font:800 18px Nunito,sans-serif;margin-top:8px}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:7;background:rgba(10,18,44,.9);border:1px solid #3a5aa8;padding:8px 16px;border-radius:14px;font-weight:800;text-align:center;max-width:92vw;pointer-events:none;transition:opacity .3s}.toast:empty{opacity:0}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;background:#fff;color:#000;z-index:30;padding:20px;text-align:center}
+@media (min-width:900px){.card{left:16px;transform:none;width:460px}}
+@media (max-width:420px){.top button,.top select{padding:5px 6px!important}.hud{padding:5px 8px!important}}
+@media (max-width:640px){.top{padding:6px 8px;gap:5px}.top h1{display:none}.top a.home{font-size:0;padding:7px 12px}.top a.home::before{content:"←";font-size:17px}.top select,.top button{padding:6px 8px;font-size:14px}.hud{padding:6px 10px}
+ .card{padding:10px 12px;border-radius:16px}.card .txt{font-size:15px}.acts button{min-width:90px;font-size:15px;padding:10px 6px}.ck{columns:1}}
+@media (pointer:coarse){.pwov{place-items:start center;padding-top:calc(56px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){.cd{animation:none}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<canvas id="gl" aria-label="3D-фортеця під нічним небом"></canvas>
+<div class="top">
+ <a class="home glass" href="/">← urokinfo</a><h1 class="glass">🏰 Кібер-фортеця</h1><span class="sp"></span>
+ <span class="glass"><select id="ksel" aria-label="Клас"><option value="4">4 клас</option><option value="5">5 клас</option><option value="6">6 клас</option><option value="7">7 клас</option><option value="8">8 клас</option><option value="9">9 клас</option></select></span>
+ <span class="glass hud" id="hp" title="Щит фортеці">🛡️</span>
+ <button class="glass" id="stb" type="button" title="Етапи">🗺️ <span id="stn">1</span>/12</button>
+ <button class="glass" id="bk" type="button" title="Книга ознак шахрайства">📖</button>
+ <button class="glass" id="snd" type="button" aria-label="Звук" aria-pressed="false">🔇</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="card" id="card" hidden></div>
+<div class="ov" id="ov" hidden></div>
+<div id="nogl" hidden><div><h2>На цьому пристрої не працює 3D-графіка 😔</h2><p>Спробуйте інший браузер (Chrome, Edge).</p></div></div>
+<script type="module" src="game.js?v=1795905914"></script>
+<script>(function(){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://urokinfo.goatcounter.com/count");document.head.appendChild(s)})();</script>
+</body></html>

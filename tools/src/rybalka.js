@@ -183,39 +183,76 @@ function makeFish(F){ const g=new THREE.Group(); const L=(F.long||1)*(F.big||1);
 
 /* ================== СТАН ГРИ ================== */
 let K = +(new URLSearchParams(location.search).get("k")) || ls.get("ryb-k",3); if(!GR[K]) K=3;
-const SAVE = ls.get("ryb-save",{caught:{},total:0,lost:0,best:{}});
-let state="idle", bait="", baitPos=0, text="", pos=0, errs=0, tLeft=0, tMax=0, curF=null, fish=null, fishT=0, castT=0, nibble=0, t0Reel=0;
+const mob=$("#mob");
+const SAVE = Object.assign({caught:{},total:0,lost:0,best:{},xp:0,junk:{},trophy:{},bossCD:0}, ls.get("ryb-save",{}));
+let state="idle", bait="", baitPos=0, text="", pos=0, errs=0, tLeft=0, tMax=0, curF=null, fish=null, fishT=0, castT=0, nibble=0, t0Reel=0, phase=0, phases=[], typedAll=0;
 const bobTarget=new THREE.Vector3(0,0,-9), bobPos=new THREE.Vector3(0,0,-9);
 const clock=new THREE.Clock();
 const ui={ msg:$("#msg"), tgt:$("#tgt"), hint:$("#hint"), bar:$("#bar"), barI:$("#bar i"), btn:$("#cast"), lay:$("#lay") };
 
-function pickFish(){ const r=Math.random(); const tier = K<=2 ? (r<.62?0:r<.92?1:2) : K===3 ? (r<.45?0:r<.85?1:2) : (r<.35?0:r<.75?1:2);
- let pool=FISH.filter(f=>f.tier===tier); const tot=pool.reduce((s,f)=>s+f.r,0); let x=Math.random()*tot; for(const f of pool){ x-=f.r; if(x<=0) return f; } return pool[0]; }
+/* ---- рівні: що більше улову, то хитріша риба ---- */
+const lvl=()=>Math.min(12,1+Math.floor(SAVE.xp/3));
+function diff(){ const L=lvl(); return { m:Math.max(.6,1-(L-1)*.04), bait:Math.min(4,GR[K].bait+(L>=5?1:0)+(L>=9?1:0)), errK:Math.max(.16,.35-(L-1)*.016), L }; }
+/* ---- боси й мотлох ---- */
+const BOSSES=[
+ {id:"tsar",n:"Цар-Щука",base:"shchuka",s:2.0,crown:1,w:[14,20],say:"👑 Це сама Цар-Щука! Три ривки — не відпускай!"},
+ {id:"taras",n:"Сом Тарас",base:"som",s:1.35,w:[45,70],say:"🐋 Клює старий Сом Тарас — найбільший у цьому озері!"},
+ {id:"almaz",n:"Діамантовий Короп",base:"korop",s:2.0,shiny:1,w:[10,14],say:"💎 Діамантовий Короп! Його бачили лише в легендах…"}];
+const JUNK=[
+ {id:"chobit",n:"Старий черевик",e:"👢",joke:"Хтось загубив його років сорок тому. Тепер у тебе є пара… майже."},
+ {id:"banka",n:"Бляшанка",e:"🥫",joke:"Сміття в озері — погано. Ти щойно його прибрав! ♻️"},
+ {id:"vodorosti",n:"Жмут водоростей",e:"🌿",joke:"Ну хоч гачок не порожній 😅"},
+ {id:"shyna",n:"Велосипедна шина",e:"🛞",joke:"Тепер у когось буде запасне колесо."},
+ {id:"plyashka",n:"Пляшка із запискою",e:"🍾",note:1}];
+const NOTES=["Розкладку QWERTY придумали ще для друкарських машинок у XIX столітті.","Українську розкладку часто називають ЙЦУКЕН — за першими літерами верхнього ряду.","Біт — це найменша одиниця інформації: 0 або 1.","Перший відомий вірус для персональних комп'ютерів з'явився у 1986 році.","Майстри друку набирають текст наосліп: дивляться на екран, а не на клавіші."];
+function bossDue(){ const L=lvl(); if(L<3||L%3!==0) return null; if(SAVE.trophy["L"+L]) return null; if(SAVE.bossCD>0) return null; return L>=12?BOSSES[Math.floor(Math.random()*3)]:BOSSES[(L/3-1)%3]; }
+let FORCE=null;
+function pickCatch(){ if(FORCE==="junk"){FORCE=null;const J=JUNK[4];return {junk:J,id:J.id,n:J.n,tier:0};} const b=bossDue(); if(b){ const F=FISH.find(f=>f.id===b.base); return Object.assign({},F,{boss:b,id:b.id,n:b.n,w:b.w}); }
+ if(Math.random()<.12){ const J=JUNK[Math.floor(Math.random()*JUNK.length)]; return {junk:J,id:J.id,n:J.n,tier:0}; }
+ return pickFish(); }
+function pickFish(){ const L=lvl(),r=Math.random(); let p0=K<=2?.62:K===3?.45:.35, p2=K<=2?.08:K===3?.15:.25; p0=Math.max(.15,p0-(L-1)*.035); p2=Math.min(.5,p2+(L-1)*.025);
+ const tier = r<p0?0:r<1-p2?1:2; let pool=FISH.filter(f=>f.tier===tier); const tot=pool.reduce((s,f)=>s+f.r,0); let x=Math.random()*tot; for(const f of pool){ x-=f.r; if(x<=0) return f; } return pool[0]; }
 function pickText(F){ const arr=GR[K].t[F.tier]; const weak=weakLetters(4); const scored=arr.map(s=>({s,w:[...s.toLowerCase()].filter(c=>weak.includes(c)).length+Math.random()*1.5})); scored.sort((a,b)=>b.w-a.w); return scored[0].s; }
-function pickBait(){ const n=GR[K].bait; const pool=[...GR[K].pool]; const weak=weakLetters(4).filter(c=>pool.includes(c)); let s=""; for(let i=0;i<n;i++){ const p=(weak.length&&Math.random()<.45)?weak:pool; s+=p[Math.floor(Math.random()*p.length)]; } return s; }
+function pickBait(){ const n=diff().bait; const pool=[...GR[K].pool]; const weak=weakLetters(4).filter(c=>pool.includes(c)); let s=""; for(let i=0;i<n;i++){ const p=(weak.length&&Math.random()<.45)?weak:pool; s+=p[Math.floor(Math.random()*p.length)]; } return s; }
 
 function paintTarget(str,p,cls){ ui.tgt.className="tgt"+(cls?" "+cls:""); ui.tgt.innerHTML=[...str].map((c,i)=>`<span class="${i<p?"d":i===p?"c":""}">${c===" "?"&nbsp;":c.replace(/[<&]/g,"")}</span>`).join(""); hintFor(str[p]); }
 function hintFor(ch){ if(ch==null){ ui.hint.textContent=""; return; } const t=codeFor(ch); if(!t){ ui.hint.textContent=""; return; } const f=FG[t.c]; ui.hint.innerHTML=`Наступна: <b>${ch===" "?"Пробіл":ch.toUpperCase()}</b>${t.sh?" + Shift":""}${f?` · ${FING[f]}`:""}`; }
 function say(t,bad){ ui.msg.textContent=t; ui.msg.className="msg"+(bad?" bad":""); }
+const bossEl=document.createElement("div"); bossEl.className="boss"; bossEl.hidden=true; document.body.append(bossEl);
+function bossHud(){ if(!curF||!curF.boss){ bossEl.hidden=true; return; } bossEl.hidden=false; bossEl.innerHTML=`<b>${curF.boss.n}</b> <span>${"❤️".repeat(phases.length-phase)}${"🖤".repeat(phase)}</span>`; }
 
 function cast(){ if(state!=="idle"&&state!=="done") return; ac(); clearFish(); $("#card").hidden=true;
  state="cast"; castT=0; bobTarget.set((Math.random()-.5)*4.5,0,-7.5-Math.random()*5); ui.btn.hidden=true; say("Закидаємо вудку…"); ui.tgt.innerHTML=""; ui.hint.textContent=""; ui.bar.hidden=true; }
-function startWait(){ state="wait"; bait=pickBait(); baitPos=0; nibble=0; curF=pickFish(); say("Набери приманку — і риба почне клювати 🪱"); paintTarget(bait,0,"bait");
- shadow.material.opacity=0; shadow.position.set(bobPos.x+(Math.random()-.5)*6,-.04,bobPos.z-5); }
-function startReel(){ state="reel"; text=pickText(curF); pos=0; errs=0; tMax=4+text.length*GR[K].spc*(curF.rare?.85:1); tLeft=tMax; t0Reel=performance.now();
- SFX.bell(); say(`🎣 Клює! ${curF.rare?"Це щось велике! ":""}Тягни — набирай швидко:`); paintTarget(text,0,"reel"); ui.bar.hidden=false;
- fish=makeFish(curF); fish.position.set(bobPos.x,-.35,bobPos.z); fish.scale.setScalar(.01); scene.add(fish); fishT=0; doSplash(bobPos,18,.6); ring(bobPos); SFX.splash(); }
-function caught(){ state="jump"; fishT=0; SFX.win(); const w=+(curF.w[0]+Math.random()*(curF.w[1]-curF.w[0])).toFixed(curF.w[1]<1?2:1);
- const sec=(performance.now()-t0Reel)/1000, cpm=Math.round(text.length/sec*60);
- const rec=SAVE.caught[curF.id]||{n:0,best:0}; rec.n++; const isRec=w>rec.best; rec.best=Math.max(rec.best,w); SAVE.caught[curF.id]=rec; SAVE.total++; SAVE.best.cpm=Math.max(SAVE.best.cpm||0,cpm); ls.set("ryb-save",SAVE);
- doSplash(fish.position,60,1.2); ring(fish.position); SFX.splash(); ui.bar.hidden=true; ui.hint.textContent="";
- setTimeout(()=>{ showCard(curF,w,cpm,isRec,rec.n===1); },900); updHud(); }
-function lost(why){ state="lose"; fishT=0; SAVE.lost++; ls.set("ryb-save",SAVE); SFX.lose(); SFX.splash(); doSplash(fish?fish.position:bobPos,50,1); ring(fish?fish.position:bobPos);
- say(why||"Ех, зірвалася! 🐟💨 Спробуй ще раз — закинь вудку.",true); ui.tgt.innerHTML=""; ui.bar.hidden=true; ui.hint.textContent=""; setTimeout(()=>{ state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути знову"; ui.btn.focus(); },1600); }
+function startWait(){ state="wait"; bait=pickBait(); baitPos=0; nibble=0; curF=pickCatch(); if(SAVE.bossCD>0&&!curF.boss){ SAVE.bossCD--; ls.set("ryb-save",SAVE); }
+ say(curF.boss?"Вода дивно хвилюється… Набери приманку 🪱":"Набери приманку — і риба почне клювати 🪱"); paintTarget(bait,0,"bait");
+ shadow.material.opacity=0; shadow.scale.set(curF.boss?4:1.8,curF.boss?1.3:.6,1); shadow.position.set(bobPos.x+(Math.random()-.5)*6,-.04,bobPos.z-5); }
+function startReel(){ state="reel"; const d=diff(); pos=0; errs=0; phase=0; typedAll=0;
+ phases = curF.boss ? [...GR[K].t[2]].sort(()=>Math.random()-.5).slice(0,3) : [pickText(curF)];
+ text=phases[0]; tMax=(curF.boss?3:4)+text.length*GR[K].spc*d.m*(curF.junk?1.3:curF.boss?.95:curF.rare?.85:1); tLeft=tMax; t0Reel=performance.now();
+ SFX.bell(); say(curF.boss?curF.boss.say:curF.junk?"🎣 Клює! Щось важке й дивне… Тягни:":`🎣 Клює! ${curF.rare?"Це щось велике! ":""}Тягни — набирай швидко:`); paintTarget(text,0,"reel"); ui.bar.hidden=false; bossHud();
+ fish = curF.junk ? makeJunk(curF.junk) : makeFish(curF); if(curF.boss){ fish.userData.s=curF.boss.s; fish.userData.boss=1; if(curF.boss.crown) addCrown(fish); if(curF.boss.shiny) fish.traverse(o=>{ if(o.material&&o.material.map){ o.material.metalness=.9; o.material.roughness=.15; o.material.emissive=new THREE.Color("#6b4a00"); o.material.emissiveIntensity=.35; } }); camShake=.6; }
+ fish.position.set(bobPos.x,-.35,bobPos.z); fish.scale.setScalar(.01); scene.add(fish); fishT=0; doSplash(bobPos,curF.boss?50:18,curF.boss?1.2:.6); ring(bobPos); SFX.splash(); }
+function nextPhase(){ typedAll+=text.length; phase++; bossHud(); fish.userData.br=1.2; doSplash(fish.position,40,1.1); ring(fish.position); SFX.splash(); camShake=.5;
+ text=phases[phase]; pos=0; tMax=3+text.length*GR[K].spc*diff().m*.95; tLeft=tMax; say(`Ривок ${phase+1} з ${phases.length}! Не відпускай!`); paintTarget(text,0,"reel"); }
+function caught(){ state="jump"; fishT=0; SFX.win(); bossEl.hidden=true; ui.bar.hidden=true; ui.hint.textContent="";
+ const sec=(performance.now()-t0Reel)/1000, cpm=Math.round((typedAll+text.length)/sec*60); SAVE.best.cpm=Math.max(SAVE.best.cpm||0,cpm);
+ doSplash(fish.position,curF.boss?120:60,curF.boss?1.6:1.2); ring(fish.position); SFX.splash();
+ if(curF.junk){ const J=curF.junk; SAVE.junk[J.id]=(SAVE.junk[J.id]||0)+1; ls.set("ryb-save",SAVE); setTimeout(()=>showJunk(J),900); updHud(); return; }
+ const L0=lvl(); const w=+(curF.w[0]+Math.random()*(curF.w[1]-curF.w[0])).toFixed(curF.w[1]<1?2:1);
+ let isRec=false,isNew=false;
+ if(curF.boss){ SAVE.trophy["L"+L0]=1; const tr=SAVE.trophy[curF.id]||{n:0,best:0}; isNew=!tr.n; tr.n++; tr.best=Math.max(tr.best,w); SAVE.trophy[curF.id]=tr; }
+ else { const rec=SAVE.caught[curF.id]||{n:0,best:0}; rec.n++; isRec=w>rec.best&&rec.n>1; isNew=rec.n===1; rec.best=Math.max(rec.best,w); SAVE.caught[curF.id]=rec; }
+ SAVE.total++; SAVE.xp++; ls.set("ryb-save",SAVE); const up=lvl()>L0;
+ setTimeout(()=>{ showCard(curF,w,cpm,isRec,isNew,up); },curF.boss?1300:900); updHud(); }
+function lost(why){ state="lose"; fishT=0; SAVE.lost++; if(curF&&curF.boss) SAVE.bossCD=2; ls.set("ryb-save",SAVE); SFX.lose(); SFX.splash(); doSplash(fish?fish.position:bobPos,50,1); ring(fish?fish.position:bobPos); bossEl.hidden=true;
+ say(curF&&curF.boss?`${curF.boss.n} зірвався! Він повернеться за кілька закидань — готуйся 💪`:why||"Ех, зірвалася! 🐟💨 Спробуй ще раз — закинь вудку.",true); ui.tgt.innerHTML=""; ui.bar.hidden=true; ui.hint.textContent=""; setTimeout(()=>{ state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути знову"; ui.btn.focus(); },1600); }
 function clearFish(){ if(fish){ scene.remove(fish); fish=null; } }
-function showCard(F,w,cpm,isRec,isNew){ const c=$("#card"); c.hidden=false;
- c.className="ov low";c.innerHTML=`<div class="cd"><div class="ct">${isNew?"🆕 Новий вид у колекції!":isRec?"🏆 Рекорд!":"Улов!"}</div><div class="cn">${F.n}</div><div class="cw">${w} кг</div><div class="cs">Швидкість ${cpm} знаків/хв · помилок ${errs}</div><button type="button" id="cNext">🎣 Ловити далі <small>Пробіл / Enter</small></button></div>`;
- $("#cNext").onclick=()=>{ c.hidden=true; state="done"; cast(); }; state="card"; say(""); ui.tgt.innerHTML=""; }
+function cardShow(html){ const c=$("#card"); c.hidden=false; c.className="ov low"; c.innerHTML=`<div class="cd">${html}<button type="button" id="cNext">🎣 Ловити далі <small>Пробіл / Enter</small></button></div>`;
+ $("#cNext").onclick=()=>{ c.hidden=true; state="done"; cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),300); }; state="card"; say(""); ui.tgt.innerHTML=""; }
+function showCard(F,w,cpm,isRec,isNew,up){
+ const top = F.boss ? `🏆 ТРОФЕЙ! ${isNew?"Новий у колекції трофеїв":"Знову переміг!"}` : isNew?"🆕 Новий вид у колекції!":isRec?"🏆 Рекорд!":"Улов!";
+ cardShow(`<div class="ct">${top}</div><div class="cn">${F.boss?"👑 ":""}${F.n}</div><div class="cw">${w} кг</div><div class="cs">Швидкість ${cpm} знаків/хв · помилок ${errs}</div>${up?`<div class="lvup">⭐ Новий рівень ${lvl()}! Риба хитрішає: часу менше, приманка довша, рибини більші.${lvl()%3===0?" А ще кажуть, у глибині прокинувся хтось великий…":""}</div>`:""}`); }
+function showJunk(J){ cardShow(`<div class="ct">Ой! Це не риба…</div><div class="cn">${J.e} ${J.n}</div><div class="cs">${J.note?"У пляшці записка: «"+NOTES[Math.floor(Math.random()*NOTES.length)]+"»":J.joke}</div>`); }
 
 /* ================== ВВІД ================== */
 function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok=ch.toLowerCase()===need; stat(need,ok); flashKey(ok);
@@ -223,29 +260,46 @@ function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok
    else { say("Риба принюхується… Шукай літеру "+need.toUpperCase(),true); }
    return; }
  if(state==="reel"){ const need=text[pos]; const ok=ch===need; stat(need,ok); flashKey(ok);
-   if(ok){ pos++; SFX.click(); paintTarget(text,pos,"reel"); if(pos>=text.length) caught(); }
-   else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(6,Math.round(text.length*.35))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
+   if(ok){ pos++; SFX.click(); paintTarget(text,pos,"reel"); if(pos>=text.length){ if(phase<phases.length-1) nextPhase(); else caught(); } }
+   else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(4,Math.round((typedAll+text.length)*diff().errK))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
  } }
 function flashKey(ok){ ui.tgt.style.boxShadow=ok?"0 0 0 3px #40c05788":"0 0 0 3px #fa525288"; clearTimeout(flashKey.h); flashKey.h=setTimeout(()=>ui.tgt.style.boxShadow="",180); }
-document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.target&&/SELECT|INPUT/.test(e.target.tagName)&&e.target.id!=="mob") return;
+document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
  if((e.code==="Space"||e.code==="Enter")&&(state==="idle"||state==="done"||state==="card")){ e.preventDefault(); if(state==="card") $("#cNext").click(); else cast(); return; }
  if(state!=="wait"&&state!=="reel") return;
  let ch=null; const k=e.key;
  if(k&&k.length===1){ if(/[a-z]/i.test(k)&&UA[e.code]){ const caps=e.getModifierState&&e.getModifierState("CapsLock"); const u=UA[e.code]; ch=/[а-яіїєґ]/.test(u)?((e.shiftKey!==caps)?u.toUpperCase():u):(e.shiftKey&&SH[e.code]?SH[e.code]:u); ui.lay.textContent="Перемкни розкладку на УКР: Alt + Shift або Win + Пробіл"; }
   else { ch=/[ʼ’`]/.test(k)?"'":k; if(/[а-яіїєґ]/i.test(k)) ui.lay.textContent=""; } }
  if(ch==null) return; e.preventDefault(); onChar(ch,e.code); });
-const mob=$("#mob"); mob.addEventListener("input",()=>{ const v=mob.value; mob.value=""; for(const c of v) onChar(/[ʼ’`]/.test(c)?"'":c); });
+mob.addEventListener("input",()=>{ const v=mob.value.replace(/\n/g,""); mob.value=""; for(const c of v) onChar(/[ʼ’`]/.test(c)?"'":c); });
 $("#stage").addEventListener("pointerdown",()=>{ if(matchMedia("(pointer:coarse)").matches&&(state==="wait"||state==="reel")) mob.focus(); });
 ui.btn.onclick=()=>{ cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); };
 
 /* ================== HUD ================== */
-const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
+const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
 const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); ac(); SFX.nibble(); };
-function updHud(){ $("#cnt").textContent=SAVE.total; }
+const lvEl=document.createElement("span"); lvEl.className="glass lv"; lvEl.title="Рівень рибалки: кожні 3 рибини — новий рівень"; $("#col").before(lvEl);
+function updHud(){ $("#cnt").textContent=SAVE.total; const L=lvl(); lvEl.innerHTML=`⭐ ${L}<i><b style="width:${L>=12?100:(SAVE.xp%3)/3*100}%"></b></i>`; }
 $("#col").onclick=()=>{ const m=$("#colm"); m.hidden=false; const got=FISH.filter(f=>SAVE.caught[f.id]).length;
- m.innerHTML=`<div class="cd wide"><div class="ct">🐟 Мій садок · ${got} з ${FISH.length} видів</div><div class="grid">${FISH.map(f=>{const r=SAVE.caught[f.id];return`<div class="fc ${r?"":"un"}" style="--a:${f.c[0]};--b:${f.c[1]}"><i></i><b>${r?f.n:"???"}</b><small>${r?`спіймано: ${r.n} · рекорд ${r.best} кг`:(f.rare?"рідкісна":"ще не спіймано")}</small></div>`}).join("")}</div><div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div><button type="button" id="colX">Закрити</button></div>`;
+ const fc=(cls,a,b,name,sub,emoji)=>`<div class="fc ${cls}" style="--a:${a};--b:${b}">${emoji?`<span class="em">${emoji}</span>`:"<i></i>"}<b>${name}</b><small>${sub}</small></div>`;
+ m.innerHTML=`<div class="cd wide"><div class="ct">🐟 Мій садок · ${got} з ${FISH.length} видів · ⭐ рівень ${lvl()}</div><div class="grid">${FISH.map(f=>{const r=SAVE.caught[f.id];return fc(r?"":"un",f.c[0],f.c[1],r?f.n:"???",r?`спіймано: ${r.n} · рекорд ${r.best} кг`:(f.rare?"рідкісна":"ще не спіймано"))}).join("")}</div>
+ <div class="ct">🏆 Трофеї</div><div class="grid">${BOSSES.map((b,i)=>{const r=SAVE.trophy[b.id];const F=FISH.find(f=>f.id===b.base);return fc(r?"tr":"un",F.c[0],F.c[1],r?"👑 "+b.n:"???",r?`переможено: ${r.n} · ${r.best} кг`:`з’являється на ${3*(i+1)} рівні`)}).join("")}</div>
+ <div class="ct">🧺 Мотлох і скарби</div><div class="grid">${JUNK.map(j=>{const n=SAVE.junk[j.id];return fc(n?"":"un","#999","#ccc",n?j.n:"???",n?`витягнуто: ${n}`:"ще не траплялось",j.e)}).join("")}</div>
+ <div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div><button type="button" id="colX">Закрити</button></div>`;
  $("#colX").onclick=()=>m.hidden=true; };
 updHud();
+
+/* мотлох і корона боса */
+function makeJunk(J){ const g=new THREE.Group(); g.userData.tail=new THREE.Object3D(); const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
+ if(J.id==="chobit"){ const sole=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.34),M("#2b1d12")); const foot=new THREE.Mesh(new THREE.BoxGeometry(.75,.22,.32),M("#5a3a22")); foot.position.set(.05,.16,0); const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.55,12),M("#5a3a22")); shaft.position.set(-.22,.5,0); g.add(sole,foot,shaft); }
+ else if(J.id==="banka"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.42,18),M("#c92a2a",{metalness:.7,roughness:.35})); c.rotation.z=Math.PI/2; g.add(c); }
+ else if(J.id==="vodorosti"){ for(let i=0;i<9;i++){ const w=new THREE.Mesh(new THREE.ConeGeometry(.05,.9,4),M("#2f9e44")); w.position.set((Math.random()-.5)*.3,0,(Math.random()-.5)*.3); w.rotation.set(Math.random()-.5,0,Math.PI/2+Math.random()-.5); g.add(w); } }
+ else if(J.id==="shyna"){ const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,10,32),M("#222",{roughness:.9})); g.add(t); }
+ else { const b=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.5,16),M("#2b8a3e",{transparent:true,opacity:.55,roughness:.1,metalness:.1})); const n=new THREE.Mesh(new THREE.CylinderGeometry(.05,.1,.2,12),M("#2b8a3e",{transparent:true,opacity:.55})); n.position.y=.35; const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.3,8),M("#f1e3c4")); const k=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.08,8),M("#8a5a33")); k.position.y=.48; g.add(b,n,p,k); g.rotation.z=Math.PI/2; }
+ return g; }
+function addCrown(f){ const gold=new THREE.MeshStandardMaterial({color:"#ffd43b",metalness:.9,roughness:.2,emissive:"#7a5a00",emissiveIntensity:.4}); const c=new THREE.Group();
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,16,1,true),gold); c.add(band); for(let i=0;i<6;i++){ const sp=new THREE.Mesh(new THREE.ConeGeometry(.04,.14,4),gold); const a=i/6*Math.PI*2; sp.position.set(Math.cos(a)*.15,.1,Math.sin(a)*.15); c.add(sp); }
+ c.position.set(.45*1.45,.3,0); f.add(c); }
 
 /* ================== ЦИКЛ АНІМАЦІЇ ================== */
 let camShake=0, fpsAcc=0, fpsN=0, lowQ=false;
@@ -275,8 +329,8 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  shadow.material.opacity = state==="wait" ? shadow.material.opacity : Math.max(0,shadow.material.opacity-dt);
  // риба
  if(fish){ fishT+=dt; const tl=fish.userData.tail; tl.rotation.y=Math.sin(t*(state==="reel"?16:9))*.55;
-   if(state==="reel"){ fish.scale.setScalar(Math.min(1,fish.scale.x+dt*3)); fish.position.lerp(tmpV.set(bobPos.x+Math.sin(t*3)*.25,-.32+Math.sin(t*5)*.05,bobPos.z-.25),dt*4); fish.rotation.y=Math.atan2(-(fish.position.x-0),(fish.position.z-6))+Math.sin(t*4)*.3+Math.PI/2; fish.rotation.z=Math.sin(t*6)*.15; }
-   if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=new THREE.Vector3(-.1,2.6,3.6); fish.scale.setScalar(1-k*.35); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; fish.rotation.set(0,.35*Math.sin(t*1.5)*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
+   if(state==="reel"){ {const S0=fish.userData.s||1; fish.scale.setScalar(Math.min(S0,fish.scale.x+dt*3*S0));} fish.position.lerp(tmpV.set(bobPos.x+Math.sin(t*3)*.25,-.32+Math.sin(t*5)*.05,bobPos.z-.25),dt*4); fish.rotation.y=Math.atan2(-(fish.position.x-0),(fish.position.z-6))+Math.sin(t*4)*.3+Math.PI/2; fish.rotation.z=Math.sin(t*6)*.15; if(fish.userData.br>0){ fish.userData.br=Math.max(0,fish.userData.br-dt); const q=1-fish.userData.br/1.2; fish.position.y=-.32+Math.sin(q*Math.PI)*2; fish.rotation.z=Math.sin(q*Math.PI)*1.2; } }
+   if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=new THREE.Vector3(-.1,2.6,3.6); fish.scale.setScalar((fish.userData.s||1)*(1-k*(fish.userData.boss?.6:.35))); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; fish.rotation.set(0,.35*Math.sin(t*1.5)*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
    if(state==="lose"){ const k=Math.min(fishT/1.2,1); fish.position.y=-.3+Math.sin(k*Math.PI)*1.4; fish.position.z-=dt*3; fish.rotation.z=k*3; if(k>=1) clearFish(); } }
  // вудка гнеться
  const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tLeft/tMax)*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
@@ -292,4 +346,4 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
 say("Натисни «Закинути вудку» або Пробіл 🎣"); loop();
 // Екранна клавіатура телефона: піднімаємо панель з текстом над клавіатурою
 (function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px");R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
-window.__ryb={get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};
+window.__ryb={set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};

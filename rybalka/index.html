@@ -30,6 +30,19 @@
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
 .fc{border:2px solid #e3e6ee;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.fc i{width:90px;height:34px;border-radius:50% 40% 40% 50%/50%;background:linear-gradient(var(--a),var(--b));position:relative}
 .fc i::after{content:"";position:absolute;left:-18px;top:6px;border:11px solid transparent;border-right:20px solid var(--a)}.fc.un i{filter:brightness(0) opacity(.25)}.fc small{color:#5c6375;font-size:12px}
+.top .lv{display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:800}.top .lv i{display:block;width:44px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.top .lv b{display:block;height:100%;background:#f59f00}
+.boss{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(#3b0d0d,#7a1f1f);color:#ffe8a3;border:2px solid #ffd43b;border-radius:16px;padding:6px 16px;font:800 18px Unbounded,sans-serif;box-shadow:0 6px 24px #0006;display:flex;gap:10px;align-items:center}
+.lvup{margin:6px 0 12px;padding:8px 12px;border-radius:12px;background:#fff3bf;color:#5c3d00;font-weight:800;max-width:420px}
+.fc .em{font-size:34px;line-height:1}.fc.tr{border-color:#ffd43b;background:#fff9db}.cd .ct{margin-top:6px}
+.top .glass{white-space:nowrap;display:flex;align-items:center}
+@media (max-width:600px){.top h1{display:none!important}.top{gap:5px;padding:6px 8px}.top a.home{padding:7px 12px;font-size:0}.top a.home::before{content:"←";font-size:17px}.top select,.top button{padding:6px 8px;font-size:14px}.top .lv{padding:6px 9px!important;font-size:14px}.top .lv i{width:24px!important}}
+@media (pointer:coarse){
+ .panel{top:calc(58px + env(safe-area-inset-top));bottom:auto!important;gap:6px}
+ .tgt{font-size:clamp(20px,6vw,30px);padding:6px 12px}.msg{font-size:15px;padding:4px 10px}
+ .boss{top:auto;bottom:14px;font-size:15px}
+ .ov.low{place-items:start center;padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:0;background:linear-gradient(rgba(10,30,50,.35),transparent 60%)}
+ html.kbd-open .top{display:flex}html.kbd-open .panel{top:calc(58px + env(safe-area-inset-top))}
+}
 .inp{position:fixed;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:9;padding:20px;text-align:center}
 @media (max-width:600px){.top h1{display:none}}
@@ -51,7 +64,7 @@ html.kbd-open .top,html.kbd-open #cast{display:none}html.kbd-open .panel{gap:4px
  <button id="cast" type="button">🎣 Закинути вудку</button>
 </div>
 <div class="ov" id="card" hidden></div><div class="ov" id="colm" hidden></div>
-<input class="inp" id="mob" autocomplete="off" autocapitalize="off" aria-hidden="true">
+<textarea class="inp" id="mob" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-hidden="true" rows="1"></textarea>
 <div id="nogl" hidden><div><h2>На цьому пристрої не працює 3D-графіка 😔</h2><p>Спробуйте інший браузер (Chrome, Edge) або потренуйтеся в <a href="/seredovyshcha/klaviatura/">клавіатурному тренажері</a>.</p></div></div>
 <script type="module" src="game.js"></script>
 <script>(function(){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://urokinfo.goatcounter.com/count");document.head.appendChild(s)})();</script>

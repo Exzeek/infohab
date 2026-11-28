@@ -16,9 +16,9 @@ function weakLetters(n){return Object.keys(STAT).filter(c=>UA[c]&&/[а-яіїє�
 // Класи: кількість літер-приманки, секунд на знак, тексти для риб різного розміру
 const GR = {
  2:{bait:1,spc:2.2,pool:"аоілвнмкрстдупея",t:[
-   ["ма","ла","на","ра","ок","ус","лі","ко","то","ми","во","ду","се","ка","ні","мо","ві","па","да","со","ря","ту","ле","ак","ор","ап"],
-   ["кіт","ліс","сом","рак","мак","око","дуб","сад","лук","сік","дім","мох","лин","ніс","рот","сон","дим","пес","мед","сир","лев","кит","ром","вус","тип","пан","кам","лад"],
-   ["риба","вода","літо","небо","сова","човен","вудка","річка","ставок","качка","мітка","ранок","осока","пісок","латаття","комар","весло","кошик","сітка","дятел","лелека","мулкий берег"]]},
+   ["ма","ла","на","ра","ок","ус","лі","ко","то","ми","во","ду","се","ка","ні","мо","ві","па","да","со","ря","ту","ле","ак","ор","ап","ві","су","ро","ну","ям","ен","ір","ол","ас","ук","ри","ти","де","мі","пу","ся","ве","ре"],
+   ["кіт","ліс","сом","рак","мак","око","дуб","сад","лук","сік","дім","мох","лин","ніс","рот","сон","дим","пес","мед","сир","лев","вус","пан","лад","сова","кит","рука","нога","мама","тато","вода","літо","небо","лимон","дерево","молоко","ранок","ворона","сонце","місто","парк","кавун","перо","пенал","папір","ведмідь","дятел","лелека","морква","пиріг","собака","ракета","пісок"],
+   ["риба","човен","вудка","річка","ставок","качка","мітка","осока","латаття","комар","весло","кошик","сітка","мулкий берег","тихий ранок","синє небо","мокрий пісок","малий окунь","руда лисиця","старий дуб","теплий вітер","срібна плітка","довга вудка","сонне озеро","зелена ряска","білий лелека","кольорові камінці","смачний пиріг","мама варить юшку","тато несе вудку","кіт спить на сонці"]]},
  3:{bait:2,spc:1.5,pool:"аоілвнмкрстдупеяигзбьш",t:[
    ["кіт","сом","рак","ліс","мак","лин","ставок","вудка","плітка","окунь","берег","весло","качка","гачок","трава","хвиля","човен","пісок","ранок","жаба","міст","лілія","озеро","вітер"],
    ["тиха вода","синя річка","зелений лист","мокрий човен","довга вудка","швидкий окунь","теплий ранок","рання зоря","срібна плітка","високий берег","глибока яма","старий міст","біла лілія","свіжий вітер","малий карась","густа трава","руда лисиця","жовтий пісок"],
@@ -216,13 +216,13 @@ function pickCatch(){ if(FORCE==="junk"){FORCE=null;const J=JUNK[4];return {junk
  return pickFish(); }
 function pickFish(){ const L=lvl(),r=Math.random(); let p0=K<=2?.62:K===3?.45:.35, p2=K<=2?.08:K===3?.15:.25; p0=Math.max(.15,p0-(L-1)*.035); p2=Math.min(.5,p2+(L-1)*.025);
  const tier = r<p0?0:r<1-p2?1:2; let pool=FISH.filter(f=>f.tier===tier); const tot=pool.reduce((s,f)=>s+f.r,0); let x=Math.random()*tot; for(const f of pool){ x-=f.r; if(x<=0) return f; } return pool[0]; }
-const RECENTS={};
-function pickText(F,tierOverride){ const tr=tierOverride??F.tier, arr=GR[K].t[tr], RECENT=RECENTS[K+"-"+tr]||(RECENTS[K+"-"+tr]=[]); const keep=Math.min(arr.length-2,Math.ceil(arr.length*.7)); let cand=arr.filter(x=>!RECENT.includes(x)); if(!cand.length) cand=arr.slice();
+const RECENTS=ls.get("ryb-recent",{});
+function pickText(F,tierOverride){ const tr=tierOverride??F.tier, arr=[...new Set(GR[K].t[tr])], RECENT=RECENTS[K+"-"+tr]||(RECENTS[K+"-"+tr]=[]); const keep=Math.min(arr.length-2,Math.ceil(arr.length*.7)); let cand=arr.filter(x=>!RECENT.includes(x)); if(!cand.length) cand=arr.slice();
  const weak=weakLetters(4); const scored=cand.map(x=>({x,w:Math.min(2,[...x.toLowerCase()].filter(c=>weak.includes(c)).length)*.6+Math.random()*3})); scored.sort((a,b)=>b.w-a.w); const r=scored[0].x;
- RECENT.push(r); while(RECENT.length>keep) RECENT.shift(); return r; }
+ RECENT.push(r); while(RECENT.length>keep) RECENT.shift(); ls.set("ryb-recent",RECENTS); return r; }
 function pickBait(){ const n=diff().bait; const pool=[...GR[K].pool]; const weak=weakLetters(4).filter(c=>pool.includes(c)); let s=""; for(let i=0;i<n;i++){ const p=(weak.length&&Math.random()<.45)?weak:pool; s+=p[Math.floor(Math.random()*p.length)]; } return s; }
 
-function paintTarget(str,p,cls){ ui.tgt.className="tgt"+(cls?" "+cls:""); ui.tgt.innerHTML=[...str].map((c,i)=>`<span class="${i<p?"d":i===p?"c":""}">${c===" "?"&nbsp;":c.replace(/[<&]/g,"")}</span>`).join(""); hintFor(str[p]); }
+function paintTarget(str,p,cls){ ui.tgt.className="tgt"+(cls?" "+cls:""); let h="",i=0; for(const tok of str.match(/ +|[^ ]+/g)||[]){ const part=[...tok].map(c=>{ const k=i++; return `<span class="${k<p?"d":k===p?"c":""}">${c===" "?" ":c.replace(/[<&]/g,"")}</span>`; }).join(""); h+= tok[0]===" "? part : `<span class="w">${part}</span>`; } ui.tgt.innerHTML=h; hintFor(str[p]); }
 function hintFor(ch){ if(ch==null){ ui.hint.textContent=""; return; } const t=codeFor(ch); if(!t){ ui.hint.textContent=""; return; } const f=FG[t.c]; ui.hint.innerHTML=`Наступна: <b>${ch===" "?"Пробіл":ch.toUpperCase()}</b>${t.sh?" + Shift":""}${f?` · ${FING[f]}`:""}`; }
 function say(t,bad){ ui.msg.textContent=t; ui.msg.className="msg"+(bad?" bad":""); }
 const bossEl=document.createElement("div"); bossEl.className="boss"; bossEl.hidden=true; document.body.append(bossEl);
@@ -284,6 +284,7 @@ ui.btn.onclick=()=>{ cast(); if(matchMedia("(pointer:coarse)").matches) setTimeo
 
 /* ================== HUD ================== */
 const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
+$("#rst").onclick=()=>restartGame();
 const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); ac(); SFX.nibble(); };
 const lvEl=document.createElement("span"); lvEl.className="glass lv"; lvEl.title="Рівень рибалки: кожні 3 рибини — новий рівень"; $("#col").before(lvEl);
 function updHud(){ $("#cnt").textContent=SAVE.total; const L=lvl(); lvEl.innerHTML=`⭐ ${L}<i><b style="width:${L>=12?100:(SAVE.xp%3)/3*100}%"></b></i>`; }
@@ -292,8 +293,9 @@ $("#col").onclick=()=>{ const m=$("#colm"); m.hidden=false; const got=FISH.filte
  m.innerHTML=`<div class="cd wide"><div class="ct">🐟 Мій садок · ${got} з ${FISH.length} видів · ⭐ рівень ${lvl()}</div><div class="grid">${FISH.map(f=>{const r=SAVE.caught[f.id];return fc(r?"":"un",f.c[0],f.c[1],r?f.n:"???",r?`спіймано: ${r.n} · рекорд ${r.best} кг`:(f.rare?"рідкісна":"ще не спіймано"))}).join("")}</div>
  <div class="ct">🏆 Трофеї</div><div class="grid">${BOSSES.map((b,i)=>{const r=SAVE.trophy[b.id];const F=FISH.find(f=>f.id===b.base);return fc(r?"tr":"un",F.c[0],F.c[1],r?"👑 "+b.n:"???",r?`переможено: ${r.n} · ${r.best} кг`:`з’являється на ${3*(i+1)} рівні`)}).join("")}</div>
  <div class="ct">🧺 Мотлох і скарби</div><div class="grid">${JUNK.map(j=>{const n=SAVE.junk[j.id];return fc(n?"":"un","#999","#ccc",n?j.n:"???",n?`витягнуто: ${n}`:"ще не траплялось",j.e)}).join("")}</div>
- <div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div><button type="button" id="colX">Закрити</button></div>`;
- $("#colX").onclick=()=>m.hidden=true; };
+ <div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div><button type="button" id="colX">Закрити</button> <button type="button" id="colR" style="background:#e9ecef;color:#1b1e28">🔄 Почати гру заново</button></div>`;
+ $("#colX").onclick=()=>m.hidden=true; $("#colR").onclick=()=>{ m.hidden=true; restartGame(); }; };
+function restartGame(){ if(!confirm("Почати гру заново? Рівень, улов, трофеї й мотлох скинуться на нуль.")) return; Object.assign(SAVE,{caught:{},total:0,lost:0,best:{},xp:0,junk:{},trophy:{},bossCD:0,dry:0}); ls.set("ryb-save",SAVE); try{localStorage.removeItem("ryb-recent")}catch(e){} location.reload(); }
 updHud();
 
 /* мотлох і корона боса */

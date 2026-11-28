@@ -427,7 +427,7 @@ document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(
   if(Q.done&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();return next()}
   if(!Q.done&&/^[1-4]$/.test(e.key)&&Q.q.t==="mc"){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
   if(!Q.done&&e.code==="Space"){e.preventDefault();const g=$("#giveup");if(g)g.click()}});
-function speak(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="uk-UA";const v=S.getVoices().find(v=>/^uk/i.test(v.lang));if(v)u.voice=v;u.rate=.92;S.speak(u)}catch(e){}}
+function speak(t){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="uk-UA";const v=S.getVoices().find(v=>/^uk/i.test(v.lang)&&/natural|online/i.test(v.name))||S.getVoices().find(v=>/^uk/i.test(v.lang));if(!v)return;u.voice=v;u.lang=v.lang;u.rate=.92;S.speak(u)}catch(e){}}
 function mascot(kind,text){const m=$("#mascot");if(!m)return;m.className="mascot "+kind;m.querySelector(".face").textContent=kind==="ok"?"🤩":"😮";m.querySelector(".bub").textContent=text;void m.offsetWidth;m.classList.add("show");clearTimeout(m._t);m._t=setTimeout(()=>{m.classList.remove("show");m.querySelector(".face").textContent="🤖"},2200)}
 if(G.phase==="q")G.phase="board";
 render();

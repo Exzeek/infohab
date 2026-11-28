@@ -62,7 +62,7 @@ const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){con
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const KEY="prak-"+P.id; let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
-function speak(t){ try{ if(!P.voice) return; const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,"")); u.lang="uk-UA"; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function speak(t){ try{ if(!P.voice) return; const v=speechSynthesis.getVoices().find(x=>/^uk/i.test(x.lang)&&/natural|online/i.test(x.name))||speechSynthesis.getVoices().find(x=>/^uk/i.test(x.lang)); if(!v) return; const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,"")); u.voice=v; u.lang=v.lang; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
 function header(){ return [el("div",{class:"eyebrow"},"Інформатика · "+P.grade+" клас · "+P.section),el("h1",{},P.title),el("div",{class:"story"},el("div",{class:"hero"},P.hero),el("div",{html:P.story}))]; }
 function menu(){ app.innerHTML=""; app.append(...header()); const done=P.tasks.filter(t=>st[t.id]).length;
   app.append(el("div",{class:"prog"},el("i",{style:"width:"+(100*done/P.tasks.length)+"%"})),el("div",{class:"eyebrow"},"Виконано "+done+" з "+P.tasks.length+" завдань"));

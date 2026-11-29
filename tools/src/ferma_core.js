@@ -10,7 +10,7 @@ export const PRICE = {lampH:.25, fan:6, heat:12, water:1, mist:5};   // грн: 
 
 /* ---------- одна доба ---------- */
 // st: {day, money, out:[темп. надворі по днях], trays:[{crop,age,g,h,m,mould}], hist:[...] , set:{lamp,fan,heat,water:Set}}
-export function newTray(){ return {crop:null,age:0,g:0,h:100,m:55,mould:0,dead:false}; }
+export function newTray(){ return {crop:null,age:0,g:0,h:100,m:55,mould:0,dead:false,dr:.8+Math.random()*.45}; }
 export function climate(st,set,outT){ // мікроклімат за день
  const lampsOn=st.trays.filter(t=>t.crop&&!t.dead).length||1;
  let T = outT + (set.heat?7:0) + set.lamp*.22 - (set.fan?5.5:0) - (set.mist?4.5:0);
@@ -24,7 +24,7 @@ export function step(st,set,outT,power){ // power — скільки кВт·г�
  cost += set.lamp*PRICE.lampH*Math.max(1,active) + (set.fan?PRICE.fan:0) + (set.heat?PRICE.heat:0) + (set.mist?PRICE.mist:0) + set.water.size*PRICE.water;
  st.trays.forEach((t,i)=>{
   if(set.water.has(i)) t.m=Math.min(100,t.m+38);
-  t.m=Math.max(0,t.m-(9+Math.max(0,T-22)*1.6-(set.fan?-2:0)));
+  t.m=Math.max(0,t.m-(9+Math.max(0,T-22)*1.6-(set.fan?-2:0))*(t.dr||1));
   if(!t.crop||t.dead) return;
   const C=CROPS[t.crop]; t.age++;
   const fT = T>=18&&T<=26?1: T>=14&&T<=30?.6:.2;
@@ -44,7 +44,7 @@ export function step(st,set,outT,power){ // power — скільки кВт·г�
  st.hist.push(rec); st.last={T,H};
  return {rec,ev,cost};
 }
-export function harvest(st,i){ const t=st.trays[i]; if(!t.crop||t.dead||t.g<1) return null; const C=CROPS[t.crop]; const kg=Math.round(C.kg*(t.h/100)*Math.min(1,t.g)*100)/100; const r={crop:t.crop,kg}; st.trays[i]=Object.assign(newTray(),{m:t.m}); st.stock[t.crop]=(st.stock[t.crop]||0)+kg; return r; }
+export function harvest(st,i){ const t=st.trays[i]; if(!t.crop||t.dead||t.g<1) return null; const C=CROPS[t.crop]; const kg=Math.round(C.kg*(t.h/100)*Math.min(1,t.g)*100)/100; const r={crop:t.crop,kg}; st.trays[i]=Object.assign(newTray(),{m:t.m,dr:t.dr}); st.stock[t.crop]=(st.stock[t.crop]||0)+kg; return r; }
 export function sow(st,i,crop){ const t=st.trays[i]; if(t.crop) return false; const C=CROPS[crop]; if(st.money<C.seed) return false; st.money-=C.seed; Object.assign(t,{crop,age:0,g:0,h:100,mould:0,dead:false}); return true; }
 export function clean(st,i){ const t=st.trays[i]; st.trays[i]=Object.assign(newTray(),{m:Math.min(t.m,50)}); }
 

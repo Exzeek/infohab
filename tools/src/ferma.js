@@ -125,7 +125,7 @@ function defaultSet(){ return {lamp:14,fan:false,heat:false,mist:false,water:new
 function prefill(n,crops){ // попередні дні з історією
  (crops||["goroh","redys","sonyah","brokoli","goroh","redys"]).forEach((c,i)=>{ if(c) sow(st,i,c); }); st.money=500;
  for(let d=0;d<n;d++){ const s=defaultSet(); st.trays.forEach((t,i)=>{ if(t.m<50) s.water.add(i); }); const o=Math.round(rnd(17,25)); const c=climate(st,s,o); if(c.T>25) s.fan=true; s.lamp=Math.round(rnd(10,16)); step(st,s,o); }
- st.trays.forEach(t=>{ t.h=Math.max(t.h,90); }); }
+ const ms=shuffle([31,38,46,53,61,69]); st.trays.forEach((t,i)=>{ t.h=Math.max(t.h,90); t.m=ms[i]+Math.round(rnd(-2,2)); }); }
 function order(){ const o=Object.assign({},mis.order); if(K<=6){ o.goroh=1.4; o.redys=.9; } return o; }
 function startMission(i){ MI=i; const c=ls.get("ferma-cur",{}); c[K]=i; ls.set("ferma-cur",c); ls.set("ferma-k",K); mis=MISSIONS[i];
  st=newState(); dIdx=0; selTray=null; quizOk=0; quizN=0; deaths=0; harvested=0; delivered=false; auto=false; errs=0; heat=0; power=true; dayT=.45;
@@ -249,9 +249,9 @@ function dataHTML(){ const H=st.hist.slice(-8); return `<div class="sec"><h3>�
  <div class="sec"><h3>💧 Вологість ґрунту по лотках</h3><canvas class="ch" id="ch2" width="400" height="140"></canvas></div>
  <div class="sec"><h3>📋 Журнал днів</h3>${H.length?`<table class="sheet"><tr><th>День</th><th>°C</th><th>Волог.</th><th>Світло</th><th>Вент.</th><th>Витрати</th></tr>${H.map(r=>`<tr><td>${r.day}</td><td>${fmt(r.T)}</td><td>${r.H}%</td><td>${r.lamp} год</td><td>${r.fan?"так":"—"}</td><td>${r.cost} грн</td></tr>`).join("")}</table>`:"<small>Ще немає даних — проживи перший день.</small>"}</div>`; }
 function drawCharts(){ const H=st.hist.slice(-8); const c1=$("#ch1"); if(c1&&H.length){ const g=c1.getContext("2d"), W=c1.width, Hh=c1.height; g.clearRect(0,0,W,Hh);
-  const x=i=>30+i*(W-45)/Math.max(1,H.length-1), yT=v=>Hh-20-(v-5)/(40-5)*(Hh-35), yH=v=>Hh-20-v/100*(Hh-35);
-  g.strokeStyle="#e9ecef"; g.fillStyle="#868e96"; g.font="11px Nunito"; [10,20,30,40].forEach(v=>{ g.beginPath(); g.moveTo(28,yT(v)); g.lineTo(W-10,yT(v)); g.stroke(); g.fillText(v+"°",4,yT(v)+4); });
-  g.fillStyle="#ffe3e3"; g.fillRect(28,yT(40),W-38,yT(30)-yT(40)); g.fillStyle="#d3f9d8"; g.fillRect(28,yT(26),W-38,yT(18)-yT(26));
+  const x=i=>30+i*(W-70)/Math.max(1,H.length-1), yT=v=>Hh-20-(v-5)/(40-5)*(Hh-35), yH=v=>Hh-20-v/100*(Hh-35);
+  g.strokeStyle="#e9ecef"; g.fillStyle="#868e96"; g.font="11px Nunito"; [10,20,30,40].forEach(v=>{ g.beginPath(); g.moveTo(28,yT(v)); g.lineTo(W-40,yT(v)); g.stroke(); g.fillText(v+"°",4,yT(v)+4); });
+  g.fillStyle="#1c7ed6"; [20,40,60,80].forEach(v=>g.fillText(v+"%",W-34,yH(v)+4)); g.fillStyle="#ffe3e3"; g.fillRect(28,yT(40),W-68,yT(30)-yT(40)); g.fillStyle="#d3f9d8"; g.fillRect(28,yT(26),W-68,yT(18)-yT(26));
   const line=(f,c,w,d)=>{ g.strokeStyle=c; g.lineWidth=w; g.setLineDash(d||[]); g.beginPath(); H.forEach((r,i)=>{ const yy=f(r); i?g.lineTo(x(i),yy):g.moveTo(x(i),yy); }); g.stroke(); g.setLineDash([]); H.forEach((r,i)=>{ g.fillStyle=c; g.beginPath(); g.arc(x(i),f(r),3,0,7); g.fill(); }); };
   line(r=>yH(r.H),"#4dabf7",2,[4,3]); line(r=>yT(r.out),"#adb5bd",2); line(r=>yT(r.T),"#e03131",3);
   g.fillStyle="#495057"; H.forEach((r,i)=>g.fillText("д"+r.day,x(i)-8,Hh-4)); }
@@ -261,13 +261,15 @@ function drawCharts(){ const H=st.hist.slice(-8); const c1=$("#ch1"); if(c1&&H.l
 
 /* ---------- ранкові питання (читання даних) ---------- */
 function morningQuiz(){ const H=st.hist.slice(-5); const days=H.map(r=>r.day); const kinds=["hotday","dry","lightmin","coldday","humid"]; if(K>=7) kinds.push("avg","diff"); if(K>=8) kinds.push("count");
- const kd=kinds[quizN%kinds.length]; let q,ans,opts=null,num=false;
+ const uniq=(arr,f,mx)=>{ const v=arr.map(f); const best=mx?Math.max(...v):Math.min(...v); return v.filter(x=>x===best).length===1; };
+ const valid=k=>k==="hotday"?uniq(H,r=>r.T,1):k==="coldday"?uniq(H,r=>r.out,0):k==="lightmin"?uniq(H,r=>r.lamp,0):k==="humid"?uniq(H,r=>r.H,1):k==="dry"?uniq(st.trays,t=>Math.round(t.m),0):true;
+ let kd=kinds[quizN%kinds.length]; for(let n=0;n<kinds.length&&!valid(kd);n++) kd=kinds[(quizN+n+1)%kinds.length]; let q,ans,opts=null,num=false;
  const by=(f,mx)=>H.reduce((a,b)=>(mx?f(b)>f(a):f(b)<f(a))?b:a);
  if(kd==="hotday"){ q="У який день у теплиці було найтепліше?"; ans=by(r=>r.T,1).day; opts=days.map(d=>"День "+d); }
  else if(kd==="coldday"){ q="У який день надворі було найхолодніше?"; ans=by(r=>r.out,0).day; opts=days.map(d=>"День "+d); }
  else if(kd==="lightmin"){ q="У який день світло горіло найменше годин?"; ans=by(r=>r.lamp,0).day; opts=days.map(d=>"День "+d); }
  else if(kd==="humid"){ q="У який день вологість повітря була найвищою?"; ans=by(r=>r.H,1).day; opts=days.map(d=>"День "+d); }
- else if(kd==="dry"){ q="Який лоток зараз найсухіший? Подивись на стовпчики ґрунту."; const ms=st.trays.map(t=>t.fakeSensor?999:t.m); ans=ms.indexOf(Math.min(...ms))+1; opts=st.trays.map((_,i)=>"Лоток "+(i+1)); }
+ else if(kd==="dry"){ q="Який лоток зараз найсухіший? Подивись на стовпчики ґрунту."; const ms=st.trays.map(t=>t.fakeSensor?999:Math.round(t.m)); ans=ms.indexOf(Math.min(...ms))+1; opts=st.trays.map((_,i)=>"Лоток "+(i+1)); }
  else if(kd==="avg"){ const L=H.slice(-3); q=`Яка середня температура в теплиці за останні 3 дні (дні ${L.map(r=>r.day).join(", ")})? Округли до десятих.`; ans=r1(L.reduce((a,r)=>a+r.T,0)/3); num=true; }
  else if(kd==="diff"){ const a=H[H.length-2], b=H[H.length-1]; q=`На скільки відсотків змінилась вологість повітря з дня ${a.day} на день ${b.day}? (зменшення — з мінусом)`; ans=b.H-a.H; num=true; }
  else if(kd==="count"){ q="Скільки з останніх 5 днів температура в теплиці була вищою за 24°?"; ans=H.filter(r=>r.T>24).length; num=true; }

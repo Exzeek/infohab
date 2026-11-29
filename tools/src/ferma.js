@@ -166,9 +166,10 @@ function render(){ $("#hday").textContent=mis&&mis.k!=="sheet"?`День ${dIdx+
 function budget(){ return mis.power? mis.power[Math.min(dIdx,mis.power.length-1)]-(K>=8?2:0) : Infinity; }
 function energy(){ const s=set(); return r1(s.lamp*POWER.lampH+(s.fan?POWER.fan:0)+(s.heat?POWER.heat:0)+(s.mist?POWER.mist:0)+s.water.size*POWER.pump); }
 function bar(v,c){ return `<div class="mini"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div>`; }
-function pultHTML(){ const s=set(); const o=outTemp(dIdx); const pre=climate(st,s,o); const ro=mis.k==="rules";
+function pultHTML(){ const s=set(); const o=outTemp(dIdx); const pre=climate(st,s,o); const ro=mis.k==="rules"; const readyN=st.trays.filter(t=>t.crop&&!t.dead&&t.g>=1).length;
+ let top0 = readyN&&!ro?`<div class="sec" style="background:#fff9db;border-color:#ffe066"><b>✂️ Готово до збору: ${readyN} лот.</b><div class="acts"><button data-a="harvall">✂️ Зібрати все готове</button></div></div>`:"";
  const tc=pre.T>30||pre.T<14?"bad":pre.T>26||pre.T<18?"warn":"okc", hc=pre.H>82?"bad":pre.H>72?"warn":"okc";
- let h=`<div class="sec"><h3>📡 Прогноз на сьогодні</h3><div class="sens"><div><b class="${tc}">${fmt(pre.T)}°</b><small>у теплиці</small></div><div><b class="${hc}">${pre.H}%</b><small>вологість повітря</small></div><div><b>${o}°</b><small>надворі</small></div></div>`;
+ let h=top0+`<div class="sec"><h3>📡 Прогноз на сьогодні</h3><div class="sens"><div><b class="${tc}">${fmt(pre.T)}°</b><small>у теплиці</small></div><div><b class="${hc}">${pre.H}%</b><small>вологість повітря</small></div><div><b>${o}°</b><small>надворі</small></div></div>`;
  if(mis.power){ const e=energy(), b=budget(); h+=`<p style="margin:8px 0 0;font-weight:800" class="${e>b?"bad":"okc"}">⚡ Енергія: ${fmt(e)} з ${b} кВт·год ${e>b?"— забагато! Вимкни щось.":""}</p><small style="color:#5c6f62">світло ${POWER.lampH} кВт·год/год · вентилятор ${POWER.fan} · туман ${POWER.mist} · обігрів ${POWER.heat} · полив лотка ${POWER.pump}</small>`; }
  h+=`</div>`;
  if(!ro){ h+=`<div class="sec"><h3>🎛️ Керування</h3>
@@ -177,9 +178,9 @@ function pultHTML(){ const s=set(); const o=outTemp(dIdx); const pre=climate(st,
   <div class="ctl"><button class="tg" data-a="waterdry">💧 Полити сухі (&lt;45%)</button><small style="color:#5c6f62">полито сьогодні: ${s.water.size}</small></div></div>`; }
  h+=`<div class="sec"><h3>🌱 Лотки</h3><div class="trays">${st.trays.map((t,i)=>{ const C=t.crop?CROPS[t.crop]:null; const st2=!t.crop?"порожній":t.dead?"💀 загинув":t.mould>=2?"🍄 цвіль!":t.g>=1?"✂️ готово":`${Math.round(t.g*100)}%`;
   const mm=t.fakeSensor?140:Math.round(t.m);
-  return `<button type="button" class="tr ${selTray===i?"sel":""}" data-tray="${i}"><div class="h"><span>${i+1}. ${C?C.e+" "+C.n:"—"}</span><span>${s.water.has(i)?"💧":""}</span></div><small>${st2}</small>
-   ${C?`<div class="bars"><small>ріст</small>${bar(t.g*100,"#40c057")}<small>здоров'я ${Math.round(t.h)}%</small>${bar(t.h,t.h<40?"#fa5252":t.h<75?"#fab005":"#2b8a3e")}</div>`:""}<small>ґрунт ${mm}% ${mm<25?"🏜️":mm>85?"🌊":""}</small>${bar(Math.min(100,mm),mm<25||mm>85?"#fa5252":mm<40||mm>80?"#fab005":"#4dabf7")}</button>`; }).join("")}</div>`;
- if(selTray!=null&&!ro){ const t=st.trays[selTray]; h+=`<div class="acts"><b style="align-self:center">Лоток ${selTray+1}:</b>${!t.crop?Object.entries(CROPS).map(([k,C])=>`<button data-sow="${k}" ${st.money<C.seed?"disabled":""}>${C.e} ${C.n} · ${C.seed} грн · ${C.days} дн</button>`).join(""):""}
+  return `<div role="button" tabindex="0" class="tr ${selTray===i?"sel":""}" data-tray="${i}"><div class="h"><span>${i+1}. ${C?C.e+" "+C.n:"—"}</span><span>${s.water.has(i)?"💧":""}</span></div><small>${st2}</small>${t.crop&&!t.dead&&t.g>=1&&!ro?`<span class="hv" data-hv="${i}">✂️ Зібрати</span>`:""}${!t.crop&&!ro?`<span class="hv sw">🌱 Посіяти</span>`:""}
+   ${C?`<div class="bars"><small>ріст</small>${bar(t.g*100,"#40c057")}<small>здоров'я ${Math.round(t.h)}%</small>${bar(t.h,t.h<40?"#fa5252":t.h<75?"#fab005":"#2b8a3e")}</div>`:""}<small>ґрунт ${mm}% ${mm<25?"🏜️":mm>85?"🌊":""}</small>${bar(Math.min(100,mm),mm<25||mm>85?"#fa5252":mm<40||mm>80?"#fab005":"#4dabf7")}</div>`; }).join("")}</div>`;
+ if(selTray!=null&&!ro){ const t=st.trays[selTray]; h+=`<div class="acts trayacts"><b style="align-self:center">Лоток ${selTray+1}:</b>${!t.crop?Object.entries(CROPS).map(([k,C])=>`<button data-sow="${k}" ${st.money<C.seed?"disabled":""}>${C.e} ${C.n} · ${C.seed} грн · ${C.days} дн</button>`).join(""):""}
   <button data-a="water" ${!t.crop&&false?"disabled":""}>${s.water.has(selTray)?"↩️ Не поливати":"💧 Полити"}</button>${t.crop&&!t.dead&&t.g>=1?`<button data-a="harv">✂️ Зібрати</button>`:""}${t.crop&&(t.dead||t.mould>=2)?`<button data-a="clean">🧹 Прибрати</button>`:""}</div>`; }
  h+=`</div>`;
  const stock=Object.entries(st.stock).filter(([k,v])=>v>0);
@@ -192,13 +193,15 @@ document.addEventListener("input",e=>{ if(e.target.id==="lamp"){ today.lamp=+e.t
 document.addEventListener("change",e=>{ if(e.target.id==="lamp") render(); if(e.target.closest(".rule")) readRules(); });
 document.addEventListener("click",e=>{
  const tb=e.target.closest("[data-t]"); if(tb){ tab=tb.dataset.t; render(); return; }
- const tr=e.target.closest("[data-tray]"); if(tr){ selTray=+tr.dataset.tray; render(); return; }
+ const hv=e.target.closest("[data-hv]"); if(hv){ selTray=+hv.dataset.hv; doHarvest([selTray]); return; }
+ const tr=e.target.closest("[data-tray]"); if(tr){ selTray=+tr.dataset.tray; render(); setTimeout(()=>document.querySelector("#body .acts.trayacts")?.scrollIntoView({block:"nearest",behavior:"smooth"}),30); return; }
  const tg=e.target.closest("[data-tg]"); if(tg&&today){ today[tg.dataset.tg]=!today[tg.dataset.tg]; render(); return; }
  const sw=e.target.closest("[data-sow]"); if(sw){ if(sow(st,selTray,sw.dataset.sow)){ toast(`Посіяно: ${CROPS[sw.dataset.sow].n}`); today.water.add(selTray); water(selTray); } render(); return; }
  const a=e.target.closest("#body [data-a]"); if(!a) return; const A=a.dataset.a;
  if(A==="water"){ if(today.water.has(selTray)) today.water.delete(selTray); else { today.water.add(selTray); water(selTray); } render(); }
  else if(A==="waterdry"){ st.trays.forEach((t,i)=>{ if(t.m<45&&!today.water.has(i)){ today.water.add(i); water(i); } }); render(); }
- else if(A==="harv"){ const r=harvest(st,selTray); if(r){ harvested++; toast(`✂️ Зібрано ${fmt(r.kg)} кг: ${CROPS[r.crop].n}`); checkWin(); } render(); }
+ else if(A==="harv") doHarvest([selTray]);
+ else if(A==="harvall") doHarvest(st.trays.map((t,i)=>i).filter(i=>st.trays[i].crop&&!st.trays[i].dead&&st.trays[i].g>=1));
  else if(A==="clean"){ clean(st,selTray); render(); }
  else if(A==="sell"){ let sum=0; Object.entries(st.stock).forEach(([k,v])=>{ sum+=v*CROPS[k].price; }); st.money+=Math.round(sum); st.stock={}; toast(`💰 Продано на ${Math.round(sum)} грн`); render(); }
  else if(A==="deliver"){ const o=order(); st.stock.goroh-=o.goroh; st.stock.redys-=o.redys; const pay=Math.round((o.goroh*CROPS.goroh.price+o.redys*CROPS.redys.price)*1.2); st.money+=pay; delivered=true; toast(`🍽️ Ресторан заплатив ${pay} грн (+20% за вчасну доставку)`); render(); checkWin(); }
@@ -223,6 +226,7 @@ async function nextDay(s,fast){ busyDay=true; render(); const o=outTemp(dIdx); i
  res.ev.forEach(ev=>{ if(ev.k==="dead"){ deaths++; toast(`💀 Лоток ${ev.i+1} загинув: ${why(st.hist[st.hist.length-1],st.trays[ev.i])}`,4200); } if(ev.k==="mould") toast(`🍄 На лотку ${ev.i+1} з'явилась цвіль! Забагато вологи.`,4200); });
  const ready=st.trays.filter(t=>t.crop&&!t.dead&&t.g>=1).length; if(ready&&!fast) setTimeout(()=>toast(`✂️ Готово до збору: ${ready} лот.`),res.ev.length?4300:0);
  render(); return res; }
+function doHarvest(list){ let kg=0,n=0; list.forEach(i=>{ const r=harvest(st,i); if(r){ n++; kg+=r.kg; harvested++; } }); if(n) toast(`✂️ Зібрано ${n} лот. — ${fmt(kg)} кг. Урожай на складі, його можна продати.`,3500); render(); checkWin(); }
 function why(rec,t){ if(rec.T>32) return "перегрів (понад 32°)"; if(t.m<15) return "пересохла земля"; if(t.mould>=2) return "цвіль"; if(rec.lamp<6) return "замало світла"; return "поганий догляд"; }
 function aliveN(){ return st.trays.filter(t=>t.crop&&!t.dead).length; }
 function checkWin(){ const g=mis.goal; if(g.harvest&&harvested>=g.harvest) endMission(); if(g.order&&delivered&&dIdx>0&&st.money>=g.money) endMission(); }

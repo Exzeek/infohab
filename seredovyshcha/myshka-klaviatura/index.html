@@ -103,7 +103,7 @@ function kb(k,a){const L=LV[k];let item=0,pos=0,errs=0,t0=0;
  function paint(){const s=cur();if(s==null)return;if(L.letters){tg.innerHTML=`<span class="c">${s.toUpperCase()}</span>`;hi(s)}else{tg.innerHTML=[...s].map((c,i)=>`<span class="${i<pos?"d":i===pos?"c":""}">${c===" "?"&nbsp;":KIT.esc(c)}</span>`).join("");hi(s[pos])}
    $("#stx").textContent=(L.letters?"Літера ":"Рядок ")+(item+1)+" з "+L.seq.length+(errs?" · помилок: "+errs:"")+(L.speed&&t0?" · "+Math.round((Date.now()-t0)/1000)+" с":"")}
  function next(){item++;pos=0;if(item>=L.seq.length){hi(null);tg.textContent="✓";if(L.speed){const s=(Date.now()-t0)/1000;if(s>L.speed||errs>0){say(`Час ${Math.round(s)} с, помилок ${errs}. Спробуй ще раз — без помилок і швидше ніж ${L.speed} с!`);item=0;errs=0;t0=0;setTimeout(paint,600);return}}win();return}paint()}
- function onKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;const c=keyChar(e);if(c==null)return;e.preventDefault();KIT.touch();if(!t0)t0=Date.now();
+ function onKey(e){if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1))return;const c=keyChar(e);if(c==null)return;e.preventDefault();KIT.touch();if(!t0)t0=Date.now();
    const s=cur();const need=L.letters?s:s[pos];
    if(c===need){if(L.letters){next();return}pos++;if(pos>=s.length)next();else paint()}else{errs++;tg.classList.remove("shake");void tg.offsetWidth;paint();const sp=tg.querySelector(".c");sp&&sp.classList.add("e")}}
  document.addEventListener("keydown",onKey);cleanup=()=>document.removeEventListener("keydown",onKey);

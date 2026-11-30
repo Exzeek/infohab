@@ -271,7 +271,7 @@ function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok
    else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(4,Math.round((typedAll+text.length)*diff().errK))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
  } }
 function flashKey(ok){ ui.tgt.style.boxShadow=ok?"0 0 0 3px #40c05788":"0 0 0 3px #fa525288"; clearTimeout(flashKey.h); flashKey.h=setTimeout(()=>ui.tgt.style.boxShadow="",180); }
-document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
+document.addEventListener("keydown",e=>{ if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1)) return; // AltGr (Ctrl+Alt у Windows) потрібен для Ґ if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
  if((e.code==="Space"||e.code==="Enter")&&(state==="idle"||state==="done"||state==="card")){ e.preventDefault(); if(state==="card") $("#cNext").click(); else cast(); return; }
  if(state!=="wait"&&state!=="reel") return;
  let ch=null; const k=e.key;

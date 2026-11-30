@@ -28,6 +28,11 @@ table.g td.err{color:var(--bad);font-weight:700}
 table.g td.sel{background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
 table.g td.act{outline:2px solid var(--acc);outline-offset:-2px}
 table.g td.pick{outline:2px dashed #e67e22;outline-offset:-2px}
+table.g td.fh{position:relative;overflow:visible}
+table.g td.fh::after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:var(--acc);border:2px solid var(--surface);border-radius:2px;cursor:crosshair;z-index:2}
+@media (pointer:coarse){table.g td.fh::after{width:14px;height:14px;right:-8px;bottom:-8px}}
+table.g td.fp{outline:2px dashed var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 7%,var(--surface))}
+table.g.filling,table.g.filling td{cursor:crosshair}
 .chartw{padding:4px 14px 18px}
 .chartw canvas{max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .msgbar{padding:0 14px;color:var(--bad);font-weight:700;min-height:1.2em;font-size:14px}
@@ -41,7 +46,7 @@ dialog label{display:grid;gap:4px;margin:8px 0;font-weight:700}
   <button id="bBold" title="Жирний (Ctrl+B)"><b>Ж</b></button>
   <span class="sep"></span>
   <button id="bCopy" title="Ctrl+C">Копіювати</button><button id="bPaste" title="Ctrl+V">Вставити</button>
-  <button id="bFillD" title="Ctrl+D: копіює верхню клітинку виділення вниз">Заповнити ↓</button><button id="bFillR" title="Ctrl+R">Заповнити →</button>
+  <button id="bFillD" title="Ctrl+D: копіює верхню клітинку виділення вниз. Або тягни квадратик у куті виділення">Заповнити ↓</button><button id="bFillR" title="Ctrl+R">Заповнити →</button>
   <span class="sep"></span>
   <button id="bSortA">Сортувати ↑</button><button id="bSortD">Сортувати ↓</button>
   <span class="sep"></span>
@@ -70,7 +75,7 @@ dialog label{display:grid;gap:4px;margin:8px 0;font-weight:700}
 <script>
 const {Sheet,shift,parseRef,refStr,colName,COLS,ROWS,isErr,parse}=SHEET;
 const $=s=>document.querySelector(s);
-let sh=new Sheet(),chart=null,act={c:0,r:0},anc={c:0,r:0},clip=null,editing=false,orig="";
+let editSeq=0,sh=new Sheet(),chart=null,act={c:0,r:0},anc={c:0,r:0},clip=null,editing=false,orig="";
 const g=$("#g"),fx=$("#fx");
 /* ---------- набори ---------- */
 const DATA={
@@ -95,7 +100,7 @@ const byDrink=d=>SALES.filter(s=>s[0]===d).reduce((t,s)=>t+s[1]*s[2],0);
 const SETS={
  koshtorys:{name:"Кошторис екскурсії (7–8 клас)",cls:8,norm:15,story:"Клас їде на екскурсію. Порахуй вартість кожної статті, загальну суму, суму на одного учня й частку кожної витрати — лише формулами.",tasks:[
   {t:"У <b>D2</b> порахуй вартість автобуса: кількість × ціну.",hint:"Формула починається з <b>=</b>, наприклад <b>=B2*C2</b>",ok:()=>isF("D2")&&near(V("D2"),6500)},
-  {bit:{say:"Формулу копіювати не можна — у кожну клітинку треба вписати її заново вручну.",ok:false,why:"Формулу копіюють, протягнувши маркер заповнення: адреси клітинок самі зсуваються на рядок нижче."},t:"Скопіюй формулу з D2 у <b>D3:D6</b>.",hint:"Виділи D2:D6 і натисни «Заповнити ↓» (Ctrl+D)",ok:()=>allRows(3,6,r=>isF("D"+r)&&near(V("D"+r),KOSHT[r-2][0]*KOSHT[r-2][1]))},
+  {bit:{say:"Формулу копіювати не можна — у кожну клітинку треба вписати її заново вручну.",ok:false,why:"Формулу копіюють, протягнувши маркер заповнення: адреси клітинок самі зсуваються на рядок нижче."},t:"Скопіюй формулу з D2 у <b>D3:D6</b>.",hint:"Потягни мишею за квадратик у правому нижньому куті D2 до D6 (або двічі клацни по ньому). Ще спосіб: виділи D2:D6 і натисни «Заповнити ↓» (Ctrl+D)",ok:()=>allRows(3,6,r=>isF("D"+r)&&near(V("D"+r),KOSHT[r-2][0]*KOSHT[r-2][1]))},
   {t:"У <b>D8</b> знайди загальну суму функцією СУМ.",hint:"<b>=СУМ(D2:D6)</b>",ok:()=>hasFn("D8",SUM)&&near(V("D8"),TOT)},
   {bit:{say:"Треба поділити загальну суму на кількість учнів: =D8/B9.",ok:true,why:"Саме так: загальна сума ÷ кількість учнів."},t:"У <b>D10</b> порахуй, скільки має здати кожен учень (кількість учнів — у B9).",ok:()=>isF("D10")&&near(V("D10"),TOT/28,0.01)},
   {t:"У <b>E2:E6</b> порахуй частку кожної статті від загальної суми однією формулою, скопійованою вниз.",hint:"Загальна сума не має «з'їжджати» під час копіювання: <b>$D$8</b>",ok:()=>allRows(2,6,r=>isF("E"+r)&&/\$?D\$8/i.test(F("E"+r))&&near(V("E"+r),KOSHT[r-2][0]*KOSHT[r-2][1]/TOT,0.001))},
@@ -123,7 +128,7 @@ function build(){let h="<thead><tr><th></th>";for(let c=0;c<COLS;c++)h+=`<th>${c
 function selBox(){return{c1:Math.min(act.c,anc.c),c2:Math.max(act.c,anc.c),r1:Math.min(act.r,anc.r),r2:Math.max(act.r,anc.r)}}
 function render(){const b=selBox();
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ref=refStr(c,r),td=document.getElementById("c_"+ref),v=sh.value(ref);
-    td.textContent=fmt(v);td.className=(typeof v==="number"?"num ":"")+(isErr(v)?"err ":"")+(sh.bold[ref]?"b ":"")+(c>=b.c1&&c<=b.c2&&r>=b.r1&&r<=b.r2?"sel ":"")+(c===act.c&&r===act.r?"act":"");td.title=sh.get(ref)}
+    td.textContent=fmt(v);td.className=(typeof v==="number"?"num ":"")+(isErr(v)?"err ":"")+(sh.bold[ref]?"b ":"")+(c>=b.c1&&c<=b.c2&&r>=b.r1&&r<=b.r2?"sel ":"")+(c===act.c&&r===act.r?"act ":"")+(!editing&&c===b.c2&&r===b.r2?"fh ":"")+(fillTo&&inFill(c,r)?"fp":"");td.title=sh.get(ref)}
   $("#nb").textContent=b.c1===b.c2&&b.r1===b.r2?refStr(act.c,act.r):refStr(b.c1,b.r1)+":"+refStr(b.c2,b.r2);
   if(!editing)fx.value=sh.get(refStr(act.c,act.r));
   drawChart();
@@ -134,9 +139,9 @@ function msg(m){$("#msg").textContent=m||""}
 function commit(move){if(!editing)return;editing=false;const ref=refStr(act.c,act.r),v=fx.value;
   if(v.trim().startsWith("=")){try{parse(v.trim().slice(1));msg("")}catch(e){msg("Помилка у формулі: "+e.message)}}else msg("");
   sh.set(ref,v.trim());if(move==="down"&&act.r<ROWS-1)act.r++;if(move==="right"&&act.c<COLS-1)act.c++;anc={...act};changed();}
-fx.addEventListener("focus",()=>{if(!editing){editing=true;orig=fx.value}});
+fx.addEventListener("focus",()=>{if(!editing){editing=true;editSeq++;orig=fx.value}});
 fx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commit("down");g.focus()}else if(e.key==="Tab"){e.preventDefault();commit("right");g.focus()}else if(e.key==="Escape"){editing=false;fx.value=orig;fx.blur();g.focus();render()}});
-fx.addEventListener("blur",()=>{setTimeout(()=>{if(editing&&!picking)commit()},120)});
+fx.addEventListener("blur",()=>{const id=editSeq;setTimeout(()=>{if(editing&&!picking&&id===editSeq)commit()},120)});
 let drag=false,picking=false,pickStart=null;
 g.tabIndex=0;
 g.addEventListener("mousedown",e=>{const td=e.target.closest("td");if(!td)return;const c=+td.dataset.c,r=+td.dataset.r;
@@ -164,7 +169,7 @@ g.addEventListener("keydown",e=>{
   if(mv){e.preventDefault();act={c:Math.max(0,Math.min(COLS-1,act.c+mv[0])),r:Math.max(0,Math.min(ROWS-1,act.r+mv[1]))};if(!e.shiftKey||k==="Enter"||k==="Tab")anc={...act};render();return}
   if(k==="Delete"||k==="Backspace"){e.preventDefault();const b=selBox();for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)sh.set(refStr(c,r),"");changed();return}
   if(k==="F2"){fx.focus();return}
-  if(k.length===1&&!ctrl){e.preventDefault();fx.value=k;editing=true;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(1,1)}
+  if(k.length===1&&!ctrl){e.preventDefault();fx.value=k;editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(1,1)}
 });
 /* ---------- дії ---------- */
 function copy(){const b=selBox(),cells=[];for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);row.push({raw:sh.get(ref),b:!!sh.bold[ref]})}cells.push(row)}clip={c:b.c1,r:b.r1,cells};KIT.toast("Скопійовано "+$("#nb").textContent)}
@@ -176,6 +181,49 @@ function fill(dir){const b=selBox();
   if(dir==="d"){if(b.r1===b.r2){KIT.toast("Виділи кілька клітинок униз, щоб заповнити");return}for(let c=b.c1;c<=b.c2;c++){const src={raw:sh.get(refStr(c,b.r1)),b:!!sh.bold[refStr(c,b.r1)]};for(let r=b.r1+1;r<=b.r2;r++)put(c,r,src,0,r-b.r1)}}
   else{if(b.c1===b.c2){KIT.toast("Виділи кілька клітинок праворуч, щоб заповнити");return}for(let r=b.r1;r<=b.r2;r++){const src={raw:sh.get(refStr(b.c1,r)),b:!!sh.bold[refStr(b.c1,r)]};for(let c=b.c1+1;c<=b.c2;c++)put(c,r,src,c-b.c1,0)}}
   changed()}
+/* ---------- маркер заповнення (протягування) ---------- */
+let fillTo=null,fillSrc=null,lastHandleDown=0;
+function onHandle(td,e){if(!td||!td.classList.contains("fh"))return false;const R=td.getBoundingClientRect(),z=e.pointerType==="touch"?18:10;return e.clientX>=R.right-z&&e.clientY>=R.bottom-z}
+function fillTarget(c,r){const b=fillSrc;if(!b)return null;
+  const dn=r-b.r2,up=b.r1-r,rt=c-b.c2,lf=b.c1-c,m=Math.max(dn,up,rt,lf);if(m<=0)return null;
+  if(m===dn)return{dir:"d",to:r};if(m===up)return{dir:"u",to:r};if(m===rt)return{dir:"r",to:c};return{dir:"l",to:c}}
+function inFill(c,r){const b=fillSrc,t=fillTo;if(!b||!t)return false;
+  if(t.dir==="d")return c>=b.c1&&c<=b.c2&&r>b.r2&&r<=t.to;if(t.dir==="u")return c>=b.c1&&c<=b.c2&&r<b.r1&&r>=t.to;
+  if(t.dir==="r")return r>=b.r1&&r<=b.r2&&c>b.c2&&c<=t.to;return r>=b.r1&&r<=b.r2&&c<b.c1&&c>=t.to}
+function seriesStep(cells){if(cells.length<2||cells.some(x=>x.raw.startsWith("=")))return null;
+  const v=cells.map(x=>{const n=x.raw.trim().replace(",",".");return n!==""&&!isNaN(+n)?+n:null});if(v.some(x=>x===null))return null;
+  const d=v[1]-v[0];for(let i=2;i<v.length;i++)if(Math.abs(v[i]-v[i-1]-d)>1e-9)return null;return{last:v[v.length-1],first:v[0],d}}
+function fmtNum(x){x=Math.round(x*1e9)/1e9;return String(x)}
+function applyFill(b,t){const vert=t.dir==="d"||t.dir==="u";
+  const lines=vert?[...Array(b.c2-b.c1+1)].map((_,i)=>b.c1+i):[...Array(b.r2-b.r1+1)].map((_,i)=>b.r1+i);
+  const a1=vert?b.r1:b.c1,a2=vert?b.r2:b.c2,len=a2-a1+1;
+  lines.forEach(L=>{const src=[];for(let k=a1;k<=a2;k++){const ref=vert?refStr(L,k):refStr(k,L);src.push({raw:sh.get(ref),b:!!sh.bold[ref]})}
+    const ser=seriesStep(src),fwd=t.dir==="d"||t.dir==="r";
+    const targets=[];if(fwd)for(let k=a2+1;k<=t.to;k++)targets.push(k);else for(let k=a1-1;k>=t.to;k--)targets.push(k);
+    targets.forEach((k,n)=>{let cell,from;
+      if(fwd){from=a1+((k-a1)%len)}else{from=a2-((a2-k)%len)}
+      cell=src[from-a1];
+      if(ser)cell={raw:fmtNum(fwd?ser.last+ser.d*(n+1):ser.first-ser.d*(n+1)),b:cell.b};
+      if(vert)put(L,k,cell,0,k-from);else put(k,L,cell,k-from,0)})});
+  /* як в Excel: виділено весь заповнений діапазон, активна — верхня ліва клітинка */
+  const R1=t.dir==="u"?t.to:b.r1,R2=t.dir==="d"?t.to:b.r2,C1=t.dir==="l"?t.to:b.c1,C2=t.dir==="r"?t.to:b.c2;
+  act={c:C1,r:R1};anc={c:C2,r:R2};
+  changed();KIT.toast("Заповнено "+$("#nb").textContent)}
+g.addEventListener("pointerdown",e=>{const td=e.target.closest("td");if(editing||!onHandle(td,e))return;
+  e.preventDefault();e.stopPropagation();
+  const now=Date.now();if(now-lastHandleDown<400){lastHandleDown=0;autoFill();return}lastHandleDown=now;
+  fillSrc=selBox();fillTo=null;g.classList.add("filling");
+  try{g.setPointerCapture(e.pointerId)}catch(_){}},true);
+g.addEventListener("pointermove",e=>{if(!fillSrc)return;e.preventDefault();
+  const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#g td");if(!td)return;
+  const t=fillTarget(+td.dataset.c,+td.dataset.r);if(JSON.stringify(t)!==JSON.stringify(fillTo)){fillTo=t;render()}});
+function endFill(){if(!fillSrc)return;const b=fillSrc,t=fillTo;fillSrc=null;fillTo=null;g.classList.remove("filling");if(t)applyFill(b,t);else render()}
+g.addEventListener("pointerup",endFill);g.addEventListener("pointercancel",()=>{fillSrc=null;fillTo=null;g.classList.remove("filling");render()});
+/* подвійний клік по маркеру — заповнити вниз до кінця сусідньої колонки з даними (як в Excel) */
+function autoFill(){const b=selBox();let end=-1;
+  for(const nc of [b.c1-1,b.c2+1]){if(nc<0||nc>=COLS)continue;let r=b.r2+1;if(sh.get(refStr(nc,r))==="")continue;while(r+1<ROWS&&sh.get(refStr(nc,r+1))!=="")r++;end=Math.max(end,r)}
+  if(end<0){KIT.toast("Поруч немає стовпця з даними — протягни маркер мишею");return}
+  applyFill(b,{dir:"d",to:end})}
 function bold(){const b=selBox();let all=true;for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)if(!sh.bold[refStr(c,r)])all=false;
   for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);if(all)delete sh.bold[ref];else sh.bold[ref]=1}changed()}
 function sort(desc){const b=selBox();if(b.r1===b.r2){KIT.toast("Виділи кілька рядків таблиці, а потім сортуй");return}

@@ -17,6 +17,7 @@ function elapsed(){return S.t0?((S.tEnd||S.tAll||Date.now())-S.t0):0}
 function tick(){const t=$("#kTimer");if(t)t.textContent="⏱ "+mmss(elapsed())}
 function renderSide(){
   const st=set();
+  {const keys=Object.keys(C.sets),i=keys.indexOf(setKey),sl=$("#kSetLine");if(sl)sl.innerHTML=keys.length>1?`<span>Набір ${i+1} з ${keys.length}: <b>${esc(st.name)}</b></span><button type="button" id="kAll2">інші набори ▸</button>`:"";const b2=$("#kAll2");if(b2)b2.onclick=openSets}
   $("#kStory").textContent=st.story||"";
   const ul=$("#kTasks");ul.innerHTML="";
   st.tasks.forEach((t,i)=>{const li=document.createElement("li");li.id="kt"+i;
@@ -76,15 +77,25 @@ function chooseSet(k,reset){
   ls.set("env-"+C.id+"-"+k+"-started",true);
   renderSide();
 }
+/* вибір набору завдань: усі набори картками з прогресом */
+function setStat(k){const s=ls.get("env-"+C.id+"-"+k,null),tot=C.sets[k].tasks.length;if(!s)return{t:"не розпочато",c:""};
+  if(s.res)return{t:"здано · оцінка "+s.res.grade,c:"done"};const n=Object.values(s.done||{}).filter(Boolean).length;return n?{t:"виконано "+n+" з "+tot,c:"go"}:{t:"не розпочато",c:""}}
+function openSets(){let d=document.getElementById("kSets");if(!d){d=document.createElement("dialog");d.id="kSets";d.className="k-sets";document.body.append(d);
+    d.addEventListener("click",e=>{if(e.target===d)d.close();const b=e.target.closest("[data-k]");if(b){d.close();chooseSet(b.dataset.k,false);history.replaceState(null,"","?set="+b.dataset.k);toast("Набір: "+C.sets[b.dataset.k].name)}})}
+  const keys=Object.keys(C.sets);
+  d.innerHTML=`<div class="k-sets-h"><h3>📚 ${esc(C.title)}: усі набори завдань (${keys.length})</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">Обери набір. Кожен набір має свої завдання й окрему оцінку; прогрес зберігається.</p><div class="k-sets-g">`+
+    keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
+  d.showModal()}
 function build(){
   const top=document.createElement("header");top.className="k-top";
-  const opts=Object.entries(C.sets).map(([k,s])=>`<option value="${k}">${esc(s.name)}</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1>${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Завдання: <select id="kSet">${opts}</select></label><span class="k-timer" id="kTimer">⏱ 00:00</span>`;
+  const NS=Object.keys(C.sets).length;
+  const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)} · ${s.tasks.length} завд.</option>`).join("");
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1>${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
   const side=document.createElement("aside");side.className="k-side";
-  side.innerHTML=`<h2>Завдання <span><span id="kCount" class="sub"></span> <button class="k-toggle" id="kTog" type="button">згорнути</button></span></h2><div class="k-prog"><i id="kProg"></i></div><div class="story" id="kStory"></div><ul class="k-tasks" id="kTasks"></ul>
+  side.innerHTML=`<h2>Завдання <span><span id="kCount" class="sub"></span> <button class="k-toggle" id="kTog" type="button">згорнути</button></span></h2><div class="k-prog"><i id="kProg"></i></div><div class="k-setline" id="kSetLine"></div><div class="story" id="kStory"></div><ul class="k-tasks" id="kTasks"></ul>
 <div class="k-act"><button class="btn" id="kSubmit" type="button">Здати роботу й отримати оцінку</button><button class="btn ghost" id="kRedo" type="button" hidden>Доробити й здати ще раз (×0,8)</button><button class="btn ghost" id="kAgain" type="button">↺ Почати цей набір заново</button></div>
 <div class="k-res" id="kRes"><div class="row" style="align-items:baseline;gap:10px"><span class="big" id="kGrade">—</span><span>з 12</span></div><div class="row" id="kInfo"></div>
 <input id="kName" placeholder="Прізвище та ім'я" autocomplete="name"><input id="kCls" placeholder="Клас, напр. 8-Б"><a class="btn send" id="kSend" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📤 Надіслати вчителю</a><div class="msg" id="kMsg"></div></div>`;
@@ -92,6 +103,7 @@ function build(){
   const bar=document.createElement("div");bar.id="kDone";bar.className="k-done";bar.innerHTML='<span>🎉 Усі завдання виконано!</span><button class="btn" type="button">Здати роботу й отримати оцінку</button>';document.body.append(bar);
   bar.querySelector("button").onclick=()=>{side.classList.remove("min");const tg=$("#kTog");if(tg)tg.textContent="згорнути";submit();bar.classList.remove("on")};
   $("#kSet").onchange=e=>chooseSet(e.target.value,false);
+  if($("#kAll"))$("#kAll").onclick=openSets;
   $("#kSubmit").onclick=submit;
   $("#kRedo").onclick=()=>{S.res=null;S.tEnd=0;save();renderRes();refresh();toast("Доробляй завдання й здавай ще раз")};
   $("#kAgain").onclick=()=>{if(!confirm("Почати цей набір завдань заново? Поточна робота зникне."))return;ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)};
@@ -106,9 +118,11 @@ function build(){
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
 }
-window.KIT={
+window.KIT={openSets:()=>openSets(),
   start(cfg){C=cfg;build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
+    const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
+    if(first&&keys.length>1)setTimeout(openSets,400);
     setInterval(refresh,1500);},
   refresh,touch,toast,esc,ls,
   get set(){return setKey},

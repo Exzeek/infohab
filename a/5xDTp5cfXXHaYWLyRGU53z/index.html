@@ -1472,10 +1472,10 @@ function compute(){
   const P=0.5*E+0.25*Pr+0.25*F;
   const errors=countErrors(), T=elapsed();
   const errPen=Math.min(3, Math.max(0,errors-2)*0.25);
-  const timePen= T<=NORM ? 0 : (T<=NORM*1.5 ? 1 : 2);
+  const timePen=T<=NORM*1.5?0:1;
   let grade=Math.round(12*P - errPen - timePen);
   grade=Math.max(1, Math.min(12, grade));
-  const elite = P>=0.95 && errors<=2 && T<=NORM;
+  const elite = P>=0.95 && errors<=2 && T<=NORM*1.5;
   if(grade===12 && !elite) grade=11;
   return {E,Pr,F,P,errors,T,errPen,timePen,grade,elite,done,missing,
     tooFast: T>0 && T<NORM*0.3, hasPr:!!G.practicalFirst, hasF:!!G.finalFirst};

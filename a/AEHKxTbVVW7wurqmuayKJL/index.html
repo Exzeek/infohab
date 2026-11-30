@@ -797,7 +797,7 @@ finishLevel=function(){
   if(bs){ bs.innerHTML=[0,1,2].map(k=>`<span class="qs" style="animation-delay:${.15+k*.22}s">${k<stars?"★":"☆"}</span>`).join(""); }
   const st=document.querySelector(".stats");
   if(st){ st.insertAdjacentHTML("beforeend",`<div class="stat"><b>${fmt(t)}</b>час (норма ${fmt(lvlNorm(i))})</div>`); }
-  if(slow && st) st.insertAdjacentHTML("afterend",`<p class="dim" style="font-size:.85rem">⏱ Довше за норму — мінус одна зірка. Спробуйте швидше!</p>`);
+  if(slow && st) st.insertAdjacentHTML("afterend",`<p class="dim" style="font-size:.85rem">⏱ Можна працювати й довше за норму: штраф лише після 1,5 норми.</p>`);
   const ic=document.querySelector(".card.center > div"); if(ic) ic.classList.add("q-trophy");
   confetti(stars===3?90:45);
 };
@@ -837,9 +837,9 @@ function compute(){
   const errors = Q.errDone!==null ? Q.errDone : S.totalMist;
   const T = elapsed();
   const errPen=Math.min(3, Math.max(0,errors-2)*0.25);
-  const timePen= T<=NORM?0:(T<=NORM*1.5?1:2);
+  const timePen=T<=NORM*1.5?0:1;
   let grade=Math.max(1,Math.min(12,Math.round(12*P-errPen-timePen)));
-  const elite=P>=0.95 && errors<=2 && T<=NORM;
+  const elite=P>=0.95 && errors<=2 && T<=NORM*1.5;
   if(grade===12 && !elite) grade=11;
   return {xp,mx,P,errors,T,errPen,timePen,grade,tooFast:T>0&&T<NORM*0.3,restarts:S.restarts};
 }
@@ -858,7 +858,7 @@ showFinal=function(){
     <table>
       <tr><td>XP з першого проходження: ${r.xp} з ${r.mx}</td><td>${(12*r.P).toFixed(1).replace(".",",")}</td></tr>
       <tr><td>Помилки: перші 2 без штрафу, далі −0,25 (макс. −3)</td><td class="${r.errPen?"q-neg":""}">${r.errPen?"−"+r.errPen.toFixed(2).replace(".",","):"0"}</td></tr>
-      <tr><td>Час: до норми 0, до 1,5 норми −1, довше −2</td><td class="${r.timePen?"q-neg":""}">${r.timePen?"−"+r.timePen:"0"}</td></tr>
+      <tr><td>Час: до 1,5 норми 0, довше −1</td><td class="${r.timePen?"q-neg":""}">${r.timePen?"−"+r.timePen:"0"}</td></tr>
     </table>
     <div class="dim" style="font-size:.8rem;margin-top:6px">12 — лише за ≥95 % XP, не більше 2 помилок і час у межах норми. Повторні проходження додають зірки, але оцінку не змінюють.</div>
     ${r.tooFast?`<div class="q-warn">⚠ Занадто швидко: менше 30 % норми часу.</div>`:""}

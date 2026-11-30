@@ -38,7 +38,7 @@ function refresh(){
 function compute(){
   const st=set(),tot=st.tasks.length,n=Object.keys(S.done).length,T=elapsed(),norm=(st.norm||15)*60000;
   const mult=S.sub>1?0.8:1;const base=12*(n/tot)*mult;
-  const timePen=T<=norm?0:T<=1.5*norm?1:2;
+  const timePen=T<=norm*1.5?0:1;
   const grade=Math.max(1,Math.min(12,Math.round(base-timePen)));
   return{grade,n,tot,T,norm,timePen,mult,tooFast:T<0.3*norm,err:S.err};
 }

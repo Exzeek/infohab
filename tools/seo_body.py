@@ -38,12 +38,13 @@ for t in T:
             if i not in [x[0] for x in order[(t['k'], t['r'])]]:
                 order[(t['k'], t['r'])].append((i, clean(t['title']), clean(r.get('label'))))
 
-CSS = ('<style>.uis{box-sizing:border-box;max-width:860px;margin:40px auto 24px;padding:20px 22px;border:1px solid #e3e6ee;border-radius:16px;'
+CSS = ('<style>.uis{box-sizing:border-box;max-width:860px;margin:28px auto 20px;padding:12px 18px;border:1px solid #e3e6ee;border-radius:16px;'
        'font:15px/1.55 Nunito,system-ui,sans-serif;color:#41475a;background:#fff;text-align:left}'
        '.uis a{color:#5b3cc4}.uis h2{font:800 19px/1.3 Nunito,system-ui,sans-serif;color:#1b1e28;margin:6px 0 8px}'
        '.uis h3{font:800 15px Nunito,system-ui,sans-serif;color:#1b1e28;margin:16px 0 6px}'
        '.uis .bc{font-size:13px;color:#7a8091}.uis .bc a{color:#7a8091}.uis b{color:#1b1e28}'
-       '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:2px 0}.uis li[aria-current]{font-weight:800}.uis .nx{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}'
+       '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:#7a8091;padding:4px 0}.uis summary:hover{color:#5b3cc4}.uis details[open] summary{margin-bottom:6px}'
+       '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:2px 0}.uis li[aria-current]{font-weight:800}.uis .nx{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}'
        '@media (prefers-color-scheme:dark){.uis{color:#b9bfce;border-color:#2c3142;background:#151924}.uis h2,.uis h3,.uis b{color:#eef0f6}.uis a{color:#a99bff}}</style>')
 
 def block(i):
@@ -64,7 +65,7 @@ def block(i):
             bc.append(f'<a href="/{slug}/{sslug(r)}/">{E(("Розділ %s. " % r) if isinstance(r, int) else "")}{E(sn)}</a>')
     else:
         bc.append('<a href="/vse/">Усі матеріали</a>')
-    p.append('<nav class="bc" aria-label="Навігація">' + ' › '.join(bc) + '</nav>')
+    top = '<nav class="bc" aria-label="Навігація">' + ' › '.join(bc) + '</nav>'; nxh = ''
     p.append(f'<h2>{E(m["name"])}</h2>')
     p.append(f'<p>{E(m["desc"])}</p>')
     story = clean(L.get('story'))
@@ -116,9 +117,10 @@ def block(i):
                 x = ids.index(i); nx = []
                 if x > 0: nx.append(f'<a href="/a/{ids[x-1]}/" rel="prev">← {E(lst[x-1][1])}</a>')
                 if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(lst[x+1][1])} →</a>')
-                if nx: p.append('<div class="nx">' + ''.join(nx) + '</div>')
+                if nx: nxh = '<div class="nx">' + ''.join(nx) + '</div>'
     p.append('<p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p>')
-    return '<!--seobody-->' + CSS + '<section class="uis" aria-label="Про цей матеріал">' + ''.join(p) + '</section><!--/seobody-->'
+    return ('<!--seobody-->' + CSS + '<section class="uis" aria-label="Про цей матеріал">' + top + nxh +
+            '<details><summary>ℹ️ Про цей урок (для вчителя)</summary>' + ''.join(p) + '</details></section><!--/seobody-->')
 
 n = skip = 0
 for i in sorted(os.listdir('a')):

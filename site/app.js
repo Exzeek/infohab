@@ -19,6 +19,16 @@
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
 })();
 
+/* Кнопка «На головну» для сторінок уроків, завдань і ігор без спільної шапки */
+(function(){var f=function(){if(document.querySelector("header.un")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
+ if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");return (h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))&&a.offsetParent!==null}))return;
+ var a=document.createElement("a");a.id="uHome";a.href="/";a.textContent="🏠";a.title="На головну сторінку";a.setAttribute("aria-label","На головну сторінку");
+ var kt=document.querySelector(".k-top .k-timer");
+ if(kt){a.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;font:700 17px/1 system-ui,sans-serif;text-decoration:none;margin-right:6px";kt.before(a)}
+ else{a.style.cssText="position:fixed;left:0;top:calc(40% - 44px);z-index:9998;display:flex;align-items:center;justify-content:center;width:32px;height:38px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffd9;color:#1b1e28;font:700 18px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0002;opacity:.75";a.onmouseenter=function(){a.style.opacity=1};a.onmouseleave=function(){a.style.opacity=.75};if(!document.getElementById("uFs"))a.style.top="40%";(document.body||document.documentElement).appendChild(a)}
+ var st=document.createElement("style");st.textContent="@media print{#uHome{display:none!important}}html.kbd-open #uHome{visibility:hidden}";document.head.appendChild(st)};
+ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f()})();
+
 /* Екранна клавіатура на телефоні: тримаємо поле вводу видимим, ховаємо зайві панелі (клас html.kbd-open, змінна --kb) */
 (function(){var vv=window.visualViewport;if(!vv||window.__kbdv)return;window.__kbdv=1;var R=document.documentElement,last=0;
 function view(){var a=document.activeElement;if(!a||a===document.body)return;var t=a,st=getComputedStyle(a);

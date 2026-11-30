@@ -570,7 +570,7 @@ function hurt(node){ if(!node) return; node.classList.remove("hurt","shake"); vo
 function buildTask(ex0, st, onDone, opts){
   /* МійКлас-ідеї: випадковий варіант для кожного учня, новий варіант після помилки, кроки розв'язання */
   if(ex0.v&&ex0.v.length){ if(st.vi==null) st.vi=Math.floor(Math.random()*ex0.v.length); }
-  const ex=ex0.v&&ex0.v.length?Object.assign({},ex0,ex0.v[st.vi]):ex0;
+  const _vv=ex0.v&&ex0.v.length?ex0.v[st.vi]:null;const ex=_vv?Object.assign({},ex0,_vv):ex0;if(_vv&&_vv.q&&!_vv.steps&&ex0.steps)delete ex.steps;
   const card=el("div",{class:"card"+(st.done?" done":"")});
   card.append(el("div",{class:"qhead"},el("h3",{},opts.label),ex.lv?el("span",{class:"lvl"},LV[ex.lv]+(ex.trend?" · 🔥 у тренді":"")):null), el("p",{class:"q"},ex.q));
   if(ex.how) card.append(el("p",{class:"how"},"👉 "+ex.how));

@@ -1,90 +1,136 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ТаблиціЛаб — електронні таблиці онлайн для уроку інформатики</title>
-<meta name="description" content="Електронна таблиця в браузері для уроків інформатики 7–9 клас: формули СУМ, ЯКЩО, РАХУНОКЯКЩО, абсолютні посилання, сортування, діаграми. Завдання з…">
+<title>ТаблиціЛаб — електронні таблиці онлайн для уроку інформатики (як Excel)</title>
+<meta name="description" content="Електронна таблиця в браузері, схожа на Excel: нова книга, відкриття й збереження .xlsx, формули (СУМ, ЯКЩО, ВПР, СУМЯКЩО…), формати чисел, межі, об'єднання клітинок, сортування, діаграми. 40+ завдань з автоперевіркою для 7–9 класу.">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/tablytsi/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="ТаблиціЛаб — електронні таблиці онлайн"><meta property="og:description" content="Формули, $-посилання, сортування й діаграми з автоперевіркою завдань."><meta property="og:locale" content="uk_UA">
-
+<meta property="og:title" content="ТаблиціЛаб — електронні таблиці онлайн (як Excel)"><meta property="og:description" content="Формули, $-посилання, формати, сортування й діаграми. Збереження у .xlsx."><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#0f8a5f}@media (prefers-color-scheme:dark){:root{--acc:#3fd39b}}
-.stick{position:sticky;top:0;z-index:3}.tb{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
-.tb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 10px;font-weight:700;font-size:14px}
-.tb button:hover{border-color:var(--acc)}
-.tb .sep{width:1px;background:var(--line);margin:0 4px}
-.fx{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
-.fx .nb{font:700 14px var(--f-mono);min-width:72px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+:root{--acc:#0f8a5f;--rib:#f1f7f4}@media (prefers-color-scheme:dark){:root{--acc:#3fd39b;--rib:#18211d}}
+.stick{position:sticky;top:0;z-index:5;background:var(--surface)}
+.fbar{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fbar input.fname{font:700 15px var(--f-body);border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent;color:var(--ink);width:180px}
+.fbar input.fname:hover,.fbar input.fname:focus{border-color:var(--line);background:var(--bg);outline:none}
+.fbar .ext{color:var(--muted);font-weight:700;margin-left:-6px}.fbar .sp{flex:1}
+.fbar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 10px;font:700 14px var(--f-body)}
+.fbar button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rtabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+.rtabs button{border:0;background:none;color:var(--muted);padding:8px 14px;font:800 14px var(--f-body);border-bottom:3px solid transparent;white-space:nowrap}
+.rtabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.rib{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px;background:var(--rib);border-bottom:1px solid var(--line);min-height:48px}
+.rib.on{display:flex}
+.rib .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding-right:8px;border-right:1px solid var(--line)}.rib .grp:last-child{border-right:0}
+.rib button,.rib select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 8px;font:700 14px var(--f-body);min-width:32px;height:32px}
+.rib button:hover{border-color:var(--acc)}.rib button.act{background:color-mix(in srgb,var(--acc) 18%,var(--surface));border-color:var(--acc)}
+.rib input[type=color]{width:26px;height:32px;border:1px solid var(--line);border-radius:8px;padding:1px;background:var(--surface)}
+.rib .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.fx{display:flex;gap:8px;align-items:center;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.fx .nb{font:700 14px var(--f-mono);min-width:72px;text-align:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .fx .fxl{font:italic 700 15px var(--f-mono);color:var(--muted)}
-.fx input{flex:1;font:500 16px var(--f-mono);padding:7px 10px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-width:0}
+.fx input{flex:1;font:500 16px var(--f-mono);padding:6px 10px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-width:0}
 .fx input:focus{outline:none;border-color:var(--acc)}
-.gridw{padding:12px 14px;overflow:auto}
-table.g{border-collapse:collapse;font:14px var(--f-body);user-select:none;background:var(--surface)}
-table.g th{background:var(--bg);color:var(--muted);font:700 12px var(--f-mono);border:1px solid var(--line);padding:3px 6px;min-width:30px;position:sticky;top:0}
-table.g td{border:1px solid var(--line);min-width:96px;max-width:200px;height:28px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
-table.g td.num{text-align:right;font-family:var(--f-mono);font-size:13px}
-table.g td.b{font-weight:800}
-table.g td.err{color:var(--bad);font-weight:700}
-table.g td.sel{background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
+.gridw{overflow:auto;max-height:calc(100vh - 250px);min-height:340px;margin:0 14px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table.g{border-collapse:separate;border-spacing:0;font:14px Calibri,Carlito,var(--f-body);user-select:none;background:#fff;color:#1b1b1b;table-layout:fixed}
+table.g th{background:#f1f3f5;color:#555;font:700 12px var(--f-mono);border-right:1px solid #d0d5db;border-bottom:1px solid #d0d5db;padding:2px 4px;position:sticky;top:0;z-index:2;height:22px;text-align:center;overflow:hidden}
+table.g tbody th{position:sticky;left:0;z-index:1;width:42px}
+table.g thead th:first-child{left:0;z-index:3;width:42px}
+table.g th.hsel{background:color-mix(in srgb,var(--acc) 22%,#f1f3f5);color:#111}
+table.g thead th{cursor:s-resize}table.g tbody th{cursor:e-resize}
+table.g thead th .rz{position:absolute;right:-3px;top:0;width:7px;height:100%;cursor:col-resize;z-index:4}
+table.g td{border-right:1px solid #e2e5e9;border-bottom:1px solid #e2e5e9;height:24px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:cell;position:relative}
+table.g td.num{text-align:right}
+table.g td.b{font-weight:700}
+table.g td.err{color:#c92a2a;font-weight:700}
+table.g td.bd{box-shadow:inset 0 0 0 1px #555}
+table.g td.wrap{white-space:normal}
+table.g td.sel{background-image:linear-gradient(color-mix(in srgb,var(--acc) 16%,transparent),color-mix(in srgb,var(--acc) 16%,transparent))}
 table.g td.act{outline:2px solid var(--acc);outline-offset:-2px}
-table.g td.pick{outline:2px dashed #e67e22;outline-offset:-2px}
-table.g td.fh{position:relative;overflow:visible}
-table.g td.fh::after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:var(--acc);border:2px solid var(--surface);border-radius:2px;cursor:crosshair;z-index:2}
+table.g td.fh{overflow:visible}
+table.g td.fh::after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:var(--acc);border:2px solid #fff;border-radius:2px;cursor:crosshair;z-index:2}
 @media (pointer:coarse){table.g td.fh::after{width:14px;height:14px;right:-8px;bottom:-8px}}
-table.g td.fp{outline:2px dashed var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 7%,var(--surface))}
+table.g td.fp{outline:2px dashed var(--acc);outline-offset:-2px}
+table.g td.cp{outline:2px dashed #e67e22;outline-offset:-2px}
 table.g.filling,table.g.filling td{cursor:crosshair}
-.chartw{padding:4px 14px 18px}
-.chartw canvas{max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.msgbar{padding:0 14px;color:var(--bad);font-weight:700;min-height:1.2em;font-size:14px}
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:520px}
+.chartw{padding:4px 14px 18px}.chartw canvas{max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.msgbar{padding:2px 14px;color:var(--bad);font-weight:700;min-height:1.3em;font-size:14px}
+.status{display:flex;gap:16px;padding:4px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.status b{color:var(--ink)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:560px}
 dialog input,dialog select{font:500 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 dialog label{display:grid;gap:4px;margin:8px 0;font-weight:700}
 .help code{font-family:var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:5px}
+.help td{padding:2px 8px 2px 0;vertical-align:top;font-size:14px}
+@media print{body *{visibility:hidden}.gridw,.gridw *,.chartw,.chartw *{visibility:visible}.gridw{position:absolute;left:0;top:0;max-height:none;overflow:visible;border:0}.chartw{position:absolute;left:0;bottom:0}table.g td.sel{background-image:none}table.g td.act{outline:0}table.g td.fh::after{display:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
- <div class="stick"><div class="tb" role="toolbar" aria-label="Інструменти таблиці">
-  <button id="bBold" title="Жирний (Ctrl+B)"><b>Ж</b></button>
-  <span class="sep"></span>
-  <button id="bCopy" title="Ctrl+C">Копіювати</button><button id="bPaste" title="Ctrl+V">Вставити</button>
-  <button id="bFillD" title="Ctrl+D: копіює верхню клітинку виділення вниз. Або тягни квадратик у куті виділення">Заповнити ↓</button><button id="bFillR" title="Ctrl+R">Заповнити →</button>
-  <span class="sep"></span>
-  <button id="bSortA">Сортувати ↑</button><button id="bSortD">Сортувати ↓</button>
-  <span class="sep"></span>
-  <button id="bChart">📊 Діаграма</button><button id="bCsv">⬇ CSV</button><button id="bHelp">ƒ Функції</button>
+<div class="stick">
+ <div class="fbar">
+  <span title="Назва файлу">📗</span><input class="fname" id="fName" value="Книга1" aria-label="Назва файлу"><span class="ext">.xlsx</span>
+  <button id="bUndo" title="Скасувати (Ctrl+Z)">↶</button><button id="bRedo" title="Повторити (Ctrl+Y)">↷</button>
+  <span class="sp"></span>
+  <button id="bNew" title="Нова порожня книга">🗋 Нова</button>
+  <button id="bOpen" title="Відкрити файл .xlsx з комп'ютера (Ctrl+O)">📂 Відкрити</button>
+  <button id="bSave" class="pri" title="Зберегти як .xlsx (Ctrl+S)">💾 Зберегти .xlsx</button>
+  <button id="bCsv" title="Зберегти як CSV">CSV</button>
+  <button id="bPrint" title="Друк або PDF">🖨</button>
  </div>
- <div class="fx"><span class="nb" id="nb">A1</span><span class="fxl">fx</span><input id="fx" autocomplete="off" spellcheck="false" aria-label="Рядок формул" placeholder="Число, текст або формула, що починається з ="></div></div>
- <div class="msgbar" id="msg"></div>
- <div class="gridw"><table class="g" id="g"></table></div>
- <div class="chartw" id="chartw" hidden><canvas id="cv" width="640" height="300"></canvas></div>
- <dialog id="dChart"><form method="dialog"><h3 style="margin-top:0">Діаграма</h3>
-  <label>Тип <select id="cType"><option value="bar">Стовпчаста</option><option value="pie">Кругова</option><option value="line">Лінійна</option></select></label>
-  <label>Підписи (діапазон) <input id="cLab" placeholder="A2:A6"></label>
-  <label>Значення (діапазон) <input id="cVal" placeholder="D2:D6"></label>
-  <label>Назва <input id="cTitle" placeholder="Назва діаграми"></label>
-  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" value="del">Видалити діаграму</button><button class="btn ghost" value="cancel">Скасувати</button><button class="btn" value="ok">Побудувати</button></div></form></dialog>
- <dialog id="dHelp"><div class="help"><h3 style="margin-top:0">Функції</h3>
-  <p>Формула починається з <code>=</code>. Аргументи розділяй <code>;</code> або <code>,</code>. Можна писати українською чи англійською.</p>
-  <p><code>=СУМ(A1:A5)</code> · <code>=СЕРЕДНЄ(...)</code> · <code>=МАКС(...)</code> · <code>=МІН(...)</code> · <code>=РАХУНОК(...)</code><br>
-  <code>=ЯКЩО(B2&gt;=10;"Так";"Ні")</code> · <code>=І(...)</code> · <code>=АБО(...)</code><br>
-  <code>=РАХУНОКЯКЩО(F2:F7;"Плей-оф")</code> · <code>=СУМЯКЩО(B2:B9;"Какао";E2:E9)</code> · <code>=ОКРУГЛ(A1;2)</code></p>
-  <p><b>Абсолютне посилання</b> <code>$D$8</code> не змінюється під час копіювання. Порада: коли пишеш формулу, клацни на клітинку — її адреса вставиться сама.</p>
-  <form method="dialog" style="text-align:right"><button class="btn">Зрозуміло</button></form></div></dialog>
+ <div class="rtabs" role="tablist"><button data-t="home" class="on">Основне</button><button data-t="ins">Вставлення</button><button data-t="dat">Формули й дані</button></div>
+ <div class="rib on" id="r-home" role="toolbar" aria-label="Основне">
+  <div class="grp"><button id="bCopy" title="Копіювати (Ctrl+C)">⧉</button><button id="bPaste" title="Вставити (Ctrl+V)">📋</button></div>
+  <div class="grp"><button id="bBold" title="Жирний (Ctrl+B)"><b>Ж</b></button><button id="bItal" title="Курсив (Ctrl+I)"><i>К</i></button><button id="bUnd" title="Підкреслений (Ctrl+U)"><u>Ч</u></button>
+   <select id="sFs" title="Розмір шрифту"><option value="">пт</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option></select>
+   <input type="color" id="cFc" value="#c00000" title="Колір тексту"><button id="bFc" title="Колір тексту"><span id="fcSw" style="border-bottom:3px solid #c00000">A</span></button>
+   <input type="color" id="cBg" value="#fff2a8" title="Заливка"><button id="bBg" title="Колір заливки">🪣</button>
+   <button id="bBd" title="Усі межі">▦</button><button id="bBd0" title="Без меж">⬚</button></div>
+  <div class="grp"><button data-al="left" title="За лівим краєм">⯇≡</button><button data-al="center" title="По центру">≡</button><button data-al="right" title="За правим краєм">≡⯈</button><button id="bWrap" title="Переносити текст">↵</button><button id="bMerge" title="Об'єднати й розмістити в центрі">⇔ Об'єднати</button></div>
+  <div class="grp"><select id="sNf" title="Формат числа"><option value="gen">Загальний</option><option value="num">Числовий</option><option value="cur">Грошовий ₴</option><option value="pct">Відсотковий %</option><option value="date">Дата</option></select><button id="bDecU" title="Збільшити розрядність">,0→</button><button id="bDecD" title="Зменшити розрядність">←,0</button></div>
+  <div class="grp"><button id="bSum" title="Автосума">Σ Автосума</button><button id="bFillD" title="Заповнити вниз (Ctrl+D)">⇩</button><button id="bFillR" title="Заповнити праворуч (Ctrl+R)">⇨</button><button id="bClrF" title="Очистити формати">🧹</button></div>
+ </div>
+ <div class="rib" id="r-ins" role="toolbar" aria-label="Вставлення">
+  <div class="grp"><button id="bInsR" title="Вставити рядок над поточним">+ рядок</button><button id="bInsC" title="Вставити стовпець ліворуч">+ стовпець</button><button id="bDelR" title="Видалити рядок">− рядок</button><button id="bDelC" title="Видалити стовпець">− стовпець</button></div>
+  <div class="grp"><button id="bChart">📊 Діаграма</button></div>
+  <div class="grp"><span class="lbl">Ширина стовпця</span><button id="bCwD">−</button><button id="bCwU">+</button><button id="bCwA" title="Автопідбір ширини">↔ авто</button></div>
+ </div>
+ <div class="rib" id="r-dat" role="toolbar" aria-label="Формули й дані">
+  <div class="grp"><select id="sFn" title="Вставити функцію"><option value="">ƒ Вставити функцію…</option></select><button id="bHelp">📖 Довідка</button></div>
+  <div class="grp"><button id="bSortA" title="Сортувати за зростанням (за активним стовпцем)">А→Я ↑</button><button id="bSortD" title="Сортувати за спаданням">Я→А ↓</button></div>
+  <div class="grp"><button id="bShowF" title="Показати формули замість значень (Ctrl+`)">ƒx Показати формули</button></div>
+ </div>
+ <div class="fx"><span class="nb" id="nb">A1</span><span class="fxl">fx</span><input id="fx" autocomplete="off" spellcheck="false" aria-label="Рядок формул" placeholder="Число, текст або формула, що починається з ="></div>
+</div>
+<div class="msgbar" id="msg"></div>
+<div class="gridw" id="gridw"><table class="g" id="g"></table></div>
+<div class="status" id="status"></div>
+<div class="chartw" id="chartw" hidden><canvas id="cv" width="640" height="300"></canvas></div>
+<dialog id="dChart"><form method="dialog"><h3 style="margin-top:0">Діаграма</h3>
+ <label>Тип <select id="cType"><option value="bar">Стовпчаста</option><option value="pie">Кругова</option><option value="line">Лінійна</option></select></label>
+ <label>Підписи (діапазон) <input id="cLab" placeholder="A2:A6"></label>
+ <label>Значення (діапазон) <input id="cVal" placeholder="D2:D6"></label>
+ <label>Назва <input id="cTitle" placeholder="Назва діаграми"></label>
+ <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" value="del">Видалити діаграму</button><button class="btn ghost" value="cancel">Скасувати</button><button class="btn" value="ok">Побудувати</button></div></form></dialog>
+<dialog id="dHelp"><div class="help"><h3 style="margin-top:0">Формули й функції</h3>
+ <p>Формула починається з <code>=</code>. Аргументи розділяй <code>;</code> або <code>,</code>. Назви — українською чи англійською. Порада: коли пишеш формулу, клацни на клітинку — її адреса вставиться сама.</p>
+ <table id="fnTab"></table>
+ <p><b>Абсолютне посилання</b> <code>$D$8</code> не змінюється під час копіювання. <b>Маркер заповнення</b> — квадратик у куті виділення: тягни, щоб скопіювати формулу або продовжити ряд 1, 2, 3…</p>
+ <form method="dialog" style="text-align:right"><button class="btn">Зрозуміло</button></form></div></dialog>
 </main>
+<script src="../zip.js"></script>
+<script src="../xlsx.js"></script>
 <script src="../sheet-engine.js"></script>
 <script src="../kit.js"></script>
 <script>
-const {Sheet,shift,parseRef,refStr,colName,COLS,ROWS,isErr,parse}=SHEET;
-const $=s=>document.querySelector(s);
-let editSeq=0,sh=new Sheet(),chart=null,act={c:0,r:0},anc={c:0,r:0},clip=null,editing=false,orig="";
+const {Sheet,shift,parseRef,refStr,colName,COLS,ROWS,isErr,parse,remap}=SHEET;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let editSeq=0,sh=new Sheet(),chart=null,act={c:0,r:0},anc={c:0,r:0},clip=null,editing=false,orig="",showF=false;
+sh.st={};sh.cw={};sh.mg=[];
+let st={saved:false,savedName:"",opened:false};
 const g=$("#g"),fx=$("#fx");
-/* ---------- набори ---------- */
 const DATA={
  koshtorys:{rows:[["Стаття","Кількість","Ціна, грн","Вартість, грн","Частка"],["Автобус",1,6500],["Квитки в музей",28,120],["Обід",28,185],["Екскурсовод",1,1500],["Вода",30,18],[],["Разом"],["Учнів",28],["На одного учня"]]},
  liga:{rows:[["Команда","Перемоги","Нічиї","Поразки","Очки","Статус","","Підсумки"],["Леви",4,1,1,"","","","Команд у плей-оф"],["Орли",2,3,1,"","","",""],["Вовки",3,0,3,"","","","Найбільше очок"],["Тигри",5,0,1,"","","",""],["Ведмеді",1,2,3],["Сови",3,2,1]]},
  kaviarnia:{rows:[["День","Напій","Кількість","Ціна, грн","Виторг, грн","","Напій","Виторг, грн"],["Пн","Какао",14,45,"","","Какао"],["Пн","Чай",9,30,"","","Чай"],["Вт","Какао",11,45,"","","Лимонад"],["Вт","Лимонад",7,40],["Ср","Чай",12,30],["Ср","Какао",16,45],["Чт","Лимонад",10,40],["Пт","Какао",18,45],["Пт","Чай",8,30],[],["Середня кількість",""],["Найбільший виторг",""]]}
 };
-function load(key){sh=new Sheet();chart=null;DATA[key].rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!==""&&v!=null)sh.set(refStr(c,r),String(v))}));sh.bold={};}
-function persist(){KIT.store({raw:sh.raw,bold:sh.bold,chart})}
 /* ---------- перевірки ---------- */
 const V=r=>sh.value(r),F=r=>sh.get(r),isF=r=>F(r).trim().startsWith("=");
 const near=(a,b,e)=>typeof a==="number"&&Math.abs(a-b)<=(e||0.011);
@@ -97,7 +143,7 @@ const TEAMS={"Леви":[4,1,1],"Орли":[2,3,1],"Вовки":[3,0,3],"Тиг�
 const pts=t=>TEAMS[t][0]*3+TEAMS[t][1];
 const SALES=[["Какао",14,45],["Чай",9,30],["Какао",11,45],["Лимонад",7,40],["Чай",12,30],["Какао",16,45],["Лимонад",10,40],["Какао",18,45],["Чай",8,30]];
 const byDrink=d=>SALES.filter(s=>s[0]===d).reduce((t,s)=>t+s[1]*s[2],0);
-const SETS={
+const OLDSETS={
  koshtorys:{name:"Кошторис екскурсії (7–8 клас)",cls:8,norm:15,story:"Клас їде на екскурсію. Порахуй вартість кожної статті, загальну суму, суму на одного учня й частку кожної витрати — лише формулами.",tasks:[
   {t:"У <b>D2</b> порахуй вартість автобуса: кількість × ціну.",hint:"Формула починається з <b>=</b>, наприклад <b>=B2*C2</b>",ok:()=>isF("D2")&&near(V("D2"),6500)},
   {bit:{say:"Формулу копіювати не можна — у кожну клітинку треба вписати її заново вручну.",ok:false,why:"Формулу копіюють, протягнувши маркер заповнення: адреси клітинок самі зсуваються на рядок нижче."},t:"Скопіюй формулу з D2 у <b>D3:D6</b>.",hint:"Потягни мишею за квадратик у правому нижньому куті D2 до D6 (або двічі клацни по ньому). Ще спосіб: виділи D2:D6 і натисни «Заповнити ↓» (Ctrl+D)",ok:()=>allRows(3,6,r=>isF("D"+r)&&near(V("D"+r),KOSHT[r-2][0]*KOSHT[r-2][1]))},
@@ -121,146 +167,336 @@ const SETS={
   {t:"Побудуй <b>кругову</b> діаграму виторгу по напоях: підписи <b>G2:G4</b>, значення <b>H2:H4</b>.",ok:()=>chartIs("G2:G4","H2:H4","pie")},
   {t:"Виділи жирним підсумкову таблицю <b>G1:H4</b>.",ok:()=>["G1","H1","G2","H2","G3","H3","G4","H4"].every(r=>sh.bold[r])}]}
 };
-/* ---------- малювання ---------- */
-function fmt(v){if(v===""||v==null)return"";if(isErr(v))return v.err;if(typeof v==="boolean")return v?"ІСТИНА":"ХИБНІСТЬ";if(typeof v==="number"){if(Number.isInteger(v))return String(v);return String(Math.round(v*1000)/1000).replace(".",",")}return String(v)}
-function build(){let h="<thead><tr><th></th>";for(let c=0;c<COLS;c++)h+=`<th>${colName(c)}</th>`;h+="</tr></thead><tbody>";
-  for(let r=0;r<ROWS;r++){h+=`<tr><th>${r+1}</th>`;for(let c=0;c<COLS;c++)h+=`<td data-c="${c}" data-r="${r}" id="c_${refStr(c,r)}"></td>`;h+="</tr>"}g.innerHTML=h+"</tbody>"}
+
+Object.assign(DATA,{
+ zhurnal:{rows:[]},
+ mahazyn:{rows:[["Товар","Категорія","Ціна, грн","Кількість","Сума, грн","Зі знижкою, грн","Наявність","","Знижка"],["Навушники","Аудіо",850,12],["Колонка","Аудіо",1450,4],["Мишка","Периферія",420,25],["Клавіатура","Периферія",980,7],["Флешка 64 ГБ","Пам'ять",290,40],["Карта пам'яті","Пам'ять",360,3],["Вебкамера","Периферія",1200,2],["Павербанк","Живлення",990,9],[],["Разом","","","",""],[],["","","","","","","","Категорія","Сума"],["","","","","","","","Аудіо"],["","","","","","","","Периферія"],["","","","","","","","Пам'ять"],[],["","","","","","","","Знайти ціну:","Мишка"],["","","","","","","","Ціна",""]]}
+});
+DATA.mahazyn.rows[1][8]="10%";
+function load(key){sh=new Sheet();sh.st={};sh.cw={};sh.mg=[];chart=null;sh.bold={};(DATA[key]||{rows:[]}).rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!==""&&v!=null)sh.set(refStr(c,r),String(v))}));
+  if(key==="mahazyn"){sh.st.I2={nf:"pct",d:0};sh.cw[0]=120;sh.cw[1]=100;sh.cw[7]=110}}
+/* ---------- перевірки нових наборів ---------- */
+const S=r=>sh.st[r]||{},rng=(a,b)=>{const A=parseRef(a),B=parseRef(b),o=[];for(let r=A.r;r<=B.r;r++)for(let c=A.c;c<=B.c;c++)o.push(refStr(c,r));return o};
+const isTxt=r=>{const v=V(r);return typeof v==="string"&&v.trim().length>0},isNum=r=>typeof V(r)==="number";
+const merged=(a,b)=>sh.mg.some(m=>{const[x,y]=m.split(":");return x===a&&(!b||y===b)});
+const L=["🟢","🟡","🔴"];
+const STUD=()=>[3,4,5,6,7].filter(r=>isTxt("A"+r));
+const avgRow=r=>{const n=["B","C","D"].map(c=>V(c+r)).filter(x=>typeof x==="number");return n.length?n.reduce((s,x)=>s+x,0)/n.length:null};
+const GOODS=[["Навушники","Аудіо",850,12],["Колонка","Аудіо",1450,4],["Мишка","Периферія",420,25],["Клавіатура","Периферія",980,7],["Флешка 64 ГБ","Пам'ять",290,40],["Карта пам'яті","Пам'ять",360,3],["Вебкамера","Периферія",1200,2],["Павербанк","Живлення",990,9]];
+const gRow=r=>GOODS.find(g=>g[0]===V("A"+r));
+const catSum=c=>GOODS.filter(g=>g[1]===c).reduce((s,g)=>s+g[2]*g[3],0);
+const NEWSETS={
+ zhurnal:{name:"Журнал оцінок з нуля: 13 завдань (7–8 клас)",cls:7,norm:30,story:"Порожня книга. Створи електронний журнал оцінок свого класу: дані, формули, формати й діаграму. Від простих 🟢 до складних 🔴.",tasks:[
+  {t:L[0]+" У <b>A1</b> введи назву «Журнал оцінок» і зроби її <b>жирною</b>.",ok:()=>/журнал/i.test(String(V("A1")))&&!!sh.bold.A1},
+  {t:L[0]+" У рядку 2 введи заголовки: <b>A2</b> «Учень», <b>B2:D2</b> — три предмети, <b>E2</b> «Середній бал».",ok:()=>/учен/i.test(String(V("A2")))&&["B2","C2","D2"].every(isTxt)&&/серед/i.test(String(V("E2")))},
+  {t:L[0]+" Заповни <b>A3:A7</b> іменами п'ятьох учнів, а <b>B3:D7</b> — оцінками від 1 до 12.",ok:()=>STUD().length===5&&rng("B3","D7").every(r=>isNum(r)&&V(r)>=1&&V(r)<=12)},
+  {t:L[0]+" Об'єднай клітинки <b>A1:E1</b> і розмісти назву по центру.",hint:"Виділи A1:E1 → «⇔ Об'єднати»",ok:()=>merged("A1","E1")},
+  {t:L[1]+" У <b>E3:E7</b> порахуй середній бал кожного учня функцією СЕРЕДНЄ (скопіюй формулу маркером).",hint:"<b>=СЕРЕДНЄ(B3:D3)</b>",ok:()=>[3,4,5,6,7].every(r=>/(СЕРЕДНЄ|AVERAGE|СРЗНАЧ)\(/i.test(F("E"+r))&&near(V("E"+r),avgRow(r)))},
+  {t:L[1]+" Покажи середні бали з <b>одним знаком після коми</b>.",hint:"Формат «Числовий» і кнопки «,0→ / ←,0», або функція ОКРУГЛ",ok:()=>[3,4,5,6,7].every(r=>(S("E"+r).nf==="num"&&S("E"+r).d===1)||/(ОКРУГЛ|ROUND)\(/i.test(F("E"+r)))},
+  {t:L[1]+" Залий кольором рядок заголовків <b>A2:E2</b> і додай <b>межі</b> всій таблиці A2:E7.",ok:()=>rng("A2","E2").every(r=>S(r).bg)&&rng("A2","E7").every(r=>S(r).bd)},
+  {t:L[1]+" У <b>A8</b> напиши «По предмету», а в <b>B8:D8</b> — середній бал кожного предмета.",ok:()=>/предмет/i.test(String(V("A8")))&&["B","C","D"].every(c=>/(СЕРЕДНЄ|AVERAGE)\(/i.test(F(c+"8"))&&near(V(c+"8"),[3,4,5,6,7].reduce((s,r)=>s+V(c+r),0)/5))},
+  {t:L[2]+" У <b>F2</b> напиши «Результат», а в <b>F3:F7</b> функцією ЯКЩО виведи «Відмінник», якщо середній бал ≥ 10, інакше «—».",ok:()=>/результ/i.test(String(V("F2")))&&[3,4,5,6,7].every(r=>/(ЯКЩО|IF)\(/i.test(F("F"+r))&&String(V("F"+r)).toLowerCase()===(V("E"+r)>=10?"відмінник":"—"))},
+  {t:L[2]+" У <b>A10</b> напиши «Відмінників:», а в <b>B10</b> функцією РАХУНОКЯКЩО порахуй їх кількість.",ok:()=>/(РАХУНОКЯКЩО|COUNTIF)\(/i.test(F("B10"))&&V("B10")===[3,4,5,6,7].filter(r=>V("E"+r)>=10).length},
+  {t:L[2]+" Відсортуй учнів за середнім балом <b>від більшого до меншого</b> (рядки 3–7 разом з оцінками).",hint:"Виділи A3:F7, стань у стовпець E → «Я→А ↓»",ok:()=>STUD().length===5&&[4,5,6,7].every(r=>V("E"+r)<=V("E"+(r-1)))&&[3,4,5,6,7].every(r=>/(СЕРЕДНЄ|AVERAGE)/i.test(F("E"+r)))},
+  {t:L[2]+" Побудуй <b>стовпчасту діаграму</b> середніх балів: підписи A3:A7, значення E3:E7.",ok:()=>chartIs("A3:A7","E3:E7","bar")},
+  {t:L[2]+" Дай книзі свою назву (не «Книга1») і <b>збережи як .xlsx</b>.",ok:()=>st.saved&&!/^книга\d*$/i.test(st.savedName)}]},
+ mahazyn:{name:"Магазин гаджетів: формати, $, ВПР (9 клас)",cls:9,norm:30,story:"Склад магазину гаджетів. Порахуй суми, застосуй знижку з абсолютним посиланням, підсумки за категоріями, знайди ціну функцією ВПР і побудуй діаграму.",tasks:[
+  {t:L[0]+" У <b>E2:E9</b> порахуй суму: ціна × кількість.",ok:()=>[2,3,4,5,6,7,8,9].every(r=>isF("E"+r)&&gRow(r)&&near(V("E"+r),gRow(r)[2]*gRow(r)[3]))},
+  {t:L[0]+" Застосуй до стовпців <b>C</b> і <b>E</b> (рядки 2–9) <b>грошовий формат ₴</b>.",ok:()=>[2,3,4,5,6,7,8,9].every(r=>S("C"+r).nf==="cur"&&S("E"+r).nf==="cur")},
+  {t:L[0]+" Зроби заголовки <b>A1:G1</b> жирними, залий кольором і ввімкни перенесення тексту або розшир стовпці.",ok:()=>rng("A1","G1").every(r=>sh.bold[r]&&S(r).bg)},
+  {t:L[1]+" У <b>F2:F9</b> порахуй суму зі знижкою з <b>I2</b> однією формулою, скопійованою вниз.",hint:"<b>=E2*(1-$I$2)</b>",ok:()=>[2,3,4,5,6,7,8,9].every(r=>/\$I\$2/i.test(F("F"+r))&&gRow(r)&&near(V("F"+r),gRow(r)[2]*gRow(r)[3]*(1-V("I2")),0.01))},
+  {t:L[1]+" Зміни знижку в I2 на <b>15%</b> — усі суми мають перерахуватися.",ok:()=>near(V("I2"),0.15,1e-9)&&S("I2").nf==="pct"},
+  {t:L[1]+" У <b>E11</b> знайди загальну суму складу, а в <b>F11</b> — зі знижкою.",ok:()=>/(СУМ|SUM)\(/i.test(F("E11"))&&near(V("E11"),GOODS.reduce((s,g)=>s+g[2]*g[3],0))&&/(СУМ|SUM)\(/i.test(F("F11"))},
+  {t:L[1]+" У <b>I14:I16</b> функцією СУМЯКЩО порахуй суму товарів кожної категорії з H14:H16.",hint:"<b>=СУМЯКЩО($B$2:$B$9;H14;$E$2:$E$9)</b>",ok:()=>[14,15,16].every(r=>/(СУМЯКЩО|SUMIF)\(/i.test(F("I"+r))&&near(V("I"+r),catSum(V("H"+r))))},
+  {t:L[2]+" У <b>G2:G9</b> функцією ЯКЩО виведи «Замовити», якщо кількість менша за 5, інакше «Є».",ok:()=>[2,3,4,5,6,7,8,9].every(r=>/(ЯКЩО|IF)\(/i.test(F("G"+r))&&gRow(r)&&String(V("G"+r)).toLowerCase()===(gRow(r)[3]<5?"замовити":"є"))},
+  {t:L[2]+" У <b>I19</b> функцією ВПР знайди ціну товару, назва якого записана в I18.",hint:"<b>=ВПР(I18;A2:C9;3;0)</b>",ok:()=>/(ВПР|VLOOKUP)\(/i.test(F("I19"))&&(GOODS.find(g=>g[0]===V("I18"))||[])[2]===V("I19")},
+  {t:L[2]+" Відсортуй товари (рядки 2–9) за сумою від більшої до меншої.",ok:()=>[3,4,5,6,7,8,9].every(r=>typeof V("E"+r)==="number"&&V("E"+r)<=V("E"+(r-1)))&&[2,3,4,5,6,7,8,9].every(r=>gRow(r))},
+  {t:L[2]+" Побудуй <b>кругову</b> діаграму сум за категоріями: підписи H14:H16, значення I14:I16.",ok:()=>chartIs("H14:H16","I14:I16","pie")},
+  {t:L[2]+" Збережи книгу як <b>.xlsx</b> з назвою, що містить слово «магазин».",ok:()=>st.saved&&/магазин/i.test(st.savedName)}]}
+};
+const SETS={...NEWSETS,...OLDSETS};
+/* ---------- формат значень ---------- */
+const nbsp="\u202f";
+function grp(s){return s.replace(/\B(?=(\d{3})+(?!\d))/g,nbsp)}
+function fmtNumber(v,s){const d=s.d==null?(s.nf==="pct"?0:2):s.d;
+  if(s.nf==="date"){const dt=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return isNaN(dt)?String(v):String(dt.getUTCDate()).padStart(2,"0")+"."+String(dt.getUTCMonth()+1).padStart(2,"0")+"."+dt.getUTCFullYear()}
+  if(s.nf==="pct")return(v*100).toFixed(d).replace(".",",")+"%";
+  const neg=v<0,a=Math.abs(v).toFixed(d).split(".");let out=(s.nf==="cur"?grp(a[0]):a[0])+(a[1]?","+a[1]:"");if(neg)out="-"+out;return s.nf==="cur"?out+" ₴":out}
+function fmt(v,s){if(v===""||v==null)return"";if(isErr(v))return v.err;if(typeof v==="boolean")return v?"ІСТИНА":"ХИБНІСТЬ";
+  if(typeof v==="number"){if(s&&s.nf&&s.nf!=="gen")return fmtNumber(v,s);if(Number.isInteger(v))return String(v);const r=Math.round(v*1e9)/1e9;let t=String(r);if(t.length>11)t=String(+r.toPrecision(10));return t.replace(".",",")}return String(v)}
+/* ---------- побудова сітки з урахуванням об'єднань і ширин ---------- */
+function mgCover(){const cov={},top={};sh.mg.forEach(m=>{const[a,b]=m.split(":").map(parseRef);if(!a||!b)return;top[refStr(a.c,a.r)]={cs:b.c-a.c+1,rs:b.r-a.r+1};for(let r=a.r;r<=b.r;r++)for(let c=a.c;c<=b.c;c++)if(r!==a.r||c!==a.c)cov[refStr(c,r)]=1});return{cov,top}}
+function build(){const{cov,top}=mgCover();let h="<colgroup><col style='width:42px'>";for(let c=0;c<COLS;c++)h+=`<col style="width:${sh.cw[c]||90}px">`;h+="</colgroup><thead><tr><th></th>";
+  for(let c=0;c<COLS;c++)h+=`<th data-hc="${c}">${colName(c)}<span class="rz" data-rz="${c}"></span></th>`;h+="</tr></thead><tbody>";
+  for(let r=0;r<ROWS;r++){h+=`<tr><th data-hr="${r}">${r+1}</th>`;for(let c=0;c<COLS;c++){const ref=refStr(c,r);if(cov[ref])continue;const t=top[ref];h+=`<td data-c="${c}" data-r="${r}" id="c_${ref}"${t?` colspan="${t.cs}" rowspan="${t.rs}"`:""}></td>`}h+="</tr>"}
+  const tw=42+[...Array(COLS)].reduce((s,_,c)=>s+(sh.cw[c]||90),0);g.style.width=tw+"px";g.innerHTML=h+"</tbody>"}
 function selBox(){return{c1:Math.min(act.c,anc.c),c2:Math.max(act.c,anc.c),r1:Math.min(act.r,anc.r),r2:Math.max(act.r,anc.r)}}
 function render(){const b=selBox();
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ref=refStr(c,r),td=document.getElementById("c_"+ref),v=sh.value(ref);
-    td.textContent=fmt(v);td.className=(typeof v==="number"?"num ":"")+(isErr(v)?"err ":"")+(sh.bold[ref]?"b ":"")+(c>=b.c1&&c<=b.c2&&r>=b.r1&&r<=b.r2?"sel ":"")+(c===act.c&&r===act.r?"act ":"")+(!editing&&c===b.c2&&r===b.r2?"fh ":"")+(fillTo&&inFill(c,r)?"fp":"");td.title=sh.get(ref)}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ref=refStr(c,r),td=document.getElementById("c_"+ref);if(!td)continue;const v=sh.value(ref),s=sh.st[ref]||{},raw=sh.get(ref);
+    td.textContent=showF&&raw.startsWith("=")?raw:fmt(v,s);
+    td.className=(typeof v==="number"&&!s.al?"num ":"")+(isErr(v)?"err ":"")+(sh.bold[ref]?"b ":"")+(s.bd?"bd ":"")+(s.wrap?"wrap ":"")+(c>=b.c1&&c<=b.c2&&r>=b.r1&&r<=b.r2&&!(c===act.c&&r===act.r)?"sel ":"")+(c===act.c&&r===act.r?"act ":"")+(!editing&&c===b.c2&&r===b.r2?"fh ":"")+(fillTo&&inFill(c,r)?"fp ":"")+(clip&&clip.show&&c>=clip.c&&c<clip.c+clip.cells[0].length&&r>=clip.r&&r<clip.r+clip.cells.length?"cp":"");
+    td.style.cssText=(s.i?"font-style:italic;":"")+(s.u?"text-decoration:underline;":"")+(s.fc?"color:"+s.fc+";":"")+(s.bg?"background-color:"+s.bg+";":"")+(s.al?"text-align:"+s.al+";":"")+(s.fs?"font-size:"+(s.fs*4/3)+"px;":"");td.title=raw.startsWith("=")?raw:""}
+  $$("#g th[data-hc]").forEach(th=>th.classList.toggle("hsel",+th.dataset.hc>=b.c1&&+th.dataset.hc<=b.c2));$$("#g th[data-hr]").forEach(th=>th.classList.toggle("hsel",+th.dataset.hr>=b.r1&&+th.dataset.hr<=b.r2));
   $("#nb").textContent=b.c1===b.c2&&b.r1===b.r2?refStr(act.c,act.r):refStr(b.c1,b.r1)+":"+refStr(b.c2,b.r2);
   if(!editing)fx.value=sh.get(refStr(act.c,act.r));
-  drawChart();
-}
-function changed(){sh.cache={};render();persist();KIT.refresh()}
+  const s=sh.st[refStr(act.c,act.r)]||{};$("#bBold").classList.toggle("act",!!sh.bold[refStr(act.c,act.r)]);$("#bItal").classList.toggle("act",!!s.i);$("#bUnd").classList.toggle("act",!!s.u);$("#sNf").value=s.nf||"gen";$("#sFs").value=s.fs||"";
+  $$("[data-al]").forEach(x=>x.classList.toggle("act",s.al===x.dataset.al));
+  status(b);drawChart()}
+function status(b){const vals=[];for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const v=sh.value(refStr(c,r));if(v!==""&&v!=null)vals.push(v)}const n=vals.filter(v=>typeof v==="number");
+  $("#status").innerHTML=vals.length>1?`Кількість: <b>${vals.length}</b>`+(n.length?` · Сума: <b>${fmt(n.reduce((s,x)=>s+x,0))}</b> · Середнє: <b>${fmt(Math.round(n.reduce((s,x)=>s+x,0)/n.length*1000)/1000)}</b>`:""):`<span>${showF?"Режим показу формул":"Порада: виділи кілька чисел — тут з'явиться сума й середнє"}</span>`}
+/* ---------- історія ---------- */
+const H={u:[],r:[],cur:null};
+const snapOf=()=>JSON.stringify({raw:sh.raw,bold:sh.bold,st:sh.st,cw:sh.cw,mg:sh.mg,chart});
+function restoreSnap(j){const d=JSON.parse(j);sh.raw=d.raw;sh.bold=d.bold;sh.st=d.st;sh.cw=d.cw;sh.mg=d.mg;chart=d.chart;sh.cache={};build();render();persist();KIT.refresh()}
+function persist(){KIT.store({raw:sh.raw,bold:sh.bold,st:sh.st,cw:sh.cw,mg:sh.mg,chart,name:$("#fName").value,s:st})}
+let structDirty=false;
+function changed(){sh.cache={};const now=snapOf();if(H.cur&&now!==H.cur){H.u.push(H.cur);if(H.u.length>60)H.u.shift();H.r=[]}H.cur=now;if(structDirty){structDirty=false;build()}render();persist();KIT.refresh()}
+function undo(){if(!H.u.length){KIT.toast("Немає що скасувати");return}H.r.push(H.cur);H.cur=H.u.pop();restoreSnap(H.cur)}
+function redo(){if(!H.r.length)return;H.u.push(H.cur);H.cur=H.r.pop();restoreSnap(H.cur)}
 function msg(m){$("#msg").textContent=m||""}
 /* ---------- редагування ---------- */
-function commit(move){if(!editing)return;editing=false;const ref=refStr(act.c,act.r),v=fx.value;
-  if(v.trim().startsWith("=")){try{parse(v.trim().slice(1));msg("")}catch(e){msg("Помилка у формулі: "+e.message)}}else msg("");
-  sh.set(ref,v.trim());if(move==="down"&&act.r<ROWS-1)act.r++;if(move==="right"&&act.c<COLS-1)act.c++;anc={...act};changed();}
+function toSerial(d,m,y){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)}
+function commit(move){if(!editing)return;editing=false;const ref=refStr(act.c,act.r);let v=fx.value.trim();
+  if(v.startsWith("=")){try{parse(v.slice(1));msg("")}catch(e){msg("Помилка у формулі: "+e.message)}}else msg("");
+  let m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v);if(m&&+m[2]>=1&&+m[2]<=12){v=String(toSerial(+m[1],+m[2],+m[3]));sh.st[ref]={...(sh.st[ref]||{}),nf:"date"}}
+  else if(/^-?\d+([.,]\d+)?\s?%$/.test(v)&&!(sh.st[ref]||{}).nf){sh.st[ref]={...(sh.st[ref]||{}),nf:"pct",d:/[.,]/.test(v)?1:0}}
+  else if(/^-?\d[\d\s]*([.,]\d+)?\s?(₴|грн)$/.test(v)){v=v.replace(/\s|₴|грн/g,"");sh.st[ref]={...(sh.st[ref]||{}),nf:"cur",d:2}}
+  sh.set(ref,v);if(move==="down"&&act.r<ROWS-1)act.r++;if(move==="right"&&act.c<COLS-1)act.c++;if(move==="up"&&act.r>0)act.r--;anc={...act};changed()}
 fx.addEventListener("focus",()=>{if(!editing){editing=true;editSeq++;orig=fx.value}});
-fx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commit("down");g.focus()}else if(e.key==="Tab"){e.preventDefault();commit("right");g.focus()}else if(e.key==="Escape"){editing=false;fx.value=orig;fx.blur();g.focus();render()}});
+fx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commit(e.shiftKey?"up":"down");g.focus()}else if(e.key==="Tab"){e.preventDefault();commit("right");g.focus()}else if(e.key==="Escape"){editing=false;fx.value=orig;fx.blur();g.focus();render()}});
 fx.addEventListener("blur",()=>{const id=editSeq;setTimeout(()=>{if(editing&&!picking&&id===editSeq)commit()},120)});
-let drag=false,picking=false,pickStart=null;
+let drag=false,picking=false,pickStart=null,hdrSel=null;
 g.tabIndex=0;
-g.addEventListener("mousedown",e=>{const td=e.target.closest("td");if(!td)return;const c=+td.dataset.c,r=+td.dataset.r;
-  if(editing&&fx.value.trim().startsWith("=")){e.preventDefault();picking=true;pickStart={c,r};insertRef(refStr(c,r));return}
-  if(editing)commit();
+const cellAt=td=>({c:+td.dataset.c,r:+td.dataset.r});
+g.addEventListener("mousedown",e=>{if(e.target.dataset.rz!=null)return;const th=e.target.closest("th");
+  if(th&&(th.dataset.hc!=null||th.dataset.hr!=null)){if(editing)commit();if(th.dataset.hc!=null){const c=+th.dataset.hc;if(e.shiftKey){act={c,r:0};anc={c:anc.c,r:ROWS-1}}else{act={c,r:0};anc={c,r:ROWS-1}}hdrSel="c"}
+    else{const r=+th.dataset.hr;if(e.shiftKey){act={c:0,r};anc={c:COLS-1,r:anc.r}}else{act={c:0,r};anc={c:COLS-1,r}}hdrSel="r"}drag=true;render();g.focus();return}
+  const td=e.target.closest("td");if(!td)return;const{c,r}=cellAt(td);
+  if(editing&&fx.value.trim().startsWith("=")&&/[=(;,+\-*/^&<>:]\s*$/.test(fx.value.slice(0,fx.selectionStart??fx.value.length))){e.preventDefault();picking=true;pickStart={c,r};insertRef(refStr(c,r));return}
+  if(editing)commit();hdrSel=null;
   if(e.shiftKey){act={c,r}}else{act={c,r};anc={c,r}}drag=true;render();g.focus()});
-g.addEventListener("mouseover",e=>{const td=e.target.closest("td");if(!td)return;const c=+td.dataset.c,r=+td.dataset.r;
+g.addEventListener("mouseover",e=>{const td=e.target.closest("td"),th=e.target.closest("th");
+  if(drag&&e.buttons&&hdrSel&&th){if(hdrSel==="c"&&th.dataset.hc!=null){act={c:+th.dataset.hc,r:0};render()}if(hdrSel==="r"&&th.dataset.hr!=null){act={c:0,r:+th.dataset.hr};render()}return}
+  if(!td)return;const{c,r}=cellAt(td);
   if(picking&&e.buttons){const a=pickStart,b={c,r};const s=refStr(Math.min(a.c,b.c),Math.min(a.r,b.r))+(a.c===b.c&&a.r===b.r?"":":"+refStr(Math.max(a.c,b.c),Math.max(a.r,b.r)));insertRef(s,true);return}
-  if(drag&&e.buttons){act={c,r};render()}});
+  if(drag&&e.buttons&&!hdrSel){act={c,r};render()}});
 document.addEventListener("mouseup",()=>{drag=false;if(picking){picking=false;fx.focus()}});
-g.addEventListener("dblclick",()=>{fx.focus();fx.setSelectionRange(fx.value.length,fx.value.length)});
+g.addEventListener("dblclick",e=>{if(e.target.dataset.rz!=null){autoWidth(+e.target.dataset.rz);return}if(!e.target.closest("td"))return;fx.focus();fx.setSelectionRange(fx.value.length,fx.value.length)});
+/* зміна ширини стовпця мишею */
+let rz=null;
+g.addEventListener("pointerdown",e=>{if(e.target.dataset.rz==null)return;e.preventDefault();e.stopPropagation();const c=+e.target.dataset.rz;rz={c,x:e.clientX,w:sh.cw[c]||90};try{g.setPointerCapture(e.pointerId)}catch(_){}},true);
+document.addEventListener("pointermove",e=>{if(!rz)return;const w=Math.max(24,Math.min(600,rz.w+e.clientX-rz.x));sh.cw[rz.c]=w;g.querySelectorAll("col")[rz.c+1].style.width=w+"px";g.style.width=(42+[...Array(COLS)].reduce((s,_,c)=>s+(sh.cw[c]||90),0))+"px"});
+document.addEventListener("pointerup",()=>{if(rz){rz=null;changed()}});
+function autoWidth(c){const cv=document.createElement("canvas").getContext("2d");cv.font="14px Calibri, Carlito, sans-serif";let w=40;for(let r=0;r<ROWS;r++){const ref=refStr(c,r);const t=fmt(sh.value(ref),sh.st[ref]);if(t){cv.font=(sh.bold[ref]?"700 ":"")+((sh.st[ref]||{}).fs?(sh.st[ref].fs*4/3):14)+"px Calibri, Carlito, sans-serif";w=Math.max(w,cv.measureText(t).width+16)}}sh.cw[c]=Math.ceil(Math.min(500,w));structDirty=true;changed()}
 let lastIns=null;
 function insertRef(s,replace){const v=fx.value;let pos=fx.selectionStart??v.length;
   if(replace&&lastIns){fx.value=v.slice(0,lastIns.at)+s+v.slice(lastIns.at+lastIns.len);lastIns.len=s.length;fx.setSelectionRange(lastIns.at+s.length,lastIns.at+s.length);return}
   fx.value=v.slice(0,pos)+s+v.slice(fx.selectionEnd??pos);lastIns={at:pos,len:s.length};setTimeout(()=>{fx.focus();fx.setSelectionRange(pos+s.length,pos+s.length)},0)}
 fx.addEventListener("input",()=>{lastIns=null});
 g.addEventListener("keydown",e=>{
-  const k=e.key,ctrl=e.ctrlKey||e.metaKey;
-  if(ctrl&&(k==="c"||k==="с")){e.preventDefault();copy();return}
-  if(ctrl&&(k==="v"||k==="м")){e.preventDefault();paste();return}
-  if(ctrl&&(k==="d"||k==="в")){e.preventDefault();fill("d");return}
-  if(ctrl&&(k==="r"||k==="к")){e.preventDefault();fill("r");return}
-  if(ctrl&&(k==="b"||k==="и")){e.preventDefault();bold();return}
-  const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],Enter:[0,1],Tab:[1,0]}[k];
-  if(mv){e.preventDefault();act={c:Math.max(0,Math.min(COLS-1,act.c+mv[0])),r:Math.max(0,Math.min(ROWS-1,act.r+mv[1]))};if(!e.shiftKey||k==="Enter"||k==="Tab")anc={...act};render();return}
+  const k=e.key,K=k.toLowerCase(),ctrl=e.ctrlKey||e.metaKey,code=e.code;
+  if(ctrl&&code==="KeyC"){e.preventDefault();copy();return}
+  if(ctrl&&code==="KeyX"){e.preventDefault();copy(true);return}
+  if(ctrl&&code==="KeyV"){return}
+  if(ctrl&&code==="KeyD"){e.preventDefault();fill("d");return}
+  if(ctrl&&code==="KeyR"){e.preventDefault();fill("r");return}
+  if(ctrl&&code==="KeyB"){e.preventDefault();bold();return}
+  if(ctrl&&code==="KeyI"){e.preventDefault();toggleSt("i");return}
+  if(ctrl&&code==="KeyU"){e.preventDefault();toggleSt("u");return}
+  if(ctrl&&code==="KeyZ"){e.preventDefault();undo();return}
+  if(ctrl&&code==="KeyY"){e.preventDefault();redo();return}
+  if(ctrl&&code==="KeyA"){e.preventDefault();act={c:0,r:0};anc={c:COLS-1,r:ROWS-1};render();return}
+  if(ctrl&&code==="Backquote"){e.preventDefault();$("#bShowF").click();return}
+  if(ctrl&&(k==="Home")){e.preventDefault();act={c:0,r:0};anc={...act};render();return}
+  const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],Enter:[0,e.shiftKey?-1:1],Tab:[e.shiftKey?-1:1,0]}[k];
+  if(mv){e.preventDefault();if(ctrl&&k.startsWith("Arrow")){jump(mv,e.shiftKey);return}
+    if(e.shiftKey&&k.startsWith("Arrow")){act={c:Math.max(0,Math.min(COLS-1,act.c+mv[0])),r:Math.max(0,Math.min(ROWS-1,act.r+mv[1]))};render();scrollTo(act);return}
+    act={c:Math.max(0,Math.min(COLS-1,act.c+mv[0])),r:Math.max(0,Math.min(ROWS-1,act.r+mv[1]))};anc={...act};render();scrollTo(act);return}
   if(k==="Delete"||k==="Backspace"){e.preventDefault();const b=selBox();for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)sh.set(refStr(c,r),"");changed();return}
-  if(k==="F2"){fx.focus();return}
-  if(k.length===1&&!ctrl){e.preventDefault();fx.value=k;editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(1,1)}
+  if(k==="F2"){fx.focus();fx.setSelectionRange(fx.value.length,fx.value.length);return}
+  if(k==="Escape"&&clip){clip.show=false;render();return}
+  if(k==="Unidentified"||k==="Process"){editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.value="";fx.focus();return}
+  if(k.length===1&&!ctrl&&!e.altKey||(k.length===1&&e.altKey&&e.ctrlKey)){e.preventDefault();fx.value=k;editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(1,1)}
 });
-/* ---------- дії ---------- */
-function copy(){const b=selBox(),cells=[];for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);row.push({raw:sh.get(ref),b:!!sh.bold[ref]})}cells.push(row)}clip={c:b.c1,r:b.r1,cells};KIT.toast("Скопійовано "+$("#nb").textContent)}
-function put(c,r,cell,dc,dr){const ref=refStr(c,r);if(c>=COLS||r>=ROWS)return;sh.set(ref,cell.raw.startsWith("=")?shift(cell.raw,dc,dr):cell.raw);if(cell.b)sh.bold[ref]=1;else delete sh.bold[ref]}
+function scrollTo(p){const td=document.getElementById("c_"+refStr(p.c,p.r));if(td)td.scrollIntoView({block:"nearest",inline:"nearest"})}
+function jump(mv,ext){let{c,r}=act;const filled=(c,r)=>sh.get(refStr(c,r))!=="";const step=()=>{c+=mv[0];r+=mv[1]};const ok=()=>c>=0&&r>=0&&c<COLS&&r<ROWS;
+  const startFilled=filled(c,r);step();if(!ok()){c-=mv[0];r-=mv[1]}else if(startFilled&&filled(c,r)){while(ok()&&filled(c,r))step();c-=mv[0];r-=mv[1]}else{while(ok()&&!filled(c,r))step();if(!ok()){c-=mv[0];r-=mv[1]}}
+  act={c,r};if(!ext)anc={c,r};render();scrollTo({c,r})}
+/* ---------- стилі ---------- */
+function eachSel(f){const b=selBox();for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)f(refStr(c,r),c,r)}
+function setSt(k,v){eachSel(ref=>{const s={...(sh.st[ref]||{})};if(v==null||v===false||v==="")delete s[k];else s[k]=v;if(Object.keys(s).length)sh.st[ref]=s;else delete sh.st[ref]});changed()}
+function toggleSt(k){const on=!(sh.st[refStr(act.c,act.r)]||{})[k];setSt(k,on?1:null)}
+function bold(){const b=selBox();let all=true;eachSel(ref=>{if(!sh.bold[ref])all=false});eachSel(ref=>{if(all)delete sh.bold[ref];else sh.bold[ref]=1});changed()}
+$("#bBold").onclick=bold;$("#bItal").onclick=()=>toggleSt("i");$("#bUnd").onclick=()=>toggleSt("u");
+$("#sFs").onchange=e=>{setSt("fs",+e.target.value===11?null:+e.target.value||null);g.focus()};
+$("#bFc").onclick=()=>setSt("fc",$("#cFc").value);$("#cFc").oninput=e=>$("#fcSw").style.borderColor=e.target.value;
+$("#bBg").onclick=()=>setSt("bg",$("#cBg").value);
+$("#bBd").onclick=()=>setSt("bd",1);$("#bBd0").onclick=()=>setSt("bd",null);
+$$("[data-al]").forEach(b=>b.onclick=()=>{const cur=(sh.st[refStr(act.c,act.r)]||{}).al;setSt("al",cur===b.dataset.al?null:b.dataset.al)});
+$("#bWrap").onclick=()=>toggleSt("wrap");
+$("#sNf").onchange=e=>{const v=e.target.value;eachSel(ref=>{const s={...(sh.st[ref]||{})};if(v==="gen"){delete s.nf;delete s.d}else{s.nf=v;if(s.d==null||v==="pct")s.d=v==="pct"?0:v==="date"?undefined:2}if(Object.keys(s).length)sh.st[ref]=s;else delete sh.st[ref]});changed();g.focus()};
+function dec(dl){eachSel(ref=>{const s={...(sh.st[ref]||{})};if(!s.nf||s.nf==="gen"){const v=sh.value(ref);s.nf="num";s.d=typeof v==="number"&&!Number.isInteger(v)?Math.min(6,(String(v).split(".")[1]||"").length):0}s.d=Math.max(0,Math.min(8,(s.d==null?2:s.d)+dl));sh.st[ref]=s});changed()}
+$("#bDecU").onclick=()=>dec(1);$("#bDecD").onclick=()=>dec(-1);
+$("#bClrF").onclick=()=>{eachSel(ref=>{delete sh.st[ref];delete sh.bold[ref]});changed()};
+$("#bMerge").onclick=()=>{const b=selBox(),a=refStr(b.c1,b.r1),z=refStr(b.c2,b.r2),key=a+":"+z;
+  const hit=sh.mg.filter(m=>{const[x,y]=m.split(":").map(parseRef);return!(y.c<b.c1||x.c>b.c2||y.r<b.r1||x.r>b.r2)});
+  if(hit.length){sh.mg=sh.mg.filter(m=>!hit.includes(m));structDirty=true;changed();KIT.toast("Об'єднання скасовано");return}
+  if(a===z){KIT.toast("Виділи кілька клітинок, щоб їх об'єднати");return}
+  let lost=0;eachSel(ref=>{if(ref!==a&&sh.get(ref)!=="")lost++});if(lost&&!confirm("У виділенні є дані в кількох клітинках. Залишиться лише значення з "+a+". Продовжити?"))return;
+  eachSel(ref=>{if(ref!==a)sh.set(ref,"")});sh.mg.push(key);sh.st[a]={...(sh.st[a]||{}),al:"center"};act={c:b.c1,r:b.r1};anc={...act};structDirty=true;changed()};
+/* ---------- копіювання / вставлення ---------- */
+function copy(cut){const b=selBox(),cells=[];for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);row.push({raw:sh.get(ref),b:!!sh.bold[ref],st:sh.st[ref]||null})}cells.push(row)}
+  const tsv=cells.map(row=>row.map((x,j)=>fmt(sh.value(refStr(b.c1+j,b.r1+cells.indexOf(row))),x.st)).join("\t")).join("\n");
+  clip={c:b.c1,r:b.r1,cells,show:true,tsv,cut:!!cut};try{navigator.clipboard&&navigator.clipboard.writeText(tsv)}catch(e){}render();KIT.toast((cut?"Вирізано ":"Скопійовано ")+$("#nb").textContent+" — тепер Ctrl+V")}
+function put(c,r,cell,dc,dr){if(c>=COLS||r>=ROWS||c<0||r<0)return;const ref=refStr(c,r);sh.set(ref,cell.raw.startsWith("=")?shift(cell.raw,dc,dr):cell.raw);if(cell.b)sh.bold[ref]=1;else delete sh.bold[ref];if(cell.st!==undefined){if(cell.st)sh.st[ref]={...cell.st};else delete sh.st[ref]}}
 function paste(){if(!clip){KIT.toast("Спершу скопіюй клітинки");return}const b=selBox();
-  const h=clip.cells.length,w=clip.cells[0].length,H=Math.max(h,b.r2-b.r1+1),W=Math.max(w,b.c2-b.c1+1);
-  for(let i=0;i<H;i++)for(let j=0;j<W;j++){const cell=clip.cells[i%h][j%w];put(b.c1+j,b.r1+i,cell,b.c1+j-(clip.c+j%w),b.r1+i-(clip.r+i%h))}changed()}
+  const h=clip.cells.length,w=clip.cells[0].length,Hh=Math.max(h,b.r2-b.r1+1),W=Math.max(w,b.c2-b.c1+1);
+  if(clip.cut){for(let i=0;i<h;i++)for(let j=0;j<w;j++){const ref=refStr(clip.c+j,clip.r+i);sh.set(ref,"");delete sh.bold[ref];delete sh.st[ref]}}
+  for(let i=0;i<Hh;i++)for(let j=0;j<W;j++){const cell=clip.cells[i%h][j%w];put(b.c1+j,b.r1+i,cell,clip.cut?0:b.c1+j-(clip.c+j%w),clip.cut?0:b.r1+i-(clip.r+i%h))}
+  if(clip.cut)clip=null;else clip.show=false;anc={c:b.c1+W-1,r:b.r1+Hh-1};act={c:b.c1,r:b.r1};changed()}
+document.addEventListener("paste",e=>{if(editing||document.activeElement!==g)return;e.preventDefault();const t=(e.clipboardData&&e.clipboardData.getData("text/plain"))||"";
+  if(clip&&(!t||t.replace(/\r/g,"")===clip.tsv)){paste();return}if(!t){paste();return}
+  const rows=t.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(l=>l.split("\t"));rows.forEach((row,i)=>row.forEach((v,j)=>{if(act.c+j<COLS&&act.r+i<ROWS)sh.set(refStr(act.c+j,act.r+i),v.trim())}));
+  anc={c:Math.min(COLS-1,act.c+Math.max(...rows.map(r=>r.length))-1),r:Math.min(ROWS-1,act.r+rows.length-1)};changed();KIT.toast("Вставлено з буфера обміну")});
+$("#bCopy").onclick=()=>copy();$("#bPaste").onclick=paste;
 function fill(dir){const b=selBox();
-  if(dir==="d"){if(b.r1===b.r2){KIT.toast("Виділи кілька клітинок униз, щоб заповнити");return}for(let c=b.c1;c<=b.c2;c++){const src={raw:sh.get(refStr(c,b.r1)),b:!!sh.bold[refStr(c,b.r1)]};for(let r=b.r1+1;r<=b.r2;r++)put(c,r,src,0,r-b.r1)}}
-  else{if(b.c1===b.c2){KIT.toast("Виділи кілька клітинок праворуч, щоб заповнити");return}for(let r=b.r1;r<=b.r2;r++){const src={raw:sh.get(refStr(b.c1,r)),b:!!sh.bold[refStr(b.c1,r)]};for(let c=b.c1+1;c<=b.c2;c++)put(c,r,src,c-b.c1,0)}}
+  if(dir==="d"){if(b.r1===b.r2){KIT.toast("Виділи кілька клітинок униз, щоб заповнити");return}for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,b.r1),src={raw:sh.get(ref),b:!!sh.bold[ref],st:sh.st[ref]||null};for(let r=b.r1+1;r<=b.r2;r++)put(c,r,src,0,r-b.r1)}}
+  else{if(b.c1===b.c2){KIT.toast("Виділи кілька клітинок праворуч, щоб заповнити");return}for(let r=b.r1;r<=b.r2;r++){const ref=refStr(b.c1,r),src={raw:sh.get(ref),b:!!sh.bold[ref],st:sh.st[ref]||null};for(let c=b.c1+1;c<=b.c2;c++)put(c,r,src,c-b.c1,0)}}
   changed()}
-/* ---------- маркер заповнення (протягування) ---------- */
+$("#bFillD").onclick=()=>fill("d");$("#bFillR").onclick=()=>fill("r");
+/* ---------- маркер заповнення ---------- */
 let fillTo=null,fillSrc=null,lastHandleDown=0;
 function onHandle(td,e){if(!td||!td.classList.contains("fh"))return false;const R=td.getBoundingClientRect(),z=e.pointerType==="touch"?18:10;return e.clientX>=R.right-z&&e.clientY>=R.bottom-z}
-function fillTarget(c,r){const b=fillSrc;if(!b)return null;
-  const dn=r-b.r2,up=b.r1-r,rt=c-b.c2,lf=b.c1-c,m=Math.max(dn,up,rt,lf);if(m<=0)return null;
+function fillTarget(c,r){const b=fillSrc;if(!b)return null;const dn=r-b.r2,up=b.r1-r,rt=c-b.c2,lf=b.c1-c,m=Math.max(dn,up,rt,lf);if(m<=0)return null;
   if(m===dn)return{dir:"d",to:r};if(m===up)return{dir:"u",to:r};if(m===rt)return{dir:"r",to:c};return{dir:"l",to:c}}
 function inFill(c,r){const b=fillSrc,t=fillTo;if(!b||!t)return false;
   if(t.dir==="d")return c>=b.c1&&c<=b.c2&&r>b.r2&&r<=t.to;if(t.dir==="u")return c>=b.c1&&c<=b.c2&&r<b.r1&&r>=t.to;
   if(t.dir==="r")return r>=b.r1&&r<=b.r2&&c>b.c2&&c<=t.to;return r>=b.r1&&r<=b.r2&&c<b.c1&&c>=t.to}
-function seriesStep(cells){if(cells.length<2||cells.some(x=>x.raw.startsWith("=")))return null;
+const MONTHS=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"],DAYS=["понеділок","вівторок","середа","четвер","п'ятниця","субота","неділя"],DS=["пн","вт","ср","чт","пт","сб","нд"];
+function seriesStep(cells){if(!cells.length||cells.some(x=>x.raw.startsWith("=")))return null;
+  for(const L of [MONTHS,DAYS,DS]){const idx=cells.map(x=>L.indexOf(x.raw.trim().toLowerCase()));if(idx.every(i=>i>=0)){const cap=cells[0].raw.trim()[0]===cells[0].raw.trim()[0].toUpperCase();return{list:L,last:idx[idx.length-1],first:idx[0],cap}}}
+  if(cells.length<2){const m=/^(.*?)(\d+)$/.exec(cells[0].raw.trim());if(m&&m[1]&&isNaN(+cells[0].raw))return{txt:m[1],last:+m[2],first:+m[2],d:1};return null}
   const v=cells.map(x=>{const n=x.raw.trim().replace(",",".");return n!==""&&!isNaN(+n)?+n:null});if(v.some(x=>x===null))return null;
   const d=v[1]-v[0];for(let i=2;i<v.length;i++)if(Math.abs(v[i]-v[i-1]-d)>1e-9)return null;return{last:v[v.length-1],first:v[0],d}}
 function fmtNum(x){x=Math.round(x*1e9)/1e9;return String(x)}
+function serVal(ser,k,fwd){if(ser.list){const n=ser.list.length,i=((fwd?ser.last+k:ser.first-k)%n+n)%n;const w=ser.list[i];return ser.cap?w[0].toUpperCase()+w.slice(1):w}
+  if(ser.txt)return ser.txt+(fwd?ser.last+k:ser.first-k);return fmtNum(fwd?ser.last+ser.d*k:ser.first-ser.d*k)}
 function applyFill(b,t){const vert=t.dir==="d"||t.dir==="u";
   const lines=vert?[...Array(b.c2-b.c1+1)].map((_,i)=>b.c1+i):[...Array(b.r2-b.r1+1)].map((_,i)=>b.r1+i);
   const a1=vert?b.r1:b.c1,a2=vert?b.r2:b.c2,len=a2-a1+1;
-  lines.forEach(L=>{const src=[];for(let k=a1;k<=a2;k++){const ref=vert?refStr(L,k):refStr(k,L);src.push({raw:sh.get(ref),b:!!sh.bold[ref]})}
-    const ser=seriesStep(src),fwd=t.dir==="d"||t.dir==="r";
-    const targets=[];if(fwd)for(let k=a2+1;k<=t.to;k++)targets.push(k);else for(let k=a1-1;k>=t.to;k--)targets.push(k);
-    targets.forEach((k,n)=>{let cell,from;
-      if(fwd){from=a1+((k-a1)%len)}else{from=a2-((a2-k)%len)}
-      cell=src[from-a1];
-      if(ser)cell={raw:fmtNum(fwd?ser.last+ser.d*(n+1):ser.first-ser.d*(n+1)),b:cell.b};
+  lines.forEach(L=>{const src=[];for(let k=a1;k<=a2;k++){const ref=vert?refStr(L,k):refStr(k,L);src.push({raw:sh.get(ref),b:!!sh.bold[ref],st:sh.st[ref]||null})}
+    const ser=seriesStep(src),fwd=t.dir==="d"||t.dir==="r";const targets=[];if(fwd)for(let k=a2+1;k<=t.to;k++)targets.push(k);else for(let k=a1-1;k>=t.to;k--)targets.push(k);
+    targets.forEach((k,n)=>{const from=fwd?a1+((k-a1)%len):a2-((a2-k)%len);let cell=src[from-a1];if(ser)cell={raw:serVal(ser,n+1,fwd),b:cell.b,st:cell.st};
       if(vert)put(L,k,cell,0,k-from);else put(k,L,cell,k-from,0)})});
-  /* як в Excel: виділено весь заповнений діапазон, активна — верхня ліва клітинка */
-  const R1=t.dir==="u"?t.to:b.r1,R2=t.dir==="d"?t.to:b.r2,C1=t.dir==="l"?t.to:b.c1,C2=t.dir==="r"?t.to:b.c2;
-  act={c:C1,r:R1};anc={c:C2,r:R2};
-  changed();KIT.toast("Заповнено "+$("#nb").textContent)}
-g.addEventListener("pointerdown",e=>{const td=e.target.closest("td");if(editing||!onHandle(td,e))return;
-  e.preventDefault();e.stopPropagation();
-  const now=Date.now();if(now-lastHandleDown<400){lastHandleDown=0;autoFill();return}lastHandleDown=now;
-  fillSrc=selBox();fillTo=null;g.classList.add("filling");
-  try{g.setPointerCapture(e.pointerId)}catch(_){}},true);
-g.addEventListener("pointermove",e=>{if(!fillSrc)return;e.preventDefault();
-  const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#g td");if(!td)return;
+  const R1=t.dir==="u"?t.to:b.r1,R2=t.dir==="d"?t.to:b.r2,C1=t.dir==="l"?t.to:b.c1,C2=t.dir==="r"?t.to:b.c2;act={c:C1,r:R1};anc={c:C2,r:R2};changed();KIT.toast("Заповнено "+$("#nb").textContent)}
+g.addEventListener("pointerdown",e=>{const td=e.target.closest("td");if(editing||!onHandle(td,e))return;e.preventDefault();e.stopPropagation();
+  const now=Date.now();if(now-lastHandleDown<400){lastHandleDown=0;autoFill();return}lastHandleDown=now;fillSrc=selBox();fillTo=null;g.classList.add("filling");try{g.setPointerCapture(e.pointerId)}catch(_){}},true);
+g.addEventListener("pointermove",e=>{if(!fillSrc)return;e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#g td");if(!td)return;
   const t=fillTarget(+td.dataset.c,+td.dataset.r);if(JSON.stringify(t)!==JSON.stringify(fillTo)){fillTo=t;render()}});
 function endFill(){if(!fillSrc)return;const b=fillSrc,t=fillTo;fillSrc=null;fillTo=null;g.classList.remove("filling");if(t)applyFill(b,t);else render()}
 g.addEventListener("pointerup",endFill);g.addEventListener("pointercancel",()=>{fillSrc=null;fillTo=null;g.classList.remove("filling");render()});
-/* подвійний клік по маркеру — заповнити вниз до кінця сусідньої колонки з даними (як в Excel) */
 function autoFill(){const b=selBox();let end=-1;
   for(const nc of [b.c1-1,b.c2+1]){if(nc<0||nc>=COLS)continue;let r=b.r2+1;if(sh.get(refStr(nc,r))==="")continue;while(r+1<ROWS&&sh.get(refStr(nc,r+1))!=="")r++;end=Math.max(end,r)}
-  if(end<0){KIT.toast("Поруч немає стовпця з даними — протягни маркер мишею");return}
-  applyFill(b,{dir:"d",to:end})}
-function bold(){const b=selBox();let all=true;for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++)if(!sh.bold[refStr(c,r)])all=false;
-  for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);if(all)delete sh.bold[ref];else sh.bold[ref]=1}changed()}
+  if(end<0){KIT.toast("Поруч немає стовпця з даними — протягни маркер мишею");return}applyFill(b,{dir:"d",to:end})}
+/* ---------- автосума ---------- */
+$("#bSum").onclick=()=>{const b=selBox();
+  if(b.r2>b.r1&&b.c1===b.c2){const r=b.r2+1;if(r<ROWS){sh.set(refStr(b.c1,r),`=СУМ(${refStr(b.c1,b.r1)}:${refStr(b.c1,b.r2)})`);act={c:b.c1,r};anc={...act};changed()}return}
+  const isN=(c,r)=>typeof sh.value(refStr(c,r))==="number";let r1=act.r-1;while(r1>=0&&isN(act.c,r1))r1--;let f;
+  if(r1<act.r-1)f=`=СУМ(${refStr(act.c,r1+1)}:${refStr(act.c,act.r-1)})`;else{let c1=act.c-1;while(c1>=0&&isN(c1,act.r))c1--;if(c1<act.c-1)f=`=СУМ(${refStr(c1+1,act.r)}:${refStr(act.c-1,act.r)})`}
+  if(!f){fx.value="=СУМ()";editing=true;editSeq++;fx.focus();fx.setSelectionRange(5,5);return}
+  fx.value=f;editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(f.length,f.length);KIT.toast("Перевір діапазон і натисни Enter")};
+/* ---------- рядки й стовпці ---------- */
+function rebuildMaps(map){const nr={},nb={},ns={};
+  Object.entries(sh.raw).forEach(([ref,v])=>{const p=parseRef(ref),x=map(p.c,p.r);if(!x)return;nr[refStr(x[0],x[1])]=v.startsWith("=")?remap(v,map):v});
+  Object.keys(sh.bold).forEach(ref=>{const p=parseRef(ref),x=map(p.c,p.r);if(x)nb[refStr(x[0],x[1])]=1});
+  Object.entries(sh.st).forEach(([ref,s])=>{const p=parseRef(ref),x=map(p.c,p.r);if(x)ns[refStr(x[0],x[1])]=s});
+  sh.raw=nr;sh.bold=nb;sh.st=ns;
+  sh.mg=sh.mg.map(m=>{const[a,b]=m.split(":").map(parseRef);const A=map(a.c,a.r),B=map(b.c,b.r);return A&&B?refStr(A[0],A[1])+":"+refStr(B[0],B[1]):null}).filter(Boolean);
+  if(chart){const rm=s=>s?remap(s.replace(/\$/g,""),map):s;chart.lab=rm(chart.lab);chart.val=rm(chart.val)}
+  structDirty=true;changed()}
+$("#bInsR").onclick=()=>{const R=act.r;rebuildMaps((c,r)=>r>=R?(r+1<ROWS?[c,r+1]:null):[c,r])};
+$("#bDelR").onclick=()=>{const b=selBox(),n=b.r2-b.r1+1;rebuildMaps((c,r)=>r<b.r1?[c,r]:r>b.r2?[c,r-n]:null);act={c:act.c,r:b.r1};anc={...act};render()};
+$("#bInsC").onclick=()=>{const C=act.c;const cw={};Object.entries(sh.cw).forEach(([c,w])=>{c=+c;if(c<C)cw[c]=w;else if(c+1<COLS)cw[c+1]=w});sh.cw=cw;rebuildMaps((c,r)=>c>=C?(c+1<COLS?[c+1,r]:null):[c,r])};
+$("#bDelC").onclick=()=>{const b=selBox(),n=b.c2-b.c1+1;const cw={};Object.entries(sh.cw).forEach(([c,w])=>{c=+c;if(c<b.c1)cw[c]=w;else if(c>b.c2)cw[c-n]=w});sh.cw=cw;rebuildMaps((c,r)=>c<b.c1?[c,r]:c>b.c2?[c-n,r]:null);act={c:b.c1,r:act.r};anc={...act};render()};
+$("#bCwU").onclick=()=>{const b=selBox();for(let c=b.c1;c<=b.c2;c++)sh.cw[c]=Math.min(600,(sh.cw[c]||90)+20);structDirty=true;changed()};
+$("#bCwD").onclick=()=>{const b=selBox();for(let c=b.c1;c<=b.c2;c++)sh.cw[c]=Math.max(24,(sh.cw[c]||90)-20);structDirty=true;changed()};
+$("#bCwA").onclick=()=>{const b=selBox();for(let c=b.c1;c<=b.c2;c++)autoWidth(c)};
+/* ---------- сортування ---------- */
 function sort(desc){const b=selBox();if(b.r1===b.r2){KIT.toast("Виділи кілька рядків таблиці, а потім сортуй");return}
-  const key=act.c,rows=[];for(let r=b.r1;r<=b.r2;r++){const v=sh.value(refStr(key,r));const cells=[];for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);cells.push({raw:sh.get(ref),b:!!sh.bold[ref]})}rows.push({r,v,cells})}
-  rows.sort((x,y)=>{const a=x.v,bb=y.v;const na=typeof a==="number",nb=typeof bb==="number";let d=na&&nb?a-bb:na?-1:nb?1:String(a).localeCompare(String(bb),"uk");return desc?-d:d});
+  const key=act.c,rows=[];for(let r=b.r1;r<=b.r2;r++){const v=sh.value(refStr(key,r));const cells=[];for(let c=b.c1;c<=b.c2;c++){const ref=refStr(c,r);cells.push({raw:sh.get(ref),b:!!sh.bold[ref],st:sh.st[ref]||null})}rows.push({r,v,cells})}
+  rows.sort((x,y)=>{const a=x.v,bb=y.v;const ea=a===""||a==null,eb=bb===""||bb==null;if(ea||eb)return ea-eb;const na=typeof a==="number",nb=typeof bb==="number";let d=na&&nb?a-bb:na?-1:nb?1:String(a).localeCompare(String(bb),"uk");return desc?-d:d});
   rows.forEach((row,i)=>{const nr=b.r1+i;row.cells.forEach((cell,j)=>put(b.c1+j,nr,cell,0,nr-row.r))});changed();KIT.toast("Відсортовано за стовпцем "+colName(key)+(desc?" ↓":" ↑"))}
-function csv(){let out=[];for(let r=0;r<ROWS;r++){const row=[];let any=false;for(let c=0;c<COLS;c++){const v=fmt(sh.value(refStr(c,r)));if(v)any=true;row.push(/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}out.push(any?row.join(";"):"")}
-  while(out.length&&!out[out.length-1])out.pop();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\r\n")],{type:"text/csv"}));a.download="tablytsia.csv";a.click()}
+$("#bSortA").onclick=()=>sort(false);$("#bSortD").onclick=()=>sort(true);
+$("#bShowF").onclick=()=>{showF=!showF;$("#bShowF").classList.toggle("act",showF);render()};
+/* ---------- функції ---------- */
+const FNLIST=[["СУМ","SUM","сума чисел","=СУМ(A1:A5)"],["СЕРЕДНЄ","AVERAGE","середнє арифметичне","=СЕРЕДНЄ(B2:B9)"],["МАКС","MAX","найбільше значення","=МАКС(C2:C9)"],["МІН","MIN","найменше значення","=МІН(C2:C9)"],["РАХУНОК","COUNT","скільки чисел","=РАХУНОК(A1:A9)"],["РАХУНОКЗНАЧ","COUNTA","скільки непорожніх","=РАХУНОКЗНАЧ(A1:A9)"],
+ ["ЯКЩО","IF","умова","=ЯКЩО(B2>=10;\"Так\";\"Ні\")"],["І","AND","усі умови істинні","=І(B2>5;C2>5)"],["АБО","OR","хоч одна умова","=АБО(B2>10;C2>10)"],["ЯКЩОПОМИЛКА","IFERROR","замість помилки","=ЯКЩОПОМИЛКА(A1/B1;0)"],
+ ["РАХУНОКЯКЩО","COUNTIF","кількість за умовою","=РАХУНОКЯКЩО(F2:F7;\"Так\")"],["СУМЯКЩО","SUMIF","сума за умовою","=СУМЯКЩО(B2:B9;\"Какао\";E2:E9)"],["СЕРЕДНЄЯКЩО","AVERAGEIF","середнє за умовою","=СЕРЕДНЄЯКЩО(B2:B9;\">5\")"],["РАХУНОКЯКЩОМН","COUNTIFS","кількість за кількома умовами","=РАХУНОКЯКЩОМН(B2:B9;\"Аудіо\";D2:D9;\">5\")"],
+ ["ВПР","VLOOKUP","пошук у таблиці","=ВПР(\"Мишка\";A2:C9;3;0)"],["РАНГ","RANK","місце в рейтингу","=РАНГ(E2;$E$2:$E$9)"],["СУМДОБУТКІВ","SUMPRODUCT","сума добутків","=СУМДОБУТКІВ(C2:C9;D2:D9)"],
+ ["ОКРУГЛ","ROUND","округлення","=ОКРУГЛ(A1;2)"],["ОКРУГЛВГОРУ","ROUNDUP","округлення вгору","=ОКРУГЛВГОРУ(A1;0)"],["ЦІЛА","INT","ціла частина","=ЦІЛА(7,8)"],["ОСТАЧА","MOD","остача від ділення","=ОСТАЧА(17;5)"],["СТЕПІНЬ","POWER","степінь","=СТЕПІНЬ(2;10)"],["КОРІНЬ","SQRT","корінь","=КОРІНЬ(81)"],["ABS","ABS","модуль","=ABS(-5)"],["ДОБУТОК","PRODUCT","добуток","=ДОБУТОК(A1:A3)"],["МЕДІАНА","MEDIAN","медіана","=МЕДІАНА(B2:B9)"],
+ ["ЗЧЕПИТИ","CONCAT","з'єднати текст","=ЗЧЕПИТИ(A2;\" \";B2)"],["ДОВЖИНА","LEN","довжина тексту","=ДОВЖИНА(A2)"],["ЛІВСИМВ","LEFT","перші символи","=ЛІВСИМВ(A2;3)"],["ПРАВСИМВ","RIGHT","останні символи","=ПРАВСИМВ(A2;2)"],["ПРОПИСНІ","UPPER","ВЕЛИКІ літери","=ПРОПИСНІ(A2)"],
+ ["СЬОГОДНІ","TODAY","сьогоднішня дата","=СЬОГОДНІ()"],["ДАТА","DATE","дата з чисел","=ДАТА(2026;9;1)"],["РІК","YEAR","рік з дати","=РІК(A2)"]];
+$("#sFn").innerHTML+=FNLIST.map(f=>`<option value="${f[0]}">${f[0]} — ${f[2]}</option>`).join("");
+$("#fnTab").innerHTML=FNLIST.map(f=>`<tr><td><code>${f[0]}</code><br><small>${f[1]}</small></td><td>${f[2]}<br><code>${KIT.esc(f[3])}</code></td></tr>`).join("");
+$("#sFn").onchange=e=>{const n=e.target.value;e.target.value="";if(!n)return;const cur=editing?fx.value:"";fx.value=(cur&&cur.startsWith("=")?cur:"=")+n+"(";editing=true;editSeq++;orig=sh.get(refStr(act.c,act.r));fx.focus();fx.setSelectionRange(fx.value.length,fx.value.length);
+  const f=FNLIST.find(x=>x[0]===n);msg("");KIT.toast("Приклад: "+f[3],4000)};
+$("#bHelp").onclick=()=>$("#dHelp").showModal();
 /* ---------- діаграма ---------- */
 function rangeVals(s){try{const[a,b]=s.toUpperCase().replace(/\$/g,"").split(":").map(parseRef);if(!a)return null;const B=b||a;const out=[];for(let r=Math.min(a.r,B.r);r<=Math.max(a.r,B.r);r++)for(let c=Math.min(a.c,B.c);c<=Math.max(a.c,B.c);c++)out.push(sh.value(refStr(c,r)));return out}catch(e){return null}}
 function drawChart(){const w=$("#chartw");if(!chart){w.hidden=true;return}w.hidden=false;
-  const cv=$("#cv"),x=cv.getContext("2d"),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+  const cv=$("#cv"),x=cv.getContext("2d"),W=cv.width,Hh=cv.height;x.clearRect(0,0,W,Hh);
   const ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#0f8a5f";
-  const L=(rangeVals(chart.lab)||[]).map(fmt),Vv=(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0);
+  const Ls=(rangeVals(chart.lab)||[]).map(v=>fmt(v)),Vv=(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0);
   x.fillStyle=ink;x.font="700 15px Nunito,sans-serif";x.fillText(chart.title||"Діаграма",14,22);
   const pal=["#0f8a5f","#5b3cc4","#e67e22","#c2255c","#1c7ed6","#f2b705","#2b8a3e","#868e96"];
   if(chart.type==="pie"){const tot=Vv.reduce((s,v)=>s+Math.max(0,v),0)||1;let a=-Math.PI/2;const cx=150,cy=165,R=110;
     Vv.forEach((v,i)=>{const d=2*Math.PI*Math.max(0,v)/tot;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,a+d);x.closePath();x.fillStyle=pal[i%pal.length];x.fill();a+=d;
-      x.fillRect(300,50+i*24,14,14);x.fillStyle=ink;x.font="14px Nunito,sans-serif";x.fillText((L[i]||"")+" — "+fmt(v)+" ("+Math.round(100*Math.max(0,v)/tot)+"%)",322,62+i*24)});return}
-  const max=Math.max(1,...Vv),n=Vv.length||1,left=56,bot=H-40,top=40,bw=(W-left-20)/n;
+      x.fillRect(300,50+i*24,14,14);x.fillStyle=ink;x.font="14px Nunito,sans-serif";x.fillText((Ls[i]||"")+" — "+fmt(v)+" ("+Math.round(100*Math.max(0,v)/tot)+"%)",322,62+i*24)});return}
+  const max=Math.max(1,...Vv),n=Vv.length||1,left=56,bot=Hh-40,top=40,bw=(W-left-20)/n;
   x.strokeStyle="#8888";x.beginPath();x.moveTo(left,top);x.lineTo(left,bot);x.lineTo(W-10,bot);x.stroke();
   x.font="12px JetBrains Mono,monospace";x.fillStyle=ink;for(let i=0;i<=4;i++){const yv=max*i/4,y=bot-(bot-top)*i/4;x.fillText(fmt(Math.round(yv)),4,y+4)}
   if(chart.type==="line"){x.strokeStyle=acc;x.lineWidth=3;x.beginPath();Vv.forEach((v,i)=>{const X=left+bw*i+bw/2,Y=bot-(bot-top)*v/max;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.lineWidth=1}
-  Vv.forEach((v,i)=>{const X=left+bw*i,h=(bot-top)*v/max;if(chart.type!=="line"){x.fillStyle=pal[i%pal.length];x.fillRect(X+bw*.15,bot-h,bw*.7,h)}x.fillStyle=ink;x.font="12px Nunito,sans-serif";const l=String(L[i]||"");x.fillText(l.length>12?l.slice(0,11)+"…":l,X+bw*.1,bot+16)});
-}
+  Vv.forEach((v,i)=>{const X=left+bw*i,h=(bot-top)*v/max;if(chart.type!=="line"){x.fillStyle=pal[i%pal.length];x.fillRect(X+bw*.15,bot-h,bw*.7,h)}x.fillStyle=ink;x.font="12px Nunito,sans-serif";const l=String(Ls[i]||"");x.fillText(l.length>12?l.slice(0,11)+"…":l,X+bw*.1,bot+16)})}
 $("#bChart").onclick=()=>{const b=selBox();const d=$("#dChart");
   if(chart){$("#cType").value=chart.type;$("#cLab").value=chart.lab;$("#cVal").value=chart.val;$("#cTitle").value=chart.title||""}
-  else{$("#cLab").value=b.c2>b.c1?refStr(b.c1,b.r1)+":"+refStr(b.c1,b.r2):"";$("#cVal").value=refStr(b.c2,b.r1)+":"+refStr(b.c2,b.r2);$("#cTitle").value=""}
-  d.showModal()};
+  else{$("#cLab").value=b.c2>b.c1?refStr(b.c1,b.r1)+":"+refStr(b.c1,b.r2):"";$("#cVal").value=refStr(b.c2,b.r1)+":"+refStr(b.c2,b.r2);$("#cTitle").value=""}d.showModal()};
 $("#dChart").addEventListener("close",()=>{const v=$("#dChart").returnValue;if(v==="del"){chart=null;changed();return}if(v!=="ok")return;
   const val=$("#cVal").value.trim(),lab=$("#cLab").value.trim();if(!rangeVals(val)){KIT.toast("Перевір діапазон значень, напр. D2:D6");return}
   chart={type:$("#cType").value,lab,val,title:$("#cTitle").value.trim()};changed();setTimeout(()=>$("#chartw").scrollIntoView({behavior:"smooth",block:"nearest"}),50)});
-$("#bBold").onclick=bold;$("#bCopy").onclick=copy;$("#bPaste").onclick=paste;$("#bFillD").onclick=()=>fill("d");$("#bFillR").onclick=()=>fill("r");
-$("#bSortA").onclick=()=>sort(false);$("#bSortD").onclick=()=>sort(true);$("#bCsv").onclick=csv;$("#bHelp").onclick=()=>$("#dHelp").showModal();
-build();
-KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця",cls:8,sets:SETS,onSet(k,fresh){
-  const d=!fresh&&KIT.load(null);if(d){sh=new Sheet();sh.raw=d.raw||{};sh.bold=d.bold||{};chart=d.chart||null}else{load(k);persist()}
-  act={c:0,r:0};anc={...act};render();}});
+/* ---------- вкладки ---------- */
+$$(".rtabs button").forEach(b=>b.onclick=()=>{$$(".rtabs button").forEach(x=>x.classList.toggle("on",x===b));$$(".rib").forEach(r=>r.classList.toggle("on",r.id==="r-"+b.dataset.t))});
+/* ---------- файл ---------- */
+function csv(){let out=[];for(let r=0;r<ROWS;r++){const row=[];let any=false;for(let c=0;c<COLS;c++){const ref=refStr(c,r),v=fmt(sh.value(ref),sh.st[ref]);if(v)any=true;row.push(/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}out.push(any?row.join(";"):"")}
+  while(out.length&&!out[out.length-1])out.pop();const w=Math.max(...out.map(l=>l.split(";").length));OZIP.download(new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv"}),OZIP.safeName($("#fName").value,"Книга1")+".csv")}
+$("#bCsv").onclick=csv;$("#bPrint").onclick=()=>window.print();
+function empty(){return!Object.keys(sh.raw).length}
+function resetSheet(){sh=new Sheet();sh.st={};sh.cw={};sh.mg=[];sh.bold={};chart=null;act={c:0,r:0};anc={...act};H.u=[];H.r=[];H.cur=snapOf()}
+$("#bNew").onclick=()=>{if(!empty()&&!confirm("Створити нову порожню книгу? Поточні дані зникнуть (спершу збережи .xlsx)."))return;resetSheet();$("#fName").value="Книга1";st.saved=false;st.savedName="";build();changed();g.focus();KIT.toast("Нова книга")};
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv");if(!f)return;
+  if(/\.xls$/i.test(f.name)){KIT.toast("Старий формат .xls не підтримується — збережи його в Excel як .xlsx",4000);return}
+  if(!empty()&&!confirm("Відкрити «"+f.name+"»? Поточна книга буде замінена."))return;
+  try{resetSheet();
+    if(/\.csv$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,"");const sep=(t.split("\n")[0].match(/;/g)||[]).length>=(t.split("\n")[0].match(/,/g)||[]).length?";":",";
+      t.replace(/\r/g,"").split("\n").forEach((line,r)=>{if(r>=ROWS)return;const cells=[];let cur="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch==='"'&&line[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){cells.push(cur);cur=""}else cur+=ch}cells.push(cur);
+        cells.forEach((v,c)=>{if(c<COLS&&v!=="")sh.set(refStr(c,r),v)})})}
+    else{const d=await XLSX.open(f);let skipped=0;Object.entries(d.cells).forEach(([ref,cell])=>{const p=parseRef(ref);if(!p||p.c>=COLS||p.r>=ROWS){if(cell.raw)skipped++;return}
+        if(cell.raw!=="")sh.set(ref,cell.raw);if(cell.st){const s={...cell.st};if(s.b){sh.bold[ref]=1;delete s.b}if(Object.keys(s).length)sh.st[ref]=s}});
+      Object.entries(d.cw).forEach(([c,w])=>{if(+c<COLS)sh.cw[c]=w});sh.mg=d.mg.filter(m=>m.split(":").every(x=>{const p=parseRef(x);return p&&p.c<COLS&&p.r<ROWS}));chart=d.chart;
+      if(skipped)KIT.toast("Частина даних за межами A1:Z100 не відкрита ("+skipped+" клітинок)",4500)}
+    $("#fName").value=f.name.replace(/\.(xlsx|csv)$/i,"");st.opened=true;build();H.cur=snapOf();changed();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}};
+async function saveX(){if(editing)commit();const name=OZIP.safeName($("#fName").value,"Книга1");$("#fName").value=name;
+  try{const cells={};const refs=new Set([...Object.keys(sh.raw),...Object.keys(sh.st),...Object.keys(sh.bold)]);
+    refs.forEach(ref=>{const p=parseRef(ref);if(!p)return;const s={...(sh.st[ref]||{})};if(sh.bold[ref])s.b=1;cells[ref]={raw:sh.get(ref),val:sh.value(ref),st:Object.keys(s).length?s:null}});
+    let chartData=null;if(chart){chartData={lab:(rangeVals(chart.lab)||[]).map(v=>fmt(v)),val:(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0)}}
+    const blob=XLSX.save({cells,cw:sh.cw,mg:sh.mg,chart,chartData,title:name});OZIP.download(blob,name+".xlsx");st.saved=true;st.savedName=name;persist();KIT.refresh();KIT.toast("Збережено: "+name+".xlsx — знайди файл у «Завантаженнях»",3500)}catch(e){console.error(e);alert("Не вдалося зберегти: "+e.message)}}
+$("#bSave").onclick=saveX;
+const fitName=()=>{$("#fName").style.width=Math.max(90,Math.min(320,$("#fName").value.length*9+24))+"px"};$("#fName").addEventListener("input",()=>{fitName();persist()});setInterval(fitName,1000);
+$("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
+document.addEventListener("keydown",e=>{const m=e.ctrlKey||e.metaKey;if(!m)return;if(e.code==="KeyS"){e.preventDefault();saveX()}else if(e.code==="KeyO"){e.preventDefault();$("#bOpen").click()}});
+KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця (як Excel)",cls:8,sets:SETS,onSet(k,fresh){
+  const d=!fresh&&KIT.load(null);
+  if(d){sh=new Sheet();sh.raw=d.raw||{};sh.bold=d.bold||{};sh.st=d.st||{};sh.cw=d.cw||{};sh.mg=d.mg||[];chart=d.chart||null;$("#fName").value=d.name||"Книга1";st=d.s?{...{saved:false,savedName:"",opened:false},...d.s}:{saved:false,savedName:"",opened:false}}
+  else{load(k);$("#fName").value=k==="zhurnal"?"Книга1":(SETS[k].name.split(/[(:]/)[0].trim());st={saved:false,savedName:"",opened:false}}
+  act={c:0,r:0};anc={...act};H.u=[];H.r=[];H.cur=snapOf();build();render();persist();}});
 </script>
 </body></html>

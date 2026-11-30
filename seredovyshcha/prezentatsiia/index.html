@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ПрезентаціяЛаб — редактор презентацій онлайн для уроку інформатики 6 клас</title>
-<meta name="description" content="Редактор презентацій у браузері для 6 класу: слайди й макети, теми, зображення, переходи, анімація, звук і відео, діаграми, нотатки доповідача, показ і…">
+<title>ПрезентаціяЛаб — редактор презентацій онлайн для уроку інформатики (як PowerPoint)</title>
+<meta name="description" content="Редактор презентацій у браузері, схожий на PowerPoint: нова презентація, відкриття й збереження .pptx, теми й фон, шрифти, фото з комп'ютера, фігури з текстом, діаграми, переходи, анімація, нотатки й показ. 40+ завдань з автоперевіркою для 6–9 класу.">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/prezentatsiia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ПрезентаціяЛаб — редактор презентацій для уроку"><meta property="og:locale" content="uk_UA">
 
@@ -9,10 +9,21 @@
 <link rel="stylesheet" href="../kit.css">
 <style>
 :root{--acc:#2f9e44}@media (prefers-color-scheme:dark){:root{--acc:#69db7c}}
-.pl{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:10px;padding:10px;height:100%;min-height:620px}
+.pl{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:10px;padding:10px;height:100%;min-height:620px}
 .tb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
 .tb button,.tb select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 10px;font:700 14px var(--f-body);cursor:pointer}
 .tb button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fbar input.fname{font:700 15px var(--f-body);border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent;color:var(--ink);width:200px}
+.fbar input.fname:hover,.fbar input.fname:focus{border-color:var(--line);background:var(--bg);outline:none}
+.fbar .ext{color:var(--muted);font-weight:700;margin-left:-6px}.fbar .sp{flex:1}
+.fbar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 10px;font:700 14px var(--f-body);cursor:pointer}
+.fbar button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tb input[type=color]{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;padding:1px;background:var(--bg)}
+.el.img img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.el.shape{display:grid;place-items:center;text-align:center;font-weight:700}
+.el.shape.round{border-radius:14%}.el.shape.tri{clip-path:polygon(50% 0,100% 100%,0 100%)}.el.shape.arrow{clip-path:polygon(0 30%,62% 30%,62% 0,100% 50%,62% 100%,62% 70%,0 70%)}
+.el.shape.star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.el.shape.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .tb .sep{width:1px;height:26px;background:var(--line);margin:0 2px}
 .thumbs{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
 .th{position:relative;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:var(--surface);padding:3px}
@@ -55,13 +66,19 @@
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="pl">
+ <div class="fbar">
+  <span>📙</span><input class="fname" id="fName" value="Презентація1" aria-label="Назва файлу"><span class="ext">.pptx</span>
+  <button id="bUndo" title="Скасувати (Ctrl+Z)">↶</button><button id="bRedo" title="Повторити (Ctrl+Y)">↷</button>
+  <span class="sp"></span>
+  <button id="bNew" title="Нова порожня презентація">🗋 Нова</button><button id="bOpen" title="Відкрити .pptx з комп'ютера">📂 Відкрити</button><button id="bSave" class="pri" title="Зберегти як .pptx (Ctrl+S)">💾 Зберегти .pptx</button>
+ </div>
  <div class="tb">
   <select id="tLay" aria-label="Макет нового слайда"><option value="title">Титульний</option><option value="tt" selected>Заголовок і текст</option><option value="two">Два об'єкти</option><option value="only">Лише заголовок</option><option value="blank">Порожній</option></select>
   <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд">⧉</button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
-  <button id="iText">🔤 Текст</button><button id="iPic">🖼️ Зображення</button><button id="iShape">⬛ Фігура</button><button id="iChart">📊 Діаграма</button><button id="iMedia">🎵 Звук/відео</button><span class="sep"></span>
+  <button id="iText">🔤 Текст</button><button id="iPic">🖼️ Зображення</button><button id="iImgF" title="Вставити фото з комп'ютера">📁 Фото</button><button id="iShape">⬛ Фігура</button><button id="iChart">📊 Діаграма</button><button id="iMedia">🎵 Звук/відео</button><span class="sep"></span>
   <label>Тема <select id="tTheme"><option value="light">Біла</option><option value="dark">Нічна</option><option value="eco">Еко</option><option value="sky">Небо</option></select></label>
-  <label>Перехід <select id="tTr"><option value="none">Немає</option><option value="fade">Згасання</option><option value="push">Зсув</option><option value="zoom">Наближення</option></select></label>
-  <button id="bTrAll" title="Застосувати перехід до всіх слайдів">до всіх</button><span class="sep"></span>
+  <label>Перехід <select id="tTr"><option value="none">Немає</option><option value="fade">Згасання</option><option value="push">Зсув</option><option value="zoom">Наближення</option><option value="wipe">Витирання</option><option value="split">Розділення</option><option value="cover">Наплив</option></select></label>
+  <button id="bTrAll" title="Застосувати перехід до всіх слайдів">до всіх</button><span class="sep"></span><label title="Колір фону цього слайда">Фон <input type="color" id="tBg" value="#ffffff"></label><button id="bBg0" title="Фон як у темі">↺</button><span class="sep"></span>
   <button id="bLint">🩺 Перевірка дизайну</button><button class="pri" id="bShow">▶ Показ</button>
  </div>
  <div class="thumbs" id="thumbs" aria-label="Слайди"></div>
@@ -71,6 +88,8 @@
 </main>
 <div class="dlg" id="dlg"><div id="dlgBox"></div></div>
 <div class="show" id="show"><div class="slide" id="showSl"></div><div class="hint">Клацніть або → далі · ← назад · Esc вихід</div></div>
+<script src="../zip.js"></script>
+<script src="../pptx.js"></script>
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -88,7 +107,7 @@ function L(type){const t={id:id(),type:"text",x:8,y:6,w:84,h:16,text:PH.t,size:4
 function slide(lay){return{id:id(),lay,tr:"none",notes:"",els:L(lay)}}
 function txtEl(o){return Object.assign({id:id(),type:"text",x:10,y:30,w:60,h:14,text:"Текст",size:28,align:"left",color:"auto",anim:"none",ao:0},o)}
 /* ---------- рендер ---------- */
-function bg(){return TH[P.theme].bg}
+function bg(s){return s&&s.bg||TH[P.theme].bg}
 function col(e){return e.color==="auto"?TH[P.theme].ink:e.color}
 function chartSVG(c,ink,acc){const R=c.rows.filter(r=>r[0]!==""),mx=Math.max(1,...R.map(r=>+r[1]||0)),C=[acc,"#f59f00","#1c7ed6","#e8590c","#7048e8","#c2255c"];
  let s=`<svg viewBox="0 0 400 240"><text x="200" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">${esc(c.title||"")}</text>`;
@@ -101,37 +120,44 @@ function chartSVG(c,ink,acc){const R=c.rows.filter(r=>r[0]!==""),mx=Math.max(1,.
  return s+"</svg>"}
 function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%;`;const ink=TH[P.theme].ink,acc=TH[P.theme].acc;
  if(e.type==="text"){const lines=e.text.split("\n");const inner=e.list?`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:lines.map(esc).join("<br>");
-   return `<div class="el text${e.ph?" ph":""}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}font-size:calc(${e.size} * 100cqw / 960);font-weight:${e.bold?800:500};text-align:${e.align};color:${col(e)}">${inner}${edit?'<i class="grip"></i>':""}</div>`}
+   return `<div class="el text${e.ph?" ph":""}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}font-size:calc(${e.size} * 100cqw / 960);font-weight:${e.bold?800:500};text-align:${e.align};color:${col(e)};${e.ital?"font-style:italic;":""}${e.und?"text-decoration:underline;":""}${e.font?`font-family:'${esc(e.font)}',sans-serif;`:""}">${inner}${edit?'<i class="grip"></i>':""}</div>`}
  if(e.type==="pic")return `<div class="el pic${e.ph?" ph":""}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}--s:${Math.min(e.w,e.h*1.7)*.8}"><span>${e.pic}</span>${edit?'<i class="grip"></i>':""}</div>`;
- if(e.type==="shape")return `<div class="el shape ${e.shape}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}background:${e.fill}">${edit?'<i class="grip"></i>':""}</div>`;
+ if(e.type==="shape")return `<div class="el shape ${e.shape}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}background:${e.fill};color:${e.tc||"#1b1e28"};font-size:calc(${e.size||24} * 100cqw / 960)">${esc(e.text||"")}${edit?'<i class="grip"></i>':""}</div>`;
+ if(e.type==="img")return `<div class="el img${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}"><img alt="${esc(e.alt||"")}" src="${e.src}">${edit?'<i class="grip"></i>':""}</div>`;
  if(e.type==="chart")return `<div class="el${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}">${chartSVG(e.chart,ink,acc)}${edit?'<i class="grip"></i>':""}</div>`;
  if(e.type==="media")return `<div class="el media${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}color:${ink};font-size:calc(22 * 100cqw / 960)"><span style="font-size:1.6em">${e.m.ic}</span>${esc(e.m.name)} <small>${e.m.len}${e.m.auto?" · авто":""}${e.m.loop?" · повтор":""}</small>${edit?'<i class="grip"></i>':""}</div>`;return""}
 function slideHTML(s,edit){return s.els.map(e=>elHTML(e,edit)).join("")}
 function draw(){const s=P.slides[cur];$("#tTheme").value=P.theme;
- $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg()}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>✦</i>":""}</div>`).join("");
- const sl=$("#slide");sl.style.background=bg();sl.innerHTML=s?slideHTML(s,true):"";
+ $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>✦</i>":""}</div>`).join("");
+ const sl=$("#slide");sl.style.background=bg(s);sl.innerHTML=s?slideHTML(s,true):"";
  if(s){$("#tTr").value=s.tr;$("#notes").value=s.notes}
  sl.querySelectorAll(".el.text.sel").forEach(d=>{d.contentEditable="true"});
  props();save()}
-function save(){KIT.store(P);KIT.refresh()}
+const HIS={u:[],r:[],cur:null};
+function save(){const j=JSON.stringify(P);if(HIS.cur&&j!==HIS.cur){HIS.u.push(HIS.cur);if(HIS.u.length>50)HIS.u.shift();HIS.r=[]}HIS.cur=j;KIT.store({...P,fname:$("#fName").value,fst:fst});KIT.refresh()}
+function undo(){if(!HIS.u.length){KIT.toast("Немає що скасувати");return}HIS.r.push(HIS.cur);HIS.cur=HIS.u.pop();P=JSON.parse(HIS.cur);cur=Math.min(cur,P.slides.length-1);sel=null;const j=HIS.cur;draw();HIS.cur=j}
+function redo(){if(!HIS.r.length)return;HIS.u.push(HIS.cur);HIS.cur=HIS.r.pop();P=JSON.parse(HIS.cur);cur=Math.min(cur,P.slides.length-1);sel=null;const j=HIS.cur;draw();HIS.cur=j}
+let fst={saved:false,savedName:"",opened:false};
 function curS(){return P.slides[cur]}
 function E(){return sel&&curS()?curS().els.find(e=>e.id===sel):null}
 /* ---------- властивості ---------- */
 function props(){const e=E(),p=$("#props");if(!e){p.innerHTML=`<span style="color:var(--muted)">Клацніть об'єкт на слайді, щоб змінити його. Текст редагується просто на слайді.</span>`;return}
  const anim=`<label>Анімація <select data-p="anim"><option value="none">немає</option><option value="fade">поява</option><option value="fly">виліт знизу</option><option value="zoom">збільшення</option></select></label><label>Порядок <input type="number" min="0" max="9" data-p="ao" value="${e.ao||0}"></label>`;
- let h="";if(e.type==="text")h=`<label>Розмір <input type="number" min="8" max="96" data-p="size" value="${e.size}"></label><button data-t="bold">${e.bold?"<b>Ж</b>":"Ж"}</button><button data-t="list">${e.list?"• список ✓":"• список"}</button>
+ let h="";if(e.type==="text")h=`<label>Розмір <input type="number" min="8" max="96" data-p="size" value="${e.size}"></label><button data-t="bold">${e.bold?"<b>Ж ✓</b>":"Ж"}</button><button data-t="ital">${e.ital?"<i>К ✓</i>":"<i>К</i>"}</button><button data-t="und">${e.und?"<u>Ч ✓</u>":"<u>Ч</u>"}</button><button data-t="list">${e.list?"• список ✓":"• список"}</button>
+   <label>Шрифт <select data-p="font"><option value="">як у темі</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Comic Sans MS</option><option>Courier New</option></select></label>
    <label>Вирівн. <select data-p="align"><option value="left">ліворуч</option><option value="center">центр</option><option value="right">праворуч</option></select></label>
-   <label>Колір <select data-p="color"><option value="auto">як у темі</option><option value="#1b1e28">чорний</option><option value="#ffffff">білий</option><option value="#c92a2a">червоний</option><option value="#2b8a3e">зелений</option><option value="#1c7ed6">синій</option><option value="#ced4da">світло-сірий</option><option value="#fff3bf">блідо-жовтий</option></select></label>`;
+   <label>Колір <select data-p="color"><option value="auto">як у темі</option><option value="#1b1e28">чорний</option><option value="#ffffff">білий</option><option value="#c92a2a">червоний</option><option value="#2b8a3e">зелений</option><option value="#1c7ed6">синій</option><option value="#ced4da">світло-сірий</option><option value="#fff3bf">блідо-жовтий</option>${e.color&&!/^(auto|#1b1e28|#ffffff|#c92a2a|#2b8a3e|#1c7ed6|#ced4da|#fff3bf)$/.test(e.color)?`<option value="${e.color}">свій</option>`:""}</select></label><label title="Свій колір">🎨 <input type="color" data-k="color" value="${/^#[0-9a-f]{6}$/i.test(e.color)?e.color:"#1b1e28"}"></label>`;
  if(e.type==="pic")h=`<button data-t="repic">Змінити зображення</button>`;
- if(e.type==="shape")h=`<label>Колір <input type="color" data-p="fill" value="${e.fill}"></label>`;
+ if(e.type==="shape")h=`<label>Заливка <input type="color" data-p="fill" value="${e.fill}"></label><label>Текст <input data-p="text" value="${esc(e.text||"")}" placeholder="напис у фігурі" style="width:140px"></label><label>Колір тексту <input type="color" data-p="tc" value="${e.tc||"#1b1e28"}"></label>`;
+ if(e.type==="img")h=`<label>Опис (alt) <input data-p="alt" value="${esc(e.alt||"")}" placeholder="що на фото" style="width:160px"></label>`;
  if(e.type==="chart")h=`<button data-t="rechart">Змінити дані діаграми</button>`;
  if(e.type==="media")h=`<label><input type="checkbox" data-c="auto" ${e.m.auto?"checked":""}> Автозапуск</label><label><input type="checkbox" data-c="loop" ${e.m.loop?"checked":""}> Повтор</label>`;
  p.innerHTML=h+anim+`<button data-t="front">На передній план</button><button data-t="del">🗑 Видалити об'єкт</button>`;
  p.querySelectorAll("[data-p]").forEach(i=>i.value=e[i.dataset.p]??i.value)}
 $("#props").addEventListener("input",ev=>{const e=E();if(!e)return;const i=ev.target;KIT.touch();
- if(i.dataset.p){const k=i.dataset.p;e[k]=i.type==="number"?+i.value:i.value}if(i.dataset.c){e.m[i.dataset.c]=i.checked}redrawSoft()});
+ if(i.dataset.p){const k=i.dataset.p;e[k]=i.type==="number"?+i.value:i.value}if(i.dataset.k){e[i.dataset.k]=i.value}if(i.dataset.c){e.m[i.dataset.c]=i.checked}redrawSoft()});
 $("#props").addEventListener("click",ev=>{const b=ev.target.closest("[data-t]");if(!b)return;const e=E(),t=b.dataset.t,s=curS();KIT.touch();
- if(t==="bold")e.bold=!e.bold;if(t==="list")e.list=!e.list;if(t==="del"){s.els=s.els.filter(x=>x.id!==e.id);sel=null}
+ if(t==="bold")e.bold=!e.bold;if(t==="ital")e.ital=!e.ital;if(t==="und")e.und=!e.und;if(t==="list")e.list=!e.list;if(t==="del"){s.els=s.els.filter(x=>x.id!==e.id);sel=null}
  if(t==="front"){s.els=s.els.filter(x=>x.id!==e.id).concat([e])}if(t==="repic")return picDlg(e);if(t==="rechart")return chartDlg(e);draw()});
 function redrawSoft(){const s=curS();$("#slide").innerHTML=slideHTML(s,true);$("#slide").querySelectorAll(".el.text.sel").forEach(d=>d.contentEditable="true");
  const th=$("#thumbs").children[cur];if(th)th.querySelector(".slide").innerHTML=slideHTML(s,false);save()}
@@ -162,7 +188,7 @@ $("#tTr").onchange=e=>{KIT.touch();curS().tr=e.target.value;draw()};
 $("#bTrAll").onclick=()=>{KIT.touch();const t=curS().tr;P.slides.forEach(s=>s.tr=t);draw();KIT.toast("Перехід застосовано до всіх слайдів")};
 function addEl(e){KIT.touch();while(curS().els.some(x=>Math.abs(x.x-e.x)<3&&Math.abs(x.y-e.y)<3)&&e.x<60){e.x+=6;e.y=Math.min(100-e.h,e.y+6)}if(e.type==="chart"&&curS().els.some(x=>x.type==="chart")){e.w=44;e.h=60;e.x=52;e.y=30;curS().els.filter(x=>x.type==="chart").forEach(x=>{x.w=44;x.h=60;x.x=4;x.y=30})}curS().els.push(e);sel=e.id;draw()}
 $("#iText").onclick=()=>addEl(txtEl({}));
-$("#iShape").onclick=()=>{dlg(`<h3>Фігура</h3><div class="pick"><button data-s="rect"><span>⬛</span>Прямокутник</button><button data-s="circle"><span>⚫</span>Коло</button></div>`,b=>{const s=b.closest("[data-s]");if(s){addEl({id:id(),type:"shape",shape:s.dataset.s,x:35,y:35,w:22,h:28,fill:"#ffd43b",anim:"none",ao:0});close()}})};
+$("#iShape").onclick=()=>{dlg(`<h3>Фігура</h3><div class="pick"><button data-s="rect"><span>⬛</span>Прямокутник</button><button data-s="round"><span>▢</span>Заокруглений</button><button data-s="circle"><span>⚫</span>Коло</button><button data-s="tri"><span>🔺</span>Трикутник</button><button data-s="arrow"><span>➡️</span>Стрілка</button><button data-s="star"><span>⭐</span>Зірка</button><button data-s="diamond"><span>🔷</span>Ромб</button></div>`,b=>{const s=b.closest("[data-s]");if(s){addEl({id:id(),type:"shape",shape:s.dataset.s,x:35,y:35,w:22,h:28,fill:"#ffd43b",anim:"none",ao:0});close()}})};
 function picDlg(e){dlg(`<h3>Зображення</h3><div class="pick">${PICS.map(p=>`<button data-p="${p[0]}"><span>${p[0]}</span>${p[1]}</button>`).join("")}</div>`,b=>{const p=b.closest("[data-p]");if(!p)return;KIT.touch();
   if(e){e.pic=p.dataset.p;e.ph=0;close();draw()}else{addEl({id:id(),type:"pic",pic:p.dataset.p,x:60,y:28,w:30,h:50,anim:"none",ao:0});close()}})}
 $("#iPic").onclick=()=>{const e=E();picDlg(e&&e.type==="pic"&&e.ph?e:null)};
@@ -182,7 +208,7 @@ $("#dlg").onclick=e=>{if(e.target.id==="dlg")close()};
 /* ---------- перевірка дизайну ---------- */
 function lum(h){if(!/^#/.test(h))return 1;const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function contrast(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-function lint(){const out=[],T=TH[P.theme],bgc=T.solid||T.bg;P.slides.forEach((s,i)=>{const n=i+1,tx=s.els.filter(e=>e.type==="text"&&!e.ph);
+function lint(){const out=[],T=TH[P.theme];P.slides.forEach((s,i)=>{const bgc=(s.bg&&/^#/.test(s.bg))?s.bg:(T.solid||T.bg);const n=i+1,tx=s.els.filter(e=>e.type==="text"&&!e.ph);
   if(!s.els.some(e=>e.type==="text"&&e.size>=36&&!e.ph)&&s.lay!=="blank")out.push({k:"title",t:`Слайд ${n}: немає заголовка (великий текст угорі).`});
   tx.forEach(e=>{const lines=e.text.split("\n").filter(Boolean).length;if(lines>6)out.push({k:"long",t:`Слайд ${n}: ${lines} рядків тексту — забагато, лишіть до 6 або розбийте на 2 слайди.`});
    if(e.size<20)out.push({k:"small",t:`Слайд ${n}: текст розміром ${e.size} — задрібно, з останньої парти не видно (мінімум 20).`});
@@ -191,7 +217,7 @@ $("#bLint").onclick=()=>{KIT.touch();P.linted=(P.linted||0)+1;const L=lint();P.l
  b.innerHTML=L.length?`<b>Знайдено ${L.length}:</b><ul>${L.map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>`:"<b>✅ Чудово! Проблем із дизайном не знайдено.</b>";save()};
 /* ---------- показ ---------- */
 function animEls(s){return s.els.filter(e=>e.anim!=="none").sort((a,b)=>(a.ao||0)-(b.ao||0))}
-function showDraw(tr){const s=P.slides[showI],box=$("#showSl");box.style.background=bg();box.innerHTML=slideHTML(s,false);
+function showDraw(tr){const s=P.slides[showI],box=$("#showSl");box.style.background=bg(s);box.innerHTML=slideHTML(s,false);
  const A=animEls(s);A.forEach((e,k)=>{const d=box.querySelector(`[data-id="${e.id}"]`);if(k>=showStep)d.classList.add("hid");else if(k===showStep-1)d.classList.add("an-"+e.anim)});
  if(tr&&s.tr!=="none"){box.classList.remove("tr-fade","tr-push","tr-zoom");void box.offsetWidth;box.classList.add("tr-"+s.tr)}}
 function showNext(){const s=P.slides[showI];if(showStep<animEls(s).length){showStep++;showDraw(false);return}
@@ -201,6 +227,39 @@ function showExit(){$("#show").classList.remove("on");try{document.fullscreenEle
 $("#bShow").onclick=()=>{KIT.touch();P.shown=(P.shown||0)+1;showI=0;showStep=0;$("#show").classList.add("on");showDraw(true);try{$("#show").requestFullscreen?.().catch(()=>{})}catch(e){}save()};
 $("#show").onclick=e=>{showNext()};
 addEventListener("keydown",e=>{if(!$("#show").classList.contains("on"))return;if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();showNext()}if(["ArrowLeft","PageUp"].includes(e.key))showPrev();if(e.key==="Escape")showExit()});
+/* ---------- фон слайда, фото з комп'ютера, клавіатура ---------- */
+$("#tBg").oninput=e=>{KIT.touch();curS().bg=e.target.value;draw()};
+$("#bBg0").onclick=()=>{KIT.touch();delete curS().bg;draw()};
+$("#iImgF").onclick=async()=>{const f=await OZIP.pick("image/png,image/jpeg,image/gif,image/webp");if(!f)return;if(f.size>6e6){KIT.toast("Фото завелике (до 6 МБ)");return}
+  const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,src=url;
+    if(w>1600||f.size>800e3||/webp/.test(f.type)){const k=Math.min(1,1600/w);const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);src=c.toDataURL("image/jpeg",.85);w=c.width;h=c.height}
+    let ew=40,eh=ew*h/w*16/9;if(eh>70){eh=70;ew=eh*w/h*9/16}addEl({id:id(),type:"img",src,alt:f.name.replace(/\.[^.]+$/,""),x:(100-ew)/2,y:(100-eh)/2+4,w:ew,h:eh,anim:"none",ao:0})};im.src=url};
+addEventListener("keydown",ev=>{if($("#show").classList.contains("on")||$("#dlg").classList.contains("on"))return;const m=ev.ctrlKey||ev.metaKey,a=document.activeElement,typing=a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  if(m&&ev.code==="KeyS"){ev.preventDefault();savePptx();return}if(m&&ev.code==="KeyO"){ev.preventDefault();$("#bOpen").click();return}
+  if(typing)return;
+  if(m&&ev.code==="KeyZ"){ev.preventDefault();undo();return}if(m&&ev.code==="KeyY"){ev.preventDefault();redo();return}
+  const e=E();if(!e)return;
+  if(ev.key==="Delete"||ev.key==="Backspace"){ev.preventDefault();KIT.touch();curS().els=curS().els.filter(x=>x.id!==e.id);sel=null;draw();return}
+  if(m&&ev.code==="KeyD"){ev.preventDefault();const c=JSON.parse(JSON.stringify(e));c.id=id();c.x=Math.min(100-c.w,c.x+3);c.y=Math.min(100-c.h,c.y+3);c.ph=0;curS().els.push(c);sel=c.id;KIT.touch();draw();return}
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(mv){ev.preventDefault();const k=ev.shiftKey?5:1;e.x=Math.max(0,Math.min(100-e.w,e.x+mv[0]*k));e.y=Math.max(0,Math.min(100-e.h,e.y+mv[1]*k));KIT.touch();redrawSoft()}});
+$("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
+/* ---------- файл .pptx ---------- */
+function rasterEl(e){return new Promise(res=>{const S=1600,wpx=Math.max(8,Math.round(e.w/100*S)),hpx=Math.max(8,Math.round(e.h/100*S*9/16));const c=document.createElement("canvas");c.width=wpx;c.height=hpx;const x=c.getContext("2d");const ink=TH[P.theme].ink,acc=TH[P.theme].acc;
+  if(e.type==="pic"){const s=Math.min(wpx,hpx)*0.8;x.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(e.pic,wpx/2,hpx/2+s*0.05);return res(c.toDataURL("image/png"))}
+  if(e.type==="media"){x.fillStyle="rgba(0,0,0,.07)";x.fillRect(0,0,wpx,hpx);const fs=Math.min(hpx*0.45,wpx/10);x.font=`700 ${fs}px sans-serif`;x.fillStyle=ink;x.textBaseline="middle";x.fillText(e.m.ic+" "+e.m.name+" ("+e.m.len+")",fs*0.4,hpx/2);return res(c.toDataURL("image/png"))}
+  if(e.type==="chart"){const svg=chartSVG(e.chart,ink,acc).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');const im=new Image();im.onload=()=>{const k=Math.min(wpx/400,hpx/240),dw=400*k,dh=240*k;x.drawImage(im,(wpx-dw)/2,(hpx-dh)/2,dw,dh);res(c.toDataURL("image/png"))};im.onerror=()=>res(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);return}
+  res(null)})}
+async function savePptx(){const name=OZIP.safeName($("#fName").value,"Презентація1");$("#fName").value=name;
+  try{KIT.toast("Готую файл…");const blob=await PPTX.save(P,{themeOf:p=>({bg:TH[p.theme].bg}),colOf:e=>col(e),raster:rasterEl,title:name});
+    OZIP.download(blob,name+".pptx");fst.saved=true;fst.savedName=name;save();KIT.toast("Збережено: "+name+".pptx — знайди файл у «Завантаженнях»",3500)}catch(err){console.error(err);alert("Не вдалося зберегти: "+err.message)}}
+$("#bSave").onclick=savePptx;
+$("#fName").addEventListener("input",()=>save());
+const hasContent=()=>P.slides.some(s=>s.els.some(e=>!e.ph));
+$("#bNew").onclick=()=>{if(hasContent()&&!confirm("Створити нову порожню презентацію? Поточна зникне (спершу збережи .pptx)."))return;uid=1;P={theme:"light",slides:[slide("title")]};cur=0;sel=null;$("#fName").value="Презентація1";fst={saved:false,savedName:"",opened:false};HIS.u=[];HIS.r=[];HIS.cur=null;KIT.touch();draw();KIT.toast("Нова презентація")};
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation");if(!f)return;
+  if(/\.ppt$/i.test(f.name)){KIT.toast("Старий формат .ppt не підтримується — збережи його в PowerPoint як .pptx",4000);return}
+  if(hasContent()&&!confirm("Відкрити «"+f.name+"»? Поточна презентація буде замінена."))return;
+  try{KIT.toast("Відкриваю…");const r=await PPTX.open(f);uid=r.uid+1;P={theme:r.theme,slides:r.slides};cur=0;sel=null;$("#fName").value=f.name.replace(/\.pptx$/i,"");fst.opened=true;KIT.touch();draw();KIT.toast("Відкрито: "+f.name+" ("+P.slides.length+" слайд.)")}catch(err){console.error(err);alert("Не вдалося відкрити файл: "+err.message)}};
 /* ---------- стартові презентації ---------- */
 function T(o){return txtEl(o)}
 function base(){uid=1;const s1={id:id(),lay:"title",tr:"none",notes:"",els:[T({x:8,y:30,w:84,h:20,text:"Наша мікроферма",size:54,bold:true,align:"center"}),T({x:15,y:54,w:70,h:12,text:"6 клас · проєкт «Мікрозелень»",size:26,align:"center"})]};
@@ -213,7 +272,37 @@ function messy(){const p=base();p.theme="light";
  p.slides[2].els[1].color="#ced4da";p.slides[3].els[0].size=12;p.slides[3].els.push(T({x:8,y:30,w:60,h:40,text:"Горох — 120 г\nРедиска — 80 г\nСоняшник — 150 г",size:26,list:true}));
  p.slides.push({id:id(),lay:"tt",tr:"none",notes:"",els:[T({x:8,y:30,w:84,h:40,text:"Дякуємо за увагу!\nПитання?",size:30,align:"center"})]});return p}
 const allEls=()=>P.slides.flatMap(s=>s.els);
-const SETS={
+const LV=["🟢","🟡","🔴"];
+const texts=()=>allEls().filter(e=>e.type==="text"&&!e.ph);
+const picsOn=s=>s.els.some(e=>(e.type==="pic"&&!e.ph)||e.type==="img");
+const NEWSETS={
+ vilna:{name:"Вільна презентація з нуля: 13 завдань (6–7 клас)",cls:6,norm:30,story:"Порожня презентація. Створи власну презентацію на тему «Моє хобі» (або іншу) — від простих 🟢 до складних 🔴 завдань.",tasks:[
+  {t:LV[0]+" На титульному слайді напиши <b>назву</b> та <b>підзаголовок</b> зі своїм ім'ям.",ok:()=>P.slides[0]&&P.slides[0].els.filter(e=>e.type==="text"&&!e.ph&&e.text.trim().length>=3).length>=2},
+  {t:LV[0]+" Створи щонайменше <b>5 слайдів</b>.",ok:()=>P.slides.length>=5},
+  {t:LV[0]+" Обери <b>тему</b> оформлення (не «Біла») або власний <b>колір фону</b> слайдів.",ok:()=>P.theme!=="light"||P.slides.some(s=>s.bg)},
+  {t:LV[0]+" Додай слайд зі <b>списком</b> щонайменше з 3 пунктів.",ok:()=>texts().some(e=>e.list&&e.text.split("\n").filter(x=>x.trim()).length>=3)},
+  {t:LV[1]+" Встав <b>зображення</b> щонайменше на 2 різні слайди (з бібліотеки або своє фото).",ok:()=>P.slides.filter(picsOn).length>=2},
+  {t:LV[1]+" Додай <b>фігуру з написом</b> (наприклад, стрілку чи зірку з текстом).",hint:"⬛ Фігура → клацни її → поле «Текст»",ok:()=>allEls().some(e=>e.type==="shape"&&(e.text||"").trim().length>=2)},
+  {t:LV[1]+" Зміни для будь-якого тексту <b>шрифт</b> і зроби слово <i>курсивом</i> або <u>підкресленим</u>.",ok:()=>texts().some(e=>e.font)&&texts().some(e=>e.ital||e.und)},
+  {t:LV[1]+" Додай <b>діаграму</b> з назвою (наприклад, скільки часу ти присвячуєш хобі по днях).",ok:()=>allEls().some(e=>e.type==="chart"&&e.chart.title.trim().length>=3)},
+  {t:LV[2]+" Встанови <b>переходи</b> для всіх слайдів.",ok:()=>P.slides.length>=2&&P.slides.every(s=>s.tr!=="none")},
+  {t:LV[2]+" На одному слайді налаштуй <b>анімацію 2+ об'єктів</b> з різним порядком появи.",ok:()=>P.slides.some(s=>{const a=s.els.filter(e=>e.anim!=="none");return a.length>=2&&new Set(a.map(e=>e.ao||0)).size>=2})},
+  {t:LV[2]+" Напиши <b>нотатки доповідача</b> щонайменше до 3 слайдів.",ok:()=>P.slides.filter(s=>s.notes.trim().length>=10).length>=3},
+  {t:LV[2]+" Запусти <b>Перевірку дизайну</b> й досягни результату «проблем не знайдено».",ok:()=>(P.linted||0)>=1&&P.lastLint===0&&lint().length===0},
+  {t:LV[2]+" Дай файлу свою назву (не «Презентація1») і <b>збережи як .pptx</b>.",ok:()=>fst.saved&&!/^презентація\d*$/i.test(fst.savedName)}]},
+ proekt:{name:"Захист проєкту (8–9 клас)",cls:8,norm:25,story:"Підготуй презентацію для захисту шкільного проєкту (наприклад, «Розумна теплиця»): структура, візуалізація даних, єдиний стиль і показ.",tasks:[
+  {t:LV[0]+" Структура: титульний слайд + слайди «Мета», «Хід роботи», «Результати», «Висновки» (заголовками).",ok:()=>["мета","хід","результат","висновк"].every(w=>texts().some(e=>e.size>=32&&e.text.toLowerCase().includes(w)))},
+  {t:LV[0]+" На слайді «Мета» — <b>маркований список</b> із 3+ завдань проєкту.",ok:()=>P.slides.some(s=>s.els.some(e=>e.type==="text"&&e.size>=32&&/мета/i.test(e.text))&&s.els.some(e=>e.type==="text"&&!e.ph&&e.list&&e.text.split("\n").filter(x=>x.trim()).length>=3))},
+  {t:LV[0]+" Усі заголовки — одним <b>шрифтом</b> (обери не «як у темі»).",ok:()=>{const h=texts().filter(e=>e.size>=32);return h.length>=4&&h.every(e=>e.font&&e.font===h[0].font)}},
+  {t:LV[1]+" На слайді «Результати» — <b>лінійна діаграма</b> з 5+ вимірюваннями.",ok:()=>allEls().some(e=>e.type==="chart"&&e.chart.type==="line"&&e.chart.rows.length>=5)},
+  {t:LV[1]+" Встав <b>власне фото</b> (з комп'ютера) і заповни його <b>опис (alt)</b>.",ok:()=>allEls().some(e=>e.type==="img"&&(e.alt||"").trim().length>=3)},
+  {t:LV[1]+" «Хід роботи» покажи схемою: щонайменше <b>3 фігури</b> з написами і <b>стрілка</b>.",ok:()=>P.slides.some(s=>s.els.filter(e=>e.type==="shape"&&(e.text||"").trim()).length>=3&&s.els.some(e=>e.type==="shape"&&e.shape==="arrow"))},
+  {t:LV[2]+" Анімуй кроки схеми так, щоб вони з'являлися <b>по черзі</b> (3+ різні номери порядку).",ok:()=>P.slides.some(s=>{const a=s.els.filter(e=>e.type==="shape"&&e.anim!=="none");return new Set(a.map(e=>e.ao||0)).size>=3})},
+  {t:LV[2]+" Додай <b>нотатки</b> до кожного слайда (що скажеш).",ok:()=>P.slides.length>=5&&P.slides.every(s=>s.notes.trim().length>=10)},
+  {t:LV[2]+" Пройди <b>Перевірку дизайну</b> без жодної проблеми та переглянь <b>показ до кінця</b>.",ok:()=>P.lastLint===0&&lint().length===0&&!!P.shownEnd},
+  {t:LV[2]+" Збережи презентацію як <b>.pptx</b> з назвою, що містить слово «проєкт».",ok:()=>fst.saved&&/про[єе]кт/i.test(fst.savedName)}]}
+};
+const SETS={...NEWSETS,
  t1:{name:"Т1. Цікава презентація",cls:6,norm:15,story:"Клас готує презентацію про шкільну мікроферму для батьківських зборів. Створи її з нуля.",tasks:[
   {t:"Створи щонайменше <b>4 слайди</b>.",ok:()=>P.slides.length>=4},
   {t:"На першому слайді — назва, що містить слово <b>«мікрозелень»</b>.",hint:"Клацни заголовок і надрукуй",ok:()=>P.slides[0].els.some(e=>e.type==="text"&&!e.ph&&/мікрозелен/i.test(e.text))},
@@ -244,8 +333,9 @@ const SETS={
   {t:"Додай <b>заголовок</b> до слайда, де його немає.",ok:()=>!lint().some(x=>x.k==="title")},
   {t:"Повторна перевірка: <b>жодної проблеми</b>.",ok:()=>P.lastLint===0&&lint().length===0}]}
 };
-KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"редактор презентацій",cls:6,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);
- if(d)P=d;else{const st=SETS[k].start;P=st?st():{theme:"light",slides:[]};if(!st){uid=1;P.slides=[slide("title")]}}
+KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"редактор презентацій (як PowerPoint)",cls:6,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);
+ HIS.u=[];HIS.r=[];HIS.cur=null;
+ if(d){P=d;$("#fName").value=d.fname||"Презентація1";fst=d.fst||{saved:false,savedName:"",opened:false};delete P.fname;delete P.fst}else{$("#fName").value=SETS[k].start?"Наша мікроферма":"Презентація1";fst={saved:false,savedName:"",opened:false};const st=SETS[k].start;P=st?st():{theme:"light",slides:[]};if(!st){uid=1;P.slides=[slide("title")]}}
  uid=Math.max(uid,...P.slides.flatMap(s=>[s.id,...s.els.map(e=>e.id)]).map(x=>+String(x).slice(1)||0))+1;cur=0;sel=null;$("#lint").hidden=true;draw()}});
 </script>
 </body></html>

@@ -1,14 +1,14 @@
 /* Рушій електронної таблиці: формули (укр/англ назви функцій), посилання з $, діапазони. */
 (function(){
-const COLS=10,ROWS=25;
+const COLS=26,ROWS=100;
 const colName=i=>String.fromCharCode(65+i);
 const colIdx=c=>c.toUpperCase().charCodeAt(0)-65;
 function parseRef(s){const m=/^(\$?)([A-Za-z])(\$?)(\d+)$/.exec(s);if(!m)return null;return{ca:!!m[1],c:colIdx(m[2]),ra:!!m[3],r:+m[4]-1}}
 const refStr=(c,r)=>colName(c)+(r+1);
 const ERR=e=>({err:e});
 const isErr=v=>v&&typeof v==="object"&&"err" in v;
-const FN={};
-function alias(names,f){names.split(",").forEach(n=>FN[n]=f)}
+const FN={},EN={},LAZY={};
+function alias(names,f){const a=names.split(",");a.forEach(n=>{FN[n]=f;EN[n]=a[0]})}
 const flat=a=>a.flat(Infinity);
 const nums=a=>flat(a).filter(v=>typeof v==="number");
 function crit(c){
@@ -35,6 +35,37 @@ alias("ABS",x=>Math.abs(x));
 alias("CONCATENATE,ЗЧЕПИТИ,СЦЕПИТЬ,CONCAT",(...a)=>flat(a).map(v=>v==null?"":String(v)).join(""));
 alias("POWER,СТЕПІНЬ",(a,b)=>Math.pow(a,b));
 alias("SQRT,КОРІНЬ",a=>a<0?ERR("#ЧИСЛО!"):Math.sqrt(a));
+alias("PRODUCT,ДОБУТОК,ПРОИЗВЕД",(...a)=>nums(a).reduce((s,x)=>s*x,1));
+alias("MEDIAN,МЕДІАНА,МЕДИАНА",(...a)=>{const n=nums(a).sort((x,y)=>x-y);if(!n.length)return ERR("#ЧИСЛО!");const m=n.length>>1;return n.length%2?n[m]:(n[m-1]+n[m])/2});
+alias("INT,ЦІЛА,ЦЕЛОЕ",x=>Math.floor(x));
+alias("MOD,ОСТАЧА,ОСТАТ",(a,b)=>b===0?ERR("#ДІЛ/0!"):a-b*Math.floor(a/b));
+alias("ROUNDUP,ОКРУГЛВГОРУ,ОКРУГЛВВЕРХ",(x,d)=>{const p=Math.pow(10,d||0);return Math.sign(x)*Math.ceil(Math.abs(x)*p-1e-9)/p});
+alias("ROUNDDOWN,ОКРУГЛВНИЗ",(x,d)=>{const p=Math.pow(10,d||0);return Math.sign(x)*Math.floor(Math.abs(x)*p+1e-9)/p});
+alias("LEN,ДОВЖИНА,ДСТР,ДЛСТР",s=>String(s==null?"":s).length);
+alias("UPPER,ПРОПИСНІ,ПРОПИСН",s=>String(s).toUpperCase());
+alias("LOWER,РЯДКОВІ,СТРОЧН",s=>String(s).toLowerCase());
+alias("PROPER,ПРОПНАЧ",s=>String(s).toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()));
+alias("TRIM,СЖПРОБІЛИ,СЖПРОБЕЛЫ",s=>String(s).replace(/\s+/g," ").trim());
+alias("LEFT,ЛІВСИМВ,ЛЕВСИМВ",(s,n)=>String(s).slice(0,n===undefined?1:n));
+alias("RIGHT,ПРАВСИМВ",(s,n)=>{s=String(s);n=n===undefined?1:n;return n?s.slice(-n):""});
+alias("MID,ПСТР",(s,a,n)=>String(s).substr(a-1,n));
+alias("PI,ПІ,ПИ",()=>Math.PI);
+alias("TODAY,СЬОГОДНІ,СЕГОДНЯ",()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)});
+alias("DATE,ДАТА",(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5));
+alias("YEAR,РІК,ГОД",n=>new Date(Date.UTC(1899,11,30)+n*864e5).getUTCFullYear());
+alias("MONTH,МІСЯЦЬ,МЕСЯЦ",n=>new Date(Date.UTC(1899,11,30)+n*864e5).getUTCMonth()+1);
+alias("DAY,ДЕНЬ",n=>new Date(Date.UTC(1899,11,30)+n*864e5).getUTCDate());
+alias("COUNTBLANK,РАХУНОКПУСТИХ,СЧИТАТЬПУСТОТЫ",r=>flat([r]).filter(v=>v===""||v==null).length);
+alias("SUMPRODUCT,СУМДОБУТКІВ,СУММПРОИЗВ",(...a)=>{const f=a.map(x=>flat([x]));let s=0;for(let i=0;i<f[0].length;i++){let p=1;f.forEach(v=>p*=typeof v[i]==="number"?v[i]:0);s+=p}return s});
+alias("RANK,РАНГ",(x,r,o)=>{const n=nums([r]);return 1+n.filter(v=>o?v<x:v>x).length});
+alias("VLOOKUP,ВПР",(k,tab,col,approx)=>{if(!Array.isArray(tab))return ERR("#Н/Д");const K=typeof k==="string"?k.toLowerCase():k;
+  if(approx===false||approx===0){const row=tab.find(r=>(typeof r[0]==="string"?r[0].toLowerCase():r[0])===K);if(!row)return ERR("#Н/Д");return row[col-1]===undefined?ERR("#ПОСИЛ!"):row[col-1]}
+  let best=null;tab.forEach(r=>{if(typeof r[0]===typeof k&&r[0]<=k)best=r});if(!best)return ERR("#Н/Д");return best[col-1]});
+alias("COUNTIFS,РАХУНОКЯКЩОМН",(...a)=>{const fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);let n=0;for(let j=0;j<fs[0][0].length;j++)if(fs.every(([r,f])=>f(r[j])))n++;return n});
+alias("SUMIFS,СУМЯКЩОМН",(s,...a)=>{const S=flat([s]),fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);let t=0;S.forEach((v,j)=>{if(typeof v==="number"&&fs.every(([r,f])=>f(r[j])))t+=v});return t});
+alias("MAXIFS,МАКСЯКЩО",(s,...a)=>{const S=flat([s]),fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);const v=S.filter((x,j)=>typeof x==="number"&&fs.every(([r,f])=>f(r[j])));return v.length?Math.max(...v):0});
+alias("IFERROR,ЯКЩОПОМИЛКА,ЕСЛИОШИБКА",(a,b)=>a);LAZY.IFERROR=1;
+LAZY.IF=1;
 
 function tokenize(s){
   const t=[];let i=0;
@@ -93,7 +124,10 @@ Sheet.prototype.evalNode=function(n,st){
   const ev=x=>this.evalNode(x,st);
   if(n.k==="num"||n.k==="str")return n.v;
   if(n.k==="ref"){if(n.v.includes(":"))return this.range(n.v.replace(/\$/g,""),st);const v=this.value(n.v.replace(/\$/g,"").toUpperCase(),st);if(isErr(v))throw v;return v===""?0:v}
-  if(n.k==="fn"){const a=n.args.map(ev);const r=FN[n.n](...a);if(isErr(r))throw r;return r}
+  if(n.k==="fn"){const en=EN[n.n];
+    if(en==="IFERROR"){try{const v=ev(n.args[0]);return v}catch(e){return n.args[1]?ev(n.args[1]):""}}
+    if(en==="IF"){const c=ev(n.args[0]);const pick=c&&c!==0?n.args[1]:n.args[2];if(pick===undefined)return !!c&&c!==0;return ev(pick)}
+    const a=n.args.map(ev);const r=FN[n.n](...a);if(isErr(r))throw r;return r}
   const num=v=>{if(typeof v==="boolean")return v?1:0;if(v===""||v==null)return 0;if(typeof v==="number")return v;const x=+String(v).replace(",",".");if(isNaN(x))throw ERR("#ЗНАЧ!");return x};
   switch(n.op){
     case"neg":return-num(ev(n.a));
@@ -113,5 +147,15 @@ function shift(formula,dc,dr){
     if(ci<0||ri<0||ci>=COLS||ri>=ROWS)return"#ПОСИЛ!";return ca+colName(ci)+ra+(ri+1)});
 }
 function errText(e){return e.err}
-window.SHEET={Sheet,parse,shift,parseRef,refStr,colName,colIdx,COLS,ROWS,isErr,FN,errText};
+/* формула → англійські назви й коми (для .xlsx) */
+function toEnglish(f){let out="",i=0;const s=f;while(i<s.length){const ch=s[i];
+  if(ch==='"'){let j=s.indexOf('"',i+1);if(j<0)j=s.length-1;out+=s.slice(i,j+1);i=j+1;continue}
+  const m=/^[A-Za-zА-Яа-яІіЇїЄєҐґЁё_][A-Za-zА-Яа-яІіЇїЄєҐґЁё_0-9.]*/.exec(s.slice(i));
+  if(m&&!/^\$?[A-Za-z]\$?\d+$/.test(m[0])){const u=m[0].toUpperCase();const rest=s.slice(i+m[0].length).trimStart();
+    if(rest[0]==="("&&EN[u])out+=EN[u];else if(["ІСТИНА","ИСТИНА"].includes(u))out+="TRUE";else if(["ХИБНІСТЬ","ЛОЖЬ"].includes(u))out+="FALSE";else out+=m[0];i+=m[0].length;continue}
+  if(m){out+=m[0];i+=m[0].length;continue}
+  out+=ch===";"?",":ch;i++}return out}
+/* зсув посилань при вставленні/видаленні рядків і стовпців: map(c,r)→[c,r]|null */
+function remap(formula,map){return formula.replace(/("[^"]*")|(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-zА-Яа-яІіЇїЄє(\d])/g,(m,str,ca,c,ra,r)=>{if(str)return str;const x=map(colIdx(c),+r-1);if(!x)return"#ПОСИЛ!";return ca+colName(x[0])+ra+(x[1]+1)})}
+window.SHEET={Sheet,parse,shift,parseRef,refStr,colName,colIdx,COLS,ROWS,isErr,FN,EN,errText,toEnglish,remap};
 })();

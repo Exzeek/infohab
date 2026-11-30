@@ -1,162 +1,419 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ДокументЛаб — текстовий редактор онлайн для уроку інформатики</title>
-<meta name="description" content="Текстовий редактор у браузері для уроків інформатики 5 і 7 клас: стилі, списки, таблиці, зображення, колонтитули, злиття документів. Завдання з…">
+<title>ДокументЛаб — текстовий редактор онлайн для уроку інформатики (як Word)</title>
+<meta name="description" content="Текстовий редактор у браузері, схожий на Microsoft Word: новий документ, відкриття та збереження .docx, шрифти, стилі, списки, таблиці, зображення, колонтитули, пошук і заміна. 12+ завдань з автоперевіркою для 5–9 класу.">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/dokument/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="ДокументЛаб — текстовий редактор онлайн"><meta property="og:locale" content="uk_UA">
-
+<meta property="og:title" content="ДокументЛаб — текстовий редактор онлайн (як Word)"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#1c64d6}@media (prefers-color-scheme:dark){:root{--acc:#6aa7ff}}
-.stick{position:sticky;top:0;z-index:3}
-.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
-.tb button,.tb select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 9px;font:700 14px var(--f-body);min-width:34px}
-.tb button:hover{border-color:var(--acc)}
-.tb .sep{width:1px;align-self:stretch;background:var(--line);margin:0 3px}
-.tb input[type=color]{width:34px;height:32px;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--bg)}
-.desk{padding:22px 14px 40px;background:color-mix(in srgb,var(--bg) 80%,#888 20%);min-height:100%}
-.page{background:#fff;color:#1b1b1b;max-width:760px;margin:0 auto;box-shadow:0 4px 24px #0002;border-radius:4px;display:flex;flex-direction:column;min-height:900px;font:16px/1.5 "Times New Roman",Georgia,serif}
-.hf{padding:14px 64px;font:13px/1.4 Arial,sans-serif;color:#555;min-height:46px;outline:none}
+:root{--acc:#1c64d6;--rib:#f3f6fb}@media (prefers-color-scheme:dark){:root{--acc:#6aa7ff;--rib:#1a1c28}}
+.stick{position:sticky;top:0;z-index:5;background:var(--surface)}
+.fbar{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fbar input.fname{font:700 15px var(--f-body);border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent;color:var(--ink);width:240px}
+.fbar input.fname:hover,.fbar input.fname:focus{border-color:var(--line);background:var(--bg);outline:none}
+.fbar .ext{color:var(--muted);font-weight:700;margin-left:-6px}
+.fbar .sp{flex:1}
+.fbar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 10px;font:700 14px var(--f-body)}
+.fbar button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rtabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+.rtabs button{border:0;background:none;color:var(--muted);padding:8px 14px;font:800 14px var(--f-body);border-bottom:3px solid transparent;white-space:nowrap}
+.rtabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.rib{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px;background:var(--rib);border-bottom:1px solid var(--line);min-height:50px}
+.rib.on{display:flex}
+.rib .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding-right:8px;margin-right:2px;border-right:1px solid var(--line)}
+.rib .grp:last-child{border-right:0}
+.rib .gl{font-size:11px;color:var(--muted);font-weight:700;width:100%;text-align:center;order:9;margin-top:-2px}
+.rib button,.rib select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 14px var(--f-body);min-width:32px;height:32px}
+.rib button:hover{border-color:var(--acc)}
+.rib button.act{background:color-mix(in srgb,var(--acc) 18%,var(--surface));border-color:var(--acc)}
+.rib select.font{width:150px}.rib select.size{width:64px}
+.rib input[type=color]{width:26px;height:32px;border:1px solid var(--line);border-radius:8px;padding:1px;background:var(--surface)}
+.rib .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.desk{padding:22px 14px 50px;background:color-mix(in srgb,var(--bg) 78%,#888 22%);min-height:calc(100% - 30px)}
+.zoomw{transform-origin:top center}
+.page{background:#fff;color:#1b1b1b;width:794px;max-width:100%;margin:0 auto;box-shadow:0 4px 24px #0002;border-radius:3px;display:flex;flex-direction:column;min-height:1123px;font:12pt/1.15 "Times New Roman",Georgia,serif;--pm:64px}
+.page.land{width:1123px;min-height:794px}
+.page.narrow{--pm:28px}.page.wide{--pm:110px}
+.hf{padding:14px var(--pm);font:10pt/1.4 Arial,sans-serif;color:#555;min-height:46px;outline:none}
 .hf:empty::before{content:attr(data-ph);color:#aaa}
 .hf.h{border-bottom:1px dashed #ccc}.hf.f{border-top:1px dashed #ccc;margin-top:auto}
 .hf.off{display:none}
-.body{padding:26px 64px 40px;outline:none;flex:1}
-.body h1{font:700 28px/1.2 Arial,sans-serif;margin:.4em 0;color:#1f3864}.body h2{font:700 21px/1.25 Arial,sans-serif;margin:.6em 0 .3em;color:#2f5496}
-.body p{margin:.35em 0}.body table{border-collapse:collapse;margin:.6em 0;width:100%}.body td,.body th{border:1px solid #888;padding:4px 8px;min-width:40px;height:24px}
-.body img{max-width:100%;vertical-align:middle}
+.body{padding:26px var(--pm) 40px;outline:none;flex:1;min-height:600px}
+.body:empty::before,.body.blank>p:only-child:empty::before{content:"Почніть вводити текст…";color:#aaa}
+.body h1{font:700 20pt/1.2 Arial,sans-serif;margin:.5em 0 .3em;color:#1f3864}.body h1.title{font:400 28pt/1.15 Arial,sans-serif;color:#1b1b1b}
+.body h2{font:700 15pt/1.25 Arial,sans-serif;margin:.6em 0 .3em;color:#2f5496}.body h3{font:700 13pt/1.25 Arial,sans-serif;margin:.5em 0 .2em;color:#1f3763}
+.body p{margin:0 0 .5em}.body table{border-collapse:collapse;margin:.6em 0;width:100%}.body td,.body th{border:1px solid #888;padding:4px 8px;min-width:40px;height:24px;vertical-align:top}
+.body td.cur,.body th.cur{outline:2px solid #1c64d6;outline-offset:-2px}
+.body img{max-width:100%;vertical-align:middle;cursor:pointer}.body img.sel{outline:3px solid #1c64d6}
+.body a{color:#0563c1}
+.body blockquote{margin:0 0 0 40px}
+.body hr{border:0;border-top:1px solid #888;margin:10px 0}
+.pbreak{display:block;border-top:2px dashed #9aa4b6;margin:18px 0;position:relative;height:0}
+.pbreak::after{content:"розрив сторінки";position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#fff;padding:0 8px;font:11px Arial;color:#9aa4b6}
 .fld{background:#fff3c4;border:1px solid #e6b800;border-radius:4px;padding:0 3px;font:600 14px Arial,sans-serif;color:#7a5c00;white-space:nowrap}
 .pgn{background:#e7f0ff;border-radius:4px;padding:0 4px;font-weight:700}
-.merge{max-width:760px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+mark.find{background:#ffd43b}
+.status{position:sticky;bottom:0;display:flex;gap:16px;align-items:center;padding:4px 14px;font-size:13px;color:var(--muted);background:var(--surface);border-top:1px solid var(--line);z-index:4}
+.status .sp{flex:1}.status select{font:600 13px var(--f-body);border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.merge{max-width:794px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .merge h3{margin:0 0 6px;font:800 15px var(--f-display)}
 .merge table{border-collapse:collapse;font-size:14px}.merge td,.merge th{border:1px solid var(--line);padding:3px 6px}.merge td[contenteditable]{min-width:120px;outline:none}
 .merge .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:640px}
-.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.clips button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}.clips img{width:64px;height:64px}
+dialog h3{margin-top:0}
+.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.clips button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--ink)}.clips img{width:64px;height:64px}
+.syms{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.syms button{font:20px serif;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .letters{max-height:60vh;overflow:auto;display:grid;gap:10px}.letters .lt{background:#fff;color:#111;border-radius:6px;padding:12px 18px;font:15px/1.5 Georgia,serif;box-shadow:0 1px 6px #0002}
-dialog input{font:15px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:70px}
+dialog input{font:15px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog input[type=number]{width:70px}
+.drow{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.drow label{min-width:90px;font-weight:700}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.tbltools{display:none}.tbltools.on{display:flex}
+.imgtools{display:none}.imgtools.on{display:flex}
+@media print{body *{visibility:hidden}.page,.page *{visibility:visible}.page{position:absolute;left:0;top:0;box-shadow:none;width:100%}.hf{border:0!important}.hf:empty{display:none}.pbreak{break-after:page;border:0}.pbreak::after{display:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
-<div class="stick"><div class="tb" role="toolbar" aria-label="Форматування">
- <select id="sStyle" title="Стиль абзацу"><option value="p">Звичайний</option><option value="h1">Заголовок 1</option><option value="h2">Заголовок 2</option></select>
- <select id="sSize" title="Розмір шрифту"><option value="">Розмір</option><option value="2">10</option><option value="3">12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">32</option></select>
- <span class="sep"></span>
- <button data-c="bold" title="Жирний (Ctrl+B)"><b>Ж</b></button><button data-c="italic" title="Курсив (Ctrl+I)"><i>К</i></button><button data-c="underline" title="Підкреслений (Ctrl+U)"><u>П</u></button>
- <input type="color" id="cFore" value="#c00000" title="Колір тексту"><button id="bFore" title="Застосувати колір">A</button>
- <span class="sep"></span>
- <button data-c="justifyLeft" title="Ліворуч">⯇</button><button data-c="justifyCenter" title="По центру">≡</button><button data-c="justifyRight" title="Праворуч">⯈</button><button data-c="justifyFull" title="За шириною">☰</button>
- <span class="sep"></span>
- <button data-c="insertUnorderedList" title="Маркований список">• список</button><button data-c="insertOrderedList" title="Нумерований список">1. список</button>
- <span class="sep"></span>
- <button id="bTable">▦ Таблиця</button><button id="bImg">🖼 Зображення</button><button id="bHF">Колонтитули</button><button id="bPg" title="Номер сторінки в колонтитул">№ стор.</button>
- <span class="sep"></span>
- <button id="bSave" title="Зберегти файл для Word">⬇ .doc</button><button id="bPrint">🖨 PDF</button>
-</div></div>
+<div class="stick">
+ <div class="fbar">
+  <span title="Назва файлу">📄</span><input class="fname" id="fName" value="Документ1" aria-label="Назва файлу"><span class="ext">.docx</span>
+  <span class="sp"></span>
+  <button id="bNew" title="Новий порожній документ">🗋 Новий</button>
+  <button id="bOpen" title="Відкрити файл .docx з комп'ютера">📂 Відкрити</button>
+  <button id="bSave" class="pri" title="Зберегти як .docx (Ctrl+S)">💾 Зберегти .docx</button>
+  <button id="bPrint" title="Друк або збереження в PDF">🖨 Друк / PDF</button>
+ </div>
+ <div class="rtabs" role="tablist">
+  <button data-t="home" class="on">Основне</button><button data-t="ins">Вставлення</button><button data-t="lay">Макет</button><button data-t="rev">Рецензування</button>
+ </div>
+ <div class="rib on" id="r-home" role="toolbar" aria-label="Основне">
+  <div class="grp"><button data-c="undo" title="Скасувати (Ctrl+Z)">↶</button><button data-c="redo" title="Повторити (Ctrl+Y)">↷</button><button data-c="removeFormat" title="Очистити форматування">🧹</button><span class="gl">Буфер</span></div>
+  <div class="grp">
+   <select id="sFont" class="font" title="Шрифт"><option value="">Шрифт</option><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Verdana</option><option>Tahoma</option><option>Courier New</option><option>Comic Sans MS</option></select>
+   <select id="sSize" class="size" title="Розмір шрифту (пт)"><option value="">пт</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option></select>
+   <button id="bGrow" title="Збільшити шрифт">A⁺</button><button id="bShrink" title="Зменшити шрифт">A⁻</button><button id="bCase" title="Змінити регістр (Аа)">Аа</button>
+   <span style="flex-basis:100%;height:0"></span>
+   <button data-c="bold" title="Напівжирний (Ctrl+B)"><b>Ж</b></button><button data-c="italic" title="Курсив (Ctrl+I)"><i>К</i></button><button data-c="underline" title="Підкреслення (Ctrl+U)"><u>Ч</u></button><button data-c="strikeThrough" title="Закреслення"><s>абв</s></button><button data-c="subscript" title="Підрядковий">x₂</button><button data-c="superscript" title="Надрядковий">x²</button>
+   <input type="color" id="cFore" value="#c00000" title="Колір тексту"><button id="bFore" title="Колір тексту"><span style="border-bottom:3px solid #c00000" id="foreSw">A</span></button>
+   <input type="color" id="cBack" value="#ffff00" title="Колір виділення"><button id="bBack" title="Колір виділення тексту">🖍</button>
+   <span class="gl">Шрифт</span></div>
+  <div class="grp">
+   <button data-c="insertUnorderedList" title="Маркери">• ≡</button><button data-c="insertOrderedList" title="Нумерація">1. ≡</button><button data-c="outdent" title="Зменшити відступ">⇤</button><button data-c="indent" title="Збільшити відступ">⇥</button>
+   <select id="sLine" title="Міжрядковий інтервал"><option value="">↕ інтервал</option><option value="1">1,0</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">2,0</option><option value="3">3,0</option></select>
+   <span style="flex-basis:100%;height:0"></span>
+   <button data-c="justifyLeft" title="За лівим краєм (Ctrl+L)">⯇≡</button><button data-c="justifyCenter" title="По центру (Ctrl+E)">≡</button><button data-c="justifyRight" title="За правим краєм (Ctrl+R)">≡⯈</button><button data-c="justifyFull" title="За шириною (Ctrl+J)">☰</button>
+   <span class="gl">Абзац</span></div>
+  <div class="grp"><select id="sStyle" title="Стиль"><option value="p">Звичайний</option><option value="title">Назва</option><option value="h1">Заголовок 1</option><option value="h2">Заголовок 2</option><option value="h3">Заголовок 3</option></select><span class="gl">Стилі</span></div>
+  <div class="grp"><button id="bFind" title="Знайти й замінити (Ctrl+H)">🔍 Замінити</button><span class="gl">Редагування</span></div>
+ </div>
+ <div class="rib" id="r-ins" role="toolbar" aria-label="Вставлення">
+  <div class="grp"><button id="bTable">▦ Таблиця</button><span class="gl">Таблиці</span></div>
+  <div class="grp tbltools" id="tblTools"><button id="tRowA" title="Додати рядок нижче">+ рядок</button><button id="tColA" title="Додати стовпець праворуч">+ стовпець</button><button id="tRowD" title="Видалити рядок">− рядок</button><button id="tColD" title="Видалити стовпець">− стовпець</button><input type="color" id="tFill" value="#dbe7ff" title="Заливка клітинки"><button id="tFillB" title="Заливка клітинки">🎨</button><button id="tDel" title="Видалити таблицю">🗑 таблицю</button><span class="gl">Робота з таблицею</span></div>
+  <div class="grp"><button id="bImg">🖼 Малюнок</button><button id="bImgF">📁 З комп'ютера</button><span class="gl">Ілюстрації</span></div>
+  <div class="grp imgtools" id="imgTools"><button id="iSm" title="Зменшити">−</button><span class="lbl" id="iW">120 px</span><button id="iLg" title="Збільшити">+</button><button id="iL" title="Ліворуч">⯇</button><button id="iC" title="По центру">≡</button><button id="iR" title="Праворуч">⯈</button><button id="iDel" title="Видалити зображення">🗑</button><span class="gl">Формат зображення</span></div>
+  <div class="grp"><button id="bLink" title="Гіперпосилання (Ctrl+K)">🔗 Посилання</button><button id="bSym">Ω Символ</button><button id="bHr" title="Горизонтальна лінія">― Лінія</button><button id="bBreak" title="Розрив сторінки (Ctrl+Enter)">⤓ Розрив сторінки</button><span class="gl">Вставити</span></div>
+  <div class="grp"><button id="bHF">Колонтитули</button><button id="bPg" title="Номер сторінки в колонтитул">№ стор.</button><button id="bDate" title="Поточна дата">📅 Дата</button><span class="gl">Колонтитули</span></div>
+ </div>
+ <div class="rib" id="r-lay" role="toolbar" aria-label="Макет">
+  <div class="grp"><span class="lbl">Орієнтація</span><button id="oPor" class="act">▯ Книжкова</button><button id="oLan">▭ Альбомна</button><span class="gl">Сторінка</span></div>
+  <div class="grp"><span class="lbl">Поля</span><button data-m="normal" class="act">Звичайні</button><button data-m="narrow">Вузькі</button><button data-m="wide">Широкі</button><span class="gl">Поля</span></div>
+  <div class="grp"><span class="lbl">Відступ першого рядка</span><button id="bFirst" title="Відступ першого рядка 1,25 см">↳ 1,25 см</button><button id="bFirst0" title="Без відступу">0</button><span class="gl">Абзац</span></div>
+ </div>
+ <div class="rib" id="r-rev" role="toolbar" aria-label="Рецензування">
+  <div class="grp"><button id="bCount">🔢 Статистика</button><span class="gl">Правопис</span></div>
+  <div class="grp"><label class="lbl"><input type="checkbox" id="cSpell" checked> Перевіряти правопис</label><span class="gl">Мова</span></div>
+ </div>
+</div>
 <div class="desk">
+ <div class="zoomw" id="zoomw">
  <div class="page" id="page">
   <div class="hf h off" id="hdr" contenteditable="true" data-ph="Верхній колонтитул"></div>
-  <div class="body" id="doc" contenteditable="true" spellcheck="true"></div>
+  <div class="body" id="doc" contenteditable="true" spellcheck="true" lang="uk"></div>
   <div class="hf f off" id="ftr" contenteditable="true" data-ph="Нижній колонтитул"></div>
  </div>
+ </div>
  <section class="merge" id="merge" hidden><h3>✉ Розсилка (злиття)</h3>
-  <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Список отримувачів. Постав курсор у документ і встав поле — під час злиття на його місці з'явиться дані з таблиці.</p>
+  <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Список отримувачів. Постав курсор у документ і встав поле — під час злиття на його місці з'являться дані з таблиці.</p>
   <table id="mt"><thead><tr><th>Ім'я</th><th>Клас</th></tr></thead><tbody></tbody></table>
-  <div class="acts"><button class="btn ghost" id="fName">Вставити поле «Ім'я»</button><button class="btn ghost" id="fCls">Вставити поле «Клас»</button><button class="btn ghost" id="mAdd">+ рядок</button><button class="btn" id="mRun">Виконати злиття</button></div>
+  <div class="acts"><button class="btn ghost" id="fNameF">Вставити поле «Ім'я»</button><button class="btn ghost" id="fCls">Вставити поле «Клас»</button><button class="btn ghost" id="mAdd">+ рядок</button><button class="btn" id="mRun">Виконати злиття</button></div>
  </section>
 </div>
-<dialog id="dTab"><form method="dialog"><h3 style="margin-top:0">Вставити таблицю</h3><p>Стовпців <input id="tc" type="number" min="1" max="8" value="3"> рядків <input id="tr" type="number" min="1" max="15" value="4"></p><div style="text-align:right"><button class="btn ghost" value="no">Скасувати</button> <button class="btn" value="ok">Вставити</button></div></form></dialog>
-<dialog id="dImg"><h3 style="margin-top:0">Вставити зображення</h3><div class="clips" id="clips"></div><form method="dialog" style="text-align:right;margin-top:10px"><button class="btn ghost">Закрити</button></form></dialog>
-<dialog id="dLet"><h3 style="margin-top:0">Результат злиття</h3><div class="letters" id="letters"></div><form method="dialog" style="text-align:right;margin-top:10px"><button class="btn">Готово</button></form></dialog>
+<div class="status"><span id="stPg">Сторінка 1 з 1</span><span id="stW">Слів: 0</span><span id="stC">Символів: 0</span><span class="sp"></span><span id="stSave"></span><label>Масштаб <select id="zoom"><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label></div>
+<dialog id="dTab"><form method="dialog"><h3>Вставити таблицю</h3><p>Стовпців <input id="tc" type="number" min="1" max="10" value="3"> рядків <input id="tr" type="number" min="1" max="30" value="3"></p><div class="dact"><button class="btn ghost" value="no">Скасувати</button><button class="btn" value="ok">Вставити</button></div></form></dialog>
+<dialog id="dImg"><h3>Вставити малюнок</h3><div class="clips" id="clips"></div><form method="dialog" class="dact"><button class="btn ghost">Закрити</button></form></dialog>
+<dialog id="dSym"><h3>Вставити символ</h3><div class="syms" id="syms"></div><form method="dialog" class="dact"><button class="btn ghost">Закрити</button></form></dialog>
+<dialog id="dLink"><form method="dialog"><h3>Гіперпосилання</h3><div class="drow"><label>Текст</label><input id="lTxt" style="flex:1" placeholder="Що показати"></div><div class="drow"><label>Адреса</label><input id="lUrl" style="flex:1" placeholder="https://urokinfo.com.ua"></div><div class="dact"><button class="btn ghost" value="no">Скасувати</button><button class="btn" value="ok">Вставити</button></div></form></dialog>
+<dialog id="dFind"><h3>Знайти й замінити</h3><div class="drow"><label>Знайти</label><input id="fFind" style="flex:1"></div><div class="drow"><label>Замінити на</label><input id="fRepl" style="flex:1"></div><div class="drow"><label><input type="checkbox" id="fCase"> З урахуванням регістру</label></div><div id="fMsg" style="min-height:20px;color:var(--muted)"></div><div class="dact"><button class="btn ghost" id="fFindB">Знайти всі</button><button class="btn" id="fReplB">Замінити всі</button><button class="btn ghost" id="fClose">Закрити</button></div></dialog>
+<dialog id="dCount"><h3>Статистика</h3><div id="cBody"></div><form method="dialog" class="dact"><button class="btn">Закрити</button></form></dialog>
+<dialog id="dLet"><h3>Результат злиття</h3><div class="letters" id="letters"></div><form method="dialog" class="dact"><button class="btn">Готово</button></form></dialog>
 </main>
+<script src="../zip.js"></script>
+<script src="../docx.js"></script>
 <script src="../kit.js"></script>
 <script>
-const $=s=>document.querySelector(s),doc=$("#doc"),hdr=$("#hdr"),ftr=$("#ftr");
-let st={merged:0,saved:false,mdata:[]};
-const CLIPS={"Ярмарок":"🎪","Книга":"📚","Комп'ютер":"💻","Ялинка":"🎄","М'яч":"⚽","Сонце":"☀️","Робот":"🤖","Лист":"✉️"};
-const svgImg=(e,t)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>${t}</title><rect width="100" height="100" rx="18" fill="#f1f4ff"/><text x="50" y="68" font-size="58" text-anchor="middle">${e}</text></svg>`);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],doc=$("#doc"),hdr=$("#hdr"),ftr=$("#ftr"),page=$("#page");
+let st={merged:0,saved:false,savedName:"",opened:false,replaced:0,mdata:[]},lay={land:false,margins:"normal"};
+const CLIPS={"Ярмарок":"🎪","Книга":"📚","Комп'ютер":"💻","Ялинка":"🎄","М'яч":"⚽","Сонце":"☀️","Робот":"🤖","Лист":"✉️","Глобус":"🌍","Ракета":"🚀","Квітка":"🌷","Кіт":"🐱","Торт":"🎂","Музика":"🎵","Олівець":"✏️","Трофей":"🏆"};
+const SYMS="© ® ™ § ¶ ° ± × ÷ ≈ ≠ ≤ ≥ ∞ √ π ½ ¼ ¾ € ₴ $ £ ← → ↑ ↓ ↔ ⇒ • ★ ☆ ✓ ✗ ♥ ☺ ☼ ♪ « » „ “ — – … ʼ".split(" ");
+const svgImg=(e,t)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><title>${t}</title><rect width="100" height="100" rx="18" fill="#f1f4ff"/><text x="50" y="68" font-size="58" text-anchor="middle">${e}</text></svg>`);
 const START={
+ vilnyi:{hf:true,merge:false,html:""},
+ lyst:{hf:true,merge:false,html:""},
  ogoloshennia:{hf:false,merge:false,html:`<p>Шкільний ярмарок</p><p>Запрошуємо всіх учнів і батьків на благодійний ярмарок у суботу, 12 грудня, о 10:00 в актовій залі.</p><p>Що можна принести:</p><p>випічку</p><p>вироби своїми руками</p><p>книжки, які вже прочитали</p><p>Усі кошти підуть на подарунки для дитячого будинку.</p>`},
  tablytsia:{hf:false,merge:false,html:`<p>Розклад гуртків</p><p>Наш клас відвідує гуртки протягом тижня. Склади таблицю-розклад і додай малюнок.</p><p>Правила гуртків:</p><p>приходити вчасно</p><p>брати зошит</p><p>прибирати своє місце</p>`},
- dyzain:{hf:true,merge:true,html:`<p>Запрошення на День відкритих дверей</p><p>Шановний учню!</p><p>Кібербаза запрошує тебе на День відкритих дверей гуртка програмування. Ти побачиш роботи старших учнів, спробуєш зібрати робота й напишеш першу програму.</p><p>Програма дня</p><p>Знайомство з гуртком — 14:00.</p><p>Майстер-клас з робототехніки — 14:30.</p><p>Чекаємо на тебе!</p>`,mdata:[["Олена","7-А"],["Максим","7-А"],["Софія","7-Б"],["Артем","7-Б"]]}
+ dyzain:{hf:true,merge:true,html:`<p>Запрошення на День відкритих дверей</p><p>Шановний учню!</p><p>Кібербаза запрошує тебе на День відкритих дверей гуртка програмування. Ти побачиш роботи старших учнів, спробуєш зібрати робота й напишеш першу програму.</p><p>Програма дня</p><p>Знайомство з гуртком — 14:00.</p><p>Майстер-клас з робототехніки — 14:30.</p><p>Чекаємо на тебе!</p>`,mdata:[["Олена","7-А"],["Максим","7-А"],["Софія","7-Б"],["Артем","7-Б"]]},
+ redaktor:{hf:true,merge:false,html:`<p>правила безпеки в комп'ютерному класі</p><p>Комп'ютерний клас — це місце, де треба бути уважним. Комп'ютер — складний пристрій, і неправильна робота з ним може бути небезпечною. Дотримуйся правил, і урок буде цікавим і безпечним.</p><p>Що треба робити</p><p>сідати рівно на відстані 50–70 см від монітора</p><p>робити перерву для очей кожні 20 хвилин</p><p>повідомляти вчителя про несправність</p><p>Чого робити не можна</p><p>торкатися дротів і розеток</p><p>їсти й пити біля комп'ютера</p><p>самостійно вмикати чи вимикати обладнання без дозволу</p><p>Пам'ятай: комп'ютер — твій помічник, а не іграшка.</p>`}
 };
 /* ---------- перевірки ---------- */
 const txt=el=>(el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();
-const blocks=()=>[...doc.querySelectorAll("h1,h2,p,div,li")];
+const words=el=>(el.textContent||"").trim().split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).length;
 const findBlock=(sel,word)=>[...doc.querySelectorAll(sel)].find(e=>txt(e).includes(word));
 const alignOf=el=>{for(let e=el;e&&e!==doc.parentNode;e=e.parentElement){const a=e.style&&e.style.textAlign||e.getAttribute&&e.getAttribute("align");if(a)return a}return""};
-const isBold=el=>{for(let e=el;e&&e!==doc;e=e.parentElement){if(/^(B|STRONG|H1|H2)$/.test(e.tagName)||(e.style&&/bold|[6-9]00/.test(e.style.fontWeight)))return true}return false};
+const isBold=el=>{for(let e=el;e&&e!==doc;e=e.parentElement){if(/^(B|STRONG|H1|H2|H3|TH)$/.test(e.tagName)||(e.style&&/bold|[6-9]00/.test(e.style.fontWeight)))return true}return false};
+const isItal=el=>{for(let e=el;e&&e!==doc;e=e.parentElement)if(/^(I|EM)$/.test(e.tagName)||(e.style&&e.style.fontStyle==="italic"))return true;return false};
 function styledWord(word,test){const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.toLowerCase().includes(word)&&test(n.parentElement))return true}
-  /* слово розбите на кілька вузлів */const els=[...doc.querySelectorAll("b,strong,font,span,i,em,u")].filter(e=>txt(e).includes(word));return els.some(e=>test(e))}
-const colored=el=>{for(let e=el;e&&e!==doc;e=e.parentElement){const c=(e.getAttribute&&e.getAttribute("color"))||(e.style&&e.style.color);if(c&&!/^(#000|#000000|black|rgb\(0, 0, 0\)|#1b1b1b)$/i.test(c.trim()))return true}return false};
-const listWith=(tag,n,word)=>[...doc.querySelectorAll(tag)].some(l=>l.querySelectorAll("li").length>=n&&(!word||txt(l).includes(word)));
+  const els=[...doc.querySelectorAll("b,strong,font,span,i,em,u")].filter(e=>txt(e).includes(word));return els.some(e=>test(e))}
+function anyText(test,minLen){const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim().length>=(minLen||2)&&test(n.parentElement))return true}return false}
+const colored=el=>{if(el.closest&&el.closest("a"))return false;for(let e=el;e&&e!==doc;e=e.parentElement){const c=(e.getAttribute&&e.getAttribute("color"))||(e.style&&e.style.color);if(c&&!/^(#000|#000000|black|rgb\(0, 0, 0\)|#1b1b1b)$/i.test(c.trim()))return true}return false};
+const fontOf=el=>{for(let e=el;e&&e!==doc;e=e.parentElement){const f=(e.getAttribute&&e.getAttribute("face"))||(e.style&&e.style.fontFamily);if(f)return f.toLowerCase()}return""};
+const sizeOf=el=>{for(let e=el;e&&e!==doc;e=e.parentElement){if(e.style&&e.style.fontSize){const m=e.style.fontSize.match(/([\d.]+)(pt|px)/);if(m)return m[2]==="px"?+m[1]*0.75:+m[1]}}return 0};
+const listWith=(tag,n,word)=>[...doc.querySelectorAll(tag)].some(l=>l.querySelectorAll("li").length>=n&&(!word||txt(l).includes(word))&&[...l.querySelectorAll("li")].filter(li=>txt(li)).length>=n);
 const tables=()=>[...doc.querySelectorAll("table")];
+const filledTable=(r,c)=>tables().some(t=>t.rows.length>=r&&t.rows[0].cells.length>=c&&[...t.rows].every(x=>[...x.cells].every(y=>txt(y).length>0)));
+const lineH=v=>[...doc.querySelectorAll("p,li,h1,h2,h3,div")].some(e=>txt(e)&&parseFloat(e.style.lineHeight)===v);
+const renamed=()=>st.saved&&st.savedName&&!/^(документ\d*|dokument\d*)$/i.test(st.savedName.trim());
+const L=["🟢","🟡","🔴"];
 const SETS={
+ vilnyi:{name:"Вільний документ: 12 завдань (5–7 клас)",cls:5,norm:30,story:"Почни з порожнього аркуша й створи документ «Мій клас» (або на іншу тему). Завдання від простих 🟢 до складних 🔴 — виконуй у будь-якому порядку.",tasks:[
+  {t:L[0]+" Набери заголовок і застосуй до нього стиль <b>Заголовок 1</b>.",hint:"Вкладка Основне → Стилі",ok:()=>[...doc.querySelectorAll("h1")].some(h=>txt(h).length>=3)},
+  {t:L[0]+" Під заголовком напиши <b>абзац</b> щонайменше з 20 слів.",ok:()=>[...doc.querySelectorAll("p,div")].some(p=>words(p)>=20)},
+  {t:L[0]+" Виділи одне слово <b>напівжирним</b>, а інше — <i>курсивом</i>.",ok:()=>anyText(isBold,2)&&anyText(el=>isItal(el)&&!el.closest("h1,h2,h3"),2)&&[...doc.querySelectorAll("b,strong")].some(b=>!b.closest("h1,h2,h3")&&txt(b))},
+  {t:L[0]+" Вирівняй заголовок <b>по центру</b>, а абзац — <b>за шириною</b>.",ok:()=>[...doc.querySelectorAll("h1")].some(h=>alignOf(h)==="center")&&[...doc.querySelectorAll("p,div")].some(p=>words(p)>=8&&alignOf(p)==="justify")},
+  {t:L[1]+" Зміни для абзацу <b>шрифт</b> (наприклад, Arial чи Calibri) і <b>розмір 14 пт</b>.",hint:"Виділи текст → список «Шрифт» і «пт»",ok:()=>anyText(el=>!!fontOf(el)&&!/times/.test(fontOf(el)),3)&&anyText(el=>sizeOf(el)===14,3)},
+  {t:L[1]+" Зроби частину тексту <b>кольоровою</b> й <b>підкресли</b> одне слово.",ok:()=>anyText(colored,2)&&anyText(el=>{if(el.closest("a"))return false;for(let e=el;e&&e!==doc;e=e.parentElement)if(e.tagName==="U"||(e.style&&/underline/.test(e.style.textDecoration)))return true;return false},2)},
+  {t:L[1]+" Створи <b>маркований список</b> щонайменше з 4 пунктів.",ok:()=>listWith("ul",4)},
+  {t:L[1]+" Створи <b>нумерований список</b> щонайменше з 3 пунктів.",ok:()=>listWith("ol",3)},
+  {t:L[2]+" Встав <b>таблицю</b> 3×3 (або більшу), заповни всі клітинки, а перший рядок зроби напівжирним.",ok:()=>filledTable(3,3)&&tables().some(t=>t.rows.length>=3&&[...t.rows[0].cells].every(c=>txt(c)&&(c.tagName==="TH"||styledWord(txt(c).split(" ")[0],isBold))))},
+  {t:L[2]+" Встав <b>зображення</b> й розмісти його <b>по центру</b>.",hint:"Вставлення → Малюнок; клацни зображення → «≡»",ok:()=>[...doc.querySelectorAll("img")].some(i=>alignOf(i)==="center"||(i.style.display==="block"&&i.style.marginLeft==="auto"))},
+  {t:L[2]+" Додай <b>верхній колонтитул</b> зі своїм ім'ям і <b>номер сторінки</b> внизу.",hint:"Вставлення → Колонтитули, клацни в нижній → № стор.",ok:()=>!hdr.classList.contains("off")&&txt(hdr).length>=3&&!!ftr.querySelector(".pgn")},
+  {t:L[2]+" Дай файлу свою назву (не «Документ1») і <b>збережи як .docx</b>.",hint:"Назва — угорі ліворуч; кнопка «💾 Зберегти .docx»",ok:renamed}]},
+ lyst:{name:"Діловий лист і оформлення (8–9 клас)",cls:8,norm:30,story:"Створи з порожнього аркуша лист-звернення до директора школи з пропозицією (наприклад, про шкільний хакатон). Оформи його як справжній документ.",tasks:[
+  {t:L[0]+" Набери «шапку» (кому, від кого) і вирівняй її <b>праворуч</b>.",ok:()=>[...doc.querySelectorAll("p,div")].some(p=>txt(p).length>=8&&alignOf(p)==="right")},
+  {t:L[0]+" Напиши назву документа (напр. «Заява» чи «Звернення») стилем <b>Назва</b> або <b>Заголовок 1</b> по центру.",ok:()=>[...doc.querySelectorAll("h1")].some(h=>txt(h).length>=4&&alignOf(h)==="center")},
+  {t:L[0]+" Основний текст — щонайменше 2 абзаци по 20+ слів.",ok:()=>[...doc.querySelectorAll("p,div")].filter(p=>words(p)>=20).length>=2},
+  {t:L[1]+" Для основного тексту встанови <b>шрифт Times New Roman, 14 пт</b>, інтервал <b>1,5</b>.",ok:()=>anyText(el=>/times/.test(fontOf(el)),3)&&anyText(el=>sizeOf(el)===14,3)&&lineH(1.5)},
+  {t:L[1]+" Зроби <b>відступ першого рядка</b> 1,25 см у абзацах.",hint:"Макет → Відступ першого рядка",ok:()=>[...doc.querySelectorAll("p,div")].some(p=>words(p)>=10&&parseFloat(p.style.textIndent)>0)},
+  {t:L[1]+" Додай <b>нумерований список</b> пропозицій (3+ пункти).",ok:()=>listWith("ol",3)},
+  {t:L[1]+" Додай <b>гіперпосилання</b> на сайт (наприклад, urokinfo.com.ua).",hint:"Вставлення → 🔗 Посилання",ok:()=>[...doc.querySelectorAll("a[href]")].some(a=>/\./.test(a.getAttribute("href"))&&txt(a))},
+  {t:L[1]+" Встав символ <b>№</b> або <b>©</b>, або <b>«лапки-ялинки»</b> через Вставлення → Символ.",ok:()=>/[№©«»]/.test(doc.textContent)},
+  {t:L[2]+" Склади <b>таблицю-кошторис</b> (не менше 4 рядків і 3 стовпців), заливши кольором рядок заголовків.",ok:()=>tables().some(t=>t.rows.length>=4&&t.rows[0].cells.length>=3&&[...t.rows[0].cells].some(c=>c.style.backgroundColor))},
+  {t:L[2]+" Скористайся <b>«Знайти й замінити»</b>: заміни будь-яке слово в усьому документі.",hint:"Основне → 🔍 Замінити (Ctrl+H)",ok:()=>st.replaced>0},
+  {t:L[2]+" Додай колонтитули: угорі — назва школи, унизу — <b>номер сторінки</b> і <b>дата</b>.",ok:()=>!hdr.classList.contains("off")&&txt(hdr).length>=3&&!!ftr.querySelector(".pgn")&&/\d{2}\.\d{2}\.\d{4}/.test(ftr.textContent)},
+  {t:L[2]+" Збережи лист як <b>.docx</b> з назвою, що містить твоє прізвище.",ok:renamed}]},
+ redaktor:{name:"Редагуємо готовий текст (5–7 клас)",cls:6,norm:25,story:"Тобі дісталися «сирі» правила безпеки. Відредагуй і відформатуй їх так, щоб було зручно читати й надрукувати для класу.",tasks:[
+  {t:L[0]+" Виправ першу літеру першого рядка на <b>велику</b> й зроби його <b>Заголовком 1</b>.",ok:()=>[...doc.querySelectorAll("h1")].some(h=>/^Правила/.test(h.textContent.trim()))},
+  {t:L[0]+" Зроби рядки «Що треба робити» і «Чого робити не можна» <b>Заголовками 2</b>.",ok:()=>!!findBlock("h2","що треба")&&!!findBlock("h2","не можна")},
+  {t:L[0]+" Перетвори три дії під «Що треба робити» на <b>нумерований список</b>.",ok:()=>listWith("ol",3,"перерву")},
+  {t:L[0]+" Перетвори заборони на <b>маркований список</b>.",ok:()=>listWith("ul",3,"дротів")},
+  {t:L[1]+" Виділи слово «небезпечною» <b>червоним кольором</b>.",ok:()=>styledWord("небезпечн",el=>{for(let e=el;e&&e!==doc;e=e.parentElement){const c=((e.getAttribute&&e.getAttribute("color"))||(e.style&&e.style.color)||"").toLowerCase();if(/^#(c|d|e|f)|^#c00|red|rgb\((1[5-9]\d|2\d\d), ?(\d|[1-9]\d), ?(\d|[1-9]\d)\)/.test(c))return true}return false})},
+  {t:L[1]+" Останнє речення зроби <b>напівжирним курсивом</b> і вирівняй по центру.",ok:()=>styledWord("помічник",el=>isBold(el)&&isItal(el))&&!!findBlock("p,div","помічник")&&alignOf(findBlock("p,div","помічник"))==="center"},
+  {t:L[1]+" Встанови для всього документа шрифт <b>Arial</b>.",hint:"Ctrl+A → Шрифт",ok:()=>{const ps=[...doc.querySelectorAll("p,li")].filter(e=>txt(e));return ps.length>3&&ps.every(p=>{const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim()&&!/arial/.test(fontOf(n.parentElement)))return false;return true})}},
+  {t:L[1]+" Заміни через <b>«Знайти й замінити»</b> слово «комп'ютер» на «ПК» (хоча б раз).",ok:()=>st.replaced>0&&/ПК/.test(doc.textContent)},
+  {t:L[2]+" Встав праворуч від заголовка (або під ним) <b>зображення</b> комп'ютера.",ok:()=>doc.querySelectorAll("img").length>0},
+  {t:L[2]+" Встав горизонтальну <b>лінію</b> перед останнім реченням.",ok:()=>doc.querySelectorAll("hr").length>0},
+  {t:L[2]+" Зміни орієнтацію сторінки на <b>альбомну</b> й став <b>вузькі поля</b>.",hint:"Вкладка Макет",ok:()=>lay.land&&lay.margins==="narrow"},
+  {t:L[2]+" Збережи результат як <b>.docx</b> з назвою «Правила безпеки».",ok:()=>st.saved&&/правил/i.test(st.savedName)}]},
  ogoloshennia:{name:"Оголошення про ярмарок (5 клас)",cls:5,norm:12,story:"Оформи оголошення про шкільний ярмарок так, щоб його хотілося прочитати.",tasks:[
-  {t:"Зроби перший рядок «Шкільний ярмарок» стилем <b>Заголовок 1</b>.",hint:"Постав курсор у рядок і обери стиль у першому списку",ok:()=>!!findBlock("h1","ярмарок")},
+  {t:"Зроби перший рядок «Шкільний ярмарок» стилем <b>Заголовок 1</b>.",hint:"Постав курсор у рядок і обери стиль у списку «Стилі»",ok:()=>!!findBlock("h1","ярмарок")},
   {t:"Вирівняй заголовок <b>по центру</b>.",ok:()=>{const h=findBlock("h1","ярмарок");return h&&alignOf(h)==="center"}},
-  {t:"Виділи слово «суботу» <b>жирним</b>.",ok:()=>styledWord("суботу",isBold)},
+  {t:"Виділи слово «суботу» <b>напівжирним</b>.",ok:()=>styledWord("суботу",isBold)},
   {t:"Зроби дату «12 грудня» <b>кольоровою</b>.",hint:"Виділи текст, обери колір і натисни «A»",ok:()=>styledWord("12 грудня",colored)},
   {t:"Перетвори три рядки (випічку, вироби, книжки) на <b>маркований список</b>.",ok:()=>listWith("ul",3,"випічку")},
-  {t:"Останнє речення зроби <b>курсивом</b>.",ok:()=>styledWord("кошти",el=>{for(let e=el;e&&e!==doc;e=e.parentElement)if(/^(I|EM)$/.test(e.tagName)||(e.style&&e.style.fontStyle==="italic"))return true;return false})}]},
+  {t:"Останнє речення зроби <b>курсивом</b>.",ok:()=>styledWord("кошти",isItal)}]},
  tablytsia:{name:"Таблиця й зображення (5 клас)",cls:5,norm:14,story:"Склади розклад гуртків у таблиці, додай малюнок і нумерований список правил.",tasks:[
   {t:"Зроби «Розклад гуртків» заголовком (<b>Заголовок 1</b> або <b>2</b>).",ok:()=>!!findBlock("h1,h2","розклад")},
   {t:"Встав <b>таблицю</b> щонайменше з 3 стовпців і 4 рядків.",ok:()=>tables().some(t=>t.rows.length>=4&&t.rows[0].cells.length>=3)},
   {t:"Заповни перший рядок таблиці: <b>День</b>, <b>Гурток</b>, <b>Кабінет</b>.",ok:()=>tables().some(t=>{const r=[...t.rows[0].cells].map(txt);return r[0]==="день"&&r[1]==="гурток"&&r[2]==="кабінет"})},
   {t:"Заповни ще хоча б <b>два рядки</b> таблиці (усі клітинки).",ok:()=>tables().some(t=>[...t.rows].slice(1).filter(r=>[...r.cells].every(c=>txt(c).length>0)).length>=2)},
-  {t:"Зроби перший рядок таблиці <b>жирним</b>.",ok:()=>tables().some(t=>[...t.rows[0].cells].every(c=>txt(c)&&(c.tagName==="TH"||styledWord(txt(c),isBold))))},
+  {t:"Зроби перший рядок таблиці <b>напівжирним</b>.",ok:()=>tables().some(t=>[...t.rows[0].cells].every(c=>txt(c)&&(c.tagName==="TH"||styledWord(txt(c),isBold))))},
   {t:"Встав у документ <b>зображення</b>.",ok:()=>doc.querySelectorAll("img").length>0},
   {t:"Перетвори правила на <b>нумерований список</b>.",ok:()=>listWith("ol",3,"вчасно")}]},
  dyzain:{name:"Колонтитули й злиття (7 клас)",cls:7,norm:18,story:"Підготуй запрошення від Кібербази для кількох учнів одразу: стилі, колонтитули й злиття.",tasks:[
   {t:"Зроби перший рядок стилем <b>Заголовок 1</b>, а «Програма дня» — <b>Заголовок 2</b>.",ok:()=>!!findBlock("h1","запрошення")&&!!findBlock("h2","програма")},
   {t:"Перетвори два пункти програми на <b>нумерований список</b>.",ok:()=>listWith("ol",2,"майстер")},
-  {t:"У <b>верхній колонтитул</b> напиши «Кібербаза · гурток програмування».",hint:"Кнопка «Колонтитули» показує їх на сторінці",ok:()=>!hdr.classList.contains("off")&&txt(hdr).includes("кібербаза")},
+  {t:"У <b>верхній колонтитул</b> напиши «Кібербаза · гурток програмування».",hint:"Вставлення → Колонтитули",ok:()=>!hdr.classList.contains("off")&&txt(hdr).includes("кібербаза")},
   {t:"У <b>нижній колонтитул</b> встав номер сторінки.",hint:"Постав курсор у нижній колонтитул і натисни «№ стор.»",ok:()=>!ftr.classList.contains("off")&&!!ftr.querySelector(".pgn")},
   {t:"Заміни слово «учню» на поле злиття <b>«Ім'я»</b> (звертання: «Шановний(а) «Ім'я»!»).",hint:"Постав курсор у документ і натисни «Вставити поле «Ім'я»» під сторінкою",ok:()=>!!doc.querySelector('.fld[data-f="Ім\'я"]')},
   {t:"Додай у текст поле <b>«Клас»</b>.",ok:()=>!!doc.querySelector('.fld[data-f="Клас"]')},
   {t:"Додай у список ще одного учня й <b>виконай злиття</b> (щонайменше 5 листів).",ok:()=>st.merged>=5},
-  {t:"Збережи документ як файл <b>.doc</b>.",ok:()=>st.saved}]}
+  {t:"Збережи документ як файл <b>.docx</b>.",ok:()=>st.saved}]}
 };
 /* ---------- редактор ---------- */
-document.execCommand("styleWithCSS",false,false);
-let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{KIT.store({html:doc.innerHTML,h:hdr.innerHTML,f:ftr.innerHTML,hon:!hdr.classList.contains("off"),st:{...st,mdata:readM()}});KIT.refresh()},250)}
+try{document.execCommand("styleWithCSS",false,false);document.execCommand("defaultParagraphSeparator",false,"p")}catch(e){}
+let saveT,dirty=false;
+function persist(){dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>{KIT.store({html:doc.innerHTML,h:hdr.innerHTML,f:ftr.innerHTML,hon:!hdr.classList.contains("off"),name:$("#fName").value,lay,st:{...st,mdata:readM()}});KIT.refresh();stats();$("#stSave").textContent="✓ збережено в браузері"},300)}
 [doc,hdr,ftr].forEach(el=>el.addEventListener("input",persist));
+/* текст завжди в абзацах: обгортаємо «голі» рядки в <p> */
+function ensureP(){if(!doc.firstChild){doc.innerHTML="<p><br></p>";const r=document.createRange();r.setStart(doc.firstChild,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}
+  const s=getSelection(),r=s.rangeCount?s.getRangeAt(0):null;let changed=false;let grp=null;
+  [...doc.childNodes].forEach(n=>{const inl=n.nodeType===3?n.nodeValue.trim()!==""||n.nodeValue.includes("\u00a0"):(n.nodeType===1&&!/^(P|DIV|H1|H2|H3|H4|UL|OL|TABLE|BLOCKQUOTE|HR|PRE)$/.test(n.tagName)&&!n.classList.contains("pbreak"));
+    if(inl){if(!grp){grp=document.createElement("p");n.before(grp)}grp.append(n);changed=true}else grp=null});
+  if(changed&&r){try{const nr=document.createRange();nr.setStart(r.startContainer,r.startOffset);nr.collapse(true);s.removeAllRanges();s.addRange(nr)}catch(e){}}}
+doc.addEventListener("focus",()=>{if(!doc.textContent.trim()&&!doc.querySelector("img,table,ul,ol,hr"))ensureP()});
+/* Chrome вкладає ul/ol/table всередину <p> — розгортаємо такі абзаци */
+function fixNest(){let ch=false;[...doc.querySelectorAll("p,h1,h2,h3")].forEach(p=>{if(!p.querySelector(":scope>ul,:scope>ol,:scope>table,:scope>p,:scope>h1,:scope>h2,:scope>h3,:scope>div,:scope>tbody,:scope>tr"))return;ch=true;
+  let grp=null;const frag=[];[...p.childNodes].forEach(n=>{const blk=n.nodeType===1&&/^(UL|OL|TABLE|P|H1|H2|H3|DIV|HR|BLOCKQUOTE)$/.test(n.tagName);
+    if(n.nodeType===1&&/^(TBODY|TR)$/.test(n.tagName)){n.remove();return}
+    if(blk){grp=null;frag.push(n)}else{if(n.nodeType===3&&!n.nodeValue.trim())return;if(!grp){grp=document.createElement(p.tagName);if(p.style.cssText)grp.style.cssText=p.style.cssText;frag.push(grp)}grp.append(n)}});
+  p.replaceWith(...frag)});doc.querySelectorAll("table").forEach(t=>{if(!t.rows.length)t.remove()});return ch}
+doc.addEventListener("input",()=>{ensureP();fixNest()});
+doc.addEventListener("keydown",e=>{if(!doc.firstChild)ensureP()});
 let lastRange=null,lastEl=doc;
-document.addEventListener("selectionchange",()=>{const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);const host=[doc,hdr,ftr].find(e=>e.contains(r.commonAncestorContainer));if(host){lastRange=r.cloneRange();lastEl=host;syncStyle()}});
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);const host=[doc,hdr,ftr].find(e=>e.contains(r.commonAncestorContainer));if(host){lastRange=r.cloneRange();lastEl=host;sync()}});
 function restore(){if(!lastRange)return;const s=getSelection();s.removeAllRanges();s.addRange(lastRange)}
-function syncStyle(){let n=lastRange&&lastRange.startContainer;while(n&&n!==doc&&!(n.tagName&&/^(H1|H2|P|DIV|LI)$/.test(n.tagName)))n=n.parentNode;$("#sStyle").value=n&&n.tagName==="H1"?"h1":n&&n.tagName==="H2"?"h2":"p"}
-function cmd(c,v){restore();lastEl.focus();document.execCommand(c,false,v);persist()}
-document.querySelectorAll(".tb [data-c]").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();cmd(b.dataset.c)}));
-$("#sStyle").onchange=e=>cmd("formatBlock","<"+e.target.value+">");
-$("#sSize").onchange=e=>{if(e.target.value)cmd("fontSize",e.target.value);e.target.value=""};
+function curBlock(){let n=lastRange&&lastRange.startContainer;while(n&&n!==doc&&n!==hdr&&n!==ftr&&!(n.tagName&&/^(H1|H2|H3|P|DIV|LI|TD|TH)$/.test(n.tagName)))n=n.parentNode;return n&&n!==doc&&n!==hdr&&n!==ftr?n:null}
+function sync(){const b=curBlock();$("#sStyle").value=b&&b.tagName==="H1"?(b.classList.contains("title")?"title":"h1"):b&&b.tagName==="H2"?"h2":b&&b.tagName==="H3"?"h3":"p";
+  ["bold","italic","underline","strikeThrough","insertUnorderedList","insertOrderedList","justifyCenter","justifyRight","justifyFull"].forEach(c=>{const btn=document.querySelector(`.rib [data-c="${c}"]`);try{btn&&btn.classList.toggle("act",document.queryCommandState(c))}catch(e){}});
+  let n=lastRange&&lastRange.startContainer;n=n&&(n.nodeType===3?n.parentElement:n);const cell=n&&n.closest&&n.closest("td,th");doc.querySelectorAll(".cur").forEach(c=>c.classList.remove("cur"));$("#tblTools").classList.toggle("on",!!(cell&&doc.contains(cell)));curCell=cell&&doc.contains(cell)?cell:null;
+  const el=n&&n.nodeType===1?n:null;if(el){const f=getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g,"");const o=[...$("#sFont").options].find(x=>x.value&&x.value.toLowerCase()===f.toLowerCase());$("#sFont").value=o?o.value:"";const pt=Math.round(parseFloat(getComputedStyle(el).fontSize)*0.75);$("#sSize").value=[...$("#sSize").options].some(x=>x.value==pt)?String(pt):""}}
+let curCell=null;
+function cmd(c,v){restore();lastEl.focus();document.execCommand(c,false,v);if(lastEl===doc&&fixNest()){}persist();sync()}
+$$(".rib [data-c]").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();cmd(b.dataset.c)}));
+/* розмір і шрифт у пт через span */
+function wrapStyle(prop,val){restore();lastEl.focus();const s=getSelection();if(!s.rangeCount||s.isCollapsed){KIT.toast("Спершу виділи текст");return}
+  document.execCommand("fontSize",false,"7");const made=[];lastEl.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement("span");sp.style[prop]=val;
+    [...f.attributes].forEach(a=>{if(a.name==="color")sp.style.color=a.value;if(a.name==="face")sp.style.fontFamily=a.value});
+    sp.append(...f.childNodes);f.replaceWith(sp);made.push(sp);sp.querySelectorAll("span,font").forEach(x=>{if(x.style&&x.style[prop])x.style[prop]="";if(x.tagName==="FONT"&&prop==="fontFamily")x.removeAttribute("face")})});
+  if(made.length){const r=document.createRange();r.setStartBefore(made[0]);r.setEndAfter(made[made.length-1]);s.removeAllRanges();s.addRange(r);lastRange=r.cloneRange()}persist()}
+$("#sSize").onchange=e=>{if(e.target.value)wrapStyle("fontSize",e.target.value+"pt");sync()};
+$("#sFont").onchange=e=>{if(e.target.value)wrapStyle("fontFamily",e.target.value);sync()};
+function step(d){const list=[8,9,10,11,12,14,16,18,20,24,28,36,48,72];let n=lastRange&&lastRange.startContainer;n=n&&(n.nodeType===3?n.parentElement:n);const cur=n?Math.round(parseFloat(getComputedStyle(n).fontSize)*0.75):12;
+  let i=list.findIndex(x=>x>=cur);if(i<0)i=list.length-1;i=Math.max(0,Math.min(list.length-1,list[i]===cur?i+d:(d>0?i:i-1)));wrapStyle("fontSize",list[i]+"pt")}
+$("#bGrow").addEventListener("mousedown",e=>{e.preventDefault();step(1)});$("#bShrink").addEventListener("mousedown",e=>{e.preventDefault();step(-1)});
+$("#bCase").addEventListener("mousedown",e=>{e.preventDefault();restore();const s=getSelection();const t=s.toString();if(!t){KIT.toast("Виділи текст");return}
+  const nt=t===t.toUpperCase()?t.toLowerCase():t===t.toLowerCase()?t.replace(/(^|[.!?]\s+|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):t.toUpperCase();lastEl.focus();document.execCommand("insertText",false,nt);persist()});
 $("#bFore").addEventListener("mousedown",e=>{e.preventDefault();cmd("foreColor",$("#cFore").value)});
+$("#cFore").oninput=e=>$("#foreSw").style.borderColor=e.target.value;
+$("#bBack").addEventListener("mousedown",e=>{e.preventDefault();restore();lastEl.focus();try{document.execCommand("styleWithCSS",false,true);document.execCommand("hiliteColor",false,$("#cBack").value)}catch(x){document.execCommand("backColor",false,$("#cBack").value)}document.execCommand("styleWithCSS",false,false);persist()});
+$("#sStyle").onchange=e=>{const v=e.target.value;cmd("formatBlock","<"+(v==="title"?"h1":v)+">");const b=curBlock();if(b&&b.tagName==="H1")b.classList.toggle("title",v==="title");persist()};
+function blocksInSel(){const s=getSelection();if(!s.rangeCount)return[];const r=s.getRangeAt(0);const all=[...lastEl.querySelectorAll("p,h1,h2,h3,li,div")].filter(b=>r.intersectsNode(b)&&!b.querySelector("p,h1,h2,h3,li"));const c=curBlock();if(!all.length&&c)all.push(c);return all}
+$("#sLine").onchange=e=>{restore();const v=e.target.value;if(!v)return;blocksInSel().forEach(b=>b.style.lineHeight=v==="1"?"1":v);e.target.value="";persist()};
+$("#bFirst").addEventListener("mousedown",e=>{e.preventDefault();restore();blocksInSel().forEach(b=>{if(b.tagName!=="LI")b.style.textIndent="47px"});persist()});
+$("#bFirst0").addEventListener("mousedown",e=>{e.preventDefault();restore();blocksInSel().forEach(b=>b.style.textIndent="");persist()});
+/* таблиці */
 $("#bTable").onclick=()=>$("#dTab").showModal();
-$("#dTab").addEventListener("close",()=>{if($("#dTab").returnValue!=="ok")return;const c=Math.min(8,+$("#tc").value||3),r=Math.min(15,+$("#tr").value||4);
-  let h="<table>";for(let i=0;i<r;i++){h+="<tr>";for(let j=0;j<c;j++)h+="<td><br></td>";h+="</tr>"}h+="</table><p><br></p>";cmd("insertHTML",h)});
+$("#dTab").addEventListener("close",()=>{if($("#dTab").returnValue!=="ok")return;const c=Math.min(10,+$("#tc").value||3),r=Math.min(30,+$("#tr").value||3);
+  const tb=document.createElement("table");for(let i=0;i<r;i++){const tr=tb.insertRow();for(let j=0;j<c;j++)tr.insertCell().innerHTML="<br>"}
+  restore();let blk=lastEl===doc?curBlock():null;while(blk&&blk.parentElement!==doc)blk=blk.parentElement;
+  const after=document.createElement("p");after.innerHTML="<br>";
+  if(blk&&!blk.textContent.trim()&&!blk.querySelector("img,table"))blk.replaceWith(tb);else if(blk)blk.after(tb);else doc.append(tb);tb.after(after);
+  const rg=document.createRange();rg.setStart(tb.rows[0].cells[0],0);rg.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(rg);lastRange=rg.cloneRange();lastEl=doc;doc.focus();persist();sync()});
+const tbl=()=>curCell&&curCell.closest("table");
+$("#tRowA").onclick=()=>{if(!curCell)return;const tr=curCell.parentElement,n=tr.cloneNode(true);[...n.cells].forEach(c=>{c.innerHTML="<br>";c.classList.remove("cur")});tr.after(n);persist()};
+$("#tColA").onclick=()=>{if(!curCell)return;const i=curCell.cellIndex;[...tbl().rows].forEach(r=>{const c=document.createElement(r.cells[i]?r.cells[i].tagName.toLowerCase():"td");c.innerHTML="<br>";(r.cells[i]||r.lastElementChild).after(c)});persist()};
+$("#tRowD").onclick=()=>{if(!curCell)return;const t=tbl();if(t.rows.length<=1){t.remove()}else curCell.parentElement.remove();curCell=null;$("#tblTools").classList.remove("on");persist()};
+$("#tColD").onclick=()=>{if(!curCell)return;const t=tbl(),i=curCell.cellIndex;if(t.rows[0].cells.length<=1){t.remove()}else[...t.rows].forEach(r=>r.cells[i]&&r.cells[i].remove());curCell=null;$("#tblTools").classList.remove("on");persist()};
+$("#tFillB").onclick=()=>{if(!curCell)return;const row=curCell.parentElement;const s=getSelection();const cells=[...tbl().querySelectorAll("td,th")].filter(c=>s.rangeCount&&s.getRangeAt(0).intersectsNode(c));(cells.length?cells:[curCell]).forEach(c=>c.style.backgroundColor=$("#tFill").value);persist()};
+$("#tDel").onclick=()=>{if(!curCell||!confirm("Видалити таблицю?"))return;tbl().remove();curCell=null;$("#tblTools").classList.remove("on");persist()};
+/* зображення */
 $("#clips").innerHTML=Object.entries(CLIPS).map(([t,e])=>`<button type="button" data-t="${t}" data-e="${e}" title="${t}"><img alt="${t}" src="${svgImg(e,t)}"><div>${t}</div></button>`).join("");
-$("#clips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#dImg").close();cmd("insertHTML",`<img alt="${b.dataset.t}" width="120" src="${svgImg(b.dataset.e,b.dataset.t)}">`)};
+$("#clips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#dImg").close();cmd("insertHTML",`<img alt="${b.dataset.t}" width="120" height="120" src="${svgImg(b.dataset.e,b.dataset.t)}">`)};
 $("#bImg").onclick=()=>$("#dImg").showModal();
+$("#bImgF").onclick=async()=>{const f=await OZIP.pick("image/png,image/jpeg,image/gif,image/webp");if(!f)return;if(f.size>4e6){KIT.toast("Зображення завелике (до 4 МБ)");return}
+  const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+  const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;if(w>500){h=Math.round(h*500/w);w=500}
+    /* стискаємо великі фото */let src=url;if(f.size>600e3){const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);src=c.toDataURL("image/jpeg",.85)}
+    cmd("insertHTML",`<img alt="${KIT.esc(f.name)}" width="${w}" height="${h}" src="${src}">`)};im.src=url};
+let selImg=null;
+doc.addEventListener("click",e=>{doc.querySelectorAll("img.sel").forEach(i=>i.classList.remove("sel"));selImg=e.target.tagName==="IMG"?e.target:null;if(selImg){selImg.classList.add("sel");$("#iW").textContent=selImg.width+" px";tab("ins")}$("#imgTools").classList.toggle("on",!!selImg)});
+function resizeImg(k){if(!selImg)return;const w=Math.max(30,Math.min(700,Math.round(selImg.width*k)));const r=selImg.naturalHeight&&selImg.naturalWidth?selImg.naturalHeight/selImg.naturalWidth:selImg.height/selImg.width;selImg.setAttribute("width",w);selImg.setAttribute("height",Math.round(w*r));$("#iW").textContent=w+" px";persist()}
+$("#iSm").onclick=()=>resizeImg(0.85);$("#iLg").onclick=()=>resizeImg(1.18);
+function alignImg(a){if(!selImg)return;let p=selImg.parentElement;if(p===doc||p.tagName==="TD"||p.tagName==="TH"){const n=document.createElement("p");selImg.before(n);n.append(selImg);p=n}p.style.textAlign=a;persist()}
+$("#iL").onclick=()=>alignImg("left");$("#iC").onclick=()=>alignImg("center");$("#iR").onclick=()=>alignImg("right");
+$("#iDel").onclick=()=>{if(selImg){selImg.remove();selImg=null;$("#imgTools").classList.remove("on");persist()}};
+/* посилання, символи, лінія, розрив */
+$("#bLink").onclick=()=>{restore();$("#lTxt").value=getSelection().toString();$("#lUrl").value="";$("#dLink").showModal();setTimeout(()=>$("#lUrl").focus(),50)};
+$("#dLink").addEventListener("close",()=>{if($("#dLink").returnValue!=="ok")return;let u=$("#lUrl").value.trim();if(!u)return;if(!/^(https?:|mailto:)/i.test(u))u="https://"+u;const t=$("#lTxt").value.trim()||u;
+  restore();lastEl.focus();const s=getSelection();if(s.toString()===t&&!s.isCollapsed)document.execCommand("createLink",false,u);else document.execCommand("insertHTML",false,`<a href="${KIT.esc(u)}">${KIT.esc(t)}</a>&nbsp;`);persist()});
+$("#syms").innerHTML=SYMS.map(s=>`<button type="button">${s}</button>`).join("")+'<button type="button">№</button>';
+$("#syms").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#dSym").close();cmd("insertText",b.textContent)};
+$("#bSym").onclick=()=>$("#dSym").showModal();
+$("#bHr").addEventListener("mousedown",e=>{e.preventDefault();cmd("insertHorizontalRule")});
+$("#bBreak").addEventListener("mousedown",e=>{e.preventDefault();cmd("insertHTML",'<span class="pbreak" contenteditable="false"></span><p><br></p>')});
 $("#bHF").onclick=()=>{const on=hdr.classList.toggle("off");ftr.classList.toggle("off",on);if(!on)hdr.focus();persist()};
-$("#bPg").addEventListener("mousedown",e=>{e.preventDefault();if(lastEl!==ftr&&lastEl!==hdr){KIT.toast("Спершу клацни в колонтитул");return}cmd("insertHTML",'<span class="pgn" contenteditable="false">1</span>&nbsp;')});
-/* ---------- злиття ---------- */
+$("#bPg").addEventListener("mousedown",e=>{e.preventDefault();if(lastEl!==ftr&&lastEl!==hdr){if(hdr.classList.contains("off")){hdr.classList.remove("off");ftr.classList.remove("off")}KIT.toast("Клацни в колонтитул і натисни «№ стор.» ще раз");return}cmd("insertHTML",'<span class="pgn" contenteditable="false">1</span>&nbsp;')});
+$("#bDate").addEventListener("mousedown",e=>{e.preventDefault();cmd("insertText",new Date().toLocaleDateString("uk-UA",{day:"2-digit",month:"2-digit",year:"numeric"}))});
+/* знайти й замінити */
+function clearMarks(){doc.querySelectorAll("mark.find").forEach(m=>m.replaceWith(...m.childNodes));doc.normalize()}
+function findAll(mark){clearMarks();const q=$("#fFind").value;if(!q)return 0;const cs=$("#fCase").checked,re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),cs?"g":"gi");let n=0;
+  const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);const nodes=[];let x;while(x=w.nextNode())nodes.push(x);
+  nodes.forEach(t=>{const v=t.nodeValue;if(!re.test(v))return;re.lastIndex=0;if(!mark){n+=(v.match(re)||[]).length;return}const fr=document.createDocumentFragment();let last=0;v.replace(re,(m,i)=>{fr.append(v.slice(last,i));const mk=document.createElement("mark");mk.className="find";mk.textContent=m;fr.append(mk);last=i+m.length;n++;return m});fr.append(v.slice(last));t.replaceWith(fr)});return n}
+$("#bFind").onclick=()=>{restore();const s=getSelection().toString();if(s&&s.length<40)$("#fFind").value=s;$("#fMsg").textContent="";$("#dFind").showModal()};
+$("#fFindB").onclick=()=>{const n=findAll(true);$("#fMsg").textContent=n?`Знайдено: ${n}`:"Нічого не знайдено"};
+$("#fReplB").onclick=()=>{clearMarks();const q=$("#fFind").value,r=$("#fRepl").value;if(!q)return;const cs=$("#fCase").checked,re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),cs?"g":"gi");let n=0;
+  const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);const nodes=[];let x;while(x=w.nextNode())nodes.push(x);nodes.forEach(t=>{const v=t.nodeValue,nv=v.replace(re,()=>{n++;return r});if(nv!==v)t.nodeValue=nv});
+  $("#fMsg").textContent=n?`Замінено: ${n}`:"Нічого не знайдено";if(n){st.replaced+=n;persist()}};
+$("#fClose").onclick=()=>{clearMarks();$("#dFind").close()};$("#dFind").addEventListener("close",clearMarks);
+/* статистика */
+function stats(){const t=doc.textContent||"";const w=t.trim()?t.trim().split(/\s+/).filter(x=>/[\p{L}\d]/u.test(x)).length:0;$("#stW").textContent="Слів: "+w;$("#stC").textContent="Символів: "+t.replace(/\n/g,"").length;
+  const pages=Math.max(1,doc.querySelectorAll(".pbreak").length+Math.ceil(doc.scrollHeight/(lay.land?700:1000)));$("#stPg").textContent="Сторінок: ~"+pages;return{w,c:t.length,cn:t.replace(/\s/g,"").length,p:doc.querySelectorAll("p,h1,h2,h3,li").length,pages}}
+$("#bCount").onclick=()=>{const s=stats();$("#cBody").innerHTML=`<p>Сторінок: ~${s.pages}<br>Слів: ${s.w}<br>Символів (з пробілами): ${s.c}<br>Символів (без пробілів): ${s.cn}<br>Абзаців: ${s.p}</p>`;$("#dCount").showModal()};
+$("#cSpell").onchange=e=>{doc.spellcheck=e.target.checked};
+/* макет */
+function applyLay(){page.classList.toggle("land",lay.land);page.classList.remove("narrow","wide");if(lay.margins!=="normal")page.classList.add(lay.margins);$("#oPor").classList.toggle("act",!lay.land);$("#oLan").classList.toggle("act",lay.land);$$("[data-m]").forEach(b=>b.classList.toggle("act",b.dataset.m===lay.margins))}
+$("#oPor").onclick=()=>{lay.land=false;applyLay();persist()};$("#oLan").onclick=()=>{lay.land=true;applyLay();persist()};
+$$("[data-m]").forEach(b=>b.onclick=()=>{lay.margins=b.dataset.m;applyLay();persist()});
+$("#zoom").onchange=e=>{const z=+e.target.value;$("#zoomw").style.transform=z===1?"":`scale(${z})`;$("#zoomw").style.marginBottom=z>1?((z-1)*page.offsetHeight)+"px":""};
+/* вкладки стрічки */
+function tab(t){$$(".rtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$$(".rib").forEach(r=>r.classList.toggle("on",r.id==="r-"+t))}
+$$(".rtabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+/* злиття */
 function renderM(rows){$("#mt tbody").innerHTML=rows.map(r=>`<tr><td contenteditable="true">${KIT.esc(r[0])}</td><td contenteditable="true">${KIT.esc(r[1])}</td></tr>`).join("")}
 function readM(){return[...$("#mt tbody").rows].map(r=>[r.cells[0].textContent.trim(),r.cells[1].textContent.trim()])}
 $("#mt").addEventListener("input",persist);
 $("#mAdd").onclick=()=>{renderM([...readM(),["",""]]);persist();$("#mt tbody tr:last-child td").focus()};
 function field(f){if(lastEl!==doc){restore()}if(!lastRange||!doc.contains(lastRange.commonAncestorContainer)){KIT.toast("Спершу постав курсор у текст документа");return}cmd("insertHTML",`<span class="fld" contenteditable="false" data-f="${f}">«${f}»</span>&nbsp;`)}
-$("#fName").addEventListener("mousedown",e=>{e.preventDefault();field("Ім'я")});$("#fCls").addEventListener("mousedown",e=>{e.preventDefault();field("Клас")});
+$("#fNameF").addEventListener("mousedown",e=>{e.preventDefault();field("Ім'я")});$("#fCls").addEventListener("mousedown",e=>{e.preventDefault();field("Клас")});
 $("#mRun").onclick=()=>{const rows=readM().filter(r=>r[0]);if(!doc.querySelector(".fld")){KIT.toast("Додай у документ хоча б одне поле злиття");return}
   $("#letters").innerHTML=rows.map(r=>{const c=doc.cloneNode(true);c.querySelectorAll(".fld").forEach(f=>f.replaceWith(f.dataset.f==="Клас"?r[1]:r[0]));c.removeAttribute("contenteditable");return`<div class="lt">${c.innerHTML}</div>`}).join("");
   st.merged=rows.length;persist();$("#dLet").showModal();KIT.toast("Створено листів: "+rows.length)};
-/* ---------- збереження ---------- */
-$("#bSave").onclick=()=>{const html=`<html><head><meta charset="utf-8"><title>Документ</title></head><body>${hdr.classList.contains("off")?"":"<div style='color:#555'>"+hdr.innerHTML+"</div><hr>"}${doc.innerHTML}${ftr.classList.contains("off")?"":"<hr><div style='color:#555'>"+ftr.innerHTML+"</div>"}</body></html>`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+html],{type:"application/msword"}));a.download="dokument.doc";a.click();st.saved=true;persist();KIT.toast("Файл dokument.doc збережено")};
-$("#bPrint").onclick=()=>{const w=window.open("","_blank");if(!w)return;w.document.write(`<html><head><meta charset="utf-8"><title>Документ</title><style>body{font:16px/1.5 'Times New Roman',serif;margin:2cm}h1{font:700 28px Arial}h2{font:700 21px Arial}table{border-collapse:collapse;width:100%}td{border:1px solid #888;padding:4px}.fld{background:#fff3c4}</style></head><body>${hdr.classList.contains("off")?"":"<div style='color:#555'>"+hdr.innerHTML+"</div><hr>"}${doc.innerHTML}${ftr.classList.contains("off")?"":"<hr><div style='color:#555'>"+ftr.innerHTML+"</div>"}<script>print()<\/script></body></html>`);w.document.close()};
-KIT.start({id:"dokument",title:"ДокументЛаб",sub:"текстовий редактор",cls:5,sets:SETS,onSet(k,fresh){
-  const S=START[k],d=!fresh&&KIT.load(null);
-  doc.innerHTML=d?d.html:S.html;hdr.innerHTML=d?d.h:"";ftr.innerHTML=d?d.f:"";
-  const hon=d?d.hon:false;hdr.classList.toggle("off",!hon);ftr.classList.toggle("off",!hon);
-  st=d&&d.st?{merged:d.st.merged||0,saved:!!d.st.saved}:{merged:0,saved:false};
+/* ---------- файл ---------- */
+function setDoc(html,h,f,hon){doc.innerHTML=html||"";hdr.innerHTML=h||"";ftr.innerHTML=f||"";hdr.classList.toggle("off",!hon);ftr.classList.toggle("off",!hon);clearMarks();selImg=null;$("#imgTools").classList.remove("on")}
+$("#bNew").onclick=()=>{if((doc.textContent.trim()||doc.querySelector("img,table"))&&!confirm("Створити новий порожній документ? Поточний текст зникне (збережи його спершу як .docx)."))return;
+  setDoc("","","",false);$("#fName").value="Документ1";lay={land:false,margins:"normal"};applyLay();st.saved=false;st.savedName="";persist();doc.focus();KIT.toast("Новий документ")};
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(!f)return;
+  if(/\.doc$/i.test(f.name)){KIT.toast("Старий формат .doc не підтримується — збережи його у Word як .docx",4000);return}
+  if((doc.textContent.trim()||doc.querySelector("img,table"))&&!confirm("Відкрити «"+f.name+"»? Поточний документ буде замінено."))return;
+  try{KIT.toast("Відкриваю…");const r=await DOCX.open(f);const hon=!!(r.header||r.footer);setDoc(r.html,r.header,r.footer,hon);lay={land:r.landscape,margins:r.margins};applyLay();
+    $("#fName").value=f.name.replace(/\.docx$/i,"");st.opened=true;persist();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}};
+async function saveDocx(){clearMarks();const name=OZIP.safeName($("#fName").value,"Документ1");$("#fName").value=name;
+  try{const cl=doc.cloneNode(true);cl.querySelectorAll("img.sel").forEach(i=>i.classList.remove("sel"));cl.querySelectorAll(".cur").forEach(i=>i.classList.remove("cur"));
+    const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;top:0;width:700px";holder.append(cl);document.body.append(holder);
+    const blob=await DOCX.save({body:cl,header:hdr.classList.contains("off")?null:hdr,footer:ftr.classList.contains("off")?null:ftr,landscape:lay.land,margins:lay.margins,title:name});holder.remove();
+    OZIP.download(blob,name+".docx");st.saved=true;st.savedName=name;persist();KIT.toast("Збережено: "+name+".docx — знайди файл у «Завантаженнях»",3500)}catch(e){console.error(e);alert("Не вдалося зберегти: "+e.message)}}
+$("#bSave").onclick=saveDocx;
+$("#bPrint").onclick=()=>{clearMarks();window.print()};
+const fitName=()=>{$("#fName").style.width=Math.max(90,Math.min(320,$("#fName").value.length*9+24))+"px"};$("#fName").addEventListener("input",()=>{fitName();persist()});new MutationObserver(fitName);setInterval(fitName,1000);
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;if(!m)return;
+  if(k==="s"){e.preventDefault();saveDocx()}else if(k==="h"){e.preventDefault();$("#bFind").click()}else if(k==="k"){e.preventDefault();$("#bLink").click()}
+  else if(k==="o"){e.preventDefault();$("#bOpen").click()}else if(k==="enter"&&doc.contains(document.activeElement)){e.preventDefault();$("#bBreak").dispatchEvent(new MouseEvent("mousedown"))}
+  else if(["e","l","r","j"].includes(k)&&[doc,hdr,ftr].includes(document.activeElement)){e.preventDefault();document.execCommand({e:"justifyCenter",l:"justifyLeft",r:"justifyRight",j:"justifyFull"}[k]);persist()}});
+/* Tab у таблиці — наступна клітинка (в останній — новий рядок); Tab у тексті — відступ */
+doc.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const s=getSelection();if(!s.rangeCount)return;let n=s.anchorNode;n=n&&(n.nodeType===3?n.parentElement:n);const cell=n&&n.closest("td,th");
+  if(cell&&doc.contains(cell)){e.preventDefault();const all=[...cell.closest("table").querySelectorAll("td,th")];let i=all.indexOf(cell)+(e.shiftKey?-1:1);
+    if(i>=all.length){curCell=cell;$("#tRowA").click();i=all.length}const next=[...cell.closest("table").querySelectorAll("td,th")][Math.max(0,i)];
+    const r=document.createRange();r.selectNodeContents(next);r.collapse(false);s.removeAllRanges();s.addRange(r);return}
+  if(n&&n.closest("li")){e.preventDefault();document.execCommand(e.shiftKey?"outdent":"indent");persist();return}
+  e.preventDefault();document.execCommand("insertText",false,"\u00a0\u00a0\u00a0\u00a0")});
+/* вставлення з буфера — без чужих стилів сторінок */
+doc.addEventListener("paste",e=>{const h=e.clipboardData&&e.clipboardData.getData("text/html");if(!h)return;e.preventDefault();const t=document.createElement("div");t.innerHTML=h;
+  t.querySelectorAll("script,style,meta,link,iframe,object").forEach(x=>x.remove());t.querySelectorAll("*").forEach(x=>{[...x.attributes].forEach(a=>{if(!/^(href|src|colspan|rowspan|width|height|alt)$/.test(a.name))x.removeAttribute(a.name)})});document.execCommand("insertHTML",false,t.innerHTML);persist()});
+KIT.start({id:"dokument",title:"ДокументЛаб",sub:"текстовий редактор (як Word)",cls:5,sets:SETS,onSet(k,fresh){
+  const S=START[k]||{html:""},d=!fresh&&KIT.load(null);
+  setDoc(d?d.html:S.html,d?d.h:"",d?d.f:"",d?d.hon:false);
+  $("#fName").value=d&&d.name?d.name:"Документ1";lay=d&&d.lay?d.lay:{land:false,margins:"normal"};applyLay();
+  st=d&&d.st?{merged:d.st.merged||0,saved:!!d.st.saved,savedName:d.st.savedName||"",opened:!!d.st.opened,replaced:d.st.replaced||0}:{merged:0,saved:false,savedName:"",opened:false,replaced:0};
   $("#merge").hidden=!S.merge;renderM(d&&d.st&&d.st.mdata&&d.st.mdata.length?d.st.mdata:(S.mdata||[]));
-  $("#bHF").hidden=!S.hf;$("#bPg").hidden=!S.hf;lastRange=null;lastEl=doc;if(!d)persist();}});
+  lastRange=null;lastEl=doc;stats();if(!d)persist();}});
 </script>
 </body></html>

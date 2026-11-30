@@ -21,10 +21,20 @@
 
 /* Кнопка «На головну» для сторінок уроків, завдань і ігор без спільної шапки */
 (function(){var f=function(){if(document.querySelector("header.un")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
- if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");return (h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))&&a.offsetParent!==null}))return;
+ /* пропускаємо лише якщо посилання на головну вже видно вгорі екрана */
+ if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");if(!(h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))||a.offsetParent===null)return false;var r=a.getBoundingClientRect();return r.top<120&&r.bottom>0&&getComputedStyle(a).position==="fixed"||r.top+scrollY<160}))return;
  var a=document.createElement("a");a.id="uHome";a.href="/";a.textContent="🏠";a.title="На головну сторінку";a.setAttribute("aria-label","На головну сторінку");
  var kt=document.querySelector(".k-top .k-timer");
  if(kt){a.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;font:700 17px/1 system-ui,sans-serif;text-decoration:none;margin-right:6px";kt.before(a)}
+ else if(document.querySelector("#bVoice,#bMap,#bSnd")){var tb=document.querySelector("#bVoice,#bMap,#bSnd");a.textContent="🏠 Головна";a.style.cssText="display:inline-flex;align-items:center;gap:3px;padding:5px 11px;border-radius:999px;border:0;background:#fff;color:#1b1e28;font:800 14px/1.2 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 4px #0003;margin-right:4px";tb.parentNode.insertBefore(a,tb)}
+ else if(!(function(){/* чи вільний лівий верхній кут: не перекриваємо кнопки й поля сторінки */var pts=[[14,14],[60,14],[110,14],[14,34],[110,34]];for(var i=0;i<pts.length;i++){var e=document.elementFromPoint(pts[i][0],pts[i][1]);if(e&&e.closest&&e.closest("a,button,input,select,textarea,canvas,[role=button],[onclick]"))return true}return false})()){
+  a.textContent="🏠 На головну";a.style.cssText="position:fixed;left:10px;top:10px;z-index:9998;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;border:1px solid #0002;background:#ffffffee;color:#1b1e28;font:800 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px #0003;backdrop-filter:blur(4px)";
+  var mq=function(){a.textContent=innerWidth<560?"🏠":"🏠 На головну";a.style.padding=innerWidth<560?"8px 10px":"7px 13px"};mq();addEventListener("resize",mq);
+  /* якщо під кнопкою текст сторінки — відсуваємо сторінку вниз, щоб нічого не перекривати */
+  var under=false,bw=innerWidth<560?50:150;[[14,18],[bw/2,18],[bw,18],[14,40],[bw,40]].forEach(function(q){var e=document.elementFromPoint(q[0],q[1]);if(e&&e!==document.body&&e!==document.documentElement&&(e.innerText||"").trim()&&e.children.length<4)under=true});
+  var bs=getComputedStyle(document.body),locked=/hidden/.test(bs.overflow+getComputedStyle(document.documentElement).overflow);
+  if(under&&!locked){document.body.style.paddingTop=(parseFloat(bs.paddingTop)||0)+46+"px";a.style.position="absolute"}
+  (document.body||document.documentElement).appendChild(a)}
  else{a.style.cssText="position:fixed;left:0;top:calc(40% - 44px);z-index:9998;display:flex;align-items:center;justify-content:center;width:32px;height:38px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffd9;color:#1b1e28;font:700 18px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0002;opacity:.75";a.onmouseenter=function(){a.style.opacity=1};a.onmouseleave=function(){a.style.opacity=.75};if(!document.getElementById("uFs"))a.style.top="40%";(document.body||document.documentElement).appendChild(a)}
  var st=document.createElement("style");st.textContent="@media print{#uHome{display:none!important}}html.kbd-open #uHome{visibility:hidden}";document.head.appendChild(st)};
  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f()})();

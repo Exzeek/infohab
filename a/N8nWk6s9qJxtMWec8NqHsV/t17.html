@@ -375,12 +375,18 @@ if('speechSynthesis' in window){pickVoice(); speechSynthesis.onvoiceschanged=pic
 function plain(t){return String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim();}
 const AUD=window.AUD||{};let curA=null;
 let spSeq=0;
-function speak(t,force){
+/* озвучка: наступна фраза не перебиває пояснення правильної відповіді, а чекає, поки воно договориться */
+let spProt=false,spWaitId=0;
+function spBusy(){return !!(curA&&!curA.paused&&!curA.ended)||('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending))||Date.now()-(window.__spGap||0)<450}
+function speak(t,force){const prot=Date.now()-(window.__fbT||0)<120;
+  if(!force&&spProt&&spBusy()){const id=++spWaitId,t0=Date.now();const w=()=>{if(id!==spWaitId)return;if(spBusy()&&Date.now()-t0<20000)return setTimeout(w,150);spProt=false;speak0(t,force)};setTimeout(w,150);return}
+  spWaitId++;spProt=prot&&!force;speak0(t,force)}
+function speak0(t,force){
   if(!(voiceOn||force))return;
   if(curA){curA.pause();curA=null;} if('speechSynthesis' in window)speechSynthesis.cancel();
   const L=(Array.isArray(t)?t:[t]).filter(Boolean);const my=++spSeq;
   const play=i=>{if(i>=L.length||my!==spSeq)return;const b=AUD[L[i]];
-    if(b){curA=new Audio('data:audio/mpeg;base64,'+b);curA.onended=()=>setTimeout(()=>play(i+1),250);curA.play().catch(()=>{});}
+    if(b){curA=new Audio('data:audio/mpeg;base64,'+b);curA.onended=()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)};curA.play().catch(()=>{});}
     else{speakTTS(L[i],force);}};
   play(0);}
 function speakTTS(t,force){
@@ -414,7 +420,7 @@ const pct=()=>Math.min(100,Math.round(10+90*(S.got||0)/TOTAL));
 function drawBatt(){const p=pct();$('#battFill').style.width=p+'%';$('#battPct').textContent=p+'%';$('#batt').classList.toggle('full',p>=100);}
 function addStar(){S.got=Math.min(TOTAL,(S.got||0)+1);save();drawBatt();
   if(!reduce)$('#batt').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});}
-let factT;function fact(t){const f=$('#fact');f.innerHTML=t;f.classList.add('on');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('on'),4200);}
+let factT;function fact(t){if(/^\s*[✅✨]/.test(String(t)))window.__fbT=Date.now();const f=$('#fact');f.innerHTML=t;f.classList.add('on');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('on'),4200);}
 
 /* ---------- hint hand ---------- */
 const hand=$('#hand');let idleT=null,hintFn=null;

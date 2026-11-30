@@ -1,0 +1,136 @@
+# Статичний блок «Про цей матеріал» для сторінок a/<id>/.
+# Навіщо: движок уроку малює все в порожній <div id="app"> через JS, тому в HTML,
+# який першим отримує Google, немає ані тексту, ані посилань → 300 сторінок висіли
+# у Search Console як «Виявлено – наразі не проіндексовано».
+# Блок видимий (внизу сторінки), корисний учителю і містить: крихти, опис, сюжет,
+# ключові поняття з карток, сторінки підручника, сусідні теми розділу.
+# Потребує /tmp/topics.json (rebuild.sh), /tmp/meta.json (seo_meta.py), /tmp/Ls.json (extract_L.js).
+# Ідемпотентний: блок між <!--seobody--> і <!--/seobody--> перезаписується.
+import json, re, os, html
+os.chdir('/home/claude/infohab')
+E = lambda s: html.escape(str(s), quote=True)
+D = json.load(open('/tmp/topics.json')); T = D['T']; S = D['S']
+M = json.load(open('/tmp/meta.json'))
+LS = json.load(open('/tmp/Ls.json')) if os.path.exists('/tmp/Ls.json') else {}
+
+CL = {0: ('instrumenty', 'Інструменти для уроку'), 1: ('chytannia', 'Читання'), 2: ('2-klas', '2 клас'), 3: ('3-klas', '3 клас'),
+      4: ('4-klas', '4 клас'), 5: ('5-klas', '5 клас'), 6: ('6-klas', '6 клас'), 7: ('7-klas', '7 клас'), 8: ('8-klas', '8 клас'),
+      9: ('9-klas', '9 клас'), 10: ('10-11-klas', '10–11 клас'), 12: ('matematyka', 'Математика')}
+SECSLUG = {'g': 'ihry', 'p': 'praktychni', 'a': 'uroky', 'x': 'pidsumok'}
+def sslug(r): return f'rozdil-{r}' if isinstance(r, int) else SECSLUG.get(r, str(r))
+def secname(k, r):
+    for s in S.get(str(k), []):
+        if str(s[0]) == str(r): return s[1]
+    return None
+def clean(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(s or ''))).strip()
+def aid(u):
+    m = re.match(r'(?:\.\./|/)?a/([A-Za-z0-9]+)/', u or ''); return m.group(1) if m else None
+
+# де використовується кожна сторінка + порядок тем у розділі
+uses, order = {}, {}
+for t in T:
+    for r in t.get('res', []):
+        i = aid(r.get('url'))
+        if not i: continue
+        uses.setdefault(i, []).append((t, r))
+        if r.get('who') != 't' and r.get('kind') != 'Архів':
+            order.setdefault((t['k'], t['r']), [])
+            if i not in [x[0] for x in order[(t['k'], t['r'])]]:
+                order[(t['k'], t['r'])].append((i, clean(t['title']), clean(r.get('label'))))
+
+CSS = ('<style>.uis{box-sizing:border-box;max-width:860px;margin:40px auto 24px;padding:20px 22px;border:1px solid #e3e6ee;border-radius:16px;'
+       'font:15px/1.55 Nunito,system-ui,sans-serif;color:#41475a;background:#fff;text-align:left}'
+       '.uis a{color:#5b3cc4}.uis h2{font:800 19px/1.3 Nunito,system-ui,sans-serif;color:#1b1e28;margin:6px 0 8px}'
+       '.uis h3{font:800 15px Nunito,system-ui,sans-serif;color:#1b1e28;margin:16px 0 6px}'
+       '.uis .bc{font-size:13px;color:#7a8091}.uis .bc a{color:#7a8091}.uis b{color:#1b1e28}'
+       '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:2px 0}.uis li[aria-current]{font-weight:800}.uis .nx{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}'
+       '@media (prefers-color-scheme:dark){.uis{color:#b9bfce;border-color:#2c3142;background:#151924}.uis h2,.uis h3,.uis b{color:#eef0f6}.uis a{color:#a99bff}}</style>')
+
+def block(i):
+    m = M.get(i); us = uses.get(i, [])
+    if not m or m.get('noindex'): return None
+    studs = [x for x in us if x[1].get('who') != 't' and x[1].get('kind') != 'Архів'] or us
+    L = LS.get(i) or {}
+    if L.get('_err'): L = {}
+    p = []
+    ctx = studs[0] if studs else None
+    # крихти
+    bc = ['<a href="/">Головна</a>']
+    if ctx and ctx[0]['k'] in CL:
+        k, r = ctx[0]['k'], ctx[0]['r']; slug, cname = CL[k]
+        bc.append(f'<a href="/{slug}/">{E(cname)}</a>')
+        sn = secname(k, r)
+        if sn and os.path.exists(f'{slug}/{sslug(r)}/index.html'):
+            bc.append(f'<a href="/{slug}/{sslug(r)}/">{E(("Розділ %s. " % r) if isinstance(r, int) else "")}{E(sn)}</a>')
+    else:
+        bc.append('<a href="/vse/">Усі матеріали</a>')
+    p.append('<nav class="bc" aria-label="Навігація">' + ' › '.join(bc) + '</nav>')
+    p.append(f'<h2>{E(m["name"])}</h2>')
+    p.append(f'<p>{E(m["desc"])}</p>')
+    story = clean(L.get('story'))
+    if story: p.append(f'<p>{E(story)}</p>')
+    # що всередині
+    items = []
+    if L:
+        n_ex, n_w = len(L.get('ex') or []), len(L.get('warm') or [])
+        ms = L.get('mission') or {}
+        if n_w: items.append(f'розминка на повторення ({n_w} питання)')
+        if L.get('cards'): items.append(f'картки з поняттями ({len(L["cards"])})')
+        if n_ex: items.append(f'{n_ex} інтерактивних вправ із різними варіантами при кожному проходженні')
+        if ms.get('title'): items.append(f'місія «{clean(ms["title"])}»' + (f' — {clean(ms.get("format"))}' if ms.get('format') else ''))
+        items.append('оцінка з урахуванням часу й помилок, результат можна надіслати вчителю')
+    else:
+        for t, r in studs[:4]:
+            lab = clean(r.get('label'))
+            if lab and lab not in items: items.append(lab)
+    if items:
+        p.append('<h3>Що всередині</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in items) + '</ul>')
+    cards = L.get('cards') or []
+    if cards:
+        p.append('<h3>Ключові поняття</h3><ul>' + ''.join(
+            f'<li><b>{E(clean(c[0]))}</b> — {E(clean(c[1]))}</li>' for c in cards[:15] if isinstance(c, list) and len(c) >= 2) + '</ul>')
+    if L.get('pages'):
+        p.append(f'<p>За підручником «Інформатика» (Біос), {E(L.get("grade") or (ctx[0]["k"] if ctx else ""))} клас, с. {E(L["pages"])}. '
+                 'Працює в браузері на комп\'ютері, планшеті й телефоні — без реєстрації.</p>')
+    # інші контексти (ігри для кількох класів)
+    others = [(t, r) for t, r in studs[1:] if t['k'] in CL]
+    if others:
+        seen = set(); li = []
+        for t, r in others:
+            key = (t['k'], t['r'])
+            if key in seen: continue
+            seen.add(key); slug, cname = CL[t['k']]; sn = secname(t['k'], t['r'])
+            li.append(f'<li><a href="/{slug}/{sslug(t["r"])}/">{E(cname)}' + (f' — {E(sn)}' if sn else '') + f'</a>: {E(clean(t["title"]))}</li>')
+        if li: p.append('<h3>Також використовується</h3><ul>' + ''.join(li[:8]) + '</ul>')
+    # сусідні теми розділу
+    if ctx:
+        lst = order.get((ctx[0]['k'], ctx[0]['r']), [])
+        ids = [x[0] for x in lst]
+        if len(lst) > 1:
+            li = []
+            for j, tt, lab in lst[:20]:
+                name = tt if tt else lab
+                li.append(f'<li aria-current="page">{E(name)}</li>' if j == i else f'<li><a href="/a/{j}/">{E(name)}</a></li>')
+            p.append('<h3>Інші теми розділу</h3><ul>' + ''.join(li) + '</ul>')
+            if i in ids:
+                x = ids.index(i); nx = []
+                if x > 0: nx.append(f'<a href="/a/{ids[x-1]}/" rel="prev">← {E(lst[x-1][1])}</a>')
+                if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(lst[x+1][1])} →</a>')
+                if nx: p.append('<div class="nx">' + ''.join(nx) + '</div>')
+    p.append('<p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p>')
+    return '<!--seobody-->' + CSS + '<section class="uis" aria-label="Про цей матеріал">' + ''.join(p) + '</section><!--/seobody-->'
+
+n = skip = 0
+for i in sorted(os.listdir('a')):
+    f = f'a/{i}/index.html'
+    if not os.path.isfile(f): continue
+    s = open(f, encoding='utf8').read()
+    s2 = re.sub(r'<!--seobody-->.*?<!--/seobody-->', '', s, flags=re.S)
+    b = block(i)
+    if b:
+        j = s2.rfind('</body>')  # останній: перші </body> бувають у JS-рядках (srcdoc, вправи з HTML)
+        s2 = s2[:j] + b + s2[j:] if j >= 0 else s2 + b
+        n += 1
+    else: skip += 1
+    if s2 != s: open(f, 'w', encoding='utf8').write(s2)
+print('seobody', n, 'skip', skip)

@@ -13,6 +13,8 @@ fs.writeFileSync("/tmp/res.json",JSON.stringify({res:out,sect:global.__S}));'
 python3 /home/claude/infohab/tools/islands_x.py >/dev/null
 python3 /home/claude/infohab/tools/seo_meta.py >/dev/null
 python3 /home/claude/infohab/tools/seo_inject.py >/dev/null
+node /home/claude/infohab/tools/extract_L.js /home/claude/infohab >/dev/null
+python3 /home/claude/infohab/tools/seo_body.py
 cp /home/claude/infohab/tools/data/codes.json /tmp/codes_prev.json
 python3 /home/claude/infohab/tools/codes.py >/dev/null
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
@@ -24,3 +26,4 @@ python3 /home/claude/infohab/tools/nav_apply.py
 python3 /home/claude/infohab/tools/env_index.py
 python3 /home/claude/infohab/tools/og_apply.py
 python3 /home/claude/infohab/tools/fonts_apply.py
+python3 /home/claude/infohab/tools/sitemap_lastmod.py

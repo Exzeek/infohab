@@ -22,11 +22,12 @@
 /* Кнопка «На головну» для сторінок уроків, завдань і ігор без спільної шапки */
 (function(){var f=function(){if(document.querySelector("header.un")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
  /* пропускаємо лише якщо посилання на головну вже видно вгорі екрана */
- if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");if(!(h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))||a.offsetParent===null)return false;var r=a.getBoundingClientRect();return r.top<120&&r.bottom>0&&getComputedStyle(a).position==="fixed"||r.top+scrollY<160}))return;
+ if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");if(a.closest("section.uis"))return false;if(!(h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))||a.offsetParent===null)return false;var r=a.getBoundingClientRect();return r.top<120&&r.bottom>0&&getComputedStyle(a).position==="fixed"||r.top+scrollY<160}))return;
  var a=document.createElement("a");a.id="uHome";a.href="/";a.textContent="🏠";a.title="На головну сторінку";a.setAttribute("aria-label","На головну сторінку");
  var kt=document.querySelector(".k-top .k-timer");
  if(kt){a.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;font:700 17px/1 system-ui,sans-serif;text-decoration:none;margin-right:6px";kt.before(a)}
  else if(document.querySelector("#bVoice,#bMap,#bSnd")){var tb=document.querySelector("#bVoice,#bMap,#bSnd");a.textContent="🏠 Головна";a.style.cssText="display:inline-flex;align-items:center;gap:3px;padding:5px 11px;border-radius:999px;border:0;background:#fff;color:#1b1e28;font:800 14px/1.2 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 4px #0003;margin-right:4px";tb.parentNode.insertBefore(a,tb)}
+ else if((function(){var hd=document.querySelector("body>header,header.top,.topbar");if(!hd)return false;var r=hd.getBoundingClientRect();return r.top<6&&r.height>=30&&r.height<=130&&r.width>innerWidth*0.8})()){var hd=document.querySelector("body>header,header.top,.topbar");a.textContent=innerWidth<560?"🏠":"🏠 Головна";a.style.cssText="display:inline-flex;align-items:center;gap:3px;padding:5px 11px;border-radius:999px;border:0;background:#fff;color:#1b1e28;font:800 14px/1.2 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 4px #0003;margin-right:8px;flex:none;vertical-align:middle";hd.insertBefore(a,hd.firstChild)}
  else if(!(function(){/* чи вільний лівий верхній кут: не перекриваємо кнопки й поля сторінки */var pts=[[14,14],[60,14],[110,14],[14,34],[110,34]];for(var i=0;i<pts.length;i++){var e=document.elementFromPoint(pts[i][0],pts[i][1]);if(e&&e.closest&&e.closest("a,button,input,select,textarea,canvas,[role=button],[onclick]"))return true}return false})()){
   a.textContent="🏠 На головну";a.style.cssText="position:fixed;left:10px;top:10px;z-index:9998;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;border:1px solid #0002;background:#ffffffee;color:#1b1e28;font:800 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px #0003;backdrop-filter:blur(4px)";
   var mq=function(){a.textContent=innerWidth<560?"🏠":"🏠 На головну";a.style.padding=innerWidth<560?"8px 10px":"7px 13px"};mq();addEventListener("resize",mq);
@@ -59,3 +60,14 @@ window.USPEAK_LOAD=load;
 function chk(){try{var L=[].slice.call(document.querySelectorAll('script[type="application/ld+json"]')).map(function(x){try{return JSON.parse(x.textContent)}catch(e){return{}}});
   for(var i=0;i<L.length;i++){var lv=L[i].educationalLevel;if(lv&&lv.length&&lv.every(function(v){return/^[234] клас/.test(v)})){load();return}}}catch(e){}}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk):chk()})();
+
+/* блок «Про цей матеріал» не повинен опинятися під ігровим полем (сторінки з position:absolute/fixed):
+   якщо його перекрито — переносимо під поле або ховаємо на повноекранних іграх */
+(function(){function fix(){var u=document.querySelector("section.uis");if(!u||u.dataset.fx)return;var s=u.querySelector("summary")||u;var r=s.getBoundingClientRect();if(!r.width)return;
+  var x=r.left+Math.min(20,r.width/2),y=r.top+r.height/2;if(y<0||y>innerHeight){/* поза екраном — перевіряємо прокруткою не будемо, дивимося на перекриття за координатами документа */}
+  var e=document.elementFromPoint(x,Math.max(1,Math.min(innerHeight-1,y)));if(!e||u.contains(e)||y<0||y>innerHeight)return;
+  var c=e;while(c&&c!==document.body){var p=getComputedStyle(c).position;if(p==="absolute"||p==="fixed")break;c=c.parentElement}
+  if(!c||c===document.body)return;u.dataset.fx=1;
+  if(getComputedStyle(c).position==="fixed"){u.style.display="none";return}
+  var b=c.getBoundingClientRect().bottom+scrollY;u.style.position="absolute";u.style.left="0";u.style.right="0";u.style.top=(b+16)+"px";u.style.zIndex="1"}
+ if(document.readyState==="complete")setTimeout(fix,600);else addEventListener("load",function(){setTimeout(fix,600)})})();

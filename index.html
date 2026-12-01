@@ -42,10 +42,11 @@
 .qrov .qr{width:min(60vh,420px);height:min(60vh,420px);margin:0 auto 12px;background:#fff}.qrov .qr svg{width:100%;height:100%;display:block}
 .qrov b{display:block;font:800 clamp(28px,6vw,54px)/1.1 ui-monospace,Menlo,monospace}.qrov p{margin:8px 0 14px;font-size:18px}
 .qrov button{font:800 16px inherit;padding:10px 20px;border-radius:12px;border:1px solid #ccd;background:#f3f4f8;cursor:pointer}
-.newb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#fff0f6,#f3f0ff);border:2px solid #c2255c;border-radius:16px;padding:10px 14px;margin:0 0 14px}
-.newb>span{font-size:26px}.newb p{margin:0;flex:1 1 220px}.newb .nb-go{background:#c2255c;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none}
+.newb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 100%;border-top:1px dashed var(--line);padding:8px 0 0;margin:2px 0 0;font-size:14px}.newb[hidden]{display:none}
+.newb>span{font-size:18px}.newb p{margin:0;flex:1 1 220px}.newb .nb-go{background:#c2255c;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;text-decoration:none;font-size:14px}
 .newb button{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1b1e28}.newb .nb-x{border:0;background:none;font-size:18px;padding:4px 8px}
-@media (prefers-color-scheme:dark){.newb{background:linear-gradient(135deg,#2a1622,#1f1a33);border-color:#f06595}.newb .nb-go{background:#f06595;color:#1b1e28}.newb button{background:#1b1e28;color:#eef0f5;border-color:#2c3040}}
+@media (prefers-color-scheme:dark){.newb{border-color:#2c3040}.newb .nb-go{background:#f06595;color:#1b1e28}.newb button{background:#1b1e28;color:#eef0f5;border-color:#2c3040}}
+.tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}.codebox .newb button,.codebox .newb .nb-fb{font:700 13px Nunito,sans-serif;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:auto;height:auto}.codebox .newb .nb-x{border:0;background:none;font-size:16px;padding:2px 6px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, вправи, ігри на великий екран і практичні проєкти з інформатики для 2–11 класів за підручниками Біос. Без реєстрації."><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
 <title>Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Безкоштовні інтерактивні уроки, вправи, ігри на великий екран і практичні проєкти з інформатики для 2–11 класів за підручниками Біос. Без реєстрації.">
@@ -254,7 +255,6 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     </div>
   </header>
 
-<div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
   <section class="tpan" id="tpan" hidden aria-label="Інструменти вчителя">
     <a class="tp" href="/pult/"><span>📡</span><b>Пульт уроку</b><small>Учні входять за кодом — бачите прогрес кожного наживо</small></a>
     <a class="tp" href="/konstruktor/"><span>🧩</span><b>Конструктор уроку</b><small>Зберіть заняття з блоків, проведіть на екрані з таймером</small></a>
@@ -274,6 +274,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     <label for="codeIn">Маєш код уроку чи гри?<small>3 цифри — урок (827 = 8 клас, тема 27), 4 цифри — гра, середовище чи проєкт, 5 цифр — живий урок, який учитель показав на екрані. <a href="kody/">Усі коди</a></small></label>
     <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
     <div class="msg" id="codeMsg" role="status"></div>
+    <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
   </div>
   <a class="liveban" id="liveBan" href="https://script.google.com/macros/s/AKfycbztFLbTQFgylh9B6Huokdc215jvFbO__SL2QS5vMfdMe3-HLtRAT-PJhF2RPOCPrnVU/exec" target="_blank" rel="noopener" hidden>
     <span class="lb-ic" aria-hidden="true">🏆</span>
@@ -294,16 +295,11 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <h2 id="showH">Спробуйте зараз</h2>
   <div class="shg">
     <a class="shc" href="/seredovyshcha/tablytsi/" style="--c:#2b8a3e"><i>📊</i><b>ТаблиціЛаб</b><span>Справжні формули SUM, IF, COUNTIF — сторінка сама рахує й перевіряє</span><small>5–9 клас · середовище</small></a>
-    <a class="shc" href="/seredovyshcha/pk/?set=b5" style="--c:#1c7ed6"><i>🖥️</i><b>Мій перший ПК і Браузер</b><span>Вікна, Пуск, налаштування й сайти шахраїв, які треба розпізнати</span><small>2–5 клас · середовище</small></a>
     <a class="shc" href="/ferma/" style="--c:#2b8a3e"><i>🌱</i><b>Цифрова ферма 3D</b><span>Теплиця з мікрозеленню: читай датчики й графіки, рахуй формулами, налаштуй автопілот «ЯКЩО… ТО…»</span><small>5–9 клас · дані й таблиці</small></a>
     <a class="shc" href="/fortetsia/" style="--c:#1c7ed6"><i>🏰</i><b>Кібер-фортеця 3D</b><span>Пропускай справжні листи, блокуй фішинг і віруси, перемагай шахрая «з банку» й діпфейк</span><small>4–9 клас · безпека в мережі</small></a>
     <a class="shc" href="/kosmos/" style="--c:#c2410c"><i>🚀</i><b>Космодиспетчер 3D</b><span>Склади програму з блоків, як у Scratch, і проведи марсохід через бурі й лабіринти</span><small>2–6 клас · алгоритми</small></a>
-    <a class="shc" href="/rybalka/" style="--c:#0b7285"><i>🎣</i><b>Рибалка 3D</b><span>Набери приманку — клює! Щоб витягнути рибу, швидко надрукуй текст</span><small>2–6 клас · гра на друк</small></a>
-    <a class="shc" href="/infobytva/" style="--c:#e8590c"><i>⚔️</i><b>Інфо-битва</b><span>Командна вікторина на проектор: оберіть розділи — гра збереться сама</span><small>на весь клас</small></a>
-    <a class="shc" href="/seredovyshcha/vektor/" style="--c:#7048e8"><i>✏️</i><b>ВекторЛаб</b><span>Фігури, вирівнювання, типографіка й клікабельний прототип</span><small>8 клас · середовище</small></a>
-    <a class="shc" href="/seredovyshcha/maliuvalka/" style="--c:#f08c00"><i>🖍️</i><b>Малювалка</b><span>Пензлі, заливка й розмальовка з автоперевіркою для малят</span><small>2 клас · середовище</small></a>
-    <a class="shc" href="/seredovyshcha/git/" style="--c:#c2255c"><i>🌿</i><b>Git-тренажер</b><span>Коміти, гілки й злиття — без встановлення програм</span><small>8 клас · середовище</small></a>
   </div>
+  <div class="row2 more"><a class="sb" href="/vse/?t=game">🎮 Усі ігри →</a><a class="sb" href="/seredovyshcha/">🧪 Усі середовища →</a></div>
   <h2>Як проходить урок</h2>
   <ol class="how">
     <li><b>🧩 Учитель збирає урок</b><span>У Конструкторі з готових вправ, ігор і середовищ — 2 хвилини.</span></li>
@@ -1359,6 +1355,7 @@ function overview(){
 }
 function render(){
   {const sh=document.getElementById("show");if(sh)sh.hidden=!(st.k==="all"&&!st.q);}
+  $("#tabs").hidden=st.k==="all";$("#tabs2").hidden=st.k==="all"&&st.mode!=="t";
   $("#m-s").setAttribute("aria-pressed",st.mode==="s");
   $("#m-t").setAttribute("aria-pressed",st.mode==="t");
   $("#liveBan").hidden = st.mode!=="t";

@@ -122,7 +122,7 @@ fetch("/site/catalog.json").then(r=>r.json()).then(j=>{CAT=j;const ks=[...new Se
 let IMP=null;
 function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");return decodeURIComponent(escape(atob(x)))}
 async function imp(){const m=location.hash.match(/d=([^&]+)/);if(!m)return;try{const d=JSON.parse(b64d(decodeURIComponent(m[1])));const BY={};CAT.forEach(x=>BY[x.i]=x);
- IMP={lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?{title:String(x[3]||"Своє завдання").slice(0,120)}:BY[x[0]]?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
+ IMP={lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?{title:String(x[3]||"Своє завдання").slice(0,120)}:BY[x[0]]&&BY[x[0]].w!=="t"?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
  $("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>Урок з Конструктора:</b> "+IMP.tasks.length+" завдань<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями"}catch(e){console.warn(e)}}
 (function(){const H=ls("pult-hist")||[],old=H.filter(x=>Date.now()-x.t>864e5);if(!old.length)return;ls("pult-hist",H.filter(x=>Date.now()-x.t<=864e5));old.forEach(x=>LIVE.api("s/"+x.c,"DELETE").catch(()=>{}))})();
 const P=ls("pult");if(P&&P.code&&!/d=/.test(location.hash))LIVE.api("s/"+P.code+"/meta").then(m=>{if(m)show(P.code);else ls("pult",null)}).catch(()=>{});

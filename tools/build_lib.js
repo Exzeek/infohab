@@ -27,22 +27,24 @@ for(const k of ORDER){
   const groups=[],GI={};
   for(const r of rs){
     const t=TYPE(r.kind),w=r.who==='t'?'t':'s';
-    const key=[r.r,r.t,strip(r.title),t,w].join('|');
+    const solo=t==='slides'&&/^(Острів|Сторінка|Зала) \d+ · /.test(r.label||'');
+    const key=[r.r,r.t,strip(r.title),t,w,solo?r.label:''].join('|');
     if(!(key in GI)){GI[key]=groups.length;groups.push({t,w,r0:r,items:[]})}
     groups[GI[key]].items.push(r);
   }
   for(const g of groups){
     const {t,w,r0}=g;cnt[t]=(cnt[t]||0)+1;kc[k]=(kc[k]||0)+1;
-    const sec=secName(k,r0.r),tt=strip(r0.title);
+    const sm=t==='slides'&&g.items.length===1&&/^((?:Острів|Сторінка|Зала) \d+) · (.+)$/.exec(strip(r0.label||''));
+    const sec=secName(k,r0.r),tt=sm?sm[2]:strip(r0.title);
     const topic=r0.t&&!/^(Середовище|Проєкт|Підсумок)$/.test(r0.t)&&r0.t!==r0.kind?`${strip(r0.t)} · `:'';
     const kinds=[...new Set(g.items.map(x=>x.kind))],kd=kinds.length===1?kinds[0]:(t==='ex'?'Уроки':TN[t][1]);
     const L=g.items.map(r=>{const ext=/^https?:/.test(r.url),href=ext?r.url:'/'+r.url,code=U['/'+r.url]||'',lb=strip(r.label||r.kind);
       CAT.push({i:fnv(r.url),k,y:t,n:r.kind,ti:tt,l:lb,u:href,c:code,w,s:sec});return {ext,href,code,lb,kind:r.kind}});
     const q=(tt+' '+kd+' '+sec+' '+L.map(x=>x.lb+' '+x.code+' '+x.kind).join(' ')).toLowerCase();
     const top=`<span class="top"><span class="kd">${TN[t][0]} ${esc(kd)}</span>${w==='t'?'<span class="tch">вчителю</span>':''}${L.length===1&&L[0].code?`<span class="kc">${L[0].code}</span>`:''}</span>`;
-    const foot=sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
+    const foot=sm?`<small>${esc(sm[1])} · ${esc(strip(r0.title))}</small>`:sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
     if(L.length===1){const x=L[0];
-      const f=t==='ex'?FMT(x.lb):'';const lbh=f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
+      const f=t==='ex'?FMT(x.lb):'';const lbh=sm?`<span class="lb">${/gamma/i.test(x.href)?'Gamma':'Canva'}-презентація</span>`:f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
       const ei=t==='env'?ENVI(tt):null;
       body+=`<a class="c t-${t}"${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN.env[0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
     else{

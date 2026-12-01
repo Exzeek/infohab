@@ -47,7 +47,7 @@ for(const k of ORDER){
       body+=`<a class="c t-${t}"${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN.env[0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
     else{
       const ej=t==='env'?ENVI(tt):null;
-      body+=`<div class="c multi t-${t}"${ej?` style="--tc:${ej[1]}"`:''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ej?ej[0]:TN[t][0]}</i>${ej?top.replace(TN.env[0],'<span class="ei">'+ej[0]+'</span>'):top}<b>${esc(tt)}</b><span class="sets">${L.map(x=>`<a href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span>${esc(kinds.length>1&&!x.lb.includes(x.kind)?x.kind+': '+x.lb:x.lb)}</span>${x.code?`<span class="kc">${x.code}</span>`:''}</a>`).join('')}</span>${foot}</div>`;}
+      body+=`<div class="c multi t-${t}"${ej?` style="--tc:${ej[1]}"`:''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ej?ej[0]:TN[t][0]}</i>${ej?top.replace(TN.env[0],'<span class="ei">'+ej[0]+'</span>'):top}<b>${esc(tt)}</b><span class="sets">${(()=>{const one=x=>`<a href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span>${esc(kinds.length>1&&!x.lb.includes(x.kind)?x.kind+': '+x.lb:x.lb)}</span>${x.code?`<span class="kc">${x.code}</span>`:''}</a>`;return L.length>7?L.slice(0,5).map(one).join('')+`<details class="more"><summary>Показати ще ${L.length-5} ▾</summary><span class="sets">${L.slice(5).map(one).join('')}</span></details>`:L.map(one).join('')})()}</span>${foot}</div>`;}
   }
   body+='</div></section>';
 }
@@ -96,6 +96,7 @@ section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px
 .c.t-env{border:2px solid var(--tc);border-radius:12px;padding-top:30px;background:linear-gradient(var(--tc) 0 22px,var(--s) 22px)}
 .c.t-env::before{content:"● ● ●";position:absolute;top:3px;left:10px;font-size:10px;letter-spacing:2px;color:#ffffffd0}.c.t-env::after{content:"тренажер";position:absolute;top:3px;right:10px;font:800 10px ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:.08em}.c.t-env .kd{color:var(--tc)}
 .c.t-env .sets a{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.c details.more summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--cc);padding:4px 2px;list-style:none}.c details.more summary::-webkit-details-marker{display:none}.c details.more[open] summary{margin-bottom:5px}
 .c.t-proj{--tc:#1971c2;border:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));border-top:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));background:repeating-linear-gradient(0deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),var(--s)}
 .c.t-proj .kd::after{content:" · окрема оцінка";font-weight:700}.c.t-proj .kd{color:var(--tc)}
 .c.t-slides{min-height:auto;border-top-width:2px;background:color-mix(in srgb,var(--s) 70%,var(--bg))}.c.t-slides b{font-size:14.5px}.c.t-slides .wm{font-size:56px}

@@ -10,6 +10,14 @@ const ORDER=[2,3,4,5,6,7,8,9,10,12,1,0];
 const TYPE=k=>/Середовище|Лабораторія|Тренажер|Інструмент/.test(k)?'env':/Гра|Квест|Пульт|Екран|Тренування/.test(k)?'game':/Проєкт|Практична|Творчий/.test(k)?'proj':/Слайди/.test(k)?'slides':/Урок|Картки|Тест|Читанка/.test(k)?'ex':'other';
 const TN={ex:['📘','Уроки й вправи'],game:['🎮','Ігри'],env:['🧪','Середовища'],proj:['🛠️','Проєкти й практичні'],slides:['🖥️','Презентації'],other:['📎','Матеріали']};
 const ENVI=t=>{const R=[[/Git/,'🌿','#2f9e44'],[/HTML|CSS/,'🌐','#e8590c'],[/Python/,'🐍','#1971c2'],[/сортуван/i,'📶','#7048e8'],[/Бджілка/,'🐝','#f59f00'],[/Браузер/,'🧭','#1c7ed6'],[/Вектор/,'✏️','#7048e8'],[/баз[аи]|БазаЛаб/i,'🗄️','#0c8599'],[/Дизайн/,'🎨','#d6336c'],[/Документ/,'📄','#1864ab'],[/Scratch/,'🐱','#f76707'],[/Логічн/,'🔀','#5f3dc4'],[/Micro:?Bit/i,'🔌','#2b8a3e'],[/блок-схем/i,'🔷','#1971c2'],[/Маленький комп/,'💻','#495057'],[/Малювалка/,'🖍️','#f08c00'],[/Мереж/,'🕸️','#0b7285'],[/Мишка/,'🖱️','#5c7cfa'],[/ПК/,'🖥️','#1c7ed6'],[/Пошт/,'✉️','#c2255c'],[/Презентац/,'🎞️','#e8590c'],[/Провідник/,'📁','#f59f00'],[/Рандом/,'🎲','#ae3ec9'],[/читання/i,'📖','#9c36b5'],[/кавомашин/i,'☕','#8d5524'],[/Таблиц/,'📊','#2b8a3e'],[/середовища й інструменти/,'🧰','#495057']];for(const [re,e,c] of R)if(re.test(t))return[e,c];return['🧪','#2b8a3e']};
+/* інструмент, у якому виконується практична чи проєкт */
+const TOOLR=[[/Paint/,'🎨','Paint','#e8590c'],[/Калькулятор/,'🧮','Калькулятор Windows','#495057'],[/Блокнот/,'📝','Блокнот','#1864ab'],[/Скретч|Scratch/,'🐱','Scratch','#f76707'],[/Writer/,'📄','браузер + LibreOffice Writer','#1864ab'],[/\bCalc\b/,'📊','LibreOffice Calc','#2b8a3e'],[/текстовий редактор/,'📄','текстовий редактор','#1864ab'],[/папки/,'📁','Провідник: папки й файли','#f59f00'],[/браузер\)/,'🧭','браузер','#1c7ed6'],[/Canva/,'🎨','Canva','#7048e8'],[/Wokwi/,'🔌','Wokwi — симулятор Arduino','#2b8a3e'],[/Blender/,'🧊','Blender','#e8590c'],[/pygame|Thonny/,'🐍','Python + pygame (Thonny)','#1971c2'],[/Python/,'🐍','Python','#1971c2'],[/Access|Base/,'🗄️','Access / LibreOffice Base','#0c8599'],[/Inkscape|svgedit/,'✏️','Inkscape + PowerPoint','#7048e8'],[/PowerPoint|Презентаці/,'🎞️','PowerPoint / Google Презентації','#e8590c'],[/Таблиц|Excel/,'📊','Excel / Google Таблиці','#2b8a3e'],[/Word|Документ/,'📄','Word / Google Документи','#1864ab'],[/Блокнот/,'📝','Блокнот','#1864ab'],[/cmd|Jitsi/,'💬','cmd, документи, Jitsi Meet','#0b7285'],[/Форм/,'📋','Google Форми й Таблиці','#7048e8'],[/Windows/,'🪟','Windows','#1c7ed6']];
+const TOOL=(lb,story,kind,isP)=>{const src=lb+' '+story;const R=TOOLR;
+  if(kind==='Практична'&&isP)return['🧩','інтерактив у браузері','#5c7cfa'];
+  const ph=/Проєкт:? (?:у|в) (?:справжн\S+ )?([^·]+)/.exec(story);
+  if(ph){const nm=ph[1].trim().replace(/^симуляторі Arduino Wokwi$/,'Wokwi — симулятор Arduino').replace(/Блокноті й браузері/,'Блокнот + браузер').replace(/Google Таблицях/,'Google Таблиці').replace(/Google Документах/,'Google Документи').replace(/Google Презентаціях/,'Google Презентації').replace(/браузері й Блокноті/,'браузер + Блокнот').replace(/ і браузері/,' + браузер').replace(/браузері/,'браузер').replace(/Canva:.*/,'Canva');
+    for(const [re,e,n,c] of R)if(re.test(nm))return[e,nm,c];return['🛠️',nm,'#1971c2']}
+  for(const [re,e,n,c] of R)if(re.test(src))return[e,n,c];return kind==='Практична'?['🧩','інтерактив у браузері','#5c7cfa']:null};
 const CTA={ex:'Почати урок →',game:'▶ Грати',env:'Відкрити середовище →',proj:'Почати проєкт →',slides:'Слайди →',other:'Відкрити →'};
 const FMT=lb=>{lb=String(lb);let m=lb.match(/^([^:]{3,40}):\s*розминка/i);if(m)return m[1].trim();m=lb.match(/^розминка,\s*\d+\s*вправ,\s*(.{3,40})$/i);return m?m[1].trim().replace(/^./,c=>c.toUpperCase()):''};
 const FI=f=>/Детектив/i.test(f)?'🕵️':/Квест/i.test(f)?'🗝️':/Симулятор|Кібер/i.test(f)?'🖥️':/Аркада|Спідран|на час/i.test(f)?'⏱️':/Рольова|тікет|Служба/i.test(f)?'🎧':/Майстерня|Конструктор/i.test(f)?'🧩':/Пісочниця|PRIMM|передбач/i.test(f)?'🔬':/Дослідн/i.test(f)?'🔎':/пар|водій/i.test(f)?'👥':'🎯';
@@ -23,11 +31,11 @@ for(const k of ORDER){
   const rs=items.filter(r=>r.k==k);if(!rs.length)continue;
   body+=`<section data-k="${k}" style="--cc:${CC[k]}"><h2>${CN[k]}</h2><div class="grid">`;
   const secs=(d.sect[k]||[]).map(s=>String(s[0]));
-  const TR={ex:0,env:1,game:2,proj:3,other:4,slides:5};rs.sort((a,b)=>{const ia=secs.indexOf(String(a.r)),ib=secs.indexOf(String(b.r));return ((ia<0?99:ia)-(ib<0?99:ib))||(TR[TYPE(a.kind)]-TR[TYPE(b.kind)])});
+  const TR={ex:0,env:1,game:2,proj:3,other:4,slides:5};rs.sort((a,b)=>{const ia=secs.indexOf(String(a.r)),ib=secs.indexOf(String(b.r));return ((ia<0?99:ia)-(ib<0?99:ib))||(TR[TYPE(a.kind)]-TR[TYPE(b.kind)])||(a.r==='p'&&b.r==='p'?((+(/^Р(\d+)/.exec(a.label||'')||[0,99])[1])-(+(/^Р(\d+)/.exec(b.label||'')||[0,99])[1]))||((a.kind==='Творчий')-(b.kind==='Творчий')):0)});
   const groups=[],GI={};
   for(const r of rs){
     const t=TYPE(r.kind),w=r.who==='t'?'t':'s';
-    const solo=t==='slides'&&/^(Острів|Сторінка|Зала) \d+ · /.test(r.label||'');
+    const solo=(t==='slides'&&/^(Острів|Сторінка|Зала) \d+ · /.test(r.label||''))||(t==='proj'&&r.r==='p');
     const key=[r.r,r.t,strip(r.title),t,w,solo?r.label:''].join('|');
     if(!(key in GI)){GI[key]=groups.length;groups.push({t,w,r0:r,items:[]})}
     groups[GI[key]].items.push(r);
@@ -35,18 +43,20 @@ for(const k of ORDER){
   for(const g of groups){
     const {t,w,r0}=g;cnt[t]=(cnt[t]||0)+1;kc[k]=(kc[k]||0)+1;
     const sm=t==='slides'&&g.items.length===1&&/^((?:Острів|Сторінка|Зала) \d+) · (.+)$/.exec(strip(r0.label||''));
-    const sec=secName(k,r0.r),tt=sm?sm[2]:strip(r0.title);
+    const pm=t==='proj'&&r0.r==='p'&&g.items.length===1&&(/^(Р\d+)(?: ([^:]+))?: (.+)$/.exec(strip(r0.label||''))||[null,'',r0.kind,strip(r0.label||'')]);
+    const sec=secName(k,r0.r),tt=sm?sm[2]:pm?pm[3]:strip(r0.title);
     const topic=r0.t&&!/^(Середовище|Проєкт|Підсумок)$/.test(r0.t)&&r0.t!==r0.kind?`${strip(r0.t)} · `:'';
     const kinds=[...new Set(g.items.map(x=>x.kind))],kd=kinds.length===1?kinds[0]:(t==='ex'?'Уроки':TN[t][1]);
     const L=g.items.map(r=>{const ext=/^https?:/.test(r.url),href=ext?r.url:'/'+r.url,code=U['/'+r.url]||'',lb=strip(r.label||r.kind);
       CAT.push({i:fnv(r.url),k,y:t,n:r.kind,ti:tt,l:lb,u:href,c:code,w,s:sec});return {ext,href,code,lb,kind:r.kind}});
     const q=(tt+' '+kd+' '+sec+' '+L.map(x=>x.lb+' '+x.code+' '+x.kind).join(' ')).toLowerCase();
     const top=`<span class="top"><span class="kd">${TN[t][0]} ${esc(kd)}</span>${w==='t'?'<span class="tch">вчителю</span>':''}${L.length===1&&L[0].code?`<span class="kc">${L[0].code}</span>`:''}</span>`;
-    const foot=sm?`<small>${esc(sm[1])} · ${esc(strip(r0.title))}</small>`:sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
+    const foot=pm?`<small>${esc([pm[1],strip(r0.title)].filter(Boolean).join(' · '))}</small>`:sm?`<small>${esc(sm[1])} · ${esc(strip(r0.title))}</small>`:sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
     if(L.length===1){const x=L[0];
-      const f=t==='ex'?FMT(x.lb):'';const lbh=sm?`<span class="lb">${/gamma/i.test(x.href)?'Gamma':'Canva'}-презентація</span>`:f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
-      const ei=t==='env'?ENVI(tt):null;
-      body+=`<a class="c t-${t}"${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN.env[0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
+      const f=t==='ex'?FMT(x.lb):'';const lbh=pm?`<span class="lb">${esc(r0.kind==='Творчий'?'Творчий практикум':r0.kind==='Практична'?'Практична робота':r0.kind)}${pm[2]&&r0.kind!=='QR'?' · '+esc(pm[2]):''}</span>`:sm?`<span class="lb">${/gamma/i.test(x.href)?'Gamma':'Canva'}-презентація</span>`:f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
+      const tl=t==='proj'?TOOL(strip(r0.label||''),strip(r0.story||''),r0.kind,r0.r==='p'):null;
+      const ei=t==='env'?ENVI(tt):tl?[tl[0],tl[2]]:null;
+      body+=`<a class="c t-${t}${tl?' tw':''}"${tl?` data-tl="${r0.kind==='Проєкт'?'проєкт':r0.kind==='Творчий'?'творчий практикум':'практична'}"`:''}${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN[t][0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${tl?`<span class="tool">Виконується: <b>${esc(tl[1])}</b></span>`:''}${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
     else{
       const ej=t==='env'?ENVI(tt):null;
       body+=`<div class="c multi t-${t}"${ej?` style="--tc:${ej[1]}"`:''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ej?ej[0]:TN[t][0]}</i>${ej?top.replace(TN.env[0],'<span class="ei">'+ej[0]+'</span>'):top}<b>${esc(tt)}</b><span class="sets">${(()=>{const one=x=>`<a href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span>${esc(kinds.length>1&&!x.lb.includes(x.kind)?x.kind+': '+x.lb:x.lb)}</span>${x.code?`<span class="kc">${x.code}</span>`:''}</a>`;return L.length>7?L.slice(0,5).map(one).join('')+`<details class="more"><summary>Показати ще ${L.length-5} ▾</summary><span class="sets">${L.slice(5).map(one).join('')}</span></details>`:L.map(one).join('')})()}</span>${foot}</div>`;}
@@ -98,9 +108,14 @@ section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px
 .c.t-env{border:2px solid var(--tc);border-radius:12px;padding-top:30px;background:linear-gradient(var(--tc) 0 22px,var(--s) 22px)}
 .c.t-env::before{content:"● ● ●";position:absolute;top:3px;left:10px;font-size:10px;letter-spacing:2px;color:#ffffffd0}.c.t-env::after{content:"тренажер";position:absolute;top:3px;right:10px;font:800 10px ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:.08em}.c.t-env .kd{color:var(--tc)}
 .c.t-env .sets a{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.c .tool{display:inline-block;align-self:flex-start;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--tc,var(--cc)) 12%,transparent);border-radius:8px;padding:3px 8px;margin:2px 0}.c .tool b{font-size:13px;color:var(--tc,var(--cc))}
 .c details.more summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--cc);padding:4px 2px;list-style:none}.c details.more summary::-webkit-details-marker{display:none}.c details.more[open] summary{margin-bottom:5px}
 .c.t-proj{--tc:#1971c2;border:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));border-top:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));background:repeating-linear-gradient(0deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),var(--s)}
 .c.t-proj .kd::after{content:" · окрема оцінка";font-weight:700}.c.t-proj .kd{color:var(--tc)}
+.c.t-proj.tw{border:2px solid var(--tc);border-radius:12px;padding-top:30px;background:linear-gradient(var(--tc) 0 22px,var(--s) 22px)}
+.c.t-proj.tw::before{content:"● ● ●";position:absolute;top:3px;left:10px;font-size:10px;letter-spacing:2px;color:#ffffffd0}
+.c.t-proj.tw::after{content:attr(data-tl);position:absolute;top:3px;right:10px;font:800 10px ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:.08em}
+.c.t-proj.tw .wm{opacity:.28;font-size:84px}
 .c.t-slides{min-height:auto;border-top-width:2px;background:color-mix(in srgb,var(--s) 70%,var(--bg))}.c.t-slides b{font-size:14.5px}.c.t-slides .wm{font-size:56px}
 @media (prefers-color-scheme:dark){.c .wm{opacity:.14}.c.t-env::before,.c.t-env::after{color:#0b1a10}}
 .c.t-env{--tc:#2b8a3e}.c.t-env .wm{opacity:.28;font-size:84px}.c .ei{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--tc) 18%,transparent);font-size:16px;margin-right:2px;vertical-align:middle}

@@ -8,7 +8,7 @@ const stub=new Proxy(function(){},{get:(t,k)=>k==Symbol.toPrimitive?()=>"":stub,
 global.document=stub;global.window=global;global.localStorage={getItem:()=>null,setItem(){}};global.location={hash:"",search:"",href:"https://urokinfo.com.ua/",origin:"https://urokinfo.com.ua",pathname:"/"};global.addEventListener=()=>{};global.matchMedia=()=>({matches:false,addEventListener(){}});global.navigator={};global.setTimeout=()=>0;global.setInterval=()=>0;global.history={replaceState(){}};
 try{eval(sc+";global.__T=TOPICS;global.__S=SECT;")}catch(e){console.error("ERR",e.message)}
 fs.writeFileSync("/tmp/topics.json",JSON.stringify({T:global.__T,S:global.__S}));
-const out=[];for(const t of global.__T){for(const r of t.res||[]){out.push({k:t.k,r:t.r,t:t.t,title:t.title,kind:r.kind,label:r.label,url:r.url,who:r.who})}}
+const out=[];for(const t of global.__T){for(const r of t.res||[]){out.push({k:t.k,r:t.r,t:t.t,title:t.title,story:t.story||"",kind:r.kind,label:r.label,url:r.url,who:r.who})}}
 fs.writeFileSync("/tmp/res.json",JSON.stringify({res:out,sect:global.__S}));'
 python3 /home/claude/infohab/tools/islands_x.py >/dev/null
 python3 /home/claude/infohab/tools/seo_meta.py >/dev/null

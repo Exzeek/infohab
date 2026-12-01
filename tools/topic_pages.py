@@ -92,7 +92,7 @@ page('/tema/','Теми з інформатики — уроки за темам
      'Інформатика за темами','Шукаєте все про одну тему з різних класів? Тут матеріали зібрані за темами: від перших алгоритмів у 2 класі до Python і баз даних у старших.',f'<div class="grid">{cards}</div>',[('Головна','/'),('Теми','/tema/')])
 # sitemap
 s=open('sitemap.xml').read();d=datetime.date.today().isoformat();add=0
-for u in ['tema/']+[f'tema/{x}/' for x in made]:
+for u in ['tema/','prohrama/']+[f'tema/{x}/' for x in made]:
   loc=f'<loc>{B}/{u}</loc>'
   if loc not in s: s=s.replace('</urlset>',f'<url>{loc}<lastmod>{d}</lastmod><priority>0.7</priority></url>\n</urlset>');add+=1
 open('sitemap.xml','w').write(s)

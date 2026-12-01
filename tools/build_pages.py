@@ -1,6 +1,7 @@
 import json,re,html,os
 D=json.load(open('/tmp/topics.json'));T=D['T'];S=D['S']
 M=json.load(open('/tmp/meta.json'))
+PR=json.load(open('/home/claude/infohab/tools/data/prohrama.json'))
 ROOT='/home/claude/infohab';B='https://urokinfo.com.ua'
 E=lambda s:html.escape(str(s),quote=True)
 clean=lambda s:re.sub(r'<[^>]+>','',str(s or '')).strip()
@@ -18,6 +19,9 @@ p.lead{color:var(--mut);max-width:70ch}a{color:var(--acc)}.grid{display:grid;gri
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0 0 6px;color:var(--mut);font-size:14px}
 ul.r{list-style:none;margin:4px 0 0;padding:0}ul.r li{padding:2px 0;font-size:15px}.k{display:inline-block;min-width:92px;font-size:12px;color:var(--mut)}.t{font-size:11px;padding:1px 6px;border-radius:6px;background:#ffb02033}
 .cl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cl a{padding:4px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:14px}.cl a.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+ul.sk{margin:6px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px}ul.sk li{padding-left:24px;position:relative;font-size:15px}ul.sk li::before{content:"✓";position:absolute;left:2px;color:#2b8a3e;font-weight:800}
+.pm{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pm table{border-collapse:collapse;min-width:980px;font-size:13px}.pm th,.pm td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left}.pm thead th{background:var(--bg);font-size:13px;position:sticky;top:0}.pm thead th a{font-weight:800}.pm tbody th{white-space:nowrap;background:var(--bg);font-size:13px}.pm td.e{color:var(--line)}
+.prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;counter-reset:s}.prog a{display:block;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:8px 10px;font-size:14px}.prog a b{display:block;color:var(--acc)}
 footer{margin-top:36px;font-size:14px;color:var(--mut)}</style>'''
 def page(path,title,desc,h1,lead,body,crumbs):
   url=B+path
@@ -85,7 +89,20 @@ for k in ORDER:
     h1=f'Інформатика {cname}: інтерактивні уроки'
   else:
     desc=f'{cname}: інтерактивні матеріали й ігри для уроку. Безкоштовно, без реєстрації.';lead=E(desc);title=f'{cname} — інтерактивні матеріали для уроку';h1=cname
-  page(f'/{slug}/',title,desc,h1,lead,'<h2>Розділи</h2><div class="grid">'+cards+'</div>',crumbs)
+  sk=PR['grades'].get(str(k))
+  skh=(f'<h2>Що вміє учень після {cname}у</h2><p class="lead" style="margin:0">{E(sk["hero"])} · <a href="/prohrama/">карта програми 2–11 →</a></p><ul class="sk">'+''.join(f'<li>{E(x)}</li>' for x in sk['skills'])+'</ul>') if sk else ''
+  page(f'/{slug}/',title,desc,h1,lead,skh+'<h2>Розділи</h2><div class="grid">'+cards+'</div>',crumbs)
   pages.append(f'/{slug}/')
+# карта навчальної програми 2–11
+G=[g for g in ['2','3','4','5','6','7','8','9','10']]
+th=''.join(f'<th><a href="/{CL[int(g)][0]}/">{CL[int(g)][1]}</a><br><span style="font-weight:400;color:var(--mut)">{E(PR["grades"][g]["hero"])}</span></th>' for g in G)
+rows=''.join('<tr><th>'+ic+' '+E(nm)+'</th>'+''.join((f'<td>{E(PR["grades"][g]["cells"].get(lid,""))}</td>' if PR["grades"][g]["cells"].get(lid) else '<td class="e">—</td>') for g in G)+'</tr>' for lid,ic,nm in PR['lines'])
+prog=''.join(f'<a href="/{CL[int(g)][0]}/"><b>{CL[int(g)][1]}</b>{E(t)}</a>' for g,t in PR['prog'])
+skills=''.join(f'<div class="card"><h3><a href="/{CL[int(g)][0]}/">{CL[int(g)][1]}</a> · {E(PR["grades"][g]["hero"])}</h3><ul class="sk" style="grid-template-columns:1fr">'+''.join(f'<li>{E(x)}</li>' for x in PR['grades'][g]['skills'])+'</ul></div>' for g in G)
+body=('<style>main{max-width:1240px}.pm table{min-width:1100px;width:100%}</style><h2>🧩 Наскрізна лінія програмування</h2><p class="lead" style="margin-top:0">Від стрілок для робота у 2 класі до власного ШІ-агента в 11-му: кожен рік спирається на попередній.</p><div class="prog">'+prog+'</div>'
+ '<h2>🗺️ Вісім ліній програми по класах</h2><div class="pm"><table><thead><tr><th>Лінія</th>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+ '<h2>✓ Що вміє учень після кожного класу</h2><div class="grid">'+skills+'</div>')
+page('/prohrama/','Карта програми з інформатики 2–11 клас — що вивчають і що вміють учні','Наскрізна програма інформатики з 2 до 11 класу: лінія програмування від Бджілки й Скретч до Python і ШІ-агентів, вісім змістових ліній і навички після кожного класу.','Карта програми з інформатики: 2–11 клас','Як курс інформатики на urokinfo вибудовується від 2 до 11 класу: вісім змістових ліній, наскрізна лінія програмування і конкретні навички, з якими учень виходить із кожного класу. Натисніть на клас, щоб перейти до його уроків.',body,[('Головна','/'),('Карта програми','/prohrama/')])
+pages.append('/prohrama/')
 json.dump(pages,open('/tmp/pages.json','w'))
 print(len(pages));print(pages[:12])

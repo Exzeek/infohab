@@ -47,6 +47,9 @@
 .newb button{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1b1e28}.newb .nb-x{border:0;background:none;font-size:18px;padding:4px 8px}
 @media (prefers-color-scheme:dark){.newb{border-color:#2c3040}.newb .nb-go{background:#f06595;color:#1b1e28}.newb button{background:#1b1e28;color:#eef0f5;border-color:#2c3040}}
 .tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}.codebox .newb button,.codebox .newb .nb-fb{font:700 13px Nunito,sans-serif;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:auto;height:auto}.codebox .newb .nb-x{border:0;background:none;font-size:16px;padding:2px 6px}
+.slgrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.slgrp summary{cursor:pointer;font-weight:800;list-style:none;display:flex;gap:6px;align-items:center}.slgrp summary::-webkit-details-marker{display:none}.slgrp summary b{background:var(--c);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}.slgrp summary span{margin-left:auto;color:var(--muted)}.slgrp[open] summary span{transform:rotate(180deg)}
+.slg{display:grid;gap:4px;margin-top:8px;max-height:340px;overflow:auto}.slg a{display:block;padding:6px 9px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}.slg a:hover{border-color:var(--c)}
+article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--c);padding:6px 2px;list-style:none}.moregrp summary::-webkit-details-marker{display:none}.moregrp[open] summary{display:none}.moregrp{display:grid;gap:inherit}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, вправи, ігри на великий екран і практичні проєкти з інформатики для 2–11 класів за підручниками Біос. Без реєстрації."><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
 <title>Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Безкоштовні інтерактивні уроки, вправи, ігри на великий екран і практичні проєкти з інформатики для 2–11 класів за підручниками Біос. Без реєстрації.">
@@ -1317,7 +1320,7 @@ function renderTabs(){
 }
 
 function secName(k,r){ const s=(SECT[k]||[]).find(x=>x[0]===r); return s?s[1]:"Інше"; }
-function secTag(r){ return typeof r==="number" ? "Розділ "+r : r==="x" ? "На рік" : r==="g" ? "Ігри" : "Уроки"; }
+function secTag(r,k){ if(r==="g"&&k>4)return "Ігри"; return typeof r==="number" ? "Розділ "+r : ({g:"Ігри року",a:"Уроки з вправами",p:"Практичні",x:"Підсумкові ігри"})[r]||"Інше"; }
 function tnum(t){ const m=/^Т(\d+)$/.exec(t.t); return t.sum?1000:m?+m[1]:500; }
 function plural(n,a,b,c){ return n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c; }
 // Тема-урок, до якої вчителю потрібна презентація (без ігор, проєктів, практичних і карт року)
@@ -1327,7 +1330,10 @@ function cardHTML(t,c){
   const kindCls=r=>r.kind==="Архів"?" arch":r.who==="t"?" t":"";
   const lbl=t.sum?"Підсумок розділу":"";
   return `<article class="card${t.sum?" sum":""}" id="t${TOPICS.indexOf(t)}" style="--c:var(${c.c})"><div class="code"><span>${esc(t.t)}</span>${lbl?`<small>${lbl}</small>`:""}</div><h3>${esc(t.title)}</h3>${t.story?`<p class="story">${esc(t.story)}</p>`:""}<div class="res">`+
-    visibleRes(t).map(r=>`<div class="r"><a class="go" href="${r.url}" target="_blank" rel="noopener"><span class="kind${kindCls(r)}">${r.kind}</span><span class="lbl">${esc(r.label)}${r.short&&!/^(a\/|https:\/\/exzeek)/.test(r.url)?`<small>tinyurl.com/${r.short}</small>`:""}${URLCODE[r.url]?`<span class="code">код ${URLCODE[r.url]}</span>`:""}</span></a>${st.mode==="t"?`<button class="copy" data-u="${r.url}">Копіювати</button>`:""}</div>`).join("")+
+    (()=>{const V=visibleRes(t),sl=V.filter(r=>r.kind==="Слайди"),many=sl.length>4,main=many?V.filter(r=>r.kind!=="Слайди"):V;
+    const one=r=>`<div class="r"><a class="go" href="${r.url}" target="_blank" rel="noopener"><span class="kind${kindCls(r)}">${r.kind}</span><span class="lbl">${esc(r.label)}${r.short&&!/^(a\/|https:\/\/exzeek)/.test(r.url)?`<small>tinyurl.com/${r.short}</small>`:""}${URLCODE[r.url]?`<span class="code">код ${URLCODE[r.url]}</span>`:""}</span></a>${st.mode==="t"?`<button class="copy" data-u="${r.url}">Копіювати</button>`:""}</div>`;
+    const M=main.length>6?main.slice(0,4).map(one).join("")+`<details class="moregrp"><summary>Показати ще ${main.length-4} ▾</summary>${main.slice(4).map(one).join("")}</details>`:main.map(one).join("");
+    return M+(many?`<details class="slgrp"><summary>🖥️ Презентації до кожного уроку <b>${sl.length}</b> <span>▾</span></summary><div class="slg">${sl.map(r=>`<a href="${r.url}" target="_blank" rel="noopener">${esc(r.label.replace(/ — Canva-презентація$/,""))}</a>`).join("")}</div></details>`:"")})()+
     `</div></article>`;
 }
 // Поточний розділ класу = останній розділ із темами (його відкрито, інші згорнуто)
@@ -1389,7 +1395,7 @@ function render(){
     const S=st.sel&&st.sel.k===String(k)?st.sel:null;
     // Липка панель: розділи + фільтр типу (лише коли відкрито один клас)
     if(single&&!q&&secs.length>1){
-      html+=`<nav class="chips" aria-label="Розділи й тип матеріалів">`+secs.map(r=>`<button type="button" data-chip="${k}|${r}" aria-pressed="${S&&S.r===String(r)}">${typeof r==="number"?"Р"+r:secTag(r)}${r===cur?" ★":""}</button>`).join("")+
+      html+=`<nav class="chips" aria-label="Розділи й тип матеріалів">`+secs.map(r=>`<button type="button" data-chip="${k}|${r}" aria-pressed="${S&&S.r===String(r)}">${typeof r==="number"?"Р"+r:secTag(r,k)}${r===cur?" ★":""}</button>`).join("")+
         `<span class="sep"></span>`+FILT.map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${(st.f||"all")===f}">${l}</button>`).join("")+`</nav>`;
     }
     html+=`<details class="toc" id="toc${k}"${q&&!S?" open":""}><summary>Зміст${k>1&&k<12?" "+k+" класу":""}<small>${info}</small></summary><div class="cols">`+secs.map(r=>

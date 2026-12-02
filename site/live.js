@@ -44,7 +44,7 @@ function send(force){var L=me();if(!L)return;
   if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null};d.ti=TI}else d.ti=-1;
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
   d.ts={".sv":"timestamp"};
-  token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}});
+  token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}else if(!e.status){last="";if(!send.w){send.w=1;addEventListener("online",function(){send.w=0;send(true)},{once:true})}}});
 }
 function report(o){if(!me())return;extra=Object.assign(extra,o||{});clearTimeout(timer);timer=setTimeout(send,800)}
 function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"").trim().slice(0,40);

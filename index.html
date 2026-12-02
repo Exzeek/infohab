@@ -154,6 +154,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .r .lbl small{display:block;font:500 12px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .copy{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:9px 10px;font:700 12px var(--f-body);cursor:pointer;white-space:nowrap}
 .copy:hover{color:var(--ink)}
+.offb{align-self:flex-start;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:7px 10px;font:700 13px var(--f-body);cursor:pointer}.offb:hover{color:var(--ink);border-color:var(--c)}.offb.ok{border-style:solid;color:var(--c);border-color:color-mix(in srgb,var(--c) 40%,transparent)}.offb:disabled{cursor:progress}
+
 .runb{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.runb button{flex:1 1 auto;border:0;border-radius:12px;padding:11px 12px;background:var(--c);color:#fff;font:800 14px var(--f-body);cursor:pointer}.runb button:hover{filter:brightness(1.08)}
 #runDlg{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0005}#runDlg::backdrop{background:#0008}
 #runDlg .rh{padding:18px 20px 8px;border-top:6px solid var(--c)}#runDlg h2{margin:0;font:800 20px/1.25 var(--f-display,Unbounded,sans-serif)}#runDlg .rh p{margin:4px 0 0;color:var(--muted);font-size:14px}
@@ -1363,6 +1365,27 @@ document.addEventListener("click",e=>{const bt=e.target.closest("[data-run]");if
     d.innerHTML=`<div class="rh"><h2>▶ ${esc(P.d.n)}</h2><p>${t.k===10?"10–11":t.k} клас · готовий сценарій уроку з матеріалів теми</p></div><ol>${P.st.map(x=>`<li class="${x.t?"t":""}"><b>${esc(x.ti)}<small>${esc(x.l)}${x.t?" · на екрані":""}</small></b><i>${x.m} хв</i></li>`).join("")}</ol><div class="tot">Разом ${tot} хв</div>
     <div class="ra"><a class="pri" href="/pult/#d=${h}">📡 Почати з Пультом<small>учні входять за кодом, ви бачите прогрес кожного</small></a><a href="/urok/#d=${h}&v=t" target="_blank" rel="noopener">🖥️ Вести з екрана без Пульта</a><a href="/konstruktor/#d=${h}">✏️ Змінити сценарій у Конструкторі</a><button type="button" data-x>Закрити</button></div>`;
     d.showModal()}).catch(()=>alert("Не вдалося завантажити матеріали. Перевірте інтернет.")).finally(()=>{bt.disabled=false})});
+/* 📥 Зберегти тему для роботи без інтернету: сторінки теми + їхні файли → кеш «urokinfo-off» (його не чистить оновлення сайту) */
+const OFFC="urokinfo-off";
+function offLs(v){try{if(v===undefined)return JSON.parse(localStorage.getItem("off-saved")||"{}");localStorage.setItem("off-saved",JSON.stringify(v))}catch(e){return{}}}
+function offKey(t){return t.k+"|"+t.t+"|"+t.title}
+function offUrls(t){return [...new Set(visibleRes(t).filter(r=>r.kind!=="Архів"&&r.url&&!/^https?:/.test(r.url)).map(r=>r.url.startsWith("/")?r.url:"/"+r.url))]}
+function offBtn(t){if(!("caches" in window)||!offUrls(t).length)return "";const s=offLs()[offKey(t)];
+  return `<button type="button" class="offb${s?" ok":""}" data-off="${TOPICS.indexOf(t)}" title="${s?"Збережено "+new Date(s.ts).toLocaleDateString("uk-UA")+". Натисніть, щоб оновити":"Урок відкриватиметься навіть без інтернету (укриття, вимкнене світло)"}">${s?"✅ Доступно без інтернету":"📥 Зберегти для роботи без інтернету"}</button>`}
+async function offSave(t,bt){const c=await caches.open(OFFC),done=new Set(),pages=offUrls(t);let n=0,fail=0;
+  const ASSET=/\.(js|css|json|png|jpe?g|webp|svg|gif|ico|mp3|ogg|wav|m4a|woff2?|ttf)(\?|$)/i;
+  async function get(u,parse){if(done.has(u))return;done.add(u);
+    try{const r=await fetch(u,{cache:"reload"});if(!r.ok){fail++;return}await c.put(u,r.clone());n++;bt.textContent=`⏳ Зберігаю… ${n}`;
+      if(!parse)return;const h=await r.text(),base=new URL(u,location.origin),L=[];
+      h.replace(/\b(?:src|href)\s*=\s*["']([^"'#]+)["']/gi,(m,x)=>{if(/^(data:|mailto:|tel:|javascript:|blob:)/i.test(x))return;try{const v=new URL(x,base);if(v.origin===location.origin&&ASSET.test(v.pathname+v.search))L.push(v.pathname+v.search)}catch(e){}});
+      for(const x of L)await get(x,false)}catch(e){fail++}}
+  for(const u of pages)await get(u,true);
+  for(const u of ["/","/offline/","/site/app.js","/site/nav.js","/site/fonts.css","/site/catalog.json"])await get(u,false);
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(!n)throw new Error("net");const S=offLs();S[offKey(t)]={t:t.title,k:t.k,ts:Date.now(),u:pages};offLs(S);return{n,fail}}
+document.addEventListener("click",e=>{const bt=e.target.closest("[data-off]");if(!bt)return;const t=TOPICS[+bt.dataset.off];bt.disabled=true;bt.textContent="⏳ Зберігаю…";
+  offSave(t,bt).then(r=>{bt.classList.add("ok");bt.textContent="✅ Доступно без інтернету";bt.title="Збережено щойно. Без інтернету відкривайте сайт як звичайно — урок завантажиться з пристрою"})
+  .catch(()=>{bt.textContent="⚠ Не вдалося зберегти — перевірте інтернет"}).finally(()=>{bt.disabled=false})});
 function cardHTML(t,c){
   const kindCls=r=>r.kind==="Архів"?" arch":r.who==="t"?" t":"";
   const lbl=t.sum?"Підсумок розділу":"";
@@ -1371,7 +1394,7 @@ function cardHTML(t,c){
     const one=r=>`<div class="r"><a class="go" href="${r.url}" target="_blank" rel="noopener"><span class="kind${kindCls(r)}">${r.kind}</span><span class="lbl">${esc(r.label)}${r.short&&!/^(a\/|https:\/\/exzeek)/.test(r.url)?`<small>tinyurl.com/${r.short}</small>`:""}${URLCODE[r.url]?`<span class="code">код ${URLCODE[r.url]}</span>`:""}</span></a>${st.mode==="t"?`<button class="copy" data-u="${r.url}">Копіювати</button>`:""}</div>`;
     const M=main.length>6?main.slice(0,4).map(one).join("")+`<details class="moregrp"><summary>Показати ще ${main.length-4} ▾</summary>${main.slice(4).map(one).join("")}</details>`:main.map(one).join("");
     return M+(many?`<details class="slgrp"><summary>🖥️ Презентації до кожного уроку <b>${sl.length}</b> <span>▾</span></summary><div class="slg">${sl.map(r=>`<a href="${r.url}" target="_blank" rel="noopener">${esc(r.label.replace(/ — Canva-презентація$/,""))}</a>`).join("")}</div></details>`:"")})()+
-    `</div>${st.mode==="t"?runBtns(t):""}</article>`;
+    `</div>${st.mode==="t"?runBtns(t):""}${offBtn(t)}</article>`;
 }
 // Поточний розділ класу = останній розділ із темами (його відкрито, інші згорнуто)
 function curSec(k){ const rs=TOPICS.filter(t=>t.k===k&&!t.sum&&typeof t.r==="number"&&visibleRes(t).length).map(t=>t.r); return rs.length?Math.max(...rs):null; }

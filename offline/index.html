@@ -15,6 +15,8 @@ ol.st li,ul.st li{margin:6px 0}kbd,code{font:700 15px ui-monospace,Menlo,monospa
 details{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <h1>Немає інтернету</h1><p class="lead">Ця сторінка ще не збережена на пристрої. Ось що можна відкрити без мережі:</p>
+<div class="box" id="sv" hidden></div>
+<script>try{const S=JSON.parse(localStorage.getItem("off-saved")||"{}"),L=Object.values(S).sort((a,b)=>b.ts-a.ts);if(L.length){const e=document.getElementById("sv");e.hidden=false;e.innerHTML="<h3 style=\"margin-top:0\">📥 Збережені уроки</h3><ul>"+L.map(x=>`<li><b>${x.k===10?"10–11":x.k} клас</b> · ${x.t.replace(/</g,"&lt;")}: ${x.u.map((u,i)=>`<a href="${u}">${x.u.length>1?"частина "+(i+1):"відкрити"}</a>`).join(", ")}</li>`).join("")+"</ul>"}}catch(e){}</script>
 <div class="box" id="l">Пошук збережених сторінок…</div><p><a href="/">Спробувати ще раз</a></p>
 <script>(async()=>{try{const out=[];for(const n of await caches.keys()){const c=await caches.open(n);for(const r of await c.keys()){const u=new URL(r.url);if(u.origin===location.origin&&u.pathname.endsWith("/")&&!/offline/.test(u.pathname))out.push(u.pathname+u.search)}}
 let H=[];try{H=JSON.parse(localStorage.getItem("ui-hist")||"[]")}catch(e){}const T={};H.forEach(x=>T[x.u.split("#")[0]]=x.t);

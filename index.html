@@ -1346,14 +1346,14 @@ function runBtns(t){const L=runLessons(t);if(!L.length)return "";const i=TOPICS.
 let RCAT=null;const rcat=()=>RCAT?Promise.resolve(RCAT):fetch("/site/catalog.json").then(r=>r.json()).then(j=>{RCAT={};j.forEach(x=>RCAT[x.i]=x);RCAT._all=j;return RCAT});
 function runPlan(t,j,C){const L=runLessons(t),les=L[j],R=visibleRes(t);
   const sl=R.find(r=>r.kind==="Слайди"&&r.url),b=[],st=[];
-  const add=(r,m,why,ti)=>{const x=C[rfnv(r.url)];if(!x)return;b.push([x.i,m,""]);st.push({ti:ti||x.ti,l:why,m,t:x.w==="t"})};
+  const add=(r,m,why,ti)=>{const x=C[rfnv(r.url)];if(!x)return;b.push([x.i,m,""]);st.push({ti:ti||x.ti,l:why,m,t:x.w==="t",u:x.u})};
   const own=(ti,m,l)=>{b.push(["_",m,"",ti]);st.push({ti,l,m,own:1})};
   own("Організаційний момент і мета уроку",3,"Привітання, тема й що вмітимемо в кінці");
   if(sl)add(sl,10,"Пояснення нового на проекторі","🖥️ Презентація до теми");
   add(les,22,String(les.label||les.kind).replace(/<[^>]+>/g,"").split(/ · /)[0]+" · учні працюють самостійно або в парах","📘 Інтерактивний урок");
   const sec=typeof t.r==="number"?t.r:null,G=sec!=null?C._all.filter(x=>x.k===t.k&&x.y==="game"&&/\?g=/.test(x.u)&&new RegExp("^Розділ "+sec+" ·").test(x.l)):[];
   const tn=+(/\d+/.exec(t.t)||[0])[0],g=G.find(x=>x.u.endsWith("g="+RUNG[(tn+j)%RUNG.length]))||G[0];
-  if(g){b.push([g.i,6,""]);st.push({ti:"🎮 "+g.ti.replace(/^\S+\s/,""),l:"Закріплення: гра розділу на великий екран",m:6,t:true})}
+  if(g){b.push([g.i,6,""]);st.push({ti:"🎮 "+g.ti.replace(/^\S+\s/,""),l:"Закріплення: гра розділу на великий екран",m:6,t:true,u:g.u})}
   own("Рефлексія та оцінювання",g?4:10,"Що вийшло, що було складно, оцінки з Пульта");
   const n=t.title+(L.length>1?" · "+les.kind:"");
   return{d:{n:n.slice(0,80),k:String(t.k),b},st}}
@@ -1363,7 +1363,8 @@ document.addEventListener("click",e=>{const bt=e.target.closest("[data-run]");if
     let d=document.getElementById("runDlg");if(!d){d=document.createElement("dialog");d.id="runDlg";document.body.appendChild(d);d.addEventListener("click",ev=>{if(ev.target===d||ev.target.closest("[data-x]"))d.close()})}
     d.style.setProperty("--c",`var(${c.c})`);
     d.innerHTML=`<div class="rh"><h2>▶ ${esc(P.d.n)}</h2><p>${t.k===10?"10–11":t.k} клас · готовий сценарій уроку з матеріалів теми</p></div><ol>${P.st.map(x=>`<li class="${x.t?"t":""}"><b>${esc(x.ti)}<small>${esc(x.l)}${x.t?" · на екрані":""}</small></b><i>${x.m} хв</i></li>`).join("")}</ol><div class="tot">Разом ${tot} хв</div>
-    <div class="ra"><a class="pri" href="/pult/#d=${h}">📡 Почати з Пультом<small>учні входять за кодом, ви бачите прогрес кожного</small></a><a href="/urok/#d=${h}&v=t" target="_blank" rel="noopener">🖥️ Вести з екрана без Пульта</a><a href="/konstruktor/#d=${h}">✏️ Змінити сценарій у Конструкторі</a><button type="button" data-x>Закрити</button></div>`;
+    <div class="ra"><a class="pri" href="/pult/#d=${h}">📡 Почати з Пультом<small>учні входять за кодом, ви бачите прогрес кожного</small></a><a href="/urok/#d=${h}&v=t" target="_blank" rel="noopener">🖥️ Вести з екрана без Пульта</a><a href="/konstruktor/#d=${h}">✏️ Змінити сценарій у Конструкторі</a><button type="button" data-print>🖨️ Роздрукувати план уроку (A4)</button><button type="button" data-x>Закрити</button></div>`;
+    d._P=P;d._t=t;d._h=h;d.querySelector("[data-print]").onclick=()=>runPrint(d._t,d._P,d._h);
     d.showModal()}).catch(()=>alert("Не вдалося завантажити матеріали. Перевірте інтернет.")).finally(()=>{bt.disabled=false})});
 /* 📥 Зберегти тему для роботи без інтернету: сторінки теми + їхні файли → кеш «urokinfo-off» (його не чистить оновлення сайту) */
 const OFFC="urokinfo-off";
@@ -1386,6 +1387,28 @@ async function offSave(t,bt){const c=await caches.open(OFFC),done=new Set(),page
 document.addEventListener("click",e=>{const bt=e.target.closest("[data-off]");if(!bt)return;const t=TOPICS[+bt.dataset.off];bt.disabled=true;bt.textContent="⏳ Зберігаю…";
   offSave(t,bt).then(r=>{bt.classList.add("ok");bt.textContent="✅ Доступно без інтернету";bt.title="Збережено щойно. Без інтернету відкривайте сайт як звичайно — урок завантажиться з пристрою"})
   .catch(()=>{bt.textContent="⚠ Не вдалося зберегти — перевірте інтернет"}).finally(()=>{bt.disabled=false})});
+/* 🖨️ План уроку на одну сторінку A4: етапи з хвилинами, коди й QR для учнів, домашнє */
+function runPrint(t,P,h){const IC={};for(const k in CODES)IC[CODES[k].replace(/^\/?/,"/")]=k;const O="https://urokinfo.com.ua";
+  const ab=u=>u?(/^https?:/.test(u)?u:O+(u.startsWith("/")?u:"/"+u)):"",cd=u=>u?IC[(u.startsWith("/")?u:"/"+u).split("#")[0]]:"";
+  const les=P.st.find(x=>/Інтерактивний урок/.test(x.ti)),lc=les&&cd(les.u),cls=t.k===10?"10–11":t.k;let tot=0;
+  const rows=P.st.map((x,i)=>{const a=tot;tot+=x.m;const c=cd(x.u);return `<tr><td class="n">${i+1}</td><td class="tm">${a}–${tot}<br><small>${x.m} хв</small></td><td><b>${esc(x.ti.replace(/^\S+\s(?=[А-ЯІЇЄҐA-Z])/u,""))}</b><br><small>${esc(x.l)}</small>${c&&!x.t?`<div class="cd">Учням: <b>urokinfo.com.ua</b> → код <b>${c}</b></div>`:""}</td><td class="nt"></td></tr>`}).join("");
+  const w=window.open("","_blank");if(!w){alert("Дозвольте спливаючі вікна, щоб надрукувати план.");return}
+  w.document.write(`<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>План уроку — ${esc(P.d.n)}</title><link rel="stylesheet" href="/site/fonts.css"><style>
+@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:11pt/1.4 Nunito,Arial,sans-serif;color:#111;margin:0}h1{font:800 16pt/1.2 Unbounded,Arial,sans-serif;margin:0 0 2mm}.sub{color:#555;margin:0 0 4mm}
+.top{display:grid;grid-template-columns:1fr auto;gap:6mm;align-items:start}.qr{width:30mm;text-align:center;font-size:8pt;color:#555}.qr svg{width:30mm;height:30mm}
+.box{border:1.5px solid #111;border-radius:3mm;padding:2.5mm 4mm;margin:0 0 4mm}.box b.big{font:800 15pt Unbounded,Arial,sans-serif;letter-spacing:.5mm}
+table{width:100%;border-collapse:collapse;margin:0 0 4mm}th,td{border:1px solid #999;padding:2mm;vertical-align:top;text-align:left}th{background:#eee;font-size:9pt}
+td.n{width:7mm;text-align:center;font-weight:800}td.tm{width:17mm;white-space:nowrap;font-weight:700}td.nt{width:45mm}small{color:#555;font-size:9pt}.cd{margin-top:1mm;font-size:10pt}
+h2{font:800 11.5pt Unbounded,Arial,sans-serif;margin:4mm 0 2mm}ul{margin:0;padding-left:5mm}li{margin:1mm 0}.line{border-bottom:1px solid #999;height:7mm}
+.np{margin:0 0 4mm;display:flex;gap:3mm}.np button{font:700 11pt Nunito,Arial;padding:2mm 5mm;border-radius:2mm;border:1px solid #888;background:#fff;cursor:pointer}@media print{.np{display:none}}
+</style></head><body><div class="np"><button onclick="print()">🖨️ Друкувати</button><button onclick="close()">Закрити</button></div>
+<div class="top"><div><h1>${esc(P.d.n)}</h1><p class="sub">Інформатика · ${cls} клас${typeof t.r==="number"?" · розділ "+t.r:""} · ${esc(t.t)} · 45 хв · дата: ____________</p>
+<div class="box">Код уроку в Пульті (для учнів): <b class="big">_ _ _ _ _</b> &nbsp;·&nbsp; <small>учні: urokinfo.com.ua → «Увійти на урок»</small></div></div>
+<div class="qr"><div id="qr"></div>${lc?"Урок: код "+lc:"Відскануйте, щоб відкрити урок"}</div></div>
+<table><tr><th>№</th><th>Час</th><th>Етап і що роблять учні</th><th>Нотатки вчителя</th></tr>${rows}</table>
+<h2>Домашнє завдання</h2><ul><li>Завершити інтернет-урок удома${lc?`: <b>urokinfo.com.ua → код ${lc}</b>`:""}, вкладка «Результат» → «Надіслати вчителю».</li><li>Повторити картки з терміном теми (вкладка «Картки»).</li><li>Підготувати 1 запитання за темою до наступного уроку.</li></ul>
+<h2>Хто потребує уваги</h2><div class="line"></div><div class="line"></div>
+<script src="/site/qrcode.js"><\/script><script>try{var q=qrcode(0,"M");q.addData(${JSON.stringify(ab(les&&les.u)||O)});q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}<\/script></body></html>`);w.document.close()}
 function cardHTML(t,c){
   const kindCls=r=>r.kind==="Архів"?" arch":r.who==="t"?" t":"";
   const lbl=t.sum?"Підсумок розділу":"";

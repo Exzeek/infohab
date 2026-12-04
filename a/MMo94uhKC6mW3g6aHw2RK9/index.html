@@ -318,7 +318,7 @@ function tick(){ const now=Date.now(); if(S.t0 && !S.tEnd && S.lastTick){ const 
 function start(){ if(!S.t0 && !S.frozen){ S.t0=Date.now(); S.lastTick=S.t0; } }
 setInterval(tick,1000);
 const wrap=document.querySelector(".wrap");
-wrap.addEventListener("pointerdown",e=>{ if(e.target.closest("#p-warm,#p-ex,#p-mission")) start(); },true);
+wrap.addEventListener("pointerdown",e=>{ if(e.target.closest("#p-warm,#p-ex,#p-mission")) start(); },true); wrap.addEventListener("click",e=>{ if(!S.frozen||!e.target.closest("#p-warm,#p-ex,#p-mission")||!e.target.closest("button,input,select,.opt,.chip")) return; let t=document.getElementById("frzT"); if(!t){ t=el("div",{id:"frzT",role:"status",style:"position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#1b1e28;color:#fff;padding:12px 16px;border-radius:14px;font-weight:800;box-shadow:0 8px 24px #0005;max-width:calc(100vw - 24px);text-align:center"},"🔒 Оцінку вже зафіксовано — відповіді не зараховуються. Щоб пройти ще раз, відкрий «Результат» → «Пройти знову»."); document.body.append(t); } t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,4000); },true);
 wrap.addEventListener("keydown",e=>{ if(e.target.closest("#p-warm,#p-ex,#p-mission")) start(); },true);
 
 /* ---------- вкладки ---------- */
@@ -389,7 +389,7 @@ function renderCards(){ const f=$("#flash"); L.cards.forEach(([t,d])=>{ const c=
 const api = { el, shuffle, norm, fmt, floatAt, confetti, hurt, start, root:$("#mRoot"),
   frozen:()=>!!S.frozen,
   xp(n,node){ S.xp+=n; if(node) floatAt(node,"+"+n+" XP"); hud(); },
-  report(r){ Object.assign(S.m,r); const p=Math.round((S.m.items.filter(x=>x.done).length/Math.max(1,S.m.items.length))*100); $("#mBar").style.width=p+"%";
+  report(r){ Object.assign(S.m,r); const p=Math.round((S.m.items.filter(x=>x.done).length/Math.max(1,S.m.items.length))*100); $("#mBar").style.width=p+"%"; if(p>=100&&!S.m.fin){ S.m.fin=1; setTimeout(()=>{ const r=compute(), bx=el("div",{class:"card done",style:"border:3px solid var(--ok);text-align:center"},el("h3",{},"🏁 Місію виконано!"),el("p",{style:"font-size:19px;font-weight:800;margin:6px 0 12px"},"Твоя оцінка зараз: "+(r.grade==null?"—":r.grade)+" з 12"),r.exPts<L.ex.length-0.01?el("p",{class:"muted",style:"margin:-6px 0 12px"},"Вправ зараховано "+Math.round(r.exPts)+" з "+L.ex.length+" — доробиш вкладку «Вправи», і оцінка зросте."):"",el("button",{class:"btn",type:"button"},"Подивитися результат і надіслати вчителю →")); bx.querySelector("button").addEventListener("click",()=>{ showTab("res"); window.scrollTo({top:document.querySelector("nav.tabs").getBoundingClientRect().top+scrollY-10,behavior:"smooth"}); }); $("#mRoot").append(bx); bx.scrollIntoView({behavior:"smooth",block:"center"}); },900); }
     $("#mStat").textContent="Виконано "+S.m.items.filter(x=>x.done).length+" з "+S.m.items.length+" · помилок у місії: "+S.m.errors+(S.m.label?" · "+S.m.label:""); hud(); }
 };
 

@@ -1,6 +1,6 @@
 /* Для сторінок уроків і середовищ (без спільної шапки): кнопка повного екрана + офлайн-кеш */
 (function(){
-  if(document.querySelector("header.un"))return;
+  if(document.querySelector("header.un")||window.self!==window.top)return;
   var has=[].some.call(document.querySelectorAll("button"),function(x){return x.id==="bFull"||/⛶/.test(x.textContent)});
   if(document.fullscreenEnabled&&!has&&!document.getElementById("uFs")){
     var b=document.createElement("button");b.id="uFs";b.type="button";b.textContent="⛶";b.title="Повний екран (Esc — вийти)";b.setAttribute("aria-label","Повний екран");
@@ -20,7 +20,7 @@
 })();
 
 /* Кнопка «На головну» для сторінок уроків, завдань і ігор без спільної шапки */
-(function(){var f=function(){if(document.querySelector("header.un")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
+(function(){var f=function(){if(window.self!==window.top||document.querySelector("header.un")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
  /* пропускаємо лише якщо посилання на головну вже видно вгорі екрана */
  if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");if(a.closest("section.uis"))return false;if(!(h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))||a.offsetParent===null)return false;var r=a.getBoundingClientRect();return r.top<120&&r.bottom>0&&getComputedStyle(a).position==="fixed"||r.top+scrollY<160}))return;
  var a=document.createElement("a");a.id="uHome";a.href="/";a.textContent="🏠";a.title="На головну сторінку";a.setAttribute("aria-label","На головну сторінку");
@@ -71,3 +71,8 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
   if(getComputedStyle(c).position==="fixed"){u.style.display="none";return}
   var b=c.getBoundingClientRect().bottom+scrollY;u.style.position="absolute";u.style.left="0";u.style.right="0";u.style.top=(b+16)+"px";u.style.zIndex="1"}
  if(document.readyState==="complete")setTimeout(fix,600);else addEventListener("load",function(){setTimeout(fix,600)})})();
+
+/* 🛠 «Зроби сам»: справжнє середовище теми прямо в місії уроку (див. /site/zrobysam.js) */
+(function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
+ var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var s=document.createElement("script");s.id="zsS";s.src="/site/zrobysam.js?v=1";document.body.appendChild(s)};
+ if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})})();

@@ -82,3 +82,7 @@ dialog.k-sets::backdrop{background:#0007}
 .k-sets-g button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
 .k-sets-g button.go i{color:#e67700}.k-sets-g button.done i{color:#2b8a3e}
 @media (max-width:860px){.k-top .k-allsets{font-size:13px;padding:5px 10px}}
+
+/* вбудовано в урок (?embed=1): лише середовище й завдання */
+html.k-embed .k-top .home,html.k-embed .k-top label,html.k-embed #kAll,html.k-embed #kSetLine{display:none!important}html.k-embed .k-top{padding:6px 12px}html.k-embed .k-top h1{font-size:16px}
+html.k-embed .k-side:not(.min){max-height:40vh}

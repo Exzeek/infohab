@@ -33,6 +33,7 @@ function refresh(){
   $("#kProg").style.width=(100*n/st.tasks.length)+"%";$("#kCount").textContent=n+" / "+st.tasks.length;
   const all=n===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
   const db=$("#kDone");if(db)db.classList.toggle("on",all);
+  try{const msg={type:"kit-progress",id:C.id,set:setKey,d:n,t:st.tasks.length,g:S.res?S.res.grade:null};if(window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.opener&&!window.opener.closed)window.opener.postMessage(msg,location.origin)}catch(e){}
   if(window.LIVE)LIVE.report({env:C.title,set:st.name,d:n,t:st.tasks.length,g:S.res?S.res.grade:null,m:Math.floor(elapsed()/60000)});
   save();return n;
 }
@@ -109,7 +110,7 @@ function build(){
   $("#kAgain").onclick=()=>{if(!confirm("Почати цей набір завдань заново? Поточна робота зникне."))return;ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)};
   const togSide=()=>{side.classList.toggle("min");$("#kTog").textContent=side.classList.contains("min")?"розгорнути ▴":"згорнути ▾"};
   $("#kTog").onclick=e=>{e.stopPropagation();togSide()};side.querySelector("h2").onclick=()=>{if(matchMedia("(max-width:860px)").matches)togSide()};
-  if(matchMedia("(max-width:860px)").matches){side.classList.add("min");$("#kTog").textContent="розгорнути ▴"}
+  if(matchMedia("(max-width:860px)").matches&&!document.documentElement.classList.contains("k-embed")){side.classList.add("min");$("#kTog").textContent="розгорнути ▴"}
   $("#kSend").onclick=e=>{const n=$("#kName").value.trim(),c=$("#kCls").value.trim(),m=$("#kMsg");
     if(!S.res){e.preventDefault();m.textContent="Спершу натисни «Здати роботу»";return}
     if(!n||!c){e.preventDefault();m.textContent="Впиши прізвище, ім'я та клас";(n?$("#kCls"):$("#kName")).focus();return}
@@ -119,10 +120,10 @@ function build(){
   timerI=setInterval(tick,1000);
 }
 window.KIT={openSets:()=>openSets(),
-  start(cfg){C=cfg;build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
+  start(cfg){C=cfg;const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB)document.documentElement.classList.add("k-embed");build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
-    if(first&&keys.length>1)setTimeout(openSets,400);
+    if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);
     setInterval(refresh,1500);},
   refresh,touch,toast,esc,ls,
   get set(){return setKey},

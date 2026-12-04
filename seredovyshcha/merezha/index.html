@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МережаЛаб — симулятор домашньої мережі: роутер, Wi‑Fi, mesh, WPA3 | 7 клас</title>
+<meta name="description" content="МережаЛаб у браузері: збери мережу Кібербази — роутер, комутатор, кабелі та Wi‑Fi 2,4/5/6 ГГц, mesh-точки, теплокарта сигналу, WPA3, гостьова мережа для IoT, NAS і резервні копії, ping і tracert. Автоперевірка й оцінка. 7 клас, розділ 1.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/merezha/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="МережаЛаб — симулятор домашньої мережі"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#0b7285;--ok:#2b8a3e;--bad:#e03131;--warn:#f08c00}
+@media (prefers-color-scheme:dark){:root{--acc:#3bc9db}}
+.nw{display:grid;gap:10px;padding:10px 12px 14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar button,.bar label{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:800 14px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.bar button:hover{border-color:var(--acc)}.bar .sp{flex:1}
+.st{font:700 13px var(--f-body);color:var(--muted)}.st b{color:var(--ink)}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#plan{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"⟷ план можна гортати";display:block;text-align:center;font:700 12px var(--f-body);color:var(--muted);padding:4px}}
+#plan text{font-family:var(--f-body)}
+.dev{cursor:pointer}.dev .bg{fill:var(--surface);stroke:var(--line);stroke-width:2}.dev.sel .bg{stroke:var(--acc);stroke-width:4}
+.dev.drag{cursor:grab;touch-action:none}
+.low{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:10px}
+@media (max-width:900px){.low{grid-template-columns:1fr}}
+.insp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-height:150px}
+.insp h3{margin:0;font:800 16px var(--f-display);display:flex;gap:8px;align-items:center}
+.insp .meta{font-size:14px;color:var(--muted);display:grid;gap:2px}.insp .meta b{color:var(--ink)}
+.insp .acts{display:flex;gap:6px;flex-wrap:wrap}
+.insp .acts button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 10px;font:700 13px var(--f-body);cursor:pointer}
+.insp .acts button.pri{background:var(--acc);color:#fff;border-color:transparent}
+.insp .acts button:disabled{opacity:.45;cursor:not-allowed}
+.insp .tip{font-size:13px;color:var(--muted)}
+.tgl{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.tgl input{width:18px;height:18px}
+.term{background:#14171f;color:#d7dae0;border-radius:14px;display:flex;flex-direction:column;min-height:220px;max-height:340px;font:13.5px/1.5 var(--f-mono)}
+.term .out{flex:1;overflow:auto;padding:10px 14px;white-space:pre-wrap}
+.term .in{display:flex;gap:8px;padding:8px 14px;border-top:1px solid #2a2d38;align-items:center}
+.term .in span{color:#69db7c;white-space:nowrap}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:15px var(--f-mono);outline:none;min-width:0}
+.term .g{color:#69db7c}.term .e{color:#ff8787}.term .d{color:#868e96}.term .c{color:#ffd43b}.term .m{color:#91a7ff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.chips button{background:#242733;color:#d7dae0;border:1px solid #343849;border-radius:8px;font:12px var(--f-mono);padding:3px 8px;cursor:pointer}
+dialog.rt{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog.rt::backdrop{background:#0007}
+.rt .hd{padding:14px 18px;background:#1b1e28;color:#fff;display:flex;justify-content:space-between;align-items:center;font:800 16px var(--f-display)}
+.rt .hd small{font:600 12px var(--f-mono);opacity:.8}
+.rt .bd{padding:12px 18px 18px;display:grid;gap:12px;max-height:72vh;overflow:auto}
+.rt fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin:0}
+.rt legend{font-weight:800;padding:0 6px;font-size:14px}
+.rt label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.rt input[type=text],.rt select{font:15px var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;max-width:none}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s}
+.mtx{font-size:12px;font-weight:800}
+.rt .row{display:flex;gap:14px;flex-wrap:wrap}
+.rt .fw{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.rt .fw button,.rt .ok{border:0;border-radius:10px;padding:9px 14px;font:800 14px var(--f-body);background:var(--acc);color:#fff;cursor:pointer}
+.rt .fw button:disabled{background:var(--line);color:var(--muted)}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="nw">
+ <div class="bar">
+  <button type="button" id="bRouter">⚙️ Налаштування роутера</button>
+  <button type="button" id="bSw">➕ Комутатор</button>
+  <button type="button" id="bMesh">➕ Mesh-точка</button>
+  <label class="tgl"><input type="checkbox" id="bHeat"> 🌡️ Теплокарта Wi‑Fi</label>
+  <span class="sp"></span><span class="st" id="netSt"></span>
+ </div>
+ <div class="stage"><svg id="plan" viewBox="0 0 1000 620" role="img" aria-label="План Кібербази з мережевими пристроями"></svg></div>
+ <div class="low">
+  <section class="insp" id="insp" aria-live="polite"></section>
+  <section class="term"><div class="out" id="out" aria-live="polite"></div>
+   <div class="chips" id="chips"></div>
+   <div class="in"><span>адмін@ноутбук $</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="команда: ping printer, tracert google.com, devices, ada…" aria-label="Команда"></div></section>
+ </div>
+</div>
+<dialog class="rt" id="dRouter"><div class="hd"><span>⚙️ Роутер Кібербази</span><small>http://192.168.0.1</small></div><div class="bd">
+ <fieldset><legend>📶 Wi‑Fi</legend>
+  <label class="f">Назва мережі (SSID)<input type="text" id="fSsid" maxlength="32"></label>
+  <label class="f">Шифрування<select id="fSec"><option value="none">Без захисту</option><option value="WEP">WEP (застаріле)</option><option value="WPA">WPA</option><option value="WPA2">WPA2</option><option value="WPA3">WPA3 (найновіше)</option></select></label>
+  <label class="f">Пароль Wi‑Fi<input type="text" id="fPass" maxlength="64" autocomplete="off"></label>
+  <div class="meter"><i id="mPass"></i></div><span class="mtx" id="tPass"></span>
+  <div class="row"><span style="font-weight:800;font-size:14px">Діапазони:</span>
+   <label class="tgl"><input type="checkbox" id="fB24"> 2,4 ГГц</label><label class="tgl"><input type="checkbox" id="fB5"> 5 ГГц</label><label class="tgl"><input type="checkbox" id="fB6"> 6 ГГц (Wi‑Fi 6E/7)</label></div>
+  <label class="tgl"><input type="checkbox" id="fWps"> WPS — під'єднання кнопкою без пароля</label>
+ </fieldset>
+ <fieldset><legend>🏠 Гостьова мережа</legend>
+  <label class="tgl"><input type="checkbox" id="fGuest"> Окрема мережа для гостей і розумних пристроїв (IoT): інтернет є, доступу до твоїх ПК і файлів — немає</label>
+ </fieldset>
+ <fieldset><legend>🛡️ Адміністрування</legend>
+  <label class="f">Пароль входу в налаштування роутера<input type="text" id="fAdmin" maxlength="40" autocomplete="off"></label>
+  <div class="meter"><i id="mAdmin"></i></div><span class="mtx" id="tAdmin"></span>
+  <label class="tgl"><input type="checkbox" id="fFw"> Брандмауер (фаєрвол) роутера</label>
+  <div class="fw"><span id="fwTxt"></span><button type="button" id="fwBtn">Оновити прошивку</button></div>
+ </fieldset>
+ <button type="button" class="ok" id="rtOk">Готово</button>
+</div></dialog>
+</main>
+<script src="../kit.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>KIT.esc(s);
+/* ---------- план і пристрої ---------- */
+const ROOMS=[{n:"Медіацентр",x:20,y:20,w:500,h:330},{n:"Кабінет адміна",x:520,y:20,w:420,h:330},{n:"Хол",x:20,y:350,w:500,h:230},{n:"Куток геймерів",x:520,y:350,w:420,h:230}];
+const B={x0:20,y0:20,x1:940,y1:580};
+const ONT={x:20,y:250};
+const HACK={x:968,y:300};
+const DEF={
+ pc:{ic:"🖥️",n:"ПК монтажу",x:300,y:120,cab:1,wifi:0,b:[]},
+ printer:{ic:"🖨️",n:"Принтер",x:440,y:290,cab:1,wifi:1,b:["2.4","5"]},
+ tv:{ic:"📺",n:"Smart TV",x:420,y:70,cab:1,wifi:1,b:["2.4","5"]},
+ laptop:{ic:"💻",n:"Ноутбук адміна",x:690,y:170,cab:1,wifi:1,b:["2.4","5","6"]},
+ phone:{ic:"📱",n:"Смартфон",x:230,y:470,cab:0,wifi:1,b:["2.4","5","6"]},
+ camera:{ic:"📷",n:"IP-камера",x:460,y:530,cab:1,wifi:1,b:["2.4"]},
+ lamp:{ic:"💡",n:"Розумна лампа",x:880,y:70,cab:0,wifi:1,b:["2.4"]},
+ console:{ic:"🎮",n:"Ігрова консоль",x:790,y:450,cab:1,wifi:1,b:["2.4","5"]},
+ gpc:{ic:"🕹️",n:"Ігровий ПК",x:890,y:520,cab:1,wifi:1,b:["2.4","5","6"]},
+ tablet:{ic:"📲",n:"Планшет",x:640,y:530,cab:0,wifi:1,b:["2.4","5","6"]},
+ nas:{ic:"🗄️",n:"NAS-сховище",x:610,y:290,cab:1,wifi:0,b:[]}
+};
+const KEYS=Object.keys(DEF);
+const ALIAS={pc:"pc","пк":"pc",printer:"printer","принтер":"printer",tv:"tv","телевізор":"tv",laptop:"laptop","ноутбук":"laptop",phone:"phone","смартфон":"phone",camera:"camera","камера":"camera",lamp:"lamp","лампа":"lamp",console:"console","консоль":"console",gpc:"gpc",tablet:"tablet","планшет":"tablet",nas:"nas",router:"router","роутер":"router","192.168.0.1":"router","google.com":"inet","8.8.8.8":"inet","urokinfo.com.ua":"inet"};
+const BAND={"2.4":{d:13,w:14,max:300,l:"2,4 ГГц"},"5":{d:7,w:22,max:1200,l:"5 ГГц"},"6":{d:6,w:30,max:2400,l:"6 ГГц"}};
+const FW_NEW="2.4.1";
+let R,sel=null;
+function base(){const d={};KEYS.forEach(k=>{if(k!=="nas")d[k]={link:null,net:"main"}});
+ return{dev:d,router:{x:160,y:240,wan:false},sw:null,mesh:[],
+  cfg:{ssid:"Kiberbaza",pass:"Kiber-Baza_2026!",sec:"WPA3",bands:{"2.4":true,"5":true,"6":false},wps:false,admin:"Adm1n#Kiber",fw:FW_NEW,guest:false,firewall:true},
+  nas:{share:false,bk:false,cloud:false,dlna:false,ro:false},tv:false,pingOk:{},pingFail:{},ran:{},heat:false}}
+function preset(k){const r=base();
+ const all=(rr)=>{rr.router.wan=true;["pc","printer","tv"].forEach(x=>rr.dev[x].link={k:"eth",to:"router"});["laptop","phone","lamp","camera","tablet"].forEach(x=>rr.dev[x].link={k:"wifi"});
+  rr.sw={x:600,y:420,link:{k:"eth",to:"router"}};["console","gpc"].forEach(x=>rr.dev[x].link={k:"eth",to:"sw"});rr.mesh=[{x:600,y:500,link:{k:"eth",to:"sw"}}]};
+ if(k==="nas"){all(r);r.dev.nas={link:null,net:"main"}}
+ if(k==="bezpeka"){all(r);Object.assign(r.cfg,{sec:"WEP",pass:"12345678",wps:true,admin:"admin",fw:"1.0.3",guest:false,firewall:false})}
+ if(k==="diag"){all(r);r.router.wan=false;r.dev.printer.link=null;r.cfg.bands={"2.4":false,"5":true,"6":true};r.sw.link=null;r.mesh=[];r.dev.laptop.link={k:"eth",to:"router"};r.dev.tv.link={k:"wifi"}}
+ return r}
+/* ---------- фізика мережі ---------- */
+const P=id=>id==="router"?R.router:id==="sw"?R.sw:/^mesh/.test(id)?R.mesh[+id.slice(4)]:id==="ont"?ONT:id==="hack"?HACK:Object.assign({},DEF[id],R.dev[id]);
+function walls(a,b){let n=0;const cx=520,cy=350;
+ if((a.x-cx)*(b.x-cx)<0){const y=a.y+(b.y-a.y)*(cx-a.x)/(b.x-a.x);if(y>=B.y0&&y<=B.y1)n++}
+ if((a.y-cy)*(b.y-cy)<0){const x=a.x+(b.x-a.x)*(cy-a.y)/(b.y-a.y);if(x>=B.x0&&x<=B.x1)n++}
+ const ins=p=>p.x>=B.x0&&p.x<=B.x1&&p.y>=B.y0&&p.y<=B.y1;if(ins(a)!==ins(b))n++;return n}
+function sigFrom(ap,p,b){const d=Math.hypot(ap.x-p.x,ap.y-p.y),q=BAND[b];return Math.max(0,Math.min(100,Math.round(100-d/q.d-walls(ap,p)*q.w)))}
+const bandsOn=()=>Object.keys(BAND).filter(b=>R.cfg.bands[b]);
+const wifiOn=()=>bandsOn().length>0;
+function meshUp(i,seen){const m=R.mesh[i];if(!m)return false;seen=seen||{};if(seen["mesh"+i])return false;seen["mesh"+i]=1;
+ if(m.link&&m.link.k==="eth")return wiredUp(m.link.to,seen);
+ return bandsOn().some(b=>sigFrom(R.router,m,b)>=45)}
+function wiredUp(to,seen){if(to==="router")return true;if(to==="sw")return!!(R.sw&&R.sw.link&&R.sw.link.to==="router");if(/^mesh/.test(to))return meshUp(+to.slice(4),seen);return false}
+function aps(){const a=[{id:"router",p:R.router}];R.mesh.forEach((m,i)=>{if(meshUp(i))a.push({id:"mesh"+i,p:m})});return a}
+/* найкраще Wi‑Fi з'єднання пристрою: точка, діапазон, сигнал, швидкість */
+function bestWifi(id){const d=P(id),bs=bandsOn().filter(b=>d.b.includes(b));let best=null;
+ aps().forEach(a=>bs.forEach(b=>{const s=sigFrom(a.p,d,b);if(s<25)return;const sp=Math.round(BAND[b].max*s/100);if(!best||sp>best.sp)best={ap:a.id,b,s,sp}}));return best}
+function bestSig(id){const d=P(id);let s=0;aps().forEach(a=>bandsOn().filter(b=>d.b.includes(b)).forEach(b=>s=Math.max(s,sigFrom(a.p,d,b))));return s}
+/* шлях від пристрою до роутера (масив точок) або null */
+function pathR(id){if(id==="router")return[R.router];const d=R.dev[id];if(!d||!d.link)return null;const me=P(id);
+ if(d.link.k==="eth"){const t=d.link.to;if(!wiredUp(t))return null;return[me].concat(upPath(t))}
+ if(d.link.k==="wifi"){if(!wifiOn())return null;if(d.net==="guest"&&!R.cfg.guest)return null;const w=bestWifi(id);if(!w)return null;return[me].concat(upPath(w.ap))}return null}
+function upPath(t){if(t==="router")return[R.router];if(t==="sw")return[R.sw,R.router];if(/^mesh/.test(t)){const m=R.mesh[+t.slice(4)];if(m.link&&m.link.k==="eth")return[m].concat(upPath(m.link.to));return[m,R.router]}return[R.router]}
+const up=id=>!!pathR(id);
+const inet=id=>up(id)&&R.router.wan;
+function strength(p){p=p||"";if(!p)return 0;let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-zа-яіїєґ]/.test(p)&&/[A-ZА-ЯІЇЄҐ]/.test(p))s++;if(/\d/.test(p))s++;if(/[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(p))s++;
+ if(/^(1234|password|qwerty|admin|1111|0000|kiberbaza)/i.test(p))s=Math.min(s,1);return Math.min(5,s)}
+const SL=["немає","дуже слабкий","слабкий","середній","надійний","дуже надійний"],SC=["#e03131","#e03131","#f08c00","#fab005","#2b8a3e","#2b8a3e"];
+const hacked=()=>wifiOn()&&(R.cfg.sec==="none"||R.cfg.sec==="WEP"||R.cfg.wps||strength(R.cfg.pass)<3);
+function ip(id){if(id==="router")return"192.168.0.1";const i=KEYS.indexOf(id);const d=R.dev[id];return d&&d.net==="guest"&&R.cfg.guest?"192.168.50."+(10+i):"192.168.0."+(10+i)}
+function lanPortsUsed(){let n=0;Object.values(R.dev).forEach(d=>{if(d.link&&d.link.k==="eth"&&d.link.to==="router")n++});if(R.sw&&R.sw.link&&R.sw.link.to==="router")n++;R.mesh.forEach(m=>{if(m.link&&m.link.to==="router")n++});return n}
+function swPortsUsed(){let n=0;Object.values(R.dev).forEach(d=>{if(d.link&&d.link.k==="eth"&&d.link.to==="sw")n++});R.mesh.forEach(m=>{if(m.link&&m.link.to==="sw")n++});return n}
+/* ---------- малювання ---------- */
+const NS="http://www.w3.org/2000/svg";
+function line(a,b,st,w,da){return`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${st}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:""} stroke-linecap="round"/>`}
+function node(id,p,ic,label,stat,extra){const c=stat==="ok"?"#2b8a3e":stat==="weak"?"#f08c00":stat==="off"?"#e03131":"#868e96";
+ return`<g class="dev${sel===id?" sel":""}${/^(sw|mesh)/.test(id)?" drag":""}" data-id="${id}" transform="translate(${p.x},${p.y})"><circle class="bg" r="25"/><text text-anchor="middle" dy="9" font-size="26">${ic}</text><circle cx="18" cy="-18" r="6.5" fill="${c}" stroke="var(--surface)" stroke-width="2"/><text text-anchor="middle" y="42" font-size="13" font-weight="800" fill="currentColor">${E(label)}</text>${extra?`<text text-anchor="middle" y="57" font-size="12" font-weight="700" fill="${c}">${E(extra)}</text>`:""}</g>`}
+function draw(){const sv=$("#plan");let s=`<rect x="0" y="0" width="1000" height="620" fill="var(--bg)"/>`;
+ ROOMS.forEach(r=>{s+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--surface)" stroke="#adb5bd" stroke-width="6"/><text x="${r.x+12}" y="${r.y+24}" font-size="14" font-weight="800" fill="#868e96">${r.n}</text>`});
+ if(R.heat&&wifiOn()){const A=aps();for(let x=B.x0;x<B.x1;x+=20)for(let y=B.y0;y<B.y1;y+=20){const p={x:x+10,y:y+10};let m=0;A.forEach(a=>bandsOn().forEach(b=>m=Math.max(m,sigFrom(a.p,p,b))));
+   if(m>0)s+=`<rect x="${x}" y="${y}" width="20" height="20" fill="hsl(${Math.round(m*1.2)},85%,50%)" opacity="${(0.12+m/400).toFixed(2)}"/>`}}
+ s+=`<g transform="translate(${ONT.x},${ONT.y})"><rect x="-16" y="-22" width="32" height="44" rx="6" fill="#5f3dc4"/><text text-anchor="middle" dy="7" font-size="18">🌐</text><text x="-12" y="-30" font-size="11" font-weight="800" fill="#5f3dc4">оптика провайдера</text></g>`;
+ /* лінії */
+ if(R.router.wan)s+=line(ONT,R.router,"#7048e8",6);
+ const ln=(a,b,ok,k)=>{s+=k==="wifi"?line(a,b,ok?"#1c7ed6":"#e03131",2.5,"6 7"):line(a,b,ok?"#2b8a3e":"#e03131",4,ok?"":"10 8")};
+ if(R.sw&&R.sw.link)ln(R.sw,P(R.sw.link.to),wiredUp("sw"),"eth");
+ R.mesh.forEach((m,i)=>{if(m.link)ln(m,P(m.link.to),meshUp(i),"eth");else if(meshUp(i))s+=line(m,R.router,"#7048e8",2,"2 6")});
+ Object.keys(R.dev).forEach(id=>{const d=R.dev[id];if(!d.link)return;const me=P(id);
+  if(d.link.k==="eth")ln(me,P(d.link.to),wiredUp(d.link.to),"eth");
+  else{const w=wifiOn()&&(d.net!=="guest"||R.cfg.guest)?bestWifi(id):null;if(w)ln(me,P(w.ap),true,"wifi")}});
+ if(hacked())s+=line(HACK,R.router,"#e03131",3,"4 6");
+ /* вузли */
+ s+=node("router",R.router,"📡","Роутер",R.router.wan?"ok":"off",wifiOn()?bandsOn().map(b=>b.replace(".",",")).join("/")+" ГГц":"Wi‑Fi вимк.");
+ if(R.sw)s+=node("sw",R.sw,"🔀","Комутатор",wiredUp("sw")?"ok":"off",swPortsUsed()+"/7 портів");
+ R.mesh.forEach((m,i)=>s+=node("mesh"+i,m,"🛰️","Mesh "+(i+1),meshUp(i)?"ok":"off",meshUp(i)?(m.link?"кабель":"бездротово"):"немає зв'язку"));
+ Object.keys(R.dev).forEach(id=>{const d=R.dev[id],me=P(id);let st="none",ex="";
+  if(d.link){if(up(id)){st=R.router.wan?"ok":"weak";if(d.link.k==="wifi"){const w=bestWifi(id);ex="📶 "+w.s+"% · "+BAND[w.b].l;if(w.s<50)st="weak"}else ex="🔌 кабель"}else{st="off";ex=d.link.k==="wifi"?(d.net==="guest"&&!R.cfg.guest?"гостьова вимк.":"немає сигналу"):"немає зв'язку"}}
+  if(d.net==="guest"&&R.cfg.guest&&d.link)ex+=" · гість";
+  if(id==="tv"&&R.tv&&st==="ok")ex="▶ 🎬 фільм з NAS";
+  s+=node(id,me,DEF[id].ic,DEF[id].n,st,ex)});
+ s+=`<g transform="translate(${HACK.x},${HACK.y})" opacity="${hacked()?1:.35}"><text text-anchor="middle" dy="9" font-size="28">${hacked()?"👾":"🛡️"}</text><text text-anchor="middle" y="40" font-size="10" font-weight="800" fill="${hacked()?"#e03131":"#2b8a3e"}">${hacked()?"чужий у мережі!":"захищено"}</text></g>`;
+ s+=`<g id="pk"></g>`;sv.innerHTML=s;status();insp()}
+function status(){const ids=Object.keys(R.dev),on=ids.filter(up).length;
+ $("#netSt").innerHTML=`🌐 Інтернет: <b>${R.router.wan?"є":"немає"}</b> · онлайн: <b>${on}/${ids.length}</b> · безпека: <b>${hacked()?"⚠ слабка":"✓"}</b>`}
+/* ---------- інспектор ---------- */
+function insp(){const b=$("#insp");if(!sel){b.innerHTML=`<h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій, щоб під'єднати його кабелем чи через Wi‑Fi. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div>`;return}
+ const A=[],M=[];let h="";const btn=(t,f,dis,pri)=>{const i=A.length;A.push(f);return`<button type="button" data-a="${i}"${dis?" disabled":""}${pri?' class="pri"':""}>${t}</button>`};
+ if(sel==="router"){h=`<h3>📡 Роутер</h3><div class="meta"><span>IP: <b>192.168.0.1</b> · LAN-портів зайнято: <b>${lanPortsUsed()}/4</b></span><span>WAN: <b>${R.router.wan?"під'єднано до оптики ✓":"не під'єднано"}</b></span><span>Wi‑Fi «${E(R.cfg.ssid)}»: <b>${wifiOn()?bandsOn().map(x=>BAND[x].l).join(", "):"вимкнено"}</b> · ${E(R.cfg.sec)}</span></div><div class="acts">`+
+  btn(R.router.wan?"✂️ Від'єднати WAN":"🔌 WAN → оптика провайдера",()=>{R.router.wan=!R.router.wan;log("Роутер: WAN "+(R.router.wan?"під'єднано":"від'єднано"))},false,!R.router.wan)+btn("⚙️ Налаштування",openRt)+`</div>`}
+ else if(sel==="sw"){h=`<h3>🔀 Комутатор (8 портів)</h3><div class="meta"><span>Зв'язок з роутером: <b>${R.sw.link?"кабель ✓":"немає"}</b></span><span>Пристроїв: <b>${swPortsUsed()}/7</b></span></div><div class="tip">Комутатор розширює мережу: під'єднай його кабелем до роутера, а потім — пристрої до нього.</div><div class="acts">`+
+  btn(R.sw.link?"✂️ Від'єднати від роутера":"🔌 Кабель до роутера",()=>{if(!R.sw.link&&lanPortsUsed()>=4){KIT.toast("Усі 4 LAN-порти роутера зайняті");return}R.sw.link=R.sw.link?null:{k:"eth",to:"router"}},false,!R.sw.link)+btn("🗑 Прибрати",()=>{Object.values(R.dev).forEach(d=>{if(d.link&&d.link.to==="sw")d.link=null});R.mesh.forEach(m=>{if(m.link&&m.link.to==="sw")m.link=null});R.sw=null;sel=null})+`</div>`}
+ else if(/^mesh/.test(sel)){const i=+sel.slice(4),m=R.mesh[i];const bh=Math.max(0,...bandsOn().map(b=>sigFrom(R.router,m,b)));
+  h=`<h3>🛰️ Mesh-точка ${i+1}</h3><div class="meta"><span>Зв'язок: <b>${meshUp(i)?(m.link?"кабель ✓":"бездротовий ✓"):"немає"}</b></span>${m.link?"":`<span>Сигнал від роутера: <b>${bh}%</b> (треба ≥ 45%)</span>`}</div><div class="tip">Mesh — друга «антена» тієї самої мережі. Без кабелю її треба ставити посередині: там, де ще добрий сигнал роутера. З кабелем — будь-де.</div><div class="acts">`+
+  (m.link?btn("✂️ Прибрати кабель (бездротово)",()=>{m.link=null}):btn("🔌 Кабель до роутера",()=>{if(lanPortsUsed()>=4){KIT.toast("Усі 4 LAN-порти роутера зайняті — під'єднай до комутатора");return}m.link={k:"eth",to:"router"}})+(R.sw?btn("🔌 Кабель до комутатора",()=>{if(swPortsUsed()>=7){KIT.toast("Порти комутатора зайняті");return}m.link={k:"eth",to:"sw"}}):""))+
+  btn("🗑 Прибрати",()=>{Object.values(R.dev).forEach(d=>{if(d.link&&d.link.to==="mesh"+i)d.link=null});R.mesh.splice(i,1);sel=null})+`</div>`}
+ else{const D=DEF[sel],d=R.dev[sel];const w=d.link&&d.link.k==="wifi"&&up(sel)?bestWifi(sel):null;
+  h=`<h3>${D.ic} ${E(D.n)}</h3><div class="meta"><span>Стан: <b>${!d.link?"не під'єднано":up(sel)?(R.router.wan?"онлайн ✓":"лише локальна мережа (без інтернету)"):"немає зв'язку ✗"}</b>${up(sel)?` · IP ${ip(sel)}`:""}</span><span>Під'єднання: <b>${!d.link?"—":d.link.k==="eth"?"кабель Ethernet → "+(d.link.to==="router"?"роутер":d.link.to==="sw"?"комутатор":"mesh"):"Wi‑Fi"}</b>${w?` · 📶 ${w.s}% · ${BAND[w.b].l} · ~${w.sp} Мбіт/с`:""}${d.link&&d.link.k==="eth"&&up(sel)?" · ~940 Мбіт/с":""}</span><span>Уміє: ${D.cab?"🔌 кабель":""}${D.cab&&D.wifi?" · ":""}${D.wifi?"📶 Wi‑Fi "+D.b.map(x=>BAND[x].l).join("/"):""}</span>${D.wifi&&!(d.link&&d.link.k==="eth")?`<span>Найкращий сигнал тут: <b>${bestSig(sel)}%</b></span>`:""}</div><div class="acts">`;
+  if(D.cab){h+=btn("🔌 Кабель до роутера",()=>{if(lanPortsUsed()>=4&&!(d.link&&d.link.to==="router")){KIT.toast("Усі 4 LAN-порти роутера зайняті — додай комутатор");return}d.link={k:"eth",to:"router"};d.net="main"},d.link&&d.link.to==="router");
+   if(R.sw)h+=btn("🔌 Кабель до комутатора",()=>{if(swPortsUsed()>=7&&!(d.link&&d.link.to==="sw")){KIT.toast("Усі порти комутатора зайняті");return}d.link={k:"eth",to:"sw"};d.net="main"},d.link&&d.link.to==="sw");
+   R.mesh.forEach((m,i)=>{h+=btn("🔌 Кабель до mesh "+(i+1),()=>{d.link={k:"eth",to:"mesh"+i};d.net="main"},d.link&&d.link.to==="mesh"+i)})}
+  if(D.wifi)h+=btn("📶 Wi‑Fi",()=>{d.link={k:"wifi"}},d.link&&d.link.k==="wifi");
+  if(d.link)h+=btn("✂️ Від'єднати",()=>{d.link=null});
+  if(D.wifi&&R.cfg.guest&&d.link&&d.link.k==="wifi")h+=btn(d.net==="guest"?"🏠 В основну мережу":"🧳 У гостьову мережу",()=>{d.net=d.net==="guest"?"main":"guest"});
+  if(sel==="tv"&&R.dev.nas)h+=btn(R.tv?"⏹ Зупинити":"▶ Відтворити фільм з NAS",()=>{if(R.tv){R.tv=false;return}if(!(R.nas.dlna&&up("nas")&&up("tv"))){KIT.toast(!R.nas.dlna?"На NAS вимкнено медіасервер DLNA":"TV або NAS без зв'язку");return}R.tv=true;log("📺 Smart TV: відтворюється «Фінал ліги.mp4» з NAS (DLNA)","g")},false,!R.tv);
+  h+=`</div>`;
+  if(sel==="nas"){const n=R.nas,T=(k,t)=>{M.push(k);return`<label class="tgl"><input type="checkbox" data-n="${k}"${n[k]?" checked":""}${up("nas")?"":" disabled"}> ${t}</label>`};
+   h+=`<div class="tip">${up("nas")?"Панель NAS (http://"+ip("nas")+")":"Спершу під'єднай NAS до мережі — тоді відкриється його панель"}</div>`+T("share","📁 Спільна папка «Фото й відео»")+T("bk","💾 Резервна копія «ПК монтажу» → NAS щоночі")+T("cloud","☁️ Копія NAS → хмара (друга копія поза домом)")+T("dlna","🎬 Медіасервер DLNA для Smart TV")+T("ro","👀 Гостям — лише перегляд (тільки читання)")}}
+ b.innerHTML=h;
+ b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{KIT.touch();A[+x.dataset.a]();save()});
+ b.querySelectorAll("[data-n]").forEach(x=>x.onchange=()=>{KIT.touch();const k=x.dataset.n;if(k==="bk"&&x.checked&&!up("pc")){x.checked=false;KIT.toast("ПК монтажу без зв'язку з NAS");return}if(k!=="share"&&x.checked&&!R.nas.share&&(k==="ro"||k==="dlna")){x.checked=false;KIT.toast("Спершу створи спільну папку");return}R.nas[k]=x.checked;if(k==="dlna"&&!x.checked)R.tv=false;save()})}
+/* ---------- налаштування роутера ---------- */
+function meter(v,mi,ti){const s=strength(v);$(mi).style.width=(s*20)+"%";$(mi).style.background=SC[s];$(ti).textContent="Надійність: "+SL[s];$(ti).style.color=SC[s]}
+function fillRt(){const c=R.cfg;$("#fSsid").value=c.ssid;$("#fSec").value=c.sec;$("#fPass").value=c.pass;$("#fB24").checked=c.bands["2.4"];$("#fB5").checked=c.bands["5"];$("#fB6").checked=c.bands["6"];$("#fWps").checked=c.wps;$("#fGuest").checked=c.guest;$("#fAdmin").value=c.admin;$("#fFw").checked=c.firewall;
+ meter(c.pass,"#mPass","#tPass");meter(c.admin,"#mAdmin","#tAdmin");$("#fwTxt").innerHTML=c.fw===FW_NEW?`Прошивка <b>${FW_NEW}</b> — найновіша ✓`:`Прошивка <b>${c.fw}</b> (2021) ⚠ є оновлення безпеки`;$("#fwBtn").disabled=c.fw===FW_NEW}
+function openRt(){fillRt();$("#dRouter").showModal()}
+function rtChange(){const c=R.cfg;c.ssid=$("#fSsid").value.trim()||"Kiberbaza";c.sec=$("#fSec").value;c.pass=$("#fPass").value;c.bands={"2.4":$("#fB24").checked,"5":$("#fB5").checked,"6":$("#fB6").checked};c.wps=$("#fWps").checked;c.admin=$("#fAdmin").value;c.firewall=$("#fFw").checked;
+ if(c.guest!==$("#fGuest").checked){c.guest=$("#fGuest").checked;if(!c.guest)Object.values(R.dev).forEach(d=>d.net="main")}
+ meter(c.pass,"#mPass","#tPass");meter(c.admin,"#mAdmin","#tAdmin");KIT.touch();save()}
+["#fSsid","#fPass","#fAdmin"].forEach(s=>$(s).addEventListener("input",rtChange));["#fSec","#fB24","#fB5","#fB6","#fWps","#fGuest","#fFw"].forEach(s=>$(s).addEventListener("change",rtChange));
+$("#fwBtn").onclick=()=>{const b=$("#fwBtn");b.disabled=true;b.textContent="⏳ Оновлення…";setTimeout(()=>{R.cfg.fw=FW_NEW;b.textContent="Оновити прошивку";log("Роутер: прошивку оновлено до "+FW_NEW+" — закрито відомі вразливості","g");save();fillRt()},1400)};
+$("#rtOk").onclick=()=>$("#dRouter").close();
+$("#bRouter").onclick=()=>{sel="router";insp();openRt()};
+$("#bSw").onclick=()=>{if(R.sw){sel="sw";draw();KIT.toast("Комутатор уже є — він на плані");return}R.sw={x:470,y:200,link:null};sel="sw";KIT.touch();save();KIT.toast("Комутатор додано. Перетягни його й під'єднай до роутера")};
+$("#bMesh").onclick=()=>{if(R.mesh.length>=2){KIT.toast("Досить двох mesh-точок");return}R.mesh.push({x:480,y:400,link:null});sel="mesh"+(R.mesh.length-1);KIT.touch();save();KIT.toast("Mesh-точку додано. Перетягни її туди, де потрібне покриття")};
+$("#bHeat").onchange=e=>{R.heat=e.target.checked;save()};
+/* ---------- вибір і перетягування ---------- */
+let drag=null;const svg=$("#plan");
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener("pointerdown",e=>{const g=e.target.closest(".dev");if(!g)return;const id=g.dataset.id;sel=id;KIT.touch();
+ if(/^(sw|mesh)/.test(id)){drag={id,moved:false};svg.setPointerCapture(e.pointerId)}draw()});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const p=pt(e),o=P(drag.id);o.x=Math.round(Math.max(B.x0+28,Math.min(B.x1-28,p.x)));o.y=Math.round(Math.max(B.y0+28,Math.min(B.y1-40,p.y)));drag.moved=true;draw()});
+svg.addEventListener("pointerup",()=>{if(drag&&drag.moved)save();drag=null});
+/* ---------- термінал ---------- */
+function log(t,c){const o=$("#out"),d=document.createElement("div");if(c)d.className=c;d.textContent=t;o.append(d);o.scrollTop=o.scrollHeight}
+function anim(pts,ok){const g=$("#pk");if(!g||!pts||pts.length<2)return;const c=document.createElementNS(NS,"circle");c.setAttribute("r","8");c.setAttribute("fill",ok?"#fab005":"#e03131");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2");g.append(c);
+ const segs=[];let L=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);segs.push([pts[i-1],pts[i],l]);L+=l}const stop=ok?L:L*0.55,T0=performance.now(),dur=Math.max(600,L*1.6);
+ (function f(t){const k=Math.min(1,(t-T0)/dur),d=k*stop;let acc=0,p=pts[0];for(const[a,b,l]of segs){if(acc+l>=d){const q=(d-acc)/l;p={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};break}acc+=l;p=b}c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);if(k<1)requestAnimationFrame(f);else setTimeout(()=>c.remove(),ok?200:900)})(T0)}
+function hopMs(id){const d=R.dev[id];if(!d||!d.link)return 1;if(d.link.k==="eth")return 1;const w=bestWifi(id);return w?Math.round(2+(100-w.s)/4):99}
+function resolve(n){n=(n||"").toLowerCase();return ALIAS[n]||(n.startsWith("192.168.")?KEYS.find(k=>R.dev[k]&&ip(k)===n):null)}
+function ping(arg){const t=resolve(arg);if(!arg){log("Вкажи кого: ping printer, ping google.com","e");return}if(!t||(t!=="inet"&&t!=="router"&&!R.dev[t])){log("ping: невідомий вузол «"+arg+"». Список: devices","e");return}
+ log("PING "+arg+(t==="inet"?" (142.250.74.14)":t==="router"?"":" ("+ip(t)+")")+" — 4 пакети","d");
+ const A=pathR("laptop");if(!A){log("Ноутбук адміна не в мережі — спершу під'єднай його","e");return}
+ let ok=true,why="",B2=null;
+ if(t==="inet"){if(!R.router.wan){ok=false;why="Час очікування вичерпано (роутер не має зв'язку з провайдером)"}B2=[R.router,ONT]}
+ else if(t==="router"){B2=[R.router]}
+ else{B2=pathR(t);if(!B2){ok=false;why="Вузол недоступний: "+DEF[t].n+" не в мережі"}else if((R.cfg.guest&&R.dev[t].net==="guest"&&R.dev[t].link.k==="wifi")){ok=false;why="Заблоковано: пристрій у гостьовій мережі, ізольований від основної ✓"}if(B2)B2=B2.slice().reverse()}
+ const pts=A.concat(B2?B2.slice(1):[]);anim(pts,ok);
+ if(ok){const ms=hopMs("laptop")+(t==="inet"?14:t==="router"?0:hopMs(t));for(let i=0;i<4;i++)log("Відповідь від "+(t==="inet"?"142.250.74.14":t==="router"?"192.168.0.1":ip(t))+": час="+(ms+i%2)+" мс","g");log("Пакетів: надіслано 4, отримано 4, втрачено 0 (0%)","g");R.pingOk[t]=1;delete R.pingFail[t]}
+ else{for(let i=0;i<2;i++)log(why,"e");log("Пакетів: надіслано 4, отримано 0, втрачено 4 (100%)","e");R.pingFail[t]=1;delete R.pingOk[t]}save()}
+function tracert(arg){const t=resolve(arg||"google.com");if(t!=="inet"){log("tracert показує маршрут до сайту: tracert google.com","d");return}
+ log("Маршрут до google.com:","d");const A=pathR("laptop");if(!A){log(" 1  * * *  ноутбук не в мережі","e");return}
+ let n=1;A.slice(1).forEach(p=>{const nm=p===R.router?"192.168.0.1 [роутер]":p===R.sw?"[комутатор]":"[mesh-точка]";log(" "+(n++)+"  "+(2+n)+" мс  "+nm)});
+ if(!R.router.wan){log(" "+n+"  * * *  Час очікування вичерпано — маршрут обривається за роутером","e");log("Висновок: проблема між роутером і провайдером (порт WAN)","c");R.ran.trFail=1;anim(A.concat([ONT]),false)}
+ else{log(" "+(n++)+"  9 мс  10.20.0.1 [провайдер]");log(" "+(n++)+"  15 мс  142.250.74.14 [google.com]","g");log("Трасування завершено ✓","g");R.ran.trOk=1;anim(A.concat([ONT]),true)}save()}
+function devices(){log("ПРИСТРІЙ            IP              З'ЄДНАННЯ        СТАН","d");
+ Object.keys(R.dev).forEach(id=>{const d=R.dev[id],u=up(id);const cn=!d.link?"—":d.link.k==="eth"?"кабель":"Wi‑Fi"+(u?" "+bestWifi(id).s+"%":"");
+  log((DEF[id].n.padEnd(20)+(u?ip(id):"—").padEnd(16)+cn.padEnd(17)+(u?(R.router.wan?"онлайн":"лише LAN"):"ОФЛАЙН")),u?"":"e")});R.ran.devices=1;save()}
+function ipconfig(){const u=up("laptop");log("Ноутбук адміна","c");log(u?"  IPv4: "+ip("laptop")+"\n  Маска: 255.255.255.0\n  Шлюз: 192.168.0.1\n  Мережа: «"+R.cfg.ssid+"» ("+(R.dev.laptop.link.k==="wifi"?"Wi‑Fi "+BAND[bestWifi("laptop").b].l:"кабель")+")":"  Немає з'єднання з мережею",u?"":"e")}
+function speed(){if(!inet("laptop")){log("speedtest: немає інтернету","e");return}const w=R.dev.laptop.link.k==="wifi"?bestWifi("laptop").sp:940;const v=Math.min(500,w);log("Тариф провайдера: 500 Мбіт/с · отримано: "+v+" Мбіт/с"+(v<500?" (обмежує Wi‑Fi)":" ✓"),"g")}
+const HELP=`Команди (виконуються з ноутбука адміна):
+  ping <пристрій>     — чи відповідає вузол: ping printer, ping google.com
+  tracert google.com  — маршрут пакетів до сайту, де обрив
+  devices             — список пристроїв, IP і стан
+  ipconfig            — адреса ноутбука і шлюз
+  speedtest           — швидкість інтернету на ноутбуці
+  ada                 — підказка від ШІ-асистентки Ади
+  clear               — очистити екран
+Імена: router printer pc tv laptop phone camera lamp console gpc tablet nas`;
+function ada(){const st=SETS[KIT.set];const i=st.tasks.findIndex(t=>{try{return!t.ok()}catch(e){return true}});
+ if(i<0){log("🤖 Ада: усе виконано! Натисни «Здати роботу» в списку завдань.","m");return}log("🤖 Ада: завдання "+(i+1)+". "+(st.ada&&st.ada[i]||"Перечитай умову і клацни потрібний пристрій на плані."),"m")}
+function run(raw){raw=raw.trim();if(!raw)return;log("$ "+raw,"c");KIT.touch();const a=raw.split(/\s+/),c=a[0].toLowerCase();
+ if(c==="help"||c==="?")log(HELP,"d");else if(c==="clear")$("#out").innerHTML="";else if(c==="ping")ping(a[1]);else if(c==="tracert"||c==="traceroute")tracert(a[1]);
+ else if(c==="devices"||c==="arp")devices();else if(c==="ipconfig"||c==="ifconfig")ipconfig();else if(c==="speedtest")speed();else if(c==="ada"||c==="ада")ada();
+ else log(c+": невідома команда. Введи help","e")}
+$("#cmd").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=e.target.value;e.target.value="";run(v)}});
+$("#chips").innerHTML=["ping google.com","ping printer","tracert google.com","devices","ada","help"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.c)};
+function save(){KIT.store(R);draw();KIT.refresh()}
+/* ---------- набори завдань ---------- */
+const eth=(id,to)=>R.dev[id]&&R.dev[id].link&&R.dev[id].link.k==="eth"&&(!to||R.dev[id].link.to===to)&&up(id);
+const wf=id=>R.dev[id]&&R.dev[id].link&&R.dev[id].link.k==="wifi"&&up(id);
+const SETS={
+ t1:{name:"Т1. Мережа Кібербази з нуля",cls:7,norm:15,story:"Кібербаза отримала оптичний інтернет і купу пристроїв. Ти — мережевий інженер: зʼєднай усе так, щоб було швидко, стабільно й без «мертвих зон». Лінії на плані показують кожне з'єднання, а точка в кутку пристрою — його стан.",
+  ada:["Клацни роутер 📡 і натисни «WAN → оптика провайдера». Без цього локальна мережа є, а інтернету — ні.","Те, що стоїть близько й має працювати стабільно, — кабелем. Клацни ПК, потім «Кабель до роутера».","Стрімінг 4K «з'їдає» Wi‑Fi. Кабель дає ~940 Мбіт/с без перешкод.","Смартфон узагалі не має порту — тільки Wi‑Fi. Ноутбук носять кімнатами — теж Wi‑Fi.","У роутера лише 4 LAN-порти. «➕ Комутатор» → перетягни в Куток геймерів → «Кабель до роутера» → консоль і ігровий ПК кабелем до комутатора.","Дешеві IoT-пристрої часто вміють тільки 2,4 ГГц: він б'є далі крізь стіни, хоч і повільніше.","Увімкни 🌡️ теплокарту. Mesh без кабелю став посередині, де ще зелено; або під'єднай mesh кабелем до комутатора — і став просто в кутку.","У терміналі: ping printer, потім ping google.com."],
+  tasks:[
+  {t:"Під'єднай роутер до інтернету: порт <b>WAN</b> → оптика провайдера.",ok:()=>R.router.wan},
+  {t:"<b>ПК монтажу</b> і <b>принтер</b> — кабелем до роутера.",hint:"кабель — найстабільніший зв'язок",ok:()=>eth("pc")&&eth("printer")},
+  {bit:{say:"Через Wi‑Fi завжди швидше, ніж кабелем.",ok:false,why:"Навпаки: кабель Ethernet стабільніший і зазвичай швидший, бо немає стін і перешкод."},t:"<b>Smart TV</b> показує 4K-трансляції матчів — під'єднай кабелем.",ok:()=>eth("tv")},
+  {t:"<b>Смартфон</b> і <b>ноутбук адміна</b> — через Wi‑Fi.",ok:()=>wf("phone")&&wf("laptop")},
+  {t:"Портів роутера (4) замало. Додай <b>комутатор</b>, з'єднай його з роутером і під'єднай до нього кабелем <b>консоль</b> та <b>ігровий ПК</b>.",ok:()=>eth("console","sw")&&eth("gpc","sw")},
+  {t:"<b>Розумна лампа</b> та <b>IP-камера</b> працюють лише на 2,4 ГГц — під'єднай їх через Wi‑Fi.",ok:()=>wf("lamp")&&wf("camera")},
+  {bit:{say:"Mesh-точку без кабелю краще ставити в найдальшому кутку — там, де сигналу вже немає.",ok:false,why:"Бездротовій mesh-точці самій потрібен сигнал роутера: став її посередині, де ще добре ловить. Або з'єднай кабелем."},t:"У Кутку геймерів <b>планшет</b> ледь ловить. Додай <b>mesh-точку</b> так, щоб його сигнал став <b>≥ 70%</b>.",hint:"увімкни 🌡️ теплокарту",ok:()=>wf("tablet")&&bestWifi("tablet").s>=70&&bestWifi("tablet").ap!=="router"},
+  {t:"Перевір мережу з ноутбука: <b>ping printer</b> і <b>ping google.com</b> мають пройти.",ok:()=>R.pingOk.printer&&R.pingOk.inet}]},
+ nas:{name:"Т2. Домашній сервер і резервні копії",cls:7,norm:12,story:"Фото й відео матчів Кібербази лежать лише на одному ПК. Диск зламається — усе зникне. Під'єднай мережеве сховище NAS, налаштуй резервні копії за правилом 3‑2‑1 і зроби з NAS медіасервер для телевізора.",
+  ada:["NAS не має Wi‑Fi — тільки кабель. Підійде роутер або комутатор.","У терміналі: ping nas.","Клацни NAS — унизу з'явиться його панель. Почни зі спільної папки.","Резервна копія на іншому пристрої рятує, якщо зламається диск ПК.","Правило 3‑2‑1: 3 копії, на 2 різних носіях, 1 — поза домом (хмара).","Увімкни DLNA на NAS, потім клацни Smart TV → «Відтворити фільм з NAS».","Гостям достатньо дивитися — нехай не зможуть випадково видалити файли."],
+  tasks:[
+  {t:"Під'єднай <b>NAS-сховище</b> кабелем до мережі.",ok:()=>eth("nas")},
+  {t:"Перевір зв'язок: <b>ping nas</b> з ноутбука.",ok:()=>R.pingOk.nas},
+  {t:"Створи на NAS спільну папку <b>«Фото й відео»</b>.",ok:()=>R.nas.share&&up("nas")},
+  {t:"Увімкни щоденну <b>резервну копію</b> «ПК монтажу» на NAS.",ok:()=>R.nas.bk},
+  {bit:{say:"Дві копії в різних теках одного диска — це вже резервна копія.",ok:false,why:"Ні! Якщо диск зламається, зникнуть обидві. Копії мають бути на різних носіях."},t:"Друга копія — поза домом: увімкни синхронізацію <b>NAS → хмара</b> (правило 3‑2‑1).",ok:()=>R.nas.cloud},
+  {t:"Увімкни медіасервер <b>DLNA</b> і відтвори фільм з NAS на <b>Smart TV</b>.",ok:()=>R.nas.dlna&&R.tv&&up("tv")},
+  {t:"Гостям — лише перегляд: доступ до папки <b>«тільки читання»</b>.",ok:()=>R.nas.ro}]},
+ diag:{name:"Т3. Я — IT-адміністратор: діагностика",cls:7,norm:15,story:"Понеділок, 8:00. У Кібербазі «нічого не працює»: інтернету немає, принтер мовчить, лампа й камера зникли, консоль офлайн, а планшет у кутку ледь ловить. Знайди причини командами, як справжній адмін, і полагодь.",
+  ada:["Введи tracert google.com: побачиш, на якому кроці обривається маршрут.","Маршрут обривається за роутером — отже, проблема між роутером і провайдером. Клацни роутер.","Команда devices покаже всі офлайн-пристрої червоним.","Клацни принтер: у нього немає жодного з'єднання. Кабель!","Лампа й камера вміють тільки 2,4 ГГц. Хтось вимкнув цей діапазон у налаштуваннях роутера.","Кабелі консолі й ПК ведуть до комутатора. А сам комутатор з'єднаний з роутером?","Mesh-точка зникла. Додай нову: кабелем до комутатора або бездротово посередині.","ping console і ping google.com."],
+  tasks:[
+  {t:"Інтернету немає ніде. Виконай <b>tracert google.com</b> і знайди, де обривається маршрут.",ok:()=>R.ran.trFail},
+  {t:"Відновіть зв'язок роутера з провайдером.",ok:()=>R.router.wan},
+  {t:"Командою <b>devices</b> знайди всі пристрої, що офлайн.",ok:()=>R.ran.devices},
+  {t:"Принтер «не друкує» — поверни йому зв'язок.",ok:()=>up("printer")},
+  {bit:{say:"Якщо пристрій «зник» із Wi‑Fi, він точно зламався.",ok:false,why:"Спершу перевір налаштування: розумні пристрої часто працюють лише на 2,4 ГГц, і якщо його вимкнути — вони зникають."},t:"<b>Лампа</b> й <b>камера</b> зникли після «оптимізації» роутера. Увімкни потрібний діапазон Wi‑Fi.",ok:()=>R.cfg.bands["2.4"]&&wf("lamp")&&wf("camera")},
+  {t:"<b>Консоль</b> і <b>ігровий ПК</b> без мережі, хоча їхні кабелі на місці. Знайди й виправ причину.",ok:()=>up("console")&&up("gpc")},
+  {t:"Планшет у Кутку геймерів: сигнал <b>≥ 70%</b>.",ok:()=>wf("tablet")&&bestWifi("tablet").s>=70},
+  {t:"Фінальна перевірка: <b>ping console</b> і <b>ping google.com</b>.",ok:()=>R.pingOk.console&&R.pingOk.inet&&up("console")&&R.router.wan}]},
+ bezpeka:{name:"Т4. Захисти мережу",cls:7,norm:15,story:"Біля Кібербази 👾 «сусідський» пристрій уже під'єднався до вашого Wi‑Fi: шифрування WEP, пароль 12345678, увімкнений WPS, роутер зі старою прошивкою, а камера й лампа — в одній мережі з ПК. Закрий усі діри.",
+  ada:["⚙️ Налаштування роутера → Шифрування → WPA3. WEP зламують менш ніж за хвилину.","12+ символів, великі й малі літери, цифри та знаки. Шкала має стати зеленою.","«admin» — перше, що спробує зловмисник. Придумай інший надійний пароль.","WPS дає під'єднатися без пароля — це зручно і для зловмисника.","Оновлення прошивки закривають знайдені вразливості.","Увімкни гостьову мережу, потім клацни камеру й лампу → «У гостьову мережу». Злам IoT не дістанеться до ПК.","Брандмауер блокує небажані з'єднання ззовні.","ping camera має НЕ пройти (ізоляція), а ping google.com — пройти."],
+  tasks:[
+  {t:"Заміни застаріле шифрування WEP на <b>WPA3</b>.",ok:()=>R.cfg.sec==="WPA3"},
+  {t:"Пароль Wi‑Fi — <b>надійний</b> (12+ символів, великі й малі літери, цифри, знаки).",ok:()=>strength(R.cfg.pass)>=4},
+  {t:"Зміни пароль входу в роутер: не «admin», а надійний.",ok:()=>R.cfg.admin!=="admin"&&strength(R.cfg.admin)>=3},
+  {bit:{say:"WPS — це безпечно, бо під'єднання відбувається кнопкою.",ok:false,why:"WPS має відомі вразливості: його вимикають, щоб ніхто не під'єднався без пароля."},t:"Вимкни <b>WPS</b>.",ok:()=>!R.cfg.wps},
+  {t:"Онови <b>прошивку</b> роутера.",ok:()=>R.cfg.fw===FW_NEW},
+  {t:"Увімкни <b>гостьову мережу</b> й перенеси туди розумні пристрої: <b>камеру</b> й <b>лампу</b>.",ok:()=>R.cfg.guest&&R.dev.camera.net==="guest"&&R.dev.lamp.net==="guest"&&wf("camera")&&wf("lamp")},
+  {t:"Увімкни <b>брандмауер</b> роутера.",ok:()=>R.cfg.firewall},
+  {t:"Перевір ізоляцію з ноутбука: <b>ping camera</b> не проходить, а <b>ping google.com</b> — проходить.",ok:()=>R.cfg.guest&&R.pingFail.camera&&R.pingOk.inet&&!hacked()}]}
+};
+KIT.start({id:"merezha",title:"МережаЛаб",sub:"роутер · Wi‑Fi · mesh · безпека",cls:7,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||preset(k);sel=null;$("#bHeat").checked=!!R.heat;$("#out").innerHTML="";
+ log("МережаЛаб · "+SETS[k].name,"c");log("Клацай пристрої на плані. Команди: help · підказка: ada","d");draw()}});
+</script>
+</body></html>

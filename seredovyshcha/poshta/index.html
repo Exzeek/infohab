@@ -67,15 +67,29 @@ const FILES=["дз_інформатика.docx","малюнок.png","рефер
 const addr=s=>{const m=/<([^>]+)>/.exec(s||"");return(m?m[1]:s||"").trim().toLowerCase()};
 const name=s=>(s||"").replace(/<.*>/,"").trim()||s;
 const sent=()=>M.mails.filter(m=>m.f==="Надіслані");
+const own=m=>(m.body||"").split(/\n*-----/)[0].trim();
 const SETS={
- k5:{name:"5 клас: електронна пошта",cls:5,norm:18,story:"Ти — учень, у тебе нова поштова скринька. Розберися з листами, як справжній користувач: відповідай, пересилай, сортуй і не попадайся на шахраїв.",tasks:[
+ k5a:{name:"5 клас: перші листи",cls:5,lvl:1,norm:10,story:"Перший день з новою поштою. Прочитай листи, напиши й відповідай — крок за кроком.",tasks:[
+  {t:"Відкрий і прочитай лист від <b>Бібліотеки школи</b>.",hint:"Клацни лист у «Вхідних».",ok:()=>!M.mails.find(m=>m.id===1).unread},
+  {t:"Напиши Олені Коваль (<b>olena.k@shkola.ua</b>) лист з темою <b>«Привіт»</b> і хоча б одним реченням.",hint:"Кнопка «✏️ Написати».",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/привіт/i.test(m.subj)&&m.body.trim().length>=10)},
+  {bit:{say:"Якщо не вписати тему, лист не надішлеться взагалі.",ok:false,why:"Лист без теми надіслати можна, але отримувачу важко зрозуміти, про що він. Тему краще писати завжди."},t:"<b>Дай відповідь</b> класній керівничці на лист «Екскурсія в п'ятницю»: напиши, що будеш.",hint:"Відкрий лист → «Відповісти».",ok:()=>sent().some(m=>m.to.includes("kerivnyk@shkola.ua")&&/^re:/i.test(m.subj)&&own(m).length>=5)},
+  {t:"Надішли однокласниці olena.k@shkola.ua свій <b>малюнок.png</b> як вкладення.",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&m.att==="малюнок.png")},
+  {t:"Видали рекламний лист магазину в <b>Кошик</b>.",ok:()=>M.mails.find(m=>m.ad).f==="Кошик"}]},
+ k5:{name:"5 клас: електронна пошта",cls:5,lvl:2,norm:18,story:"Ти — учень, у тебе нова поштова скринька. Розберися з листами, як справжній користувач: відповідай, пересилай, сортуй і не попадайся на шахраїв.",tasks:[
   {t:"Напиши вчителю (<b>vchytel@shkola.ua</b>) лист з темою <b>«Домашнє завдання»</b> і вкладенням <b>«дз_інформатика.docx»</b>.",ok:()=>sent().some(m=>m.to.includes("vchytel@shkola.ua")&&/домашн/i.test(m.subj)&&m.att==="дз_інформатика.docx")},
   {bit:{say:"Якщо додати Олену в копію, вчитель не побачить, що вона теж отримала лист.",ok:false,why:"Адресатів у полі «Копія» бачать усі отримувачі. Невидимо — це «Прихована копія»."},t:"У цьому чи іншому листі вчителю додай у <b>копію</b> однокласницю olena.k@shkola.ua.",ok:()=>sent().some(m=>m.to.includes("vchytel@shkola.ua")&&(m.cc||"").includes("olena.k@shkola.ua"))},
-  {t:"<b>Дай відповідь</b> Олені Коваль на її запитання про домашнє завдання.",hint:"Відкрий лист і натисни «Відповісти»",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^re:/i.test(m.subj)&&m.body.trim().length>10)},
+  {t:"<b>Дай відповідь</b> Олені Коваль на її запитання про домашнє завдання.",hint:"Відкрий лист і натисни «Відповісти»",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^re:/i.test(m.subj)&&own(m).length>10)},
   {t:"<b>Перешли</b> лист «Розклад гуртків» мамі: <b>mama@ukr.net</b> (з вкладенням!).",ok:()=>sent().some(m=>m.to.includes("mama@ukr.net")&&/^(fwd|переслано):/i.test(m.subj)&&m.att==="розклад_гуртків.pdf")},
   {bit:{say:"Лист від «банку» з терміновим проханням ввести пароль — це нормально, банки так роблять.",ok:false,why:"Справжній банк ніколи не просить пароль у листі. Поспіх і прохання пароля — ознаки фішингу."},t:"Знайди <b>два шахрайські (фішингові)</b> листи й познач їх як спам. Звичайні листи в спам не відправляй!",ok:()=>M.mails.filter(m=>m.ph).every(m=>m.f==="Спам")&&!M.mails.some(m=>!m.ph&&m.f==="Спам")},
   {t:"Створи папку <b>«Школа»</b> і перемісти туди всі листи з адрес <b>@shkola.ua</b>, що є у Вхідних.",ok:()=>M.folders.includes("Школа")&&M.mails.filter(m=>m.f!=="Надіслані"&&!m.mine&&addr(m.from).endsWith("@shkola.ua")).every(m=>m.f==="Школа")},
-  {t:"Видали рекламний лист магазину в <b>Кошик</b>.",ok:()=>M.mails.find(m=>m.ad).f==="Кошик"}]}
+  {t:"Видали рекламний лист магазину в <b>Кошик</b>.",ok:()=>M.mails.find(m=>m.ad).f==="Кошик"}]},
+ k5c:{name:"5 клас: поштовий профі",cls:5,lvl:3,norm:20,story:"Тепер ти — помічник класу з пошти. Завдання складніші: кілька отримувачів, копії, папки й ввічливе листування.",tasks:[
+  {t:"Надішли <b>ОДИН</b> лист одразу двом отримувачам: <b>olena.k@shkola.ua</b> і <b>vchytel@shkola.ua</b> (адреси через кому).",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&m.to.includes("vchytel@shkola.ua"))},
+  {t:"<b>Відповідай</b> класній керівничці про екскурсію й додай у <b>копію</b> маму: mama@ukr.net.",ok:()=>sent().some(m=>m.to.includes("kerivnyk@shkola.ua")&&/^re:/i.test(m.subj)&&(m.cc||"").includes("mama@ukr.net"))},
+  {t:"Надішли вчителю (<b>vchytel@shkola.ua</b>) лист з темою <b>«Реферат»</b> і вкладенням <b>реферат_космос.docx</b>. У тексті — привітання «Добрий день» і підпис на окремому рядку.",ok:()=>sent().some(m=>m.to.includes("vchytel@shkola.ua")&&/реферат/i.test(m.subj)&&m.att==="реферат_космос.docx"&&/добр(ий|ого)\s+(день|ранку|вечора)/i.test(own(m))&&own(m).split(/\n+/).length>=2)},
+  {bit:{say:"Лист про виграний iPhone від prize@win-iphone-free.xyz можна відкрити й надіслати їм номер картки — якщо це справжній розіграш.",ok:false,why:"Справжні розіграші ніколи не просять номер картки й коди з SMS. Це фішинг — тільки в спам."},t:"Перемісти обидва фішингові листи в <b>Спам</b>, а звичайні — залиш.",ok:()=>M.mails.filter(m=>m.ph).every(m=>m.f==="Спам")&&!M.mails.some(m=>!m.ph&&m.f==="Спам")},
+  {t:"Створи папки <b>«Гуртки»</b> і <b>«Школа»</b>. Лист гуртка робототехніки — у «Гуртки», решту листів з <b>@shkola.ua</b> із Вхідних — у «Школа».",ok:()=>M.folders.includes("Гуртки")&&M.folders.includes("Школа")&&M.mails.find(m=>m.id===3).f==="Гуртки"&&M.mails.filter(m=>m.id!==3&&!m.mine&&addr(m.from).endsWith("@shkola.ua")&&m.f!=="Кошик").every(m=>m.f==="Школа")},
+  {t:"<b>Перешли</b> лист бібліотеки Олені Коваль (olena.k@shkola.ua) і допиши зверху своє речення-запрошення піти разом.",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^(fwd|переслано):/i.test(m.subj)&&/бібліот/i.test(m.subj+m.body)&&own(m).length>=10)}]}
 };
 function save(){KIT.store(M);KIT.refresh()}
 function folders(){const f=$("#fold");f.innerHTML=`<button class="btn new" id="bNew">✏️ Написати</button>`;

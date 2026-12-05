@@ -70,9 +70,16 @@ const SC=[
  {id:"ai",tab:"📞 Дзвінок",trap:1,app:"call",from:"Мама",body:`<div class="msg"><div class="from">🎙️ Голосове: «мама» з невідомого номера</div><span class="f" data-f="urg">Сонечко, терміново!</span> Я загубила телефон. <span class="f" data-f="code">Продиктуй код, який тобі зараз прийде в SMS</span>, мені дуже треба.</div><div class="msg" style="font-size:13px">📩 SMS: «Код підтвердження входу: 482 913. Нікому його не кажіть»</div>`,
   flags:["urg","code"],why:"Голос можна підробити штучним інтелектом (діпфейк). Код із SMS не можна казати нікому. Поклади слухавку й передзвони мамі сам на знайомий номер.",loss:"🔓 За цим кодом шахраї зайшли у твій месенджер і пишуть твоїм друзям."},
  {id:"cr",tab:"✉️ Classroom",trap:0,app:"mail",from:"Google Classroom &lt;no-reply@classroom.google.com&gt;",body:`<b>Нове завдання: «Безпека в мережі»</b><br>Учитель інформатики додав завдання. Термін — п'ятниця.<br>Відкрити в Classroom →`,
-  flags:[],why:"Домен справжній (classroom.google.com), лист без поспіху й без прохання про паролі чи гроші."}
+  flags:[],why:"Домен справжній (classroom.google.com), лист без поспіху й без прохання про паролі чи гроші."},
+ {id:"rbx",tab:"🎮 Robux",trap:1,app:"web",url:"http://free-robux-now.xyz",lock:0,body:`<div class="fake"><b class="f" data-f="lure">🎁 10 000 Robux безкоштовно!</b><span>Просто введи свій логін і <b class="f" data-f="pass">пароль Roblox</b></span><input placeholder="Логін"><input placeholder="Пароль"><div class="btn2">Отримати Robux</div></div>`,
+  flags:["urlx","lure","pass"],why:"Robux дарують тільки в самій грі. Чужий сайт без 🔒, «безкоштовно» і прохання пароля — це пастка.",loss:"🎮 Акаунт Roblox викрадено: усі речі й друзі тепер у шахрая."},
+ {id:"win",tab:"🏆 «Виграш»",trap:1,app:"sms",from:"+380 99 000 11 22",body:`<span class="f" data-f="lure">Вітаємо! Ви виграли iPhone 17!</span> Щоб отримати приз, <span class="f" data-f="pay">сплатіть доставку 99 грн</span> за посиланням.`,
+  flags:["lure","pay"],why:"Ти не брав(-ла) участі в жодному розіграші. «Виграш» + оплата наперед — класичне шахрайство.",loss:"💳 Гроші за «доставку» пішли шахраям, а iPhone ніхто не надішле."},
+ {id:"lib",tab:"✉️ Бібліотека",trap:0,app:"mail",from:"Бібліотека школи &lt;biblioteka@shkola.ua&gt;",body:`<b>Нові книжки про роботів</b><br>До бібліотеки надійшли нові книжки. Приходь на перерві — запишемо тебе.<br>Ганна Петрівна`,
+  flags:[],why:"Шкільна адреса, звичайне повідомлення без поспіху, посилань, грошей чи паролів. Це безпечно."}
 ];
-function fishScreen(){const s=SC[R.fi],st=R.f[s.id]||(R.f[s.id]={fl:[],v:null,err:0});
+const SCX=()=>{const o=SETS[KIT.set]||{};return o.sc?o.sc.map(id=>SC.find(x=>x.id===id)):SC.filter(x=>!["rbx","win","lib"].includes(x.id))};
+function fishScreen(){const SC=SCX();const s=SC[R.fi],st=R.f[s.id]||(R.f[s.id]={fl:[],v:null,err:0});
  const head=s.app==="web"?`<div class="ab">${s.lock?"🔒":'<span class="f" data-f="urlx" style="color:#e03131">⚠ Не захищено</span>'} <span class="url ${s.flags.includes("urlx")&&s.lock?"f":""}" ${s.flags.includes("urlx")&&s.lock?'data-f="urlx"':""}>${s.lock?"":""}${s.url.replace(/^https?:\/\//,m=>m==="http://"?"http://":"")}</span></div>`:
   s.app==="sms"?`<div class="ab">💬 Повідомлення · ${s.from}</div>`:s.app==="mail"?`<div class="ab">📧 Пошта</div>`:`<div class="ab">📞 Голосові</div>`;
  const from=s.app==="mail"?`<div class="from">Від: ${s.from}</div>`:"";
@@ -80,14 +87,14 @@ function fishScreen(){const s=SC[R.fi],st=R.f[s.id]||(R.f[s.id]={fl:[],v:null,er
  st.fl.forEach(f=>$("#screen").querySelectorAll(`[data-f="${f}"]`).forEach(x=>x.classList.add("flag")));
  $("#screen").onclick=e=>{const f=e.target.closest(".f");if(f){KIT.touch();const k=f.dataset.f;if(!s.flags.includes(k)){f.classList.add("nope");KIT.toast("Тут усе гаразд — шукай інше");return}if(!st.fl.includes(k))st.fl.push(k);save();return}
   const b=e.target.closest("[data-v]");if(!b)return;KIT.touch();const v=+b.dataset.v;st.v=v;if(v!==s.trap)st.err++;save()}}
-function fishSide(){const s=SC[R.fi],st=R.f[s.id]||{fl:[],v:null};let r="";
- if(st.v!=null){if(st.v===s.trap){r=`<div class="res ok">✓ Правильно! ${E(s.why)}</div>`;if(s.trap&&st.fl.length<1)r+=`<div class="res info">Познач на екрані хоча б одну 🚩 ознаку, щоб зарахувати.</div>`}
+function fishSide(){const SC=SCX();const s=SC[R.fi],st=R.f[s.id]||{fl:[],v:null};let r="";
+ if(st.v!=null){if(st.v===s.trap){r=`<div class="res ok">✓ Правильно! ${E(s.why)}</div>`;if(s.trap&&!fOk(s.id))r+=`<div class="res info">${(SETS[KIT.set]||{}).strict?"Знайди на екрані <b>усі</b> 🚩 ознаки ("+st.fl.length+" з "+s.flags.length+"), щоб зарахувати.":"Познач на екрані хоча б одну 🚩 ознаку, щоб зарахувати."}</div>`}
   else r=s.trap?`<div class="res bad">💥 Ти повірив(-ла)… ${E(s.loss)}<br><br>${E(s.why)}</div>`:`<div class="res bad">Це насправді безпечно: ${E(s.why)}</div>`}
- $("#side").innerHTML=`<div class="card"><h3>🕵️ Детектор фішингу</h3><div class="tabs">${SC.map((x,i)=>{const q=R.f[x.id];const ok=q&&q.v===x.trap&&(!x.trap||q.fl.length);return`<button type="button" data-i="${i}" class="${i===R.fi?"cur":""}${ok?" ok":""}">${x.tab}</button>`}).join("")}</div>
+ $("#side").innerHTML=`<div class="card"><h3>🕵️ Детектор фішингу</h3><div class="tabs">${SC.map((x,i)=>{const q=R.f[x.id];const ok=fOk(x.id);return`<button type="button" data-i="${i}" class="${i===R.fi?"cur":""}${ok?" ok":""}">${x.tab}</button>`}).join("")}</div>
  <div style="font-size:14px">Ознаки знайдено: <b>${st.fl.length}</b>${s.trap&&st.v===s.trap?" з "+s.flags.length:""}</div>${r}
  <div class="res info" style="font-weight:600;font-size:13px">Шукай: чужий домен (privat-bank, .com.ru, .online), «⚠ Не захищено», поспіх і таймери, «безкоштовно», прохання про паролі, коди з SMS, дані картки.</div></div>`;
  $("#side").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{R.fi=+b.dataset.i;save()})}
-const fOk=id=>{const s=SC.find(x=>x.id===id),q=R.f[id];return!!q&&q.v===s.trap&&(!s.trap||q.fl.length>0)};
+const fOk=id=>{const s=SC.find(x=>x.id===id),q=R.f[id],strict=(SETS[KIT.set]||{}).strict;return!!q&&q.v===s.trap&&(!s.trap||(strict?q.fl.length>=s.flags.length:q.fl.length>0))};
 /* ================= 2. ПАРОЛІ ================= */
 const ACC=[{id:"mail",ic:"📧",n:"Пошта Gmail",pk:1},{id:"insta",ic:"📸",n:"Instagram"},{id:"game",ic:"🎮",n:"Roblox"}];
 const LEAKED=["qwerty123","12345678","password1","roblox2010","iloveyou","1111","qwerty","123456789","marina2012","anna2011"];
@@ -160,12 +167,16 @@ function fresh(k){return{fi:0,f:{},p:{pw:{mail:"marina2012",insta:"marina2012",g
  s:{priv:false,phone:true,school:true,geo:true,dm:false,tag:false,post1geo:true,ticketGone:false},view:"me",strangerOk:false,
  z:{av:false,fw:false,ss:false,bk:false,upd:false,locked:false,runs:0}}}
 function draw(){const k=KIT.set;$("#dev").className="dev"+(k==="zahyst"?" pc":"");
- if(k==="fishing"){fishScreen();fishSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
+ if(k==="fishing"||k==="fish5a"||k==="fish5c"){fishScreen();fishSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
 function save(){KIT.store(R);draw();KIT.refresh()}
 setInterval(()=>{const d=new Date();$("#clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")},10000);
 const SETS={
- fishing:{name:"Пастки в мережі: фішинг і шахраї",cls:5,norm:12,story:"Шахраї вигадують нові гачки: SMS від «Нової пошти», «виплати від держави», безкоштовні скіни, QR-коди на столиках і навіть дзвінки з підробленим ШІ голосом мами. Розбери кожен випадок: познач 🚩 підозрілі місця й дай вердикт. Будь уважним — деякі повідомлення справжні!",
-  tasks:SC.map(s=>({t:`${s.tab}: ${s.trap?"знайди 🚩 і розпізнай пастку":"чи це безпечно?"}`,ok:()=>fOk(s.id)})).concat([{bit:{say:"Якщо в адресному рядку є 🔒, сайт точно безпечний.",ok:false,why:"Замок означає лише шифрування з'єднання. Шахрайський сайт теж може мати 🔒 — дивись на домен."},t:"Підсумок: дай відповідь Біту.",ok:()=>SC.every(s=>fOk(s.id))}])},
+ fish5a:{name:"Перші пастки: виграші й «безкоштовне»",cls:5,lvl:1,norm:6,sc:["rbx","win","lib","pb"],story:"Біт отримує повідомлення про «безкоштовні» Robux і «виграш» iPhone. Допоможи розпізнати, де пастка, а де звичайний лист. Познач хоча б одну 🚩 ознаку й дай вердикт.",
+  tasks:["rbx","win","lib","pb"].map(id=>({t:()=>"",id})).map(x=>{const s=SC.find(y=>y.id===x.id);return{t:`${s.tab}: ${s.trap?"знайди 🚩 і розпізнай пастку":"чи це безпечно?"}`,ok:()=>fOk(s.id)}}).concat([{bit:{say:"Якщо пишуть «безкоштовно», а просять лише пароль, — це не страшно, гроші ж не просять.",ok:false,why:"Пароль цінніший за гроші: з ним забирають увесь акаунт. Пароль не вводять на чужих сайтах."},t:"Підсумок: дай відповідь Біту.",ok:()=>["rbx","win","lib","pb"].every(fOk)}])},
+ fishing:{name:"Пастки в мережі: фішинг і шахраї",cls:5,lvl:2,norm:12,story:"Шахраї вигадують нові гачки: SMS від «Нової пошти», «виплати від держави», безкоштовні скіни, QR-коди на столиках і навіть дзвінки з підробленим ШІ голосом мами. Розбери кожен випадок: познач 🚩 підозрілі місця й дай вердикт. Будь уважним — деякі повідомлення справжні!",
+  tasks:SC.filter(x=>!["rbx","win","lib"].includes(x.id)).map(s=>({t:`${s.tab}: ${s.trap?"знайди 🚩 і розпізнай пастку":"чи це безпечно?"}`,ok:()=>fOk(s.id)})).concat([{bit:{say:"Якщо в адресному рядку є 🔒, сайт точно безпечний.",ok:false,why:"Замок означає лише шифрування з'єднання. Шахрайський сайт теж може мати 🔒 — дивись на домен."},t:"Підсумок: дай відповідь Біту.",ok:()=>SC.filter(x=>!["rbx","win","lib"].includes(x.id)).every(s=>fOk(s.id))}])},
+ fish5c:{name:"Детектив фішингу: знайди ВСІ ознаки",cls:5,lvl:3,norm:14,strict:1,sc:["qr","ai","st","dia","np","cr","lib"],story:"Рівень детектива: тепер зараховується, лише коли знайдено <b>усі</b> 🚩 ознаки пастки. Серед повідомлень є й справжні — не звинувачуй їх даремно.",
+  tasks:["qr","ai","st","dia","np","cr","lib"].map(id=>{const s=SC.find(y=>y.id===id);return{t:`${s.tab}: ${s.trap?"знайди всі "+s.flags.length+" 🚩 ознаки":"чи це безпечно?"}`,ok:()=>fOk(id)}}).concat([{bit:{say:"Голос мами в голосовому — це точно мама, ШІ так не вміє.",ok:false,why:"ШІ підробляє голос за кількома секундами запису. Поклади слухавку й передзвони сам на знайомий номер."},t:"Підсумок: дай відповідь Біту.",ok:()=>["qr","ai","st","dia","np","cr","lib"].every(fOk)}])},
  paroli:{name:"Паролі, 2FA і ключі доступу",cls:6,norm:12,story:"Оля всюди має пароль marina2012, а в грі — roblox2010. Бот-зломник праворуч перевіряє, за скільки їх підберуть. Зроби акаунти неприступними: довгі різні паролі, двофакторна автентифікація, ключ доступу і менеджер паролів.",
   tasks:[
   {t:"Пароль <b>пошти</b>: бот має зламувати його <b>≥ 100 років</b>.",hint:"довга фраза з 4 слів + цифри",ok:()=>yrs("mail")>=100},

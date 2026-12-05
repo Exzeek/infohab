@@ -30,7 +30,7 @@ try{const n=localStorage.getItem("live-name");if(n)$("#name").value=n}catch(e){}
 (q.get("c")?$("#name"):$("#code")).focus();
 function waitView(){const L=LIVE.me();if(!L)return;$("#f").style.display="none";$("#wait").style.display="grid";$("#hi").textContent="Ти на уроці "+L.code+", "+L.name+"!";poll()}
 let tm=null;
-function poll(){const L=LIVE.me();if(!L)return;LIVE.meta(L.code).then(m=>{if(!m){$("#wt").textContent="Урок завершено.";$("#go").hidden=true;$("#tl").innerHTML="";return}
+function poll(){const L=LIVE.me();if(!L)return;LIVE.meta(L.code).then(m=>{if(!m){$("#wt").textContent="Урок завершено.";$("#go").hidden=true;$("#tl").innerHTML="";return}{let hb=document.getElementById("hwi");if(m.hw&&m.due){if(!hb){hb=document.createElement("div");hb.id="hwi";hb.style.cssText="background:#fff3bf;color:#1b1e28;border-radius:12px;padding:10px 12px;font-weight:800;margin:8px 0";$("#tl").before(hb)}const past=Date.now()>m.due;hb.textContent=past?"⏰ Термін здачі минув "+new Date(m.due).toLocaleDateString("uk-UA")+" — результати вже не приймаються.":"📚 Домашнє завдання · здати до "+new Date(m.due).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}else if(hb)hb.remove()}
   const T=m.tasks||(m.task?[m.task]:[]),c=typeof m.cur==="number"?m.cur:(m.task?0:-1);
   $("#wt").textContent=T.length?(c>=0?"Учитель відкрив завдання "+(c+1)+":":"Виконуй завдання по черзі:"):"Чекай: учитель зараз дасть завдання.";
   const g=$("#go");if(c>=0&&T[c]&&T[c].url){g.href=T[c].url;g.textContent="📌 "+T[c].title+" →";g.hidden=false}else if(T.length&&T[0].url&&c<0){g.href=T[0].url;g.textContent="▶ Почати з завдання 1";g.hidden=false}else g.hidden=true;

@@ -23,7 +23,7 @@ function renderSide(){
   const ul=$("#kTasks");ul.innerHTML="";
   st.tasks.forEach((t,i)=>{const li=document.createElement("li");li.id="kt"+i;
     li.innerHTML=`<span class="n">${i+1}</span><span class="tx">${t.t}${t.hint?`<span class="hint">${t.hint}</span>`:""}<button type="button" class="kskip" data-sk="${i}" hidden>⏭ Пропустити (не зарахується)</button>${t.bit?`<span class="kbit"><span class="kbs">🤖 <b>Біт:</b> «${t.bit.say}» Біт правий?</span><span class="kbb"><button type="button" data-v="1">👍 Так</button><button type="button" data-v="0">✋ Ні, помиляється</button></span><span class="kbr" hidden></span></span>`:""}</span>`;ul.append(li);li.querySelector(".kskip").onclick=e=>{e.stopPropagation();S.skip=S.skip||{};S.skip[i]=1;touch();refresh();toast("⏭ Завдання пропущено — переходь до наступного.")};
-    if(t.bit){const bx=li.querySelector(".kbit"),key="env-bit-"+C.id+"-"+setKey+"-"+i,show=(v)=>{const r=bx.querySelector(".kbr"),good=(v==="1")===!!t.bit.ok;r.hidden=false;r.className="kbr "+(good?"ok":"bad");r.innerHTML=(good?"✅ Так! ":"🤔 Подумай ще: ")+t.bit.why;bx.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("on",b.dataset.v===v)})};
+    if(t.bit){const bx=li.querySelector(".kbit"),key="env-bit-"+C.id+"-"+setKey+"-"+i,show=(v)=>{const r=bx.querySelector(".kbr"),good=(v==="1")===!!t.bit.ok;r.hidden=false;r.className="kbr "+(good?"ok":"bad");r.innerHTML=(good?"✅ Так! ":"🤔 Подумай ще: ")+t.bit.why;if(!good){S.bw=S.bw||{};if(!S.bw[i]){S.bw[i]=1;save()}}bx.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("on",b.dataset.v===v)})};
       const was=ls.get(key,null);if(was!=null)show(was);bx.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;e.stopPropagation();ls.set(key,b.dataset.v);show(b.dataset.v);touch()}}});
   refresh();renderRes();
 }
@@ -39,7 +39,7 @@ function refresh(){
   const all=n+sk===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
   const db=$("#kDone");if(db)db.classList.toggle("on",all);
   try{const msg={type:"kit-progress",id:C.id,set:setKey,d:n,t:st.tasks.length,g:S.res?S.res.grade:null};if(window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.opener&&!window.opener.closed)window.opener.postMessage(msg,location.origin)}catch(e){}
-  if(window.LIVE)LIVE.report({env:C.title,set:st.name,d:n,t:st.tasks.length,g:S.res?S.res.grade:null,m:Math.floor(elapsed()/60000)});
+  if(window.LIVE){const W=[];st.tasks.forEach((x,i)=>{if(S.skip[i]&&!S.done[i])W.push("С"+(i+1)+"~⏭ пропущено~1");if(S.bw&&S.bw[i])W.push("С"+(i+1)+"~Біт: хибна думка~1")});LIVE.report({env:C.title,set:st.name,d:n,t:st.tasks.length,g:S.res?S.res.grade:null,m:Math.floor(elapsed()/60000),w:W.join("|")||null})}
   save();return n;
 }
 function compute(){

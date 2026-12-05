@@ -39,9 +39,9 @@ function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url)===here)return i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url).split("?")[0]===hp&&!/\?/.test(norm(T[i].url)))return i;return -1}
 var META=null,TI=-1;
-function send(force){var L=me();if(!L)return;
+function send(force){var L=me();if(!L)return;if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
-  if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null};d.ti=TI}else d.ti=-1;
+  if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null};d.ti=TI}else d.ti=-1;
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
   d.ts={".sv":"timestamp"};
   token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}else if(!e.status){last="";if(!send.w){send.w=1;addEventListener("online",function(){send.w=0;send(true)},{once:true})}}});
@@ -52,7 +52,7 @@ function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"
   if(name.length<2)return Promise.reject(new Error("Впиши ім'я й першу літеру прізвища"));
   return api("s/"+code+"/meta").then(function(m){
     if(!m)throw new Error("Урок "+code+" не знайдено. Перевір код.");
-    if(!m.open)throw new Error("Учитель закрив вхід на цей урок.");
+    if(!m.open)throw new Error("Учитель закрив вхід на цей урок.");if(m.hw&&m.due&&Date.now()>m.due)throw new Error("Термін здачі цього домашнього завдання минув.");
     ls("live",{code:code,name:name,at:Date.now()});return token().then(function(a){
       return api("s/"+code+"/st/"+a.uid,"PUT",{n:name,pg:page(),u:location.pathname,ts:{".sv":"timestamp"},j:{".sv":"timestamp"}})}).then(function(){return m})});
 }
@@ -112,7 +112,8 @@ var rowFn=null,rowTried=0;
 function findRowFn(){if(typeof window.__urow==="function")return window.__urow;var c=[];for(var k in window){try{var f=window[k];if(typeof f==="function"&&f.length<=3&&!/^on|^__/.test(k)){var src=Function.prototype.toString.call(f);if(src.indexOf('"v1"')>-1&&/join\(["']\|["']\)/.test(src))c.push(f)}}catch(e){}}
   for(var i=0;i<c.length;i++){try{var r=c[i]("·","·");if(typeof r==="string"&&r.indexOf("v1|")===0)return c[i]}catch(e){}}return null}
 function lessonTick(){if(!rowFn&&rowTried<3){rowTried++;rowFn=findRowFn()}if(!rowFn)return;
-  try{var o=parseRow(rowFn("·","·"));if(o)report(o)}catch(e){}}
+  try{var o=parseRow(rowFn("·","·"));if(o){o.w=wrongs();report(o)}}catch(e){}}
+function wrongs(){var W=window.__WR||[];if(!W.length)return null;var M={},K=[];W.forEach(function(x){var a=String(x.a||"—").replace(/[|~]/g," ")||"—",k=x.c+"~"+a;if(!M[k]){M[k]=0;K.push(k)}M[k]++});return K.map(function(k){return k+"~"+M[k]}).join("|").slice(0,1200)}
 function hookLesson(){if(!/^\/a\//.test(location.pathname))return;
   setInterval(function(){if(me()&&!document.hidden)lessonTick()},4000);setTimeout(lessonTick,1500);
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="entry.1997531456"]');if(!a||!me())return;

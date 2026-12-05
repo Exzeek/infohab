@@ -141,7 +141,13 @@ $("#chips").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.c)
 /* ---------- завдання ---------- */
 const commitsOn=b=>R.br[b]?[...ancestors(R.br[b])].map(C):[];
 const SETS={
- basics:{name:"Коміти й гілки (8 клас)",cls:8,norm:15,story:"Команда розробляє сайт ліги. Постав проєкт під контроль Git, збережи версії, зроби окрему гілку для дизайну й об'єднай її з основною.",tasks:[
+ first:{name:"Перші кроки з Git (8 клас)",cls:8,lvl:1,norm:10,story:"Познайомся з Git: створи репозиторій, подивись стан, збережи першу версію і перевір, що змінилося.",tasks:[
+  {t:"Створи репозиторій і подивись його <b>стан</b>.",hint:"<b>git init</b> → <b>git status</b>",ok:()=>R.init&&R.log.some(l=>l==="git status")},
+  {bit:{say:"Команда git add одразу зберігає версію в історії.",ok:false,why:"git add лише готує файли (індекс). Версія з'являється в історії після git commit."},t:"Додай до коміту <b>лише index.html</b> і зроби коміт «Головна сторінка».",hint:'<b>git add index.html</b> → <b>git commit -m "Головна сторінка"</b>',ok:()=>R.commits.some(c=>/головн/i.test(c.msg||c.m||"")&&Object.keys(c.snap).length>=1)},
+  {t:"Відредагуй style.css і подивись зміни командою <b>git diff</b>.",ok:()=>R.work["style.css"]!==FILES0["style.css"]&&R.log.some(l=>/^git diff/.test(l))},
+  {t:"Додай <b>усі</b> файли й зроби другий коміт.",ok:()=>R.commits.length>=2&&Object.keys(R.commits[R.commits.length-1].snap).length===3},
+  {t:"Переглянь коротку історію: <b>git log --oneline</b>.",ok:()=>R.log.some(l=>/^git log --oneline/.test(l))&&R.commits.length>=2}]},
+ basics:{name:"Коміти й гілки (8 клас)",cls:8,lvl:2,norm:15,story:"Команда розробляє сайт ліги. Постав проєкт під контроль Git, збережи версії, зроби окрему гілку для дизайну й об'єднай її з основною.",tasks:[
   {t:"Створи репозиторій.",hint:"<b>git init</b>",ok:()=>R.init},
   {t:"Додай усі файли й зроби перший коміт з описом.",hint:'<b>git add .</b> → <b>git commit -m "Перша версія"</b>',ok:()=>R.commits.length>=1&&Object.keys(R.commits[0].snap).length===3},
   {bit:{say:"Коміт зберігає лише останню версію, попередні зникають.",ok:false,why:"Коміт — знімок стану проєкту. Усі попередні коміти зберігаються в історії, до них можна повернутися."},t:"Зміни README.md (допиши опис сайту) і зроби другий коміт.",ok:()=>commitsOn("main").some(c=>c.parents.length&&c.snap["README.md"]!==FILES0["README.md"])},
@@ -149,7 +155,7 @@ const SETS={
   {t:"На гілці dizain зміни колір заголовка в style.css і закоміть.",ok:()=>commitsOn("dizain").some(c=>c.branch==="dizain"&&c.snap["style.css"]!==FILES0["style.css"])},
   {t:"Повернись на <b>main</b> і злий у неї гілку dizain.",hint:"<b>git switch main</b> → <b>git merge dizain</b>",ok:()=>R.br.dizain&&ancestors(R.br.main||"").has(R.br.dizain)&&snapOf("main")["style.css"]!==FILES0["style.css"]},
   {t:"Переглянь історію комітів однією командою.",ok:()=>R.log.some(l=>/^git log/.test(l))&&R.commits.length>=3}]},
- conflict:{name:"Конфлікт злиття (8 клас)",cls:8,norm:12,story:"Двоє учнів одночасно змінили index.html: один у гілці tablo додав бомбардира, інший у main — дату матчу. Злий гілки й розв'яжи конфлікт, залишивши ОБИДВА рядки.",tasks:[
+ conflict:{name:"Конфлікт злиття (8 клас)",cls:8,lvl:3,norm:12,story:"Двоє учнів одночасно змінили index.html: один у гілці tablo додав бомбардира, інший у main — дату матчу. Злий гілки й розв'яжи конфлікт, залишивши ОБИДВА рядки.",tasks:[
   {t:"Переглянь стан репозиторію й список гілок.",ok:()=>R.log.some(l=>l==="git status")&&R.log.some(l=>/^git branch$/.test(l))},
   {t:"Злий гілку <b>tablo</b> у main.",hint:"<b>git merge tablo</b> — з'явиться конфлікт",ok:()=>R.log.some(l=>/^git merge tablo/.test(l))},
   {t:"Відкрий index.html, залиш і бомбардира, і дату матчу, прибери позначки <b>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</b>, <b>=======</b>, <b>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</b>.",ok:()=>{const t=R.work["index.html"]||"";return /бомбардир/i.test(t)&&/матч/i.test(t)&&!/<<<<<<<|=======|>>>>>>>/.test(t)}},

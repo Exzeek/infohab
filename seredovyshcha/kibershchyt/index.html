@@ -172,7 +172,7 @@ function pcSide(){const Z=R.z;
 function fresh(k){return{fi:0,f:{},p:{pw:{mail:"marina2012",insta:"marina2012",game:"roblox2010"},f2:{},pk:false,mgr:false,leakChk:false},
  s:{priv:false,phone:true,school:true,geo:true,dm:false,tag:false,post1geo:true,ticketGone:false},view:"me",strangerOk:false,
  z:{av:false,fw:false,ss:false,bk:false,upd:false,locked:false,runs:0}}}
-function draw(){const k=KIT.set;$("#dev").className="dev"+(k==="zahyst"?" pc":"");
+function draw(){const k=KIT.set;$("#dev").className="dev"+(k==="zahyst"||/^zah8/.test(k)?" pc":"");
  if(k==="fishing"||/^fish\d/.test(k)){fishScreen();fishSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
 function save(){KIT.store(R);draw();KIT.refresh()}
 setInterval(()=>{const d=new Date();$("#clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")},10000);
@@ -202,14 +202,26 @@ const SETS={
   {t:"Подивись профіль <b>як незнайомець</b>: нічого особистого не видно.",ok:()=>R.strangerOk}]},
  fish6c:{name:"Пастки в соцмережах: знайди ВСІ ознаки",cls:6,lvl:3,norm:12,strict:1,sc:["dm6","vote","notif","ai","qr","cr"],story:"Шахраї в соцмережах прикидаються сторінками, друзями й навіть рідними. Зараховується, лише коли знайдено усі 🚩 ознаки. Справжні сповіщення не чіпай!",
   tasks:["dm6","vote","notif","ai","qr","cr"].map(id=>{const s=SC.find(y=>y.id===id);return{t:`${s.tab}: ${s.trap?"знайди всі "+s.flags.length+" 🚩 ознаки":"чи це безпечно?"}`,ok:()=>fOk(id)}}).concat([{bit:{say:"Якщо повідомлення прийшло від друга, посилання точно безпечне.",ok:false,why:"Акаунт друга могли зламати. Перепитай друга іншим способом, перш ніж відкривати посилання."},t:"Підсумок: дай відповідь Біту.",ok:()=>["dm6","vote","notif","ai","qr","cr"].every(fOk)}])},
- zahyst:{name:"Захист ПК від програм-вимагачів",cls:8,norm:12,story:"Учень отримав лист «Minecraft безкоштовно» з файлом game_crack.exe. На ПК вимкнено захист і немає оновлень. Спершу подивись, що робить програма-вимагач, а потім налаштуй захист так, щоб це більше не повторилося.",
+ zah8a:{name:"Базовий захист ПК",cls:8,lvl:1,norm:8,story:"Новий шкільний ноутбук ще не захищений. Увімкни основні засоби захисту й встанови оновлення, поки ним ніхто не користувався.",
+  tasks:[
+  {t:"Увімкни <b>антивірус</b>.",ok:()=>R.z.av},
+  {bit:{say:"Брандмауер — це те саме, що антивірус, тож вмикати обидва не обов'язково.",ok:false,why:"Антивірус шукає шкідливі програми, а брандмауер контролює мережеві з'єднання. Вони захищають від різного."},t:"Увімкни <b>брандмауер</b> і <b>SmartScreen</b>.",ok:()=>R.z.fw&&R.z.ss},
+  {t:"Встанови <b>оновлення безпеки</b> Windows.",ok:()=>R.z.upd},
+  {t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk}]},
+ zahyst:{name:"Захист ПК від програм-вимагачів",cls:8,lvl:2,norm:12,story:"Учень отримав лист «Minecraft безкоштовно» з файлом game_crack.exe. На ПК вимкнено захист і немає оновлень. Спершу подивись, що робить програма-вимагач, а потім налаштуй захист так, щоб це більше не повторилося.",
   tasks:[
   {t:"Запусти <b>game_crack.exe</b> на незахищеному ПК і подивись наслідки.",ok:()=>R.z.ransom},
   {bit:{say:"Треба просто сплатити викуп — і файли повернуть.",ok:false,why:"Гарантій немає, а гроші фінансують нові атаки. Рятує тільки резервна копія."},t:"Віднови роботу ПК (без викупу).",ok:()=>R.z.reinst||R.z.restored},
   {t:"Увімкни <b>антивірус</b>, <b>брандмауер</b> і <b>SmartScreen</b>.",ok:()=>R.z.av&&R.z.fw&&R.z.ss},
   {t:"Встанови <b>оновлення безпеки</b> Windows.",ok:()=>R.z.upd},
   {t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk},
-  {t:"Запусти той самий файл знову: захист має його <b>зупинити</b>.",ok:()=>R.z.blocked}]}
+  {t:"Запусти той самий файл знову: захист має його <b>зупинити</b>.",ok:()=>R.z.blocked}]},
+ zah8c:{name:"Захист без жодної втрати",cls:8,lvl:3,norm:10,story:"Той самий лист із game_crack.exe прийшов знову. Цього разу ти — адміністратор: підготуй захист ЗАЗДАЛЕГІДЬ, щоб вимагач не зашифрував жодного файлу, і лише потім перевір файл.",
+  tasks:[
+  {t:"<b>До запуску</b> файлу увімкни антивірус, брандмауер і SmartScreen (вимагач не має спрацювати жодного разу).",ok:()=>R.z.av&&R.z.fw&&R.z.ss&&!R.z.ransom},
+  {t:"Встанови <b>оновлення безпеки</b>.",ok:()=>R.z.upd&&!R.z.ransom},
+  {bit:{say:"Резервну копію досить зберігати на тому самому диску, що й документи.",ok:false,why:"Якщо диск зламається або вимагач його зашифрує, пропаде й копія. Правило 3-2-1: 3 копії, 2 різні носії, 1 — поза домом (хмара)."},t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk&&!R.z.ransom},
+  {t:"Тепер запусти <b>game_crack.exe</b>: захист має його зупинити, а файли — вціліти.",ok:()=>R.z.blocked&&!R.z.ransom}]}
 };
 KIT.start({id:"kibershchyt",title:"КіберЩит",sub:"фішинг · паролі · приватність · захист ПК",cls:7,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);draw()}});
 </script>

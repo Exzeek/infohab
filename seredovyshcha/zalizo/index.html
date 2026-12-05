@@ -165,7 +165,7 @@ function shop(){const st=SETS[KIT.set],L=st.shop;let h="";const groups={};L.forE
  $("#shop").innerHTML=h}
 $("#shop").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;KIT.touch();hand=hand===b.dataset.p?null:b.dataset.p;draw()};
 $("#board").addEventListener("click",e=>{const g=e.target.closest(".slot");if(!g)return;KIT.touch();let sid=g.dataset.s;
- if(hand){if(sid==="cool"&&PARTS[hand].t!=="cool")sid="cpu";const w=why(hand,sid);if(w){KIT.toast("✗ "+w);return}R.slot[sid]=hand;hand=null;R.on=false;boot=null;R.heat=false;save();return}
+ if(hand){if(sid==="cool"&&PARTS[hand].t!=="cool")sid="cpu";const w=why(hand,sid);if(w){R.miss=(R.miss||0)+1;save();KIT.toast("✗ "+w);return}R.slot[sid]=hand;hand=null;R.on=false;boot=null;R.heat=false;save();return}
  if(sid==="cpu"&&R.slot.cool)sid="cool";
  if(R.slot[sid]){if(sid==="cpu"&&R.slot.cool){KIT.toast("Спершу зніми кулер");return}const p=PARTS[R.slot[sid]];delete R.slot[sid];R.on=false;boot=null;R.heat=false;KIT.toast("Знято: "+p.n);save()}});
 /* ---------- POST ---------- */
@@ -252,7 +252,8 @@ const SETS={
   {bit:{say:"Пам'ять DDR4 підійде в слот DDR5 — це ж просто новіша версія.",ok:false,why:"DDR4 і DDR5 мають різні роз'єми, тому DDR4 у плату з DDR5 не встановиш."},t:"Встав <b>оперативну пам'ять</b> правильного типу (DDR5).",ok:()=>rams().length>0},
   {t:"Систему постав на <b>найшвидший</b> накопичувач — SSD NVMe у слот M.2.",ok:()=>R.slot.m2a==="nvme"||R.slot.m2b==="nvme"},
   {t:"Додай <b>HDD</b> як другий диск для фото й відео (він місткий, але повільний).",ok:()=>drives().length>=2},
-  {t:"Встав <b>блок живлення</b> і ввімкни ПК — він має завантажитися <b>швидше ніж за 10 с</b>.",ok:()=>R.on&&R.bt<10}]},
+  {t:"Встав <b>блок живлення</b> і ввімкни ПК — він має завантажитися <b>швидше ніж за 10 с</b>.",ok:()=>R.on&&R.bt<10},
+  {t:"Рівень детектива: збери ПК <b>без підбору навмання</b> — не більше 1 невдалої спроби встановити деталь.",hint:"Перед встановленням читай сокет і тип пам'яті на деталі та на платі",ok:()=>R.on&&R.bt<10&&(R.miss||0)<=1}]},
  zbirka:{name:"8 клас. Шкільний ПК за 30 000 грн",cls:8,lvl:2,norm:15,board:"b650",budget:30000,shop:["r5f","r5","i5","box","tower","d4_8","d5_8","d5_16","nvme","ssd","hdd","p450","p650"],
   story:"Школі потрібен ПК для уроків інформатики: швидкий старт, без відеокарти, у бюджеті 30 000 грн (плата й корпус уже коштують 8 500). Перевіряй сумісність: сокет, тип пам'яті, графіку й запас блока живлення.",
   tasks:[

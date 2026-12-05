@@ -22,17 +22,21 @@ function renderSide(){
   $("#kStory").textContent=st.story||"";
   const ul=$("#kTasks");ul.innerHTML="";
   st.tasks.forEach((t,i)=>{const li=document.createElement("li");li.id="kt"+i;
-    li.innerHTML=`<span class="n">${i+1}</span><span class="tx">${t.t}${t.hint?`<span class="hint">${t.hint}</span>`:""}${t.bit?`<span class="kbit"><span class="kbs">🤖 <b>Біт:</b> «${t.bit.say}» Біт правий?</span><span class="kbb"><button type="button" data-v="1">👍 Так</button><button type="button" data-v="0">✋ Ні, помиляється</button></span><span class="kbr" hidden></span></span>`:""}</span>`;ul.append(li);
+    li.innerHTML=`<span class="n">${i+1}</span><span class="tx">${t.t}${t.hint?`<span class="hint">${t.hint}</span>`:""}<button type="button" class="kskip" data-sk="${i}" hidden>⏭ Пропустити (не зарахується)</button>${t.bit?`<span class="kbit"><span class="kbs">🤖 <b>Біт:</b> «${t.bit.say}» Біт правий?</span><span class="kbb"><button type="button" data-v="1">👍 Так</button><button type="button" data-v="0">✋ Ні, помиляється</button></span><span class="kbr" hidden></span></span>`:""}</span>`;ul.append(li);li.querySelector(".kskip").onclick=e=>{e.stopPropagation();S.skip=S.skip||{};S.skip[i]=1;touch();refresh();toast("⏭ Завдання пропущено — переходь до наступного.")};
     if(t.bit){const bx=li.querySelector(".kbit"),key="env-bit-"+C.id+"-"+setKey+"-"+i,show=(v)=>{const r=bx.querySelector(".kbr"),good=(v==="1")===!!t.bit.ok;r.hidden=false;r.className="kbr "+(good?"ok":"bad");r.innerHTML=(good?"✅ Так! ":"🤔 Подумай ще: ")+t.bit.why;bx.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("on",b.dataset.v===v)})};
       const was=ls.get(key,null);if(was!=null)show(was);bx.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;e.stopPropagation();ls.set(key,b.dataset.v);show(b.dataset.v);touch()}}});
   refresh();renderRes();
 }
+setInterval(()=>{try{if(C&&S&&!S.res)refresh()}catch(e){}},20000);
 function refresh(){
   if(!C)return;const st=set();let n=0;
+  S.skip=S.skip||{};const stuck=S.t0&&!S.res&&Date.now()-(S.lp||S.t0)>=120000;let sk=0;
   st.tasks.forEach((t,i)=>{let ok=!!S.done[i];if(!ok&&!S.res){try{ok=!!t.ok()}catch(e){ok=false}if(ok){S.done[i]=1;}}
-    const li=$("#kt"+i);if(li){li.classList.toggle("ok",ok);li.classList.toggle("miss",!!S.res&&!ok)}if(ok)n++});
+    const skp=!ok&&!!S.skip[i];if(skp)sk++;
+    const li=$("#kt"+i);if(li){li.classList.toggle("ok",ok);li.classList.toggle("skip",skp);li.classList.toggle("miss",!!S.res&&!ok);const b=li.querySelector(".kskip");if(b)b.hidden=!(stuck&&!ok&&!skp)}if(ok)n++});
+  if(n!==(S.lastN||0)){S.lastN=n;S.lp=Date.now()}
   $("#kProg").style.width=(100*n/st.tasks.length)+"%";$("#kCount").textContent=n+" / "+st.tasks.length;
-  const all=n===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
+  const all=n+sk===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
   const db=$("#kDone");if(db)db.classList.toggle("on",all);
   try{const msg={type:"kit-progress",id:C.id,set:setKey,d:n,t:st.tasks.length,g:S.res?S.res.grade:null};if(window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.opener&&!window.opener.closed)window.opener.postMessage(msg,location.origin)}catch(e){}
   if(window.LIVE)LIVE.report({env:C.title,set:st.name,d:n,t:st.tasks.length,g:S.res?S.res.grade:null,m:Math.floor(elapsed()/60000)});
@@ -63,7 +67,7 @@ function renderRes(){
 }
 function line(name,cls){
   const st=set(),r=S.res||compute();
-  const tasks=st.tasks.map((t,i)=>"С"+(i+1)+":"+(S.done[i]?"0":"н")).join(",");
+  const tasks=st.tasks.map((t,i)=>"С"+(i+1)+":"+(S.done[i]?"0":(S.skip&&S.skip[i]?"п":"н"))).join(",");
   return["v1",st.cls||C.cls||"—",C.title+" · "+st.name,clean(cls),clean(name),ls.get("env-att-"+C.id+"-"+setKey,1),"середовище",r.grade,r.n+" з "+r.tot,Math.round(100*r.n/r.tot),r.err||0,hm(r.T),hm(r.norm),r.tooFast?"занадто швидко":"",S.res?"завершено":"не завершено",tasks].join("|");
 }
 function chooseSet(k,reset){

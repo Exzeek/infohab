@@ -309,7 +309,7 @@ function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; s
   A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
   if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
   else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||"")); A.root.append(f); } } }
-function miss(i,node,msg,fb){ errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); }
+function miss(i,node,msg,fb){ errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); if(items[i].err>=2&&!items[i].done&&cards[i]&&!cards[i].querySelector(".skipb")){ const sb=A.el("button",{class:"btn ghost small skipb",type:"button",style:"margin-top:8px"},"⏭ Пропустити етап (0 балів)"); sb.addEventListener("click",()=>{ if(items[i].done) return; items[i].skip=true; sb.remove(); finish(i,0); const n=A.el("div",{class:"fb info"},"⏭ Етап пропущено. Розбери його з учителем — далі можна продовжувати."); cards[i].append(n); }); cards[i].append(sb); } }
 function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
 
 const T={
@@ -683,12 +683,13 @@ function buildTask(ex0, st, onDone, opts){
       fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
     else { st.tries++; hurt(card); hud();
       if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант цього завдання — спробуй!"})); card.replaceWith(nc); return; }
-      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); } });
+      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
+  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
   function showSteps(){ if(!ex.steps||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb);
   if(opts.msg&&!st.done){ fb.className="fb bad"; fb.textContent=opts.msg+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); }
-  if(st.done) showSteps(); else if(st.tries>=2) setTimeout(showSteps,0);
+  if(st.done) showSteps(); else if(st.tries>=2) setTimeout(()=>{showSteps();skipIf()},0);
   return card;
 }
 function renderWarm(){ const box=$("#warmList"); box.innerHTML=""; L.warm.forEach((ex,i)=>{ const st=S.warm[i]||(S.warm[i]={tries:0,done:false,pts:0}); box.append(buildTask(ex,st,hud,{label:"Пригадай "+(i+1)+(ex.from?" · "+ex.from:""),seed:100+i,warm:true})); });

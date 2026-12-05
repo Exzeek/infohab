@@ -65,3 +65,16 @@ var mo=new MutationObserver(function(ms){
 function go(){markCounters(document);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"],attributeOldValue:true})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
+/* ⏭ Пропуск етапу в місіях із власним модулем (стандартні етапи мають кнопку в самому рушії) */
+(function(){
+ function tick(){var LS=window.__LS;if(!LS||!LS.L||!LS.L.mission||(LS.L.mission.stages||[]).length)return;var it=(LS.S&&LS.S.m&&LS.S.m.items)||[],root=document.getElementById("mRoot");if(!root)return;
+  var cards=[].slice.call(root.querySelectorAll(":scope > .card"));
+  it.forEach(function(x,i){if(!x||x.done||(x.err||0)<2)return;
+   var c=cards.filter(function(cd){var p=cd.querySelector(".pill");return p&&p.textContent.trim()===x.code})[0]||cards[i];if(!c||c.hidden||c.querySelector(".skipb2"))return;
+   var b=document.createElement("button");b.type="button";b.className="btn ghost small skipb2";b.style.marginTop="8px";b.textContent="⏭ Пропустити етап (0 балів)";
+   b.onclick=function(){x.done=true;x.skip=true;b.remove();c.classList.add("done");var n=document.createElement("div");n.className="fb info";n.textContent="⏭ Етап пропущено. Розбери його з учителем — переходь до наступного.";c.append(n);
+    var nx=c.nextElementSibling;while(nx&&!nx.classList.contains("card"))nx=nx.nextElementSibling;if(nx&&nx.hidden){nx.hidden=false;nx.scrollIntoView({behavior:"smooth",block:"center"})}
+    try{LS.api.report({items:it})}catch(e){}};
+   c.append(b)})}
+ setInterval(tick,1500);
+})();

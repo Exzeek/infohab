@@ -2,12 +2,12 @@
    Середовище (kit.js) у фреймі надсилає postMessage {type:"kit-progress",id,set,d,t},
    а цей скрипт додає етап у місію: прогрес іде в оцінку місії й у рядок «Надіслати вчителю». */
 (function(){
-var NAMES={pk:"Мій перший ПК і Браузер",providnyk:"Провідник",poshta:"Поштова скринька",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",prezentatsiia:"ПрезентаціяЛаб",tablytsi:"ТаблиціЛаб",vektor:"ВекторЛаб",git:"Git-тренажер",sortuvannia:"Алгоритми сортування",merezha:"МережаЛаб"};
-var ICON={pk:"🖥️",providnyk:"🗂️",poshta:"✉️",dokument:"📝",dyzain:"🎨",prezentatsiia:"🎞️",tablytsi:"📊",vektor:"✏️",git:"🌳",sortuvannia:"🔢",merezha:"📡"};
+var NAMES={pk:"Мій перший ПК і Браузер",providnyk:"Провідник",poshta:"Поштова скринька",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",prezentatsiia:"ПрезентаціяЛаб",tablytsi:"ТаблиціЛаб",vektor:"ВекторЛаб",git:"Git-тренажер",sortuvannia:"Алгоритми сортування",merezha:"МережаЛаб",zalizo:"ЗалізоЛаб",kibershchyt:"КіберЩит"};
+var ICON={pk:"🖥️",providnyk:"🗂️",poshta:"✉️",dokument:"📝",dyzain:"🎨",prezentatsiia:"🎞️",tablytsi:"📊",vektor:"✏️",git:"🌳",sortuvannia:"🔢",merezha:"📡",zalizo:"🔧",kibershchyt:"🛡️"};
 var M={
  /* 5 клас */
- TxvzcRe3CvzHG8BNdVc2M2:"pk:k5",L39rrBToq3ReSEwSr593La:"pk:k5","9qjcf86eP6ssmSreEP6vrw":"providnyk:k5",T5ykmtB7Cb1jrj612NPwMg:"pk:k5",Wfs6EofehKzvuFArqwKDiK:"providnyk:k5",
- "3i9XUJhUhbzsLLC9RH4Nu7":"pk:b5",VtSneBAg2cX1GxqWt694R5:"pk:b5",AS3Z6jyvsCSeo7wtNBDuJh:"poshta:k5",MSG33miZVGLqpjYh2njw66:"poshta:k5",UfEi7LeEHGCDGms2jR6Kik:"pk:b5",
+ TxvzcRe3CvzHG8BNdVc2M2:"zalizo:k5",L39rrBToq3ReSEwSr593La:"pk:k5","9qjcf86eP6ssmSreEP6vrw":"providnyk:k5",T5ykmtB7Cb1jrj612NPwMg:"pk:k5",Wfs6EofehKzvuFArqwKDiK:"providnyk:k5",
+ "3i9XUJhUhbzsLLC9RH4Nu7":"pk:b5",VtSneBAg2cX1GxqWt694R5:"pk:b5",AS3Z6jyvsCSeo7wtNBDuJh:"poshta:k5",MSG33miZVGLqpjYh2njw66:"poshta:k5",UfEi7LeEHGCDGms2jR6Kik:"kibershchyt:fishing",
  "2zDGx14F9Sv75rCNmNPgm1":"dokument:redaktor",QLU7Anjn7ZWWYYmqJA1Zeg:"dokument:vilnyi",PHxMoUFxX4A2ZxN81dYpfV:"dokument:tablytsia",Lk8fG8iHCNTRuXmSNhsDmQ:"dokument:tablytsia",Vk2QhHtD9QH3YhGnfgGLwx:"dokument:ogoloshennia",
  "2YPspiwS7A9haMjirZyWQD":"dyzain:d1","6aSxrctS6bPPNpFbgJepvK":"dyzain:d2",X9nbCdZs4iiVfY4Fz2EkJ2:"dyzain:d3",G85ns4SMoDTwyHAx524psk:"dyzain:d1",
  /* 6 клас */
@@ -20,6 +20,9 @@ var M={
  FgQS3N1XjpGh8W8CwMEZ37:"tablytsi:zhurnal",DfDF68RboP5h2vipfEzmJz:"tablytsi:zhurnal",JsRRqvqsjRUoyF2MzzzfF8:"tablytsi:koshtorys",Hb9VvjizJ88hKvEj6UwwQc:"tablytsi:koshtorys","4uE7ZtYNUAxGrdhSvALyk9":"tablytsi:liga","3RekHC2EoTmE2uoAmSA5s8":"tablytsi:koshtorys",UtyZQ2wf6ef5PBfDPyJrE2:"tablytsi:liga",
  GVobD5Vjn4X7NYNXDVHb6h:"vektor:v1",Vt3DqTgtzhoYKn2FnmRPh4:"vektor:v1",S7c5KWUGRbNEu9TrDdLVB1:"vektor:v2",GqNfqNjg7yDqGPfhcUZuNM:"vektor:v3","2LWmpGo3y6N1VgbrVAeQVL":"vektor:v4",DJhegJmyrPzp2cCJuhinmE:"vektor:v4",
  A3ufM1tpL6uhWQmQ3Jhakb:"git:basics",
+ /* нові симулятори */
+ U8QLR2r5Trj3zKfDi4v3Qt:"kibershchyt:fishing",Js44gHxiy3J7WuSQVJJnrT:"kibershchyt:profil",SPZJBzkzhAQqGRheGJxYN8:"kibershchyt:fishing","9LBkEPc8H5Ku4q5888KCEj":"kibershchyt:paroli","3QUAB2hgnxEqMzE3Db4U36":"kibershchyt:profil",
+ QMiu51Zf6TzckaCZQaUPp4:"zalizo:arch",K8MkKZpC69zWZXeJFxJm8C:"zalizo:zbirka","5JDvyNwoqUUK5aH2h49V9F":"zalizo:upgrade",VH8MnvDeVEXYMdkwg2GWU1:"kibershchyt:zahyst","12KHdEtH8MmaYzqGG2QhgG":"zalizo:igrovyi",UYwCxdfKGCMiz39XgDguku:"zalizo:upgrade",
  /* 9 клас */
  JuGFtw9mNB64EAszGBmeRU:"tablytsi:mahazyn",S4dg8SUBParR5HB6g8mP5B:"sortuvannia:k9"
 };

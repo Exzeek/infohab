@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЗалізоЛаб — збери комп'ютер онлайн: процесор, пам'ять, SSD, живлення | 5, 8 клас</title>
+<meta name="description" content="ЗалізоЛаб: збери ПК на материнській платі — сокет, DDR5, NVMe, відеокарта, блок живлення з запасом, POST і тести швидкодії; архітектура фон Неймана й цикл «вибірка – декодування – виконання»; апгрейд старого ПК замість електронного сміття. Автоперевірка й оцінка.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/zalizo/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ЗалізоЛаб — збери комп'ютер онлайн"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#5f3dc4}@media (prefers-color-scheme:dark){:root{--acc:#9775fa}}
+.zw{display:grid;grid-template-columns:270px 1fr;gap:12px;padding:10px 12px 14px}
+@media (max-width:900px){.zw{grid-template-columns:1fr}}
+.shop{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;max-height:640px;overflow:auto}
+.shop h3{margin:6px 2px 2px;font:800 13px var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.part{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 9px;font:700 13px/1.25 var(--f-body);cursor:pointer}
+.part:hover{border-color:var(--acc)}.part.hand{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}
+.part i{font-style:normal;font-size:20px}.part small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}.part b{font:800 12px var(--f-mono);white-space:nowrap}
+.part.used{opacity:.5}
+.mid{display:grid;gap:10px;min-width:0}
+.boardw{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+#board{display:block;width:100%;height:auto;user-select:none}
+#board text{font-family:var(--f-body)}
+.slot{cursor:pointer}
+.hint{position:absolute;left:10px;top:8px;right:10px;font:800 13px var(--f-body);color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);border-radius:10px;padding:6px 10px;pointer-events:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{border:0;border-radius:12px;padding:11px 16px;font:800 15px var(--f-body);cursor:pointer;background:var(--acc);color:#fff}
+.ctl button.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.meter{flex:1;min-width:200px;display:grid;gap:3px;font:700 12px var(--f-body);color:var(--muted)}
+.meter .m{height:9px;border-radius:99px;background:var(--line);overflow:hidden}.meter .m i{display:block;height:100%}
+.scr{background:#0b0d12;color:#c9d1d9;border-radius:14px;padding:12px 14px;font:13px/1.55 var(--f-mono);min-height:150px;white-space:pre-wrap;border:6px solid #2b2f3a}
+.scr .g{color:#69db7c}.scr .e{color:#ff8787}.scr .c{color:#ffd43b}.scr .d{color:#868e96}
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bench div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px;color:var(--muted)}.bench b{display:block;font:800 18px var(--f-display);color:var(--ink)}
+/* архітектура */
+.arch{display:grid;gap:10px}
+.archg{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:760px){.archg{grid-template-columns:1fr}}
+.ram{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.ram table{width:100%;border-collapse:collapse;font:13px var(--f-mono)}.ram td,.ram th{border:1px solid var(--line);padding:4px 7px;text-align:left}
+.ram tr.pc td{background:color-mix(in srgb,var(--acc) 18%,var(--surface))}.ram tr.hl td{background:#fff3bf;color:#1b1e28}
+.ram input{width:70px;font:13px var(--f-mono);padding:2px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.regs{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.regs .r{display:flex;gap:8px;flex-wrap:wrap}.regs .r span{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font:800 14px var(--f-mono)}
+.stg{display:flex;gap:6px}.stg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:2px solid var(--line);font:800 13px var(--f-body)}.stg span.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--surface))}
+.quiz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:14px}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="zw" id="buildV">
+ <aside class="shop" id="shop" aria-label="Магазин комплектуючих"></aside>
+ <div class="mid">
+  <div class="boardw"><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
+  <div class="ctl"><button type="button" id="bPow">⚡ Увімкнути ПК</button><button type="button" class="g" id="bTest">📊 Тести швидкодії</button>
+   <div class="meter"><span id="tBud"></span><div class="m"><i id="mBud"></i></div></div>
+   <div class="meter"><span id="tPow"></span><div class="m"><i id="mPow"></i></div></div></div>
+  <div class="scr" id="scr" aria-live="polite"></div>
+  <div class="bench" id="bench"></div>
+ </div>
+</div>
+<div class="zw arch" id="archV" hidden style="grid-template-columns:1fr">
+ <div class="boardw"><svg id="asvg" viewBox="0 0 760 330" role="img" aria-label="Архітектура фон Неймана"></svg></div>
+ <div class="ctl"><button type="button" id="aLoad">💾 Завантажити програму в RAM</button><button type="button" id="aStep">▶ Крок</button><button type="button" class="g" id="aRun">⏩ До кінця</button><button type="button" class="g" id="aPow">⏻ Вимкнути й увімкнути</button></div>
+ <div class="archg">
+  <div class="regs"><div class="stg"><span id="s0">1. Вибірка</span><span id="s1">2. Декодування</span><span id="s2">3. Виконання</span></div>
+   <div class="r"><span id="rPC">PC = 0</span><span id="rIR">IR = —</span><span id="rACC">ACC = 0</span></div>
+   <div class="scr" id="alog" style="min-height:120px"></div>
+   <div class="quiz">На якому етапі АЛП додає числа? <label><input type="radio" name="q" value="0"> Вибірка</label><label><input type="radio" name="q" value="1"> Декодування</label><label><input type="radio" name="q" value="2"> Виконання</label></div></div>
+  <div class="ram"><b>🧠 Оперативна пам'ять (RAM)</b><table id="ramT"></table></div>
+ </div>
+</div>
+</main>
+<script src="../kit.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>KIT.esc(s);
+/* ---------- каталог ---------- */
+const PARTS={
+ r5:{t:"cpu",ic:"🔲",n:"AMD Ryzen 5 7600",s:"6 ядер · AM5 · 65 Вт · вбуд. графіка",p:8500,sock:"AM5",tdp:65,cores:6,perf:60,ig:15,npu:0},
+ r5f:{t:"cpu",ic:"🔲",n:"AMD Ryzen 5 7500F",s:"6 ядер · AM5 · 65 Вт · БЕЗ графіки",p:6800,sock:"AM5",tdp:65,cores:6,perf:58,ig:0,npu:0},
+ r7ai:{t:"cpu",ic:"🔲",n:"AMD Ryzen 7 8700G",s:"8 ядер · NPU 16 TOPS для ШІ · AM5 · 65 Вт",p:13000,sock:"AM5",tdp:65,cores:8,perf:75,ig:60,npu:16},
+ r9:{t:"cpu",ic:"🔲",n:"AMD Ryzen 9 9950X",s:"16 ядер · AM5 · 170 Вт",p:26000,sock:"AM5",tdp:170,cores:16,perf:100,ig:10,npu:0},
+ i5:{t:"cpu",ic:"🔲",n:"Intel Core i5-14400F",s:"10 ядер · LGA1700 · 65 Вт",p:7500,sock:"LGA1700",tdp:65,cores:10,perf:62,ig:0,npu:0},
+ i5o:{t:"cpu",ic:"🔲",n:"Intel Core i5-8400",s:"6 ядер · LGA1151 · 2018 р.",p:0,sock:"LGA1151",tdp:65,cores:6,perf:30,ig:8,npu:0,old:1},
+ box:{t:"cool",ic:"🌀",n:"Кулер базовий",s:"відводить до 95 Вт",p:600,cap:95},
+ tower:{t:"cool",ic:"🌀",n:"Баштовий кулер",s:"відводить до 220 Вт",p:1800,cap:220},
+ d5_8:{t:"ram",ic:"🟩",n:"DDR5 8 ГБ",s:"оперативна пам'ять, 1 модуль",p:1300,rt:"DDR5",gb:8},
+ d5_16:{t:"ram",ic:"🟩",n:"DDR5 16 ГБ",s:"оперативна пам'ять, 1 модуль",p:2300,rt:"DDR5",gb:16},
+ d4_8:{t:"ram",ic:"🟨",n:"DDR4 8 ГБ",s:"оперативна пам'ять, 1 модуль",p:900,rt:"DDR4",gb:8},
+ d4_4:{t:"ram",ic:"🟨",n:"DDR4 4 ГБ",s:"старий модуль",p:0,rt:"DDR4",gb:4,old:1},
+ nvme:{t:"m2",ic:"💾",n:"SSD NVMe 1 ТБ",s:"M.2 · до 5000 МБ/с",p:2800,sp:5000,cap:1000},
+ ssd:{t:"sata",ic:"💽",n:"SSD SATA 1 ТБ",s:"2,5″ · до 550 МБ/с",p:2400,sp:550,cap:1000},
+ hdd:{t:"sata",ic:"📀",n:"HDD 2 ТБ",s:"жорсткий диск · ~180 МБ/с",p:2200,sp:180,cap:2000},
+ hddo:{t:"sata",ic:"📀",n:"HDD 1 ТБ (старий)",s:"~120 МБ/с · з даними",p:0,sp:120,cap:1000,old:1},
+ g60:{t:"gpu",ic:"🎮",n:"Відеокарта RTX 4060",s:"115 Вт · для ігор у Full HD",p:13500,w:115,g:60},
+ g70:{t:"gpu",ic:"🎮",n:"Відеокарта RTX 4070 SUPER",s:"220 Вт · ігри й монтаж 4K",p:26000,w:220,g:100},
+ p400:{t:"psu",ic:"🔌",n:"Блок живлення 400 Вт",s:"старий, 80+ White",p:0,w:400,old:1},
+ p450:{t:"psu",ic:"🔌",n:"Блок живлення 450 Вт",s:"80+ Bronze",p:1600,w:450},
+ p650:{t:"psu",ic:"🔌",n:"Блок живлення 650 Вт",s:"80+ Gold",p:3200,w:650},
+ p850:{t:"psu",ic:"🔌",n:"Блок живлення 850 Вт",s:"80+ Gold",p:4500,w:850}
+};
+const TN={cpu:"Процесор",cool:"Кулер",ram:"Оперативна пам'ять",m2:"Накопичувачі M.2",sata:"Накопичувачі SATA",gpu:"Відеокарти",psu:"Блоки живлення"};
+const BOARDS={
+ b650:{n:"Плата B650 · AM5 · DDR5",sock:"AM5",rt:"DDR5",ram:["A1","A2","B1","B2"],m2:2,sata:2,p:6500},
+ h310:{n:"Стара плата H310 · LGA1151 · DDR4 (2018)",sock:"LGA1151",rt:"DDR4",ram:["A1","B1"],m2:0,sata:2,p:0}
+};
+/* координати слотів на платі */
+const SL={cpu:{x:200,y:95,w:130,h:130,l:"Сокет процесора"},cool:{x:195,y:90,w:140,h:140,l:"Кулер"},
+ A1:{x:400,y:70,w:16,h:190,l:"A1"},A2:{x:428,y:70,w:16,h:190,l:"A2"},B1:{x:456,y:70,w:16,h:190,l:"B1"},B2:{x:484,y:70,w:16,h:190,l:"B2"},
+ m2a:{x:150,y:285,w:220,h:20,l:"M.2 №1"},m2b:{x:150,y:425,w:220,h:20,l:"M.2 №2"},
+ pcie:{x:70,y:340,w:440,h:18,l:"PCIe x16 — відеокарта"},
+ sata1:{x:555,y:300,w:40,h:22,l:"SATA1"},sata2:{x:555,y:340,w:40,h:22,l:"SATA2"},
+ psu:{x:40,y:502,w:230,h:62,l:"Відсік блока живлення"}};
+let R,hand=null,boot=null,bench=null;
+function fresh(k){const st=SETS[k];const r={board:st.board,slot:{},spent:0,on:false,boots:0,tests:0,heat:false};
+ if(k==="upgrade")Object.assign(r.slot,{cpu:"i5o",cool:"box",A1:"d4_4",sata1:"hddo",psu:"p400"});
+ r.arch={loaded:false,mem:Array(16).fill(0),pc:0,ir:null,acc:0,stage:0,cycles:0,halted:false,runs:[],pw:0,quiz:null};return r}
+const B=()=>BOARDS[R.board];
+/* ---------- сумісність ---------- */
+function slotType(s){return s==="cpu"?"cpu":s==="cool"?"cool":/^[AB][12]$/.test(s)?"ram":/^m2/.test(s)?"m2":s==="pcie"?"gpu":/^sata/.test(s)?"sata":s}
+function slotsOf(t){const b=B();if(t==="ram")return b.ram;if(t==="m2")return["m2a","m2b"].slice(0,b.m2);if(t==="sata")return["sata1","sata2"].slice(0,b.sata);if(t==="gpu")return["pcie"];return[t]}
+function why(pid,s){const p=PARTS[pid],b=B();if(slotType(s)!==p.t)return"сюди ставиться інше";
+ if(p.t==="cpu"&&p.sock!==b.sock)return"сокет "+p.sock+" не підходить до "+b.sock;
+ if(p.t==="ram"&&p.rt!==b.rt)return p.rt+" не стане в слот "+b.rt+" (інший виріз)";
+ if(p.t==="cool"&&!R.slot.cpu)return"спершу встанови процесор";
+ if(R.slot[s])return"слот зайнятий";return""}
+const cpu=()=>PARTS[R.slot.cpu],gpu=()=>PARTS[R.slot.pcie],psu=()=>PARTS[R.slot.psu],cool=()=>PARTS[R.slot.cool];
+const rams=()=>B().ram.filter(s=>R.slot[s]).map(s=>PARTS[R.slot[s]]);
+const ramGB=()=>rams().reduce((a,p)=>a+p.gb,0);
+const dual=()=>{const S=B().ram.filter(s=>R.slot[s]);return S.some(s=>s[0]==="A")&&S.some(s=>s[0]==="B")};
+const drives=()=>["m2a","m2b","sata1","sata2"].filter(s=>R.slot[s]).map(s=>PARTS[R.slot[s]]);
+const bootDrive=()=>{const d=drives();return d.length?d.reduce((a,b)=>b.sp>a.sp?b:a):null};
+const watts=()=>(cpu()?cpu().tdp:0)+(gpu()?gpu().w:0)+60;
+const cost=()=>B().p+2000*(R.board==="b650")+Object.values(R.slot).reduce((a,id)=>a+(PARTS[id].p||0),0);
+/* ---------- малювання плати ---------- */
+function rect(o,f,st,sw,rx,da){return`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${rx||3}" fill="${f}" stroke="${st}" stroke-width="${sw||1.5}"${da?` stroke-dasharray="${da}"`:""}/>`}
+function draw(){const sv=$("#board"),b=B();let s=`<rect x="10" y="10" width="620" height="560" rx="18" fill="#2b2f3a"/><text x="24" y="32" font-size="12" font-weight="800" fill="#adb5bd">КОРПУС ПК</text>`;
+ s+=`<rect x="40" y="40" width="570" height="440" rx="8" fill="${R.board==="b650"?"#163d2e":"#1d3557"}"/><text x="56" y="62" font-size="13" font-weight="800" fill="#c3fae8">${E(b.n)}</text>`;
+ for(let i=0;i<14;i++)s+=`<line x1="${60+i*38}" y1="470" x2="${60+i*38}" y2="${440+i%3*6}" stroke="#ffffff18" stroke-width="2"/>`;
+ const H=hand&&PARTS[hand];
+ const slotRect=(sid,lbl)=>{const o=SL[sid];const id=R.slot[sid],p=id&&PARTS[id];let st="#c3fae880",f="#ffffff10",da="5 4";
+  if(H&&slotType(sid)===H.t&&!id){const w=why(hand,sid);st=w?"#ff6b6b":"#69db7c";f=w?"#ff6b6b22":"#69db7c33";da=""}
+  let inner="";if(p){f=sid==="pcie"?"#343a40":p.t==="ram"?(p.rt==="DDR5"?"#2f9e44":"#e9b949"):p.t==="psu"?"#495057":"#5f3dc4";st="#fff";da="";
+   if(p.t==="ram")inner=`<text transform="translate(${o.x+o.w/2+4},${o.y+o.h/2}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${p.gb} ГБ</text>`;
+   else if(sid!=="pcie")inner=`<text x="${o.x+o.w/2}" y="${o.y+o.h/2+4}" text-anchor="middle" font-size="${o.h<30?10:12}" font-weight="800" fill="#fff">${E(p.n.replace(/^(AMD |Intel |Відеокарта |Блок живлення )/,""))}</text>`}
+  return`<g class="slot" data-s="${sid}">`+rect(o,f,st,2,4,da)+inner+(lbl&&!p?`<text x="${o.x+(o.w>60?o.w/2:o.w/2)}" y="${o.y+(o.h>60?o.h/2:o.h+14)}" text-anchor="middle" font-size="11" font-weight="700" fill="#c3fae8">${lbl}</text>`:"")+`</g>`};
+ s+=slotRect("cpu",R.slot.cpu?"":"Сокет "+b.sock);
+ b.ram.forEach(r=>{s+=slotRect(r,"");s+=`<text x="${SL[r].x+8}" y="${SL[r].y-6}" text-anchor="middle" font-size="10" font-weight="800" fill="#c3fae8">${r}</text>`});
+ s+=`<text x="452" y="278" text-anchor="middle" font-size="10" fill="#c3fae8">${b.rt}</text>`;
+ slotsOf("m2").forEach(m=>s+=slotRect(m,SL[m].l));
+ s+=slotRect("pcie",SL.pcie.l);
+ if(R.slot.pcie){const g=gpu();s+=`<g class="slot" data-s="pcie"><rect x="60" y="322" width="460" height="64" rx="8" fill="#212529" stroke="#868e96" stroke-width="2"/><circle cx="170" cy="354" r="24" fill="#343a40" stroke="#495057" stroke-width="3"/><circle cx="300" cy="354" r="24" fill="#343a40" stroke="#495057" stroke-width="3"/><text x="400" y="358" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${E(g.n.replace("Відеокарта ",""))}</text></g>`}
+ slotsOf("sata").forEach(m=>s+=slotRect(m,SL[m].l));
+ /* кулер поверх процесора */
+ if(R.slot.cool){const c=cool();s+=`<g class="slot" data-s="cool"><circle cx="265" cy="160" r="${c.cap>100?72:58}" fill="#343a40" stroke="#adb5bd" stroke-width="3"/><circle cx="265" cy="160" r="12" fill="#adb5bd"/>${[0,60,120,180,240,300].map(a=>`<path d="M265 160 L${265+48*Math.cos(a*Math.PI/180)} ${160+48*Math.sin(a*Math.PI/180)}" stroke="#868e96" stroke-width="10" stroke-linecap="round"/>`).join("")}<text x="265" y="${160+(c.cap>100?90:76)}" text-anchor="middle" font-size="11" font-weight="800" fill="#c3fae8">${E(c.n)}</text></g>`}
+ else if(H&&H.t==="cool"&&R.slot.cpu)s+=`<g class="slot" data-s="cool">`+rect(SL.cool,"#69db7c33","#69db7c",2,70)+`</g>`;
+ s+=slotRect("psu",SL.psu.l);
+ s+=`<path d="M270 530 C 420 530, 600 420, 590 200" stroke="${R.slot.psu?"#fab005":"#495057"}" stroke-width="5" fill="none" stroke-dasharray="${R.slot.psu?"":"6 6"}"/><rect x="570" y="140" width="34" height="60" rx="4" fill="#495057"/><text x="587" y="215" text-anchor="middle" font-size="9" fill="#c3fae8">24-pin</text>`;
+ if(R.on&&boot&&boot.ok)s+=`<circle cx="600" cy="30" r="7" fill="#69db7c"/><text x="590" y="34" text-anchor="end" font-size="11" font-weight="800" fill="#69db7c">працює</text>`;
+ if(R.heat)s+=`<text x="265" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#ff6b6b">🔥 ${R.heat}°C</text>`;
+ sv.innerHTML=s;meters();shop();
+ $("#hint").textContent=hand?`У руці: ${PARTS[hand].n}. Клацни підсвічений слот (червоний — не підійде).`:"Обери деталь зліва, потім — слот на платі. Клацни встановлену деталь, щоб зняти."}
+function meters(){const st=SETS[KIT.set],bud=st.budget||0,c=cost();
+ $("#tBud").innerHTML=`💰 Вартість: <b>${c.toLocaleString("uk-UA")} грн</b>${bud?` / бюджет ${bud.toLocaleString("uk-UA")}`:""}`;const mb=$("#mBud");mb.style.width=Math.min(100,bud?100*c/bud:0)+"%";mb.style.background=bud&&c>bud?"#e03131":"#2b8a3e";
+ const w=watts(),P=psu();$("#tPow").innerHTML=`⚡ Споживання ~<b>${w} Вт</b>${P?` / БЖ ${P.w} Вт · запас ${Math.round(100*(P.w-w)/w)}%`:" / БЖ не встановлено"}`;const mp=$("#mPow");mp.style.width=P?Math.min(100,100*w/P.w)+"%":"0";mp.style.background=P&&P.w<w*1.3?"#f08c00":"#2b8a3e";if(P&&P.w<w)mp.style.background="#e03131"}
+function shop(){const st=SETS[KIT.set],L=st.shop;let h="";const groups={};L.forEach(id=>{(groups[PARTS[id].t]=groups[PARTS[id].t]||[]).push(id)});
+ Object.keys(groups).forEach(t=>{h+=`<h3>${TN[t]}</h3>`;groups[t].forEach(id=>{const p=PARTS[id];h+=`<button type="button" class="part${hand===id?" hand":""}" data-p="${id}"><i>${p.ic}</i><span>${E(p.n)}<small>${E(p.s)}</small></span><b>${p.p?p.p.toLocaleString("uk-UA"):"—"}</b></button>`})});
+ $("#shop").innerHTML=h}
+$("#shop").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;KIT.touch();hand=hand===b.dataset.p?null:b.dataset.p;draw()};
+$("#board").addEventListener("click",e=>{const g=e.target.closest(".slot");if(!g)return;KIT.touch();let sid=g.dataset.s;
+ if(hand){if(sid==="cool"&&PARTS[hand].t!=="cool")sid="cpu";const w=why(hand,sid);if(w){KIT.toast("✗ "+w);return}R.slot[sid]=hand;hand=null;R.on=false;boot=null;R.heat=false;save();return}
+ if(sid==="cpu"&&R.slot.cool)sid="cool";
+ if(R.slot[sid]){if(sid==="cpu"&&R.slot.cool){KIT.toast("Спершу зніми кулер");return}const p=PARTS[R.slot[sid]];delete R.slot[sid];R.on=false;boot=null;R.heat=false;KIT.toast("Знято: "+p.n);save()}});
+/* ---------- POST ---------- */
+function out(lines){$("#scr").innerHTML=lines.map(([t,c])=>`<div${c?` class="${c}"`:""}>${E(t)}</div>`).join("")}
+function post(){const L=[["urokinfo BIOS v2.1 · самотестування (POST)…","d"]],c=cpu(),P=psu();let ok=true,why="";
+ if(!P){out([["⏻ … нічого не відбувається. Немає блока живлення — плата не отримує струму.","e"]]);return{ok:false,why:"psu"}}
+ if(P.w<watts()){L.push(["⚡ Вентилятори смикнулися й ПК вимкнувся: блоку живлення ("+P.w+" Вт) не вистачає на ~"+watts()+" Вт.","e"]);out(L);return{ok:false,why:"power"}}
+ if(!c){L.push(["(тиша) Процесор не знайдено — плата не може почати роботу.","e"]);out(L);return{ok:false,why:"cpu"}}
+ L.push(["✓ Процесор: "+c.n+" ("+c.cores+" ядер)","g"]);
+ if(!rams().length){L.push(["🔊 біп… біп… біп… (3 довгі сигнали) — немає оперативної пам'яті!","e"]);out(L);return{ok:false,why:"ram"}}
+ L.push(["✓ Пам'ять: "+ramGB()+" ГБ "+B().rt+(dual()?" · двоканальний режим":" · одноканальний режим"),"g"]);
+ if(!c.ig&&!gpu()){L.push(["⬛ Монітор: «Немає сигналу». У процесора немає вбудованої графіки — потрібна відеокарта.","e"]);out(L);return{ok:false,why:"video"}}
+ L.push(["✓ Відео: "+(gpu()?gpu().n:"вбудована графіка процесора"),"g"]);
+ const d=bootDrive();if(!d){L.push(["✗ Boot device not found — не знайдено накопичувача з операційною системою.","e"]);out(L);return{ok:false,why:"drive"}}
+ L.push(["✓ Накопичувач: "+d.n,"g"]);
+ if(!cool()){L.push(["🔥 Температура ЦП: 98°C… 105°C — аварійне вимкнення! Процесор без кулера перегрівається за секунди.","e"]);R.heat=105;out(L);return{ok:false,why:"heat"}}
+ if(cool().cap<c.tdp){L.push(["🔥 Під навантаженням 96°C — кулер на "+cool().cap+" Вт не встигає за процесором на "+c.tdp+" Вт. Тротлінг і вимкнення.","e"]);R.heat=96;out(L);return{ok:false,why:"heat"}}
+ const bt=Math.round((6+6000/d.sp)*10)/10;R.heat=false;
+ L.push(["Завантаження Windows… "+bt+" с","c"],["🖥️ Робочий стіл готовий! ПК працює.","g"]);out(L);return{ok:true,bt}}
+$("#bPow").onclick=()=>{KIT.touch();hand=null;R.boots++;boot=post();R.on=!!boot.ok;if(boot.ok){R.bt=boot.bt}R.lastFail=boot.ok?null:boot.why;save();if(boot.ok)benchRun(false)};
+function fps(){const c=cpu(),g=gpu();let f=g?g.g*1.5:c.ig*0.4;f*=ramGB()>=16?1:0.6;f*=dual()?1:0.85;f=Math.min(f,c.perf*2.4);return Math.round(f)}
+function render(){const c=cpu();let m=12*6/c.cores;if(ramGB()>=32)m*=0.85;if(!dual())m*=1.15;if(gpu())m*=0.7;return Math.round(m*10)/10}
+function benchRun(show){if(!R.on){KIT.toast("Спершу увімкни ПК");return}R.tests++;const c=cpu();R.fps=fps();R.rnd=render();
+ $("#bench").innerHTML=`<div>Завантаження ОС<b>${R.bt} с</b></div><div>Гра «Ліга 2026», Full HD<b>${R.fps} FPS</b>${R.fps>=60?"плавно ✓":R.fps>=30?"можна грати":"ривками ✗"}</div><div>Рендер відео 4K<b>${R.rnd} хв</b>${gpu()?"кодує відеокарта":"лише процесор"}</div><div>Локальний ШІ (субтитри, розмиття фону)<b>${c.npu?"NPU ✓":"на ЦП"}</b>${c.npu?c.npu+" TOPS, тихо й економно":"повільніше, гріється"}</div><div>Оперативна пам'ять<b>${ramGB()} ГБ</b>${dual()?"двоканал ✓":"один канал"}</div>`;if(show!==false)save();else KIT.store(R),KIT.refresh()}
+$("#bTest").onclick=()=>benchRun(true);
+/* ---------- архітектура фон Неймана ---------- */
+const PROG=[["LOAD",10],["ADD",11],["STORE",12],["HALT",0]];
+function adraw(){const A=R.arch,on=i=>A.stage===i&&A.loaded&&!A.halted;
+ const box=(x,y,w,h,t,sub,hl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${hl?"#fff3bf":"var(--surface)"}" stroke="${hl?"#f08c00":"#adb5bd"}" stroke-width="${hl?4:2}"/><text x="${x+w/2}" y="${y+24}" text-anchor="middle" font-size="15" font-weight="800" fill="${hl?"#1b1e28":"currentColor"}">${t}</text>${sub?`<text x="${x+w/2}" y="${y+44}" text-anchor="middle" font-size="12" fill="${hl?"#495057":"#868e96"}">${sub}</text>`:""}`;
+ const ir=A.ir;let s=`<rect width="760" height="330" fill="var(--bg)"/>`;
+ s+=box(20,30,150,70,"⌨️ Введення","клавіатура, миша");s+=box(20,230,150,70,"🖥️ Виведення","монітор, принтер");
+ s+=`<rect x="220" y="20" width="300" height="290" rx="16" fill="none" stroke="#5f3dc4" stroke-width="3" stroke-dasharray="8 6"/><text x="370" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#5f3dc4">Центральний процесор (ЦП)</text>`;
+ s+=box(240,55,260,62,"Пристрій керування (CU)","розшифровує команди",on(1));s+=box(240,130,260,62,"АЛП (ALU)","рахує й порівнює",on(2)&&ir&&ir[0]!=="STORE");s+=box(240,205,260,90,"Регістри","PC="+A.pc+" · IR="+(ir?ir.join(" "):"—")+" · ACC="+A.acc,false);
+ s+=box(580,30,160,130,"🧠 RAM","команди + дані",on(0)||(on(2)&&ir&&ir[0]==="STORE"));s+=box(580,200,160,90,"💾 Накопичувач","програми зберігаються",A.anim==="load");
+ s+=`<line x1="520" y1="95" x2="580" y2="95" stroke="#868e96" stroke-width="10"/><line x1="660" y1="160" x2="660" y2="200" stroke="#868e96" stroke-width="10"/><line x1="170" y1="65" x2="220" y2="65" stroke="#868e96" stroke-width="10"/><line x1="170" y1="265" x2="220" y2="265" stroke="#868e96" stroke-width="10"/><text x="550" y="85" text-anchor="middle" font-size="10" font-weight="800" fill="#868e96">шина</text>`;
+ if(on(0))s+=`<circle r="9" fill="#fab005"><animate attributeName="cx" from="580" to="520" dur=".9s" repeatCount="indefinite"/><animate attributeName="cy" from="95" to="95" dur=".9s" repeatCount="indefinite"/></circle>`;
+ if(A.anim==="load")s+=`<circle r="9" fill="#69db7c"><animate attributeName="cy" from="200" to="160" dur=".7s" repeatCount="indefinite"/><animate attributeName="cx" from="660" to="660" dur=".7s" repeatCount="indefinite"/></circle>`;
+ $("#asvg").innerHTML=s;
+ ["s0","s1","s2"].forEach((id,i)=>$("#"+id).classList.toggle("on",A.loaded&&!A.halted&&A.stage===i));
+ $("#rPC").textContent="PC = "+A.pc;$("#rIR").textContent="IR = "+(ir?ir.join(" "):"—");$("#rACC").textContent="ACC = "+A.acc;
+ let t="<tr><th>Адреса</th><th>Вміст</th></tr>";for(let i=0;i<16;i++){const v=A.mem[i];const isCode=A.loaded&&i<PROG.length;
+  t+=`<tr class="${A.loaded&&!A.halted&&i===A.pc&&A.stage===0?"pc":""}${A.hl===i?" hl":""}"><td>${i}</td><td>${!A.loaded&&!v?'<span style="color:#adb5bd">0</span>':isCode?PROG[i].join(" ").replace(/ 0$/,""):(i===10||i===11)&&A.loaded?`<input data-m="${i}" value="${v}" inputmode="numeric">`:v}</td></tr>`}
+ $("#ramT").innerHTML=t;$("#ramT").querySelectorAll("[data-m]").forEach(x=>x.onchange=()=>{const n=parseInt(x.value,10);A.mem[+x.dataset.m]=isNaN(n)?0:n;A.halted=false;A.pc=0;A.stage=0;A.ir=null;A.acc=0;alog("✏️ Змінено комірку "+x.dataset.m+" = "+A.mem[+x.dataset.m]+". Запусти програму знову.");setTimeout(save,0)});
+ const q=document.querySelector(`input[name=q][value="${A.quiz}"]`);if(q)q.checked=true}
+function alog(t){const o=$("#alog");const d=document.createElement("div");d.textContent=t;o.append(d);o.scrollTop=o.scrollHeight}
+$("#aLoad").onclick=()=>{const A=R.arch;KIT.touch();if(A.pw){}A.anim="load";adraw();setTimeout(()=>{A.anim=null;A.loaded=true;A.mem=Array(16).fill(0);PROG.forEach((c,i)=>A.mem[i]=c);A.mem[10]=7;A.mem[11]=5;A.pc=0;A.stage=0;A.acc=0;A.ir=null;A.halted=false;A.loadedOnce=1;alog("💾→🧠 Програму й дані скопійовано з накопичувача в оперативну пам'ять.");save()},900)};
+function step(){const A=R.arch;if(!A.loaded){KIT.toast("Спершу завантаж програму в RAM");return false}if(A.halted){KIT.toast("Програма завершилась (HALT). Зміни дані й запусти знову");return false}
+ A.hl=null;
+ if(A.stage===0){A.ir=PROG[A.pc];alog("1️⃣ Вибірка: ЦП бере з RAM комірку "+A.pc+" → IR = "+A.ir.join(" ").replace(/ 0$/,""));A.pc++;A.stage=1}
+ else if(A.stage===1){const op=A.ir[0];alog("2️⃣ Декодування: CU розуміє команду «"+op+"»: "+({LOAD:"завантажити число з комірки "+A.ir[1]+" в ACC",ADD:"додати до ACC число з комірки "+A.ir[1],STORE:"записати ACC у комірку "+A.ir[1],HALT:"зупинити програму"})[op]);A.stage=2}
+ else{const[op,a]=A.ir;if(op==="LOAD"){A.acc=A.mem[a];A.hl=a;alog("3️⃣ Виконання: ACC = "+A.acc)}else if(op==="ADD"){A.acc+=A.mem[a];A.hl=a;alog("3️⃣ Виконання: АЛП додає → ACC = "+A.acc)}else if(op==="STORE"){A.mem[a]=A.acc;A.hl=a;alog("3️⃣ Виконання: RAM["+a+"] = "+A.acc)}else{A.halted=true;A.runs.push({a:A.mem[10],b:A.mem[11],r:A.mem[12]});alog("⏹ HALT — програму виконано. У комірці 12: "+A.mem[12])}
+  A.stage=0;A.cycles++}
+ return true}
+$("#aStep").onclick=()=>{KIT.touch();if(step())save()};
+$("#aRun").onclick=()=>{KIT.touch();let n=0;while(!R.arch.halted&&n<40&&step())n++;save()};
+$("#aPow").onclick=()=>{const A=R.arch;KIT.touch();const had=A.loaded;A.loaded=false;A.mem=Array(16).fill(0);A.pc=0;A.ir=null;A.acc=0;A.stage=0;A.halted=false;A.hl=null;if(had)A.pw=1;alog("⏻ Живлення вимкнено → RAM очистилась: оперативна пам'ять енергозалежна. Програма лишилась лише на накопичувачі.");save()};
+document.querySelectorAll("input[name=q]").forEach(x=>x.onchange=()=>{R.arch.quiz=x.value;KIT.touch();if(x.value!=="2")KIT.toast("Подумай: на цьому етапі ще нічого не рахується");save()});
+function save(){KIT.store(R);if(KIT.set==="arch")adraw();else draw();KIT.refresh()}
+/* ---------- набори ---------- */
+const has=(t)=>Object.values(R.slot).some(id=>PARTS[id].t===t);
+const SETS={
+ k5:{name:"5 клас. Що всередині системного блока",cls:5,norm:12,board:"b650",budget:0,shop:["r5","box","d5_8","nvme","hdd","p450"],
+  story:"Перед тобою порожній корпус і материнська плата. Встав деталі на свої місця: обери деталь зліва, потім клацни підсвічений слот. Потім натисни «Увімкнути» — комп'ютер сам перевірить, чи все на місці.",
+  tasks:[
+  {t:"Встав <b>процесор</b> — «мозок» комп'ютера — у сокет.",ok:()=>!!R.slot.cpu},
+  {bit:{say:"Процесор можна вмикати й без кулера — він не нагрівається.",ok:false,why:"Процесор сильно гріється, без кулера він перегріється за кілька секунд."},t:"Постав <b>кулер</b> на процесор.",ok:()=>!!R.slot.cool},
+  {t:"Встав модуль <b>оперативної пам'яті</b>.",ok:()=>rams().length>0},
+  {t:"Встав <b>накопичувач</b>, де зберігаються програми й файли.",ok:()=>drives().length>0},
+  {t:"Встав <b>блок живлення</b>.",ok:()=>!!R.slot.psu},
+  {t:"Натисни <b>«⚡ Увімкнути ПК»</b> — комп'ютер має завантажитися.",ok:()=>R.on},
+  {t:"Порівняй: завантаж систему з <b>HDD</b>, а потім з <b>SSD</b> (зніми один із них). Який швидший?",hint:"дивись на час завантаження",ok:()=>(R.bt5h&&R.bt5s)}]},
+ zbirka:{name:"8 клас. Шкільний ПК за 30 000 грн",cls:8,norm:15,board:"b650",budget:30000,shop:["r5f","r5","i5","box","tower","d4_8","d5_8","d5_16","nvme","ssd","hdd","p450","p650"],
+  story:"Школі потрібен ПК для уроків інформатики: швидкий старт, без відеокарти, у бюджеті 30 000 грн (плата й корпус уже коштують 8 500). Перевіряй сумісність: сокет, тип пам'яті, графіку й запас блока живлення.",
+  tasks:[
+  {t:"Встав процесор, <b>сумісний із сокетом AM5</b>.",ok:()=>cpu()&&cpu().sock==="AM5"},
+  {bit:{say:"Будь-який процесор підійде, якщо в нього більше ядер.",ok:false,why:"Спершу — сумісність: сокет процесора має збігатися з сокетом плати."},t:"Без відеокарти зображення дасть лише процесор із <b>вбудованою графікою</b>. Обери такий.",ok:()=>cpu()&&cpu().ig>0},
+  {t:"Встанови <b>16 ГБ DDR5</b> двома модулями у <b>двоканальному режимі</b> (різні канали A і B).",hint:"два модулі по 8 ГБ: A2 і B2",ok:()=>ramGB()>=16&&dual()&&rams().length===2},
+  {t:"Систему — на <b>SSD NVMe</b> у слот M.2.",ok:()=>R.slot.m2a==="nvme"||R.slot.m2b==="nvme"},
+  {t:"Кулер, що <b>відводить тепла не менше</b>, ніж виділяє процесор.",ok:()=>cool()&&cpu()&&cool().cap>=cpu().tdp},
+  {t:"Блок живлення із <b>запасом потужності ≥ 30%</b>.",ok:()=>psu()&&psu().w>=watts()*1.3},
+  {t:"Увімкни ПК: він має пройти самотестування й завантажитися <b>швидше ніж за 10 с</b>.",ok:()=>R.on&&R.bt<10},
+  {t:"Вклади збірку в <b>бюджет 30 000 грн</b>.",ok:()=>R.on&&cost()<=30000}]},
+ igrovyi:{name:"8 клас. ПК для ігор, монтажу й ШІ",cls:8,norm:15,board:"b650",budget:60000,shop:["r5f","r7ai","r9","box","tower","d5_8","d5_16","nvme","hdd","g60","g70","p450","p650","p850"],
+  story:"Медіастудія ліги замовила ПК: грати в «Лігу 2026» у Full HD від 60 FPS, рендерити відео 4K швидше ніж за 7 хв і запускати локальні ШІ-функції на NPU — усе в межах 60 000 грн. Збирай, вмикай і запускай 📊 тести.",
+  tasks:[
+  {t:"Процесор із <b>NPU</b> для локального ШІ (субтитри, розмиття фону).",ok:()=>cpu()&&cpu().npu>0},
+  {t:"Встанови <b>відеокарту</b> у слот PCIe x16.",ok:()=>!!gpu()},
+  {t:"Щонайменше <b>32 ГБ</b> оперативної пам'яті у двоканальному режимі.",ok:()=>ramGB()>=32&&dual()},
+  {bit:{say:"Чим потужніша відеокарта, тим менший блок живлення потрібен.",ok:false,why:"Навпаки: потужна відеокарта споживає більше, тому й блок живлення потрібен потужніший."},t:"Блок живлення витримує всю систему з <b>запасом ≥ 30%</b>.",ok:()=>psu()&&psu().w>=watts()*1.3},
+  {t:"Гра «Ліга 2026»: <b>≥ 60 FPS</b> (запусти 📊 тести).",ok:()=>R.on&&R.tests>0&&fps()>=60},
+  {t:"Рендер відео 4K — <b>швидше ніж за 7 хв</b>.",ok:()=>R.on&&R.tests>0&&render()<7},
+  {t:"Уся збірка — у межах <b>60 000 грн</b>.",ok:()=>R.on&&cost()<=60000}]},
+ arch:{name:"8 клас. Архітектура фон Неймана: як ЦП виконує програму",cls:8,norm:12,board:"b650",budget:0,shop:[],arch:1,
+  story:"У комп'ютері фон Неймана і команди, і дані лежать в оперативній пам'яті. Процесор раз у раз повторює цикл: вибірка → декодування → виконання. Завантаж програму й виконай її крок за кроком: LOAD 10 (взяти число), ADD 11 (додати), STORE 12 (записати результат).",
+  tasks:[
+  {t:"Завантаж програму з <b>накопичувача</b> в <b>оперативну пам'ять</b>.",ok:()=>R.arch.loadedOnce},
+  {t:"Кнопкою «▶ Крок» виконай <b>один повний цикл</b>: вибірка → декодування → виконання.",ok:()=>R.arch.cycles>=1},
+  {bit:{say:"Процесор бере команди просто з жорсткого диска, оперативна пам'ять для цього не потрібна.",ok:false,why:"Ні: програму спершу копіюють у RAM, і процесор вибирає команди звідти — RAM набагато швидша."},t:"Доведи програму до <b>HALT</b> і подивись результат у комірці 12.",ok:()=>R.arch.runs.length>0},
+  {t:"Зміни дані в комірці <b>11</b> так, щоб у комірці 12 вийшло <b>20</b>, і виконай програму знову.",hint:"7 + ? = 20",ok:()=>R.arch.runs.some(r=>r.r===20&&r.a===7)},
+  {t:"Дай відповідь під регістрами: на якому етапі <b>АЛП</b> рахує?",ok:()=>R.arch.quiz==="2"},
+  {t:"Вимкни й увімкни ПК: що сталося з оперативною пам'яттю?",ok:()=>R.arch.pw}]},
+ upgrade:{name:"8 клас. Апгрейд замість викидання",cls:8,norm:12,board:"h310",budget:6000,shop:["d4_8","d5_8","nvme","ssd","hdd","p450"],
+  story:"Старий шкільний ПК 2018 року вантажиться хвилину й «гальмує». Купити новий — 30 000 грн і ще один ящик електронного сміття. Спробуй апгрейд до 6 000 грн: це дешевше й екологічніше. Врахуй: плата стара — DDR4 і лише SATA.",
+  tasks:[
+  {t:"Увімкни ПК і заміряй, скільки він <b>завантажується зараз</b>.",ok:()=>R.boots>0&&R.btOld},
+  {bit:{say:"Старий ПК простіше викинути: так екологічніше.",ok:false,why:"Електронне сміття — один із найшвидших видів відходів. Апгрейд продовжує життя техніки на роки."},t:"Заміни системний HDD на <b>SSD</b> (подумай, який роз'єм є на старій платі).",ok:()=>drives().some(d=>d===PARTS.ssd)},
+  {t:"Не викидай старий HDD: залиш його <b>другим диском</b> для резервних копій.",ok:()=>R.slot.sata1==="hddo"||R.slot.sata2==="hddo"},
+  {t:"Доведи оперативну пам'ять до <b>≥ 12 ГБ DDR4</b>.",hint:"старий модуль 4 ГБ + новий 8 ГБ",ok:()=>ramGB()>=12&&rams().every(p=>p.rt==="DDR4")},
+  {t:"ПК завантажується <b>швидше ніж за 20 с</b>.",ok:()=>R.on&&R.bt<20},
+  {t:"Апгрейд коштує <b>не більше 6 000 грн</b>.",ok:()=>R.on&&cost()<=6000}]}
+};
+/* запам'ятовуємо порівняння HDD/SSD і «стару» швидкість */
+const _post=post;post=function(){const r=_post();if(r.ok){const d=bootDrive();if(KIT.set==="k5"){if(d.t==="sata")R.bt5h=r.bt;else R.bt5s=r.bt}if(KIT.set==="upgrade"&&d===PARTS.hddo)R.btOld=r.bt}return r};
+KIT.start({id:"zalizo",title:"ЗалізоЛаб",sub:"збери ПК · архітектура · апгрейд",cls:8,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);hand=null;boot=null;
+ const ar=!!SETS[k].arch;$("#buildV").hidden=ar;$("#archV").hidden=!ar;$("#bench").innerHTML="";
+ if(ar){$("#alog").innerHTML="";alog("Натисни «💾 Завантажити програму в RAM».");adraw()}else{out([["Збери ПК і натисни «⚡ Увімкнути ПК».","d"]]);if(R.on){boot=post();if(boot.ok)benchRun(false)}draw()}}});
+</script>
+</body></html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КіберЩит — симулятор кібербезпеки: фішинг, паролі, 2FA, приватність, вимагачі | 5–8 клас</title>
+<meta name="description" content="КіберЩит у браузері: розпізнай фішинг у SMS, листах, QR-кодах і дзвінках з підробленим голосом; перевір, за скільки зламають пароль, увімкни 2FA і ключ доступу; налаштуй приватність соцмережі; захисти ПК від програми-вимагача. Автоперевірка й оцінка.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/kibershchyt/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="КіберЩит — симулятор кібербезпеки"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#c2255c;--ok:#2b8a3e;--bad:#e03131}@media (prefers-color-scheme:dark){:root{--acc:#f06595}}
+.kw{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;padding:12px;align-items:start}
+@media (max-width:900px){.kw{grid-template-columns:1fr}}
+.dev{background:#1b1e28;border-radius:34px;padding:14px 12px;box-shadow:0 10px 30px #0003}
+.dev.pc{border-radius:16px;padding:10px}
+.scrn{background:var(--surface);border-radius:22px;overflow:hidden;min-height:520px;display:flex;flex-direction:column;color:var(--ink)}
+.dev.pc .scrn{border-radius:8px;min-height:440px}
+.sbar{display:flex;justify-content:space-between;padding:6px 16px;font:800 12px var(--f-body);color:var(--muted)}
+.app{flex:1;display:flex;flex-direction:column;min-height:0}
+.ab{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font:600 13px var(--f-mono)}
+.ab .url{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.body{padding:14px;display:grid;gap:10px;align-content:start;flex:1;overflow:auto}
+.msg{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.45}
+.msg .from{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f{cursor:pointer;border-radius:6px;padding:0 2px;outline:2px dashed transparent;transition:.15s}
+.f:hover{outline-color:#fab005}.f.flag{background:#ffe3e3;color:#c92a2a;outline:2px solid #e03131}.f.flag::after{content:" 🚩"}.f.nope{outline:2px solid #2b8a3e}
+.fake{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--surface)}
+.fake input{font:14px var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fake .btn2{background:#1971c2;color:#fff;border-radius:8px;padding:9px;text-align:center;font-weight:800}
+.verd{display:flex;gap:8px}.verd button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px var(--f-body);cursor:pointer;color:#fff}
+.vs{background:#2b8a3e}.vt{background:#e03131}
+.side{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.card h3{margin:0;font:800 16px var(--f-display)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font:800 13px var(--f-body);cursor:pointer}.tabs button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}.tabs button.ok::after{content:" ✓";color:#2b8a3e}
+.res{border-radius:12px;padding:10px 12px;font-weight:700}.res.ok{background:#d3f9d8;color:#1b4332}.res.bad{background:#ffe3e3;color:#7d1a1a}.res.info{background:var(--bg)}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.tg small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:99px;background:#ced4da;transition:.2s;cursor:pointer}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#2b8a3e}.sw input:checked+i::after{left:23px}
+.pw{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pw input{font:15px var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;max-width:none}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;transition:width .2s}
+.ct{font:800 13px var(--f-body)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 10px;font:700 13px var(--f-body);cursor:pointer}.btns button.pri{background:var(--acc);color:#fff;border-color:transparent}
+.post{border:1px solid var(--line);border-radius:12px;overflow:hidden}.post .ph{height:120px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#a5d8ff,#d0bfff);position:relative}
+.post .ph .geo{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font:700 12px var(--f-body);border-radius:99px;padding:3px 8px}
+.post .cap{padding:8px 10px;font-size:13px}
+.leak{outline:3px solid #e03131;border-radius:6px}
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.files div{text-align:center;font:700 12px var(--f-body);display:grid;gap:4px}.files div span{font-size:36px}
+.ransom{background:#c92a2a;color:#fff;border-radius:12px;padding:14px;font:800 15px/1.4 var(--f-body);display:grid;gap:6px}
+.bot{font:13px/1.5 var(--f-mono);background:#14171f;color:#d7dae0;border-radius:10px;padding:8px 10px;min-height:44px}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app"><div class="kw"><div class="dev" id="dev"><div class="scrn"><div class="sbar"><span id="clock">9:41</span><span>📶 🔋 87%</span></div><div class="app" id="screen"></div></div></div><div class="side" id="side"></div></div></main>
+<script src="../kit.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>KIT.esc(s);
+let R;
+/* ================= 1. ФІШИНГ ================= */
+const SC=[
+ {id:"np",tab:"📱 SMS",trap:1,app:"sms",from:"NovaPoshta",body:`<span class="f" data-f="urg">Вашу посилку затримано!</span> Сплатіть <span class="f" data-f="pay">23 грн за доставку</span> до кінця дня: <span class="f" data-f="dom">novaposhta-ua.delivery-pay.com</span>`,
+  flags:["dom","urg","pay"],why:"Справжній сайт — novaposhta.ua. Тут чужий домен delivery-pay.com, поспіх і оплата за посиланням із SMS.",loss:"💳 Дані картки щойно пішли шахраям — і списали не 23 грн, а всі гроші з картки."},
+ {id:"pb",tab:"🌐 Банк",trap:0,app:"web",url:"https://privatbank.ua/login",lock:1,body:`<div class="fake"><b>Приват24 · Вхід</b><input placeholder="Номер телефону"><div class="btn2">Далі</div></div><div style="font-size:13px;color:var(--muted)">Ти сам ввів адресу банку в адресному рядку.</div>`,
+  flags:[],why:"Адресу ти набрав сам, домен справжній (privatbank.ua), з'єднання захищене. Це безпечно."},
+ {id:"dia",tab:"🌐 «Виплата»",trap:1,app:"web",url:"http://dia-gov-ua.online/vyplata",lock:0,body:`<div class="fake"><b class="f" data-f="lure">🇺🇦 Отримай 6 500 грн від держави!</b><span>Залишилось <b class="f" data-f="urg">17 хвилин</b></span><input class="f" data-f="card" placeholder="Номер картки, термін дії, CVV"><div class="btn2">Отримати</div></div>`,
+  flags:["urlx","lure","urg","card"],why:"Державні сайти — лише в зоні gov.ua, а тут .online і без 🔒 HTTPS. Держава ніколи не просить CVV.",loss:"💳 Номер картки й CVV у шахраїв — гроші списано за хвилину."},
+ {id:"st",tab:"✉️ Лист",trap:1,app:"mail",from:`Steam Support &lt;<span class="f" data-f="dom">support@steamcommunity.com.ru</span>&gt;`,body:`<b>Безкоштовні скіни для тебе! 🎁</b><br><span class="f" data-f="urg">Увійди протягом 10 хвилин</span>, інакше подарунок зникне.<br><span class="f" data-f="pass">Увійти через Steam →</span>`,
+  flags:["dom","urg","pass"],why:"Домен закінчується на .com.ru — це не Steam. «Безкоштовно» + «10 хвилин» — класичний гачок.",loss:"🎮 Акаунт Steam викрадено: скіни продано, пароль змінено."},
+ {id:"qr",tab:"🔳 QR-код",trap:1,app:"web",url:"https://bit.ly/cafe-wifi-free",lock:1,body:`<div class="msg"><div class="from">Наклейка на столику кав'ярні</div>📶 Безкоштовний Wi‑Fi — скануй QR!</div><div class="fake"><b class="f" data-f="pass">Увійдіть через Google, щоб підключитися</b><input placeholder="Пароль Google"><div class="btn2">Увійти</div></div>`,
+  flags:["urlx","pass"],why:"Quishing — фішинг через QR. Короткий лінк ховає справжню адресу, а Wi‑Fi кав'ярні ніколи не просить пароль від Google. 🔒 сам по собі не означає безпеку!",loss:"📧 Пароль Google у шахраїв: пошта, фото й YouTube тепер у них."},
+ {id:"ai",tab:"📞 Дзвінок",trap:1,app:"call",from:"Мама",body:`<div class="msg"><div class="from">🎙️ Голосове: «мама» з невідомого номера</div><span class="f" data-f="urg">Сонечко, терміново!</span> Я загубила телефон. <span class="f" data-f="code">Продиктуй код, який тобі зараз прийде в SMS</span>, мені дуже треба.</div><div class="msg" style="font-size:13px">📩 SMS: «Код підтвердження входу: 482 913. Нікому його не кажіть»</div>`,
+  flags:["urg","code"],why:"Голос можна підробити штучним інтелектом (діпфейк). Код із SMS не можна казати нікому. Поклади слухавку й передзвони мамі сам на знайомий номер.",loss:"🔓 За цим кодом шахраї зайшли у твій месенджер і пишуть твоїм друзям."},
+ {id:"cr",tab:"✉️ Classroom",trap:0,app:"mail",from:"Google Classroom &lt;no-reply@classroom.google.com&gt;",body:`<b>Нове завдання: «Безпека в мережі»</b><br>Учитель інформатики додав завдання. Термін — п'ятниця.<br>Відкрити в Classroom →`,
+  flags:[],why:"Домен справжній (classroom.google.com), лист без поспіху й без прохання про паролі чи гроші."}
+];
+function fishScreen(){const s=SC[R.fi],st=R.f[s.id]||(R.f[s.id]={fl:[],v:null,err:0});
+ const head=s.app==="web"?`<div class="ab">${s.lock?"🔒":'<span class="f" data-f="urlx" style="color:#e03131">⚠ Не захищено</span>'} <span class="url ${s.flags.includes("urlx")&&s.lock?"f":""}" ${s.flags.includes("urlx")&&s.lock?'data-f="urlx"':""}>${s.lock?"":""}${s.url.replace(/^https?:\/\//,m=>m==="http://"?"http://":"")}</span></div>`:
+  s.app==="sms"?`<div class="ab">💬 Повідомлення · ${s.from}</div>`:s.app==="mail"?`<div class="ab">📧 Пошта</div>`:`<div class="ab">📞 Голосові</div>`;
+ const from=s.app==="mail"?`<div class="from">Від: ${s.from}</div>`:"";
+ $("#screen").innerHTML=head+`<div class="body">${s.app==="web"?s.body:`<div class="msg">${from}${s.body}</div>`}<div style="font-size:13px;color:var(--muted)">Клацай підозрілі місця, щоб позначити 🚩. Потім дай вердикт.</div><div class="verd"><button class="vs" data-v="0">✅ Безпечно</button><button class="vt" data-v="1">🚩 Шахрайство</button></div></div>`;
+ st.fl.forEach(f=>$("#screen").querySelectorAll(`[data-f="${f}"]`).forEach(x=>x.classList.add("flag")));
+ $("#screen").onclick=e=>{const f=e.target.closest(".f");if(f){KIT.touch();const k=f.dataset.f;if(!s.flags.includes(k)){f.classList.add("nope");KIT.toast("Тут усе гаразд — шукай інше");return}if(!st.fl.includes(k))st.fl.push(k);save();return}
+  const b=e.target.closest("[data-v]");if(!b)return;KIT.touch();const v=+b.dataset.v;st.v=v;if(v!==s.trap)st.err++;save()}}
+function fishSide(){const s=SC[R.fi],st=R.f[s.id]||{fl:[],v:null};let r="";
+ if(st.v!=null){if(st.v===s.trap){r=`<div class="res ok">✓ Правильно! ${E(s.why)}</div>`;if(s.trap&&st.fl.length<1)r+=`<div class="res info">Познач на екрані хоча б одну 🚩 ознаку, щоб зарахувати.</div>`}
+  else r=s.trap?`<div class="res bad">💥 Ти повірив(-ла)… ${E(s.loss)}<br><br>${E(s.why)}</div>`:`<div class="res bad">Це насправді безпечно: ${E(s.why)}</div>`}
+ $("#side").innerHTML=`<div class="card"><h3>🕵️ Детектор фішингу</h3><div class="tabs">${SC.map((x,i)=>{const q=R.f[x.id];const ok=q&&q.v===x.trap&&(!x.trap||q.fl.length);return`<button type="button" data-i="${i}" class="${i===R.fi?"cur":""}${ok?" ok":""}">${x.tab}</button>`}).join("")}</div>
+ <div style="font-size:14px">Ознаки знайдено: <b>${st.fl.length}</b>${s.trap&&st.v===s.trap?" з "+s.flags.length:""}</div>${r}
+ <div class="res info" style="font-weight:600;font-size:13px">Шукай: чужий домен (privat-bank, .com.ru, .online), «⚠ Не захищено», поспіх і таймери, «безкоштовно», прохання про паролі, коди з SMS, дані картки.</div></div>`;
+ $("#side").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{R.fi=+b.dataset.i;save()})}
+const fOk=id=>{const s=SC.find(x=>x.id===id),q=R.f[id];return!!q&&q.v===s.trap&&(!s.trap||q.fl.length>0)};
+/* ================= 2. ПАРОЛІ ================= */
+const ACC=[{id:"mail",ic:"📧",n:"Пошта Gmail",pk:1},{id:"insta",ic:"📸",n:"Instagram"},{id:"game",ic:"🎮",n:"Roblox"}];
+const LEAKED=["qwerty123","12345678","password1","roblox2010","iloveyou","1111","qwerty","123456789","marina2012","anna2011"];
+const WORDS=/(qwerty|1234|password|пароль|admin|iloveyou|roblox|minecraft)/i;
+function crack(p){if(!p)return 0;if(LEAKED.includes(p.toLowerCase())||WORDS.test(p)&&p.length<12)return 0.5;let cs=0;if(/[a-z]/.test(p))cs+=26;if(/[A-Z]/.test(p))cs+=26;if(/[а-яіїєґ]/.test(p))cs+=33;if(/[А-ЯІЇЄҐ]/.test(p))cs+=33;if(/\d/.test(p))cs+=10;if(/[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(p))cs+=33;
+ return Math.pow(cs,p.length)/2/1e10}
+function human(s){if(s<1)return"миттєво";const u=[[31536000*1e6,"мільйонів років"],[31536000*1e3,"тисяч років"],[31536000,"років"],[86400,"днів"],[3600,"годин"],[60,"хвилин"],[1,"секунд"]];for(const[k,n]of u)if(s>=k){const v=s/k;return(v>=1000&&n==="мільйонів років"?"понад мільярд років":Math.round(v).toLocaleString("uk-UA")+" "+n)}return"миттєво"}
+function pwScreen(){const A=R.p;$("#screen").innerHTML=`<div class="ab">⚙️ Мої акаунти</div><div class="body">${ACC.map(a=>{const p=A.pw[a.id]||"",t=crack(p),lv=t<1?0:t<86400?1:t<31536000*100?2:3;
+  return`<div class="pw"><b>${a.ic} ${a.n}</b><input data-p="${a.id}" value="${E(p)}" placeholder="новий пароль" autocomplete="off" spellcheck="false"><div class="meter"><i style="width:${[8,35,70,100][lv]}%;background:${["#e03131","#f08c00","#fab005","#2b8a3e"][lv]}"></i></div><span class="ct">⏱ Зламають за: ${human(t)}</span>
+  <label class="tg">Двофакторна автентифікація<select data-2="${a.id}"><option value="">вимкнена</option><option value="sms"${A.f2[a.id]==="sms"?" selected":""}>SMS-код</option><option value="app"${A.f2[a.id]==="app"?" selected":""}>застосунок-автентифікатор</option></select></label>
+  ${a.pk?`<label class="tg"><span>🔑 Ключ доступу (passkey)<small>вхід відбитком або обличчям, без пароля</small></span><span class="sw"><input type="checkbox" data-k="pk"${A.pk?" checked":""}><i></i></span></label>`:""}</div>`}).join("")}
+  <label class="tg"><span>🗝️ Менеджер паролів<small>пам'ятає складні паролі за тебе</small></span><span class="sw"><input type="checkbox" data-k="mgr"${A.mgr?" checked":""}><i></i></span></label>
+  <div class="btns"><button type="button" class="pri" id="pLeak">🔍 Перевірити паролі на витоки</button><button type="button" id="pGen">🎲 Згенерувати фразу-пароль</button></div></div>`;
+ $("#screen").querySelectorAll("[data-p]").forEach(x=>x.oninput=()=>{A.pw[x.dataset.p]=x.value;A.leakChk=false;KIT.touch();clearTimeout(x._t);x._t=setTimeout(()=>{const pos=x.selectionStart,id=x.dataset.p;save();const y=$(`[data-p="${id}"]`);if(y){y.focus();y.setSelectionRange(pos,pos)}},450)});
+ $("#screen").querySelectorAll("[data-2]").forEach(x=>x.onchange=()=>{A.f2[x.dataset["2"]]=x.value;KIT.touch();save()});
+ $("#screen").querySelectorAll("[data-k]").forEach(x=>x.onchange=()=>{A[x.dataset.k]=x.checked;KIT.touch();save()});
+ $("#pLeak").onclick=()=>{A.leakChk=true;KIT.touch();save()};
+ $("#pGen").onclick=()=>{const W=["Кіт","Ракета","Борщ","Вежа","Злива","Компас","Сова","Мавка","Гітара","Бурштин","Комета","Пиріг"];const w=[0,1,2,3].map(()=>W[Math.floor(Math.random()*W.length)]);KIT.toast("Фраза: "+w.join("-")+"-"+Math.floor(Math.random()*90+10)+" — скопіюй у потрібне поле");}}
+function pwSide(){const A=R.p;const ids=ACC.map(a=>a.id),ps=ids.map(i=>A.pw[i]||"");const leak=ps.filter(p=>p&&LEAKED.includes(p.toLowerCase()));
+ const best=ids.map(i=>crack(A.pw[i]||""));const weak=ids[best.indexOf(Math.min(...best))];
+ $("#side").innerHTML=`<div class="card"><h3>🤖 Бот-зломник</h3><div class="bot" id="bot"></div><div class="res info" style="font-weight:600;font-size:13px">Бот перебирає 10 мільярдів комбінацій щосекунди й першими пробує паролі зі злитих баз. Найслабший зараз: <b>${ACC.find(a=>a.id===weak).n}</b>.</div>
+ ${A.leakChk?(leak.length?`<div class="res bad">⚠ Знайдено у витоках даних: ${leak.map(E).join(", ")}. Такий пароль бот вгадає першим — зміни його!</div>`:`<div class="res ok">✓ Жодного з твоїх паролів немає в базах витоків.</div>`):""}
+ ${new Set(ps.filter(Boolean)).size<ps.filter(Boolean).length?`<div class="res bad">⚠ Однаковий пароль на кількох акаунтах: зламають один — відкриють усі.</div>`:""}</div>`;
+ const b=$("#bot");let i=0;const t=crack(A.pw[weak]||"");const tick=()=>{if(!b.isConnected)return;i++;b.textContent=t<1?`> підбираю «${ACC.find(a=>a.id===weak).n}»… ${i*137} спроб… ЗЛАМАНО ✗`:`> підбираю «${ACC.find(a=>a.id===weak).n}»… ${(i*1e10).toExponential(1)} спроб… очікуваний час: ${human(t)} — бот здався ✓`;if(i<6)setTimeout(tick,350)};tick()}
+const yrs=id=>crack(R.p.pw[id]||"")/31536000;
+/* ================= 3. ПРОФІЛЬ ================= */
+const PS=[{k:"priv",n:"Приватний акаунт",s:"дописи бачать лише підписники, яких ти схвалив(-ла)"},{k:"phone",n:"Показувати номер телефону",s:"у профілі"},{k:"school",n:"Показувати школу й клас",s:"у профілі"},{k:"geo",n:"Додавати геомітки до фото",s:"місце зйомки на кожному фото"},{k:"dm",n:"Писати мені можуть лише друзі",s:"інакше — будь-хто"},{k:"tag",n:"Позначки на фото — лише після схвалення",s:"інакше будь-хто позначить тебе"}];
+function leaks(view){const P=R.s;if(view==="friend")return[];const L=[];if(!P.priv)L.push("усі дописи");if(P.phone)L.push("номер телефону");if(P.school)L.push("школа й клас");if(P.geo||P.post1geo)L.push("геомітка біля школи");if(!P.ticketGone)L.push("штрихкод квитка");return L}
+function profScreen(){const P=R.s,st=R.view==="stranger";const lk=leaks(st?"stranger":"friend");const hid=st&&P.priv;
+ $("#screen").innerHTML=`<div class="ab">📸 Мій профіль · <b>${st?"👀 як бачить незнайомець":"як бачу я"}</b></div><div class="body">
+ <div style="display:flex;gap:10px;align-items:center"><div style="font-size:44px">🧑‍🎓</div><div><b>Оля Коваль</b> ${P.priv?"🔒":""}<br><span style="font-size:13px" class="${st&&P.school?"leak":""}">${P.school||!st?"🏫 Ліцей №5, 7-Б":""}</span><br><span style="font-size:13px" class="${st&&P.phone?"leak":""}">${P.phone||!st?"📞 +380 67 123 45 67":""}</span></div></div>
+ ${hid?`<div class="msg" style="text-align:center">🔒 Це приватний акаунт.<br>Підпишися, щоб бачити дописи.</div>`:`
+ <div class="post"><div class="ph ${st&&(P.geo||P.post1geo)?"leak":""}">🏫${P.geo||P.post1geo?`<span class="geo">📍 Ліцей №5, вул. Шкільна, 12</span>`:""}</div><div class="cap">Перший день після канікул!</div>${!st?`<div class="btns" style="padding:0 10px 8px"><button type="button" data-a="geo1">${P.post1geo?"🗑 Прибрати геомітку з фото":"геомітку прибрано ✓"}</button></div>`:""}</div>
+ ${P.ticketGone?"":`<div class="post"><div class="ph ${st?"leak":""}">🎟️<span class="geo">▮▮▯▮▯▮▮▯▮ штрихкод</span></div><div class="cap">Завтра концерт!!! 🔥</div>${!st?`<div class="btns" style="padding:0 10px 8px"><button type="button" data-a="ticket">🗑 Видалити допис з квитком</button></div>`:""}</div>`}
+ <div class="post"><div class="ph">🐈</div><div class="cap">Мій кіт Барсик</div></div>`}
+ </div>`;
+ $("#screen").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;KIT.touch();if(b.dataset.a==="geo1")P.post1geo=false;if(b.dataset.a==="ticket")P.ticketGone=true;save()}}
+function profSide(){const P=R.s,lk=leaks("stranger");
+ $("#side").innerHTML=`<div class="card"><h3>⚙️ Налаштування приватності</h3>${PS.map(x=>`<label class="tg"><span>${x.n}<small>${x.s}</small></span><span class="sw"><input type="checkbox" data-s="${x.k}"${P[x.k]?" checked":""}><i></i></span></label>`).join("")}
+ <div class="btns"><button type="button" class="pri" id="vw">${R.view==="stranger"?"🙋 Повернутися до свого профілю":"👀 Подивитися як незнайомець"}</button></div>
+ <div class="res ${lk.length?"bad":"ok"}">${lk.length?"🕵️ Незнайомець бачить: "+lk.join(", "):"✓ Незнайомець не бачить нічого особистого"}</div></div>`;
+ $("#side").querySelectorAll("[data-s]").forEach(x=>x.onchange=()=>{P[x.dataset.s]=x.checked;KIT.touch();R.strangerOk=false;save()});
+ $("#vw").onclick=()=>{R.view=R.view==="stranger"?"me":"stranger";KIT.touch();if(R.view==="stranger"&&!leaks("stranger").length)R.strangerOk=true;save()}}
+/* ================= 4. ЗАХИСТ ПК ================= */
+const DEF=[{k:"av",n:"Антивірус: захист у реальному часі",s:"Windows Defender перевіряє кожен файл"},{k:"fw",n:"Брандмауер",s:"блокує небажані мережеві з'єднання"},{k:"ss",n:"SmartScreen",s:"попереджає про небезпечні завантаження й сайти"},{k:"bk",n:"Резервна копія документів",s:"щоночі на зовнішній диск і в хмару"}];
+function pcScreen(){const Z=R.z;const files=[["🖼️","Фото_літо.jpg"],["📝","Реферат.docx"],["🎞️","Проєкт.pptx"],["📊","Оцінки.xlsx"],["🎵","Пісня.mp3"],["📁","Ігри"]];
+ $("#screen").innerHTML=`<div class="ab">🖥️ Робочий стіл · Windows ${Z.upd?"✓ оновлено":"⚠ 47 оновлень безпеки не встановлено"}</div><div class="body">
+ ${Z.locked?`<div class="ransom"><span>💀 ВАШІ ФАЙЛИ ЗАШИФРОВАНО!</span><span style="font-weight:600">Щоб повернути їх, сплатіть 0,1 BTC (≈ 300 $) протягом 48 годин.</span></div>`:""}
+ <div class="files">${files.map(([i,n])=>`<div><span>${Z.locked?"🔒":i}</span>${Z.locked?n+".locked":n}</div>`).join("")}</div>
+ <div class="msg"><div class="from">✉️ Новий лист · gamez-free@mail.top</div><b>Minecraft безкоштовно! 🎁</b><br>Завантаж і запусти <b>game_crack.exe</b></div>
+ <div class="btns"><button type="button" class="pri" id="run">⬇ Завантажити й запустити game_crack.exe</button></div>
+ ${Z.msg?`<div class="res ${Z.msgOk?"ok":"bad"}">${Z.msg}</div>`:""}</div>`;
+ $("#run").onclick=()=>{KIT.touch();Z.runs++;
+  if(Z.ss){Z.msg="🛡️ SmartScreen: «Цей файл може зашкодити ПК» — завантаження заблоковано.";Z.msgOk=1;if(Z.av&&Z.fw&&Z.upd)Z.blocked=1}
+  else if(Z.av&&Z.upd){Z.msg="🛡️ Антивірус: знайдено Ransom:Win32/Locky — файл поміщено в карантин.";Z.msgOk=1;if(Z.fw)Z.blocked=1}
+  else{Z.locked=true;Z.hadBk=Z.bk;Z.ransom=1;Z.msg="💥 Програма-вимагач зашифрувала всі файли!"+(Z.av&&!Z.upd?" Антивірус без оновлень не впізнав нову загрозу.":"");Z.msgOk=0}save()}}
+function pcSide(){const Z=R.z;
+ $("#side").innerHTML=`<div class="card"><h3>🛡️ Безпека Windows</h3>${DEF.map(x=>`<label class="tg"><span>${x.n}<small>${x.s}</small></span><span class="sw"><input type="checkbox" data-z="${x.k}"${Z[x.k]?" checked":""}><i></i></span></label>`).join("")}
+ <div class="btns"><button type="button" id="upd"${Z.upd?" disabled":""}>${Z.upd?"✓ Оновлення встановлено":"⬆ Встановити оновлення безпеки"}</button>
+ ${Z.locked?`<button type="button" id="pay">💸 Сплатити викуп</button><button type="button" class="pri" id="rest">${Z.hadBk?"♻️ Відновити з резервної копії":"🔄 Перевстановити систему"}</button>`:""}</div>
+ ${Z.pay?`<div class="res bad">Ти сплатив(-ла)… а ключа немає. Шахраї часто не повертають файли, а гроші йдуть на нові атаки. Викуп не платять.</div>`:""}
+ ${Z.lost?`<div class="res info">Систему перевстановлено, але фото, реферат і проєкт <b>втрачено назавжди</b>: резервної копії не було.</div>`:""}
+ ${Z.restored?`<div class="res ok">♻️ Усі файли відновлено з резервної копії! Ось навіщо вона потрібна.</div>`:""}</div>`;
+ $("#side").querySelectorAll("[data-z]").forEach(x=>x.onchange=()=>{Z[x.dataset.z]=x.checked;KIT.touch();save()});
+ $("#upd").onclick=()=>{KIT.touch();const b=$("#upd");b.disabled=true;b.textContent="⏳ Встановлення…";setTimeout(()=>{Z.upd=true;save()},1200)};
+ const p=$("#pay");if(p)p.onclick=()=>{Z.pay=1;KIT.touch();save()};
+ const r=$("#rest");if(r)r.onclick=()=>{KIT.touch();Z.locked=false;Z.msg="";if(Z.hadBk){Z.restored=1}else{Z.lost=1;Z.reinst=1}save()}}
+/* ================= каркас ================= */
+function fresh(k){return{fi:0,f:{},p:{pw:{mail:"marina2012",insta:"marina2012",game:"roblox2010"},f2:{},pk:false,mgr:false,leakChk:false},
+ s:{priv:false,phone:true,school:true,geo:true,dm:false,tag:false,post1geo:true,ticketGone:false},view:"me",strangerOk:false,
+ z:{av:false,fw:false,ss:false,bk:false,upd:false,locked:false,runs:0}}}
+function draw(){const k=KIT.set;$("#dev").className="dev"+(k==="zahyst"?" pc":"");
+ if(k==="fishing"){fishScreen();fishSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
+function save(){KIT.store(R);draw();KIT.refresh()}
+setInterval(()=>{const d=new Date();$("#clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")},10000);
+const SETS={
+ fishing:{name:"Пастки в мережі: фішинг і шахраї",cls:5,norm:12,story:"Шахраї вигадують нові гачки: SMS від «Нової пошти», «виплати від держави», безкоштовні скіни, QR-коди на столиках і навіть дзвінки з підробленим ШІ голосом мами. Розбери кожен випадок: познач 🚩 підозрілі місця й дай вердикт. Будь уважним — деякі повідомлення справжні!",
+  tasks:SC.map(s=>({t:`${s.tab}: ${s.trap?"знайди 🚩 і розпізнай пастку":"чи це безпечно?"}`,ok:()=>fOk(s.id)})).concat([{bit:{say:"Якщо в адресному рядку є 🔒, сайт точно безпечний.",ok:false,why:"Замок означає лише шифрування з'єднання. Шахрайський сайт теж може мати 🔒 — дивись на домен."},t:"Підсумок: дай відповідь Біту.",ok:()=>SC.every(s=>fOk(s.id))}])},
+ paroli:{name:"Паролі, 2FA і ключі доступу",cls:6,norm:12,story:"Оля всюди має пароль marina2012, а в грі — roblox2010. Бот-зломник праворуч перевіряє, за скільки їх підберуть. Зроби акаунти неприступними: довгі різні паролі, двофакторна автентифікація, ключ доступу і менеджер паролів.",
+  tasks:[
+  {t:"Пароль <b>пошти</b>: бот має зламувати його <b>≥ 100 років</b>.",hint:"довга фраза з 4 слів + цифри",ok:()=>yrs("mail")>=100},
+  {bit:{say:"Довга фраза з чотирьох випадкових слів надійніша за коротке «P@ss1».",ok:true,why:"Так: довжина важить найбільше, а фразу легше запам'ятати."},t:"Паролі <b>Instagram</b> і <b>Roblox</b> — теж ≥ 100 років.",ok:()=>yrs("insta")>=100&&yrs("game")>=100},
+  {t:"Усі три паролі <b>різні</b>.",ok:()=>{const p=ACC.map(a=>R.p.pw[a.id]||"");return p.every(Boolean)&&new Set(p).size===3}},
+  {t:"Перевір паролі на витоки: <b>жодного</b> у злитих базах.",ok:()=>R.p.leakChk&&ACC.every(a=>!LEAKED.includes((R.p.pw[a.id]||"").toLowerCase()))},
+  {t:"Увімкни <b>2FA через застосунок-автентифікатор</b> для пошти та Instagram.",hint:"SMS-код можна перехопити",ok:()=>R.p.f2.mail==="app"&&R.p.f2.insta==="app"},
+  {t:"Увімкни <b>ключ доступу (passkey)</b> для пошти.",ok:()=>R.p.pk},
+  {t:"Увімкни <b>менеджер паролів</b>, щоб не записувати паролі на папірці.",ok:()=>R.p.mgr}]},
+ profil:{name:"Приватність у соцмережі",cls:6,norm:10,story:"Профіль Олі відкритий для всіх: телефон, школа, геомітка біля ліцею й фото квитка зі штрихкодом. Налаштуй приватність і перевір кнопкою «👀 Подивитися як незнайомець», що бачать чужі люди.",
+  tasks:[
+  {t:"Зроби акаунт <b>приватним</b>.",ok:()=>R.s.priv},
+  {t:"Прибери з профілю <b>номер телефону</b> і <b>школу</b>.",ok:()=>!R.s.phone&&!R.s.school},
+  {bit:{say:"Геомітка на фото — це просто красиво, нічого небезпечного.",ok:false,why:"Геомітка показує, де ти буваєш щодня. За кількома фото легко знайти школу й дім."},t:"Вимкни <b>геомітки</b> і прибери її з фото біля ліцею.",ok:()=>!R.s.geo&&!R.s.post1geo},
+  {t:"Видали допис із <b>квитком</b>: за штрихкодом можуть пройти замість тебе.",ok:()=>R.s.ticketGone},
+  {t:"Писати можуть <b>лише друзі</b>, а позначки на фото — <b>після схвалення</b>.",ok:()=>R.s.dm&&R.s.tag},
+  {t:"Подивись профіль <b>як незнайомець</b>: нічого особистого не видно.",ok:()=>R.strangerOk}]},
+ zahyst:{name:"Захист ПК від програм-вимагачів",cls:8,norm:12,story:"Учень отримав лист «Minecraft безкоштовно» з файлом game_crack.exe. На ПК вимкнено захист і немає оновлень. Спершу подивись, що робить програма-вимагач, а потім налаштуй захист так, щоб це більше не повторилося.",
+  tasks:[
+  {t:"Запусти <b>game_crack.exe</b> на незахищеному ПК і подивись наслідки.",ok:()=>R.z.ransom},
+  {bit:{say:"Треба просто сплатити викуп — і файли повернуть.",ok:false,why:"Гарантій немає, а гроші фінансують нові атаки. Рятує тільки резервна копія."},t:"Віднови роботу ПК (без викупу).",ok:()=>R.z.reinst||R.z.restored},
+  {t:"Увімкни <b>антивірус</b>, <b>брандмауер</b> і <b>SmartScreen</b>.",ok:()=>R.z.av&&R.z.fw&&R.z.ss},
+  {t:"Встанови <b>оновлення безпеки</b> Windows.",ok:()=>R.z.upd},
+  {t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk},
+  {t:"Запусти той самий файл знову: захист має його <b>зупинити</b>.",ok:()=>R.z.blocked}]}
+};
+KIT.start({id:"kibershchyt",title:"КіберЩит",sub:"фішинг · паролі · приватність · захист ПК",cls:7,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);draw()}});
+</script>
+</body></html>

@@ -48,6 +48,10 @@
 .files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.files div{text-align:center;font:700 12px var(--f-body);display:grid;gap:4px}.files div span{font-size:36px}
 .ransom{background:#c92a2a;color:#fff;border-radius:12px;padding:14px;font:800 15px/1.4 var(--f-body);display:grid;gap:6px}
 .bot{font:13px/1.5 var(--f-mono);background:#14171f;color:#d7dae0;border-radius:10px;padding:8px 10px;min-height:44px}
+.irt{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.irt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 12px var(--f-body);cursor:pointer}.irt button.cur{background:var(--acc,#c2255c);color:#fff;border-color:transparent}
+.irlog{font:12px/1.55 var(--f-mono,monospace);background:#0b0d12;color:#c9d1d9;border-radius:10px;padding:8px;max-height:300px;overflow:auto}.irlog b{color:#ffd43b;font-weight:600}
+.irtb{width:100%;border-collapse:collapse;font-size:12px}.irtb td,.irtb th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}.irtb small{color:var(--muted);display:block;font-size:10.5px;word-break:break-all}.irtb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:3px 7px;font:700 11px var(--f-body);cursor:pointer}
+.irf{display:grid;gap:6px;margin-top:6px}.irf input,.irf select{font:600 13px var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"><div class="kw"><div class="dev" id="dev"><div class="scrn"><div class="sbar"><span id="clock">9:41</span><span>📶 🔋 87%</span></div><div class="app" id="screen"></div></div></div><div class="side" id="side"></div></div></main>
@@ -168,12 +172,44 @@ function pcSide(){const Z=R.z;
  $("#upd").onclick=()=>{KIT.touch();const b=$("#upd");b.disabled=true;b.textContent="⏳ Встановлення…";setTimeout(()=>{Z.upd=true;save()},1200)};
  const p=$("#pay");if(p)p.onclick=()=>{Z.pay=1;KIT.touch();save()};
  const r=$("#rest");if(r)r.onclick=()=>{KIT.touch();Z.locked=false;Z.msg="";if(Z.hadBk){Z.restored=1}else{Z.lost=1;Z.reinst=1}save()}}
+
+/* ===== Реагування на інцидент (zah8c) ===== */
+const IRLOG=[["09:12","WindowsUpdate","Перевірка оновлень: доступно 47 оновлень безпеки (відкладено користувачем)"],["11:40","Network","Teams.exe → 13.107.42.14:443 (Microsoft)"],["13:30","Backup","Створено резервну копію «Документи» на диск E: (знімок №2)"],["14:02","Mail","Отримано лист від gamez-free@mail.top «Minecraft безкоштовно!»"],["14:05","Network","Spotify.exe → 35.186.224.25:443"],["14:06","Edge","Завантажено файл game_crack.exe у папку «Завантаження»"],["14:07","Process","Користувач Taras запустив game_crack.exe"],["14:07","Process","game_crack.exe створив файл C:\\Users\\Taras\\AppData\\Local\\Temp\\svchost.exe"],["14:08","Network","svchost.exe (Temp) → 185.243.11.7:443 — передано 2,1 МБ"],["14:08","Defender","Захист у реальному часі вимкнено процесом svchost.exe (Temp)"],["14:09","Files","Масове перейменування: Реферат.docx → Реферат.docx.locked …"],["14:15","Backup","Створено резервну копію «Документи» на диск E: (знімок №3)"],["15:00","Backup","Створено резервну копію «Документи» на диск E: (знімок №4)"]];
+const IRPROC=[{id:"exp",n:"explorer.exe",p:"C:\\Windows\\explorer.exe",sig:"Microsoft Windows",cpu:"2 %",disk:"0,1 МБ/с",sys:1},{id:"svc",n:"svchost.exe",p:"C:\\Windows\\System32\\svchost.exe",sig:"Microsoft Windows",cpu:"1 %",disk:"0,2 МБ/с",sys:1},{id:"mal",n:"svchost.exe",p:"C:\\Users\\Taras\\AppData\\Local\\Temp\\svchost.exe",sig:"не підписано",cpu:"38 %",disk:"96 МБ/с"},{id:"win",n:"winlogon.exe",p:"C:\\Windows\\System32\\winlogon.exe",sig:"Microsoft Windows",cpu:"0 %",disk:"0 МБ/с",sys:1},{id:"tms",n:"Teams.exe",p:"C:\\Program Files\\Teams\\Teams.exe",sig:"Microsoft Corporation",cpu:"4 %",disk:"0,3 МБ/с"},{id:"spt",n:"Spotify.exe",p:"C:\\Users\\Taras\\AppData\\Roaming\\Spotify\\Spotify.exe",sig:"Spotify AB",cpu:"3 %",disk:"0,1 МБ/с"}];
+const IRBK=[{id:1,t:"12:00",n:"знімок №1"},{id:2,t:"13:30",n:"знімок №2"},{id:3,t:"14:15",n:"знімок №3"},{id:4,t:"15:00",n:"знімок №4"}];
+const IRFILES=["Фото_літо.jpg","Реферат.docx","Проєкт.pptx","Оцінки.xlsx","Пісня.mp3","Есе.docx","Таблиця.xlsx","Мапа.png","Код.py","План.docx","Відео.mp4","Нотатки.txt"];
+function irS(){return R.ir||(R.ir={tab:"log",enc:4,killed:false,net:true,fw:false,bk:0,err:0,t1:false,rep:false,wrong:[],note:""})}
+function irErr(I,msg,more){I.err++;I.note="❌ "+msg;if(!I.killed)I.enc=Math.min(12,I.enc+(more||2))}
+function irScreen(){const I=irS();const T=[["log","📋 Журнал"],["proc","📊 Диспетчер"],["net","📶 Мережа"],["fw","🧱 Брандмауер"],["bk","💾 Резервні копії"],["rep","📝 Звіт"]];let b="";
+ if(I.tab==="log")b=`<div class="irlog">${IRLOG.map(l=>`<div><b>${l[0]}</b> [${l[1]}] ${KIT.esc(l[2])}</div>`).join("")}</div><div class="irf"><span style="font-size:13px">Коли й з якого файлу почалося зараження?</span><input id="irT" placeholder="час, напр. 09:12" value="${KIT.esc(I.t1t||"")}"><input id="irF" placeholder="ім'я файлу" value="${KIT.esc(I.t1f||"")}"><div class="btns"><button type="button" class="pri" id="irT1">Зафіксувати</button></div></div>`;
+ else if(I.tab==="proc")b=`<table class="irtb"><tr><th>Процес</th><th>ЦП</th><th>Диск</th><th></th></tr>${IRPROC.map(p=>`<tr${I.killed&&p.id==="mal"?' style="opacity:.4"':""}><td><b>${p.n}</b><small>${KIT.esc(p.p)} · ${p.sig}</small></td><td>${p.cpu}</td><td>${p.disk}</td><td>${I.killed&&p.id==="mal"?"зупинено":`<button type="button" data-kill="${p.id}">Зняти задачу</button>`}</td></tr>`).join("")}</table>`;
+ else if(I.tab==="net")b=`<div class="msg"><div class="from">📶 Мережа</div>Wi-Fi «School-5»: <b>${I.net?"підключено":"вимкнено"}</b><br><small>Мережевий диск класу \\\\server\\class ${I.net?"доступний":"недоступний"}</small></div><div class="btns"><button type="button" class="pri" id="irNet">${I.net?"✈ Вимкнути мережу (ізолювати ПК)":"📶 Увімкнути мережу"}</button></div>`;
+ else if(I.tab==="fw")b=`<div class="irf"><span style="font-size:13px">Нове правило брандмауера: <b>заблокувати вихідні з'єднання</b> на IP-адресу</span><input id="irIP" placeholder="напр. 10.0.0.1" value="${KIT.esc(I.ipv||"")}"><div class="btns"><button type="button" class="pri" id="irFw">Створити правило</button></div>${I.fw?`<div class="res ok">🧱 Правило активне: 185.243.11.7 заблоковано.</div>`:""}</div>`;
+ else if(I.tab==="bk")b=`<table class="irtb"><tr><th>Знімок</th><th>Час</th><th></th></tr>${IRBK.map(x=>`<tr><td>💾 ${x.n}</td><td>${x.t}</td><td><button type="button" data-bk="${x.id}">Відновити</button></td></tr>`).join("")}</table>${I.bk?`<div class="res ok">♻️ Відновлено зі знімка №${I.bk}.</div>`:""}`;
+ else b=`<div class="irf"><label>Точка входу вимагача<select id="r1"><option value="">—</option><option>Флешка з вірусом</option><option>Лист із посиланням на програму</option><option>Оновлення Windows</option><option>Спотіфай</option></select></label><label>Що дозволило вимагачу спрацювати<select id="r2"><option value="">—</option><option>Мало місця на диску</option><option>Запуск програми з невідомого джерела без захисту й оновлень</option><option>Слабкий Wi-Fi</option></select></label><label>Який знімок був останнім «чистим»<select id="r3"><option value="">—</option>${IRBK.map(x=>`<option>${x.n} (${x.t})</option>`).join("")}</select></label><div class="btns"><button type="button" class="pri" id="irRep">Надіслати звіт</button></div>${I.rep?`<div class="res ok">📝 Звіт прийнято адміністратором.</div>`:""}</div>`;
+ $("#screen").innerHTML=`<div class="ab">🚨 Інцидент · ноутбук Тараса · ${I.killed?"загрозу зупинено":"⚠ шифрування триває"}</div><div class="body"><div class="irt">${T.map(x=>`<button type="button" data-tab="${x[0]}" class="${I.tab===x[0]?"cur":""}">${x[1]}</button>`).join("")}</div>${b}${I.note?`<div class="res ${/^❌/.test(I.note)?"bad":"ok"}">${KIT.esc(I.note)}</div>`:""}</div>`;
+ const S=$("#screen");S.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{I.tab=x.dataset.tab;I.note="";save()});
+ const q=id=>S.querySelector("#"+id);
+ if(q("irT1"))q("irT1").onclick=()=>{KIT.touch();I.t1t=q("irT").value.trim();I.t1f=q("irF").value.trim();if(/^14[:.]07$/.test(I.t1t)&&/game_crack(\.exe)?$/i.test(I.t1f)){I.t1=true;I.note="✓ Так: зараження почалося о 14:07 із game_crack.exe."}else irErr(I,"Не те. Шукай у журналі момент запуску програми користувачем.",1);save()};
+ S.querySelectorAll("[data-kill]").forEach(x=>x.onclick=()=>{KIT.touch();const p=IRPROC.find(y=>y.id===x.dataset.kill);if(p.id==="mal"){I.killed=true;I.note="✓ Шкідливий процес зупинено — шифрування припинилося."}else if(p.sys)irErr(I,"Ти зупинив системний процес "+p.n+" ("+p.p+") — Windows працює нестабільно. Дивись на шлях і підпис!");else irErr(I,p.n+" — звичайна програма, не загроза. Шукай непідписаний процес у дивній папці.",1);save()});
+ if(q("irNet"))q("irNet").onclick=()=>{KIT.touch();I.net=!I.net;if(!I.net)I.note="✓ ПК ізольовано: вимагач не дістанеться мережевого диска.";else if(!I.bk)irErr(I,"Рано вмикати мережу: загрозу ще не усунуто.",1);save()};
+ if(q("irFw"))q("irFw").onclick=()=>{KIT.touch();I.ipv=q("irIP").value.trim();if(I.ipv==="185.243.11.7"){I.fw=true;I.note="✓ З'єднання із сервером зловмисника заблоковано."}else irErr(I,I.ipv?"Це IP легальної програми або вигадана адреса. Знайди в журналі, куди передавав дані шкідливий процес.":"Впиши IP-адресу.",1);save()};
+ S.querySelectorAll("[data-bk]").forEach(x=>x.onclick=()=>{KIT.touch();const id=+x.dataset.bk;
+  if(!I.killed||I.net){irErr(I,!I.killed?"Шкідливий процес ще працює — відновлені файли знову зашифруються!":"ПК ще в мережі — спершу ізолюй його.");save();return}
+  if(id>=3){irErr(I,"Знімок №"+id+" зроблено ПІСЛЯ зараження (14:07) — у ньому вже зашифровані файли .locked.",0)}
+  else if(id===1){I.bk=1;I.note="⚠ Файли відновлено, але зі знімка 12:00 — втрачено роботу за півтори години. Був новіший чистий знімок.";I.err++}
+  else{I.bk=2;I.enc=0;I.note="✓ Усі файли відновлено з останнього чистого знімка (13:30)."}save()});
+ if(q("irRep"))q("irRep").onclick=()=>{KIT.touch();const a=q("r1").value,b2=q("r2").value,c=q("r3").value;if(/Лист/.test(a)&&/невідомого/.test(b2)&&/№2/.test(c)){I.rep=true;I.note="✓ Звіт точний."}else irErr(I,"У звіті є неточність. Перевір журнал подій.",0);save()}}
+function irSide(){const I=irS();const left=12-I.enc;
+ $("#side").innerHTML=`<div class="card"><h3>🚨 Стан інциденту</h3><div class="files" style="grid-template-columns:repeat(4,1fr)">${IRFILES.map((f,k)=>`<div style="font-size:10px"><span style="font-size:22px">${k<I.enc?"🔒":"📄"}</span>${KIT.esc(f)}${k<I.enc?".locked":""}</div>`).join("")}</div>
+ <div class="tg"><span>Шкідливий процес</span><b>${I.killed?"🟢 зупинено":"🔴 працює"}</b></div><div class="tg"><span>Мережа</span><b>${I.net?"🟠 підключено":"🟢 ізольовано"}</b></div><div class="tg"><span>Сервер зловмисника</span><b>${I.fw?"🟢 заблоковано":"🔴 відкрито"}</b></div><div class="tg"><span>Помилок</span><b>${I.err}</b></div>
+ <div class="res info" style="font-weight:600;font-size:13px">Як адміністратор: 1) розберися в журналі, 2) зупини загрозу, 3) ізолюй ПК, 4) відріж сервер зловмисника, 5) віднови дані з правильної копії, 6) звітуй. Кожна помилка коштує файлів.</div></div>`}
 /* ================= каркас ================= */
 function fresh(k){return{fi:0,f:{},p:{pw:{mail:"marina2012",insta:"marina2012",game:"roblox2010"},f2:{},pk:false,mgr:false,leakChk:false},
  s:{priv:false,phone:true,school:true,geo:true,dm:false,tag:false,post1geo:true,ticketGone:false},view:"me",strangerOk:false,
  z:{av:false,fw:false,ss:false,bk:false,upd:false,locked:false,runs:0}}}
 function draw(){const k=KIT.set;$("#dev").className="dev"+(k==="zahyst"||/^zah8/.test(k)?" pc":"");
- if(k==="fishing"||/^fish\d/.test(k)){fishScreen();fishSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
+ if(k==="fishing"||/^fish\d/.test(k)){fishScreen();fishSide()}else if(k==="zah8c"){irScreen();irSide()}else if(k==="paroli"){pwScreen();pwSide()}else if(k==="profil"){profScreen();profSide()}else{pcScreen();pcSide()}}
 function save(){KIT.store(R);draw();KIT.refresh()}
 setInterval(()=>{const d=new Date();$("#clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")},10000);
 const SETS={
@@ -216,12 +252,15 @@ const SETS={
   {t:"Встанови <b>оновлення безпеки</b> Windows.",ok:()=>R.z.upd},
   {t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk},
   {t:"Запусти той самий файл знову: захист має його <b>зупинити</b>.",ok:()=>R.z.blocked}]},
- zah8c:{name:"Захист без жодної втрати",cls:8,lvl:3,norm:10,story:"Той самий лист із game_crack.exe прийшов знову. Цього разу ти — адміністратор: підготуй захист ЗАЗДАЛЕГІДЬ, щоб вимагач не зашифрував жодного файлу, і лише потім перевір файл.",
+ zah8c:{name:"Реагування на інцидент: вимагач уже в системі",cls:8,lvl:3,norm:18,story:"Пізно: Тарас уже запустив game_crack.exe, і файли шифруються. Ти — адміністратор. Розслідуй журнал подій, знайди й зупини справжній шкідливий процес (він маскується під системний!), ізолюй ПК, заблокуй сервер зловмисника, віднови дані з правильної копії й напиши звіт. Кожна помилка коштує файлів.",
   tasks:[
-  {t:"<b>До запуску</b> файлу увімкни антивірус, брандмауер і SmartScreen (вимагач не має спрацювати жодного разу).",ok:()=>R.z.av&&R.z.fw&&R.z.ss&&!R.z.ransom},
-  {t:"Встанови <b>оновлення безпеки</b>.",ok:()=>R.z.upd&&!R.z.ransom},
-  {bit:{say:"Резервну копію досить зберігати на тому самому диску, що й документи.",ok:false,why:"Якщо диск зламається або вимагач його зашифрує, пропаде й копія. Правило 3-2-1: 3 копії, 2 різні носії, 1 — поза домом (хмара)."},t:"Налаштуй <b>резервну копію</b> документів.",ok:()=>R.z.bk&&!R.z.ransom},
-  {t:"Тепер запусти <b>game_crack.exe</b>: захист має його зупинити, а файли — вціліти.",ok:()=>R.z.blocked&&!R.z.ransom}]}
+  {t:"За <b>журналом подій</b> визнач час і файл, з якого почалося зараження.",ok:()=>!!R.ir&&R.ir.t1},
+  {bit:{say:"Процес svchost.exe завжди системний, тож його не можна зупиняти.",ok:false,why:"Шкідливі програми часто маскуються під системні назви. Перевіряй шлях (System32 чи Temp) і цифровий підпис."},t:"У Диспетчері завдань зупини <b>справжній</b> шкідливий процес (не зачепи системних).",ok:()=>!!R.ir&&R.ir.killed},
+  {t:"<b>Ізолюй</b> ПК від мережі, щоб вимагач не дістався мережевого диска.",ok:()=>!!R.ir&&!R.ir.net},
+  {t:"Знайди в журналі IP <b>сервера зловмисника</b> й заблокуй його в брандмауері.",ok:()=>!!R.ir&&R.ir.fw},
+  {t:"Віднови файли з <b>останньої чистої</b> резервної копії.",ok:()=>!!R.ir&&R.ir.bk===2},
+  {t:"Надішли точний <b>звіт про інцидент</b>.",ok:()=>!!R.ir&&R.ir.rep},
+  {t:"Рівень майстра: увесь інцидент — <b>не більше 1 помилки</b>.",ok:()=>!!R.ir&&R.ir.rep&&R.ir.bk===2&&R.ir.err<=1}]}
 };
 KIT.start({id:"kibershchyt",title:"КіберЩит",sub:"фішинг · паролі · приватність · захист ПК",cls:7,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);draw()}});
 </script>

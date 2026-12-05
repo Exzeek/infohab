@@ -40,7 +40,7 @@ function poll(){const L=LIVE.me();if(!L)return;LIVE.meta(L.code).then(m=>{if(!m)
 }).catch(()=>{});clearTimeout(tm);tm=setTimeout(poll,5000)}
 $("#f").onsubmit=e=>{e.preventDefault();const b=$("#b");b.disabled=true;$("#err").textContent="";
   try{localStorage.setItem("live-name",$("#name").value.trim())}catch(x){}
-  LIVE.join($("#code").value,$("#name").value).then(()=>{b.disabled=false;waitView()}).catch(x=>{b.disabled=false;$("#err").textContent=x.message&&!/^(db|auth)/.test(x.message)?x.message:"Немає зв'язку з сервером. Спробуй ще раз."})};
+  LIVE.join($("#code").value,$("#name").value).then(()=>{try{window.UE&&UE("ev-join")}catch(e){}b.disabled=false;waitView()}).catch(x=>{b.disabled=false;$("#err").textContent=x.message&&!/^(db|auth)/.test(x.message)?x.message:"Немає зв'язку з сервером. Спробуй ще раз."})};
 $("#out").onclick=()=>{LIVE.leave();$("#wait").style.display="none";$("#f").style.display="grid";clearTimeout(tm)};
 const L0=LIVE.me();if(L0&&(!q.get("c")||q.get("c")===L0.code))waitView();
 </script>

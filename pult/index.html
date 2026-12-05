@@ -59,7 +59,7 @@ const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 function qrSvg(t){try{const q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){return""}}
 async function create(tasks,lbl,due){const b=$("#new");b.disabled=true;$("#e1").textContent="";
  try{const a=await LIVE.token();for(let i=0;i<6;i++){const c=String(10000+Math.floor(Math.random()*90000));
-   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:(lbl||$("#lbl").value).trim().slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});ls("pult",{code:c});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:(lbl||$("#lbl").value).trim().slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
+   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:(lbl||$("#lbl").value).trim().slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",(lbl||$("#lbl").value||"").slice(0,30))}catch(e){}ls("pult",{code:c});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:(lbl||$("#lbl").value).trim().slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
    throw new Error("busy")}catch(e){$("#e1").textContent="Не вдалося створити урок. Перевірте інтернет і спробуйте ще раз.";console.warn(e)}finally{b.disabled=false}}
 async function show(c){CODE=c;$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
@@ -88,7 +88,7 @@ function draw(){const R=rows(),L=T();R.sort((a,b)=>SORT==="n"?String(a.n).locale
  $("#tb").innerHTML=R.length?R.map((r,i)=>`<tr><td class="nm"><span class="dot${r.on?" on":""}"></span>${HIDE?"Учень "+(i+1):esc(r.n)}</td><td class="h"><div class="pg" title="${esc(r.u)}">${r.ti>=0?"<b>"+(r.ti+1)+".</b> ":""}${esc(r.env?r.env+" · "+(r.set||""):r.pg)}</div></td>
   <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.p)}%"></i></div><b>${Math.round(100*r.p)}%</b></div></td>${L.map((t,j)=>{const x=(r.r||{})[j];return`<td class="c${x&&(x.g||x.t&&x.d===x.t)?" ok":""}">${cell(x)}</td>`}).join("")}</tr>`).join("")
   :`<tr><td colspan="${3+L.length}" class="empty">Поки нікого. Покажіть учням код <b>${CODE}</b> — вони з'являться тут.</td></tr>`;
- hard(R)}
+ hard(R);try{const done=R.filter(r=>Object.values(r.r||{}).some(x=>x&&(x.g||x.d>0))).length;if(done>=5&&CODE&&!ls("ns-"+CODE)){ls("ns-"+CODE,1);window.UE&&UE(META.hw?"ev-hw-5plus":"ev-lesson-5plus",(META.lbl||"").slice(0,30))}}catch(e){}}
 let HSEL=null;
 (function(){const d=new Date(Date.now()+3*864e5);$("#due").value=d.toISOString().slice(0,10);$("#due").min=new Date().toISOString().slice(0,10);
  $("#newhw").onclick=()=>{const v=$("#due").value;if(!v)return alert("Вкажіть дату");const due=new Date(v+"T23:59:59").getTime();if(due<Date.now())return alert("Дата вже минула");create(IMP&&IMP.tasks,IMP&&IMP.lbl,due)};

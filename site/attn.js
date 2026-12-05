@@ -78,3 +78,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    c.append(b)})}
  setInterval(tick,1500);
 })();
+
+/* подія: місію завершено */
+(function(){var iv=setInterval(function(){var LS=window.__LS;if(LS&&LS.S&&LS.S.m&&LS.S.m.fin){clearInterval(iv);window.UE&&UE("ev-mission-done",location.pathname)}},3000)})();

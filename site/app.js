@@ -50,6 +50,16 @@ function upd(){var kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))
  if(open!==R.classList.contains("kbd-open")){R.classList.toggle("kbd-open",open);fixed(open);if(open)view()}else if(open&&Math.abs(kb-last)>60)view();last=kb}
 vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);document.addEventListener("focusin",function(){setTimeout(upd,350)});})();
 /* Лічильник відвідувань GoatCounter: без cookies і без персональних даних. Вмикається, коли GC_ON=true. */
+/* Події для аналітики (GoatCounter, без cookies і персональних даних) + журнал помилок JS */
+(function(){if(window.UE)return;var Q=[],sent={};
+ function flush(){if(!(window.goatcounter&&goatcounter.count))return false;while(Q.length){var x=Q.shift();try{goatcounter.count({path:x.p,title:x.t,event:true})}catch(e){}}return true}
+ window.UE=function(name,title,once){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var k=name+"|"+(title||"");if(once!==false&&sent[k])return;sent[k]=1;Q.push({p:name,t:title||name});if(!flush()){var n=0,iv=setInterval(function(){if(flush()||++n>40)clearInterval(iv)},500)}};
+ var ne=0;function err(m,src){if(ne>=3)return;m=String(m||"").slice(0,90);if(!m||/Script error|ResizeObserver|extension|chrome-extension/i.test(m+src))return;ne++;UE("err"+location.pathname,m)}
+ addEventListener("error",function(e){if(e&&e.message)err(e.message,e.filename||"")});
+ addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&/db |auth |Failed to fetch|NetworkError|Load failed/i.test(String(r.message||r)))return;err("promise: "+(r&&r.message||r),"")});
+ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".skipb,.skipb2,.kskip,#kSubmit,a[href*=\"entry.1997531456\"]");if(!t)return;
+  if(t.matches(".skipb,.skipb2"))UE("ev-skip-lesson",location.pathname,false);else if(t.matches(".kskip"))UE("ev-skip-env",location.pathname,false);else if(t.id==="kSubmit")UE("ev-env-submit",location.pathname);else UE("ev-send-teacher",location.pathname)},true);
+})();
 (function(){var GC_ON=true,GC="https://urokinfo.goatcounter.com/count";if(!GC_ON||window.__gc||!/urokinfo\.com\.ua$/.test(location.hostname))return;window.__gc=1;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter",GC);document.head.appendChild(s)})();
 (function(){if(window.LIVE||document.getElementById("liveJs"))return;var s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";s.defer=true;document.head.appendChild(s)})();
 
@@ -74,5 +84,5 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 
 /* 🛠 «Зроби сам»: справжнє середовище теми прямо в місії уроку (див. /site/zrobysam.js) */
 (function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
- var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=2";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=8";document.body.appendChild(r)};
+ var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=3";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=8";document.body.appendChild(r)};
  if(document.readyState==="complete"){setTimeout(go,300);setTimeout(ga,200)}else addEventListener("load",function(){setTimeout(go,300);setTimeout(ga,200)})})();

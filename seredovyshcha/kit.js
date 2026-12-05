@@ -8,6 +8,7 @@ const hm=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+" 
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let C,setKey,S,timerI;
+const LVN=["","⭐ базовий рівень","⭐⭐ середній рівень","⭐⭐⭐ високий рівень"];
 function toast(m,ms){let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2200)}
 function set(){return C.sets[setKey]}
 function fresh(){return{t0:0,tEnd:0,done:{},sub:0,res:null,err:0}}
@@ -85,12 +86,12 @@ function openSets(){let d=document.getElementById("kSets");if(!d){d=document.cre
     d.addEventListener("click",e=>{if(e.target===d)d.close();const b=e.target.closest("[data-k]");if(b){d.close();chooseSet(b.dataset.k,false);history.replaceState(null,"","?set="+b.dataset.k);toast("Набір: "+C.sets[b.dataset.k].name)}})}
   const keys=Object.keys(C.sets);
   d.innerHTML=`<div class="k-sets-h"><h3>📚 ${esc(C.title)}: усі набори завдань (${keys.length})</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">Обери набір. Кожен набір має свої завдання й окрему оцінку; прогрес зберігається.</p><div class="k-sets-g">`+
-    keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
+    keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
   d.showModal()}
 function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
-  const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)} · ${s.tasks.length} завд.</option>`).join("");
+  const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
   top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1>${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";

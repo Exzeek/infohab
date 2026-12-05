@@ -42,12 +42,14 @@
 .regs .r{display:flex;gap:8px;flex-wrap:wrap}.regs .r span{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font:800 14px var(--f-mono)}
 .stg{display:flex;gap:6px}.stg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:2px solid var(--line);font:800 13px var(--f-body)}.stg span.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--surface))}
 .quiz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:14px}
+#svc{background:#fff3bf;color:#1b1e28;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;gap:6px}#svc .who{font:900 16px var(--f-display,system-ui)}#svc .cmp{font-size:15px;font-weight:700}#svc .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#svc button{border:0;border-radius:10px;padding:8px 12px;font:800 14px var(--f-body,system-ui);background:#2b8a3e;color:#fff;cursor:pointer}#svc button:disabled{background:#adb5bd;cursor:not-allowed}#svc .q{display:flex;gap:4px}#svc .q span{padding:2px 8px;border-radius:99px;background:#fff;font-size:12px;font-weight:800}#svc .q span.ok{background:#2b8a3e;color:#fff}#svc .q span.cur{outline:2px solid #e8590c}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="zw" id="buildV">
  <aside class="shop" id="shop" aria-label="Магазин комплектуючих"></aside>
  <div class="mid">
+  <div id="svc" hidden></div>
   <div class="boardw"><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
   <div class="ctl"><button type="button" id="bPow">⚡ Увімкнути ПК</button><button type="button" class="g" id="bTest">📊 Тести швидкодії</button>
    <div class="meter"><span id="tBud"></span><div class="m"><i id="mBud"></i></div></div>
@@ -111,6 +113,7 @@ const SL={cpu:{x:200,y:95,w:130,h:130,l:"Сокет процесора"},cool:{x
 let R,hand=null,boot=null,bench=null;
 function fresh(k){const st=SETS[k];const r={board:st.board,slot:{},spent:0,on:false,boots:0,tests:0,heat:false};
  if(k==="upgrade")Object.assign(r.slot,{cpu:"i5o",cool:"box",A1:"d4_4",sata1:"hddo",psu:"p400"});
+ if(st.servis){r.cs={};r.spentS=0;r.extra=0;svcLoad(r,0)}
  r.arch={loaded:false,mem:Array(16).fill(0),pc:0,ir:null,acc:0,stage:0,cycles:0,halted:false,runs:[],pw:0,quiz:null};return r}
 const B=()=>BOARDS[R.board];
 /* ---------- сумісність ---------- */
@@ -157,7 +160,7 @@ function draw(){const sv=$("#board"),b=B();let s=`<rect x="10" y="10" width="620
  if(R.heat)s+=`<text x="265" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#ff6b6b">🔥 ${R.heat}°C</text>`;
  sv.innerHTML=s;meters();shop();
  $("#hint").textContent=hand?`У руці: ${PARTS[hand].n}. Клацни підсвічений слот (червоний — не підійде).`:"Обери деталь зліва, потім — слот на платі. Клацни встановлену деталь, щоб зняти."}
-function meters(){const st=SETS[KIT.set],bud=st.budget||0,c=cost();
+function meters(){const st=SETS[KIT.set],bud=st.budget||0,c=cost();if(st.servis){const s=R.spentS||0;$("#tBud").innerHTML=`💰 Витрачено на ремонти: <b>${s.toLocaleString("uk-UA")} грн</b> / бюджет зміни ${bud.toLocaleString("uk-UA")}`;const mb=$("#mBud");mb.style.width=Math.min(100,100*s/bud)+"%";mb.style.background=s>bud?"#e03131":"#2b8a3e";const w=watts(),P=psu();$("#tPow").innerHTML=`⚡ Споживання ~<b>${w} Вт</b>${P?` / БЖ ${P.w} Вт`:" / БЖ не встановлено"}`;$("#mPow").style.width=P?Math.min(100,100*w/P.w)+"%":"0";svcDraw();return}else{const el=document.getElementById("svc");if(el)el.hidden=true}
  $("#tBud").innerHTML=`💰 Вартість: <b>${c.toLocaleString("uk-UA")} грн</b>${bud?` / бюджет ${bud.toLocaleString("uk-UA")}`:""}`;const mb=$("#mBud");mb.style.width=Math.min(100,bud?100*c/bud:0)+"%";mb.style.background=bud&&c>bud?"#e03131":"#2b8a3e";
  const w=watts(),P=psu();$("#tPow").innerHTML=`⚡ Споживання ~<b>${w} Вт</b>${P?` / БЖ ${P.w} Вт · запас ${Math.round(100*(P.w-w)/w)}%`:" / БЖ не встановлено"}`;const mp=$("#mPow");mp.style.width=P?Math.min(100,100*w/P.w)+"%":"0";mp.style.background=P&&P.w<w*1.3?"#f08c00":"#2b8a3e";if(P&&P.w<w)mp.style.background="#e03131"}
 function shop(){const st=SETS[KIT.set],L=st.shop;let h="";const groups={};L.forEach(id=>{(groups[PARTS[id].t]=groups[PARTS[id].t]||[]).push(id)});
@@ -165,9 +168,21 @@ function shop(){const st=SETS[KIT.set],L=st.shop;let h="";const groups={};L.forE
  $("#shop").innerHTML=h}
 $("#shop").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;KIT.touch();hand=hand===b.dataset.p?null:b.dataset.p;draw()};
 $("#board").addEventListener("click",e=>{const g=e.target.closest(".slot");if(!g)return;KIT.touch();let sid=g.dataset.s;
- if(hand){if(sid==="cool"&&PARTS[hand].t!=="cool")sid="cpu";const w=why(hand,sid);if(w){R.miss=(R.miss||0)+1;save();KIT.toast("✗ "+w);return}R.slot[sid]=hand;hand=null;R.on=false;boot=null;R.heat=false;save();return}
+ if(hand){if(sid==="cool"&&PARTS[hand].t!=="cool")sid="cpu";const w=why(hand,sid);if(w){R.miss=(R.miss||0)+1;save();KIT.toast("✗ "+w);return}if(SETS[KIT.set].servis&&R.case<CASES.length&&hand!==(R.orig||{})[sid]){R.spentS=(R.spentS||0)+(PARTS[hand].p||0);if(!CASES[R.case].fix.includes(slotType(sid))){R.extra=(R.extra||0)+1;KIT.toast("⚠ Ця деталь була справна — зайва заміна коштує грошей і довіри клієнта")}}R.slot[sid]=hand;hand=null;R.on=false;boot=null;R.heat=false;save();return}
  if(sid==="cpu"&&R.slot.cool)sid="cool";
  if(R.slot[sid]){if(sid==="cpu"&&R.slot.cool){KIT.toast("Спершу зніми кулер");return}const p=PARTS[R.slot[sid]];delete R.slot[sid];R.on=false;boot=null;R.heat=false;KIT.toast("Знято: "+p.n);save()}});
+
+/* ---------- Сервісний центр ---------- */
+const CASES=[
+ {who:"👵 Бабуся Ганна",cmp:"«Вмикаю — кулери крутяться, а комп'ютер тричі довго пищить і нічого не показує».",slot:{cpu:"r5",cool:"box",m2a:"nvme",psu:"p450"},fix:["ram"]},
+ {who:"🧑‍🎓 Студент Максим",cmp:"«Купив комп'ютер, а монітор пише: Немає сигналу. Відеокарта мені не потрібна — тільки навчання. Хочу дешево».",slot:{cpu:"r5f",cool:"box",A2:"d5_8",m2a:"nvme",psu:"p450"},fix:["cpu","gpu"]},
+ {who:"🎮 Геймер Ігор",cmp:"«Ставлю гру — вентилятори смикаються, і ПК різко вимикається».",slot:{cpu:"r9",cool:"tower",A2:"d5_8",B2:"d5_8",m2a:"nvme",pcie:"g70",psu:"p400"},fix:["psu"]},
+ {who:"🎬 Монтажерка Оля",cmp:"«Під час рендеру відео все гальмує, а потім комп'ютер вимикається. Корпус дуже гарячий».",slot:{cpu:"r9",cool:"box",A2:"d5_8",B2:"d5_8",m2a:"nvme",pcie:"g60",psu:"p650"},fix:["cool"]}];
+function svcLoad(r,i){r.case=i;r.slot=Object.assign({},CASES[i].slot);r.orig=Object.assign({},CASES[i].slot);r.on=false;r.heat=false;r.lastFail=null}
+function svcDraw(){const el=$("#svc");if(!SETS[KIT.set].servis){el.hidden=true;return}el.hidden=false;const done=R.case>=CASES.length,c=CASES[Math.min(R.case,CASES.length-1)],bud=SETS[KIT.set].budget;
+ el.innerHTML=`<div class="q">${CASES.map((x,i)=>`<span class="${R.cs&&R.cs[i]?"ok":i===R.case?"cur":""}">Клієнт ${i+1}</span>`).join("")}</div>`+(done?`<div class="who">🏁 Зміну завершено!</div><div class="cmp">Витрачено на ремонти: ${R.spentS.toLocaleString("uk-UA")} грн з ${bud.toLocaleString("uk-UA")} · зайвих замін: ${R.extra}</div>`:
+ `<div class="who">${c.who}</div><div class="cmp">${c.cmp}</div><div class="row"><button type="button" id="svcGo"${R.on?"":" disabled"}>✅ Видати ПК клієнту</button><span style="font-size:13px">Спершу натисни «⚡ Увімкнути ПК» і прочитай діагностику. Міняй лише несправне — кожна покупка з бюджету зміни.</span></div>`);
+ const b=$("#svcGo");if(b)b.onclick=()=>{KIT.touch();R.cs=R.cs||{};R.cs[R.case]=1;if(R.case+1<CASES.length){svcLoad(R,R.case+1);KIT.toast("👍 Клієнт задоволений! Наступний…")}else{R.case=CASES.length;KIT.toast("🏁 Зміну завершено!")}save()}}
 /* ---------- POST ---------- */
 function out(lines){$("#scr").innerHTML=lines.map(([t,c])=>`<div${c?` class="${c}"`:""}>${E(t)}</div>`).join("")}
 function post(){const L=[["urokinfo BIOS v2.1 · самотестування (POST)…","d"]],c=cpu(),P=psu();let ok=true,why="";
@@ -254,6 +269,15 @@ const SETS={
   {t:"Додай <b>HDD</b> як другий диск для фото й відео (він місткий, але повільний).",ok:()=>drives().length>=2},
   {t:"Встав <b>блок живлення</b> і ввімкни ПК — він має завантажитися <b>швидше ніж за 10 с</b>.",ok:()=>R.on&&R.bt<10},
   {t:"Рівень детектива: збери ПК <b>без підбору навмання</b> — не більше 1 невдалої спроби встановити деталь.",hint:"Перед встановленням читай сокет і тип пам'яті на деталі та на платі",ok:()=>R.on&&R.bt<10&&(R.miss||0)<=1}]},
+ servis:{name:"5 клас. Сервісний центр: 4 клієнти",cls:5,lvl:3,norm:20,board:"b650",budget:15000,servis:1,shop:["d5_8","r5","g60","box","tower","p650","p850","nvme","hdd"],
+  story:"Ти — майстер сервісного центру. До тебе по черзі приходять 4 клієнти зі зламаними ПК. Увімкни кожен, прочитай діагностику, знайди несправність і заміни ЛИШЕ потрібну деталь. На всю зміну є 15 000 грн: дорогий чи зайвий ремонт — і грошей на наступних клієнтів не вистачить.",
+  tasks:[
+  {t:"Клієнт 1: з'ясуй, чому ПК пищить, і полагодь.",hint:"3 довгі сигнали — подумай, чого не вистачає",ok:()=>!!(R.cs&&R.cs[0])},
+  {bit:{say:"Якщо монітор пише «Немає сигналу», треба обов'язково купувати відеокарту.",ok:false,why:"Можна поставити процесор із вбудованою графікою — часто це дешевше, а для навчання цього досить."},t:"Клієнт 2: поверни зображення на монітор найдешевшим способом.",ok:()=>!!(R.cs&&R.cs[1])},
+  {t:"Клієнт 3: ПК вимикається в грі. Знайди причину й виправ.",hint:"Порівняй споживання й потужність блока живлення",ok:()=>!!(R.cs&&R.cs[2])},
+  {t:"Клієнт 4: перегрів під навантаженням. Виправ.",ok:()=>!!(R.cs&&R.cs[3])},
+  {t:"Вклади всі ремонти в <b>бюджет зміни 15 000 грн</b>.",ok:()=>R.case>=4&&(R.spentS||0)<=15000},
+  {t:"Майстер-клас: <b>жодної зайвої заміни</b> справних деталей за зміну.",ok:()=>R.case>=4&&(R.extra||0)===0}]},
  zbirka:{name:"8 клас. Шкільний ПК за 30 000 грн",cls:8,lvl:2,norm:15,board:"b650",budget:30000,shop:["r5f","r5","i5","box","tower","d4_8","d5_8","d5_16","nvme","ssd","hdd","p450","p650"],
   story:"Школі потрібен ПК для уроків інформатики: швидкий старт, без відеокарти, у бюджеті 30 000 грн (плата й корпус уже коштують 8 500). Перевіряй сумісність: сокет, тип пам'яті, графіку й запас блока живлення.",
   tasks:[

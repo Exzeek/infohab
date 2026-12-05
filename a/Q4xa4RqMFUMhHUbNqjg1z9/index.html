@@ -405,7 +405,9 @@ const T={
     A.shuffle(P.o.map((t,j)=>({t,j}))).forEach(x=>{ const b=A.el("button",{class:"opt",type:"button"},x.t); b.addEventListener("click",()=>{ if(predicted) return; A.start(); predicted=true; o.querySelectorAll("button").forEach(y=>y.disabled=true); b.classList.add(x.j===P.a?"ok":"bad");
         box.append(A.el("p",{class:"how"},x.j===P.a?"Твоє передбачення правильне — перевір запуском!":"Запам'ятай свою думку і перевір запуском: правильно — «"+P.o[P.a]+"».")); }); o.append(b); }); box.append(o); body.append(box); }
   body.append(A.el("div",{class:"ide"},A.el("div",{},A.el("div",{class:"muted"},"Палітра"),pal),A.el("div",{},A.el("div",{class:"muted"},(S.scriptLabel||"Скрипт")),scr,runBtn),A.el("div",{class:"stgwrap"},A.el("div",{class:"muted"},"Сцена"),stage)));
-  act=keys[0]; drawScript(); stage.append(A.el("div",{class:"actor big"},S.sim.actor)); },
+  act=keys[0]; drawScript(); (()=>{ const sm=S.sim||{}, C=Array.isArray(sm.cells)?sm.cells:(typeof sm.cells==="number"?Array.from({length:sm.cells},(_,j)=>j===sm.goal&&sm.goalE?sm.goalE:(sm.bg||"")):null);
+    if(C&&C.length){ const row=A.el("div",{class:"cells"}); C.forEach((c,j)=>{ const d=A.el("div",{class:"cell"},A.el("span",{class:"bg"},c)); if(j===(sm.start||0)) d.append(A.el("div",{class:"actor"},sm.actor)); row.append(d); }); stage.append(row,A.el("div",{class:"muted",style:"font-size:13px"},"👆 Так виглядає сцена до запуску. Склади скрипт і натисни ▶ Запустити.")); }
+    else stage.append(A.el("div",{class:"actor big"},sm.actor)); })(); },
  sheet(S,i,body,fb){ const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(frame(S,box));
   const ncol=Math.max(...S.data.map(r=>r.length)), L_=n=>String.fromCharCode(65+n);
   const inputs={}; const tasks=S.tasks; let tried=false, done=false;

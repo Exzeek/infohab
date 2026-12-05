@@ -74,5 +74,5 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 
 /* 🛠 «Зроби сам»: справжнє середовище теми прямо в місії уроку (див. /site/zrobysam.js) */
 (function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
- var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=1";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=6";document.body.appendChild(r)};
+ var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=1";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=7";document.body.appendChild(r)};
  if(document.readyState==="complete"){setTimeout(go,300);setTimeout(ga,200)}else addEventListener("load",function(){setTimeout(go,300);setTimeout(ga,200)})})();

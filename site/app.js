@@ -74,5 +74,5 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 
 /* 🛠 «Зроби сам»: справжнє середовище теми прямо в місії уроку (див. /site/zrobysam.js) */
 (function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
- var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var s=document.createElement("script");s.id="zsS";s.src="/site/zrobysam.js?v=2";document.body.appendChild(s)};
+ var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=1";document.body.appendChild(r)};
  if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})})();

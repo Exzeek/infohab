@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>РозумЛаб — розумний дім, мікроконтролер ESP32, машинне навчання й цифрове здоров'я | 9 клас</title>
+<meta name="description" content="РозумЛаб у браузері: правила «якщо датчик — то дія» і доба розумного класу на графіку (зворотний зв'язок, енергія); мікроконтролер ESP32 з датчиками, світлодіодом і сервоприводом; навчи модель машинного навчання сортувати сміття, знайди упередженість даних і галюцинації ШІ; налаштуй цифрове здоров'я й ергономіку. 9 клас, розділ 1.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/rozum/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="РозумЛаб — розумні пристрої й ШІ"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#0c8599}@media (prefers-color-scheme:dark){:root{--acc:#3bc9db}}
+.rw{display:grid;gap:12px;padding:12px}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}@media (max-width:980px){.two{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;min-width:0}
+.card h3{margin:0;font:800 16px var(--f-display);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 small{font:700 12px var(--f-body);color:var(--muted)}
+svg.ch{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body)}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:800 14px var(--f-body);cursor:pointer;background:var(--acc);color:#fff}
+.btn.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rule{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font:700 13px var(--f-body)}
+.rule select,.rule input{font:700 13px var(--f-body);padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:none;width:auto}
+.rule input{width:62px}.rule .x{margin-left:auto;border:0;background:none;cursor:pointer;font-size:16px}
+.kw{color:var(--acc);font-weight:900}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.met div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--muted)}.met b{display:block;font:800 17px var(--f-display);color:var(--ink)}.met .ok b{color:#2b8a3e}.met .bad b{color:#e03131}
+input[type=range]{width:100%}
+.code{background:#14171f;color:#d7dae0;border-radius:12px;padding:10px 12px;font:13.5px/1.9 var(--f-mono)}
+.code select{font:13px var(--f-mono);background:#242733;color:#ffd43b;border:1px solid #3b3f51;border-radius:6px;padding:1px 4px;max-width:none;width:auto}
+.code .k{color:#ff79c6}.code .c{color:#6c7086}
+.ser{background:#0b0d12;color:#69db7c;font:12.5px/1.5 var(--f-mono);border-radius:10px;padding:8px 10px;min-height:70px;max-height:130px;overflow:auto;white-space:pre-wrap}
+.parts{display:flex;gap:6px;flex-wrap:wrap}.parts button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 9px;font:700 13px var(--f-body);cursor:pointer}.parts button.hand{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}.parts button.used{opacity:.55}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.it{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;gap:4px;font-size:12.5px;background:var(--bg)}
+.it b{font-size:14px}.it select{font:700 12px var(--f-body);padding:3px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:none}
+.it.wrong{border-color:#e03131;background:#fff5f5;color:#1b1e28}.it.right{border-color:#2b8a3e}
+.chat{display:grid;gap:8px}.bub{background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:14px}
+.bub label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.bub.f{border-color:#e03131}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.tg small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.tg select,.tg input[type=time]{font:700 13px var(--f-body);padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:none;width:auto}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:99px;background:#ced4da;transition:.2s;cursor:pointer}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#2b8a3e}.sw input:checked+i::after{left:23px}
+.sl{display:grid;gap:2px;font-size:13px;font-weight:700}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app"><div class="rw" id="view"></div></main>
+<script src="../kit.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>KIT.esc(s);
+let R;
+/* =========================================================
+   1. СИСТЕМИ КЕРУВАННЯ: правила й симуляція доби
+   ========================================================= */
+const SENS={temp:{n:"🌡️ температура",u:"°C"},light:{n:"☀️ освітленість",u:"лк"},motion:{n:"🚶 рух",u:"(1 — є)"},soil:{n:"🌱 вологість ґрунту",u:"%"},smoke:{n:"💨 дим",u:"(1 — є)"},time:{n:"🕒 час",u:"год"}};
+const ACT={heater:{n:"🔥 обігрівач",kw:1.5},fan:{n:"🌀 вентилятор",kw:.1},lamp:{n:"💡 світло",kw:.06},pump:{n:"🚿 полив",kw:.05},alarm:{n:"🚨 сирена й push",kw:0}};
+const N=144;
+const tout=h=>4+5*Math.sin((h-9)/24*2*Math.PI);
+const day=h=>h>=8&&h<16.5?Math.round(650*Math.sin((h-8)/8.5*Math.PI)):0;
+const here=h=>(h>=6.5&&h<8)||(h>=14.5&&h<22.5&&!(h>=17&&h<17.5));
+const smk=h=>h>=18.33&&h<18.84;
+function cmp(a,op,b){return op==="<"?a<b:op===">"?a>b:a==b}
+function sim(rules){const S={T:[],L:[],M:[],So:[],Sm:[],A:[]};let T=19,soil=45;const st={heater:0,fan:0,lamp:0,pump:0,alarm:0};let kwh=0;
+ for(let i=0;i<N;i++){const h=i/6,v={temp:T,light:day(h),motion:here(h)?1:0,soil,smoke:smk(h)?1:0,time:h};
+  rules.forEach(r=>{let ok=cmp(v[r.s],r.op,+r.v);if(r.s2)ok=ok&&cmp(v[r.s2],r.op2,+r.v2);if(ok)st[r.a]=+r.on});
+  Object.keys(st).forEach(a=>kwh+=st[a]*ACT[a].kw/6);
+  S.T.push(+T.toFixed(2));S.L.push(v.light);S.M.push(v.motion);S.So.push(+soil.toFixed(1));S.Sm.push(v.smoke);S.A.push(Object.assign({},st));
+  T+=(tout(h)-T)*0.02+st.heater*0.45-st.fan*0.5+(v.motion?0.04:0);soil=Math.max(0,Math.min(100,soil-0.5+st.pump*5))}
+ let band=0,need=0,needless=0,missed=0,soilOk=0,alarmAt=null;
+ for(let i=0;i<N;i++){const h=i/6;if(S.T[i]>=19.5&&S.T[i]<=23.5)band++;const dark=S.L[i]<100,want=dark&&S.M[i];if(want)need++;if(S.A[i].lamp&&!want)needless++;if(want&&!S.A[i].lamp)missed++;if(S.So[i]>=30&&S.So[i]<=60)soilOk++;if(alarmAt==null&&S.Sm[i]&&S.A[i].alarm)alarmAt=i}
+ const sm0=S.Sm.indexOf(1);
+ S.m={band:Math.round(100*band/N),needless:needless*10,missed:missed*10,soil:Math.round(100*soilOk/N),alarm:alarmAt==null?null:(alarmAt-sm0)*10,kwh:+kwh.toFixed(1),
+  timer:rules.some(r=>r.s==="time"&&r.a==="heater"),fb:rules.some(r=>r.s==="temp"&&r.a==="heater"&&+r.on===1)&&rules.some(r=>r.s==="temp"&&(r.a==="heater"&&+r.on===0||r.a==="fan"&&+r.on===1))};return S}
+function chart(S){const W=720,H=230,x=i=>40+i*(W-60)/N,y=t=>H-30-(t-10)*(H-50)/18;let s=`<svg class="ch" viewBox="0 0 ${W} ${H+70}">`;
+ s+=`<rect x="40" y="${y(23)}" width="${W-60}" height="${y(20)-y(23)}" fill="#2b8a3e22"/><text x="${W-22}" y="${y(21.5)+4}" text-anchor="end" font-size="11" fill="#2b8a3e" font-weight="800">20–23 °C</text>`;
+ for(let t=10;t<=28;t+=4)s+=`<line x1="40" x2="${W-20}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="34" y="${y(t)+4}" text-anchor="end" font-size="10" fill="#868e96">${t}°</text>`;
+ for(let hh=0;hh<=24;hh+=3)s+=`<text x="${x(hh*6)}" y="${H+62}" text-anchor="middle" font-size="10" fill="#868e96">${hh}:00</text>`;
+ if(S){let p="";S.T.forEach((t,i)=>p+=(i?"L":"M")+x(i)+" "+y(Math.max(10,Math.min(28,t))));s+=`<path d="${p}" fill="none" stroke="#e8590c" stroke-width="3"/>`;
+  let q="";for(let i=0;i<N;i++)q+=(i?"L":"M")+x(i)+" "+y(Math.max(-2,tout(i/6))*0.0+10+Math.max(0,tout(i/6))*0);
+  const lane=(row,lbl,fn,col)=>{const yy=H-2+row*14;s+=`<text x="36" y="${yy+9}" text-anchor="end" font-size="9" fill="#868e96">${lbl}</text>`;for(let i=0;i<N;i++){const v=fn(i);if(v)s+=`<rect x="${x(i)}" y="${yy}" width="${(W-60)/N+.5}" height="10" fill="${v===2?"#e03131":col}"/>`}};
+  lane(0,"обігрів",i=>S.A[i].heater,"#e8590c");lane(1,"світло",i=>S.A[i].lamp?(S.L[i]<100&&S.M[i]?1:2):0,"#fab005");lane(2,"рух",i=>S.M[i],"#adb5bd");lane(3,"полив",i=>S.A[i].pump,"#1c7ed6")}
+ return s+`</svg>`}
+function scene(S,i){const a=S?S.A[i]:{},h=i/6,dark=S?S.L[i]<100:false;const T=S?S.T[i]:17;
+ return`<svg class="ch" viewBox="0 0 360 200"><rect x="10" y="10" width="340" height="180" rx="12" fill="${dark?"#1b1e28":"#e7f5ff"}" stroke="#adb5bd" stroke-width="3"/>
+ <rect x="250" y="25" width="80" height="55" rx="6" fill="${day(h)>0?"#ffe066":"#343a40"}" stroke="#868e96" stroke-width="3"/><text x="290" y="60" text-anchor="middle" font-size="22">${day(h)>0?"☀️":"🌙"}</text>
+ <text x="40" y="60" font-size="34" opacity="${a.lamp?1:.25}">💡</text>${a.lamp?`<circle cx="57" cy="48" r="42" fill="#ffd43b33"/>`:""}
+ <text x="40" y="150" font-size="30" opacity="${a.heater?1:.3}">🔥</text><text x="100" y="150" font-size="30" opacity="${a.fan?1:.3}">🌀</text>
+ <text x="170" y="150" font-size="30">${S&&S.M[i]?"🧑‍🎓":""}</text><text x="230" y="160" font-size="30">🪴</text><text x="268" y="150" font-size="22" opacity="${a.pump?1:.2}">💧</text>
+ <text x="300" y="170" font-size="26">${S&&S.Sm[i]?"💨":""}${a.alarm?"🚨":""}</text>
+ <text x="22" y="185" font-size="13" font-weight="800" fill="${dark?"#fff":"#1b1e28"}">${String(Math.floor(h)).padStart(2,"0")}:${String(Math.round((h%1)*60)).padStart(2,"0")} · 🌡️ ${T.toFixed(1)}°C · 🌱 ${S?S.So[i]:45}%</text></svg>`}
+function vKontur(){const K=R.k,S=K.S;const m=S&&S.m;
+ const sel=(o,v,c)=>`<select data-c="${c}">${Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?" selected":""}>${x.n||x}</option>`).join("")}</select>`;
+ const S2=Object.assign({"":{n:"—"}},SENS);
+ $("#view").innerHTML=`<div class="two"><div class="card"><h3>📈 Доба розумного класу <small>${S?"симуляцію виконано":"натисни «Прогнати добу»"}</small></h3>${chart(S)}
+  <input type="range" id="hr" min="0" max="${N-1}" value="${K.at||48}"><div id="sc">${scene(S,K.at||48)}</div></div>
+  <div class="card"><h3>⚙️ Правила керування <small>виконуються щохвилини зверху вниз</small></h3><div id="rules">${K.rules.map((r,i)=>`<div class="rule" data-i="${i}"><span class="kw">ЯКЩО</span>${sel(SENS,r.s,"s")}${sel({"<":"<",">":">","=":"="},r.op,"op")}<input data-c="v" value="${r.v}" inputmode="decimal">
+   ${r.s2?`<span class="kw">І</span>${sel(S2,r.s2,"s2")}${sel({"<":"<",">":">","=":"="},r.op2,"op2")}<input data-c="v2" value="${r.v2}">`:`<button type="button" class="x" data-c="and" title="додати умову І" style="font-size:12px;font-weight:800;color:var(--acc);margin:0">+ І</button>`}
+   <span class="kw">ТО</span>${sel(ACT,r.a,"a")}${sel({"1":"увімкнути","0":"вимкнути"},String(r.on),"on")}<button type="button" class="x" data-c="del" title="видалити">🗑</button></div>`).join("")||`<div style="color:var(--muted);font-size:14px">Правил ще немає. Система нічим не керує.</div>`}</div>
+   <div class="row"><button type="button" class="btn g" id="add">＋ Правило</button><button type="button" class="btn" id="run">▶ Прогнати добу</button></div>
+   ${m?`<div class="met"><div class="${m.band>=85?"ok":"bad"}">Час у комфорті 20–23°<b>${m.band}%</b></div><div class="${m.needless<=30&&m.missed<=20?"ok":"bad"}">Світло дарма / бракувало<b>${m.needless} / ${m.missed} хв</b></div><div class="${m.soil>=90?"ok":"bad"}">Ґрунт 30–60%<b>${m.soil}% часу</b></div><div class="${m.alarm!=null&&m.alarm<=10?"ok":"bad"}">Сирена після диму<b>${m.alarm==null?"не спрацювала":"за "+m.alarm+" хв"}</b></div><div class="${m.kwh<=30?"ok":"bad"}">Енергія за добу<b>${m.kwh} кВт·год</b></div></div>`:""}</div></div>`;
+ $("#rules").onchange=e=>{const row=e.target.closest(".rule");if(!row)return;const r=K.rules[+row.dataset.i],c=e.target.dataset.c;r[c]=e.target.value;K.S=null;KIT.touch();save()};
+ $("#rules").onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=+b.closest(".rule").dataset.i;if(b.dataset.c==="del")K.rules.splice(r,1);else if(b.dataset.c==="and")Object.assign(K.rules[r],{s2:"motion",op2:"=",v2:1});K.S=null;KIT.touch();save()};
+ $("#add").onclick=()=>{K.rules.push({s:"temp",op:"<",v:20,a:"heater",on:1});K.S=null;KIT.touch();save()};
+ $("#run").onclick=()=>{K.S=sim(K.rules);K.runs++;K.hist.push(K.S.m);KIT.touch();save()};
+ $("#hr").oninput=e=>{K.at=+e.target.value;$("#sc").innerHTML=scene(K.S,K.at)}}
+const km=()=>R.k.S&&R.k.S.m;
+/* =========================================================
+   2. МІКРОКОНТРОЛЕР ESP32
+   ========================================================= */
+const PINS={A0:{x:60,t:"an",l:"A0 аналог."},A1:{x:120,t:"an",l:"A1 аналог."},D2:{x:180,t:"din",l:"D2 цифр."},D9:{x:240,t:"pwm",l:"D9 ШІМ"},D10:{x:300,t:"pwm",l:"D10 ШІМ"},D13:{x:360,t:"dout",l:"D13 цифр."}};
+const COMP={ldr:{n:"☀️ Датчик освітлення",need:["an"]},tmp:{n:"🌡️ Датчик температури",need:["an"]},pir:{n:"🚶 Датчик руху PIR",need:["din"]},led:{n:"💡 Світлодіод",need:["pwm","dout"]},buz:{n:"🔊 Зумер",need:["dout","pwm"]},srv:{n:"⚙️ Сервопривід",need:["pwm"]}};
+const PROJ={
+ lamp:{n:"Нічник",code:[["light = analogRead(","pin:ldr",")"],["if light < ","num:300|500|800",":"],["    led_on(","pin:led",")"],["else:"],["    led_off(","pin:led",")"]]},
+ guard:{n:"Сигналізація з push",code:[["if digitalRead(","pin:pir",") == ","num:1|0",":"],["    tone(","pin:buz",")"],["    wifi_push(\"Рух у класі!\")"]]},
+ vent:{n:"Автокватирка",code:[["t = analogRead(","pin:tmp",")"],["if t > ","num:22|25|30",":"],["    servo(","pin:srv",", 90)  # відчинити"],["else:"],["    servo(","pin:srv",", 0)   # зачинити"]]}};
+let hand=null;
+function vMk(){const M=R.m;const P=PROJ[M.proj];
+ const comp=Object.keys(COMP);
+ let board=`<svg class="ch" viewBox="0 0 430 250" id="brd"><rect x="20" y="20" width="390" height="140" rx="12" fill="#1864ab"/><text x="40" y="50" font-size="16" font-weight="800" fill="#fff">ESP32 · Wi‑Fi + Bluetooth</text><rect x="300" y="35" width="90" height="50" rx="6" fill="#adb5bd"/><text x="345" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1e28">📶 антена</text><rect x="40" y="70" width="70" height="55" rx="4" fill="#212529"/><text x="75" y="102" text-anchor="middle" font-size="10" fill="#adb5bd">ЦП+Flash</text>`;
+ Object.entries(PINS).forEach(([p,o])=>{const c=Object.keys(M.wire).find(k=>M.wire[k]===p);const ok=hand&&COMP[hand].need.includes(o.t);board+=`<g class="pin" data-p="${p}" style="cursor:pointer"><rect x="${o.x-22}" y="140" width="44" height="26" rx="5" fill="${hand?(ok?"#69db7c":"#ff8787"):c?"#fab005":"#ced4da"}" stroke="#fff" stroke-width="2"/><text x="${o.x}" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1e28">${p}</text><text x="${o.x}" y="182" text-anchor="middle" font-size="9" fill="#868e96">${o.l}</text>${c?`<line x1="${o.x}" y1="166" x2="${o.x}" y2="200" stroke="#fab005" stroke-width="3"/><text x="${o.x}" y="225" text-anchor="middle" font-size="22">${COMP[c].n.split(" ")[0]}</text>${c==="led"&&M.out.led?`<circle cx="${o.x}" cy="217" r="20" fill="#ffd43b55"/>`:""}${c==="srv"?`<text x="${o.x}" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="#868e96">${M.out.srv||0}°</text>`:""}${c==="buz"&&M.out.buz?`<text x="${o.x+18}" y="210" font-size="14">🔊</text>`:""}`:""}</g>`});
+ board+=`</svg>`;
+ const code=P.code.map((ln,li)=>`<div>${ln.map((tk,ti)=>{if(tk.startsWith("pin:")){const v=(M.code[M.proj]||{})[li+"_"+ti]||"";return`<select data-k="${li}_${ti}"><option value="">?</option>${Object.keys(PINS).map(p=>`<option${v===p?" selected":""}>${p}</option>`).join("")}</select>`}
+  if(tk.startsWith("num:")){const v=(M.code[M.proj]||{})[li+"_"+ti]||"";return`<select data-k="${li}_${ti}"><option value="">?</option>${tk.slice(4).split("|").map(n=>`<option${v===n?" selected":""}>${n}</option>`).join("")}</select>`}
+  return E(tk).replace(/^(\s*)(if|else)/,'$1<span class="k">$2</span>').replace(/#.*/,m=>`<span class="c">${m}</span>`)}).join("")}</div>`).join("");
+ $("#view").innerHTML=`<div class="two"><div class="card"><h3>🔌 Плата ESP32 <small>${hand?"клацни підсвічений пін":"обери деталь, потім пін"}</small></h3>
+  <div class="parts">${comp.map(k=>`<button type="button" data-c="${k}" class="${hand===k?"hand":""}${M.wire[k]?" used":""}">${COMP[k].n}${M.wire[k]?" → "+M.wire[k]:""}</button>`).join("")}</div>${board}
+  <div class="sl">☀️ Освітленість у кімнаті: <b id="lv">${M.env.light} лк</b><input type="range" data-e="light" min="0" max="1000" step="10" value="${M.env.light}"></div>
+  <div class="sl">🌡️ Температура: <b>${M.env.temp} °C</b><input type="range" data-e="temp" min="15" max="35" value="${M.env.temp}"></div>
+  <div class="row"><label class="tg" style="border:0;padding:0"><span>🚶 Хтось пройшов біля датчика руху</span><span class="sw"><input type="checkbox" data-e="motion"${M.env.motion?" checked":""}><i></i></span></label></div></div>
+  <div class="card"><h3>📝 Скетч (MicroPython)</h3><div class="row">${Object.entries(PROJ).map(([k,p])=>`<button type="button" class="btn ${M.proj===k?"":"g"}" data-pj="${k}">${p.n}${M.ok[k]?" ✓":""}</button>`).join("")}</div>
+  <div class="code" id="code">${code}</div><div class="row"><button type="button" class="btn" id="up">⬆ Завантажити на плату</button></div><div class="ser" id="ser">${E(M.ser.slice(-8).join("\n"))}</div></div></div>`;
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{hand=hand===b.dataset.c?null:b.dataset.c;KIT.touch();vMk()});
+ document.querySelectorAll(".pin").forEach(g=>g.onclick=()=>{const p=g.dataset.p;KIT.touch();if(!hand){const c=Object.keys(M.wire).find(k=>M.wire[k]===p);if(c){delete M.wire[c];save()}return}
+  if(!COMP[hand].need.includes(PINS[p].t)){KIT.toast("✗ "+COMP[hand].n+" не працює з піном "+PINS[p].l);return}Object.keys(M.wire).forEach(k=>{if(M.wire[k]===p)delete M.wire[k]});M.wire[hand]=p;hand=null;save()});
+ $("#code").onchange=e=>{const s=e.target;(M.code[M.proj]=M.code[M.proj]||{})[s.dataset.k]=s.value;M.flash[M.proj]=false;KIT.touch();KIT.store(R)};
+ document.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{M.proj=b.dataset.pj;KIT.touch();save()});
+ document.querySelectorAll("[data-e]").forEach(x=>{x.oninput=()=>{M.env[x.dataset.e]=x.type==="checkbox"?x.checked:+x.value;if(x.dataset.e==="light")$("#lv").textContent=x.value+" лк"};x.onchange=()=>{M.env[x.dataset.e]=x.type==="checkbox"?x.checked:+x.value;KIT.touch();tickMk();save()}});
+ $("#up").onclick=upload}
+function val(pr,li,ti){return(R.m.code[pr]||{})[li+"_"+ti]}
+function upload(){const M=R.m,P=PROJ[M.proj];KIT.touch();const errs=[];
+ P.code.forEach((ln,li)=>ln.forEach((tk,ti)=>{if(tk.startsWith("pin:")){const v=val(M.proj,li,ti),c=tk.slice(4);if(!v)errs.push("рядок "+(li+1)+": не вибрано пін");else if(M.wire[c]!==v)errs.push("рядок "+(li+1)+": "+COMP[c].n+" під'єднано до "+(M.wire[c]||"нікуди")+", а в коді — "+v)}if(tk.startsWith("num:")&&!val(M.proj,li,ti))errs.push("рядок "+(li+1)+": не вибрано число")}));
+ if(M.proj==="guard"&&val("guard",0,3)==="0")errs.push("зумер гудітиме, коли руху НЕМАЄ — перевір умову");
+ M.ser.push(">>> завантаження «"+P.n+"» у Flash…");if(errs.length){errs.forEach(e=>M.ser.push("✗ "+e));M.flash[M.proj]=false}else{M.ser.push("✓ Скетч записано у Flash. Плата виконує програму.");M.flash[M.proj]=true}tickMk();save()}
+function tickMk(){const M=R.m;M.out={led:false,buz:false,srv:0};
+ if(M.flash.lamp){const th=+val("lamp",1,1);M.out.led=M.env.light<th;M.seen["l"+(M.out.led?1:0)]=1;if(M.seen.l1&&M.seen.l0)M.ok.lamp=1}
+ if(M.flash.guard){M.out.buz=!!M.env.motion;if(M.env.motion&&!M.pushed){M.ser.push("📱 push: «Рух у класі!» (через Wi‑Fi)");M.pushed=1;M.ok.guard=1}if(!M.env.motion)M.pushed=0}
+ if(M.flash.vent){const th=+val("vent",1,1);M.out.srv=M.env.temp>th?90:0;M.seen["v"+M.out.srv]=1;if(M.seen.v90&&M.seen.v0)M.ok.vent=1}}
+/* =========================================================
+   3. МАШИННЕ НАВЧАННЯ: kNN-сортувальник сміття
+   ========================================================= */
+const CL={pl:{n:"Пластик",c:"#1c7ed6"},gl:{n:"Скло",c:"#2b8a3e"},pa:{n:"Папір",c:"#e8590c"}};
+/* ознаки: x — прозорість 0–10, y — вага 0–100 г */
+const TRAIN=[["🧴","пляшка з-під шампуню",2,30,"pl"],["🥤","пластиковий стаканчик",6,8,"pl"],["🫙","скляна банка",9,80,"gl"],["🍾","скляна пляшка",8,90,"gl"],["📦","картонна коробка",0,40,"pa"],["📰","газета",0,20,"pa"],["💧","пляшка води 0,5 л",9,18,"pl"],["🥛","скляна склянка",9,65,"gl"],["🛍️","паперовий пакет",0,10,"pa"],["🧃","пластик від соку",3,22,"pl"],["🍷","келих",10,70,"gl"],["📒","зошит",1,35,"pa"]];
+const EXTRA=[["🪣","пластикове відро",2,85,"pl"],["🧪","пластикова каністра",3,75,"pl"],["🫗","пляшка олії (пластик)",5,60,"pl"]];
+const TEST=[["🍶","скляна пляшка соусу",8,75,"gl"],["🥡","картонний бокс",0,28,"pa"],["🧉","пластикова пляшка 1 л",8,30,"pl"],["🧴","велика пластикова каністра",2,90,"pl"],["📃","аркуш паперу",1,5,"pa"],["🫙","баночка для спецій",9,45,"gl"]];
+const FACTS=[{t:"Шаховий комп'ютер Deep Blue переміг Гаррі Каспарова в 1997 році.",f:false},{t:"Термін «штучний інтелект» уперше запропонував Ілон Маск у 2015 році.",f:true},{t:"Програма ELIZA, що імітувала розмову з терапевтом, з'явилася в середині 1960-х.",f:false},{t:"Експертні системи з 1970-х ніколи не помиляються, бо вчаться на інтернеті.",f:true}];
+function knn(data,x,y,k){const d=data.map(p=>({c:p.c,d:Math.hypot((p.x-x)*10,p.y-y)})).sort((a,b)=>a.d-b.d).slice(0,k||3);const v={};d.forEach(o=>v[o.c]=(v[o.c]||0)+1);return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]}
+function trainSet(){const A=R.a;return TRAIN.map((t,i)=>({x:t[2],y:t[3],c:A.lab[i]})).filter(p=>p.c).concat(A.extra?EXTRA.map(t=>({x:t[2],y:t[3],c:t[4]})):[])}
+function acc(){const A=R.a;if(!A.model)return null;return TEST.filter(t=>knn(A.model,t[2],t[3])===t[4]).length}
+function vAi(){const A=R.a,M=A.model;const W=420,H=300,X=v=>40+v*(W-60)/10,Y=v=>H-30-v*(H-50)/100;
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}">`;
+ if(M)for(let gx=0;gx<=10;gx+=.5)for(let gy=0;gy<=100;gy+=5){const c=knn(M,gx,gy);s+=`<rect x="${X(gx)-((W-60)/40)}" y="${Y(gy)-((H-50)/40)}" width="${(W-60)/20+1}" height="${(H-50)/20+1}" fill="${CL[c].c}" opacity=".13"/>`}
+ s+=`<line x1="40" y1="${H-30}" x2="${W-20}" y2="${H-30}" stroke="#868e96"/><line x1="40" y1="20" x2="40" y2="${H-30}" stroke="#868e96"/><text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#868e96">прозорість →</text><text x="14" y="${H/2}" transform="rotate(-90 14 ${H/2})" text-anchor="middle" font-size="12" fill="#868e96">вага, г →</text>`;
+ TRAIN.forEach((t,i)=>{const c=A.lab[i];s+=`<circle cx="${X(t[2])}" cy="${Y(t[3])}" r="11" fill="${c?CL[c].c:"#ced4da"}" stroke="#fff" stroke-width="2"/><text x="${X(t[2])}" y="${Y(t[3])+5}" text-anchor="middle" font-size="12">${t[0]}</text>`});
+ if(A.extra)EXTRA.forEach(t=>s+=`<circle cx="${X(t[2])}" cy="${Y(t[3])}" r="11" fill="${CL[t[4]].c}" stroke="#fab005" stroke-width="3"/><text x="${X(t[2])}" y="${Y(t[3])+5}" text-anchor="middle" font-size="12">${t[0]}</text>`);
+ if(A.tested)TEST.forEach(t=>{const p=knn(M,t[2],t[3]),ok=p===t[4];s+=`<rect x="${X(t[2])-12}" y="${Y(t[3])-12}" width="24" height="24" rx="5" fill="var(--surface)" stroke="${ok?"#2b8a3e":"#e03131"}" stroke-width="3"/><text x="${X(t[2])}" y="${Y(t[3])+5}" text-anchor="middle" font-size="12">${t[0]}</text>`});
+ s+=`</svg>`;const a=acc();
+ $("#view").innerHTML=`<div class="two"><div class="card"><h3>🤖 Робот-сортувальник: що бачить модель <small>${M?"зафарбовано: як модель вирішує":"модель ще не навчена"}</small></h3>${s}
+  <div class="row">${Object.values(CL).map(c=>`<span style="font:800 12px var(--f-body);color:${c.c}">● ${c.n}</span>`).join("")}<span style="font:700 12px var(--f-body);color:var(--muted)">□ — тестові предмети</span></div>
+  <div class="row"><button type="button" class="btn" id="tr">🧠 Навчити модель</button><button type="button" class="btn g" id="te">🧪 Перевірити на нових предметах</button><button type="button" class="btn g" id="ex"${A.extra?" disabled":""}>➕ Додати важкі пластикові предмети</button></div>
+  ${A.tested&&a!=null?`<div class="met"><div class="${a===TEST.length?"ok":"bad"}">Точність на тесті<b>${a} з ${TEST.length} (${Math.round(100*a/TEST.length)}%)</b></div></div><div class="items">${TEST.map(t=>{const p=knn(M,t[2],t[3]);return`<div class="it ${p===t[4]?"right":"wrong"}"><b>${t[0]} ${t[1]}</b>модель: ${CL[p].n}${p===t[4]?" ✓":" ✗ (насправді "+CL[t[4]].n+")"}</div>`}).join("")}</div>`:""}</div>
+  <div class="card"><h3>🏷️ Розмітка навчальних даних <small>${TRAIN.filter((t,i)=>A.lab[i]).length} з ${TRAIN.length}</small></h3><div class="items">${TRAIN.map((t,i)=>`<div class="it"><b>${t[0]} ${t[1]}</b><span>прозорість ${t[2]}/10 · ${t[3]} г</span><select data-l="${i}"><option value="">— клас? —</option>${Object.entries(CL).map(([k,c])=>`<option value="${k}"${A.lab[i]===k?" selected":""}>${c.n}</option>`).join("")}</select></div>`).join("")}</div>
+  <h3>💬 Чат-бот відповідає про історію ШІ</h3><div class="chat">${FACTS.map((f,i)=>`<div class="bub${A.fk[i]?" f":""}"><label><input type="checkbox" data-f="${i}"${A.fk[i]?" checked":""}> <span>${E(f.t)}</span></label></div>`).join("")}<div style="font-size:13px;color:var(--muted)">Познач ✓ ті, що є <b>галюцинаціями</b> (вигадкою ШІ). Перевір за підручником, с. 17.</div><button type="button" class="btn g" id="fc">✔ Перевірити факти</button>${A.fChk!=null?`<div style="font-weight:800;color:${A.fChk?"#2b8a3e":"#e03131"}">${A.fChk?"✓ Галюцинації знайдено правильно. ШІ треба перевіряти джерелами!":"✗ Ще не так — порівняй із підручником."}</div>`:""}</div></div></div>`;
+ document.querySelectorAll("[data-l]").forEach(x=>x.onchange=()=>{A.lab[+x.dataset.l]=x.value;A.model=null;A.tested=false;KIT.touch();save()});
+ $("#tr").onclick=()=>{KIT.touch();const d=trainSet();if(d.length<6){KIT.toast("Розміть хоча б 6 предметів");return}A.model=d;A.tested=false;A.trains++;save()};
+ $("#te").onclick=()=>{KIT.touch();if(!A.model){KIT.toast("Спершу навчи модель");return}A.tested=true;A.hist.push({a:acc(),extra:!!A.extra,good:labelsGood()});save()};
+ $("#ex").onclick=()=>{A.extra=true;A.model=null;A.tested=false;KIT.touch();save()};
+ document.querySelectorAll("[data-f]").forEach(x=>x.onchange=()=>{A.fk[+x.dataset.f]=x.checked;A.fChk=null;KIT.touch();save()});
+ $("#fc").onclick=()=>{A.fChk=FACTS.every((f,i)=>!!A.fk[i]===f.f);KIT.touch();save()}}
+const labelsGood=()=>TRAIN.filter((t,i)=>R.a.lab[i]===t[4]).length;
+/* =========================================================
+   4. ЦИФРОВЕ ЗДОРОВ'Я Й ЕРГОНОМІКА
+   ========================================================= */
+function hm(s){const[a,b]=s.split(":").map(Number);return a+b/60}
+function vZd(){const Z=R.z;const bed=hm(Z.bed),wake=hm(Z.wake);let sleep=(wake+24-bed)%24;if(!Z.bedOn)sleep=6.3;
+ const ent=Z.lim?Math.min(Z.tt,Z.lt):Z.tt;const eyes=Math.max(0,Math.round(100-(ent*8)-(Z.r20?0:15)-(Z.night?0:10)-(Z.d<50?15:0)));const dist=Z.focus?2:14;
+ const monOk=Math.abs(Z.mh-Z.chair*0.9-40)<=8,distOk=Z.d>=50&&Z.d<=70,elbOk=Math.abs(Z.chair-45)<=4;
+ const fx=120,head=170-Z.chair*0.9-40;
+ $("#view").innerHTML=`<div class="two"><div class="card"><h3>📱 Налаштування телефона</h3>
+  <label class="tg"><span>🌙 Режим сну<small>телефон мовчить, екран сірий</small></span><span class="sw"><input type="checkbox" data-z="bedOn"${Z.bedOn?" checked":""}><i></i></span></label>
+  <label class="tg"><span>Відбій / підйом</span><span><input type="time" data-z="bed" value="${Z.bed}"> – <input type="time" data-z="wake" value="${Z.wake}"></span></label>
+  <label class="tg"><span>🟠 Нічний режим екрана<small>тепле світло без синього з 21:00</small></span><span class="sw"><input type="checkbox" data-z="night"${Z.night?" checked":""}><i></i></span></label>
+  <label class="tg"><span>⏳ Ліміт на ігри й соцмережі<small>скільки хвилин на день</small></span><span class="sw"><input type="checkbox" data-z="lim"${Z.lim?" checked":""}><i></i></span></label>
+  ${Z.lim?`<div class="sl">Ліміт: <b>${Z.lt} год</b><input type="range" data-z="lt" min="0.5" max="6" step="0.5" value="${Z.lt}"></div>`:""}
+  <label class="tg"><span>🎯 Режим «Фокус» 15:00–18:00<small>сповіщення з ігор і соцмереж приходять потім</small></span><span class="sw"><input type="checkbox" data-z="focus"${Z.focus?" checked":""}><i></i></span></label>
+  <label class="tg"><span>👀 Нагадування «20‑20‑20»<small>кожні 20 хв — 20 с дивитися на 6 м удалину</small></span><span class="sw"><input type="checkbox" data-z="r20"${Z.r20?" checked":""}><i></i></span></label>
+  <div class="met"><div class="${sleep>=8?"ok":"bad"}">Сон<b>${sleep.toFixed(1)} год</b></div><div class="${ent<=2?"ok":"bad"}">Ігри й соцмережі<b>${ent} год/день</b></div><div class="${eyes>=70?"ok":"bad"}">Комфорт для очей<b>${eyes}/100</b></div><div class="${dist<=3?"ok":"bad"}">Відволікань за домашкою<b>${dist}</b></div></div></div>
+  <div class="card"><h3>🪑 Робоче місце</h3><svg class="ch" viewBox="0 0 360 230"><rect x="0" y="200" width="360" height="6" fill="#adb5bd"/>
+   <rect x="${fx+Z.d*1.6}" y="125" width="10" height="75" fill="#868e96"/><rect x="${fx+Z.d*1.6-60}" y="118" width="140" height="8" fill="#495057"/>
+   <rect x="${fx+Z.d*1.6+14}" y="${170-Z.mh}" width="12" height="${Z.mh-40}" fill="#495057"/><rect x="${fx+Z.d*1.6+4}" y="${120-Z.mh+28}" width="8" height="70" rx="2" fill="${monOk?"#2b8a3e":"#e03131"}"/>
+   <rect x="${fx-30}" y="${200-Z.chair}" width="50" height="8" fill="#5f3dc4"/><rect x="${fx-6}" y="${208-Z.chair}" width="6" height="${Z.chair-8}" fill="#5f3dc4"/>
+   <circle cx="${fx}" cy="${head}" r="14" fill="#ffd8a8"/><line x1="${fx}" y1="${head+14}" x2="${fx}" y2="${196-Z.chair}" stroke="#1c7ed6" stroke-width="10" stroke-linecap="round"/>
+   <line x1="${fx}" y1="${head+30}" x2="${fx+30}" y2="${head+54}" stroke="#1c7ed6" stroke-width="7" stroke-linecap="round"/><line x1="${fx+30}" y1="${head+54}" x2="${fx+Z.d*1.6-30}" y2="${Math.min(head+56,116)}" stroke="${elbOk?"#2b8a3e":"#e03131"}" stroke-width="6" stroke-linecap="round"/>
+   <line x1="${fx+12}" y1="${head}" x2="${fx+Z.d*1.6+8}" y2="${120-Z.mh+34}" stroke="${monOk?"#2b8a3e":"#e03131"}" stroke-dasharray="4 4"/>
+   <text x="10" y="20" font-size="12" font-weight="800" fill="${monOk?"#2b8a3e":"#e03131"}">${monOk?"✓ екран на рівні очей":"✗ дивишся вгору чи вниз — болить шия"}</text>
+   <text x="10" y="38" font-size="12" font-weight="800" fill="${distOk?"#2b8a3e":"#e03131"}">${distOk?"✓ відстань до екрана "+Z.d+" см":"✗ відстань "+Z.d+" см (треба 50–70)"}</text>
+   <text x="10" y="56" font-size="12" font-weight="800" fill="${elbOk?"#2b8a3e":"#e03131"}">${elbOk?"✓ лікті під кутом ~90°":"✗ лікті задрані чи опущені — зміни висоту стільця"}</text></svg>
+  <div class="sl">Висота стільця: <b>${Z.chair} см</b><input type="range" data-z="chair" min="30" max="60" value="${Z.chair}"></div>
+  <div class="sl">Висота монітора: <b>${Z.mh} см</b><input type="range" data-z="mh" min="50" max="110" value="${Z.mh}"></div>
+  <div class="sl">Відстань до екрана: <b>${Z.d} см</b><input type="range" data-z="d" min="25" max="90" value="${Z.d}"></div></div></div>`;
+ Object.assign(Z,{sleep,ent,eyes,dist,monOk,distOk,elbOk});
+ document.querySelectorAll("[data-z]").forEach(x=>x.onchange=()=>{const k=x.dataset.z;Z[k]=x.type==="checkbox"?x.checked:x.type==="time"?x.value:+x.value;KIT.touch();save()})}
+/* ================= каркас ================= */
+function fresh(){return{k:{rules:[],S:null,runs:0,hist:[],at:48},m:{wire:{},code:{},flash:{},ok:{},proj:"lamp",env:{light:600,temp:22,motion:false},ser:[">>> ESP32 готова. Під'єднай деталі й завантаж скетч."],seen:{},out:{}},
+ a:{lab:{},model:null,tested:false,extra:false,trains:0,hist:[],fk:{},fChk:null},z:{bedOn:false,bed:"23:30",wake:"06:45",night:false,lim:false,lt:3,tt:5,focus:false,r20:false,chair:36,mh:60,d:35}}}
+function draw(){const k=KIT.set;if(k==="kontur")vKontur();else if(k==="mk"){tickMk();vMk()}else if(k==="ai")vAi();else vZd()}
+function save(){KIT.store(R);draw();KIT.refresh()}
+const SETS={
+ kontur:{name:"Т1. Моніторинг і керування: розумний клас",cls:9,norm:15,story:"Клас Кібербази оснащено датчиками й виконавчими пристроями. Напиши правила «ЯКЩО датчик — ТО дія», прожени симуляцію доби й подивися на графіку, чи тримається комфорт, чи не світить світло дарма, чи політа рослина і чи спрацює сирена, коли на кухні з'явиться дим о 18:20.",
+  tasks:[
+  {t:"Додай правило: коли <b>температура &lt; 20</b> — увімкнути обігрівач. Прожени добу.",ok:()=>km()&&R.k.rules.some(r=>r.s==="temp"&&r.op==="<"&&r.a==="heater"&&+r.on===1)},
+  {bit:{say:"Обігрівач, що вмикається за таймером о 6:00, — теж система зі зворотним зв'язком.",ok:false,why:"Таймер не знає, яка температура в кімнаті: це відкритий контур. Зворотний зв'язок — коли система вимірює результат датчиком і коригує дію."},t:"<b>Закрий контур</b>: додай правило вимкнення, щоб температура трималася <b>20–23 °C ≥ 85%</b> доби.",ok:()=>km()&&km().band>=85},
+  {t:"Світло вмикається лише коли <b>темно І є рух</b> (дарма ≤ 30 хв, бракувало ≤ 20 хв).",hint:"умова «+ І»: освітленість < 100 І рух = 1",ok:()=>km()&&km().needless<=30&&km().missed<=20},
+  {t:"Автополив: вологість ґрунту в межах <b>30–60%</b> не менше <b>90%</b> доби.",hint:"увімкнути при < 35, вимкнути при > 55",ok:()=>km()&&km().soil>=90},
+  {t:"Пожежна безпека: при <b>димі</b> — сирена й push-сповіщення не пізніше ніж за <b>10 хв</b>.",ok:()=>km()&&km().alarm!=null&&km().alarm<=10},
+  {t:"Усе одночасно і за енергії <b>≤ 30 кВт·год</b> на добу.",ok:()=>{const m=km();return m&&m.band>=85&&m.needless<=30&&m.missed<=20&&m.soil>=90&&m.alarm!=null&&m.alarm<=10&&m.kwh<=30}}]},
+ mk:{name:"Т2. Мікроконтролер ESP32: датчики й виконавці",cls:9,norm:15,story:"ESP32 — маленький комп'ютер на одній платі з Wi‑Fi. Під'єднай датчики до правильних пінів (аналогові, цифрові, ШІМ), заповни скетч, завантаж у Flash і перевір пристрій повзунками.",
+  tasks:[
+  {t:"Під'єднай <b>датчик освітлення</b> до аналогового входу, а <b>світлодіод</b> — до піна з ШІМ.",ok:()=>R.m.wire.ldr&&PINS[R.m.wire.ldr].t==="an"&&R.m.wire.led&&PINS[R.m.wire.led].t==="pwm"},
+  {t:"Заповни скетч <b>«Нічник»</b> і завантаж його на плату без помилок.",ok:()=>R.m.flash.lamp},
+  {t:"Перевір нічник повзунком: у темряві світлодіод <b>світить</b>, удень — <b>гасне</b>.",ok:()=>R.m.ok.lamp},
+  {bit:{say:"Після вимкнення живлення програма з мікроконтролера зникає.",ok:false,why:"Програма зберігається у Flash — постійній пам'яті, тому працює й після перезапуску. Зникають лише дані в RAM."},t:"<b>Сигналізація</b>: датчик руху → цифровий вхід, зумер → вихід; скетч і перевірка — має прийти <b>push через Wi‑Fi</b>.",ok:()=>R.m.ok.guard},
+  {t:"<b>Автокватирка</b>: датчик температури + сервопривід; відчиняється, коли жарко, і зачиняється, коли прохолодно.",ok:()=>R.m.ok.vent}]},
+ ai:{name:"Т3. Штучний інтелект: навчи робота-сортувальника",cls:9,norm:15,story:"Робот на сміттєсортувальній станції має відрізняти пластик, скло й папір за двома ознаками: прозорість і вага. Модель машинного навчання (метод k найближчих сусідів) вчиться на прикладах, які розмітиш ти. Перевір її на нових предметах, знайди упередженість у даних і галюцинації чат-бота.",
+  tasks:[
+  {t:"Розміть <b>усі 12</b> навчальних предметів (правильно щонайменше 11).",ok:()=>labelsGood()>=11&&Object.values(R.a.lab).filter(Boolean).length===12},
+  {t:"Навчи модель і перевір її на нових предметах.",ok:()=>R.a.hist.length>0},
+  {bit:{say:"Якщо модель помиляється, винен лише алгоритм, а не дані.",ok:false,why:"Модель знає лише те, що є в навчальних даних. Немає прикладів важкого пластику — вона вирішить, що все важке є склом. Це упередженість даних."},t:"Знайди помилку моделі на <b>великій пластиковій каністрі</b> й виправ її <b>різноманітнішими даними</b>: точність <b>100%</b>.",ok:()=>R.a.hist.some(h=>h.extra&&h.a===TEST.length)},
+  {t:"Познач <b>галюцинації</b> чат-бота про історію ШІ й перевір факти.",ok:()=>R.a.fChk===true}]},
+ zdorovia:{name:"Т4. Цифрові пристрої та здоров'я",cls:9,norm:10,story:"Дев'ятикласник спить 6 годин, сидить у телефоні 5 годин на день, а за ноутбуком — скрючившись на низькому стільці. Налаштуй телефон і робоче місце так, щоб технології допомагали, а не шкодили.",
+  tasks:[
+  {t:"Увімкни <b>режим сну</b> й налаштуй відбій і підйом так, щоб сну було <b>≥ 8 годин</b>.",ok:()=>R.z.bedOn&&R.z.sleep>=8},
+  {bit:{say:"Синє світло екрана ввечері допомагає швидше заснути.",ok:false,why:"Навпаки: синє світло пригнічує мелатонін — гормон сну. Тому ввечері вмикають нічний режим."},t:"Увімкни <b>нічний режим</b> екрана.",ok:()=>R.z.night},
+  {t:"Ігри й соцмережі — <b>не більше 2 годин</b> на день.",ok:()=>R.z.lim&&R.z.lt<=2},
+  {t:"Увімкни <b>«Фокус»</b> на час домашки й нагадування <b>«20‑20‑20»</b> для очей.",ok:()=>R.z.focus&&R.z.r20},
+  {t:"Налаштуй робоче місце: <b>екран на рівні очей</b>, <b>50–70 см</b> до екрана, <b>лікті ~90°</b>.",ok:()=>R.z.monOk&&R.z.distOk&&R.z.elbOk}]}
+};
+KIT.start({id:"rozum",title:"РозумЛаб",sub:"розумні пристрої · ESP32 · ШІ · здоров'я",cls:9,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh();hand=null;draw()}});
+</script>
+</body></html>

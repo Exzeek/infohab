@@ -84,7 +84,7 @@ function draw(){const r=st();$("#algs").innerHTML=Object.entries(ALG).map(([k,v]
   if($("#again"))$("#again").onclick=()=>{S.runs[alg]=init(DATA[S.cur==="a"?"b":"c"]);S.cur=S.cur==="a"?"b":"a";msg("");save()};
   extra()}
 function extra(){const e=$("#extra"),R=S.runs;
-  if(S.set==="k9"||S.set==="k8c"){e.innerHTML=`<h3 style="margin:0 0 8px">Порівняй алгоритми</h3><table class="cmp"><tr><th></th>${Object.values(ALG).map(v=>`<th>${v.n}</th>`).join("")}</tr>
+  if(S.set==="k9"||S.set==="k8c"||S.set==="k9c"){e.innerHTML=`<h3 style="margin:0 0 8px">Порівняй алгоритми</h3><table class="cmp"><tr><th></th>${Object.values(ALG).map(v=>`<th>${v.n}</th>`).join("")}</tr>
    <tr><td>порівнянь</td>${Object.keys(ALG).map(k=>`<td>${R[k]?.done?R[k].cmp:"—"}</td>`).join("")}</tr><tr><td>обмінів</td>${Object.keys(ALG).map(k=>`<td>${R[k]?.done?R[k].sw:"—"}</td>`).join("")}</tr></table>
    <div class="pred" style="margin-top:12px"><label>Скільки порівнянь зробить бульбашка для 10 чисел за найгіршого випадку (усі проходи)? <input id="p1" inputmode="numeric" value="${S.p1||""}"></label>
    <label>Який алгоритм зробив найменше обмінів на твоїх даних? <select id="p2"><option value="">—</option>${Object.entries(ALG).map(([k,v])=>`<option value="${k}" ${S.p2===k?"selected":""}>${v.n}</option>`).join("")}</select></label></div>`;
@@ -111,12 +111,22 @@ const SETS={
   {t:"Відсортуй <b>вставками</b> без жодної помилки.",ok:()=>S.runs.insert?.done&&S.runs.insert.err===0},
   {t:"Порахуй, скільки порівнянь зробить бульбашка для 10 чисел у найгіршому випадку. Впиши під таблицею.",hint:"9 + 8 + … + 1",ok:()=>S.p1==="45"},
   {t:"Визнач за таблицею, який алгоритм зробив <b>найменше обмінів</b>.",ok:()=>{const R=S.runs;if(!["bubble","select","insert"].every(k=>R[k]?.done))return false;const m=Math.min(...["bubble","select","insert"].map(k=>R[k].sw));return S.p2&&R[S.p2].sw===m}}]},
- k9:{name:"9 клас: три алгоритми",cls:9,norm:14,story:"У кав'ярні «Байт» треба впорядкувати замовлення за часом приготування. Порівняй три алгоритми на тих самих даних і зроби висновок, який ефективніший.",tasks:[
+ k9a:{name:"9 клас: сортування вставками",cls:9,lvl:1,norm:8,story:"Сортування вставками схоже на те, як ти впорядковуєш карти в руці: береш наступну й вставляєш на своє місце.",tasks:[
+  {bit:{say:"Під час сортування вставками ліва частина масиву завжди вже впорядкована.",ok:true,why:"Так! Кожен новий елемент вставляють у вже відсортовану ліву частину."},t:"Відсортуй дані <b>вставками</b> до кінця.",ok:()=>S.runs.insert?.done},
+  {t:"Відсортуй ті самі дані <b>бульбашкою</b>.",ok:()=>S.runs.bubble?.done},
+  {t:"Відсортуй вставками ще й <b>«Нові числа»</b> не більше ніж з 1 помилкою.",ok:()=>S.runs.insert?.done&&S.runs.insert.orig.join()!==DATA.a.join()&&S.runs.insert.err<=1}]},
+ k9:{name:"9 клас: три алгоритми",cls:9,lvl:2,norm:14,story:"У кав'ярні «Байт» треба впорядкувати замовлення за часом приготування. Порівняй три алгоритми на тих самих даних і зроби висновок, який ефективніший.",tasks:[
   {t:"Відсортуй дані <b>бульбашкою</b>.",ok:()=>S.runs.bubble?.done},
   {t:"Відсортуй ті самі дані <b>вибором</b>.",ok:()=>S.runs.select?.done},
   {t:"Відсортуй ті самі дані <b>вставками</b>.",ok:()=>S.runs.insert?.done},
   {t:"Скільки порівнянь у бульбашки для 10 чисел у найгіршому випадку? Впиши під таблицею.",hint:"9 + 8 + … + 1",ok:()=>S.p1==="45"},
-  {t:"Визнач за таблицею, який алгоритм зробив найменше обмінів.",ok:()=>{const R=S.runs;if(!["bubble","select","insert"].every(k=>R[k]?.done))return false;const m=Math.min(...["bubble","select","insert"].map(k=>R[k].sw));return S.p2&&R[S.p2].sw===m}}]}
+  {t:"Визнач за таблицею, який алгоритм зробив найменше обмінів.",ok:()=>{const R=S.runs;if(!["bubble","select","insert"].every(k=>R[k]?.done))return false;const m=Math.min(...["bubble","select","insert"].map(k=>R[k].sw));return S.p2&&R[S.p2].sw===m}}]},
+ k9c:{name:"9 клас: майстер алгоритмів",cls:9,lvl:3,norm:18,story:"Рівень майстра: натисни «Нові числа» й відсортуй НОВИЙ набір трьома алгоритмами без жодної помилки, а потім зроби висновки з таблиці.",tasks:[
+  {t:"<b>Бульбашкою</b> на нових числах — без жодної помилки.",ok:()=>{const r=S.runs.bubble;return r?.done&&r.err===0&&r.orig.join()!==DATA.a.join()}},
+  {t:"<b>Вибором</b> на нових числах — без жодної помилки.",ok:()=>{const r=S.runs.select;return r?.done&&r.err===0&&r.orig.join()!==DATA.a.join()}},
+  {t:"<b>Вставками</b> на нових числах — без жодної помилки.",ok:()=>{const r=S.runs.insert;return r?.done&&r.err===0&&r.orig.join()!==DATA.a.join()}},
+  {t:"Скільки порівнянь у бульбашки для 10 чисел у найгіршому випадку? Впиши під таблицею.",ok:()=>S.p1==="45"},
+  {bit:{say:"Алгоритм, що зробив найменше обмінів, завжди найшвидший.",ok:false,why:"Швидкість залежить і від порівнянь, а не лише від обмінів. Вибором робить мало обмінів, але завжди багато порівнянь."},t:"Визнач за таблицею, який алгоритм зробив <b>найменше обмінів</b>.",ok:()=>{const R=S.runs;if(!["bubble","select","insert"].every(k=>R[k]?.done))return false;const m=Math.min(...["bubble","select","insert"].map(k=>R[k].sw));return S.p2&&R[S.p2].sw===m}}]}
 };
 KIT.start({id:"sortuvannia",title:"Алгоритми сортування",sub:"крок за кроком",cls:9,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);S=d||{set:k,cur:"a",err:0,runs:{bubble:init(DATA.a),select:init(DATA.a),insert:init(DATA.a)}};S.set=k;alg="bubble";msg("");draw();if(!d)save()}});
 </script>

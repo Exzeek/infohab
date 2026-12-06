@@ -24,7 +24,7 @@ for c, u in codes.items():
 lessons = sorted(p for p in glob.glob(os.path.join(ROOT, "a/*/index.html"))
                  if "window.MISSION" in open(p, encoding="utf-8").read())
 envs = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "seredovyshcha/*/index.html")))
-pages = ["/", "/pult/", "/klas/", "/vse/", "/konstruktor/", "/seredovyshcha/", "/vchyteliu/"]
+pages = ["/", "/pult/", "/klas/", "/vse/", "/konstruktor/", "/seredovyshcha/", "/vchyteliu/", "/ktp/", "/ktp/5/", "/ktp/6/", "/ktp/7/", "/ktp/8/", "/ktp/9/"] + ["/ktp/%s/%s/" % (k, a) for a, v in json.load(open("site/ktp_authors.json")).items() for k in v["k"]]
 
 IGNORE = re.compile(r"goatcounter|gc\.zgo\.at|firebase|googleapis|pyodide|Failed to fetch|NetworkError|Load failed", re.I)
 

@@ -27,3 +27,4 @@ python3 /home/claude/infohab/tools/env_index.py
 python3 /home/claude/infohab/tools/og_apply.py
 python3 /home/claude/infohab/tools/fonts_apply.py
 python3 /home/claude/infohab/tools/sitemap_lastmod.py
+python3 /home/claude/infohab/tools/ktp_data.py >/dev/null && python3 /home/claude/infohab/tools/ktp_authors.py >/dev/null && python3 /home/claude/infohab/tools/ktp_pages.py >/dev/null

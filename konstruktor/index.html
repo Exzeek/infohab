@@ -171,6 +171,7 @@ function imp(){const m=/d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try
  L={n:d.n||"",k:d.k||"",id:null,b:(d.b||[]).map(x=>x[0]==="_"?Object.assign({o:x[3]||"",m:x[1]||5,t:x[2]||""},x[4]?{u:x[4]}:{}):{i:x[0],m:x[1]||10,t:x[2]||""})};save();history.replaceState(null,"",location.pathname);toast("Урок відкрито для редагування")}catch(e){toast("Не вдалося прочитати урок з посилання")}}
 Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[])]).then(([j,rd])=>{CAT=j;j.forEach(x=>BY[x.i]=x);READY=rd;
  const ks=new Set(rd.map(x=>String(x.k)));[...$("#rk").options].forEach(o=>{if(o.value&&!ks.has(o.value))o.remove()});
+ if(location.hash==="#ready"){const R=document.getElementById("ready");if(R){R.open=true;setTimeout(()=>R.scrollIntoView({block:"start"}),50)}}
  const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=/[#&]go=1/.test(location.hash);imp();
  if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1])){if(go){location.href="/pult/#d="+b64e(JSON.stringify(data()));return}toast("Готовий урок відкрито")}}
  else if(!L.b.length)$("#ready").open=true;

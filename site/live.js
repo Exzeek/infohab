@@ -34,7 +34,7 @@ function stream(path,cb){var es=null,stop=false;
 var last="",lastT=0,timer=null,extra={};
 function me(){return ls("live")}
 function page(){var t=document.title.split(" — ")[0].split(" | ")[0];return t.slice(0,80)}
-function norm(u){try{var x=new URL(u,location.origin);return x.pathname.replace(/\/?$/,"/")+x.search}catch(e){return u}}
+function norm(u){try{var x=new URL(u,location.origin);x.searchParams.delete("povtor");return x.pathname.replace(/\/?$/,"/")+x.search}catch(e){return u}}
 function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.pathname.replace(/\/?$/,"/"),i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url)===here)return i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url).split("?")[0]===hp&&!/\?/.test(norm(T[i].url)))return i;return -1}

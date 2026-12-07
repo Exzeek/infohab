@@ -46,7 +46,7 @@
 .newb>span{font-size:18px}.newb p{margin:0;flex:1 1 220px}.newb .nb-go{background:#c2255c;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;text-decoration:none;font-size:14px}
 .newb button{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1b1e28}.newb .nb-x{border:0;background:none;font-size:18px;padding:4px 8px}
 @media (prefers-color-scheme:dark){.newb{border-color:#2c3040}.newb .nb-go{background:#f06595;color:#1b1e28}.newb button{background:#1b1e28;color:#eef0f5;border-color:#2c3040}}
-.tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}.codebox .newb button,.codebox .newb .nb-fb{font:700 13px Nunito,sans-serif;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:auto;height:auto}.codebox .newb .nb-x{border:0;background:none;font-size:16px;padding:2px 6px}
+.tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}:is(.codebox,.tdoor) .newb button,:is(.codebox,.tdoor) .newb .nb-fb{font:700 13px Nunito,sans-serif;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:auto;height:auto}:is(.codebox,.tdoor) .newb .nb-x{border:0;background:none;font-size:16px;padding:2px 6px}
 .slgrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.slgrp summary{cursor:pointer;font-weight:800;list-style:none;display:flex;gap:6px;align-items:center}.slgrp summary::-webkit-details-marker{display:none}.slgrp summary b{background:var(--c);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}.slgrp summary span{margin-left:auto;color:var(--muted)}.slgrp[open] summary span{transform:rotate(180deg)}
 .slg{display:grid;gap:4px;margin-top:8px;max-height:340px;overflow:auto}.slg a{display:block;padding:6px 9px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}.slg a:hover{border-color:var(--c)}
 article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--c);padding:6px 2px;list-style:none}.moregrp summary::-webkit-details-marker{display:none}.moregrp[open] summary{display:none}.moregrp{display:grid;gap:inherit}
@@ -231,6 +231,13 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 :root[data-theme=dark] .golink .copy{color:#11141b}
 @media (max-width:520px){.golink{padding:16px;gap:12px}.golink .art{display:none}.golink .gl-t{flex:1 1 100%}.golink b{font-size:30px;overflow-wrap:normal;white-space:nowrap}}
 /* віконце коду */
+.doors{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-top:14px}.doors .codebox{margin-top:0}
+.tdoor{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:14px 18px}
+.tdoor .tdh{font:800 20px/1.2 var(--f-display);color:var(--ink)}.tdoor small{font:600 14px/1.35 var(--f-body);color:var(--muted)}
+.tdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}.tdb a,.tdb button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px var(--f-body);text-decoration:none;cursor:pointer}
+.tdb .tdp{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:760px){.doors{grid-template-columns:1fr}}.doors[hidden]{display:none}
+@media (max-width:520px){.htot,.hstat{display:none}}
 .codebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--accent);border-radius:22px;padding:14px 18px;margin-top:12px}
 .codebox label{font:800 20px/1.2 var(--f-display);color:var(--ink);flex:1 1 220px}
 .codebox label small{display:block;font:600 14px/1.35 var(--f-body);color:var(--muted);margin-top:3px}
@@ -267,6 +274,23 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     </div>
   </header>
 
+  <div class="doors">
+  <div class="codebox" role="search">
+      <label for="codeIn">🎒 Я учень<small><b>Введи код, який дав учитель.</b> 3 цифри — урок, 4 — гра чи середовище, 5 — живий урок на екрані. <a href="kody/">Усі коди</a></small></label>
+      <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
+      <div class="msg" id="codeMsg" role="status"></div>
+    </div>
+    <div class="tdoor" aria-label="Для вчителя">
+      <b class="tdh">🧑‍🏫 Я вчитель</b>
+      <small>Готовий урок до кожної теми — відкрили й провели. Учні входять за кодом, ви бачите прогрес наживо.</small>
+      <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
+      <div class="tdb">
+        <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
+        <a href="/pult/">📡 Пульт уроку</a>
+        <button type="button" id="tdAll">🧰 Усі інструменти</button>
+      </div>
+    </div>
+  </div>
   <section class="tpan" id="tpan" hidden aria-label="Інструменти вчителя">
     <a class="tp" href="/pult/"><span>📡</span><b>Пульт уроку</b><small>Учні входять за кодом — бачите прогрес кожного наживо</small></a>
     <a class="tp" href="/konstruktor/"><span>🧩</span><b>Конструктор уроку</b><small>Зберіть заняття з блоків, проведіть на екрані з таймером</small></a>
@@ -283,12 +307,6 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <div class="qrov" id="qrov" hidden role="dialog" aria-label="Адреса сайту для учнів"><div><div class="qr" id="qr" role="img" aria-label="QR-код адреси сайту"></div><b id="glAddr">urokinfo.com.ua</b><p>Відкрий сайт і введи код уроку вгорі сторінки</p><button type="button" id="qrClose">Закрити</button></div></div>
 
 
-  <div class="codebox" role="search">
-    <label for="codeIn">Маєш код уроку чи гри?<small>3 цифри — урок (827 = 8 клас, тема 27), 4 цифри — гра, середовище чи проєкт, 5 цифр — живий урок, який учитель показав на екрані. <a href="kody/">Усі коди</a></small></label>
-    <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
-    <div class="msg" id="codeMsg" role="status"></div>
-    <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
-  </div>
   <a class="liveban" id="liveBan" href="https://script.google.com/macros/s/AKfycbztFLbTQFgylh9B6Huokdc215jvFbO__SL2QS5vMfdMe3-HLtRAT-PJhF2RPOCPrnVU/exec" target="_blank" rel="noopener" hidden>
     <span class="lb-ic" aria-hidden="true">🏆</span>
     <span class="lb-t"><b>Живий рейтинг класу</b><small>На великий екран без входу в акаунт · оновлення кожні 15 с</small></span>
@@ -1485,7 +1503,7 @@ function render(){
   $("#m-t").setAttribute("aria-pressed",st.mode==="t");
   $("#liveBan").hidden = st.mode!=="t";
   $("#tpan").hidden = st.mode!=="t";
-  document.querySelector(".codebox").hidden = st.mode==="t";
+  document.querySelector(".codebox").hidden = st.mode==="t";{const d=document.querySelector(".doors");if(d)d.hidden=st.mode==="t"}
   try{const H=JSON.parse(localStorage.getItem("ui-hist")||"[]").slice(0,4);const sp=$("#span");sp.hidden=st.mode==="t"||!H.length;
     sp.innerHTML=H.length?`<h2>Продовжити, де зупинився</h2><ul>${H.map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a></li>`).join("")}</ul>`:""}catch(e){}
   $("#lead").innerHTML=st.mode==="s"
@@ -1568,7 +1586,7 @@ else if(/^\d{5}$/.test(c)){location.href="klas/?c="+c}
 else m.textContent=c?"Такого коду немає. Перевір цифри або відкрий «Усі коди».":"Введи код з 3 або 4 цифр."});})();
 $("#tpQr").onclick=()=>{$("#qrov").hidden=false;$("#qrClose").focus()};$("#qrClose").onclick=()=>{$("#qrov").hidden=true};$("#qrov").onclick=e=>{if(e.target.id==="qrov")$("#qrov").hidden=true};addEventListener("keydown",e=>{if(e.key==="Escape")$("#qrov").hidden=true});
 $("#m-s").onclick=()=>setMode("s");
-$("#m-t").onclick=()=>setMode("t");
+$("#m-t").onclick=()=>setMode("t");{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");$("#tpan").scrollIntoView({behavior:"smooth",block:"start"})}}
 $("#q").oninput=e=>{st.q=e.target.value;render()};
 addEventListener("hashchange",()=>{const j=fromHash();if(j){st.q="";$("#q").value=""}render();if(j)goTo(j)});
 if(st.mode==="s"&&(st.k==="arch"||st.k==="gal"))st.k="all";

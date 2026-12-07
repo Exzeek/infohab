@@ -58,7 +58,7 @@ try{D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g
 function fail(t){$("#stu").innerHTML=`<div class="err"><h1>Урок не знайдено</h1><p>${t}</p><p><a class="btn" href="/">На головну</a> <a class="btn" href="/konstruktor/">Зібрати урок</a></p></div>`;document.body.classList.remove("t")}
 if(!D||!Array.isArray(D.b))fail("Посилання пошкоджене або неповне. Попросіть учителя надіслати його ще раз.");
 else fetch("/site/catalog.json").then(r=>r.json()).then(cat=>{const BY={};cat.forEach(x=>BY[x.i]=x);
- S=D.b.map(x=>x[0]==="_"?{own:1,ti:x[3]||"Етап уроку",m:x[1],t:x[2],y:"own"}:Object.assign({m:x[1],t:x[2]},BY[x[0]]||{gone:1,ti:"Матеріал недоступний"}));
+ S=D.b.map(x=>x[0]==="_"?{own:1,ti:x[3]||"Етап уроку",m:x[1],t:x[2],y:"own",u:/^\/[a-z0-9\/._-]*$/i.test(x[4]||"")?x[4]:""}:Object.assign({m:x[1],t:x[2]},BY[x[0]]||{gone:1,ti:"Матеріал недоступний"}));
  document.title=(D.n||"Урок")+" — urokinfo";document.documentElement.style.setProperty("--cc",CC[D.k]||"#c2255c");
  T?screen():student()}).catch(()=>fail("Не вдалося завантажити каталог. Перевірте інтернет і оновіть сторінку."));
 /* ---------- учень ---------- */
@@ -66,7 +66,7 @@ function student(){document.body.classList.remove("t");const done=ls.get(key,{})
  const n=vis.filter(([s,i])=>done[i]).length;
  $("#stu").innerHTML=`<div class="eb">${D.k?CN[D.k]+" · ":""}урок від учителя</div><h1>${esc(D.n||"Урок")}</h1>
  <div class="pg"><div class="bar"><i style="width:${vis.length?100*n/vis.length:0}%"></i></div>${n} з ${vis.length}</div>
- <ol class="st">${vis.map(([s,i],j)=>`<li class="s${done[i]?" done":""}" style="${s.k!=null?"--cc:"+CC[s.k]:""}"><span class="n"><span>${j+1}</span></span><div><b>${s.own?"":TI[s.y]+" "}${esc(s.ti)}</b>${s.l?`<small>${esc(s.l)}</small>`:""}<small>${s.m?s.m+" хв":""}${s.c?` · <span class="cd">код ${s.c}</span>`:""}</small></div>${s.own||s.gone?`<button class="mk" data-i="${i}">${done[i]?"Зроблено":"Готово"}</button>`:`<a class="go" href="${esc(s.u)}" target="_blank" rel="noopener" data-i="${i}">${done[i]?"Ще раз":"Відкрити"}</a>`}</li>`).join("")}</ol>
+ <ol class="st">${vis.map(([s,i],j)=>`<li class="s${done[i]?" done":""}" style="${s.k!=null?"--cc:"+CC[s.k]:""}"><span class="n"><span>${j+1}</span></span><div><b>${s.own?"":TI[s.y]+" "}${esc(s.ti)}</b>${s.l?`<small>${esc(s.l)}</small>`:""}<small>${s.m?s.m+" хв":""}${s.c?` · <span class="cd">код ${s.c}</span>`:""}</small></div>${(s.own&&!s.u)||s.gone?`<button class="mk" data-i="${i}">${done[i]?"Зроблено":"Готово"}</button>`:`<a class="go" href="${esc(s.u)}" target="_blank" rel="noopener" data-i="${i}">${done[i]?"Ще раз":"Відкрити"}</a>`}</li>`).join("")}</ol>
  <div class="tools"><button class="btn" id="tv">🖥️ Режим учителя</button><a class="btn" href="/konstruktor/${location.hash.replace(/&v=t/,"")}">✏️ Змінити урок</a></div>`;
  $("#stu").onclick=e=>{const a=e.target.closest("[data-i]");if(a){const d=ls.get(key,{});d[a.dataset.i]=1;ls.set(key,d);setTimeout(student,a.tagName==="A"?400:0)}};
  $("#tv").onclick=()=>{location.hash=location.hash.replace(/&v=t/,"")+"&v=t";location.reload()};

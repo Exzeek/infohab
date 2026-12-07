@@ -39,5 +39,26 @@ for x in C:
     b.append(['_', 5, 'Що нового? Що було складно? Де це знадобиться?', '🔁 Рефлексія'])
     out.append({'id': x['c'] or x['i'], 'k': x['k'], 's': x['s'], 'ti': x['ti'], 'l': x['l'],
                 'd': {'n': x['ti'] + ' — урок 45 хв', 'k': str(x['k']), 'b': b}})
+
+# 2–4 клас: острови (2), сторінки щоденника (3), зали музею (4) — гра на великий екран, без оцінок, урок 40 хв.
+import os
+MAPS = {2: ('N8nWk6s9qJxtMWec8NqHsV', 'Острів'), 3: ('Uwp87XtSAtqkAf14gCRYmR', 'Сторінка'), 4: ('6Y1an4szqVVtwZXv39sRtr', 'Зала')}
+for x in C:
+    if x['y'] != 'slides' or x['k'] not in MAPS: continue
+    aid, word = MAPS[x['k']]
+    m = re.match(word + r' (\d+) · (.*)', x['l'])
+    if not m: continue
+    num, ti = int(m.group(1)), m.group(2).strip()
+    page = f'/a/{aid}/t{num:02d}.html'
+    if not os.path.exists(R + page.lstrip('/')): continue
+    b = [['_', 3, 'Що ми дізналися минулого разу? 2–3 питання класу', '🎒 Початок: пригадуємо'],
+         [x['i'], 10, 'Показати на великому екрані; на слайді «Передбач» — спершу відповіді дітей'],
+         ['_', 15, 'Гра на великий екран: діти по черзі виходять до дошки, клас підказує. Без оцінок', f'🎮 {word} {num}: {ti}', page],
+         ['_', 2, 'Рухлива хвилинка', '🤸 Фізкультхвилинка'],
+         ['_', 5, 'Обговорення або завдання в зошиті за темою', '✍️ Обговорення / зошит'],
+         ['_', 5, 'Світлофор: зелений — зрозуміло, жовтий — є питання, червоний — потрібна допомога', '🔁 Рефлексія']]
+    out.append({'id': f'o{x["k"]}{num:02d}', 'k': x['k'], 's': x['s'], 'ti': ti, 'l': f'{word} {num} · гра на великий екран', 'screen': 1,
+                'd': {'n': f'{ti} — урок 40 хв', 'k': str(x['k']), 'b': b}})
+out.sort(key=lambda o: (o['k'], o['id']))
 json.dump(out, open(R + 'site/ready.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('ready', len(out), 'з середовищем', sum(1 for o in out if len(o['d']['b']) == 5))
+print('ready', len(out), '(2–4 кл:', sum(1 for o in out if o.get('screen')), ') з середовищем', sum(1 for o in out if not o.get('screen') and len(o['d']['b']) == 5))

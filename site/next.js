@@ -102,4 +102,34 @@ function run(Q){
     bs[0][0].focus()}
   document.body.appendChild(ov);step();
 }
+
+/* ---------- 💡 підказка після повторної помилки: картка-поняття, що найкраще пасує до завдання ---------- */
+(function(){
+  var seen=0,CNT={},SH={},tip=null;
+  function LL(){return window.L||(window.__LS&&window.__LS.L)}
+  function stems(t){return String(t||"").toLowerCase().replace(/[«»"'’.,:;!?()\[\]—–\-\/+=*%]/g," ").split(/\s+/).filter(function(w){return w.length>=4}).map(function(w){return w.slice(0,5)})}
+  function textOf(c){var L=LL(),n=parseInt(c.slice(1),10)-1;if(!L)return null;
+    if(c[0]==="В"&&L.ex&&L.ex[n]){var e=L.ex[n];return{t:[e.q,(e.o||[]).join(" "),(e.cats||[]).join(" "),(e.rows||[]).map(function(r){return r[0]}).join(" "),(e.hw||[]).join(" ")].join(" "),hw:e.hw}}
+    if(c[0]==="Л"&&L.mission&&L.mission.stages&&L.mission.stages[n]){var st=L.mission.stages[n];var x="";try{x=JSON.stringify(st).replace(/[{}\[\]"]/g," ")}catch(er){}return{t:(st.title||"")+" "+(st.how||"")+" "+x.slice(0,1500)}}
+    return null}
+  function best(T){var L=LL();if(!L||!L.cards||!T)return null;var S={};stems(T.t).forEach(function(w){S[w]=1});var b=null,bs=0;
+    L.cards.forEach(function(cd){var term=cd[0]||cd.t||"",def=cd[1]||cd.d||"",sc=0;stems(term).forEach(function(w){if(S[w])sc+=3});stems(def).forEach(function(w){if(S[w])sc+=1});if(sc>bs){bs=sc;b=[term,def]}});return bs>=2?b:null}
+  function show(c){var T=textOf(c),cd=best(T),L=LL();if(!cd&&!(T&&T.hw)&&!(L&&L.cards))return;
+    if(tip)tip.remove();css();
+    var nm=c[0]==="В"?"у вправі "+c.slice(1):"на етапі місії "+c.slice(1);
+    tip=el("div",{class:"unt",role:"status","aria-live":"polite"});
+    tip.appendChild(el("b",{text:"💡 Друга помилка "+nm+". Підказка:"}));
+    if(cd){var p=el("p");p.appendChild(el("strong",{text:cd[0]+" — "}));p.appendChild(document.createTextNode(cd[1]));tip.appendChild(p)}
+    else if(T&&T.hw&&T.hw.length)tip.appendChild(el("p",{text:"Слова-підказки: "+T.hw.join(", ")}));
+    else tip.appendChild(el("p",{text:"Зазирни у вкладку «Картки» — там усі поняття теми."}));
+    var x=el("button",{type:"button","aria-label":"Закрити підказку",text:"✕"});x.onclick=function(){tip.remove();tip=null};tip.appendChild(x);
+    document.body.appendChild(tip);clearTimeout(tip._h);var me=tip;me._h=setTimeout(function(){if(me.isConnected)me.remove()},15000)}
+  function css2(){if(document.getElementById("untCss"))return;var st=document.createElement("style");st.id="untCss";st.textContent=
+    ".unt{position:fixed;left:12px;bottom:84px;z-index:9997;max-width:min(420px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#1b1e28);border:3px solid var(--class,#ffb020);border-radius:18px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px #0003;font:600 16px/1.4 Nunito,system-ui,sans-serif"+(RM?"":";animation:untIn .25s ease-out")+"}"+
+    ".unt p{margin:6px 0 0}.unt button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;cursor:pointer}"+
+    "@keyframes untIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}@media print{.unt{display:none}}";document.head.appendChild(st)}
+  setInterval(function(){var W=window.__WR;if(!W||!W.length){if(W&&!W.length&&seen){seen=0;CNT={};SH={}}return}
+    if(W.length<seen){seen=0;CNT={};SH={}}
+    for(;seen<W.length;seen++){var c=W[seen]&&W[seen].c;if(!c||!/^[ВЛ]\d+$/.test(c))continue;CNT[c]=(CNT[c]||0)+1;if(CNT[c]===2&&!SH[c]){SH[c]=1;css2();show(c)}}},700);
+})();
 })();

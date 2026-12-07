@@ -1,5 +1,5 @@
 /* urokinfo service worker: сторінки — спершу мережа, потім кеш; файли сайту — з кешу з фоновим оновленням */
-const V="urokinfo-v8",CORE=["/","/vse/","/progres/","/vchyteliu/","/konstruktor/","/urok/","/yak-korystuvatysia/","/offline/","/site/nav.js","/site/app.js","/site/qrcode.js","/site/codes.json","/site/catalog.json","/favicon.svg","/manifest.webmanifest","/site/icon-192.png"];
+const V="urokinfo-v10",CORE=["/","/vse/","/progres/","/vchyteliu/","/konstruktor/","/urok/","/yak-korystuvatysia/","/offline/","/site/nav.js","/site/app.js","/site/qrcode.js","/site/codes.json","/site/catalog.json","/favicon.svg","/manifest.webmanifest","/site/icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=="urokinfo-off").map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

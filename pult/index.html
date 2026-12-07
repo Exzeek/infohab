@@ -79,15 +79,18 @@ function drawMeta(){try{hwBar()}catch(e){}const L=T(),c=typeof META.cur==="numbe
 function online(s,id){return !s.off&&(Date.now()-(SEEN[id]||0)<75000||Date.now()-(s.ts||0)<75000)}
 function cell(r){if(!r)return"";const e=r.e?`<small style="color:var(--bad);display:block;font-size:11px">${r.e} пом.</small>`:"";if(r.g)return r.g+e;if(r.t)return r.d+"/"+r.t+e;return '<span class="v">👁</span>'}
 function prog(s){const L=T(),R=s.r||{};if(!L.length)return s.t?s.d/s.t:0;let sum=0,n=0;L.forEach((t,i)=>{if(!t.url)return;n++;const x=R[i];if(x)sum+=x.g?1:x.t?x.d/x.t:0.5});return n?sum/n:0}
-function rows(){return Object.entries(ST).filter(([,s])=>s&&s.n).map(([id,s])=>({id,...s,on:online(s,id),p:prog(s)}))}
-function draw(){const R=rows(),L=T();R.sort((a,b)=>SORT==="n"?String(a.n).localeCompare(b.n,"uk"):SORT==="pg"?(a.ti??-1)-(b.ti??-1):SORT==="g"?(b.g||0)-(a.g||0):b.p-a.p);
+function gradable(){const L=T(),G=new Set();Object.values(ST).forEach(s=>{if(!s||!s.r)return;Object.entries(s.r).forEach(([j,x])=>{if(x&&x.g&&L[j])G.add(+j)})});return[...G].sort((a,b)=>a-b)}
+function fin(s,GI){const R=s.r||{},g=GI.map(j=>R[j]&&R[j].g).filter(Boolean);return g.length?{v:Math.round(10*g.reduce((a,b)=>a+b,0)/g.length)/10,n:g.length,of:GI.length}:null}
+function rows(){const GI=gradable();return Object.entries(ST).filter(([,s])=>s&&s.n).map(([id,s])=>{const f=fin(s,GI);return{id,...s,on:online(s,id),p:prog(s),fg:f}})}
+function draw(){const R=rows(),L=T();R.sort((a,b)=>SORT==="n"?String(a.n).localeCompare(b.n,"uk"):SORT==="pg"?(a.ti??-1)-(b.ti??-1):SORT==="g"?((b.fg?b.fg.v:b.g)||0)-((a.fg?a.fg.v:a.g)||0):b.p-a.p);
  const on=R.filter(r=>r.on).length,avg=R.length?Math.round(100*R.reduce((s,r)=>s+r.p,0)/R.length):0,G=[];R.forEach(r=>Object.values(r.r||{}).forEach(x=>x&&x.g&&G.push(x.g)));
  $("#stats").innerHTML=`<div><span>${R.length}</span>учнів</div><div><span>${on}</span>онлайн</div><div><span>${avg}%</span>середній прогрес</div><div><span>${G.length}</span>здано робіт</div><div><span>${G.length?(G.reduce((a,b)=>a+b,0)/G.length).toFixed(1):"—"}</span>середня оцінка</div>`;
- $("#th").innerHTML=`<tr><th data-s="n">Учень</th><th data-s="pg" class="h">Де зараз</th><th data-s="p">Прогрес</th>${L.map((t,i)=>`<th class="c" title="${esc(t.title)}">${i+1}</th>`).join("")}</tr>`;
+ const GN=gradable().length;
+ $("#th").innerHTML=`<tr><th data-s="n">Учень</th><th data-s="pg" class="h">Де зараз</th><th data-s="p">Прогрес</th>${L.map((t,i)=>`<th class="c" title="${esc(t.title)}">${i+1}</th>`).join("")}${GN>1?'<th class="c" data-s="g" title="Оцінка за урок: середня з оцінених завдань">Σ</th>':""}</tr>`;
  $("#th").querySelectorAll("th[data-s]").forEach(th=>th.onclick=()=>{SORT=th.dataset.s;draw()});
  $("#tb").innerHTML=R.length?R.map((r,i)=>`<tr><td class="nm"><span class="dot${r.on?" on":""}"></span>${HIDE?"Учень "+(i+1):esc(r.n)}</td><td class="h"><div class="pg" title="${esc(r.u)}">${r.ti>=0?"<b>"+(r.ti+1)+".</b> ":""}${esc(r.env?r.env+" · "+(r.set||""):r.pg)}${!(r.ti>=0)&&r.g?` · <b title="Оцінка за цю роботу">${r.g}/12</b>`:""}</div></td>
-  <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.p)}%"></i></div><b>${Math.round(100*r.p)}%</b></div></td>${L.map((t,j)=>{const x=(r.r||{})[j];return`<td class="c${x&&(x.g||x.t&&x.d===x.t)?" ok":""}">${cell(x)}</td>`}).join("")}</tr>`).join("")
-  :`<tr><td colspan="${3+L.length}" class="empty">Поки нікого. Покажіть учням код <b>${CODE}</b> — вони з'являться тут.</td></tr>`;
+  <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.p)}%"></i></div><b>${Math.round(100*r.p)}%</b></div></td>${L.map((t,j)=>{const x=(r.r||{})[j];return`<td class="c${x&&(x.g||x.t&&x.d===x.t)?" ok":""}">${cell(x)}</td>`}).join("")}${GN>1?`<td class="c" style="font-weight:900" title="${r.fg?"Середня з "+r.fg.n+" з "+r.fg.of+" оцінених завдань":""}">${r.fg?String(r.fg.v).replace(".",",")+(r.fg.n<r.fg.of?`<small style="display:block;font-size:11px;color:var(--bad)">${r.fg.n} з ${r.fg.of}</small>`:""):""}</td>`:""}</tr>`).join("")
+  :`<tr><td colspan="${3+L.length+(GN>1?1:0)}" class="empty">Поки нікого. Покажіть учням код <b>${CODE}</b> — вони з'являться тут.</td></tr>`;
  hard(R);try{const done=R.filter(r=>Object.values(r.r||{}).some(x=>x&&(x.g||x.d>0))).length;if(done>=5&&CODE&&!ls("ns-"+CODE)){ls("ns-"+CODE,1);window.UE&&UE(META.hw?"ev-hw-5plus":"ev-lesson-5plus",(META.lbl||"").slice(0,30))}}catch(e){}}
 let HSEL=null;
 (function(){const d=new Date(Date.now()+3*864e5);$("#due").value=d.toISOString().slice(0,10);$("#due").min=new Date().toISOString().slice(0,10);
@@ -167,7 +170,7 @@ $("#mode").onclick=()=>{const L=T();const i=L.findIndex(t=>t.url);setMeta({cur:t
 $("#tq").oninput=search;$("#tk").onchange=search;$("#lock").onclick=()=>setMeta({open:!META.open});
 $("#hide").onclick=()=>{HIDE=!HIDE;$("#hide").textContent=HIDE?"👁 Показати імена":"🙈 Сховати імена";draw()};
 $("#csv").onclick=()=>{const R=rows(),L=T(),q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
- const t="﻿"+["Учень","Прогрес %"].concat(L.map((x,i)=>(i+1)+". "+x.title)).map(q).join(";")+"\n"+R.map(r=>[r.n,Math.round(100*r.p)].concat(L.map((x,i)=>{const c=(r.r||{})[i];return !c?"":c.g?"оцінка "+c.g:c.t?c.d+"/"+c.t:"відкрив"})).map(q).join(";")).join("\n");
+ const GN=gradable().length,t="﻿"+["Учень","Прогрес %"].concat(L.map((x,i)=>(i+1)+". "+x.title)).concat(GN>1?["Оцінка за урок (середня)","Оцінених завдань зроблено"]:[]).map(q).join(";")+"\n"+R.map(r=>[r.n,Math.round(100*r.p)].concat(L.map((x,i)=>{const c=(r.r||{})[i];return !c?"":c.g?"оцінка "+c.g:c.t?c.d+"/"+c.t:"відкрив"})).concat(GN>1?[r.fg?String(r.fg.v).replace(".",","):"",r.fg?r.fg.n+" з "+r.fg.of:"0 з "+GN]:[]).map(q).join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="urok-"+CODE+".csv";a.click()};
 $("#end").onclick=async()=>{if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено. Спершу можна зберегти CSV."))return;
  try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid"};

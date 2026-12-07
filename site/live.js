@@ -66,11 +66,18 @@ function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location
   "#liveB .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}#liveB a{color:#fff;background:#ffffff33;border-radius:999px;padding:4px 10px;text-decoration:none;font-size:13px;white-space:nowrap}#liveB a.g{background:#fff;color:#1b1e28}"+
   "#liveN{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100000;width:min(520px,calc(100vw - 24px));background:#fff;color:#1b1e28;border:4px solid #2b8a3e;border-radius:20px;padding:16px 18px;font:16px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 18px 50px #0006;animation:lvIn .35s ease-out}"+
   "#liveN b{display:block;font:900 20px/1.25 Nunito,system-ui,sans-serif}#liveN p{margin:6px 0 12px;font-size:17px;font-weight:700}#liveN .r{display:flex;gap:8px;flex-wrap:wrap}#liveN .r a,#liveN .r button{flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;background:#eef0f5;color:#1b1e28}#liveN .r a{background:#2b8a3e;color:#fff}"+
-  "@media (max-width:640px){#liveB{bottom:76px;right:12px}#liveB .t{max-width:none;white-space:normal}}"+"@keyframes lvIn{from{transform:translate(-50%,-30px);opacity:0}}";document.head.appendChild(s)}
+  "@media (max-width:640px){#liveB{bottom:76px;right:12px}#liveB .t{max-width:none;white-space:normal}}"+"#liveB .mn{border:0;background:#ffffff33;color:#fff;border-radius:999px;min-width:36px;height:32px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;margin-left:auto}#liveB.m{right:auto;padding:6px 6px 6px 12px;border-radius:999px;opacity:.92}#liveB.m .t,#liveB.m a{display:none}#liveB.m .sh{display:inline}#liveB .sh{display:none;white-space:nowrap}"+"@keyframes lvIn{from{transform:translate(-50%,-30px);opacity:0}}";document.head.appendChild(s)}
   var b=document.getElementById("liveB");if(!b){b=document.createElement("div");b.id="liveB";b.setAttribute("role","status");document.body.appendChild(b)}
   b.className=warn?"w":"";b.innerHTML='<span class="t"></span>';b.firstChild.textContent=txt||("🟢 Урок "+L.code+" · "+L.name);
   if(link){var g=document.createElement("a");g.className="g";g.href=link.href;g.textContent=link.txt;b.appendChild(g)}
-  var o=document.createElement("a");o.href="#";o.textContent="вийти";o.onclick=function(e){e.preventDefault();if(confirm("Вийти з уроку "+L.code+"?"))leave()};b.appendChild(o)}
+  var o=document.createElement("a");o.href="#";o.textContent="вийти";o.onclick=function(e){e.preventDefault();if(confirm("Вийти з уроку "+L.code+"?"))leave()};b.appendChild(o);
+  var tx=txt||"",mm=tx.match(/(\d+\/\d+)/),sh=document.createElement("span");sh.className="sh";sh.textContent=warn?"⚠ Не те завдання":(mm?"📌 "+mm[1]:"🟢 Урок "+L.code);b.insertBefore(sh,b.firstChild);
+  var mn=document.createElement("button");mn.type="button";mn.className="mn";b.appendChild(mn);
+  function mini(){var v=false;try{v=sessionStorage.getItem("liveMin")==="1"}catch(e){}if(warn)v=false;b.classList.toggle("m",v);mn.textContent=v?"▴":"▾";mn.title=v?"Розгорнути":"Згорнути";mn.setAttribute("aria-label",v?"Розгорнути панель уроку":"Згорнути панель уроку");
+   try{document.body.style.paddingBottom=v?"":(b.offsetHeight+(innerWidth<=640?90:24))+"px"}catch(e){}}
+  mn.onclick=function(){var v=!b.classList.contains("m");try{sessionStorage.setItem("liveMin",v?"1":"0")}catch(e){}mini()};
+  try{if(sessionStorage.getItem("liveMin")===null&&innerWidth<=640&&!warn){clearTimeout(window.__lvAm);window.__lvAm=setTimeout(function(){try{if(sessionStorage.getItem("liveMin")===null){sessionStorage.setItem("liveMin","1");var x=document.getElementById("liveB");if(x){x.classList.add("m");var q=x.querySelector(".mn");if(q){q.textContent="▴";q.title="Розгорнути"}document.body.style.paddingBottom=""}}}catch(e){}},8000)}}catch(e){}
+  mini()}
 /* велике сповіщення згори: нове / змінене завдання */
 var ntm=null;
 function notice(title,sub,href,auto){var n=document.getElementById("liveN");if(n)n.remove();clearInterval(ntm);if(!document.body)return;
@@ -146,6 +153,12 @@ function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4
     join(F.c.value,F.n.value).then(function(){m.remove();badge();hookLesson();return meta(me().code).then(function(x){META=x;TI=taskIdx(x);drawBadge()})}).then(function(){deliver(row)})
     .catch(function(er){b.disabled=false;F.querySelector(".e").textContent=er&&er.message&&!/^db |^auth /.test(er.message)?er.message:"Немає зв'язку. Спробуй ще раз."})}}
 function relabel(){if(formOn())return;document.querySelectorAll('a[href*="'+FKEY+'"]').forEach(function(a){if(a.dataset.rl)return;a.dataset.rl=1;if(/форм/i.test(a.textContent))a.textContent="📤 Надіслати вчителю →";var p=a.closest("div,p,section");var box=p&&p.parentNode;[p,box].forEach(function(x){if(!x)return;x.querySelectorAll(".msg").forEach(function(m){if(/відкриється форма/i.test(m.textContent))m.textContent="Натисни кнопку й впиши код уроку або домашнього, який дав учитель."})})})}
+/* учень уже в Пульті: ім'я відоме — не питаємо вдруге */
+function fillSend(){if(formOn())return;var L=me(),n=document.getElementById("jName");if(!L||!L.name||!n||n.dataset.lv)return;if(!META&&Date.now()-(L.at||0)>6*3600e3)return;n.dataset.lv=1;
+  n.value=L.name;var c=document.getElementById("jCls");if(c&&!c.value.trim())c.value="—";
+  var row=n.closest(".f")||n.parentNode;if(row&&row!==document.body){row.style.display="none";var p=document.createElement("div");p.id="lvMe";p.style.cssText="font-weight:800;line-height:1.4";
+  p.textContent="✅ Ти в уроці "+L.code+" як «"+L.name+"». Оцінка сама потрапляє вчителю в Пульт — кнопка нижче лише надішле її ще раз.";row.parentNode.insertBefore(p,row)}}
+try{new MutationObserver(function(){fillSend()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 try{new MutationObserver(function(){relabel()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function intercept(u){if(formOn())return false;var row=rowOf(u);if(me())deliver(row);else ask(row);return true}
 addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href*="'+FKEY+'"]');if(!a)return;

@@ -152,4 +152,4 @@ $('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').oninput=e=>{st.q=e.target
 <script src="/site/nav.js" defer></script>
 </body></html>`;
 fs.writeFileSync('/home/claude/infohab/vse/index.html',html);
-{const seen=new Set(),out=CAT.filter(x=>!seen.has(x.i)&&seen.add(x.i));fs.writeFileSync('/home/claude/infohab/site/catalog.json',JSON.stringify(out));console.log('catalog',out.length,CAT.length)}console.log(total,cnt);
+{const seen=new Set(),out=CAT.filter(x=>!seen.has(x.i)&&seen.add(x.i));fs.writeFileSync('/home/claude/infohab/site/catalog.json',JSON.stringify(out));fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify({...cnt,cards:Object.values(cnt).reduce((a,b)=>a+b,0),items:out.length,codes:Object.keys(C).length}));console.log('catalog',out.length,CAT.length)}console.log(total,cnt);

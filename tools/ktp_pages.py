@@ -95,7 +95,7 @@ os.makedirs(ROOT + '/ktp', exist_ok=True)
 for k in ['5', '6', '7', '8', '9']:
     S = D[k]; L = build(S)
     ntop = sum(len(s['rows']) for s in S); nles = sum(1 for s in S for r in s['rows'] if r.get('les'))
-    title = f"Календарно-тематичне планування з інформатики {k} клас НУШ (Біос) {YEAR} — з готовими уроками"
+    title = f"КТП інформатика {k} клас НУШ {YEAR} (Біос) — з готовими уроками"
     desc = f"КТП з інформатики для {k} класу за підручником Біос: {ntop} тем, 35 або 70 годин, автоматичні дати, сторінки підручника й інтерактивний урок до кожної теми. Завантажте у Word чи Excel."
     ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "inLanguage": "uk",
           "educationalLevel": f"{k} клас", "learningResourceType": "Календарно-тематичне планування", "isAccessibleForFree": True,
@@ -127,7 +127,7 @@ for a in AU:
     for k in AU[a]['k']:
         L = build_author(a, k); n = sum(1 for x in L if x.get('kind'))
         nm = AU[a]['name']; sh = SHORT[a]
-        title = f"КТП з інформатики {k} клас НУШ ({sh}) {YEAR} — з готовими інтерактивними уроками"
+        title = f"КТП інформатика {k} клас НУШ {YEAR} ({sh})"
         desc = f"Календарно-тематичне планування з інформатики для {k} класу за модельною програмою {nm}: {n} год, автоматичні дати, до кожної теми — інтерактивний урок чи тренажер urokinfo. Word, Excel, друк."
         ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "inLanguage": "uk", "educationalLevel": f"{k} клас", "learningResourceType": "Календарно-тематичне планування", "isAccessibleForFree": True, "about": "Інформатика", "url": f"https://urokinfo.com.ua/ktp/{k}/{a}/"}
         other = " · ".join(f'<a href="/ktp/{x}/{a}/">{x} клас</a>' for x in AU[a]['k'] if x != k)
@@ -151,7 +151,7 @@ for a in AU:
         os.makedirs(f"{ROOT}/ktp/{k}/{a}", exist_ok=True)
         open(f"{ROOT}/ktp/{k}/{a}/index.html", 'w', encoding='utf-8').write(page)
 
-title = "Календарно-тематичне планування з інформатики 5–9 клас НУШ " + YEAR
+title = "КТП з інформатики 5–9 клас НУШ " + YEAR + " — усі програми"
 desc = "Готові КТП з інформатики для 5–9 класів НУШ за програмами Біос, Морзе й Барни, Ривкінда, Коршунової й Завадського: дати, готовий інтерактивний урок до кожної теми, Word і Excel."
 cards = "".join(f'<a class="c" href="/ktp/{k}/"><b>{k} клас</b><span>{sum(len(s["rows"]) for s in D[k])} тем · {len(D[k])} розділів</span></a>' for k in ['5', '6', '7', '8', '9'])
 hub = head(title, desc, "/ktp/") + f'''</head><body><main><h1>Календарно-тематичне планування з інформатики</h1>

@@ -47,7 +47,9 @@ select,input,textarea{font:15px Nunito,sans-serif;padding:7px 10px;border-radius
 .share{display:none;margin-top:12px;gap:14px;align-items:center;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:12px}
 .share.on{display:flex}.share #qr{width:120px;height:120px;background:#fff;padding:6px;border-radius:10px}.share #qr svg{width:100%;height:100%;display:block}
 .share input{flex:1;min-width:200px;font:13px ui-monospace,Menlo,monospace}
-.mine{margin-top:14px}.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ready{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 10px}.ready>summary{font-weight:800;cursor:pointer}
+.ready .f{margin:8px 0}.rl{display:grid;gap:6px;max-height:340px;overflow:auto}.rl .it{grid-template-columns:1fr auto auto}.rl small{display:block}
+.mine{margin-top:14px}.mine .mh{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.mine li .btn{padding:5px 9px}.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mine li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .mine li span{flex:1;min-width:0}.mine li small{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b1e28;color:#fff;padding:9px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}.toast.on{opacity:1}
@@ -66,7 +68,10 @@ select,input,textarea{font:15px Nunito,sans-serif;padding:7px 10px;border-radius
   <div class="res" id="res"><p class="lead">Завантаження каталогу…</p></div>
  </section>
  <section class="box" aria-label="Мій урок">
-  <div class="meta"><input id="ln" placeholder="Назва уроку, напр. «Сортування: практикум»" aria-label="Назва уроку"><select id="lk" aria-label="Клас уроку"></select></div>
+  <details class="ready" id="ready"><summary>📚 Готові уроки на 45 хв — відкрити й провести одним кліком</summary>
+<div class="f"><select id="rk" aria-label="Клас готового уроку"></select><input type="search" id="rq" placeholder="Тема або код уроку" aria-label="Пошук готового уроку"></div>
+<div class="rl" id="rl"></div><small style="color:var(--mut)">Кожен урок: вхід за кодом, презентація, урок з місією, практика в середовищі (де є) і рефлексія. Відкрийте, щоб змінити під себе, або одразу проведіть наживо.</small></details>
+<div class="meta"><input id="ln" placeholder="Назва уроку, напр. «Сортування: практикум»" aria-label="Назва уроку"><select id="lk" aria-label="Клас уроку"></select></div>
   <ol class="blocks" id="bl"></ol>
   <div class="empty" id="emp">Тут з'являться етапи уроку. Додай матеріал зліва кнопкою «+» або свій етап нижче.</div>
   <div class="addown" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
@@ -79,7 +84,7 @@ select,input,textarea{font:15px Nunito,sans-serif;padding:7px 10px;border-radius
    <button class="btn" id="bPrint">🖨️ План уроку</button>
    <button class="btn" id="bNew">＋ Новий</button>
   </div>
-  <div class="share" id="sh"><div id="qr" role="img" aria-label="QR-код уроку"></div><div style="flex:1;min-width:200px;display:grid;gap:8px"><input id="lnk" readonly aria-label="Посилання на урок"><div class="acts"><button class="btn pri" id="bCopy">Копіювати</button><a class="btn" id="bOpen" target="_blank" rel="noopener">Відкрити як учень</a></div><small style="color:var(--mut)">Учні бачать лише свої етапи (без презентацій для вчителя й нотаток).</small></div></div>
+  <div class="share" id="sh"><div id="qr" role="img" aria-label="QR-код уроку"></div><div style="flex:1;min-width:200px;display:grid;gap:8px"><input id="lnk" readonly aria-label="Посилання на урок"><div class="acts"><button class="btn pri" id="bCopy">Копіювати</button><a class="btn" id="bOpen" target="_blank" rel="noopener">Відкрити як учень</a></div><small style="color:var(--mut)">Учні бачать лише свої етапи (без презентацій для вчителя й нотаток).</small><div id="ush"></div></div></div>
   <div class="mine" id="mine"></div>
  </section>
 </div>
@@ -128,6 +133,7 @@ $("#bl").addEventListener("dragend",()=>{dj=null;document.querySelectorAll(".dra
 document.querySelector(".addown").onclick=e=>{const b=e.target.closest("[data-own]");if(!b)return;L.b.push({o:b.dataset.own,m:5,t:""});save();draw();if(!b.dataset.own)setTimeout(()=>{const ins=document.querySelectorAll(".bl .tt");ins[ins.length-1]?.focus()},50)};
 function need(){if(!L.b.length){toast("Спершу додай хоча б один етап");return false}return true}
 $("#bShare").onclick=()=>{if(!need())return;const u=link(false);$("#lnk").value=u;$("#bOpen").href=u;$("#sh").classList.add("on");
+ if(window.USHARE)$("#ush").innerHTML=USHARE.html({url:u,title:L.n||"Урок з інформатики",body:"Відкрий посилання й виконуй етапи уроку по черзі.",type:"material",colleague:location.origin+"/konstruktor/#d="+b64e(JSON.stringify(data()))});
  try{const q=qrcode(0,u.length>900?"L":"M");q.addData(u);q.make();$("#qr").innerHTML=q.createSvgTag({scalable:true,margin:0})}catch(e){$("#qr").textContent="Посилання задовге для QR — скоротіть нотатки"}};
 $("#bCopy").onclick=()=>{navigator.clipboard?.writeText($("#lnk").value).then(()=>toast("Посилання скопійовано"),()=>{$("#lnk").select();toast("Натисни Ctrl+C")})};
 $("#bLive").onclick=()=>{if(need())location.href="/pult/#d="+b64e(JSON.stringify(data()))};
@@ -135,15 +141,38 @@ $("#bScreen").onclick=()=>{if(need())window.open(link(true),"_blank","noopener")
 $("#bPrint").onclick=()=>{if(need())print()};
 $("#bNew").onclick=()=>{if(L.b.length&&!confirm("Почати новий урок? Незбережені зміни зникнуть."))return;L={n:"",k:"",b:[],id:null};save();draw()};
 /* ---- мої уроки ---- */
-function renderMine(){const M=ls.get("kb-mine",[]);$("#mine").innerHTML=M.length?`<h2>Мої уроки <small style="font:700 13px Nunito;color:var(--mut)">на цьому пристрої</small></h2><ul>${M.map((x,j)=>`<li><span><b>${esc(x.n||"Без назви")}</b> <small>${x.k?CN[x.k]+" · ":""}${x.b.length} етапів · ${x.b.reduce((s,y)=>s+(+y.m||0),0)} хв</small></span><button class="btn" data-o="${j}">Відкрити</button><button class="btn" data-d="${j}" aria-label="Видалити">✕</button></li>`).join("")}</ul>`:""}
-$("#bSave").onclick=()=>{if(!need())return;const M=ls.get("kb-mine",[]);if(!L.id)L.id=Date.now().toString(36);const j=M.findIndex(x=>x.id===L.id),c=JSON.parse(JSON.stringify(L));if(j>=0)M[j]=c;else M.unshift(c);ls.set("kb-mine",M.slice(0,50));save();renderMine();toast("Урок збережено")};
-$("#mine").onclick=e=>{const o=e.target.closest("[data-o]"),d=e.target.closest("[data-d]");const M=ls.get("kb-mine",[]);
+function renderMine(){const M=ls.get("kb-mine",[]);
+ $("#mine").innerHTML=`<h2>Мої уроки <small style="font:700 13px Nunito;color:var(--mut)">${M.length?M.length+" · на цьому пристрої":"ще немає"}</small></h2>
+ <div class="mh"><button class="btn" id="mExp" ${M.length?"":"disabled"} title="Файл з усіма уроками: на інший комп'ютер або на наступний рік">⬇ Зберегти всі у файл</button><label class="btn" title="Відкрити файл, збережений раніше">⬆ Відкрити файл<input type="file" id="mImp" accept=".json,application/json" hidden></label></div>
+ ${M.length?`<ul>${M.map((x,j)=>`<li><span><b>${esc(x.n||"Без назви")}</b> <small>${x.k?CN[x.k]+" · ":""}${x.b.length} етапів · ${x.b.reduce((s,y)=>s+(+y.m||0),0)} хв${x.at?" · "+new Date(x.at).toLocaleDateString("uk-UA"):""}</small></span><button class="btn" data-o="${j}">Відкрити</button><button class="btn" data-c="${j}" title="Копія, напр. для іншого класу">⧉ Копія</button><button class="btn" data-d="${j}" aria-label="Видалити">✕</button></li>`).join("")}</ul>`:'<p class="lead" style="display:block">Натисніть «💾 Зберегти», щоб урок з\'явився тут. Уроки зберігаються в цьому браузері — для іншого комп\'ютера чи наступного року збережіть їх у файл.</p>'}`}
+$("#bSave").onclick=()=>{if(!need())return;const M=ls.get("kb-mine",[]);if(!L.id)L.id=Date.now().toString(36);const j=M.findIndex(x=>x.id===L.id),c=JSON.parse(JSON.stringify(L));c.at=Date.now();if(j>=0)M[j]=c;else M.unshift(c);ls.set("kb-mine",M.slice(0,50));save();renderMine();toast("Урок збережено")};
+$("#mine").onclick=e=>{const o=e.target.closest("[data-o]"),d=e.target.closest("[data-d]"),cp=e.target.closest("[data-c]");const M=ls.get("kb-mine",[]);
  if(o){L=JSON.parse(JSON.stringify(M[+o.dataset.o]));save();draw();scrollTo({top:0,behavior:"smooth"})}
- if(d&&confirm("Видалити урок «"+(M[+d.dataset.d].n||"Без назви")+"»?")){M.splice(+d.dataset.d,1);ls.set("kb-mine",M);renderMine()}};
+ if(cp){const x=JSON.parse(JSON.stringify(M[+cp.dataset.c]));x.id=Date.now().toString(36);x.n=(x.n||"Урок")+" (копія)";x.at=Date.now();M.unshift(x);ls.set("kb-mine",M.slice(0,100));L=JSON.parse(JSON.stringify(x));save();draw();scrollTo({top:0,behavior:"smooth"});toast("Копію створено — змініть назву й клас")}
+ if(d&&confirm("Видалити урок «"+(M[+d.dataset.d].n||"Без назви")+"»?")){M.splice(+d.dataset.d,1);ls.set("kb-mine",M);renderMine()}
+ if(e.target.id==="mExp"){const blob=new Blob([JSON.stringify({urokinfo:"moi-uroky",v:1,at:Date.now(),uroky:M},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="moi-uroky-urokinfo-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();toast("Файл збережено в «Завантаження»")}};
+$("#mine").addEventListener("change",e=>{if(e.target.id!=="mImp"||!e.target.files[0])return;e.target.files[0].text().then(t=>{const j=JSON.parse(t),U=(j&&j.uroky)||[];if(!Array.isArray(U)||!U.length)throw 0;
+ const M=ls.get("kb-mine",[]),ids=new Set(M.map(x=>x.id));let n=0;U.forEach(x=>{if(x&&Array.isArray(x.b)&&!ids.has(x.id)){M.push(x);n++}});ls.set("kb-mine",M.slice(0,200));renderMine();toast(n?"Додано уроків: "+n:"Усі ці уроки вже є")}).catch(()=>toast("Це не файл з уроками urokinfo"))});
+/* ---- готові уроки ---- */
+let READY=[];
+function renderReady(){const k=$("#rk").value,q=$("#rq").value.trim().toLowerCase();
+ const r=READY.filter(x=>(!k||String(x.k)===k)&&(!q||(x.ti+" "+x.id+" "+x.s+" "+x.l).toLowerCase().includes(q)));
+ $("#rl").innerHTML=r.slice(0,60).map(x=>`<div class="it" style="--cc:${CC[x.k]}"><div><b>${esc(x.ti)}</b><small>${CN[x.k]}${x.s?" · "+esc(x.s):""} · код ${esc(x.id)}</small><small>${x.d.b.map(y=>y[0]==="_"?y[3].split(" ")[0]:TI[(BY[y[0]]||{}).y]||"").join(" → ")} · 45 хв</small></div><button class="btn" data-ro="${esc(x.id)}">Відкрити</button><button class="btn pri" data-rg="${esc(x.id)}" title="Одразу в Пульт: учні входять за кодом">📡 Наживо</button></div>`).join("")||'<p class="lead" style="display:block">Нічого не знайдено.</p>'}
+function loadReady(id){const x=READY.find(r=>String(r.id)===String(id));if(!x)return null;
+ L={n:x.d.n,k:x.d.k,id:null,b:x.d.b.filter(y=>y[0]==="_"||BY[y[0]]).map(y=>y[0]==="_"?{o:y[3],m:y[1],t:y[2]}:{i:y[0],m:y[1],t:y[2]})};save();draw();return x}
+$("#rl").onclick=e=>{const o=e.target.closest("[data-ro]"),g=e.target.closest("[data-rg]");
+ if(o&&loadReady(o.dataset.ro)){$("#ready").open=false;toast("Готовий урок відкрито — змініть під себе й збережіть")}
+ if(g&&loadReady(g.dataset.rg))location.href="/pult/#d="+b64e(JSON.stringify(data()))};
+opts($("#rk"),'<option value="">усі класи</option>');$("#rk").onchange=renderReady;$("#rq").oninput=renderReady;
 /* імпорт уроку з посилання: /konstruktor/#d=… (кнопка «Змінити» в плеєрі) */
 function imp(){const m=/d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try{const s=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));const d=JSON.parse(s);
  L={n:d.n||"",k:d.k||"",id:null,b:(d.b||[]).map(x=>x[0]==="_"?{o:x[3]||"",m:x[1]||5,t:x[2]||""}:{i:x[0],m:x[1]||10,t:x[2]||""})};save();history.replaceState(null,"",location.pathname);toast("Урок відкрито для редагування")}catch(e){toast("Не вдалося прочитати урок з посилання")}}
-fetch("/site/catalog.json").then(r=>r.json()).then(j=>{CAT=j;j.forEach(x=>BY[x.i]=x);imp();draw()}).catch(()=>{$("#res").innerHTML='<p class="lead">Не вдалося завантажити каталог. Онови сторінку.</p>'});
+Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[])]).then(([j,rd])=>{CAT=j;j.forEach(x=>BY[x.i]=x);READY=rd;
+ const ks=new Set(rd.map(x=>String(x.k)));[...$("#rk").options].forEach(o=>{if(o.value&&!ks.has(o.value))o.remove()});
+ const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=/[#&]go=1/.test(location.hash);imp();
+ if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1])){if(go){location.href="/pult/#d="+b64e(JSON.stringify(data()));return}toast("Готовий урок відкрито")}}
+ else if(!L.b.length)$("#ready").open=true;
+ renderReady();draw()}).catch(()=>{$("#res").innerHTML='<p class="lead">Не вдалося завантажити каталог. Онови сторінку.</p>'});
 </script>
-<script src="/site/nav.js" defer></script>
+<script src="/site/share.js"></script><script src="/site/nav.js" defer></script>
 </body></html>

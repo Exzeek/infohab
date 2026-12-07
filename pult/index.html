@@ -51,7 +51,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
  <div style="overflow-x:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 </section></main>
 <div id="big"><div><p>Заходь на <u>urokinfo.com.ua/klas</u></p><b id="bigc"></b><div class="qr" id="bigq"></div><button id="bigx">✕ Закрити</button></div></div>
-<script src="/site/qrcode.js"></script><script src="/site/live.js"></script>
+<script src="/site/qrcode.js"></script><script src="/site/live.js"></script><script src="/site/share.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 let CODE=null,META={},ST={},SEEN={},SORT="n",HIDE=false,STR=null,CAT=[];
@@ -97,7 +97,7 @@ let HSEL=null;
  $("#hwlist").onclick=e=>{const b=e.target.closest("[data-hw]");if(!b)return;LIVE.api("s/"+b.dataset.hw+"/meta").then(m=>{if(m){ls("pult",{code:b.dataset.hw});show(b.dataset.hw)}else alert("Це домашнє вже видалено")}).catch(()=>alert("Немає зв'язку"))}})();
 function hwBar(){let b=$("#hwbar");if(!META.hw){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="hwbar";b.className="card";$("#live").prepend(b)}
  const u="https://urokinfo.com.ua/klas/?c="+CODE,past=Date.now()>META.due;
- b.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>📚 Домашнє завдання · здати до ${new Date(META.due).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b>${past?'<span class="err">⏰ Термін минув — нові результати не приймаються</span>':""}</div><div class="row"><input readonly value="${u}" style="flex:1" onclick="this.select()"><button id="hwcp">📋 Копіювати посилання</button></div><span class="mut" style="font-size:14px">Надішліть посилання в чат класу. Учні вписують ім'я й першу літеру прізвища — і виконують удома.</span>`;
+ b.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>📚 Домашнє завдання · здати до ${new Date(META.due).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b>${past?'<span class="err">⏰ Термін минув — нові результати не приймаються</span>':""}</div><div class="row"><input readonly value="${u}" style="flex:1" onclick="this.select()"><button id="hwcp">📋 Копіювати посилання</button></div><span class="mut" style="font-size:14px">Надішліть посилання в чат класу або опублікуйте як завдання в Google Classroom. Учні вписують ім'я й першу літеру прізвища — і виконують удома.</span><div class="row" style="margin-top:6px">${window.USHARE?USHARE.html({url:u,type:"assignment",colleague:false,title:(META.lbl?META.lbl+": ":"")+"домашнє з інформатики",body:"Відкрий посилання, впиши ім'я й першу літеру прізвища та виконай завдання. Код: "+CODE+". Здати до "+new Date(META.due).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+"."}):""}</div>`;
  $("#hwcp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(u);$("#hwcp").textContent="✓ Скопійовано"}}
 
 function wrongList(R){let box=$("#hw");if(!box){box=document.createElement("div");box.id="hw";$("#hard").append(box)}
@@ -139,7 +139,7 @@ let IMP=null;
 function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");return decodeURIComponent(escape(atob(x)))}
 async function imp(){const m=location.hash.match(/d=([^&]+)/);if(!m)return;try{const d=JSON.parse(b64d(decodeURIComponent(m[1])));const BY={};CAT.forEach(x=>BY[x.i]=x);
  IMP={lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?{title:String(x[3]||"Своє завдання").slice(0,120)}:BY[x[0]]&&BY[x[0]].w!=="t"?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
- $("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>Урок з Конструктора:</b> "+IMP.tasks.length+" завдань<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями"}catch(e){console.warn(e)}}
+ $("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>Урок з Конструктора:</b> "+IMP.tasks.length+" "+((n=>n%10==1&&n%100!=11?"завдання":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"завдання":"завдань")(IMP.tasks.length))+"<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями"}catch(e){console.warn(e)}}
 function keep(x){return x.due?Date.now()<x.due+7*864e5:Date.now()-x.t<=864e5}
 (function(){const H=ls("pult-hist")||[],old=H.filter(x=>!keep(x));if(!old.length)return;ls("pult-hist",H.filter(keep));old.forEach(x=>LIVE.api("s/"+x.c,"DELETE").catch(()=>{}))})();
 const P=ls("pult");if(P&&P.code&&!/d=/.test(location.hash))LIVE.api("s/"+P.code+"/meta").then(m=>{if(m)show(P.code);else ls("pult",null)}).catch(()=>{});

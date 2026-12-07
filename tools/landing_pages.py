@@ -14,6 +14,13 @@ D = json.load(open('/tmp/topics.json')); T = D['T']
 M = json.load(open('/tmp/meta.json'))
 LS = json.load(open('/tmp/Ls.json')) if os.path.exists('/tmp/Ls.json') else {}
 KTP = json.load(open('site/ktp.json'))
+from urllib.parse import quote
+_CAT = {x['i']: x for x in json.load(open('site/catalog.json'))}
+READY = {}  # aid → код готового уроку (site/ready.json, tools/ready_lessons.py)
+for _r in (json.load(open('site/ready.json')) if os.path.exists('site/ready.json') else []):
+    for _b in _r['d']['b']:
+        _u = _CAT.get(_b[0], {}).get('u', '')
+        if _u.startswith('/a/'): READY.setdefault(_u.split('/')[2], _r['id'])
 AU = json.load(open('site/ktp_authors.json'))
 SHORT = {'morze': 'Морзе, Барна', 'rivkind': 'Ривкінд та ін.', 'korsh': 'Коршунова, Завадський'}
 
@@ -118,7 +125,9 @@ for ks, secs in KTP.items():
                 if s not in al: al.append(s)
             # ---- HTML
             body = f'<div class="facts">' + ''.join(f'<span>{E(x)}</span>' for x in facts) + '</div>'
-            body += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + f'<a class="btn" href="/pult/">📡 Провести через Пульт</a></div>'
+            body += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={READY[aid]}&go=1">📡 Провести наживо (готовий урок 45 хв)</a><a class="btn" href="/konstruktor/#r={READY[aid]}">🧩 Змінити план у Конструкторі</a>' if aid in READY else f'<a class="btn" href="/pult/">📡 Провести через Пульт</a>') + '</div>'
+            body += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
+                     + f'<button type="button" class="col" data-u="{B}{path_for(k, r, num)}" data-t="{E(title)}">👩‍🏫 Надіслати колезі</button></span></div>')
             body += '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
@@ -159,7 +168,7 @@ for ks, secs in KTP.items():
 <title>{E(ttl)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA"><meta property="og:title" content="{E(ttl)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
 {"".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}{CSS}</head><body><main><nav class="bc">{bc}</nav><h1>{E(h1)}</h1><p class="lead">{lead}</p>{body}
-<footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками «Біос». <a href="/{k}-klas/rozdil-{r}/">Усі теми розділу</a> · <a href="/ktp/{k}/">КТП {k} клас</a> · <a href="/tema/">Теми</a> · <a href="/">Головна</a></footer></main><script src="/site/nav.js" defer></script></body></html>'''
+<footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками «Біос». <a href="/{k}-klas/rozdil-{r}/">Усі теми розділу</a> · <a href="/ktp/{k}/">КТП {k} клас</a> · <a href="/tema/">Теми</a> · <a href="/">Головна</a></footer></main><script src="/site/share.js" defer></script><script src="/site/nav.js" defer></script></body></html>'''
             os.makedirs(ROOT + path, exist_ok=True)
             open(ROOT + path + 'index.html', 'w', encoding='utf-8').write(h)
             made.append({"k": k, "r": r, "t": row['t'], "aid": aid, "path": path})

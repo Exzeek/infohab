@@ -8,11 +8,15 @@ B = 'https://urokinfo.com.ua/'
 today = datetime.date.today().isoformat()
 dirty = set(subprocess.run(['git', 'diff', '--name-only', 'HEAD'], capture_output=True, text=True).stdout.split())
 dirty |= set(subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], capture_output=True, text=True).stdout.split())
-log = subprocess.run(['git', 'log', '--format=@%ad', '--date=short', '--name-only'], capture_output=True, text=True).stdout
+log = subprocess.run(['git', 'log', '--format=@%H %ad', '--date=short', '--name-only'], capture_output=True, text=True).stdout
+# У неглибокій копії (git clone --depth N) найстаріший коміт «містить» усі файли —
+# його дати не справжні, тож файли лише з нього лишають свою наявну дату в sitemap.
+shallow = set(open('.git/shallow').read().split()) if os.path.exists('.git/shallow') else set()
 last = {}; d = None
 for line in log.splitlines():
-    if line.startswith('@'): d = line[1:]
-    elif line.strip() and line not in last: last[line] = d
+    if line.startswith('@'):
+        h, dt = line[1:].split(' ', 1); d = None if h in shallow else dt
+    elif line.strip() and d and line not in last: last[line] = d
 s = open('sitemap.xml', encoding='utf8').read()
 chg = rm = 0
 def fix(m):

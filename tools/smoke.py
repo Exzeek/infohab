@@ -21,6 +21,13 @@ for c, u in codes.items():
     if not os.path.exists(f):
         problems.append(f"код {c}: немає файлу для {u}")
 
+# 1б) контракт «Надіслати вчителю»: нова сторінка з місією має давати рядок v1 у посиланні
+#     з entry.1997531456 (його перехоплює site/live.js і шле в Пульт). Без нього результат не дійде.
+for p in glob.glob(os.path.join(ROOT, "a/*/index.html")):
+    t = open(p, encoding="utf-8").read()
+    if "window.MISSION" in t and "entry.1997531456" not in t:
+        problems.append(f"{os.path.relpath(p, ROOT)}: є місія, але немає рядка для «Надіслати вчителю» (entry.1997531456)")
+
 lessons = sorted(p for p in glob.glob(os.path.join(ROOT, "a/*/index.html"))
                  if "window.MISSION" in open(p, encoding="utf-8").read())
 envs = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "seredovyshcha/*/index.html")))

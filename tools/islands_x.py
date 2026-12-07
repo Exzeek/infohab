@@ -6,7 +6,7 @@ n=0
 for m in MAPS:
   for p in glob.glob(f'/home/claude/infohab/a/{m}/t*.html'):
     s=open(p,encoding='utf8').read();o=s
-    s=re.sub(r'\n?/\*XST\*/.*?/\*/XST\*/\n?','\n',s,flags=re.S)
+    s=re.sub(r'\n?/\*XST\*/.*?/\*/XST\*/\n?','',s,flags=re.S)
     mm=re.search(r'const STAGE_FN=\{[^}]*\};',s)
     if not mm:print('NO STAGE_FN',p);continue
     s=s[:mm.end()]+'\n/*XST*/\n'+X.replace('\\','\\\\').replace('\\\\','\\')+'\n/*/XST*/\n'+s[mm.end():]

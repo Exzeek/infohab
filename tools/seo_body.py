@@ -42,10 +42,10 @@ CSS = ('<style>.uis{box-sizing:border-box;max-width:860px;margin:28px auto 20px;
        'font:15px/1.55 Nunito,system-ui,sans-serif;color:#41475a;background:#fff;text-align:left}'
        '.uis a{color:#5b3cc4}.uis h2{font:800 19px/1.3 Nunito,system-ui,sans-serif;color:#1b1e28;margin:6px 0 8px}'
        '.uis h3{font:800 15px Nunito,system-ui,sans-serif;color:#1b1e28;margin:16px 0 6px}'
-       '.uis .bc{font-size:13px;color:#7a8091}.uis .bc a{color:#7a8091}.uis b{color:#1b1e28}'
-       '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:#7a8091;padding:4px 0}.uis summary:hover{color:#5b3cc4}.uis details[open] summary{margin-bottom:6px}'
+       '.uis .bc{font-size:13px;color:#5c6375}.uis .bc a{color:#5c6375}.uis b{color:#1b1e28}'
+       '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:#5c6375;padding:4px 0}.uis summary:hover{color:#5b3cc4}.uis details[open] summary{margin-bottom:6px}'
        '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:2px 0}.uis li[aria-current]{font-weight:800}.uis .nx{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}'
-       '@media (prefers-color-scheme:dark){.uis{color:#b9bfce;border-color:#2c3142;background:#151924}.uis h2,.uis h3,.uis b{color:#eef0f6}.uis a{color:#a99bff}}</style>')
+       '@media (prefers-color-scheme:dark){.uis{color:#b9bfce;border-color:#2c3142;background:#151924}.uis h2,.uis h3,.uis b{color:#eef0f6}.uis a{color:#a99bff}.uis .bc,.uis .bc a,.uis summary{color:#a3a9b8}}</style>')
 
 def block(i):
     m = M.get(i); us = uses.get(i, [])

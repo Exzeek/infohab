@@ -96,3 +96,9 @@ function add(){if(document.getElementById("uPj")||document.querySelector("header
  b.onmouseenter=function(){b.style.opacity=1};b.onmouseleave=function(){b.style.opacity=.75};b.onclick=function(){load(function(){UPROJ.toggle()})};
  var st=document.createElement("style");st.textContent="@media print{#uPj{display:none!important}}";document.head.appendChild(st);document.body.appendChild(b);if(window.UPROJ)UPROJ.sync()}
 function later(){setTimeout(add,400)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",later);else later()})();
+/* ♿ контраст кнопок кольору класу (WCAG AA): у світлій темі фон трохи темніший, у темній — темний текст */
+(function(){if(document.getElementById("uA11y"))return;var st=document.createElement("style");st.id="uA11y";st.textContent=
+"@media (prefers-color-scheme:light){html:not([data-theme=dark]) nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .btn:not(.ghost){background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}}"+
+"html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .btn:not(.ghost){background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}"+
+"@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is(.btn:not(.ghost),nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is(.btn:not(.ghost),nav.tabs button[aria-selected=true]){color:#12141b}";
+(document.head||document.documentElement).appendChild(st)})();

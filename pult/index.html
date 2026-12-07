@@ -61,7 +61,7 @@ async function create(tasks,lbl,due){const b=$("#new");b.disabled=true;$("#e1").
  try{const a=await LIVE.token();for(let i=0;i<6;i++){const c=String(10000+Math.floor(Math.random()*90000));
    try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:(lbl||$("#lbl").value).trim().slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",(lbl||$("#lbl").value||"").slice(0,30))}catch(e){}ls("pult",{code:c});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:(lbl||$("#lbl").value).trim().slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
    throw new Error("busy")}catch(e){$("#e1").textContent="Не вдалося створити урок. Перевірте інтернет і спробуйте ще раз.";console.warn(e)}finally{b.disabled=false}}
-async function show(c){CODE=c;$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
+async function show(c){CODE=c;if(/d=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);try{$("#resume")&&$("#resume").remove()}catch(e){}$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
  try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}drawMeta();
  if(STR)STR.close();STR=LIVE.stream("s/"+c+"/st",onEv);}
@@ -142,7 +142,16 @@ async function imp(){const m=location.hash.match(/d=([^&]+)/);if(!m)return;try{c
  $("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>Урок з Конструктора:</b> "+IMP.tasks.length+" "+((n=>n%10==1&&n%100!=11?"завдання":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"завдання":"завдань")(IMP.tasks.length))+"<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями"}catch(e){console.warn(e)}}
 function keep(x){return x.due?Date.now()<x.due+7*864e5:Date.now()-x.t<=864e5}
 (function(){const H=ls("pult-hist")||[],old=H.filter(x=>!keep(x));if(!old.length)return;ls("pult-hist",H.filter(keep));old.forEach(x=>LIVE.api("s/"+x.c,"DELETE").catch(()=>{}))})();
-const P=ls("pult");if(P&&P.code&&!/d=/.test(location.hash))LIVE.api("s/"+P.code+"/meta").then(m=>{if(m)show(P.code);else ls("pult",null)}).catch(()=>{});
+const P=ls("pult");
+/* Відновлення уроку після оновлення сторінки: той самий код, доки урок не завершено */
+function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",null);return}
+  if(!/d=/.test(location.hash))return show(P.code);
+  /* прийшли з Конструктора з новим уроком, а старий ще йде — даємо вибір */
+  const r=document.createElement("div");r.id="resume";r.className="card";r.style.cssText="border:2px solid var(--acc);margin-bottom:10px";
+  r.innerHTML=`<b>Урок ${P.code} ще триває${m.lbl?" ("+esc(m.lbl)+")":""}.</b> <button class="p" id="rsBack">↩ Повернутися до нього</button> <span class="mut" style="font-size:14px">або почніть новий нижче</span>`;
+  $("#start").prepend(r);$("#rsBack").onclick=()=>show(P.code)})
+ .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
+if(P&&P.code)resume(0);
 </script>
 <script src="/site/nav.js" defer></script>
 </body></html>

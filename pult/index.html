@@ -113,15 +113,42 @@ function hard(R){const L=T(),ix=L.map((t,j)=>j).filter(j=>R.some(r=>r.r&&r.r[j]&
  const M={};R.forEach(r=>{const q=r.r&&r.r[HSEL],x=q&&q.x;if(!x||!(q.d>0||q.e>0))return;x.split(",").forEach(it=>{const [c,v=""]=it.split(":");if(!c)return;const m=M[c]||(M[c]={c,n:0,nd:0,e:0});m.n++;if(/н/.test(v))m.nd++;m.e+=parseInt(v,10)||0})});
  const A=Object.values(M).map(m=>({...m,s:m.e+2*m.nd})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,6),mx=Math.max(1,...A.map(m=>m.s));
  $("#hl").innerHTML=A.length?A.map(m=>`<div class="hr"><b>${esc(m.c)}</b><div class="hb" style="width:${Math.max(8,100*m.s/mx)}%"><i style="flex:${m.e||0}"></i><u style="flex:${2*m.nd}"></u></div><span class="mut" style="font-size:14px">${m.e} помилок · ${m.nd} з ${m.n} не зробили</span></div>`).join("")+'<span class="mut" style="font-size:13px">Коди як у журналі: В — вправи, Л — етапи місії, К — квест. Червоне — помилки, жовте — не виконали.</span>':'<span class="mut">Поки немає помилок або учні ще не почали 👍</span>';wrongList(R);fixBtn(R)}
+let LASTR=[];const LCACHE={};
+async function lessonL(url){const u=String(url||"").split("?")[0].split("#")[0];if(!/^\/a\//.test(u))return null;if(u in LCACHE)return LCACHE[u];
+ try{const h=await (await fetch(u.endsWith("/")?u:u)).text();const m=h.match(/window\.L\s*=\s*(\{[\s\S]*?\});\s*\n/);LCACHE[u]=m?Function("return "+m[1])():null}catch(e){LCACHE[u]=null}return LCACHE[u]}
+function rightAns(e){if(!e)return"";try{if(e.type==="choice"&&e.o)return e.o[e.a];if(e.type==="chips"&&e.rows&&e.cats)return e.rows.map(r=>r[0]+" → "+e.cats[r[1]]).join("; ");if(e.type==="order"&&e.items)return e.items.join(" → ");if(e.type==="match"&&e.pairs)return e.pairs.map(p=>p[0]+" — "+p[1]).join("; ");if(e.a!=null&&typeof e.a!=="object")return String(e.a);if(Array.isArray(e.a))return String(e.a[0]);}catch(x){}return""}
+async function disc(){const L=T(),j=HSEL,t=L[j];if(!t)return;const R=LASTR;
+ const M={};R.forEach(r=>{const q=r.r&&r.r[j],x=q&&q.x;if(!x)return;x.split(",").forEach(it=>{const [c,v=""]=it.split(":");if(!c)return;const m=M[c]||(M[c]={c,e:0,nd:0,st:0,w:{}});const n=(parseInt(v,10)||0);m.e+=n;if(/н/.test(v))m.nd++;if(n>0||/н/.test(v))m.st++})});
+ R.forEach(r=>{const q=r.r&&r.r[j],w=q&&q.w;if(!w)return;const seen={};String(w).split("|").forEach(it=>{const p=it.split("~");if(p.length<3)return;const m=M[p[0]]||(M[p[0]]={c:p[0],e:0,nd:0,st:0,w:{}});if(!seen[p[0]+p[1]]){seen[p[0]+p[1]]=1;m.w[p[1]]=(m.w[p[1]]||0)+1}})});
+ const A=Object.values(M).map(m=>({...m,s:m.e+2*m.nd})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+ if(!A.length)return alert("Поки немає помилок у цьому завданні 👍");
+ const LL=await lessonL(t.url);let i=0,show=false;
+ const ov=document.createElement("div");ov.id="disc";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Розбір на екрані");
+ ov.style.cssText="position:fixed;inset:0;z-index:10000;background:var(--bg,#fff);color:var(--ink,#111);display:flex;flex-direction:column;padding:3vh 4vw;overflow:auto;font-family:Nunito,system-ui,sans-serif";
+ const esc2=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight"&&i<A.length-1){i++;show=false;draw()}if(e.key==="ArrowLeft"&&i>0){i--;show=false;draw()}};
+ function close(){ov.remove();document.removeEventListener("keydown",esc2)}
+ function draw(){const m=A[i],n=+m.c.slice(1),ex=LL&&m.c[0]==="В"&&LL.ex?LL.ex[n-1]:null,st=LL&&m.c[0]==="Л"&&LL.mission&&LL.mission.stages?LL.mission.stages[n-1]:null;
+  const q=ex?ex.q:st?(st.title||st.q||""):"",ra=ex?rightAns(ex):"",W=Object.entries(m.w).sort((a,b)=>b[1]-a[1]).slice(0,4),tot=R.filter(r=>r.r&&r.r[j]).length;
+  const nm=m.c[0]==="В"?"Вправа "+n:m.c[0]==="Л"?"Етап місії "+n:m.c[0]==="К"?"Квест "+m.c.slice(1):m.c;
+  ov.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span style="font:800 2.2vmin/1.2 Nunito,sans-serif;opacity:.7">🖥 Розбір · ${esc(t.title).slice(0,60)} · ${i+1} з ${A.length}</span><button type="button" id="dX" style="width:auto;font-size:2.4vmin;padding:8px 16px">✕ Закрити</button></div>
+  <h2 style="font:800 5vmin/1.15 Unbounded,Nunito,sans-serif;margin:3vh 0 1vh">${esc(nm)}</h2>
+  ${q?`<p style="font:800 4.2vmin/1.3 Nunito,sans-serif;margin:0 0 3vh">${esc(q)}</p>`:'<p style="font-size:3vmin;opacity:.7;margin:0 0 3vh">Відкрийте це завдання на екрані й розберіть разом.</p>'}
+  <p style="font:700 3.2vmin/1.3 Nunito,sans-serif;margin:0 0 2vh">❗ Помилились або не зробили: <b>${m.st} з ${tot}</b> учн.</p>
+  ${W.length?`<div style="font:700 3vmin/1.35 Nunito,sans-serif;margin:0 0 2vh"><b>Найчастіші хибні відповіді:</b>${W.map(([a,c])=>`<div style="margin:1vh 0;padding:1.2vh 1.6vw;border:3px solid var(--bad,#e03131);border-radius:16px">«${esc(a)}» <span style="opacity:.7">— ${c} учн.</span></div>`).join("")}</div>`:""}
+  ${ra?(show?`<div style="font:800 3.4vmin/1.3 Nunito,sans-serif;padding:1.6vh 1.6vw;border:3px solid var(--ok,#2f9e44);border-radius:16px">✅ ${esc(ra)}</div>`:'<button type="button" id="dShow" style="width:auto;font-size:3vmin;padding:1.4vh 2vw;align-self:flex-start">👁 Показати правильну відповідь</button>'):""}
+  <div style="margin-top:auto;padding-top:3vh;display:flex;gap:12px;justify-content:space-between"><button type="button" id="dP" style="width:auto;font-size:2.8vmin;padding:1.2vh 2vw"${i?"":" disabled"}>← Назад</button><span style="align-self:center;opacity:.6;font-size:2vmin">Спершу запитайте клас: чому так могли відповісти?</span><button type="button" id="dN" style="width:auto;font-size:2.8vmin;padding:1.2vh 2vw"${i<A.length-1?"":" disabled"}>Далі →</button></div>`;
+  ov.querySelector("#dX").onclick=close;ov.querySelector("#dP").onclick=()=>{i--;show=false;draw()};ov.querySelector("#dN").onclick=()=>{i++;show=false;draw()};const sh=ov.querySelector("#dShow");if(sh)sh.onclick=()=>{show=true;draw()};ov.querySelector("#dX").focus()}
+ document.body.append(ov);document.addEventListener("keydown",esc2);draw();try{document.documentElement.requestFullscreen&&!document.fullscreenElement&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 function fixTasks(R){const L=T(),out=[];L.forEach((t,j)=>{if(!t.url)return;const M={};R.forEach(r=>{const q=r.r&&r.r[j],x=q&&q.x;if(!x)return;x.split(",").forEach(it=>{const [c,v=""]=it.split(":");if(!c)return;const m=M[c]||(M[c]={c,s:0});m.s+=(parseInt(v,10)||0)+(/н/.test(v)?2:0)})});
   const A=Object.values(M).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,4);if(!A.length)return;const cs=A.map(m=>m.c);
   let u=t.url;u+=(u.includes("?")?"&":"?")+"povtor="+encodeURIComponent(cs.join(","));
   out.push({sc:A.reduce((a,m)=>a+m.s,0),task:{title:("🔁 "+t.title.replace(/^🔁 /,"").slice(0,80)+" — повтори "+cs.join(", ")).slice(0,120),url:u}})});
  return out.sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.task)}
-function fixBtn(R){const b=$("#hwfix");if(!b)return;if(META.hw){b.innerHTML="";return}const F=fixTasks(R);
- if(!F.length){b.innerHTML="";return}
+function fixBtn(R){const b=$("#hwfix");if(!b)return;LASTR=R;const F=META.hw?[]:fixTasks(R);const dis='<button id="discB">🖥 Розібрати на екрані</button>';
+ if(!F.length){b.innerHTML=dis;$("#discB").onclick=disc;return}
  const d=new Date(Date.now()+3*864e5);
- b.innerHTML=`<button id="hwfixB">📚 Задати домашнє з помилок</button><span class="mut" style="font-size:14px">${F.length} ${F.length===1?"завдання":"завдання"} з тим, де клас помилявся найбільше · до ${d.toLocaleDateString("uk-UA")}</span>`;
+ b.innerHTML=dis+`<button id="hwfixB">📚 Задати домашнє з помилок</button><span class="mut" style="font-size:14px">${F.length} ${F.length===1?"завдання":"завдання"} з тим, де клас помилявся найбільше · до ${d.toLocaleDateString("uk-UA")}</span>`;
+ $("#discB").onclick=disc;
  $("#hwfixB").onclick=()=>{if(!confirm("Створити домашнє-повторення до "+d.toLocaleDateString("uk-UA")+"?\n\n"+F.map((t,i)=>(i+1)+". "+t.title).join("\n")+"\n\nПульт перейде до домашнього. Повернутися до цього уроку можна кнопкою «↩ До уроку».")) return;
   try{sessionStorage.setItem("pult-prev",JSON.stringify({c:CODE,lbl:META.lbl||""}))}catch(e){}
   const due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59).getTime();create(F,("Повторення: "+(META.lbl||"урок")).slice(0,60),due)}}

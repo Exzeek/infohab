@@ -87,3 +87,12 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 (function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
  var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=3";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=8";document.body.appendChild(r)};
  if(document.readyState==="complete"){setTimeout(go,300);setTimeout(ga,200)}else addEventListener("load",function(){setTimeout(go,300);setTimeout(ga,200)})})();
+/* 🔆 Режим проектора (site/proj.js): кнопка для сторінок без спільної шапки; у шапці кнопку додає nav.js */
+(function(){if(window.self!==window.top||window.__upj)return;window.__upj=1;
+function load(cb){if(window.UPROJ)return cb&&cb();var s=document.createElement("script");s.src="/site/proj.js";s.onload=function(){cb&&cb()};document.head.appendChild(s)}
+var on=false;try{on=localStorage.getItem("u-proj")==="1"}catch(e){}if(on)load();
+function add(){if(document.getElementById("uPj")||document.querySelector("header.un"))return;var b=document.createElement("button");b.id="uPj";b.type="button";b.setAttribute("data-uproj","");b.setAttribute("aria-pressed",on?"true":"false");b.textContent="🔆";b.title="Режим проектора: крупніше й контрастніше";b.setAttribute("aria-label","Режим проектора");
+ b.style.cssText="position:fixed;left:0;top:calc(40% + 44px);z-index:9998;width:32px;height:38px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffd9;color:#1b1e28;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002;opacity:.75";
+ b.onmouseenter=function(){b.style.opacity=1};b.onmouseleave=function(){b.style.opacity=.75};b.onclick=function(){load(function(){UPROJ.toggle()})};
+ var st=document.createElement("style");st.textContent="@media print{#uPj{display:none!important}}";document.head.appendChild(st);document.body.appendChild(b);if(window.UPROJ)UPROJ.sync()}
+function later(){setTimeout(add,400)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",later);else later()})();

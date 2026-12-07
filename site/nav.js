@@ -20,7 +20,7 @@
   var L=[["/","Уроки","Уроки",/^\/($|\d+-klas|10-11-klas|matematyka|chytannia)/],["/vse/?t=game","Ігри","Ігри",/^\/vse\/.*t=game|^\/(ferma|fortetsia|kosmos|rybalka|infobytva)\//],["/seredovyshcha/","Середовища","Середов.",/^\/seredovyshcha\//],["/vse/","Усі матеріали","Усе",/^\/vse\/(?!.*t=game)/],["/vchyteliu/","Для вчителя","Вчителю",/^\/(vchyteliu|kody|konstruktor|start)\//],["/progres/","Мій прогрес","Прогрес",/^\/progres\//]];
   var h=document.createElement("header");h.className="un";
   h.innerHTML='<div><a class="b" href="/">urok<span>info</span></a><nav aria-label="Головне меню">'+L.map(function(x){return '<a href="'+x[0]+'"'+(x[0]==="/vse/"?' class="un-wide"':'')+(x[3].test(P+location.search)?' aria-current="page"':'')+'><span class="un-f">'+x[1]+'</span><span class="un-s">'+x[2]+'</span></a>'}).join("")+
-   '</nav><button type="button" class="ux" id="unInst" hidden title="Встановити як застосунок">⬇ Встановити</button><button type="button" class="ux" id="unFs" title="Повний екран (Esc — вийти)" aria-label="Повний екран">⛶</button><form role="search" aria-label="Перейти за кодом"><input inputmode="numeric" enterkeyhint="go" maxlength="5" placeholder="код" aria-label="Код уроку чи гри"><button type="submit">→</button><span class="m" role="status"></span></form></div>';
+   '</nav><button type="button" class="ux" id="unInst" hidden title="Встановити як застосунок">⬇ Встановити</button><button type="button" class="ux" id="unPj" data-uproj aria-pressed="false" title="Режим проектора: крупніше й контрастніше" aria-label="Режим проектора">🔆</button><button type="button" class="ux" id="unFs" title="Повний екран (Esc — вийти)" aria-label="Повний екран">⛶</button><form role="search" aria-label="Перейти за кодом"><input inputmode="numeric" enterkeyhint="go" maxlength="5" placeholder="код" aria-label="Код уроку чи гри"><button type="submit">→</button><span class="m" role="status"></span></form></div>';
   document.body.insertBefore(h,document.body.firstChild);
   var f=h.querySelector("form"),i=h.querySelector("input"),m=h.querySelector(".m"),C=null;
   function say(t){m.textContent=t;m.classList.add("on");setTimeout(function(){m.classList.remove("on")},2500)}
@@ -29,6 +29,10 @@
     var go=function(){if(C[c])location.href=C[c];else say("Код "+c+" не знайдено")};
     if(C)go();else fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;go()}).catch(function(){location.href="/"+c+"/"})};
 
+  /* режим проектора (site/proj.js) */
+  (function(){var pb=h.querySelector("#unPj");function load(cb){if(window.UPROJ)return cb&&cb();var x=document.createElement("script");x.src="/site/proj.js";x.onload=function(){cb&&cb()};document.head.appendChild(x)}
+   var on=false;try{on=localStorage.getItem("u-proj")==="1"}catch(e){}if(on)load(function(){UPROJ.sync()});
+   if(pb)pb.onclick=function(){load(function(){UPROJ.toggle()})}})();
   /* повний екран */
   var fb=h.querySelector("#unFs");if(!document.fullscreenEnabled)fb.hidden=true;
   fb.onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})};

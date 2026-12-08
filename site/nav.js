@@ -20,7 +20,7 @@
   var L=[["/","Уроки","Уроки",/^\/($|\d+-klas|10-11-klas|matematyka|chytannia)/],["/vse/?t=game","Ігри","Ігри",/^\/vse\/.*t=game|^\/(ferma|fortetsia|kosmos|rybalka|infobytva)\//],["/seredovyshcha/","Середовища","Середов.",/^\/seredovyshcha\//],["/vse/","Усі матеріали","Усе",/^\/vse\/(?!.*t=game)/],["/vchyteliu/","Для вчителя","Вчителю",/^\/(vchyteliu|kody|konstruktor|start)\//],["/progres/","Мій прогрес","Прогрес",/^\/progres\//]];
   var h=document.createElement("header");h.className="un";
   h.innerHTML='<div><a class="b" href="/">urok<span>info</span></a><nav aria-label="Головне меню">'+L.map(function(x){return '<a href="'+x[0]+'"'+(x[0]==="/vse/"?' class="un-wide"':'')+(x[3].test(P+location.search)?' aria-current="page"':'')+'><span class="un-f">'+x[1]+'</span><span class="un-s">'+x[2]+'</span></a>'}).join("")+
-   '</nav><button type="button" class="ux" id="unInst" hidden title="Встановити як застосунок">⬇ Встановити</button><button type="button" class="ux" id="unPj" data-uproj aria-pressed="false" title="Режим проектора: крупніше й контрастніше" aria-label="Режим проектора">🔆</button><button type="button" class="ux" id="unFs" title="Повний екран (Esc — вийти)" aria-label="Повний екран">⛶</button><form role="search" aria-label="Перейти за кодом"><input inputmode="numeric" enterkeyhint="go" maxlength="5" placeholder="код" aria-label="Код уроку чи гри"><button type="submit">→</button><span class="m" role="status"></span></form></div>';
+   '</nav><button type="button" class="ux" id="unInst" hidden title="Встановити як застосунок">⬇ Встановити</button><button type="button" class="ux" id="unSh" title="Поділитися сайтом" aria-label="Поділитися сайтом" aria-haspopup="dialog">📤</button><button type="button" class="ux" id="unPj" data-uproj aria-pressed="false" title="Режим проектора: крупніше й контрастніше" aria-label="Режим проектора">🔆</button><button type="button" class="ux" id="unFs" title="Повний екран (Esc — вийти)" aria-label="Повний екран">⛶</button><form role="search" aria-label="Перейти за кодом"><input inputmode="numeric" enterkeyhint="go" maxlength="5" placeholder="код" aria-label="Код уроку чи гри"><button type="submit">→</button><span class="m" role="status"></span></form></div>';
   document.body.insertBefore(h,document.body.firstChild);
   var f=h.querySelector("form"),i=h.querySelector("input"),m=h.querySelector(".m"),C=null;
   function say(t){m.textContent=t;m.classList.add("on");setTimeout(function(){m.classList.remove("on")},2500)}
@@ -29,6 +29,28 @@
     var go=function(){if(C[c])location.href=C[c];else say("Код "+c+" не знайдено")};
     if(C)go();else fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;go()}).catch(function(){location.href="/"+c+"/"})};
 
+  /* 📤 поділитися сайтом: посилання, месенджери, QR на весь екран */
+  (function(){var sb=h.querySelector("#unSh");if(!sb)return;
+   var U="https://urokinfo.com.ua/",TX="Безкоштовні інтерактивні уроки інформатики для 2–11 класів: тренажери, ігри, Пульт уроку. Без реєстрації, працює без інтернету.";
+   sb.onclick=function(){
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"urokinfo.com.ua",text:TX,url:U}).catch(function(){});return}
+    var old=document.getElementById("unShD");if(old){old.remove();return}
+    var d=document.createElement("div");d.id="unShD";d.setAttribute("role","dialog");d.setAttribute("aria-label","Поділитися сайтом");
+    d.style.cssText="position:fixed;top:58px;right:12px;z-index:10001;width:min(340px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#1b1e28);border:1px solid var(--line,#d9dce6);border-radius:18px;box-shadow:0 16px 40px #0003;padding:14px;font:600 15px/1.4 Nunito,system-ui,sans-serif";
+    var e=encodeURIComponent,bt="display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d9dce6);background:var(--bg,#f5f6fa);color:inherit;font:700 15px Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer";
+    d.innerHTML='<b style="display:block;font-size:16px;margin-bottom:8px">📤 Поділитися сайтом</b>'+
+     '<button type="button" id="shC" style="'+bt+'">🔗 Копіювати посилання</button>'+
+     '<a target="_blank" rel="noopener" style="'+bt+'" href="https://t.me/share/url?url='+e(U)+'&text='+e(TX)+'">✈️ Telegram</a>'+
+     '<a target="_blank" rel="noopener" style="'+bt+'" href="viber://forward?text='+e(TX+" "+U)+'">💬 Viber</a>'+
+     '<a target="_blank" rel="noopener" style="'+bt+'" href="https://www.facebook.com/sharer/sharer.php?u='+e(U)+'">📘 Facebook</a>'+
+     '<button type="button" id="shQ" style="'+bt+'">🔳 QR-код на весь екран</button>';
+    document.body.appendChild(d);
+    function close(ev){if(!d.contains(ev.target)&&ev.target!==sb){d.remove();document.removeEventListener("click",close,true)}}
+    setTimeout(function(){document.addEventListener("click",close,true)},0);
+    d.querySelector("#shC").onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(U):Promise.reject()).then(function(){b.textContent="✓ Скопійовано: urokinfo.com.ua"}).catch(function(){prompt("Скопіюйте посилання:",U)})};
+    d.querySelector("#shQ").onclick=function(){d.remove();var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:10002;background:#fff;color:#1b1e28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:pointer;font-family:Unbounded,Nunito,system-ui,sans-serif";
+     o.innerHTML='<img src="/site/qr-site.svg" alt="QR-код сайту" style="width:min(62vh,80vw);height:auto"><div style="font:800 clamp(28px,6vh,64px)/1.1 Unbounded,Nunito,sans-serif">urokinfo.com.ua</div><div style="font:600 18px Nunito,sans-serif;color:#5c6375">Натисніть будь-де, щоб закрити</div>';
+     o.onclick=function(){o.remove()};document.addEventListener("keydown",function k(ev){if(ev.key==="Escape"){o.remove();document.removeEventListener("keydown",k)}});document.body.appendChild(o)}}})();
   /* режим проектора (site/proj.js) */
   (function(){var pb=h.querySelector("#unPj");function load(cb){if(window.UPROJ)return cb&&cb();var x=document.createElement("script");x.src="/site/proj.js";x.onload=function(){cb&&cb()};document.head.appendChild(x)}
    var on=false;try{on=localStorage.getItem("u-proj")==="1"}catch(e){}if(on)load(function(){UPROJ.sync()});

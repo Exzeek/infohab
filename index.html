@@ -51,6 +51,7 @@
 .slg{display:grid;gap:4px;margin-top:8px;max-height:340px;overflow:auto}.slg a{display:block;padding:6px 9px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}.slg a:hover{border-color:var(--c)}
 article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--c);padding:6px 2px;list-style:none}.moregrp summary::-webkit-details-marker{display:none}.moregrp[open] summary{display:none}.moregrp{display:grid;gap:inherit}
 
+.siteurl{display:flex;align-items:center;gap:12px;border-top:1px dashed var(--line);padding-top:12px}.siteurl img{border-radius:8px;background:#fff;padding:3px;flex:0 0 auto}.siteurl p{margin:0;font:600 14px/1.35 var(--f-body);color:var(--muted)}@media (max-width:640px){.siteurl{display:none}}.siteurl b{font:800 clamp(18px,2.2vw,24px)/1.2 var(--f-display);color:var(--ink)}
 /* ── головна на моніторі: менше шуму в шапці, двері одразу видно ── */
 .perks{gap:4px 16px;margin-top:8px}.perks li{background:none;border:0;padding:0;font:700 14px/1.4 var(--f-body);color:var(--muted)}
 .hstat{gap:2px 14px;margin-top:6px}.hstat a{background:none;border:0;padding:0;font:700 13px var(--f-body);color:var(--muted)}.hstat a b{font-size:14px;color:var(--ink)}.htot{display:none!important}
@@ -293,6 +294,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
       <label for="codeIn">🎒 Я учень<small><b>Введи код, який дав учитель.</b> 3 цифри — урок, 4 — гра чи середовище, 5 — живий урок на екрані. <a href="kody/">Усі коди</a></small></label>
       <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
       <div class="msg" id="codeMsg" role="status"></div>
+      <div class="siteurl"><img src="/site/qr-site.svg" alt="QR-код сайту urokinfo.com.ua" width="84" height="84"><p>На телефоні відкрий<br><b>urokinfo.com.ua</b><br><span>і введи код — або скануй QR</span></p></div>
     </div>
     <div class="tdoor" aria-label="Для вчителя">
       <b class="tdh">🧑‍🏫 Я вчитель</b>
@@ -1625,7 +1627,7 @@ else if(/^\d{5}$/.test(c)){location.href="klas/?c="+c}
 else m.textContent=c?"Такого коду немає. Перевір цифри або відкрий «Усі коди».":"Введи код з 3 або 4 цифр."});})();
 $("#tpQr").onclick=()=>{$("#qrov").hidden=false;$("#qrClose").focus()};$("#qrClose").onclick=()=>{$("#qrov").hidden=true};$("#qrov").onclick=e=>{if(e.target.id==="qrov")$("#qrov").hidden=true};addEventListener("keydown",e=>{if(e.key==="Escape")$("#qrov").hidden=true});
 $("#m-s").onclick=()=>setMode("s");
-$("#m-t").onclick=()=>setMode("t");{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");$("#tpan").scrollIntoView({behavior:"smooth",block:"start"})}}
+$("#m-t").onclick=()=>setMode("t");if(location.hash==="#kod"){setTimeout(()=>{const c=document.getElementById("codeIn");if(c){c.scrollIntoView({block:"center"});c.focus()}},300)}{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");$("#tpan").scrollIntoView({behavior:"smooth",block:"start"})}}
 $("#q").oninput=e=>{st.q=e.target.value;render()};
 addEventListener("hashchange",()=>{const j=fromHash();if(j){st.q="";$("#q").value=""}render();if(j)goTo(j)});
 if(st.mode==="s"&&(st.k==="arch"||st.k==="gal"))st.k="all";

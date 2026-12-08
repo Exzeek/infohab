@@ -98,6 +98,14 @@ A = {
 
 # ---------- зміст → матеріали urokinfo (коди) ----------
 C = [
+ (r"гіперпосилан\w* в документ|посилан\w* та автоматичн|автоматичн\w* зміст", ["714", "711"]),
+ (r"формат\w* (аудіо|відео|медіа|мультимед)|аудіо- та відеофайл", ["724", "723"]),
+ (r"запис\w* звук|звук|аудіо", ["725", "603"]),
+ (r"відео|монтаж|скринкаст", ["727", "603"]),
+ (r"мультимеді", ["723", "628"]),
+ (r"ретуш|обробк\w* фото|фоторедактор", ["726", "528"]),
+ (r"бренд|фірмов\w* стил|логотип", ["833", "834"]),
+ (r"дизайн-мислен|генеруван\w* ідей|мозков\w* штурм|креативн", ["835", "836"]),
  (r"пароль|автентиф", ["6121", "615"]),
  (r"безпечн\w* робот\w* з комп|безпек\w* (в|у) комп'ютерн|безпек\w* під час", ["505", "504"]),
  (r"фішинг|спам|шахра|загроз|персональн|цифров\w* слід|шкідлив|антивірус|«сміття»|безпек.*(інтернет|мереж|спільнот|спілкуван|скриньк|сайт|браузер|даних)|безпечн\w* користуван", ["510", "615", "704", "805", "5134", "6126"]),
@@ -166,26 +174,60 @@ codes = json.load(open('/home/claude/infohab/tools/data/codes_pinned.json'))
 def grade(c):
     g = int(c[0]); return 10 if g == 0 else g
 SKIP = re.compile(r"^(повторення|практикум|навчальн\w* проєкт|узагальн|підсумков|етапи виконання проєкту|етапи проєкту|колективна діяльність|комплексний колективний проєкт|проєкт$|мініпроєкт|практичн\w* робот)", re.I)
-def match(title, k):
+STOP = set("та і й або для з із на в у до від як що це про при над під між їх його її свої своє робота робот практичн створення створенн поняття понятт основи основн види вид типи тип урок частина розділ тема темa".split())
+def stems(t):
+    return {w[:5] for w in re.findall(r"[a-zа-яіїєґ']{4,}", t.lower()) if w not in STOP and w[:5] not in STOP}
+LES = {c: v for c, v in codes.items() if len(c) == 3 or v.get("kind") == "Середовище"}
+LST = {c: (stems(v["title"]), stems(v.get("label", ""))) for c, v in LES.items()}
+def base(t):
+    return re.sub(r"\s*\((практичн\w* робот\w*|продовження|закріплення)\)\s*$", "", t.strip(), flags=re.I).lower()
+def match(title, k, used=None, cache=None):
     t = title.lower()
     if SKIP.search(t.strip()):
         return []
+    b = base(title)
+    if cache is not None and b in cache:
+        return cache[b]
+    ts = stems(b)
+    rule = []
     for rx, cands in C:
         if re.search(rx, t):
-            cs = [c for c in cands if c in codes]
-            cs.sort(key=lambda c: (abs(grade(c) - k) + (0.5 if grade(c) > k else 0)))
-            return cs[:2]
-    return []
+            rule = [c for c in cands if c in codes]
+            break
+    sc = {}
+    for c, (st, sl) in LST.items():
+        ov = len(ts & st)
+        if c in rule:
+            o = 3 - 0.4 * rule.index(c) + 2 * ov
+        elif ov >= (2 if rule else 1) and len(ts) > 0:
+            o = 2 * ov
+        else:
+            continue
+        g = grade(c)
+        o -= 0.6 * abs(g - k) + (0.4 if g > k else 0)
+        if used is not None:
+            o -= 1.0 * used.get(c, 0)
+        sc[c] = o
+    best = [c for c, v in sorted(sc.items(), key=lambda x: -x[1]) if v > 0.8][:2]
+    if not best and rule:
+        best = sorted(rule, key=lambda c: (abs(grade(c) - k) + (0.5 if grade(c) > k else 0)))[:2]
+    if used is not None:
+        for c in best:
+            used[c] = used.get(c, 0) + 1
+    if cache is not None:
+        cache[b] = best
+    return best
 OUT = {}
 miss = []
 for key, a in A.items():
     OUT[key] = {"name": a["name"], "k": {}}
     for k, d in a["k"].items():
         secs = []
+        used, cache = {}, {}
         for name, lessons in d["s"]:
             rows = []
             for l in lessons:
-                m = match(l, k)
+                m = match(l, k, used, cache)
                 if not m and not SKIP.search(l.lower()):
                     miss.append((key, k, l))
                 rows.append({"t": l, "m": [{"c": c, "l": codes[c]["title"] + (" · " + codes[c]["label"].split(":")[0] if codes[c].get("kind") == "Середовище" else ""), "u": codes[c]["url"]} for c in m]})

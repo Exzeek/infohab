@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Семестрова контрольна — urokinfo.com.ua</title>
+<meta name="description" content="Семестрова контрольна з інформатики: у кожного учня свій варіант, 12 завдань, оцінка одразу в Пульт учителя. Без реєстрації.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{color-scheme:light;--bg:#f5f6fa;--surface:#fff;--ink:#1b1e28;--muted:#5c6375;--line:#d9dce6;--ok:#2b8a3e;--bad:#c92a2a;--class:#e0661b;--f-display:Unbounded,system-ui,sans-serif;--f-body:Nunito,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12141b;--surface:#1b1e28;--ink:#eef0f6;--muted:#a3a9b8;--line:#33384a;--ok:#51cf66;--bad:#ff8787}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 var(--f-body)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 120px}@media (max-width:640px){main{padding-left:42px}}
+.eyb{font:800 13px/1.3 var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+h1{font:800 clamp(24px,5vw,34px)/1.15 var(--f-display);margin:6px 0 10px;color:var(--class)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+label{display:block;font-weight:800;margin:10px 0 4px}
+input[type=text],input[type=search],select{width:100%;font:700 18px var(--f-body);padding:11px 13px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+button{font:800 17px var(--f-body);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer}
+button.pri{background:color-mix(in srgb,var(--class) 85%,#000);border-color:transparent;color:#fff}
+@media (prefers-color-scheme:dark){button.pri{background:var(--class);color:#12141b}}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.dot{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font:800 14px var(--f-body)}
+.dot.done{background:color-mix(in srgb,var(--class) 22%,var(--surface));border-color:var(--class)}
+.dot.cur{outline:3px solid var(--class);outline-offset:2px}
+.tm{font:800 15px var(--f-body);padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface)}
+.lv{font:800 13px var(--f-body);color:var(--muted)}
+.q{font:800 20px/1.35 var(--f-body);margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;border-radius:16px;margin:0 0 8px;font-weight:700;padding:12px 14px}
+.opt.sel{border-color:var(--class);background:color-mix(in srgb,var(--class) 14%,var(--surface))}
+.chiprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.chiprow .it{flex:1 1 180px;font-weight:800}
+.chiprow button{padding:7px 12px;min-height:40px;font-size:15px}
+.chiprow button.sel{border-color:var(--class);background:color-mix(in srgb,var(--class) 14%,var(--surface))}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.big{font:800 72px/1 var(--f-display);color:var(--class)}
+.res td{padding:6px 8px;border-bottom:1px solid var(--line)}.res{border-collapse:collapse;width:100%}
+.okc{color:var(--ok);font-weight:900}.badc{color:var(--bad);font-weight:900}
+.warn{color:var(--bad);font-weight:800}
+.mut{color:var(--muted)}
+#send{background:#ffb020;color:#2a1a00;border-color:transparent}
+@media print{.hud,.nav,#send{display:none}}
+</style>
+<!--og--><meta property="og:title" content="Семестрова контрольна — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/kontrolna/"><meta property="og:description" content="Семестрова контрольна з інформатики: у кожного учня свій варіант, 12 завдань, оцінка одразу в Пульт учителя. Без реєстрації."><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head>
+<body>
+<main id="app"><p class="mut">Завантаження…</p></main>
+<script>
+"use strict";
+const COL={5:"#c2255c",6:"#2f9e44",7:"#364fc7",8:"#e0661b",9:"#0f8a8a"};
+const P=new URLSearchParams(location.search),K=+(P.get("k")||8),SEM=+(P.get("s")||1),NORM=40;
+const PTS={ch:.75,ty:1,hd:1.4};
+document.documentElement.style.setProperty("--class",COL[K]||"#e0661b");
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D=null,S=null;const KEY="kontr-"+K+"-"+SEM;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return String(s).toLowerCase().replace(/ё/g,"е").replace(/[’ʼ`]/g,"'").replace(/\s+/g," ").replace(/[.;!]+$/,"").trim()}
+function num(s){const v=parseFloat(String(s).replace(",",".").replace(/\s/g,""));return isNaN(v)?null:v}
+
+/* ---------- варіант: 5 вибір + 4 вписати + 3 складні, кожне з іншої теми ---------- */
+function makeVariant(name,cls){
+  const seed=hash(norm(name)+"|"+norm(cls)+"|"+K+"-"+SEM+"|"+new Date().toISOString().slice(0,10)),r=rng(seed);
+  const T=D.topics.map((t,i)=>({...t,i}));
+  const pick=(kind,n,used)=>{const out=[];const pool=shuf(T.filter(t=>t[kind].length),r);
+    for(const t of pool){if(out.length>=n)break;if(used.has(t.i))continue;used.add(t.i);out.push({kind,ti:t.i,it:t[kind][Math.floor(r()*t[kind].length)]})}
+    for(const t of pool){if(out.length>=n)break;const it=t[kind][Math.floor(r()*t[kind].length)];if(!out.some(o=>o.it===it))out.push({kind,ti:t.i,it})}
+    return out};
+  const used=new Set(),items=[...pick("ch",5,used),...pick("ty",4,used),...pick("hd",3,used)];
+  return {seed:(seed%9000+1000),items:items.map(x=>{const o={kind:x.kind,ti:x.ti,it:x.it};
+    if(x.kind==="ch")o.ord=shuf(x.it.o.map((_,i)=>i),r);
+    if(x.kind==="hd"&&x.it.t==="m")o.ord=shuf(x.it.pairs.map((_,i)=>i),r);
+    if(x.kind==="hd"&&x.it.t==="c")o.rows=shuf(x.it.rows.map((_,i)=>i),r);
+    return o})}
+}
+
+/* ---------- перевірка ---------- */
+function scoreOf(x,ans){
+  if(ans==null)return 0;const it=x.it;
+  if(x.kind==="ch")return ans===it.a?1:0;
+  if(x.kind==="ty"){if(it.t==="n"){const v=num(ans);return v!=null&&Math.abs(v-it.a)<=(it.tol||0)+1e-9?1:0}
+    const a=norm(ans);return it.a.some(v=>norm(v)===a)?1:0}
+  if(it.t==="c"){let ok=0;it.rows.forEach((rw,i)=>{if(ans[i]===rw[1])ok++});return ok/it.rows.length}
+  if(it.t==="m"){let ok=0;it.pairs.forEach((p,i)=>{if(ans[i]===i)ok++});return ok/it.pairs.length}
+  return 0}
+function grade(){let sum=0,errs=0;const per=S.v.items.map((x,i)=>{const f=scoreOf(x,S.ans[i]);sum+=f*PTS[x.kind];if(f<1)errs++;return f});
+  return {sum:Math.round(sum*100)/100,g:Math.max(1,Math.min(12,Math.round(sum))),per,errs}}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+" хв "+String(s%60).padStart(2,"0")+" с"}
+
+/* рядок для вчителя (той самий формат, що й уроки: Пульт / журнал) */
+function kontrRow(n,c){
+  if(!S||!S.fin)return "v1|"+K+"|Семестрова контрольна|"+K+"|"+(n||"")+"|1|—|—|0|—|0|0|"+NORM+" хв|—|не завершено|—";
+  const G=S.res,cl=v=>String(v||"").replace(/[|\n]/g," ");
+  const codes=S.v.items.map((x,i)=>"В"+(i+1)+":"+(G.per[i]>=1?0:G.per[i]>0?1:2)).join(",");
+  const flag=[S.leave?"виходив зі сторінки "+S.leave+"×":"",(S.t1-S.t0)>NORM*60e3?"понад норму":""].filter(Boolean).join("; ")||"—";
+  return ["v1",K+"-"+new Date().getFullYear(),"Семестрова контрольна · "+D.name,K,cl(n||S.name),1,"В-"+S.v.seed,G.g,G.sum,"—",G.errs,fmt(S.t1-S.t0),NORM+" хв",flag,"завершено",codes].join("|")}
+window.kontrRow=kontrRow;
+
+/* ---------- екрани ---------- */
+function start(){
+  let me=null;try{me=JSON.parse(localStorage.getItem("live")||"null")}catch(e){}
+  app.innerHTML=`<div class="eyb">Інформатика · ${K} клас · ${esc(D.name)}</div><h1>Семестрова контрольна</h1>
+  <div class="card"><b>Що перевіряємо:</b> ${D.secs.map(s=>"Розділ "+s[0]+" «"+esc(s[1])+"»").join(", ")}.
+  <ul class="rules"><li>12 завдань: 🟢 1–5 вибрати відповідь, 🟡 6–9 вписати відповідь, 🔴 10–12 розподілити чи з'єднати.</li>
+  <li>У кожного учня <b>свій варіант</b>. Норма — ${NORM} хвилин.</li><li>Одна спроба. Можна повертатися до будь-якого завдання до здачі.</li>
+  <li>Не виходь зі сторінки: учитель бачить, скільки разів ти перемикався.</li></ul></div>
+  <div class="card"><label for="nm">Прізвище та ім'я</label><input type="text" id="nm" autocomplete="name" maxlength="40" value="${esc(me&&me.name||"")}">
+  <label for="cl">Клас</label><input type="text" id="cl" maxlength="8" placeholder="${K}-А">
+  <p class="row" style="margin-top:14px"><button class="pri" id="go">Почати контрольну</button><span class="mut" id="msg"></span></p></div>`;
+  $("#go").onclick=()=>{const n=$("#nm").value.trim(),c=$("#cl").value.trim();if(n.length<3||!c){$("#msg").textContent="Впиши прізвище, ім'я та клас.";return}
+    S={name:n,cls:c,v:makeVariant(n,c),ans:{},cur:0,t0:Date.now(),leave:0,fin:false};save();quiz()};
+}
+let tick=null;
+function quiz(){
+  clearInterval(tick);tick=setInterval(()=>{const e=$("#tm");if(e){const m=Date.now()-S.t0;e.textContent="⏱ "+Math.floor(m/60000)+":"+String(Math.floor(m/1000)%60).padStart(2,"0")+" / "+NORM+":00";e.style.color=m>NORM*60e3?"var(--bad)":""}},1000);
+  draw()}
+function answered(i){const a=S.ans[i],x=S.v.items[i];if(a==null||a==="")return false;if(x.kind==="hd"){const n=x.it.t==="c"?x.it.rows.length:x.it.pairs.length;return Object.keys(a).length>=n}return true}
+function draw(){
+  const i=S.cur,x=S.v.items[i],it=x.it,lv=x.kind==="ch"?"🟢 базовий":x.kind==="ty"?"🟡 середній · впиши відповідь":"🔴 складний";
+  const T=D.topics[x.ti];
+  let body="";
+  if(x.kind==="ch")body=x.ord.map(k=>`<button class="opt${S.ans[i]===k?" sel":""}" data-k="${k}">${esc(it.o[k])}</button>`).join("");
+  else if(x.kind==="ty")body=`<input type="text" id="ta" inputmode="${it.t==="n"?"decimal":"text"}" autocomplete="off" placeholder="${it.t==="n"?"Впиши число":"Впиши відповідь"}" value="${esc(S.ans[i]||"")}">`;
+  else if(it.t==="c"){const a=S.ans[i]||{};body=`<p class="mut">Обери для кожного рядка правильну групу.</p>`+x.rows.map(ri=>`<div class="chiprow"><span class="it">${esc(it.rows[ri][0])}</span>${it.cats.map((c,ci)=>`<button data-r="${ri}" data-c="${ci}" class="${a[ri]===ci?"sel":""}">${esc(c)}</button>`).join("")}</div>`).join("")}
+  else{const a=S.ans[i]||{};body=`<p class="mut">Для кожного пункту ліворуч обери пару.</p>`+it.pairs.map((p,pi)=>`<div class="chiprow"><span class="it">${esc(p[0])}</span><select data-p="${pi}" style="flex:1 1 220px"><option value="">— обери —</option>${x.ord.map(k=>`<option value="${k}"${a[pi]===k?" selected":""}>${esc(it.pairs[k][1])}</option>`).join("")}</select></div>`).join("")}
+  app.innerHTML=`<div class="hud"><div class="dots">${S.v.items.map((_,j)=>`<button class="dot${answered(j)?" done":""}${j===i?" cur":""}" data-j="${j}" aria-label="Завдання ${j+1}">${j+1}</button>`).join("")}</div><span class="tm" id="tm">⏱</span></div>
+  <div class="card"><div class="lv">Завдання ${i+1} з ${S.v.items.length} · ${lv} · ${String(PTS[x.kind]).replace(".",",")} б. · Тема: ${esc(T.title)}</div><p class="q">${esc(it.q)}</p>${body}</div>
+  <div class="nav"><button id="pv"${i?"":" disabled"}>← Назад</button>${i<S.v.items.length-1?`<button class="pri" id="nx">Далі →</button>`:`<button class="pri" id="fin">✅ Здати роботу</button>`}</div>
+  <p class="mut" style="margin-top:14px">Варіант ${S.v.seed} · ${esc(S.name)}, ${esc(S.cls)}</p>`;
+  app.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.j;save();draw()});
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.k;save();draw()});
+  const ta=$("#ta");if(ta){ta.oninput=()=>{S.ans[i]=ta.value;save();const d=app.querySelectorAll(".dot")[i];d.classList.toggle("done",!!ta.value.trim())};ta.focus()}
+  app.querySelectorAll(".chiprow button").forEach(b=>b.onclick=()=>{const a=S.ans[i]||{};a[+b.dataset.r]=+b.dataset.c;S.ans[i]=a;save();draw()});
+  app.querySelectorAll("select[data-p]").forEach(sl=>sl.onchange=()=>{const a=S.ans[i]||{};if(sl.value==="")delete a[+sl.dataset.p];else a[+sl.dataset.p]=+sl.value;S.ans[i]=a;save();draw()});
+  $("#pv").onclick=()=>{S.cur--;save();draw()};
+  const nx=$("#nx");if(nx)nx.onclick=()=>{S.cur++;save();draw()};
+  const f=$("#fin");if(f)f.onclick=finish;
+}
+function finish(){
+  const left=S.v.items.map((_,j)=>j).filter(j=>!answered(j));
+  if(left.length&&!confirm("Без відповіді: "+left.map(j=>j+1).join(", ")+".\nЗдати роботу все одно?"))return;
+  if(!left.length&&!confirm("Здати роботу? Змінити відповіді вже не вийде."))return;
+  S.t1=Date.now();S.fin=true;S.res=grade();save();clearInterval(tick);result()}
+function result(){
+  const G=S.res,ms=S.t1-S.t0;
+  const u="https://docs.google.com/forms/d/e/1FAIpQLSeaDGNzqpEMjZyDt4WUwg3k3FAhGGW4pG1E8IcOk8b4LQsBVw/viewform?usp=pp_url&entry.1997531456="+encodeURIComponent(kontrRow(S.name,S.cls));
+  app.innerHTML=`<div class="eyb">Інформатика · ${K} клас · ${esc(D.name)}</div><h1>Контрольну здано</h1>
+  <div class="card row" style="gap:24px"><div class="big">${G.g}</div><div><b>${esc(S.name)}, ${esc(S.cls)}</b><br>Бали: ${String(G.sum).replace(".",",")} з 12 · час ${fmt(ms)} (норма ${NORM} хв)<br>Варіант ${S.v.seed}${S.leave?`<br><span class="warn">⚠ Виходив зі сторінки: ${S.leave}×</span>`:""}</div></div>
+  <div class="card"><table class="res">${S.v.items.map((x,i)=>{const f=G.per[i];return `<tr><td>${i+1}</td><td>${esc(D.topics[x.ti].title)}</td><td>${x.kind==="ch"?"🟢":x.kind==="ty"?"🟡":"🔴"}</td><td class="${f>=1?"okc":"badc"}">${f>=1?"✔":f>0?"½":"✘"}</td></tr>`}).join("")}</table>
+  <p class="mut" style="margin:10px 0 0">Правильні відповіді покаже вчитель після того, як усі здадуть.</p></div>
+  <div class="card"><p style="margin:0 0 10px"><b>📤 Надішли результат учителю.</b> Якщо ти в уроці з кодом — оцінка вже в Пульті.</p><a id="send" class="pri" href="${u}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none">📤 Надіслати вчителю</a></div>
+  <p><button id="nextst">🔄 Наступний учень за цим комп'ютером</button></p>`;
+  $("#nextst").onclick=()=>{if(!confirm("Очистити результат на цьому комп'ютері? Спершу переконайся, що його надіслано вчителю."))return;try{localStorage.removeItem(KEY)}catch(e){}S=null;start()};
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S&&!S.fin&&S.t0){S.leave=(S.leave||0)+1;save()}});
+
+fetch("/kontrolna/data/"+K+"-"+SEM+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;document.title="Семестрова контрольна · "+K+" клас · "+D.name+" — urokinfo.com.ua";
+  const s=load();if(s&&s.v&&s.v.items){S=s;if(S.fin)result();else quiz()}else start()})
+ .catch(()=>{app.innerHTML="<p>Контрольну для цього класу ще не підготовлено.</p>"});
+</script>
+<script src="/site/app.js" defer></script>
+</body>
+</html>

@@ -175,7 +175,22 @@ $("#csv").onclick=()=>{const R=rows(),L=T(),q=s=>'"'+String(s??"").replace(/"/g,
  const GN=gradable().length,t="﻿"+["Учень","Прогрес %"].concat(L.map((x,i)=>(i+1)+". "+x.title)).concat(GN>1?["Оцінка за урок (середня)","Оцінених завдань зроблено"]:[]).map(q).join(";")+"\n"+R.map(r=>[r.n,Math.round(100*r.p)].concat(L.map((x,i)=>{const c=(r.r||{})[i];return !c?"":c.g?"оцінка "+c.g:c.t?c.d+"/"+c.t:"відкрив"})).concat(GN>1?[r.fg?String(r.fg.v).replace(".",","):"",r.fg?r.fg.n+" з "+r.fg.of:"0 з "+GN]:[]).map(q).join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="urok-"+CODE+".csv";a.click()};
 $("#end").onclick=async()=>{if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено. Спершу можна зберегти CSV."))return;
- try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid"};
+ let SUM=null;try{const R=rows(),L=T(),G=R.map(r=>r.fg?r.fg.v:r.g).filter(Boolean);SUM={lbl:META.lbl||"",tasks:L.map(t=>t.title).join(" · ").slice(0,300),n:R.length,p:R.length?Math.round(100*R.reduce((a,r)=>a+r.p,0)/R.length):0,g:G.length?Math.round(10*G.reduce((a,b)=>a+b,0)/G.length)/10:"—",hw:!!META.hw}}catch(e){}
+ try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n)askFb(SUM)};
+/* 🍎 короткий відгук після уроку → пошта автора (Web3Forms, як форма «Відгук учителя») */
+function askFb(m){try{if(localStorage.getItem("pult-fb-off")==="1")return}catch(e){}
+ const w=document.createElement("div");w.id="fbw";w.className="card";w.style.cssText="margin-bottom:14px;border:2px solid var(--acc)";
+ w.innerHTML=`<h3 style="margin:0 0 6px">🍎 Як пройшов урок${m.lbl?" «"+esc(m.lbl)+"»":""}?</h3><p class="mut" style="margin:0 0 10px">${m.n} учн. · середній прогрес ${m.p}%${m.g!=="—"?" · середня оцінка "+String(m.g).replace(".",","):""}. Відповідь піде автору сайту — це допомагає виправляти саме те, що заважає на уроках.</p>
+ <div class="row" id="fbr"><button data-v="👍 Добре">👍 Добре</button><button data-v="😐 Нормально">😐 Нормально</button><button data-v="👎 Погано">👎 Погано</button></div>
+ <textarea id="fbt" maxlength="800" placeholder="Що заважало або чого бракувало? (необов'язково)" style="width:100%;min-height:70px;margin-top:10px;font:15px Nunito,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink)"></textarea>
+ <div class="row" style="margin-top:8px"><button class="p" id="fbs" disabled>Надіслати</button><button id="fbx">Пропустити</button><a href="#" id="fbo" class="mut" style="font-size:13px">не питати більше</a><span id="fbm" class="mut" role="status"></span></div>`;
+ const st=$("#start");st.parentNode.insertBefore(w,st);w.scrollIntoView({block:"start"});
+ let v="";w.querySelectorAll("#fbr button").forEach(b=>b.onclick=()=>{v=b.dataset.v;w.querySelectorAll("#fbr button").forEach(x=>x.style.borderColor=x===b?"var(--acc)":"");$("#fbs").disabled=false});
+ $("#fbx").onclick=()=>w.remove();$("#fbo").onclick=e=>{e.preventDefault();try{localStorage.setItem("pult-fb-off","1")}catch(x){}w.remove()};
+ $("#fbs").onclick=()=>{const b=$("#fbs");b.disabled=true;b.textContent="Надсилаю…";
+  const data={access_key:"c0c99106-d9e3-4332-b4f3-8949459ad57e",subject:"urokinfo · Урок у Пульті · "+v+" · "+m.n+" учн.",from_name:"urokinfo.com.ua","Тип":"Відгук після уроку (Пульт)","Оцінка уроку":v,"Коментар":$("#fbt").value.trim()||"—","Урок":m.lbl||"—","Домашнє":m.hw?"так":"ні","Завдання":m.tasks||"—","Учнів":m.n,"Середній прогрес":m.p+"%","Середня оцінка":String(m.g),"Екран":innerWidth+"×"+innerHeight,"Час":new Date().toLocaleString("uk-UA")};
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)}).then(r=>r.json()).then(j=>{if(!j.success)throw 0;w.innerHTML='<b>Дякуємо! Відгук надіслано 💌</b>';setTimeout(()=>w.remove(),2500)})
+   .catch(()=>{b.disabled=false;b.textContent="Надіслати";$("#fbm").textContent="Не вдалося надіслати — перевірте інтернет."})}}
 $("#bigb").onclick=()=>{$("#big").classList.add("on");document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
 $("#bigx").onclick=()=>{$("#big").classList.remove("on");document.fullscreenElement&&document.exitFullscreen()};
 $("#new").onclick=()=>create(IMP&&IMP.tasks,IMP&&IMP.lbl);

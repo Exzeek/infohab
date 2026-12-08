@@ -19,6 +19,7 @@ cp /home/claude/infohab/tools/data/codes.json /tmp/codes_prev.json
 python3 /home/claude/infohab/tools/codes.py >/dev/null
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
 node /home/claude/infohab/tools/build_lib.js >/dev/null
+python3 /home/claude/infohab/tools/build_kontrolni.py 8 >/dev/null
 python3 /home/claude/infohab/tools/next_map.py >/dev/null
 python3 /home/claude/infohab/tools/ready_lessons.py
 python3 /home/claude/infohab/tools/post_pages.py

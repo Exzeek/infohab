@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ІнтернетЛаб</title>
+<meta name="description" content="Інтерактивний симулятор: підключи дім до інтернету, відправ фото пакетами й подивись, як вони шукають дорогу, перерізай кабелі, лови втрачені пакети, розстав…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/internet/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ІнтернетЛаб — як подорожує твоє фото"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#1c7ed6;--net:#4dabf7;--ok2:#2f9e44;--cut:#e03131;--slow:#f08c00}
+@media (prefers-color-scheme:dark){:root{--acc:#4dabf7}}
+body{font-size:16px}
+.nl{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1180px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:800 15px var(--f-body);cursor:pointer;min-height:42px}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{border-color:var(--acc)}.tb[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--surface))}
+.go{background:linear-gradient(135deg,#1c7ed6,#22b8cf);color:#fff;border-color:transparent;box-shadow:0 4px 14px #1c7ed655}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px #0002,0 0 0 3px var(--line);background:#e7f5ff}
+.stage svg,.stage canvas{display:block;width:100%;height:auto;touch-action:none}
+.msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#000b;color:#fff;font:800 14px var(--f-body);padding:6px 14px;border-radius:999px;max-width:94%;text-align:center;pointer-events:none}
+@media (max-width:640px){.msg{position:static;transform:none;margin:6px;display:block;font-size:13px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:12px}
+.panel h3{margin:0 0 8px;font:800 16px Unbounded,var(--f-body)}
+.rx{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;aspect-ratio:1;max-width:230px;margin:0 auto;background:var(--bg);border-radius:12px;padding:3px}
+.rx div{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:6px;display:grid;place-items:center;font:800 20px var(--f-body);color:var(--muted);overflow:hidden}
+.rx div img{width:100%;height:100%;object-fit:cover;animation:pop .35s}
+.rx div.miss{background:#ffe3e3;color:var(--cut)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.order{font:700 13px var(--f-body);color:var(--muted);min-height:1.4em;margin-top:6px}
+.pics{display:flex;gap:6px;flex-wrap:wrap}.pics button{font-size:30px;width:54px;height:54px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer}
+.pics button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font:700 13px var(--f-body);color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.rooms div{border:2px solid var(--line);border-radius:12px;padding:6px 8px;font:800 13px var(--f-body);display:flex;justify-content:space-between;gap:6px}
+.rooms div.bad{border-color:var(--cut);background:#fff5f5;color:#c92a2a}
+.rooms div.ok{border-color:var(--ok2)}
+dialog.md{border:0;border-radius:24px;padding:0;max-width:min(96vw,420px);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog.md::backdrop{background:#0008;backdrop-filter:blur(3px)}
+.md .h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--line)}
+.md .h h3{margin:0;font:800 17px Unbounded,var(--f-body)}
+.md .b{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.md input{font:700 16px var(--f-body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.net{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;background:var(--bg);font:800 15px var(--f-body);color:var(--ink);width:100%;text-align:left}
+.note{font:600 13px var(--f-body);color:var(--muted)}
+#home [data-d]:focus{outline:none}#home [data-d]:focus-visible circle{stroke:#fab005}
+.site{border:2px solid var(--line);border-radius:14px;overflow:hidden}.site .bar{background:var(--bg);padding:6px 10px;font:700 13px var(--f-body);color:var(--muted)}.site .body{padding:16px;text-align:center;font:800 18px var(--f-body)}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="nl">
+ <div class="tabs" id="tabs"></div>
+ <section id="sHome" hidden>
+  <div class="stage"><svg id="home" viewBox="0 0 960 520" aria-label="Кімната Тимка"></svg><div class="msg" id="hMsg">Клацни один пристрій, а потім другий — щоб з'єднати їх</div></div>
+  <div class="row" style="margin-top:8px"><button class="tb" id="hReset">↺ Роз'єднати все</button><span class="note">Роутер «роздає» інтернет: йому потрібні живлення й кабель провайдера. Ноутбук можна під'єднати кабелем, а телефон — лише через Wi‑Fi.</span></div>
+ </section>
+ <section id="sPack" hidden>
+  <div class="grid2">
+   <div class="stage"><svg id="map" viewBox="0 0 960 540" aria-label="Карта мережі"></svg><div class="msg" id="pMsg">Обери фото й натисни «Надіслати бабусі»</div></div>
+   <div class="panel"><h3>👵 Телефон бабусі</h3><div class="rx" id="rx"></div><div class="order" id="order"></div><div id="resend"></div></div>
+  </div>
+  <div class="row" style="margin-top:8px"><div class="pics" id="pics"></div><button class="tb go" id="send">📨 Надіслати бабусі</button><button class="tb" id="clrCut">🔧 Полагодити всі дороги</button></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:#74c0fc"></i>дорога (кабель)</span><span><i style="background:var(--cut)"></i>перерізано 🚧</span><span id="lgSlow"><i style="background:var(--slow)"></i>погана лінія — пакети губляться</span><span>👆 Клацни на дорогу між містами, щоб її перекрити</span></div>
+ </section>
+ <section id="sWifi" hidden>
+  <div class="stage" style="background:#fff"><canvas id="wf" width="960" height="560" aria-label="План квартири з покриттям Wi‑Fi"></canvas><div class="msg" id="wMsg">Перетягни роутер 📡 — і подивись, де сигнал слабкий</div></div>
+  <div class="row" style="margin-top:8px"><span class="note">Частота:</span><button class="tb" id="b24">📶 2,4 ГГц</button><button class="tb" id="b5">🚀 5 ГГц</button><button class="tb" id="mesh">➕ Mesh-вузол</button><button class="tb" id="heat" aria-pressed="true">🌈 Теплова карта</button></div>
+  <div class="rooms" id="rooms" style="margin-top:8px"></div>
+ </section>
+</div>
+</main>
+<dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>
+<script src="../kit.js"></script>
+<script src="net.js"></script>
+</body></html>

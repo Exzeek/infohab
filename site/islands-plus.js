@@ -117,6 +117,9 @@ function reward(won,st){
   var r=el("div");r.id="islpRew";
   r.innerHTML=won?'<div class="bd" aria-hidden="true">'+icon+'</div><div>🏅 Новий значок у колекції!<br><span style="font-size:1.5rem">'+"⭐".repeat(stars)+'<span style="opacity:.25">'+"⭐".repeat(3-stars)+'</span></span><br><small style="font-weight:700">'+(stars===3?"Без жодної помилки — супер!":"Ще раз — і можна отримати 3 зірки!")+'</small></div><div><small style="font-weight:700">Колекція: '+n+' '+(n%10===1&&n%100!==11?"значок":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"значки":"значків"))+'</small><div class="col">'+Object.keys(b).slice(-12).map(function(){return '<i class="on">🏅</i>'}).join("")+'</div></div>'
     :'<div class="bd" aria-hidden="true">🎯</div><div>Міні-боса пропущено.<br><small style="font-weight:700">Натисніть «↺ Ще раз», щоб здолати його й отримати значок!</small></div>';
+  var MS={"2-T27":"m2","2-T28":"m2","2-T29":"m2","2-T30":"m2","2-T33":"m2","3-T17":"m3","3-T18":"m3","3-T19":"m3","3-T25":"m3","4-T16":"m3","4-T17":"m3","4-T18":"m4","4-T19":"m3","4-T22":"m3","4-T28":"m3"}[G.id];
+  if(MS){var m=el("a",null,'<span style="font-size:2.2rem">🎬</span><span><b>Бонус: зніми мультик!</b><br><small style="font-weight:700">'+(MS==="m4"?"Анімація кадр за кадром":"Склади алгоритм для 3D-героїв")+' у МультСтудії — і збережи відео для батьків</small></span>');
+    m.href="/seredovyshcha/multstudiia/?set="+MS;m.style.cssText="display:flex;gap:.8rem;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7048e8,#e64980);border-radius:1.2rem;padding:.7rem 1.1rem;max-width:50rem;flex-basis:100%;margin:.6rem auto 0;box-shadow:0 6px 18px #7048e855;font:800 1.05rem/1.3 Nunito,sans-serif";r.appendChild(m);r.style.flexWrap="wrap"}
   var h=f.querySelector("h1");if(h&&h.nextSibling)f.insertBefore(r,h.nextSibling);else f.prepend(r);
 }
 

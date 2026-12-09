@@ -67,11 +67,16 @@ async function show(c){CODE=c;if(/d=/.test(location.hash))history.replaceState(n
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
  try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}drawMeta();
  if(STR)STR.close();STR=LIVE.stream("s/"+c+"/st",onEv);}
+function arenaBtn(){const bots=Object.values(ST||{}).filter(v=>v&&v.bot&&v.bot.stats);let b=document.getElementById("arenaB");
+ if(!bots.length){if(b)b.remove();return}
+ if(!b){b=document.createElement("button");b.id="arenaB";b.style.cssText="position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:999px;padding:12px 20px;font:800 16px Nunito,sans-serif;color:#fff;background:linear-gradient(135deg,#f03e3e,#f76707);box-shadow:0 8px 24px #f03e3e66;cursor:pointer";document.body.appendChild(b);
+  b.onclick=()=>{const L=Object.values(ST||{}).filter(v=>v&&v.bot&&v.bot.stats).map(v=>Object.assign({},v.bot,{name:String(v.bot.name||v.n||"Робот").slice(0,16)}));try{localStorage.setItem("arena-class",JSON.stringify(L))}catch(e){alert("Забагато даних для арени");return}window.open("/seredovyshcha/roboarena/?arena=class","_blank")}}
+ b.textContent="⚔️ Арена класу ("+bots.length+")"}
 function onEv(type,path,data){if(type==="cancel")return;const p=(path||"/").split("/").filter(Boolean);
  if(!p.length){if(type==="put")ST={};Object.entries(data||{}).forEach(([k,v])=>{ST[k]=type==="patch"&&ST[k]?Object.assign(ST[k],v):v;SEEN[k]=Date.now()})}
  else{const id=p[0];SEEN[id]=Date.now();if(p.length===1){if(data===null)delete ST[id];else ST[id]=type==="patch"?Object.assign(ST[id]||{},data):data}
   else{ST[id]=ST[id]||{};if(data===null)delete ST[id][p[1]];else ST[id][p[1]]=data}}
- draw()}
+ draw();try{arenaBtn()}catch(e){}}
 function T(){return META.tasks||[]}
 function drawMeta(){try{hwBar()}catch(e){}const L=T(),c=typeof META.cur==="number"?META.cur:-1;
  $("#tl").innerHTML=L.length?L.map((t,i)=>`<li class="${i===c?"cur":""}">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>`:`<span>📝 ${esc(t.title)}</span>`}${t.url?`<button data-cur="${i}" title="Відкрити це завдання в усіх учнів">${i===c?"✔ відкрито":"▶ всім"}</button>`:""}<button data-up="${i}" title="Вище" ${i?"":"disabled"}>↑</button><button data-del="${i}" title="Прибрати">✕</button></li>`).join(""):'<li style="justify-content:center;color:var(--mut)">Ще немає завдань — додайте з бібліотеки нижче</li>';

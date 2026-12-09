@@ -1,0 +1,387 @@
+/* РобоАрена 3D — urokinfo.com.ua. Три фази: майстерня → 10 рішень «ЯКЩО—ТО» → 3D-бій до 8 роботів. Three.js (MIT). */
+import * as THREE from "three";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const W=1280,H=720,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
+const QS=new URLSearchParams(location.search),CLASS_MODE=QS.get("arena")==="class";
+
+/* ===================== довідники ===================== */
+const STATS=[["hp","❤️","Броня","скільки шкоди витримає"],["spd","⚡","Швидкість","як швидко їздить"],["pow","💥","Сила удару","шкода від пострілу"],["rng","🎯","Дальність","з якої відстані стріляє"],["rad","📡","Радар","як далеко бачить ворогів і бонуси"],["en","🔋","Енергія","як швидко заряджається суперздібність"],["sh","🛡️","Щит","яку частку шкоди поглинає"]];
+const BUDGET=28;
+const CHASSIS={wheels:{e:"🛞",n:"Колеса",d:"збалансовані"},tracks:{e:"🚜",n:"Гусениці",d:"+15% броні, −10% швидкості"},legs:{e:"🦿",n:"Ноги",d:"+10% радара, кумедна хода"},hover:{e:"🛸",n:"Ховер",d:"+15% швидкості, −10% броні"}};
+const WEAPONS={blaster:{e:"🔫",n:"Бластер",d:"універсальний"},laser:{e:"🔦",n:"Лазер",d:"миттєво, але слабше"},hammer:{e:"🔨",n:"Молот",d:"зблизька, дуже сильно"},rockets:{e:"🚀",n:"Ракети",d:"повільні, б'ють по площі"}};
+const ABIL={dash:{e:"💨",n:"Ривок",d:"стрибок на 4 м"},dome:{e:"🫧",n:"Купол",d:"3 с без шкоди"},mine:{e:"💣",n:"Міна",d:"пастка для ворога"},repair:{e:"🔧",n:"Ремкомплект",d:"+60 здоров'я"},cloak:{e:"👻",n:"Невидимка",d:"4 с радари не бачать"},emp:{e:"⚡",n:"ЕМП",d:"зупиняє ворогів поруч на 2 с"}};
+const COND={lowhp:"💔 Моє здоров'я < 30%",hit:"😵 Мене атакують",inrange:"🎯 Ворог у зоні пострілу",see:"👀 Бачу ворога",many:"👥 Поруч 2+ ворогів",carry:"🏃 Я несу прапор",enemyflag:"🏴 Ворог несе прапор",flagfree:"🚩 Прапор вільний",bonus:"⚡ Бачу бонус",ready:"✨ Суперздібність готова",always:"🎲 Завжди"};
+const ACTS={attack:"⚔️ Атакувати найближчого",weak:"🎯 Атакувати найслабшого",chase:"🏴 Наздогнати того, хто з прапором",flag:"🚩 Бігти до прапора",home:"🏠 Нести прапор на базу",bonus:"⚡ Взяти бонус",ability:"✨ Суперздібність",flee:"🏃 Тікати",cover:"🧱 Сховатися за укриттям",repair:"🔧 Ремонтуватися",patrol:"🗺️ Розвідка"};
+const MODES={survival:{e:"🏆",n:"Виживання",d:"Переможе той, хто протримається найдовше"},flag:{e:"🚩",n:"Захоплення прапора",d:"Віднеси прапор із центру на свою базу. Роботи відроджуються"},destroy:{e:"💥",n:"Знищення",d:"Очки за кожного переможеного суперника"}};
+const COLORS=["#f03e3e","#1c7ed6","#2f9e44","#f59f00","#ae3ec9","#0ca678","#e64980","#495057","#fd7e14","#3bc9db"];
+/* суперники-боти з різними стратегіями */
+const RIVALS=[
+ {id:"tank",name:"Бронеслон",chassis:"tracks",weapon:"blaster",color:"#495057",abl:"dome",stats:{hp:8,spd:1,pow:5,rng:4,rad:3,en:3,sh:4},rules:[["lowhp","ability"],["inrange","attack"],["see","attack"],["always","patrol"]]},
+ {id:"flash",name:"Блискавка",chassis:"hover",weapon:"laser",color:"#fab005",abl:"dash",stats:{hp:2,spd:8,pow:4,rng:4,rad:5,en:4,sh:1},rules:[["carry","home"],["lowhp","flee"],["flagfree","flag"],["enemyflag","chase"],["inrange","attack"],["always","patrol"]]},
+ {id:"sniper",name:"Снайпер-9",chassis:"legs",weapon:"laser",color:"#0ca678",abl:"cloak",stats:{hp:3,spd:3,pow:6,rng:8,rad:6,en:1,sh:1},rules:[["many","flee"],["lowhp","cover"],["inrange","weak"],["see","weak"],["always","cover"]]},
+ {id:"ninja",name:"Ніндзя",chassis:"legs",weapon:"hammer",color:"#212529",abl:"cloak",stats:{hp:4,spd:7,pow:7,rng:1,rad:4,en:4,sh:1},rules:[["ready","ability"],["see","weak"],["lowhp","flee"],["always","patrol"]]},
+ {id:"collector",name:"Збирачик",chassis:"wheels",weapon:"blaster",color:"#20c997",abl:"repair",stats:{hp:4,spd:6,pow:3,rng:4,rad:7,en:3,sh:1},rules:[["lowhp","ability"],["bonus","bonus"],["hit","flee"],["inrange","attack"],["always","patrol"]]},
+ {id:"guard",name:"Вартовий",chassis:"tracks",weapon:"rockets",color:"#5c7cfa",abl:"mine",stats:{hp:6,spd:2,pow:6,rng:6,rad:4,en:2,sh:2},rules:[["enemyflag","chase"],["inrange","attack"],["ready","ability"],["carry","home"],["flagfree","flag"],["always","cover"]]},
+ {id:"chaos",name:"Хаос",chassis:"wheels",weapon:"rockets",color:"#e64980",abl:"emp",stats:{hp:4,spd:5,pow:6,rng:5,rad:4,en:3,sh:1},rules:[["many","ability"],["see","attack"],["always","patrol"]]},
+ {id:"medic",name:"Док",chassis:"hover",weapon:"blaster",color:"#74c0fc",abl:"repair",stats:{hp:5,spd:5,pow:3,rng:5,rad:5,en:4,sh:1},rules:[["lowhp","ability"],["lowhp","repair"],["carry","home"],["flagfree","flag"],["inrange","attack"],["always","patrol"]]}
+];
+let D,L,phase="build",sim=null,shareOK=false;
+const freshD=()=>({bot:{name:"",face:null,chassis:"wheels",weapon:"blaster",color:"#f03e3e",abl:"dash",stats:{hp:4,spd:4,pow:4,rng:4,rad:4,en:4,sh:4}},rules:[{c:"always",a:"attack"}],mode:"survival",rivals:["tank","flash","sniper","ninja","collector","guard","chaos"]});
+const freshL=()=>({battles:[],recorded:0,shared:0,statsSeen:0,faceMade:0,progs:{}});
+const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{if(!CLASS_MODE)KIT.store({D,L})}catch(e){}},250)}})();
+const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e){}};
+const used=()=>Object.values(D.bot.stats).reduce((a,b)=>a+b,0);
+const progHash=r=>r.map(x=>x.c+">"+x.a).join("|");
+
+/* ===================== Three.js ===================== */
+const out=$("#out"),octx=out.getContext("2d");
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,W/H,.1,300);
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x3b3550,1.2));const sun=new THREE.DirectionalLight(0xfff0dd,2.2);sun.position.set(8,16,10);scene.add(sun);const rim=new THREE.DirectionalLight(0x8fb6ff,1);rim.position.set(-10,8,-10);scene.add(rim);
+const MATS={};const mat=(c,o)=>{const k=c+JSON.stringify(o||{});return MATS[k]||(MATS[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.15},o||{})))};
+const Gm={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,32,20),cyl:new THREE.CylinderGeometry(1,1,1,24),cap:new THREE.CapsuleGeometry(.5,1,8,16),tor:new THREE.TorusGeometry(1,.15,12,40),ico:new THREE.IcosahedronGeometry(1,0),circ:new THREE.CircleGeometry(1,40),cone:new THREE.ConeGeometry(1,1,24)};
+const mesh=(g,m,p,s,r)=>{const o=new THREE.Mesh(g,m);if(p)o.position.set(...p);if(s!=null)Array.isArray(s)?o.scale.set(...s):o.scale.setScalar(s);if(r)o.rotation.set(...r);return o};
+const blobT=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const blobM=new THREE.MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false});
+const sky=(()=>{const c=document.createElement("canvas");c.width=4;c.height=256;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,"#0b1030");g.addColorStop(.6,"#3b2a6b");g.addColorStop(1,"#f76707");x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+scene.background=sky;
+/* зірки */
+{const g=new THREE.BufferGeometry(),n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(80+Math.random()*30);v.y=Math.abs(v.y)+5;p.set([v.x,v.y,v.z],i*3)}g.setAttribute("position",new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:"#fff",size:.35})))}
+
+/* обличчя робота (малюнок) */
+const faceCache={};
+function faceTex(src,color){const key=(src||"def")+color;if(faceCache[key])return faceCache[key];const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ x.fillStyle="#101828";x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;faceCache[key]=t;
+ const def=()=>{x.fillStyle="#63e6be";x.shadowColor="#63e6be";x.shadowBlur=18;x.beginPath();x.ellipse(80,110,24,30,0,0,TAU);x.ellipse(176,110,24,30,0,0,TAU);x.fill();x.lineWidth=12;x.strokeStyle="#63e6be";x.beginPath();x.arc(128,150,40,.2,Math.PI-.2);x.stroke();t.needsUpdate=true};
+ if(!src){def();return t}const im=new Image();im.onload=()=>{x.fillStyle="#f8f9fa";x.fillRect(0,0,256,256);x.drawImage(im,8,8,240,240);t.needsUpdate=true};im.onerror=def;im.src=src;return t}
+
+/* модель робота */
+function buildBot(b){const root=new THREE.Group(),body=new THREE.Group();root.add(body);const P={root,body,wheels:[],legs:[]};const col=mat(b.color||"#f03e3e"),dark=mat("#2b2f3a",{roughness:.6}),metal=mat("#ced4da",{metalness:.6,roughness:.3});
+ root.add(mesh(Gm.circ,blobM,[0,.02,0],[.95,.95,1],[-Math.PI/2,0,0]));
+ const ch=b.chassis||"wheels";let lift=.45;
+ if(ch==="wheels"){[[-.5,.28,.38],[.5,.28,.38],[-.5,.28,-.38],[.5,.28,-.38]].forEach(p=>{const w=mesh(Gm.cyl,dark,p,[.28,.18,.28],[0,0,Math.PI/2]);body.add(w);P.wheels.push(w)})}
+ if(ch==="tracks"){[-.48,.48].forEach(x=>{body.add(mesh(Gm.box,dark,[x,.25,0],[.26,.42,1.15]));for(let i=0;i<4;i++)body.add(mesh(Gm.cyl,metal,[x*1.08,.25,-.42+i*.28],[.12,.06,.12],[0,0,Math.PI/2]))})}
+ if(ch==="legs"){lift=.75;[-.28,.28].forEach((x,i)=>{const l=new THREE.Group();l.position.set(x,.75,0);l.add(mesh(Gm.cap,dark,[0,-.35,0],[.18,.45,.18]),mesh(Gm.box,metal,[0,-.72,.08],[.26,.08,.38]));body.add(l);P.legs.push(l)})}
+ if(ch==="hover"){lift=.55;const r=mesh(Gm.tor,mat("#66d9e8",{emissive:"#22b8cf",emissiveIntensity:1.6}),[0,.22,0],[.55,.55,.55],[Math.PI/2,0,0]);body.add(r);P.hov=r}
+ const torso=mesh(Gm.box,col,[0,lift+.32,0],[1.05,.62,.9]);body.add(torso);body.add(mesh(Gm.box,mat("#ffffff",{roughness:.4}),[0,lift+.32,.46],[.6,.3,.04]),mesh(Gm.sph,mat("#ffd43b",{emissive:"#fab005",emissiveIntensity:1}),[-.15,lift+.32,.49],.05),mesh(Gm.sph,mat("#51cf66",{emissive:"#2f9e44",emissiveIntensity:1}),[.15,lift+.32,.49],.05));
+ const head=new THREE.Group();head.position.set(0,lift+.95,0);body.add(head);P.head=head;
+ head.add(mesh(Gm.box,col,[0,0,0],[.8,.6,.6]),mesh(Gm.cyl,metal,[0,.42,0],[.035,.25,.035]),mesh(Gm.sph,mat("#ff6b6b",{emissive:"#fa5252",emissiveIntensity:1.5}),[0,.58,0],.08));
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.62,.46),new THREE.MeshBasicMaterial({map:faceTex(b.face,b.color),toneMapped:false}));scr.position.set(0,0,.31);head.add(scr);P.screen=scr;
+ const arm=new THREE.Group();arm.position.set(.68,lift+.38,0);body.add(arm);P.arm=arm;const wp=b.weapon||"blaster";
+ if(wp==="blaster")arm.add(mesh(Gm.box,metal,[0,0,.1],[.2,.22,.4]),mesh(Gm.cyl,dark,[0,.02,.45],[.07,.4,.07],[Math.PI/2,0,0]));
+ if(wp==="laser")arm.add(mesh(Gm.box,metal,[0,0,.1],[.16,.16,.5]),mesh(Gm.cyl,mat("#ff8787",{emissive:"#ff0000",emissiveIntensity:2}),[0,0,.6],[.04,.45,.04],[Math.PI/2,0,0]));
+ if(wp==="hammer")arm.add(mesh(Gm.cyl,dark,[0,0,.35],[.05,.7,.05],[Math.PI/2,0,0]),mesh(Gm.box,metal,[0,0,.75],[.42,.28,.28]));
+ if(wp==="rockets")arm.add(mesh(Gm.cyl,mat("#e9ecef"),[-.08,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cyl,mat("#e9ecef"),[.1,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[-.08,0,.62],[.09,.16,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[.1,0,.62],[.09,.16,.09],[Math.PI/2,0,0]));
+ body.add(mesh(Gm.sph,metal,[-.6,lift+.38,0],.14));
+ P.dome=mesh(Gm.sph,new THREE.MeshStandardMaterial({color:"#74c0fc",transparent:true,opacity:.28,emissive:"#4dabf7",emissiveIntensity:.6,depthWrite:false}),[0,.9,0],1.25);P.dome.visible=false;root.add(P.dome);
+ P.lift=lift;return P}
+
+/* ===================== частинки ===================== */
+const PT=[];const sprTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,"#fff");g.addColorStop(.4,"rgba(255,255,255,.8)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function burst(x,y,z,cols,n,spd,life,size){if(RM)n=Math.min(n,4);for(let i=0;i<n;i++){const m=new THREE.SpriteMaterial({map:sprTex,color:cols[i%cols.length],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const s=new THREE.Sprite(m);s.position.set(x,y,z);s.scale.setScalar(size||.5);scene.add(s);
+ PT.push({s,v:new THREE.Vector3((Math.random()-.5)*spd,Math.random()*spd*.8,(Math.random()-.5)*spd),l:0,m:life||.7,s0:size||.5})}}
+function stepPT(dt){for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.l+=dt;p.v.y-=4*dt;p.s.position.addScaledVector(p.v,dt);const k=p.l/p.m;p.s.material.opacity=1-k;p.s.scale.setScalar(p.s0*(1+k));if(k>=1){scene.remove(p.s);p.s.material.dispose();PT.splice(i,1)}}}
+let AC=null;function snd(f,d,t,v,sl){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t||"square";o.frequency.setValueAtTime(f,T);if(sl)o.frequency.exponentialRampToValueAtTime(sl,T+d);g.gain.setValueAtTime(v||.05,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(AC.destination);if(recDest)g.connect(recDest);o.start(T);o.stop(T+d)}catch(e){}}
+function boom(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const T=AC.currentTime,b=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type="lowpass";f.frequency.value=600;g.gain.value=.4;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);if(recDest)g.connect(recDest);s.start(T)}catch(e){}}
+let recDest=null;
+
+/* ===================== вітрина майстерні ===================== */
+const show=new THREE.Group();scene.add(show);
+show.add(mesh(new THREE.CylinderGeometry(2.6,2.9,.5,48),mat("#2b2f3a",{metalness:.4,roughness:.35}),[0,-.25,0]),mesh(Gm.tor,mat("#ff6b6b",{emissive:"#f03e3e",emissiveIntensity:2}),[0,.01,0],[2.65,2.65,.6],[Math.PI/2,0,0]));
+for(let i=0;i<14;i++){const a=i/14*TAU;show.add(mesh(Gm.box,mat("#343a40"),[Math.cos(a)*9,2,Math.sin(a)*9-3],[.4,4+Math.sin(i)*1.5,.4]))}
+let showBot=null;
+function refreshShow(){if(showBot)show.remove(showBot.root);showBot=buildBot(D.bot);show.add(showBot.root)}
+
+/* ===================== арена: генерація ===================== */
+const N=26,HALF=13;const arena=new THREE.Group();scene.add(arena);arena.visible=false;
+let GRID=null,BASES=[],PADS=[],flagObj=null;
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+const cellOf=(x,z)=>[clamp(Math.floor(x+HALF),0,N-1),clamp(Math.floor(z+HALF),0,N-1)];
+const blocked=(x,z)=>{if(Math.abs(x)>HALF-.6||Math.abs(z)>HALF-.6)return true;const[i,j]=cellOf(x,z);return GRID[i][j]>0};
+function genArena(seed){const R=rng(seed);arena.clear();GRID=[...Array(N)].map(()=>Array(N).fill(0));
+ BASES=[...Array(8)].map((_,k)=>{const a=k/8*TAU+Math.PI/8;return{x:Math.cos(a)*10.3,z:Math.sin(a)*10.3}});PADS=[...Array(4)].map((_,k)=>{const a=k/4*TAU;return{x:Math.cos(a)*5.6,z:Math.sin(a)*5.6,b:null,t:3+k*2}});
+ const free=(x,z)=>Math.hypot(x,z)<2.2||BASES.some(b=>Math.hypot(b.x-x,b.z-z)<2.4)||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<1.3);
+ /* дзеркальні перешкоди (чесно для всіх) */
+ const kinds=[];for(let n=0;n<9;n++){const x=Math.floor(R()*11)+1,z=Math.floor(R()*11)+1,t=R()<.45?"crate":R()<.6?"rock":"wall",len=t==="wall"?2+Math.floor(R()*3):1,dir=R()<.5;kinds.push({x,z,t,len,dir})}
+ kinds.forEach(o=>{for(let l=0;l<o.len;l++){const bx=o.x+(o.dir?l:0),bz=o.z+(o.dir?0:l);[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sz])=>{const i=Math.floor(sx*(bx-.5)+HALF),j=Math.floor(sz*(bz-.5)+HALF);if(i<1||j<1||i>=N-1||j>=N-1)return;const cx=i-HALF+.5,cz=j-HALF+.5;if(free(cx,cz))return;GRID[i][j]=o.t==="wall"?3:o.t==="rock"?2:1})}});
+ /* перевірка зв'язності: усі бази й центр досяжні */
+ const seen=[...Array(N)].map(()=>Array(N).fill(0)),q=[cellOf(0,0)];seen[q[0][0]][q[0][1]]=1;while(q.length){const[i,j]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const u=i+a,v=j+b;if(u<1||v<1||u>=N-1||v>=N-1||seen[u][v]||GRID[u][v])return;seen[u][v]=1;q.push([u,v])})}
+ if(BASES.some(b=>{const[i,j]=cellOf(b.x,b.z);return!seen[i][j]}))return genArena(seed+7);
+ /* земля */
+ const isl=mesh(new THREE.CylinderGeometry(19,13,5,40),mat("#5c4a3d",{roughness:.95}),[0,-2.6,0]);arena.add(isl);
+ const tg=new THREE.BoxGeometry(.98,.3,.98),cnt=N*N,inst=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.85}),cnt),m4=new THREE.Matrix4(),c=new THREE.Color();let k=0;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-HALF+.5,z=j-HALF+.5;m4.makeTranslation(x,-.15-((i*7+j*13)%5)*.012,z);inst.setMatrixAt(k,m4);c.set((i+j)%2?"#69db7c":"#5fcf72");if(Math.hypot(x,z)<2.2)c.set((i+j)%2?"#ffe066":"#ffd43b");inst.setColorAt(k,c);k++}arena.add(inst);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const t=GRID[i][j];if(!t)continue;const x=i-HALF+.5,z=j-HALF+.5;
+  if(t===1){arena.add(mesh(Gm.box,mat("#c0874f",{roughness:.8}),[x,.42,z],[.86,.86,.86]),mesh(Gm.box,mat("#8d5524"),[x,.42,z],[.9,.12,.9]))}
+  if(t===2){arena.add(mesh(Gm.ico,mat("#868e96",{roughness:.9,flatShading:true}),[x,.4,z],[.6,.55,.6],[i,j,0]))}
+  if(t===3){arena.add(mesh(Gm.box,mat("#adb5bd",{roughness:.7}),[x,.7,z],[.98,1.4,.98]),mesh(Gm.box,mat("#74c0fc",{emissive:"#339af0",emissiveIntensity:.8}),[x,1.42,z],[1,.06,1]))}}
+ /* огорожа-силові поля */
+ for(let s=0;s<4;s++){const w=mesh(Gm.box,new THREE.MeshBasicMaterial({color:"#4dabf7",transparent:true,opacity:.18}),[0,.6,0],[N,1.2,.06]);w.rotation.y=s*Math.PI/2;w.position.set(s===1?HALF:s===3?-HALF:0,.6,s===0?HALF:s===2?-HALF:0);arena.add(w)}
+ /* п'єдестал прапора й бонусні майданчики */
+ arena.add(mesh(new THREE.CylinderGeometry(1,1.2,.25,32),mat("#ffd43b",{metalness:.5,roughness:.3}),[0,.05,0]));
+ PADS.forEach(p=>{arena.add(mesh(new THREE.CylinderGeometry(.7,.75,.12,32),mat("#e9ecef",{metalness:.5}),[p.x,.02,p.z]),mesh(Gm.tor,mat("#b197fc",{emissive:"#7950f2",emissiveIntensity:1.5}),[p.x,.1,p.z],[.62,.62,.6],[Math.PI/2,0,0]))});
+}
+const BONUS={heal:{e:"🔧",c:"#51cf66"},turbo:{e:"⚡",c:"#fcc419"},shield:{e:"🛡️",c:"#4dabf7"},power:{e:"💥",c:"#ff6b6b"}};
+const emojiTex={};function eTex(e){if(emojiTex[e])return emojiTex[e];const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.font="100px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,64,72);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return emojiTex[e]=t}
+
+/* ===================== симуляція бою ===================== */
+function statsOf(b){const s=b.stats,ch=b.chassis,w=b.weapon;let hp=90+s.hp*24,spd=1.8+s.spd*.42,dmg=3+s.pow*1.5,rg=3+s.rng*1.1,rate=.75+s.rng*.07,rad=5+s.rad*1.6,cd=15-s.en*1.3,sh=s.sh*.045;
+ if(ch==="tracks"){hp*=1.15;spd*=.9}if(ch==="hover"){spd*=1.15;hp*=.9}if(ch==="legs")rad*=1.1;
+ if(w==="laser"){dmg*=.75;rg+=1;rate*=.9}if(w==="hammer"){rg=1.7;dmg*=2;rate=.8}if(w==="rockets"){dmg*=1.4;rate*=1.6}
+ return{hp:Math.round(hp),spd,dmg,rg,rate,rad,cd:Math.max(3.5,cd),sh}}
+function makeBot(def,k,isMe){const st=statsOf(def),B=BASES[k];const P=buildBot(def);arena.add(P.root);P.root.position.set(B.x,0,B.z);
+ return{def,k,me:isMe,st,P,x:B.x,z:B.z,dir:Math.atan2(-B.x,-B.z),hp:st.hp,alive:true,cool:Math.random()*.5,abl:st.cd*.5,path:[],pathT:0,pTarget:null,hitT:-9,stun:0,cloak:0,dome:0,buff:{},kills:0,dmg:0,caps:0,deathT:null,respawn:0,fired:{},rule:-1,act:"",abUsed:0,stuck:0}}
+function startBattle(opts){touch();const mode=opts.mode,dur=opts.dur;genArena(opts.seed||((Math.random()*1e9)|0));arena.visible=true;show.visible=false;
+ const defs=opts.defs;const bots=defs.map((d,k)=>makeBot(d,k,!!d.__me));
+ flagObj=new THREE.Group();flagObj.add(mesh(Gm.cyl,mat("#dee2e6",{metalness:.7}),[0,.9,0],[.04,1.8,.04]));const cloth=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5,10,4),mat("#ffd43b",{side:THREE.DoubleSide,emissive:"#fab005",emissiveIntensity:.4}));cloth.position.set(.42,1.5,0);flagObj.add(cloth);flagObj.userData.cloth=cloth;arena.add(flagObj);flagObj.visible=mode==="flag";
+ const bases=BASES.slice(0,bots.length).map((b,k)=>{const g=new THREE.Group();g.position.set(b.x,0,b.z);g.add(mesh(Gm.circ,new THREE.MeshBasicMaterial({color:bots[k].def.color,transparent:true,opacity:.55}),[0,.02,0],[1.4,1.4,1],[-Math.PI/2,0,0]),mesh(Gm.tor,mat(bots[k].def.color,{emissive:bots[k].def.color,emissiveIntensity:.8}),[0,.05,0],[1.4,1.4,.5],[Math.PI/2,0,0]));
+  const pole=mesh(Gm.cyl,mat("#dee2e6"),[-1.1,1.1,0],[.04,2.2,.04]);g.add(pole);const ban=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:faceTex(bots[k].def.face,bots[k].def.color),side:THREE.DoubleSide}));ban.position.set(-.6,1.75,0);g.add(ban);arena.add(g);return g});
+ PADS.forEach(p=>{p.b=null;p.t=2+Math.random()*4;if(p.m){p.m=null}});
+ sim={mode,dur,t:0,bots,proj:[],mines:[],flag:{x:0,z:0,carrier:null},feed:[],say:"",sayT:0,over:false,speed:1,rec:opts.rec,focus:null,focusT:0,cam:opts.camMode||"auto",events:0,firstBlood:false,opts};
+ phase="fight";showPanel();say(["Роботи на позиціях!","Три, два, один… БІЙ!"][0]);setTimeout(()=>say("Три, два, один… БІЙ! ⚔️"),900);snd(440,.15,"square",.06);
+}
+function say(t){if(!sim)return;sim.say=t;sim.sayT=3}
+function feed(t,c){if(!sim)return;sim.feed.unshift({t,c,T:5});if(sim.feed.length>5)sim.feed.pop()}
+const enemies=b=>sim.bots.filter(o=>o!==b&&o.alive);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function los(a,b){const d=dist(a,b),n=Math.ceil(d/.4);for(let i=1;i<n;i++){const x=lerp(a.x,b.x,i/n),z=lerp(a.z,b.z,i/n);if(blocked(x,z))return false}return true}
+function visible(b){return enemies(b).filter(o=>o.cloak<=0&&dist(b,o)<=b.st.rad*(b.def.chassis==="legs"?1:1))}
+function nearest(b,list){let m=null,d=1e9;list.forEach(o=>{const v=dist(b,o);if(v<d){d=v;m=o}});return m}
+function cond(b,c){const vis=visible(b);switch(c){
+ case"lowhp":return b.hp<b.st.hp*.3;case"hit":return sim.t-b.hitT<1.5;case"see":return vis.length>0;
+ case"inrange":return vis.some(o=>dist(b,o)<=b.st.rg&&los(b,o));case"many":return vis.filter(o=>dist(b,o)<6).length>=2;
+ case"carry":return sim.mode==="flag"&&sim.flag.carrier===b;case"enemyflag":return sim.mode==="flag"&&!!sim.flag.carrier&&sim.flag.carrier!==b;
+ case"flagfree":return sim.mode==="flag"&&!sim.flag.carrier;case"bonus":return PADS.some(p=>p.b&&Math.hypot(p.x-b.x,p.z-b.z)<b.st.rad);
+ case"ready":return b.abl<=0;case"always":return true}return false}
+/* пошук шляху A* по сітці */
+function path(b,tx,tz){const[si,sj]=cellOf(b.x,b.z),[ti,tj]=cellOf(tx,tz);if(si===ti&&sj===tj)return[{x:tx,z:tz}];
+ const key=(i,j)=>i*N+j,open=[[si,sj]],g={},f={},from={};g[key(si,sj)]=0;f[key(si,sj)]=Math.hypot(ti-si,tj-sj);const closed=new Set();let it=0;
+ while(open.length&&it++<900){let bi=0;for(let k=1;k<open.length;k++)if(f[key(...open[k])]<f[key(...open[bi])])bi=k;const[i,j]=open.splice(bi,1)[0],ck=key(i,j);if(i===ti&&j===tj)break;closed.add(ck);
+  for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=i+a,v=j+c;if(u<0||v<0||u>=N||v>=N)continue;if(GRID[u][v]&&!(u===ti&&v===tj))continue;if(a&&c&&(GRID[i+a][j]||GRID[i][j+c]))continue;const nk=key(u,v);if(closed.has(nk))continue;
+   const ng=g[ck]+(a&&c?1.414:1);if(g[nk]===undefined||ng<g[nk]){g[nk]=ng;f[nk]=ng+Math.hypot(ti-u,tj-v);from[nk]=ck;if(!open.some(o=>o[0]===u&&o[1]===v))open.push([u,v])}}}
+ const res=[];let c=key(ti,tj);if(from[c]===undefined)return[{x:tx,z:tz}];while(c!==key(si,sj)&&c!==undefined){res.unshift({x:Math.floor(c/N)-HALF+.5,z:c%N-HALF+.5});c=from[c]}res[res.length-1]={x:tx,z:tz};return res}
+function goTo(b,tx,tz){if(!b.pTarget||Math.hypot(b.pTarget.x-tx,b.pTarget.z-tz)>1.2||sim.t>b.pathT){b.path=path(b,tx,tz);b.pTarget={x:tx,z:tz};b.pathT=sim.t+.7}}
+function act(b,a,dt){const vis=visible(b);let tgt=null,shoot=false;b.goal=null;
+ switch(a){
+ case"attack":tgt=nearest(b,vis);shoot=true;break;
+ case"weak":tgt=vis.reduce((m,o)=>!m||o.hp<m.hp?o:m,null);shoot=true;break;
+ case"chase":tgt=sim.flag.carrier&&sim.flag.carrier!==b?sim.flag.carrier:nearest(b,vis);shoot=true;if(tgt)b.goal={x:tgt.x,z:tgt.z};break;
+ case"flag":if(!sim.flag.carrier)b.goal={x:sim.flag.x,z:sim.flag.z};break;
+ case"home":b.goal={x:BASES[b.k].x,z:BASES[b.k].z};break;
+ case"bonus":{const p=PADS.filter(p=>p.b).sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[0];if(p)b.goal={x:p.x,z:p.z};break}
+ case"ability":if(b.abl<=0)useAbility(b,nearest(b,vis));break;
+ case"flee":{const e=nearest(b,enemies(b));if(e){const a2=Math.atan2(b.x-e.x,b.z-e.z);b.goal={x:clamp(b.x+Math.sin(a2)*5,-HALF+1,HALF-1),z:clamp(b.z+Math.cos(a2)*5,-HALF+1,HALF-1)}}break}
+ case"cover":{const e=nearest(b,enemies(b))||{x:0,z:0};let best=null,bd=1e9;for(let i=1;i<N-1;i++)for(let j=1;j<N-1;j++){if(!GRID[i][j])continue;const ox=i-HALF+.5,oz=j-HALF+.5,an=Math.atan2(ox-e.x,oz-e.z),cx=ox+Math.sin(an)*1,cz=oz+Math.cos(an)*1;if(blocked(cx,cz))continue;const d=Math.hypot(cx-b.x,cz-b.z);if(d<bd){bd=d;best={x:cx,z:cz}}}if(best)b.goal=best;break}
+ case"repair":b.hp=Math.min(b.st.hp,b.hp+5*dt);b.repairing=true;break;
+ case"patrol":{if(!b.wp||Math.hypot(b.wp.x-b.x,b.wp.z-b.z)<1||sim.t>b.wpT){let x,z,k=0;do{x=(Math.random()-.5)*20;z=(Math.random()-.5)*20}while(blocked(x,z)&&k++<20);b.wp={x,z};b.wpT=sim.t+6}b.goal=b.wp;shoot=true;tgt=nearest(b,vis);if(tgt&&dist(b,tgt)>b.st.rg)tgt=null;break}}
+ if(tgt&&(a==="attack"||a==="weak"||a==="chase")){const d=dist(b,tgt);if(d>b.st.rg*.85||!los(b,tgt))b.goal={x:tgt.x,z:tgt.z};else{b.goal=null;b.face=Math.atan2(tgt.x-b.x,tgt.z-b.z)}}
+ if(shoot&&tgt&&dist(b,tgt)<=b.st.rg&&los(b,tgt))fire(b,tgt);}
+function useAbility(b,t){b.abl=b.st.cd;b.abUsed++;const a=b.def.abl;
+ if(a==="dash"){const an=t?Math.atan2(t.x-b.x,t.z-b.z):b.dir;for(let s=4;s>0;s-=.5){const nx=b.x+Math.sin(an)*s,nz=b.z+Math.cos(an)*s;if(!blocked(nx,nz)){burst(b.x,.6,b.z,["#fff","#74c0fc"],10,3,.5,.6);b.x=nx;b.z=nz;break}}}
+ if(a==="dome")b.dome=3;if(a==="cloak")b.cloak=4;if(a==="repair"){b.hp=Math.min(b.st.hp,b.hp+60);burst(b.x,1,b.z,["#51cf66","#b2f2bb"],14,2.5,.8,.5)}
+ if(a==="mine"){const m=mesh(Gm.sph,mat("#212529",{emissive:"#fa5252",emissiveIntensity:1.2}),[b.x,.15,b.z],[.25,.12,.25]);arena.add(m);sim.mines.push({x:b.x,z:b.z,o:b,m,arm:1})}
+ if(a==="emp"){enemies(b).forEach(o=>{if(dist(b,o)<4.5){o.stun=2}});burst(b.x,.8,b.z,["#74c0fc","#fff","#4dabf7"],24,6,.6,.7);snd(120,.4,"sawtooth",.08,40)}
+ if(b.me||Math.random()<.4)feed(`${ABIL[a].e} ${b.def.name}: ${ABIL[a].n}!`,b.def.color);snd(700,.18,"triangle",.06,1400)}
+function fire(b,t){if(b.cool>0||b.stun>0)return;b.cool=b.st.rate;b.face=Math.atan2(t.x-b.x,t.z-b.z);b.faceT=sim.t;const w=b.def.weapon,dm=b.st.dmg*(b.buff.power>sim.t?1.5:1);
+ if(w==="laser"||w==="hammer"){hit(t,dm,b);sim.beams=sim.beams||[];const beam=mesh(Gm.cyl,new THREE.MeshBasicMaterial({color:w==="laser"?"#ff6b6b":"#fff3bf",transparent:true,opacity:.9}),[0,0,0],[.05,1,.05]);
+  const A=new THREE.Vector3(b.x,1,b.z),Bv=new THREE.Vector3(t.x,1,t.z);beam.position.copy(A).lerp(Bv,.5);beam.scale.y=A.distanceTo(Bv);beam.lookAt(Bv);beam.rotateX(Math.PI/2);if(w==="hammer")beam.visible=false;arena.add(beam);sim.beams.push({m:beam,l:.12});
+  burst(t.x,1,t.z,w==="laser"?["#ff8787","#fff"]:["#ffd43b","#fff"],w==="hammer"?10:5,3,.35,.45);snd(w==="laser"?1200:160,.12,w==="laser"?"sawtooth":"square",.04,w==="laser"?400:60);return}
+ const an=Math.atan2(t.x-b.x,t.z-b.z),sp=w==="rockets"?8:15;const m=mesh(Gm.sph,new THREE.MeshBasicMaterial({color:w==="rockets"?"#ffa94d":b.def.color}),[b.x,1,b.z],w==="rockets"?.16:.12);arena.add(m);
+ sim.proj.push({x:b.x+Math.sin(an)*.7,z:b.z+Math.cos(an)*.7,vx:Math.sin(an)*sp,vz:Math.cos(an)*sp,dm,o:b,m,l:b.st.rg/sp+.15,splash:w==="rockets"?1.6:0});snd(w==="rockets"?220:600,.08,"square",.03,w==="rockets"?120:300)}
+function hit(t,dm,o){if(!t.alive)return;if(t.dome>0){burst(t.x,1,t.z,["#74c0fc"],4,2,.3,.4);return}const red=t.st.sh+(t.buff.shield>sim.t?.35:0);const d=dm*(1-Math.min(.7,red));t.hp-=d;t.hitT=sim.t;o.dmg+=d;
+ if(t.hp<=0)kill(t,o)}
+function kill(t,o){t.alive=false;t.deathT=sim.t;t.hp=0;if(o&&o!==t)o.kills++;boom();burst(t.x,1,t.z,["#ff922b","#ffd43b","#fa5252","#fff"],34,7,.9,.8);t.P.root.visible=false;
+ if(sim.flag.carrier===t){sim.flag.carrier=null;sim.flag.x=t.x;sim.flag.z=t.z;feed(`🚩 ${t.def.name} загубив прапор!`,"#ffd43b")}
+ feed(`💥 ${o?o.def.name:"?"} → ${t.def.name}`,o?o.def.color:"#fff");
+ if(!sim.firstBlood){sim.firstBlood=true;say(`Перша перемога: ${o.def.name}!`)}else if(o&&o.kills===3)say(`${o.def.name} — справжній чемпіон! Уже 3 перемоги!`);else if(Math.random()<.5)say(`${t.def.name} вибуває!`);
+ if(sim.mode==="flag")t.respawn=sim.t+5;sim.focus={x:t.x,z:t.z};sim.focusT=sim.t+2.5}
+function tick(dt){const S=sim;S.t+=dt;
+ /* бонуси */
+ PADS.forEach(p=>{if(!p.b&&S.t>p.t){const ks=Object.keys(BONUS);p.b=ks[Math.floor(Math.random()*ks.length)];const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:eTex(BONUS[p.b].e)}));sp.scale.setScalar(.9);sp.position.set(p.x,1,p.z);arena.add(sp);p.m=sp}});
+ S.bots.forEach(b=>{
+  if(!b.alive){if(S.mode==="flag"&&b.respawn&&S.t>b.respawn){b.alive=true;b.hp=b.st.hp;b.x=BASES[b.k].x;b.z=BASES[b.k].z;b.P.root.visible=true;b.respawn=0;burst(b.x,1,b.z,["#fff",b.def.color],16,3,.6,.6)}return}
+  b.cool-=dt;b.abl-=dt;b.stun-=dt;b.cloak-=dt;b.dome-=dt;b.repairing=false;
+  if(b.stun>0){b.act="😵 оглушений";return}
+  /* правила згори донизу */
+  let r=-1;const rules=b.def.rules;for(let i=0;i<rules.length;i++){if(cond(b,rules[i].c)){r=i;break}}
+  b.rule=r;if(r>=0){b.fired[r]=(b.fired[r]||0)+dt;b.act=rules[r].a;act(b,rules[r].a,dt)}else{b.act="";b.goal=null}
+  /* рух */
+  const spd=b.st.spd*(b.buff.turbo>S.t?1.5:1)*(S.flag.carrier===b?.7:1);
+  if(b.goal&&!b.repairing){goTo(b,b.goal.x,b.goal.z);let wp=b.path[0];while(wp&&Math.hypot(wp.x-b.x,wp.z-b.z)<.35&&b.path.length>1){b.path.shift();wp=b.path[0]}
+   if(wp){const an=Math.atan2(wp.x-b.x,wp.z-b.z);let nx=b.x+Math.sin(an)*spd*dt,nz=b.z+Math.cos(an)*spd*dt;
+    S.bots.forEach(o=>{if(o!==b&&o.alive){const d=Math.hypot(o.x-nx,o.z-nz);if(d<.9&&d>0){nx+=(nx-o.x)/d*(.9-d)*.5;nz+=(nz-o.z)/d*(.9-d)*.5}}});
+    if(!blocked(nx,nz)){b.x=nx;b.z=nz}else if(!blocked(nx,b.z))b.x=nx;else if(!blocked(b.x,nz))b.z=nz;b.dir=b.face!=null&&S.t-b.faceT<.4?b.face:an;b.moving=true}else b.moving=false}else b.moving=false;
+  if(b.face!=null&&!b.moving)b.dir=b.face;
+  /* прапор, бонуси, міни */
+  if(S.mode==="flag"){if(!S.flag.carrier&&Math.hypot(S.flag.x-b.x,S.flag.z-b.z)<.9){S.flag.carrier=b;feed(`🚩 ${b.def.name} схопив прапор!`,b.def.color);say(`${b.def.name} несе прапор!`);snd(880,.2,"triangle",.07,1320)}
+   if(S.flag.carrier===b){S.flag.x=b.x;S.flag.z=b.z;if(Math.hypot(BASES[b.k].x-b.x,BASES[b.k].z-b.z)<1.4){b.caps++;S.flag={x:0,z:0,carrier:null};feed(`🏁 ${b.def.name} заніс прапор! (${b.caps})`,b.def.color);say(`ГОЛ! ${b.def.name} заробляє 100 очок!`);burst(b.x,1.5,b.z,["#ffd43b","#fff","#51cf66"],40,6,1.2,.6);snd(523,.15,"triangle",.07);setTimeout(()=>snd(784,.3,"triangle",.07),120)}}}
+  PADS.forEach(p=>{if(p.b&&Math.hypot(p.x-b.x,p.z-b.z)<.9){const k=p.b;if(k==="heal")b.hp=Math.min(b.st.hp,b.hp+45);else b.buff[k]=S.t+6;arena.remove(p.m);p.m=null;p.b=null;p.t=S.t+10+Math.random()*6;burst(p.x,1,p.z,[BONUS[k].c,"#fff"],14,3,.6,.5);snd(990,.12,"sine",.06,1500);if(b.me)feed(`${BONUS[k].e} ${b.def.name} взяв бонус`,BONUS[k].c)}});
+ });
+ S.mines.forEach(mn=>{if(mn.done)return;mn.arm-=dt;if(mn.arm>0)return;S.bots.forEach(o=>{if(!mn.done&&o.alive&&o!==mn.o&&Math.hypot(o.x-mn.x,o.z-mn.z)<1.1){mn.done=1;arena.remove(mn.m);hit(o,45,mn.o);burst(mn.x,.5,mn.z,["#ff922b","#fff"],20,5,.6,.7);boom()}})});
+ for(let i=S.proj.length-1;i>=0;i--){const p=S.proj[i];p.x+=p.vx*dt;p.z+=p.vz*dt;p.l-=dt;p.m.position.set(p.x,1,p.z);let done=p.l<=0||blocked(p.x,p.z);
+  if(!done)for(const o of S.bots){if(o!==p.o&&o.alive&&Math.hypot(o.x-p.x,o.z-p.z)<.62){done=true;break}}
+  if(done){if(p.splash){S.bots.forEach(o=>{if(o!==p.o&&o.alive&&Math.hypot(o.x-p.x,o.z-p.z)<p.splash)hit(o,p.dm,p.o)});burst(p.x,1,p.z,["#ff922b","#ffd43b"],14,4,.5,.6)}
+   else{const o=S.bots.find(o=>o!==p.o&&o.alive&&Math.hypot(o.x-p.x,o.z-p.z)<.62);if(o)hit(o,p.dm,p.o);burst(p.x,1,p.z,[p.o.def.color,"#fff"],5,2,.3,.35)}arena.remove(p.m);S.proj.splice(i,1)}}
+ const alive=S.bots.filter(b=>b.alive);
+ if(S.t>=S.dur||((S.mode!=="flag")&&alive.length<=1))end();}
+function scoreOf(b){const S=sim;if(S.mode==="survival")return(b.alive?1e6+b.hp:b.deathT*100);if(S.mode==="flag")return b.caps*100+b.kills*25+b.dmg*.1;return b.kills*100+(b.alive?50:0)+b.dmg*.1}
+function standings(){return sim.bots.slice().sort((a,b)=>scoreOf(b)-scoreOf(a))}
+function end(){const S=sim;if(S.over)return;S.over=true;const st=standings();const me=S.bots.find(b=>b.me);
+ say(`🏆 Перемога: ${st[0].def.name}!`);burst(0,3,0,["#ffd43b","#ff6b6b","#51cf66","#4dabf7","#cc5de8"],60,9,2,.5);snd(523,.2,"triangle",.07);setTimeout(()=>snd(659,.2,"triangle",.07),150);setTimeout(()=>snd(784,.4,"triangle",.07),300);
+ if(me&&!CLASS_MODE){const place=st.indexOf(me)+1,R=D.rules;const used=Object.keys(me.fired).map(Number);
+  L.battles.push({t:Date.now(),mode:S.mode,n:S.bots.length,place,kills:me.kills,caps:me.caps,dmg:Math.round(me.dmg),surv:Math.round(me.alive?S.t:me.deathT),alive:me.alive,dur:Math.round(S.t),rules:R.length,conds:[...new Set(R.map(r=>r.c))].length,used,ab:me.abUsed,prog:progHash(R),top:R[0]?R[0].c+">"+R[0].a:"",fired:me.fired});
+  if(L.battles.length>20)L.battles.shift();L.progs[progHash(R)]=1;save();chk()}
+ setTimeout(()=>{if(S.rec)S.rec.stop();showResults()},2600)}
+
+/* ===================== рендер ===================== */
+const camT={p:new THREE.Vector3(0,7,11),l:new THREE.Vector3(0,1.2,0)},camL=new THREE.Vector3(0,1.2,0);camera.position.copy(camT.p);
+let last=performance.now(),acc=0;
+function hpColor(k){return k>.6?"#51cf66":k>.3?"#fcc419":"#fa5252"}
+function rr(x,y,w,h,r){octx.beginPath();octx.moveTo(x+r,y);octx.arcTo(x+w,y,x+w,y+h,r);octx.arcTo(x+w,y+h,x,y+h,r);octx.arcTo(x,y+h,x,y,r);octx.arcTo(x,y,x+w,y,r);octx.closePath()}
+function loop(){const now=performance.now(),rdt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
+ if(phase==="fight"&&sim&&!sim.over){acc+=rdt*sim.speed;let n=0;while(acc>=.05&&n++<12){tick(.05);acc-=.05}}
+ stepPT(rdt);
+ if(sim&&sim.beams)for(let i=sim.beams.length-1;i>=0;i--){const b=sim.beams[i];b.l-=rdt;b.m.material.opacity=Math.max(0,b.l/.12);if(b.l<=0){arena.remove(b.m);sim.beams.splice(i,1)}}
+ if(sim){sim.bots.forEach(b=>{const P=b.P;P.root.position.x=lerp(P.root.position.x,b.x,.35);P.root.position.z=lerp(P.root.position.z,b.z,.35);let d=b.dir-P.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));P.root.rotation.y+=d*.25;
+   P.body.position.y=(b.def.chassis==="hover"?.12+Math.sin(t*4+b.k)*.08:0)+(b.moving&&b.def.chassis==="legs"?Math.abs(Math.sin(t*10))*.08:0);
+   P.wheels.forEach(w=>{if(b.moving)w.rotation.x+=rdt*12});P.legs.forEach((l,i)=>l.rotation.x=b.moving?Math.sin(t*10+i*Math.PI)*.5:0);if(P.hov)P.hov.rotation.z+=rdt*3;
+   P.dome.visible=b.dome>0;P.root.traverse(o=>{if(o.isMesh&&o!==P.dome&&o.material&&o.material.transparent!==undefined){}});P.body.visible=!(b.cloak>0&&Math.sin(t*20)>0&&!b.me)||b.me;if(b.cloak>0)P.body.position.y+=0;
+   P.arm.rotation.x=b.cool>b.st.rate-.12?-.35:0;P.head.rotation.z=b.stun>0?Math.sin(t*20)*.2:0});
+  if(flagObj&&sim.mode==="flag"){const c=sim.flag.carrier;flagObj.position.set(c?c.P.root.position.x:sim.flag.x,c?1.6:0,c?c.P.root.position.z:sim.flag.z);const cl=flagObj.userData.cloth,pa=cl.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(x*6+t*6)*.08*(x+.4))}pa.needsUpdate=true}
+  PADS.forEach(p=>{if(p.m){p.m.position.y=1+Math.sin(t*3)*.15}});
+  /* камера */
+  const me=sim.bots.find(b=>b.me&&b.alive);
+  if(sim.cam==="me"&&me){camT.p.set(me.x-Math.sin(me.dir)*5.5,4.2,me.z-Math.cos(me.dir)*5.5);camT.l.set(me.x,1,me.z)}
+  else if(sim.cam==="over"){const a=t*.08;camT.p.set(Math.sin(a)*20,18,Math.cos(a)*20);camT.l.set(0,0,0)}
+  else{let f=sim.focus&&sim.t<sim.focusT?sim.focus:null;if(!f){const fl=sim.mode==="flag"&&sim.flag.carrier;const al=sim.bots.filter(b=>b.alive);f=fl?{x:sim.flag.x,z:sim.flag.z}:al.length?{x:al.reduce((s,b)=>s+b.x,0)/al.length,z:al.reduce((s,b)=>s+b.z,0)/al.length}:{x:0,z:0}}
+   const a=t*.12;camT.p.set(f.x*.6+Math.sin(a)*14,13,f.z*.6+Math.cos(a)*14);camT.l.set(f.x*.8,0,f.z*.8)}
+ } else if(show.visible){const a=t*.5;if(showBot)showBot.root.rotation.y=a;camT.p.set(0,2.6,6.2);camT.l.set(0,1.1,0);if(showBot){showBot.wheels.forEach(w=>w.rotation.x+=rdt*2);if(showBot.hov)showBot.hov.rotation.z+=rdt*3;showBot.body.position.y=showBot.hov?.12+Math.sin(t*3)*.08:0}}
+ camera.position.lerp(camT.p,.05);camL.lerp(camT.l,.06);camera.lookAt(camL);
+ renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0,W,H);
+ if(sim&&phase!=="build"&&arena.visible)overlay();
+ else if(show.visible){octx.save();octx.fillStyle="#fff";octx.font="800 38px Unbounded, Nunito, sans-serif";octx.textAlign="center";octx.shadowColor="#000";octx.shadowBlur=12;octx.fillText(D.bot.name||"Мій робот",W/2,70);octx.font="700 22px Nunito, sans-serif";octx.fillText(`${CHASSIS[D.bot.chassis].e} ${CHASSIS[D.bot.chassis].n} · ${WEAPONS[D.bot.weapon].e} ${WEAPONS[D.bot.weapon].n} · ${ABIL[D.bot.abl].e} ${ABIL[D.bot.abl].n}`,W/2,108);octx.restore()}
+ requestAnimationFrame(loop)}
+function overlay(){const S=sim;const v=new THREE.Vector3();
+ S.bots.forEach(b=>{if(!b.alive)return;v.set(b.P.root.position.x,b.P.lift+1.9,b.P.root.position.z).project(camera);if(v.z>1)return;const x=(v.x+1)/2*W,y=(1-v.y)/2*H,k=Math.max(0,b.hp/b.st.hp);
+  octx.save();octx.font="800 15px Nunito, sans-serif";octx.textAlign="center";const w=Math.max(70,octx.measureText(b.def.name).width+16);octx.fillStyle="rgba(0,0,0,.55)";rr(x-w/2,y-34,w,36,8);octx.fill();
+  octx.fillStyle=b.me?"#ffd43b":"#fff";octx.fillText((b.me?"⭐ ":"")+b.def.name,x,y-19);octx.fillStyle="#343a40";octx.fillRect(x-w/2+6,y-11,w-12,6);octx.fillStyle=hpColor(k);octx.fillRect(x-w/2+6,y-11,(w-12)*k,6);
+  if(S.flag.carrier===b){octx.font="24px serif";octx.fillText("🚩",x+w/2+12,y-10)}if(b.dome>0||b.stun>0){octx.font="18px serif";octx.fillText(b.stun>0?"💫":"🫧",x-w/2-12,y-12)}octx.restore()});
+ /* таймер і режим */
+ const left=Math.max(0,S.dur-S.t);octx.save();octx.fillStyle="rgba(0,0,0,.6)";rr(W/2-120,12,240,52,26);octx.fill();octx.fillStyle=left<20?"#ff8787":"#fff";octx.font="800 30px Unbounded, Nunito, sans-serif";octx.textAlign="center";octx.fillText(`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,"0")}`,W/2,50);
+ octx.font="800 14px Nunito, sans-serif";octx.fillStyle="#fff";octx.fillText(MODES[S.mode].e+" "+MODES[S.mode].n,W/2,82);
+ /* таблиця */
+ const st=standings();octx.textAlign="left";st.forEach((b,i)=>{const y=14+i*30;octx.fillStyle=b.me?"rgba(255,212,59,.35)":"rgba(0,0,0,.5)";rr(W-250,y,236,26,8);octx.fill();octx.fillStyle=b.def.color;octx.beginPath();octx.arc(W-236,y+13,7,0,TAU);octx.fill();
+  octx.fillStyle=b.alive?"#fff":"#868e96";octx.font="800 14px Nunito, sans-serif";octx.fillText(`${i+1}. ${b.def.name}`,W-222,y+18);octx.textAlign="right";octx.fillText(S.mode==="flag"?`🏁${b.caps} 💥${b.kills}`:S.mode==="destroy"?`💥${b.kills}`:b.alive?`❤️${Math.ceil(b.hp)}`:"✖",W-22,y+18);octx.textAlign="left"});
+ /* стрічка подій */
+ S.feed.forEach((f,i)=>{f.T-=1/60;if(f.T<=0)return;octx.globalAlpha=Math.min(1,f.T);octx.fillStyle="rgba(0,0,0,.55)";octx.font="800 16px Nunito, sans-serif";const w=octx.measureText(f.t).width+20;rr(14,14+i*32,w,28,8);octx.fill();octx.fillStyle="#fff";octx.fillText(f.t,24,33+i*32);octx.fillStyle=f.c;octx.fillRect(14,14+i*32,4,28)});octx.globalAlpha=1;
+ /* коментатор */
+ if(S.sayT>0){S.sayT-=1/60;octx.globalAlpha=Math.min(1,S.sayT);octx.font="800 26px Nunito, sans-serif";const w=octx.measureText("🎙 "+S.say).width+40;octx.fillStyle="rgba(240,62,62,.9)";rr(W/2-w/2,H-70,w,48,24);octx.fill();octx.fillStyle="#fff";octx.textAlign="center";octx.fillText("🎙 "+S.say,W/2,H-37);octx.globalAlpha=1}
+ if(S.rec&&!S.over){octx.fillStyle="#e03131";octx.beginPath();octx.arc(30,H-30,9,0,TAU);octx.fill();octx.fillStyle="#fff";octx.font="800 15px Nunito, sans-serif";octx.textAlign="left";octx.fillText("REC · РобоАрена urokinfo.com.ua",46,H-25)}
+ octx.restore();
+ const me=S.bots.find(b=>b.me);if(me&&$("#liveRule")){const r=D.rules[me.rule];$("#liveRule").innerHTML=!me.alive?"💥 Робот вибув. Подумай, яке правило його врятувало б!":me.stun>0?"😵 Оглушений ЕМП":r?`<b>${me.rule+1}.</b> ЯКЩО ${COND[r.c]} → ${ACTS[r.a]}`:"нічого не підійшло — стоїть";$$("#rules .rule").forEach((x,i)=>x.classList.toggle("live",i===me.rule))}}
+
+/* ===================== інтерфейс ===================== */
+function showPanel(){$("#pBuild").hidden=phase!=="build";$("#pProg").hidden=phase!=="prog";$("#pArena").hidden=phase!=="arena";$("#pFight").hidden=phase!=="fight";$("#pRes").hidden=phase!=="res";
+ $$(".st").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===phase||(phase==="fight"||phase==="res")&&b.dataset.p==="arena"));
+ if(phase==="build"||phase==="prog"||phase==="arena"){if(!sim||phase!=="arena"){arena.visible=false;show.visible=true}}
+ if(phase==="prog")$("#pProg").hidden=false}
+function go(p){if(phase==="fight"&&sim&&!sim.over){if(!confirm("Зупинити бій?"))return;sim.over=true}if(p!=="arena"&&sim){cleanup()}phase=p;if(p==="arena"&&!sim){arena.visible=false;show.visible=true}showPanel();if(p==="arena")drawArenaPanel();if(p==="prog")drawRules();window.scrollTo({top:0,behavior:"smooth"})}
+function cleanup(){if(!sim)return;sim.proj.forEach(p=>arena.remove(p.m));sim=null;arena.clear();arena.visible=false;show.visible=true;refreshShow()}
+$$(".st").forEach(b=>b.onclick=()=>go(b.dataset.p));
+function drawBuild(){const b=D.bot;$("#nm").value=b.name;
+ const opt=(el,M,cur,f)=>{$(el).innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}<small class="note" style="display:block;font-size:11px">${v.d}</small></button>`).join("");$$(el+" [data-k]").forEach(x=>x.onclick=()=>{touch();f(x.dataset.k);drawBuild();refreshShow();save();chk()})};
+ opt("#chs",CHASSIS,b.chassis,k=>b.chassis=k);opt("#wpn",WEAPONS,b.weapon,k=>b.weapon=k);opt("#abl",ABIL,b.abl,k=>b.abl=k);
+ $("#cols").innerHTML=COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${c===b.color}" aria-label="колір"></button>`).join("");$$("#cols [data-c]").forEach(x=>x.onclick=()=>{b.color=x.dataset.c;drawBuild();refreshShow();save()});
+ const u=used();$("#budget").innerHTML=`Очки: <b>${BUDGET-u}</b> з ${BUDGET} вільні`;
+ $("#stats").innerHTML=STATS.map(([k,e,n,d])=>`<div class="stat"><span>${e} ${n}<small>${d}</small></span><div class="bar">${[...Array(8)].map((_,i)=>`<i class="${i<b.stats[k]?"on":""}"></i>`).join("")}</div><b style="text-align:center">${b.stats[k]}</b><button data-s="${k}" data-d="-1" aria-label="менше">−</button><button data-s="${k}" data-d="1" aria-label="більше">＋</button></div>`).join("");
+ $$("#stats [data-s]").forEach(x=>x.onclick=()=>{touch();const k=x.dataset.s,d=+x.dataset.d,v=b.stats[k]+d;if(v<1||v>8)return;if(d>0&&used()>=BUDGET){$("#tip").textContent="Очки закінчились! Зменш іншу характеристику — у справжніх інженерів теж обмежений бюджет.";return}b.stats[k]=v;drawBuild();save();chk()});
+ const s=statsOf(b);$("#tip").textContent=`Здоров'я ${s.hp} · швидкість ${s.spd.toFixed(1)} м/с · шкода ${Math.round(s.dmg)} · дальність ${s.rg.toFixed(1)} м · радар ${s.rad.toFixed(0)} м · суперздібність щоразу через ${s.cd.toFixed(0)} с · щит ${Math.round(s.sh*100)}%`}
+$("#nm").oninput=e=>{D.bot.name=e.target.value.trim().slice(0,16);save();chk()};
+$("#bDraw").onclick=()=>{const cols=["#1b1e28","#e03131","#f76707","#fab005","#40c057","#15aabf","#4c6ef5","#ae3ec9","#f783ac","#ffffff"];
+ dlg("🎨 Обличчя-емблема робота",`<p class="note" style="margin:0">Намалюй обличчя чи емблему — вона світитиметься на екрані-голові робота й на прапорі його бази.</p><canvas id="drawCv" width="256" height="256" style="align-self:center"></canvas><div class="cols" style="justify-content:center">${cols.map((c,i)=>`<button data-c="${c}" style="background:${c}" aria-pressed="${i===0}"></button>`).join("")}</div><div class="row" style="justify-content:center"><label class="note">Пензлик <input type="range" id="bw" min="3" max="30" value="10"></label><button class="tb" id="clr">🗑 Очистити</button><button class="tb fight" id="ok">✨ На робота!</button></div>`,()=>{
+  const c=$("#drawCv"),x=c.getContext("2d");let col=cols[0],lastP=null;x.lineCap=x.lineJoin="round";if(D.bot.face){const im=new Image();im.onload=()=>x.drawImage(im,0,0,256,256);im.src=D.bot.face}
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*256,(e.clientY-r.top)/r.height*256]};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);lastP=pt(e);x.fillStyle=col;x.beginPath();x.arc(lastP[0],lastP[1],+$("#bw").value/2,0,TAU);x.fill()};c.onpointermove=e=>{if(!lastP)return;const p=pt(e);x.strokeStyle=col;x.lineWidth=+$("#bw").value;x.beginPath();x.moveTo(...lastP);x.lineTo(...p);x.stroke();lastP=p};c.onpointerup=c.onpointercancel=()=>lastP=null;
+  $$("#dlgB [data-c]").forEach(y=>y.onclick=()=>{col=y.dataset.c;$$("#dlgB [data-c]").forEach(z=>z.setAttribute("aria-pressed",z===y))});$("#clr").onclick=()=>x.clearRect(0,0,256,256);
+  $("#ok").onclick=()=>{const d=x.getImageData(0,0,256,256).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<120){KIT.toast("Намалюй трохи більше 🙂");return}touch();D.bot.face=c.toDataURL("image/png");L.faceMade=1;refreshShow();closeDlg();save();chk();KIT.toast("✨ Робот отримав обличчя!")}})};
+function drawRules(){const R=D.rules,box=$("#rules");
+ box.innerHTML=R.map((r,i)=>`<div class="rule" data-i="${i}"><span class="n">${i+1}</span><select class="if" data-f="c" aria-label="умова ${i+1}">${Object.entries(COND).map(([k,v])=>`<option value="${k}" ${k===r.c?"selected":""}>ЯКЩО ${v}</option>`).join("")}</select><select class="do" data-f="a" aria-label="дія ${i+1}">${Object.entries(ACTS).map(([k,v])=>`<option value="${k}" ${k===r.a?"selected":""}>ТО ${v}</option>`).join("")}</select><span class="ops"><button data-o="up" aria-label="вище">↑</button><button data-o="dn" aria-label="нижче">↓</button><button data-o="x" aria-label="видалити">✕</button></span></div>`).join("");
+ $$("#rules select").forEach(s=>s.onchange=()=>{touch();R[+s.closest(".rule").dataset.i][s.dataset.f]=s.value;save();chk()});
+ $$("#rules [data-o]").forEach(b=>b.onclick=()=>{touch();const i=+b.closest(".rule").dataset.i,o=b.dataset.o;if(o==="x"){if(R.length<=1)return;R.splice(i,1)}if(o==="up"&&i>0)[R[i-1],R[i]]=[R[i],R[i-1]];if(o==="dn"&&i<R.length-1)[R[i+1],R[i]]=[R[i],R[i+1]];drawRules();save();chk()});
+ $("#rCount").textContent=`${R.length} з 10 рішень`;$("#addR").disabled=R.length>=10}
+$("#addR").onclick=()=>{if(D.rules.length>=10)return;touch();D.rules.splice(Math.max(0,D.rules.length-1),0,{c:"see",a:"attack"});drawRules();save();chk()};
+$("#tplR").onclick=()=>{if(!confirm("Замінити програму прикладом? Потім обов'язково зміни її під свого робота!"))return;D.rules=[{c:"lowhp",a:"ability"},{c:"carry",a:"home"},{c:"inrange",a:"attack"},{c:"bonus",a:"bonus"},{c:"see",a:"attack"},{c:"always",a:"patrol"}];drawRules();save();chk()};
+function drawArenaPanel(){$("#modes").innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===D.mode}"><i>${v.e}</i>${v.n}<small>${v.d}</small></button>`).join("");$$("#modes [data-m]").forEach(b=>b.onclick=()=>{D.mode=b.dataset.m;drawArenaPanel();save()});
+ const pool=CLASS_MODE?classBots():RIVALS;
+ $("#rival").innerHTML=pool.map(r=>`<label><input type="checkbox" data-r="${r.id}" ${(CLASS_MODE?true:D.rivals.includes(r.id))?"checked":""}> <span style="color:${r.color}">●</span> ${esc(r.name)}</label>`).join("");
+ $$("#rival [data-r]").forEach(x=>x.onchange=()=>{const sel=$$("#rival [data-r]:checked").map(y=>y.dataset.r);const lim=CLASS_MODE?8:7;if(sel.length>lim){x.checked=false;KIT.toast(`Не більше ${lim} роботів на арені`);return}if(!CLASS_MODE){D.rivals=sel;save()}});
+ $("#clsNote").textContent=CLASS_MODE?"🏫 Арена класу: роботи учнів із Пульта. Обери до 8 і запусти бій на проєкторі!":shareOK?"":"«В арену класу» надсилає робота вчителю, якщо ти зайшов в урок із Пультом.";$("#share").hidden=CLASS_MODE}
+function defsFor(){if(CLASS_MODE){const sel=$$("#rival [data-r]:checked").map(y=>y.dataset.r);return classBots().filter(b=>sel.includes(b.id)).slice(0,8)}
+ const me=Object.assign(JSON.parse(JSON.stringify(D.bot)),{name:D.bot.name||"Мій робот",rules:D.rules,__me:true,id:"me"});const sel=RIVALS.filter(r=>D.rivals.includes(r.id)).slice(0,7).map(r=>Object.assign({},r,{rules:r.rules.map(x=>({c:x[0],a:x[1]}))}));
+ sel.forEach((r,i)=>{if(r.color===me.color)r.color=COLORS[(COLORS.indexOf(me.color)+i+1)%COLORS.length]});return[me,...sel]}
+function canFight(){if(CLASS_MODE)return defsFor().length>=2;if(used()>BUDGET){KIT.toast("Забагато очок характеристик");return false}if(D.rules.length<1){KIT.toast("Склади програму з рішень");go("prog");return false}if(D.rivals.length<1){KIT.toast("Обери хоча б одного суперника");return false}return true}
+function battle(dur,rec){if(!canFight())return;const defs=defsFor();if(defs.length<2){KIT.toast("Потрібно щонайменше 2 роботи");return}
+ if(sim)cleanup();let R=null;if(rec)R=startRec();startBattle({mode:D.mode,dur,defs,rec:R});window.scrollTo({top:0,behavior:"smooth"})}
+$("#go").onclick=()=>battle(180);$("#go1").onclick=()=>battle(60);$("#rec").onclick=()=>battle(D.mode==="flag"?120:90,true);
+["sp1","sp2","sp4"].forEach((id,i)=>$("#"+id).onclick=()=>{if(!sim)return;sim.speed=[1,2,4][i];["sp1","sp2","sp4"].forEach(j=>$("#"+j).setAttribute("aria-pressed",j===id))});
+[["camA","auto"],["camM","me"],["camO","over"]].forEach(([id,m])=>$("#"+id).onclick=()=>{if(!sim)return;sim.cam=m;["camA","camM","camO"].forEach(j=>$("#"+j).setAttribute("aria-pressed",j===id))});
+$("#stopF").onclick=()=>{if(sim&&!sim.over)end()};
+function showResults(){phase="res";const S=sim;if(!S)return;const st=standings();const me=S.bots.find(b=>b.me);
+ const rulesStat=me?D.rules.map((r,i)=>({i,r,t:me.fired[i]||0})):[];const tot=rulesStat.reduce((a,b)=>a+b.t,0)||1;
+ $("#pRes").innerHTML=`<h3>🏆 Результати: ${MODES[S.mode].e} ${MODES[S.mode].n}</h3>
+ <div class="row" style="justify-content:center;gap:18px;margin:6px 0 12px">${[1,0,2].map(i=>st[i]?`<div style="text-align:center"><div style="font-size:${i===0?44:34}px">${["🥇","🥈","🥉"][i]}</div><b style="color:${st[i].def.color}">${esc(st[i].def.name)}</b><div style="background:${st[i].def.color};width:90px;height:${[80,55,40][i]}px;border-radius:10px 10px 0 0;margin:4px auto 0"></div></div>`:"").join("")}</div>
+ <table><tr><th>#</th><th>Робот</th><th>💥 Перемоги</th><th>🏁 Прапори</th><th>🔥 Шкода</th><th>⏱ Протримався</th></tr>${st.map((b,i)=>`<tr class="${b.me?"me":""}"><td>${i+1}</td><td><span style="color:${b.def.color}">●</span> ${esc(b.def.name)}</td><td>${b.kills}</td><td>${b.caps}</td><td>${Math.round(b.dmg)}</td><td>${b.alive?"до кінця":Math.round(b.deathT)+" с"}</td></tr>`).join("")}</table>
+ ${me?`<h3 style="margin-top:14px">🧠 Як працювала твоя програма</h3><p class="note" style="margin:0 0 6px">Скільки часу виконувалось кожне рішення. Правила, які не спрацювали жодного разу, можна замінити кращими!</p>${rulesStat.map(x=>`<div class="row" style="gap:6px;margin:3px 0"><b style="width:26px">${x.i+1}.</b><span style="flex:1;font:700 13px var(--f-body)">ЯКЩО ${COND[x.r.c]} → ${ACTS[x.r.a]}</span><span style="width:160px;height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(100*x.t/tot)}%;background:${x.t?"#f03e3e":"transparent"}"></i></span><span class="note" style="width:46px;text-align:right">${x.t?Math.round(100*x.t/tot)+"%":"0 😴"}</span></div>`).join("")}`:""}
+ <div class="row" style="margin-top:12px"><button class="tb fight" id="again">⚔️ Ще бій</button>${me?'<button class="tb" id="toProg">🧠 Покращити програму</button><button class="tb" id="toBuild">🔧 Змінити робота</button>':""}</div>`;
+ if(me){L.statsSeen=1;save();chk()}showPanel();$("#again").onclick=()=>{cleanup();phase="arena";showPanel();drawArenaPanel()};if($("#toProg"))$("#toProg").onclick=()=>go("prog");if($("#toBuild"))$("#toBuild").onclick=()=>go("build");
+ if(S.recUrl)recDlg(S.recUrl,S.recType)}
+/* запис */
+function startRec(){if(!window.MediaRecorder||!out.captureStream){KIT.toast("Запис відео тут не підтримується — спробуй Chrome чи Edge");return null}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();recDest=AC.createMediaStreamDestination()}catch(e){}
+ const mt=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+ const st=new MediaStream([...out.captureStream(30).getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])]);const mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:5e6}:{});const ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ mr.start(300);return{stop(){mr.onstop=()=>{const type=(mt||"video/webm").split(";")[0];const url=URL.createObjectURL(new Blob(ch,{type}));if(sim){sim.recUrl=url;sim.recType=type}L.recorded++;save();chk();recDest=null;recDlg(url,type)};mr.stop()}}}
+function recDlg(url,type){const ext=type.includes("mp4")?"mp4":"webm";dlg("🎬 Запис бою",`<video src="${url}" controls autoplay playsinline></video><a class="tb fight" href="${url}" download="робоарена_${(D.bot.name||"бій").replace(/[^\p{L}\p{N}]+/gu,"_")}.${ext}" style="align-self:flex-start;text-decoration:none">⬇ Зберегти відео</a>`)}
+/* арена класу */
+function compactBot(){const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");return new Promise(r=>{const fin=()=>r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:D.rules.map(q=>q.c+">"+q.a).join("|"),face:c.toDataURL("image/png")});if(!D.bot.face)return r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:D.rules.map(q=>q.c+">"+q.a).join("|"),face:null});const im=new Image();im.onload=()=>{x.drawImage(im,0,0,96,96);fin()};im.src=D.bot.face})}
+$("#share").onclick=async()=>{if(!window.LIVE||!LIVE.me()){KIT.toast("Спершу зайди в урок за кодом від учителя (кнопка «Увійти в урок» угорі)");return}if(used()>BUDGET||!D.rules.length)return;const bot=await compactBot();const me=LIVE.me();try{const a=await LIVE.token();await LIVE.api("s/"+me.code+"/st/"+a.uid,"PATCH",{bot});L.shared=1;shareOK=true;save();chk();KIT.toast("📤 Робота надіслано вчителю! Чекай на арену класу 🏟️")}catch(e){KIT.toast("Не вдалося надіслати робота: "+(e.status===401||e.status===403?"Пульт не приймає цей тип даних або урок завершено":"немає зв'язку"))}};
+function classBots(){let a=[];try{a=JSON.parse(localStorage.getItem("arena-class")||"[]")}catch(e){}return a.map((b,i)=>({id:"c"+i,name:String(b.name||"Робот").slice(0,16),chassis:CHASSIS[b.chassis]?b.chassis:"wheels",weapon:WEAPONS[b.weapon]?b.weapon:"blaster",color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:COLORS[i%COLORS.length],abl:ABIL[b.abl]?b.abl:"dash",stats:Object.fromEntries(STATS.map(([k])=>[k,clamp(+((b.stats||{})[k])||4,1,8)])),face:typeof b.face==="string"&&b.face.startsWith("data:image/png")?b.face:null,rules:String(b.rules||"always>attack").split("|").slice(0,10).map(s=>{const[c,a]=s.split(">");return{c:COND[c]?c:"always",a:ACTS[a]?a:"attack"}})}))}
+/* діалоги */
+function dlg(t,h,init){$("#dlgT").textContent=t;$("#dlgB").innerHTML=h;const d=$("#dlg");if(!d.open)d.showModal();if(init)init()}
+function closeDlg(){const d=$("#dlg");if(d.open)d.close()}$("#dlgX").onclick=closeDlg;
+
+/* ===================== набори завдань ===================== */
+const B=()=>L.battles||[];const nonAlways=()=>D.rules.filter(r=>r.c!=="always").length;
+const SETS={
+ a4:{name:"Мій перший бойовий робот",cls:4,lvl:1,norm:20,story:"Ти — інженер і програміст робота! Намалюй йому обличчя, розподіли характеристики, навчи приймати рішення «ЯКЩО — ТО» і випусти на арену.",tasks:[
+  {t:"Дай роботу <b>ім'я</b> й <b>намалюй</b> йому обличчя-емблему 🎨.",ok:()=>!!D.bot.name&&!!L.faceMade},
+  {t:"Розподіли <b>всі 28 очок</b>: зроби одну характеристику сильною (6+).",hint:"Сильний в одному — слабший в іншому. Обирай!",ok:()=>used()===BUDGET&&Object.values(D.bot.stats).some(v=>v>=6)},
+  {t:"Склади програму: щонайменше <b>3 рішення з умовою</b> «ЯКЩО…» і останнє — «🎲 Завжди».",ok:()=>nonAlways()>=3&&D.rules[D.rules.length-1].c==="always"},
+  {bit:{say:"Робот виконує одночасно всі правила, що підходять.",ok:false,why:"Ні! Він перевіряє правила згори донизу й виконує лише перше, яке підійшло. Тому порядок важливий."},t:"Проведи бій у режимі <b>🏆 Виживання</b>.",ok:()=>B().some(b=>b.mode==="survival")},
+  {t:"Твій робот протримався <b>60+ секунд</b> або посів місце <b>в першій четвірці</b>.",ok:()=>B().some(b=>b.surv>=60||b.place<=4)},
+  {t:"<b>Зміни програму</b> (порядок чи рішення) і проведи ще один бій. Що змінилося?",ok:()=>Object.keys(L.progs).length>=2}]},
+ a6:{name:"Стратегія перемоги",cls:6,lvl:2,norm:25,story:"Справжні програмісти покращують програму після кожного випробування. Склади стратегію з 6+ рішень, захопи прапор і дійди до п'єдесталу.",tasks:[
+  {t:"Програма з <b>6+ рішень</b>, серед них <b>4+ різні умови</b>.",ok:()=>D.rules.length>=6&&new Set(D.rules.map(r=>r.c)).size>=4},
+  {t:"Першим рішенням постав порятунок: <b>ЯКЩО 💔 здоров'я < 30%</b> → тікати, ремонт чи суперздібність. Проведи бій.",ok:()=>B().some(b=>/^lowhp>(flee|repair|ability|cover)$/.test(b.top))},
+  {t:"У бою твій робот використав <b>✨ суперздібність</b>.",ok:()=>B().some(b=>b.ab>=1)},
+  {t:"Режим <b>🚩 Захоплення прапора</b>: занеси прапор на свою базу хоча б раз.",hint:"Потрібні рішення «🏃 Я несу прапор → 🏠 Нести на базу» і «🚩 Прапор вільний → бігти до прапора».",ok:()=>B().some(b=>b.mode==="flag"&&b.caps>=1)},
+  {bit:{say:"Якщо робот програв, програму треба повністю стерти й почати з нуля.",ok:false,why:"Краще аналізувати статистику: яке правило не спрацювало, а яке заважало — і змінювати по одному. Так працюють інженери."},t:"Проведи бої з <b>3 різними версіями</b> програми.",ok:()=>Object.keys(L.progs).length>=3},
+  {t:"Займи <b>1–3 місце</b> в бою з <b>5+ суперниками</b>.",ok:()=>B().some(b=>b.place<=3&&b.n>=6)}]},
+ a8:{name:"Алгоритм-чемпіон",cls:8,lvl:3,norm:30,story:"Турнір алгоритмів: оптимізуй робота й програму з 10 рішень проти всіх 7 суперників. Аналізуй статистику спрацювань, як справжній інженер даних.",tasks:[
+  {t:"Повна програма: <b>10 рішень</b>, <b>6+ різних умов</b>.",ok:()=>D.rules.length===10&&new Set(D.rules.map(r=>r.c)).size>=6},
+  {t:"Відкрий <b>статистику спрацювань</b> після бою: які рішення жодного разу не виконались?",ok:()=>!!L.statsSeen},
+  {t:"У програмі немає «мертвих» рішень: у бою спрацювали <b>щонайменше 7</b> з 10.",ok:()=>B().some(b=>b.rules===10&&b.used.length>=7)},
+  {t:"<b>🚩 Прапор</b> проти 7 суперників: <b>2+ захоплення</b>.",ok:()=>B().some(b=>b.mode==="flag"&&b.caps>=2&&b.n>=8)},
+  {bit:{say:"Правило «🎲 Завжди» краще ставити першим, тоді робот завжди буде активним.",ok:false,why:"Якщо «Завжди» стоїть першим, жодне правило нижче ніколи не виконається. Його місце — в кінці, як «інакше»."},t:"<b>Перемога</b> (1 місце) у режимі <b>💥 Знищення</b> або <b>🏆 Виживання</b> проти 7 суперників.",ok:()=>B().some(b=>b.place===1&&b.n>=8&&b.mode!=="flag")},
+  {t:"<b>⏺ Запиши бій</b> на відео або надішли робота в <b>арену класу</b> 📤.",ok:()=>L.recorded>=1||!!L.shared}]}
+};
+
+/* ===================== старт ===================== */
+function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();if(sim)cleanup();phase="build";refreshShow();drawBuild();drawRules();showPanel()}
+if(CLASS_MODE){D=freshD();L=freshL();document.querySelector(".steps").hidden=true;$("#pBuild").hidden=true;phase="arena";refreshShow();drawArenaPanel();showPanel();document.title="Арена класу — РобоАрена 3D";$("#camM").hidden=true;$("#liveRule").closest(".panel").hidden=true;
+ const h=document.createElement("h2");h.textContent="🏟️ Арена класу";h.style.cssText="margin:0;font:800 22px Unbounded,sans-serif";$(".ra").prepend(h)}
+else KIT.start({id:"roboarena",title:"РобоАрена 3D",sub:"запрограмуй робота-чемпіона",cls:4,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+requestAnimationFrame(loop);
+window.__RA={tick:(dt)=>tick(dt),get D(){return D},get L(){return L},get sim(){return sim},battle,go,end,statsOf};

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>РобоАрена 3D</title>
+<meta name="description" content="Намалюй свого робота, розподіли 7 характеристик, склади програму з 10 рішень «ЯКЩО — ТО» і випусти його на 3D-арену проти 7 суперників: виживання, захоплення…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/roboarena/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="РобоАрена 3D — битва запрограмованих роботів"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#f03e3e;--c2:#1c7ed6;--if:#f08c00;--do:#1c7ed6}
+@media (prefers-color-scheme:dark){:root{--acc:#ff6b6b}}
+body{font-size:16px}
+[hidden]{display:none!important}
+.ra{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1200px;margin:0 auto}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.st{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:800 15px var(--f-body);cursor:pointer;min-height:44px}
+.st[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.st b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0002;margin-right:6px;font-size:13px}
+.tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{border-color:var(--acc)}.tb[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
+.fight{background:linear-gradient(135deg,#f03e3e,#f76707);color:#fff;border-color:transparent;box-shadow:0 6px 18px #f03e3e55;font-size:16px;padding:10px 20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:12px}
+.panel h3{margin:0 0 8px;font:800 17px Unbounded,var(--f-body)}
+.ws{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+@media (max-width:900px){.ws{grid-template-columns:1fr}}
+.screen{position:relative;border-radius:22px;overflow:hidden;background:#0b1020;box-shadow:0 10px 30px #0004,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%}
+.screen canvas{width:100%;height:100%;display:block}
+.stat{display:grid;grid-template-columns:150px 1fr 34px 34px 34px;gap:6px;align-items:center;margin:4px 0}
+.stat span{font:800 14px var(--f-body)}.stat small{display:block;font:600 11px var(--f-body);color:var(--muted)}
+.stat .bar{display:flex;gap:3px}.stat .bar i{flex:1;height:16px;border-radius:5px;background:var(--line)}.stat .bar i.on{background:linear-gradient(#ff8787,#f03e3e)}
+.stat button{min-height:34px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:800 16px var(--f-body);cursor:pointer}
+.budget{font:800 15px var(--f-body)}.budget b{font-size:22px;color:var(--acc)}
+.abl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.abl button,.chs button{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 6px;cursor:pointer;font:800 13px var(--f-body);color:var(--ink);text-align:center}
+.abl button i,.chs button i{display:block;font-style:normal;font-size:26px}
+.abl button small{display:block;font:600 11px var(--f-body);color:var(--muted)}
+.abl button[aria-pressed=true],.chs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.chs{display:flex;gap:6px;flex-wrap:wrap}
+.cols{display:flex;gap:6px;flex-wrap:wrap}.cols button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}.cols button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+#drawCv{width:100%;max-width:300px;aspect-ratio:1;border-radius:16px;background:repeating-conic-gradient(#f1f3f5 0 25%,#fff 0 50%) 0 0/20px 20px;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 0 2px var(--line)}
+.rules{display:flex;flex-direction:column;gap:6px;counter-reset:r}
+.rule{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px}
+.rule.live{border-color:#ffd43b;box-shadow:0 0 0 3px #ffd43b66}
+.rule .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font:800 13px var(--f-body)}
+.rule select{width:100%;min-height:40px;border-radius:10px;border:0;font:800 14px var(--f-body);padding:4px 6px;color:#fff}
+.rule select.if{background:var(--if)}.rule select.do{background:var(--do)}
+.rule .ops{display:flex;gap:3px}.rule .ops button{width:30px;height:32px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:800}
+.rule .fired{font:700 11px var(--f-body);color:var(--muted);grid-column:2/4}
+@media (max-width:640px){.rule{grid-template-columns:28px 1fr auto}.rule select.do{grid-column:2/3}.rule .ops{grid-row:1/3;grid-column:3;flex-direction:column}}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.modes button{border:3px solid var(--line);border-radius:18px;background:var(--bg);padding:10px;cursor:pointer;text-align:left;color:var(--ink);font:800 15px var(--f-body)}
+.modes button i{font-style:normal;font-size:30px;display:block}.modes button small{display:block;font:600 12px var(--f-body);color:var(--muted)}
+.modes button[aria-pressed=true]{border-color:var(--acc)}
+.hudbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rival{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.rival label{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;font:800 13px var(--f-body);cursor:pointer;background:var(--bg)}
+.note{font:600 13px var(--f-body);color:var(--muted)}
+.res table{width:100%;border-collapse:collapse}.res td,.res th{padding:6px;border-bottom:1px solid var(--line);font:700 14px var(--f-body);text-align:left}.res tr.me{background:color-mix(in srgb,#ffd43b 25%,transparent)}
+dialog.md{border:0;border-radius:24px;padding:0;max-width:min(96vw,760px);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
+.md .h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--line)}.md .h h3{margin:0;font:800 18px Unbounded,var(--f-body)}
+.md .b{padding:14px 16px;display:flex;flex-direction:column;gap:10px}.md video{width:100%;border-radius:14px;background:#000}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="ra">
+ <div class="steps"><button class="st" data-p="build" aria-pressed="true"><b>1</b>🔧 Майстерня</button><button class="st" data-p="prog" aria-pressed="false"><b>2</b>🧠 10 рішень</button><button class="st" data-p="arena" aria-pressed="false"><b>3</b>⚔️ Арена</button></div>
+ <div class="screen" id="screen"><canvas id="out" width="1280" height="720" aria-label="3D-арена"></canvas></div>
+ <div class="hudbar" id="hudbar"></div>
+ <section id="pBuild" class="ws">
+  <div class="panel"><h3>🤖 Мій робот</h3>
+   <div class="row"><label class="note">Ім'я робота <input id="nm" maxlength="16" style="font:800 16px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"></label><button class="tb" id="bDraw">🎨 Намалювати обличчя-емблему</button></div>
+   <p class="note" style="margin:8px 0 4px">Шасі:</p><div class="chs" id="chs"></div>
+   <p class="note" style="margin:8px 0 4px">Зброя:</p><div class="chs" id="wpn"></div>
+   <p class="note" style="margin:8px 0 4px">Колір:</p><div class="cols" id="cols"></div>
+   <p class="note" style="margin:10px 0 4px">Суперздібність (одна):</p><div class="abl" id="abl"></div>
+  </div>
+  <div class="panel"><h3>📊 7 характеристик</h3><div class="budget" id="budget"></div><div id="stats"></div><p class="note" id="tip"></p></div>
+ </section>
+ <section id="pProg" class="panel" hidden>
+  <h3>🧠 Програма робота: 10 рішень</h3>
+  <p class="note" style="margin:0 0 8px">Щомиті робот перевіряє правила <b>згори донизу</b> й виконує <b>перше</b>, умова якого справджується. Тож найважливіше — вгорі! Останнє правило з умовою «🎲 Завжди» спрацює, якщо жодне інше не підійшло.</p>
+  <div class="rules" id="rules"></div>
+  <div class="row" style="margin-top:8px"><button class="tb" id="addR">＋ Додати рішення</button><button class="tb" id="tplR">💡 Приклад стратегії</button><span class="note" id="rCount"></span></div>
+ </section>
+ <section id="pArena" hidden>
+  <div class="panel"><h3>⚔️ Режим бою</h3><div class="modes" id="modes"></div>
+   <p class="note" style="margin:10px 0 4px">Суперники (до 7):</p><div class="rival" id="rival"></div>
+   <div class="row" style="margin-top:10px"><button class="tb fight" id="go">⚔️ У бій! (3 хв)</button><button class="tb" id="go1">⚡ Швидкий бій (1 хв)</button><button class="tb" id="rec">⏺ Записати бій</button><button class="tb" id="share">📤 В арену класу</button></div>
+   <p class="note" id="clsNote" style="margin:6px 0 0"></p></div>
+ </section>
+ <section id="pFight" hidden>
+  <div class="row"><button class="tb" id="sp1" aria-pressed="true">▶ ×1</button><button class="tb" id="sp2">⏩ ×2</button><button class="tb" id="sp4">⏩ ×4</button><span style="flex:1"></span><button class="tb" id="camA" aria-pressed="true">🎬 Авто-камера</button><button class="tb" id="camM">🤖 Мій робот</button><button class="tb" id="camO">🗺️ Огляд</button><button class="tb" id="stopF">⏹ Завершити</button></div>
+  <div class="panel" style="margin-top:8px"><h3 style="font-size:15px">🧠 Зараз мій робот виконує:</h3><div id="liveRule" class="note">—</div></div>
+ </section>
+ <section id="pRes" class="panel res" hidden></section>
+</div>
+</main>
+<dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="../kit.js"></script>
+<script type="module" src="arena.js"></script>
+</body></html>

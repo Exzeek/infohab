@@ -125,7 +125,7 @@ function build(){
   timerI=setInterval(tick,1000);
 }
 window.KIT={openSets:()=>openSets(),
-  start(cfg){C=cfg;const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB)document.documentElement.classList.add("k-embed");build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
+  start(cfg){C=cfg;const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
     if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);

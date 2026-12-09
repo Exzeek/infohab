@@ -212,7 +212,7 @@ function vZd(){const Z=R.z;const bed=hm(Z.bed),wake=hm(Z.wake);let sleep=(wake+2
 /* ================= каркас ================= */
 function fresh(){return{k:{rules:[],S:null,runs:0,hist:[],at:48},m:{wire:{},code:{},flash:{},ok:{},proj:"lamp",env:{light:600,temp:22,motion:false},ser:[">>> ESP32 готова. Під'єднай деталі й завантаж скетч."],seen:{},out:{}},
  a:{lab:{},model:null,tested:false,extra:false,trains:0,hist:[],fk:{},fChk:null},z:{bedOn:false,bed:"23:30",wake:"06:45",night:false,lim:false,lt:3,tt:5,focus:false,r20:false,chair:36,mh:60,d:35}}}
-function draw(){const k=KIT.set;if(k==="kontur")vKontur();else if(k==="mk"){tickMk();vMk()}else if(k==="ai")vAi();else vZd()}
+function draw(){const k=KIT.set;if(k==="kontur"||k==="sem9r")vKontur();else if(k==="mk"){tickMk();vMk()}else if(k==="ai")vAi();else vZd()}
 function save(){KIT.store(R);draw();KIT.refresh()}
 const SETS={
  kontur:{name:"Т1. Моніторинг і керування: розумний клас",cls:9,lvl:1,norm:15,story:"Клас Кібербази оснащено датчиками й виконавчими пристроями. Напиши правила «ЯКЩО датчик — ТО дія», прожени симуляцію доби й подивися на графіку, чи тримається комфорт, чи не світить світло дарма, чи політа рослина і чи спрацює сирена, коли на кухні з'явиться дим о 18:20.",
@@ -244,6 +244,15 @@ const SETS={
   {t:"Увімкни <b>«Фокус»</b> на час домашки й нагадування <b>«20‑20‑20»</b> для очей.",ok:()=>R.z.focus&&R.z.r20},
   {t:"Налаштуй робоче місце: <b>екран на рівні очей</b>, <b>50–70 см</b> до екрана, <b>лікті ~90°</b>.",ok:()=>R.z.monOk&&R.z.distOk&&R.z.elbOk}]}
 };
+/* SEM START (tools/sem_sets.py) */
+SETS.sem9r={name:"🎓 Семестр: розумна кав'ярня «Байт» (9 клас)",cls:9,lvl:3,norm:15,story:"Кав'ярня «Байт» отримала датчики й виконавчі пристрої, як у розумному класі. Без підказок налаштуй правила «ЯКЩО — ТО», щоб усе працювало одночасно й ощадливо.",
+ tasks:[
+ {t:"Температура тримається в межах <b>20–23 °C ≥ 85%</b> доби (обігрівач з увімкненням і вимкненням).",ok:()=>km()&&km().band>=85},
+ {t:"Світло — лише коли <b>темно І є рух</b>: дарма ≤ 30 хв, бракувало ≤ 20 хв.",ok:()=>km()&&km().needless<=30&&km().missed<=20},
+ {t:"Вазони біля вікна: вологість ґрунту <b>30–60%</b> не менше <b>90%</b> доби.",ok:()=>km()&&km().soil>=90},
+ {t:"Дим на кухні — сирена не пізніше ніж за <b>10 хв</b>.",ok:()=>km()&&km().alarm!=null&&km().alarm<=10},
+ {bit:{say:"Що більше правил, то більше енергії витрачає система.",ok:false,why:"Навпаки: правила вимкнення економлять енергію. Без них обігрівач і світло працюють довше, ніж треба."},t:"Усе одночасно і за енергії <b>≤ 30 кВт·год</b> на добу.",ok:()=>{const m=km();return m&&m.band>=85&&m.needless<=30&&m.missed<=20&&m.soil>=90&&m.alarm!=null&&m.alarm<=10&&m.kwh<=30}}]};
+/* SEM END */
 KIT.start({id:"rozum",title:"РозумЛаб",sub:"розумні пристрої · ESP32 · ШІ · здоров'я",cls:9,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh();hand=null;draw()}});
 </script>
 </body></html>

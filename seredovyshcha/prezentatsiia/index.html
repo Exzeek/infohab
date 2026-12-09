@@ -345,6 +345,18 @@ const SETS={...NEWSETS,
   {t:"Додай <b>заголовок</b> до слайда, де його немає.",ok:()=>!lint().some(x=>x.k==="title")},
   {t:"Повторна перевірка: <b>жодної проблеми</b>.",ok:()=>P.lastLint===0&&lint().length===0}]}
 };
+/* SEM START (tools/sem_sets.py) */
+SETS.sem6={name:"🎓 Семестр: мікроферма для батьків (6 клас)",cls:6,lvl:3,norm:18,story:"Бульбик просить підготувати презентацію про класну мікроферму для батьківських зборів. Збери все, чого навчився за семестр: тема, список, діаграма, зображення, переходи й анімація.",tasks:[
+ {t:LV[0]+" На першому слайді — назва зі словом <b>«мікроферма»</b>.",ok:()=>P.slides[0]&&P.slides[0].els.some(e=>e.type==="text"&&!e.ph&&/мікроферм/i.test(e.text))},
+ {t:LV[0]+" Створи щонайменше <b>5 слайдів</b> і застосуй <b>тему оформлення</b> (не «Біла»).",ok:()=>P.slides.length>=5&&P.theme!=="light"},
+ {t:LV[0]+" Додай слайд зі <b>списком</b> щонайменше з 3 пунктів (що вирощуємо).",ok:()=>allEls().some(e=>e.type==="text"&&e.list&&!e.ph&&e.text.split("\n").filter(x=>x.trim()).length>=3)},
+ {t:LV[1]+" Додай <b>стовпчикову діаграму</b> врожаю щонайменше з 4 культур і дай їй <b>назву</b>.",ok:()=>allEls().some(e=>e.type==="chart"&&e.chart.type==="bar"&&e.chart.rows.length>=4&&(e.chart.title||"").length>=3)},
+ {t:LV[1]+" Встав <b>зображення</b> на будь-який слайд.",ok:()=>allEls().some(e=>(e.type==="pic"||e.type==="img")&&!e.ph)},
+ {t:LV[1]+" Встанови <b>переходи</b> для всіх слайдів.",ok:()=>P.slides.length>=2&&P.slides.every(s=>s.tr!=="none")},
+ {t:LV[2]+" На одному слайді анімуй <b>щонайменше 2 об'єкти</b>.",ok:()=>P.slides.some(s=>s.els.filter(e=>e.anim&&e.anim!=="none").length>=2)},
+ {t:LV[2]+" Напиши <b>нотатки доповідача</b> до першого й останнього слайдів.",ok:()=>P.slides.length>=2&&P.slides[0].notes.trim().length>=10&&P.slides[P.slides.length-1].notes.trim().length>=10},
+ {t:LV[2]+" Переглянь <b>показ до кінця</b> і збережи файл з назвою «мікроферма».",ok:()=>!!P.shownEnd&&fst.saved&&/мікроферм/i.test(fst.savedName)}]};
+/* SEM END */
 KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"редактор презентацій (як PowerPoint)",cls:6,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);
  HIS.u=[];HIS.r=[];HIS.cur=null;
  if(d){P=d;$("#fName").value=d.fname||"Презентація1";fst=d.fst||{saved:false,savedName:"",opened:false};delete P.fname;delete P.fst}else{$("#fName").value=SETS[k].start?"Наша мікроферма":"Презентація1";fst={saved:false,savedName:"",opened:false};const st=SETS[k].start;P=st?st():{theme:"light",slides:[]};if(!st){uid=1;P.slides=[slide("title")]}}

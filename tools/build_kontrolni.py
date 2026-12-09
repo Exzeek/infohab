@@ -28,6 +28,16 @@ def ok_len(opts, a):
     return not (ls[a] == max(ls) and ls.count(max(ls)) == 1)
 
 
+TRIVIA = re.compile(r'у якому році|якого року|в якому році|коли (?:з.явил|створил|винайшл|заснова)|засноване? в|\((?:19|20)\d\d\s*р', re.I)
+
+
+def trivia(q, a=None):
+    """питання на запам'ятовування дат: у контрольну не беремо"""
+    if TRIVIA.search(q or ''):
+        return True
+    return isinstance(a, (int, float)) and 1000 <= a <= 2100 and float(a).is_integer()
+
+
 def card_choices(cards, rnd):
     """«Що таке X?» з визначень інших карток; дистрактори схожої довжини"""
     out = []
@@ -62,11 +72,9 @@ def build(k, sem):
             ch, ty, hd = [], [], []
             for e in L.get('ex', []):
                 t = e.get('type')
-                if t == 'choice' and e.get('o') and isinstance(e.get('a'), int) and ok_len(e['o'], e['a']):
+                if t == 'choice' and e.get('o') and isinstance(e.get('a'), int) and ok_len(e['o'], e['a']) and not trivia(e['q']):
                     ch.append({"q": e['q'], "o": e['o'], "a": e['a']})
-                elif t == 'input' and e.get('a'):
-                    ty.append({"q": e['q'], "a": e['a'] if isinstance(e['a'], list) else [e['a']], "t": "i"})
-                elif t == 'number' and isinstance(e.get('a'), (int, float)):
+                elif t == 'number' and isinstance(e.get('a'), (int, float)) and not trivia(e['q'], e['a']):
                     ty.append({"q": e['q'], "a": e['a'], "t": "n", "tol": e.get('tol', 0)})
                 elif t == 'chips' and e.get('cats') and e.get('rows') and len(e['rows']) >= 3:
                     hd.append({"t": "c", "q": e['q'], "cats": e['cats'], "rows": e['rows'][:5]})

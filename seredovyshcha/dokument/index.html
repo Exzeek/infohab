@@ -457,6 +457,28 @@ doc.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const s=getSelection(
 /* вставлення з буфера — без чужих стилів сторінок */
 doc.addEventListener("paste",e=>{const h=e.clipboardData&&e.clipboardData.getData("text/html");if(!h)return;e.preventDefault();const t=document.createElement("div");t.innerHTML=h;
   t.querySelectorAll("script,style,meta,link,iframe,object").forEach(x=>x.remove());t.querySelectorAll("*").forEach(x=>{[...x.attributes].forEach(a=>{if(!/^(href|src|colspan|rowspan|width|height|alt)$/.test(a.name))x.removeAttribute(a.name)})});document.execCommand("insertHTML",false,t.innerHTML);persist()});
+/* SEM START (tools/sem_sets.py) */
+START.sem5={hf:false,merge:false,html:`<p>звіт служби цифродоп</p><p>За семестр наша служба допомогла учням і вчителям розібратися з комп'ютерами, поштою та файлами. Ми працювали щоп'ятниці після уроків.</p><p>Що ми робили</p><p>налаштовували комп'ютери в класі</p><p>навчали писати електронні листи</p><p>шукали безпечні сайти для навчання</p><p>Наші результати</p><p>Дякуємо всім, хто звертався до служби!</p>`};
+SETS.sem5={name:"🎓 Семестр: звіт служби ЦифроДоп (5 клас)",cls:5,lvl:3,norm:15,story:"Біт написав звіт служби ЦифроДоп за семестр, але не встиг його оформити. Зроби з чернетки охайний документ із заголовками, списком, таблицею й малюнком.",tasks:[
+ {t:L[0]+" Перший рядок почни з великої літери («Звіт…») і зроби <b>Заголовком 1</b> по центру.",ok:()=>[...doc.querySelectorAll("h1")].some(h=>/^Звіт/.test(h.textContent.trim())&&alignOf(h)==="center")},
+ {t:L[0]+" Рядки «Що ми робили» і «Наші результати» зроби <b>Заголовками 2</b>.",ok:()=>!!findBlock("h2","що ми робили")&&!!findBlock("h2","результати")},
+ {t:L[0]+" Три справи служби перетвори на <b>маркований список</b>.",ok:()=>listWith("ul",3,"листи")},
+ {t:L[1]+" Слово «безпечні» зроби <b>напівжирним</b> і <b>кольоровим</b>.",ok:()=>styledWord("безпечн",el=>isBold(el)&&colored(el))},
+ {t:L[1]+" Під «Наші результати» встав <b>таблицю</b> з 3 стовпців: <b>Місяць</b>, <b>Заявок</b>, <b>Виконано</b>.",ok:()=>tables().some(t=>{const r=[...t.rows[0].cells].map(txt);return r.length>=3&&r[0]==="місяць"&&r[1]==="заявок"&&r[2]==="виконано"})},
+ {t:L[1]+" Заповни в таблиці ще щонайменше <b>3 рядки</b> (усі клітинки).",ok:()=>tables().some(t=>[...t.rows].slice(1).filter(r=>[...r.cells].every(c=>txt(c).length>0)).length>=3)},
+ {t:L[2]+" Встав у звіт <b>зображення</b>.",ok:()=>doc.querySelectorAll("img").length>0},
+ {t:L[2]+" Збережи документ з назвою, що містить слово <b>«звіт»</b>.",ok:()=>st.saved&&/звіт/i.test(st.savedName)}]};
+START.sem7={hf:true,merge:true,html:`<p>Пам'ятка учасника Кібербази</p><p>Шановний учню!</p><p>Вітаємо тебе в гуртку Кібербаза. У цій пам'ятці — правила роботи й розклад занять на другий семестр.</p><p>Правила</p><p>Бережи обладнання й робоче місце.</p><p>Зберігай роботи в хмарі та на флешці.</p><p>Не відкривай невідомі посилання й файли.</p><p>Розклад</p><p>Вівторок і четвер о 15:00, кабінет 21.</p><p>До зустрічі на заняттях!</p>`,mdata:[["Олена","7-А"],["Максим","7-А"],["Софія","7-Б"]]};
+SETS.sem7={name:"🎓 Семестр: пам'ятка Кібербази (7 клас)",cls:7,lvl:3,norm:15,story:"Кібербаза розсилає новим учасникам пам'ятку. Оформи документ стилями, додай колонтитули й номери сторінок і зроби персональні листи злиттям.",tasks:[
+ {t:L[0]+" «Пам'ятка учасника Кібербази» — <b>Заголовок 1</b> по центру.",ok:()=>{const h=findBlock("h1","пам'ятка");return!!h&&alignOf(h)==="center"}},
+ {t:L[0]+" «Правила» і «Розклад» — <b>Заголовок 2</b>.",ok:()=>!!findBlock("h2","правила")&&!!findBlock("h2","розклад")},
+ {t:L[0]+" Три правила перетвори на <b>нумерований список</b>.",ok:()=>listWith("ol",3,"флешці")},
+ {t:L[1]+" У <b>верхній колонтитул</b> напиши «Кібербаза».",hint:"Вставлення → Колонтитули",ok:()=>!hdr.classList.contains("off")&&txt(hdr).includes("кібербаз")},
+ {t:L[1]+" У <b>нижній колонтитул</b> встав номер сторінки.",ok:()=>!ftr.classList.contains("off")&&!!ftr.querySelector(".pgn")},
+ {t:L[1]+" Заміни слово «учню» на поле злиття <b>«Ім'я»</b>, а після нього додай поле <b>«Клас»</b>.",ok:()=>!!doc.querySelector('.fld[data-f="Ім\'я"]')&&!!doc.querySelector('.fld[data-f="Клас"]')&&!/учню/i.test(doc.textContent)},
+ {t:L[2]+" Додай у список ще одного учня й <b>виконай злиття</b> (щонайменше 4 листи).",ok:()=>st.merged>=4},
+ {t:L[2]+" Збережи документ з назвою, що містить слово <b>«пам'ятка»</b>.",ok:()=>st.saved&&/пам.?ятк/i.test(st.savedName)}]};
+/* SEM END */
 KIT.start({id:"dokument",title:"ДокументЛаб",sub:"текстовий редактор (як Word)",cls:5,sets:SETS,onSet(k,fresh){
   const S=START[k]||{html:""},d=!fresh&&KIT.load(null);
   setDoc(d?d.html:S.html,d?d.h:"",d?d.f:"",d?d.hon:false);

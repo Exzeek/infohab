@@ -88,3 +88,4 @@ html.k-embed .k-top .home,html.k-embed .k-top label,html.k-embed #kAll,html.k-em
 html.k-embed .k-side:not(.min){max-height:40vh}
 
 .k-tasks li.skip .tx{opacity:.55;text-decoration:line-through}.k-tasks li.skip .n{border-style:dashed}.kskip{display:block;margin-top:6px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 8px;font:700 12px var(--f-body,system-ui);cursor:pointer}.kskip[hidden]{display:none}
+html.k-embed.k-full .k-side:not(.min){max-height:none}

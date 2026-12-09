@@ -90,6 +90,17 @@ const SETS={
   {t:"Збережи логотип як <b>PNG</b>.",ok:()=>(D.log.png||0)>=1}]}
 };
 ED.setImgs(IMG5);let started=false;
+/* SEM START (tools/sem_sets.py) */
+function sem7d(){k=1;return{pages:[{id:"p1",name:"Банер сайту",w:1200,h:400,bg:"#ffffff",objs:[{id:id(),type:"img",name:"Фото",emoji:"💻",bg:"#d0ebff",x:0,y:0,w:1200,h:400,rx:0},T({name:"Заголовок",text:"Кібербаза запрошує",x:60,y:130,size:40,bold:true,fill:"#ffffff"}),T({name:"Текст",text:"Гурток програмування й робототехніки",x:60,y:220,size:24,fill:"#ffffff"})]}]}}
+SETS.sem7d={name:"🎓 Семестр: банер для сайту Кібербази (7 кл.)",cls:7,lvl:3,norm:15,story:"Сайт гуртка Кібербаза майже готовий — бракує головного банера. Зроби його читабельним і впізнаваним, а ще підготуй мобільну версію.",start:sem7d,tasks:[
+ {t:"Заголовок — розмір <b>56+</b> і шрифт <b>Unbounded</b>.",ok:()=>F().some(o=>o.name==="Заголовок"&&o.size>=56&&o.font==="Unbounded")},
+ {t:"Під текст постав <b>напівпрозору плашку</b> (прямокутник, прозорість менше 1), нижче за заголовок у шарах.",ok:()=>{const A=D.pages[0].objs,r=A.findIndex(o=>o.type==="rect"&&(o.op??1)<1&&o.w>=300),t=A.findIndex(o=>o.name==="Заголовок");return r>=0&&t>r}},
+ {t:"Додай кнопку-заклик: фігуру й текст <b>«Записатися»</b>.",ok:()=>texts().some(o=>/запис/i.test(o.text||""))&&F().filter(o=>["rect","ellipse"].includes(o.type)).length>=2},
+ {t:"Додай <b>логотип</b> у кут банера (зображення до 160 px).",ok:()=>F().some(o=>o.type==="img"&&o.name!=="Фото"&&o.w<=160)},
+ {bit:{say:"На банері що більше різних шрифтів, то цікавіше.",ok:false,why:"Багато шрифтів роблять банер строкатим і важким для читання. Досить 1–2 шрифтів."},t:"Використай <b>не більше 2 шрифтів</b>.",ok:()=>{const f=new Set(texts().map(o=>o.font||""));return texts().length>=3&&f.size<=2}},
+ {t:"Додай другу сторінку — <b>мобільну версію</b> банера з текстом.",ok:()=>D.pages.length>=2&&D.pages.slice(1).some(p=>ED.flat(p.objs).some(o=>o.type==="text"&&(o.text||"").trim()))},
+ {t:"Збережи банер як <b>PNG</b>.",ok:()=>(D.log.png||0)>=1}]};
+/* SEM END */
 KIT.start({id:"dyzain",title:"ДизайнЛаб",sub:"плакати, інфографіка, колажі",cls:5,sets:SETS,onSet(key,fresh){const s=SETS[key];
  if(!started){ED.init({mount:document.getElementById("app"),tools:[["rect","⬛","Прямокутник"],["ellipse","⚪","Коло"],["tri","🔺","Трикутник"],["star","⭐","Зірка"],["line","／","Лінія"],["text","🔤","Текст"],["img","🖼️","Зображення"],["frame","🔲","Рамка для фото"]],
    proto:false,notes:false,addPage:true,pageWord:"Сторінка",brand:true,toast:KIT.toast,touch:KIT.touch});started=true}

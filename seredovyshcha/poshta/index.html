@@ -130,6 +130,14 @@ function send(){const to=$("#cTo").value.trim(),cc=$("#cCc").value.trim(),subj=$
   if(!subj&&!confirm("Надіслати лист без теми?"))return;
   M.mails.push({id:M.uid++,f:"Надіслані",mine:1,to:to.toLowerCase(),cc:cc.toLowerCase(),subj:subj||"(без теми)",body,att,d:"щойно"});mode="read";cur="Надіслані";save();draw();KIT.toast("Лист надіслано")}
 function draw(){folders();list();view()}
+/* SEM START (tools/sem_sets.py) */
+SETS.sem5={name:"🎓 Семестр: пошта служби ЦифроДоп (5 клас)",cls:5,lvl:3,norm:12,story:"Скринька служби ЦифроДоп переповнена. Відповідай на листи, прибери пастки й рекламу, розклади листи по папках і надішли звіт класній керівничці.",tasks:[
+ {t:"<b>Відповідай</b> Олені Коваль на лист «Що задали з інформатики?» і додай вкладення <b>дз_інформатика.docx</b>.",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^re:/i.test(m.subj)&&m.att==="дз_інформатика.docx")},
+ {bit:{say:"Лист «Служби безпеки» з адреси gmai1-security.com справжній, бо там написано «Шановний користувачу».",ok:false,why:"Подивись на адресу: gmai1 замість gmail — підробка. Справжні служби ніколи не просять пароль за посиланням."},t:"Перемісти обидва <b>фішингові</b> листи в Спам, а звичайні — залиш.",ok:()=>M.mails.filter(m=>m.ph).every(m=>m.f==="Спам")&&!M.mails.some(m=>!m.ph&&m.f==="Спам")},
+ {t:"<b>Видали</b> рекламний лист ігрового магазину.",ok:()=>M.mails.some(m=>m.id===5&&m.f==="Кошик")},
+ {t:"Створи папку <b>«ЦифроДоп»</b> і перемісти туди листи <b>бібліотеки</b> та <b>гуртка робототехніки</b>.",ok:()=>M.folders.includes("ЦифроДоп")&&[1,3].every(i=>M.mails.some(m=>m.id===i&&m.f==="ЦифроДоп"))},
+ {t:"Надішли класній керівничці (<b>kerivnyk@shkola.ua</b>) лист з темою <b>«Звіт служби ЦифроДоп»</b>, у <b>копію</b> додай olena.k@shkola.ua. У тексті — привітання й підпис на окремому рядку.",ok:()=>sent().some(m=>m.to.includes("kerivnyk@shkola.ua")&&/цифродоп/i.test(m.subj)&&(m.cc||"").includes("olena.k@shkola.ua")&&/(добр(ий|ого)|вітаю|здрастуйте|привіт)/i.test(own(m))&&own(m).split(/\n+/).length>=2)}]};
+/* SEM END */
 KIT.start({id:"poshta",title:"Поштова скринька",sub:ME,cls:5,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);M=d||START();cur="Вхідні";open=null;mode="read";draw();if(!d)save()}});
 </script>
 </body></html>

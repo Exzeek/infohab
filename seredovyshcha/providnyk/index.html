@@ -159,6 +159,16 @@ document.addEventListener("keydown",e=>{const k=e.key,c=e.ctrlKey||e.metaKey;if(
   else if(k==="Backspace"&&cwd!==fs.ch[0]){const p=parentOf(cwd);if(p&&p!==fs)go(p)}});
 $("#files").addEventListener("click",e=>{if(e.target===$("#files")){sel=new Set();render()}});
 window.confirm=window.confirm||(()=>true);
+/* SEM START (tools/sem_sets.py) */
+START.sem5=()=>D("root",D("Робочий стіл",N("звіт_жовтень.docx"),N("звіт_листопад.docx"),N("фото_ярмарку.jpg"),N("фото_майстерні.png"),N("Новий документ.txt"),N("копія.tmp"),N("кеш.tmp")),D("Документи",N("щоденник.docx")),D("Завантаження",N("графік_чергувань.xlsx"),N("фото_ярмарку (1).jpg"),N("пісня.mp3")),D("Музика"),D("Кошик",N("правила_служби.docx")));
+SETS.sem5={name:"🎓 Семестр: архів служби ЦифроДоп (5 клас)",cls:5,lvl:3,norm:12,story:"Кінець семестру! Біт звалив усі файли служби ЦифроДоп на Робочий стіл. Наведи лад, як справжній адміністратор: папки, переміщення, перейменування, кошик.",tasks:[
+ {t:"У «Документи» створи папку <b>«ЦифроДоп»</b>, а в ній — вкладені <b>«Звіти»</b> і <b>«Фото»</b>.",ok:()=>!!byPath("Документи/ЦифроДоп/Звіти")?.ch&&!!byPath("Документи/ЦифроДоп/Фото")?.ch},
+ {t:"Перемісти обидва <b>звіти</b> в «Звіти», а обидва <b>фото</b> з Робочого стола — у «Фото».",hint:"Увімкни показ розширень: .docx — документи, .jpg і .png — зображення.",ok:()=>["звіт_жовтень.docx","звіт_листопад.docx"].every(f=>has("Документи/ЦифроДоп/Звіти",f))&&["фото_ярмарку.jpg","фото_майстерні.png"].every(f=>has("Документи/ЦифроДоп/Фото",f))},
+ {bit:{say:"Файли .tmp — це важливі копії, їх видаляти не можна.",ok:false,why:"Тимчасові файли програми створюють на час роботи. Після роботи вони не потрібні й лише займають місце."},t:"Видали в Кошик обидва тимчасові файли <b>.tmp</b>.",ok:()=>countWhere(n=>/\.tmp$/.test(n.name)&&!isBinOrIn(n))===0},
+ {t:"Знайди в «Завантаженнях» <b>дублікат</b> фото й видали його.",ok:()=>countWhere(n=>n.name==="фото_ярмарку (1).jpg"&&!isBinOrIn(n))===0&&countWhere(n=>n.name==="фото_ярмарку.jpg"&&!isBinOrIn(n))>0},
+ {t:"Перейменуй «Новий документ» на <b>«план_на_семестр»</b>, не змінюючи розширення .txt.",ok:()=>countWhere(n=>n.name==="план_на_семестр.txt"&&!isBinOrIn(n))>0},
+ {t:"<b>Скопіюй</b> «графік_чергувань» у «ЦифроДоп» (оригінал лишається в «Завантаженнях»), а з Кошика <b>віднови</b> «правила_служби».",ok:()=>has("Документи/ЦифроДоп","графік_чергувань.xlsx")&&has("Завантаження","графік_чергувань.xlsx")&&countWhere(n=>n.name==="правила_служби.docx"&&!isBinOrIn(n))>0}]};
+/* SEM END */
 KIT.start({id:"providnyk",title:"Провідник",sub:"файли й папки",cls:5,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);
   if(d){fs=d.fs;flags=d.flags||{};showExt=!!d.showExt;uid=d.uid||500}else{uid=1;fs=START[k]();flags={};showExt=false}
   $("#cExt").checked=showExt;cwd=(d&&byPath(d.cwd))||fs.ch.find(c=>c.name===(k==="k5"||k==="k5c"?"Завантаження":"Робочий стіл"));sel=new Set();clip=null;render();if(!d)save()}});

@@ -12,6 +12,7 @@ const out=[];for(const t of global.__T){for(const r of t.res||[]){out.push({k:t.
 fs.writeFileSync("/tmp/res.json",JSON.stringify({res:out,sect:global.__S}));'
 python3 /home/claude/infohab/tools/islands_x.py >/dev/null
 python3 /home/claude/infohab/tools/islands_plus.py >/dev/null
+python3 /home/claude/infohab/tools/sem_sets.py >/dev/null
 python3 /home/claude/infohab/tools/seo_meta.py >/dev/null
 python3 /home/claude/infohab/tools/seo_inject.py >/dev/null
 node /home/claude/infohab/tools/extract_L.js /home/claude/infohab >/dev/null

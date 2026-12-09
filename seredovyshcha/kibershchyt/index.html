@@ -296,6 +296,10 @@ const SETS={
   {t:"Надішли точний <b>звіт про інцидент</b>.",ok:()=>!!R.ir&&R.ir.rep},
   {t:"Рівень майстра: увесь інцидент — <b>не більше 1 помилки</b>.",ok:()=>!!R.ir&&R.ir.rep&&R.ir.bk===2&&R.ir.err<=1}]}
 };
+/* SEM START (tools/sem_sets.py) */
+SETS.fish6s={name:"🎓 Семестр: безпека в спілкуванні онлайн (6 клас)",cls:6,lvl:3,norm:12,sc:["dm6","vote","notif","np","lib","rbx"],story:"Підсумок семестру: у соцмережах і месенджерах Бульбика чекають нові повідомлення. Деякі — пастки, деякі — справжні. Познач 🚩 ознаки й дай вердикт кожному.",
+ tasks:["dm6","vote","notif","np","lib","rbx"].map(id=>{const s=SC.find(y=>y.id===id);return{t:`${s.tab}: ${s.trap?"знайди 🚩 і розпізнай пастку":"чи це безпечно?"}`,ok:()=>fOk(id)}}).concat([{bit:{say:"Якщо в соцмережі пише «друг», можна одразу надіслати йому код із SMS.",ok:false,why:"Акаунт друга могли зламати. Код із SMS не надсилають нікому — перепитай друга іншим способом."},t:"Підсумок: дай відповідь Біту.",ok:()=>["dm6","vote","notif","np","lib","rbx"].every(fOk)}])};
+/* SEM END */
 KIT.start({id:"kibershchyt",title:"КіберЩит",sub:"фішинг · паролі · приватність · захист ПК",cls:7,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);draw()}});
 </script>
 </body></html>

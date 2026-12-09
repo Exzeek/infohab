@@ -53,7 +53,7 @@ button:disabled{opacity:.5;cursor:default}
 "use strict";
 const COL={5:"#c2255c",6:"#2f9e44",7:"#364fc7",8:"#e0661b",9:"#0f8a8a"};
 const P=new URLSearchParams(location.search),K=+(P.get("k")||8),SEM=+(P.get("s")||1),NORM=40;
-const PTS={ch:.75,ty:1,hd:1.4};
+const PTS={ch:.75,ty:1.25,hd:1.25};
 document.documentElement.style.setProperty("--class",COL[K]||"#e0661b");
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -74,7 +74,7 @@ function makeVariant(name,cls){
     for(const t of pool){if(out.length>=n)break;if(used.has(t.i))continue;used.add(t.i);out.push({kind,ti:t.i,it:t[kind][Math.floor(r()*t[kind].length)]})}
     for(const t of pool){if(out.length>=n)break;const it=t[kind][Math.floor(r()*t[kind].length)];if(!out.some(o=>o.it===it))out.push({kind,ti:t.i,it})}
     return out};
-  const used=new Set(),items=[...pick("ch",5,used),...pick("ty",4,used),...pick("hd",3,used)];
+  const used=new Set(),items=[...pick("ch",6,used),...pick("ty",2,used),...pick("hd",4,used)];
   return {seed:(seed%9000+1000),items:items.map(x=>{const o={kind:x.kind,ti:x.ti,it:x.it};
     if(x.kind==="ch")o.ord=shuf(x.it.o.map((_,i)=>i),r);
     if(x.kind==="hd"&&x.it.t==="m")o.ord=shuf(x.it.pairs.map((_,i)=>i),r);
@@ -108,8 +108,9 @@ window.kontrRow=kontrRow;
 function start(){
   let me=null;try{me=JSON.parse(localStorage.getItem("live")||"null")}catch(e){}
   app.innerHTML=`<div class="eyb">Інформатика · ${K} клас · ${esc(D.name)}</div><h1>Семестрова контрольна</h1>
+  <a class="card" href="/kontrolna/proekt/?k=${K}&s=${SEM}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border-color:var(--class)"><span style="font-size:40px">🛠</span><span><b>Є практичний варіант — підсумковий проєкт.</b><br><span class="mut">Учні виконують завдання в справжніх програмах (таблиці, документ, презентація, мережа…), сайт перевіряє сам. Цей тест — коротка теоретична частина.</span></span></a>
   <div class="card"><b>Що перевіряємо:</b> ${D.secs.map(s=>"Розділ "+s[0]+" «"+esc(s[1])+"»").join(", ")}.
-  <ul class="rules"><li>12 завдань: 🟢 1–5 вибрати відповідь, 🟡 6–9 вписати відповідь, 🔴 10–12 розподілити чи з'єднати.</li>
+  <ul class="rules"><li>12 завдань: 🟢 1–6 вибрати відповідь, 🟡 7–8 обчислити й вписати число, 🔴 9–12 розподілити чи з'єднати.</li>
   <li>У кожного учня <b>свій варіант</b>. Норма — ${NORM} хвилин.</li><li>Одна спроба. Можна повертатися до будь-якого завдання до здачі.</li>
   <li>Не виходь зі сторінки: учитель бачить, скільки разів ти перемикався.</li></ul></div>
   <div class="card"><label for="nm">Прізвище та ім'я</label><input type="text" id="nm" autocomplete="name" maxlength="40" value="${esc(me&&me.name||"")}">

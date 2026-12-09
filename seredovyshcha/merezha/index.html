@@ -128,6 +128,7 @@ function preset(k){const r=base();
  const all=(rr)=>{rr.router.wan=true;["pc","printer","tv"].forEach(x=>rr.dev[x].link={k:"eth",to:"router"});["laptop","phone","lamp","camera","tablet"].forEach(x=>rr.dev[x].link={k:"wifi"});
   rr.sw={x:600,y:420,link:{k:"eth",to:"router"}};["console","gpc"].forEach(x=>rr.dev[x].link={k:"eth",to:"sw"});rr.mesh=[{x:600,y:500,link:{k:"eth",to:"sw"}}]};
  if(k==="nas"){all(r);r.dev.nas={link:null,net:"main"}}
+ if(k==="sem7"){all(r);r.router.wan=false;r.dev.printer.link=null;r.dev.nas={link:null,net:"main"};Object.assign(r.cfg,{sec:"WEP",pass:"12345678",wps:true,admin:"admin",guest:false,firewall:false})}
  if(k==="bezpeka"){all(r);Object.assign(r.cfg,{sec:"WEP",pass:"12345678",wps:true,admin:"admin",fw:"1.0.3",guest:false,firewall:false})}
  if(k==="diag"){all(r);r.router.wan=false;r.dev.printer.link=null;r.cfg.bands={"2.4":false,"5":true,"6":true};r.sw.link=null;r.mesh=[];r.dev.laptop.link={k:"eth",to:"router"};r.dev.tv.link={k:"wifi"}}
  return r}
@@ -337,6 +338,19 @@ const SETS={
   {t:"Увімкни <b>брандмауер</b> роутера.",ok:()=>R.cfg.firewall},
   {t:"Перевір ізоляцію з ноутбука: <b>ping camera</b> не проходить, а <b>ping google.com</b> — проходить.",ok:()=>R.cfg.guest&&R.pingFail.camera&&R.pingOk.inet&&!hacked()}]}
 };
+/* SEM START (tools/sem_sets.py) */
+SETS.sem7={name:"🎓 Семестр: Кібербаза після канікул (7 клас)",cls:7,lvl:3,norm:18,story:"Після канікул у Кібербазі все зламалося й розладналося: немає інтернету, принтер відключений, нове NAS-сховище лежить у коробці, а роутер налаштований небезпечно. Ти — адміністратор: збери все, чого навчився за семестр.",
+ ada:["Клацни роутер 📡 → «WAN → оптика провайдера».","Клацни принтер → «Кабель до роутера».","Клацни NAS → кабель до мережі, потім створи спільну папку «Фото й відео».","У NAS увімкни резервну копію ПК і синхронізацію з хмарою (правило 3‑2‑1).","⚙️ Налаштування роутера: WPA3 і довгий пароль з різними символами.","WPS вимкни, пароль адміністратора заміни на надійний.","Гостьова мережа → камеру й лампу «У гостьову мережу». Брандмауер — увімкни.","У терміналі: ping google.com, потім ping camera."],
+ tasks:[
+ {t:"Поверни інтернет: порт <b>WAN</b> роутера → оптика провайдера.",ok:()=>R.router.wan},
+ {t:"<b>Принтер</b> — кабелем до роутера.",ok:()=>eth("printer")},
+ {t:"Під'єднай <b>NAS</b> кабелем і створи на ньому спільну папку <b>«Фото й відео»</b>.",ok:()=>eth("nas")&&R.nas.share},
+ {bit:{say:"Резервна копія на тому самому NAS — уже достатньо, хмара зайва.",ok:false,why:"Правило 3‑2‑1: копії на різних носіях і одна — поза приміщенням. Пожежа чи крадіжка знищать і ПК, і NAS."},t:"Увімкни <b>резервну копію</b> ПК на NAS і синхронізацію <b>NAS → хмара</b>.",ok:()=>R.nas.bk&&R.nas.cloud},
+ {t:"Шифрування Wi‑Fi — <b>WPA3</b>, пароль — <b>надійний</b>.",ok:()=>R.cfg.sec==="WPA3"&&strength(R.cfg.pass)>=4},
+ {t:"Вимкни <b>WPS</b> і заміни пароль адміністратора роутера на надійний.",ok:()=>!R.cfg.wps&&R.cfg.admin!=="admin"&&strength(R.cfg.admin)>=3},
+ {t:"Камеру й лампу перенеси в <b>гостьову мережу</b> та увімкни <b>брандмауер</b>.",ok:()=>R.cfg.guest&&R.dev.camera.net==="guest"&&R.dev.lamp.net==="guest"&&wf("camera")&&wf("lamp")&&R.cfg.firewall},
+ {t:"Фінальна перевірка з ноутбука: <b>ping google.com</b> проходить, а <b>ping camera</b> — ні.",ok:()=>R.cfg.guest&&R.pingFail.camera&&R.pingOk.inet&&R.router.wan}]};
+/* SEM END */
 KIT.start({id:"merezha",title:"МережаЛаб",sub:"роутер · Wi‑Fi · mesh · безпека",cls:7,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||preset(k);sel=null;$("#bHeat").checked=!!R.heat;$("#out").innerHTML="";
  log("МережаЛаб · "+SETS[k].name,"c");log("Клацай пристрої на плані. Команди: help · підказка: ada","d");draw()}});
 </script>

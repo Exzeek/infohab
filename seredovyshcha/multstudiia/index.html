@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МультСтудія 3D — створи мультфільм онлайн, інформатика 2–7 клас</title>
+<meta name="description" content="3D-мультстудія в браузері: збери сцену з героями, склади алгоритм дій, зніми мультик кадр за кадром, оживи власний малюнок і збережи відео з музикою та своїм…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/multstudiia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="МультСтудія 3D — зніми свій мультфільм"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#7048e8;--mo:#4c6ef5;--lo:#ae3ec9;--so:#e64980;--co:#f08c00;--ev:#0ca678}
+@media (prefers-color-scheme:dark){:root{--acc:#9775fa}}
+body{font-size:16px}
+.ms{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1180px;margin:0 auto}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar .sp{flex:1}
+.tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:800 15px var(--f-body);cursor:pointer;min-height:42px}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{border-color:var(--acc)}
+.rec{background:linear-gradient(135deg,#ff4d6d,#ff8e3c);color:#fff;border-color:transparent;box-shadow:0 4px 14px #ff4d6d55}
+.screen{position:relative;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 10px 30px #0003,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%;max-height:calc(100dvh - 300px);align-self:center;touch-action:none}
+@media (max-width:860px){.screen{max-height:none}}
+.screen canvas{width:100%;height:100%;display:block;cursor:grab}
+.screen .hud{position:absolute;top:10px;left:12px;display:flex;gap:6px;pointer-events:none}
+.screen .hud span{background:#000a;color:#fff;font:800 13px var(--f-body);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.screen .hud .rd{background:#e03131}
+.screen .hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;font:700 13px var(--f-body);padding:5px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.screen .big{position:absolute;inset:0;display:grid;place-items:center;font:800 min(22vw,160px) Unbounded,sans-serif;color:#fff;text-shadow:0 8px 30px #000a;pointer-events:none}
+.actors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ac{border:3px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:4px 10px 4px 6px;font:800 14px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:46px}
+.ac i{font-style:normal;font-size:26px;line-height:1}
+.ac[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:10px}
+.pal{display:flex;gap:6px;flex-wrap:wrap}
+.blk{border:0;border-radius:12px;padding:8px 12px;font:800 14px var(--f-body);color:#fff;cursor:pointer;min-height:42px;box-shadow:0 3px 0 #0003;display:inline-flex;align-items:center;gap:6px}
+.blk:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
+.blk.mo{background:var(--mo)}.blk.lo{background:var(--lo)}.blk.so{background:var(--so)}.blk.co{background:var(--co)}.blk.ev{background:var(--ev)}
+.script{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:52px;margin-top:8px;padding:8px;border:2px dashed var(--line);border-radius:14px;background:var(--bg)}
+.script .blk{padding:6px 8px 6px 10px;font-size:13px;min-height:38px}
+.script .blk.on{outline:3px solid #ffd43b;outline-offset:2px}
+.script .blk input{width:3.2em;border:0;border-radius:8px;padding:3px 4px;font:800 13px var(--f-body);text-align:center}
+.script .blk input.t{width:8em;text-align:left}
+.script .blk .x{background:#0003;border:0;color:#fff;border-radius:8px;width:22px;height:22px;font:800 12px var(--f-body);cursor:pointer;padding:0}
+.script .start{background:var(--ev);color:#fff;border-radius:16px 16px 12px 12px;padding:8px 12px;font:800 13px var(--f-body)}
+.script .arr{color:var(--muted);font-weight:800}
+.script .rep{background:var(--co)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{font:800 13px var(--f-body);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.play{background:linear-gradient(135deg,#12b886,#40c057);color:#fff;border:0}
+.film{display:flex;gap:6px;overflow-x:auto;padding:6px 2px;scroll-snap-type:x mandatory}
+.film button{flex:none;position:relative;border:3px solid var(--line);border-radius:10px;padding:0;background:#000;cursor:pointer;scroll-snap-align:start;width:112px;aspect-ratio:16/9;overflow:hidden}
+.film button img{width:100%;height:100%;object-fit:cover;display:block}
+.film button b{position:absolute;left:4px;top:2px;color:#fff;font:800 12px var(--f-body);text-shadow:0 1px 3px #000}
+.film button.on{border-color:#ffd43b}
+.film .empty{color:var(--muted);font:700 14px var(--f-body);padding:16px}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+.pad button{min-height:44px;font-size:20px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.poses{display:flex;gap:6px;flex-wrap:wrap}
+dialog.md{border:0;border-radius:24px;padding:0;max-width:min(96vw,760px);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
+.md .h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:2px solid var(--line)}
+.md .h h3{margin:0;font:800 19px Unbounded,var(--f-body)}
+.md .b{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.pick button{border:3px solid var(--line);border-radius:18px;background:var(--bg);padding:10px 6px;cursor:pointer;font:800 14px var(--f-body);color:var(--ink);display:grid;gap:4px;justify-items:center}
+.pick button i{font-style:normal;font-size:44px;line-height:1.1}
+.pick button:hover,.pick button[aria-pressed=true]{border-color:var(--acc)}
+#drawCv{width:100%;max-width:420px;aspect-ratio:1;align-self:center;border-radius:18px;background:repeating-conic-gradient(#f1f3f5 0 25%,#fff 0 50%) 0 0/24px 24px;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 0 2px var(--line)}
+.cols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cols button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.cols button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.md input[type=text]{font:700 16px var(--f-body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.md video{width:100%;border-radius:16px;background:#000}
+.note{font:600 13px var(--f-body);color:var(--muted)}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="ms">
+ <div class="bar">
+  <button class="tab" id="mDir" aria-pressed="true">🎬 Режисер</button>
+  <button class="tab" id="mFr" aria-pressed="false">🎞 Кадр за кадром</button>
+  <span class="sp"></span>
+  <button class="tb" id="bBg">🌄 Фон</button>
+  <button class="tb" id="bCam">🎥 Камера</button>
+  <button class="tb" id="bMus">🎵 Музика</button>
+  <button class="tb" id="bHero">🎨 Мій герой</button>
+  <button class="tb rec" id="bRec">⏺ Зняти мультик</button>
+ </div>
+ <div class="screen" id="screen"><canvas id="out" width="1280" height="720" aria-label="Сцена мультфільму"></canvas><div class="hud" id="hud"></div><div class="hint" id="hint">Клацни героя, щоб вибрати. Перетягни — щоб поставити на місце.</div></div>
+ <div class="actors" id="actors"></div>
+ <div class="panel" id="pDir">
+  <div class="pal" id="pal"></div>
+  <div class="script" id="script"></div>
+  <div class="row" style="margin-top:8px"><button class="tb play" id="bPlay">▶ Грати мультик</button><button class="tb" id="bStop">⏹ Стоп</button><button class="tb" id="bReset">↺ На старт</button><label>🐢 Швидкість <input type="range" id="spd" min="0.5" max="2" step="0.25" value="1"> 🐇</label></div>
+ </div>
+ <div class="panel" id="pFr" hidden>
+  <div class="row" style="align-items:flex-start;gap:14px">
+   <div><div class="note">Рухай вибраного героя:</div><div class="pad" id="pad"></div></div>
+   <div style="flex:1;min-width:220px"><div class="note">Поза:</div><div class="poses" id="poses"></div>
+    <div class="row" style="margin-top:10px"><button class="tb play" id="bShot">📸 Додати кадр</button><button class="tb" id="bDelF">🗑 Видалити кадр</button><label><input type="checkbox" id="onion" checked> 🧅 Калька</label></div></div>
+  </div>
+  <div class="film" id="film"></div>
+  <div class="row"><button class="tb play" id="bPlayF">▶ Програти кадри</button><button class="tb" id="bStopF">⏹ Стоп</button><label>Кадрів за секунду: <b id="fpsV">6</b><input type="range" id="fps" min="1" max="24" step="1" value="6"></label></div>
+ </div>
+</div>
+</main>
+<dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="../kit.js"></script>
+<script type="module" src="studio.js"></script>
+</body></html>

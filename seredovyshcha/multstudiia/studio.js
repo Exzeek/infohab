@@ -1,0 +1,504 @@
+/* МультСтудія 3D — urokinfo.com.ua. Three.js (MIT), усе генерується кодом: герої, фони, музика. */
+import * as THREE from "three";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const W=1280,H=720,TAU=Math.PI*2;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- стан ---------- */
+const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},hero:{e:"🎨",n:"Мій герой"}};
+const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"}};
+const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
+const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},none:{e:"🔇",n:"Без музики"}};
+const ACT={
+ walk:{c:"mo",e:"➡️",n:"Іти",d:.9,num:1},
+ jump:{c:"mo",e:"⤴️",n:"Стрибнути",d:.8},
+ left:{c:"mo",e:"↶",n:"Ліворуч",d:.5},
+ right:{c:"mo",e:"↷",n:"Праворуч",d:.5},
+ spin:{c:"mo",e:"🌀",n:"Закрутитися",d:.9},
+ fly:{c:"mo",e:"🪽",n:"Злетіти",d:1.4},
+ wave:{c:"lo",e:"👋",n:"Помахати",d:1},
+ dance:{c:"lo",e:"💃",n:"Танцювати",d:1.6},
+ grow:{c:"lo",e:"⬆️",n:"Вирости",d:.6},
+ shrink:{c:"lo",e:"⬇️",n:"Зменшитися",d:.6},
+ say:{c:"lo",e:"💬",n:"Сказати",d:1.9,txt:"Привіт!"},
+ sound:{c:"so",e:"🔔",n:"Звук",d:.5},
+ wait:{c:"co",e:"⏳",n:"Чекати",d:1,num:1},
+ repeat:{c:"co",e:"🔁",n:"Повторити",num:3}
+};
+let D,L,sel=0,mode="dir",playing=null,recording=null,curFrame=-1;
+function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,actors:[],frames:[],fps:6,nid:1}}
+function freshL(){return{played:0,runs:[],framesPlayed:[],recorded:0,recMeta:null,heroMade:0,bgs:{},cams:{},kinds:{},onionUsed:0,delFrame:0,spd:{}}}
+const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{KIT.store({D,L})}catch(e){}},250)}})();
+function touch(){try{KIT.touch()}catch(e){}}
+function chk(){try{KIT.refresh()}catch(e){}}
+
+/* ---------- Three.js сцена ---------- */
+const out=$("#out"),octx=out.getContext("2d");
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,W/H,.1,200);
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a7f99,1.25);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,2.1);sun.position.set(4,9,6);scene.add(sun);
+const rim=new THREE.DirectionalLight(0x9ec5ff,.9);rim.position.set(-6,4,-6);scene.add(rim);
+const camT={p:new THREE.Vector3(...CAMS.wide.p),l:new THREE.Vector3(...CAMS.wide.l)},camL=new THREE.Vector3(...CAMS.wide.l);
+camera.position.copy(camT.p);camera.lookAt(camL);
+
+const MATS={};
+function mat(c,o){const k=c+(o?JSON.stringify(o):"");return MATS[k]||(MATS[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:0},o||{})))}
+const G={sph:new THREE.SphereGeometry(1,40,28),cap:new THREE.CapsuleGeometry(.5,1,10,24),cyl:new THREE.CylinderGeometry(1,1,1,32),cone:new THREE.ConeGeometry(1,1,32),box:new THREE.BoxGeometry(1,1,1,2,2,2),tor:new THREE.TorusGeometry(1,.28,16,40),ico:new THREE.IcosahedronGeometry(1,0),circ:new THREE.CircleGeometry(1,48),smile:new THREE.TorusGeometry(1,.22,8,24,Math.PI)};
+function mesh(g,m,p,s,r){const o=new THREE.Mesh(g,m);if(p)o.position.set(...p);if(s!=null)Array.isArray(s)?o.scale.set(...s):o.scale.setScalar(s);if(r)o.rotation.set(...r);return o}
+function eyes(par,y,z,sp,sz){const w=mat("#ffffff",{roughness:.25}),b=mat("#1b1e28",{roughness:.2}),h=mat("#ffffff",{emissive:"#ffffff",emissiveIntensity:1});
+ [-1,1].forEach(s=>{const g=new THREE.Group();g.position.set(s*sp,y,z);g.add(mesh(G.sph,w,[0,0,0],sz),mesh(G.sph,b,[0,0,sz*.55],sz*.62),mesh(G.sph,h,[sz*.25,sz*.28,sz*.95],sz*.2));par.add(g)});}
+function cheeks(par,y,z,sp,s){const m=mat("#ff8fab",{roughness:.9,transparent:true,opacity:.75});[-1,1].forEach(k=>par.add(mesh(G.sph,m,[k*sp,y,z],[s,s*.6,s*.3])))}
+const shadowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,"rgba(0,0,0,.42)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const shadowMat=new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false});
+
+/* герої: root(позиція/поворот) → body(стрибок/масштаб) → частини */
+function build(kind,ghost){
+ const root=new THREE.Group(),body=new THREE.Group();root.add(body);const P={root,body};
+ const sh=mesh(G.circ,shadowMat,[0,.02,0],[.75,.75,1],[-Math.PI/2,0,0]);root.add(sh);P.shadow=sh;
+ if(kind==="cat"){const c=mat("#ffa94d"),w=mat("#fff4e6"),d=mat("#e8590c");
+  body.add(mesh(G.sph,c,[0,.78,0],[.62,.62,.55]),mesh(G.sph,w,[0,.72,.32],[.4,.42,.3]));
+  const head=new THREE.Group();head.position.set(0,1.62,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,0,0],[.6,.52,.52]),mesh(G.cone,c,[-.36,.5,0],[.2,.34,.16],[0,0,.35]),mesh(G.cone,c,[.36,.5,0],[.2,.34,.16],[0,0,-.35]),mesh(G.cone,mat("#ffc9c9"),[-.35,.47,.05],[.1,.2,.08],[0,0,.35]),mesh(G.cone,mat("#ffc9c9"),[.35,.47,.05],[.1,.2,.08],[0,0,-.35]),mesh(G.sph,w,[0,-.14,.36],[.3,.2,.2]),mesh(G.sph,mat("#ff6b6b"),[0,-.04,.5],.06));
+  eyes(head,.06,.43,.22,.13);cheeks(head,-.12,.45,.34,.09);
+  P.armL=new THREE.Group();P.armL.position.set(-.5,1.05,.1);P.armL.add(mesh(G.cap,c,[0,-.25,0],[.32,.42,.32]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.5,1.05,.1);P.armR.add(mesh(G.cap,c,[0,-.25,0],[.32,.42,.32]));body.add(P.armR);
+  P.legL=mesh(G.sph,w,[-.26,.16,.12],[.2,.16,.26]);P.legR=mesh(G.sph,w,[.26,.16,.12],[.2,.16,.26]);body.add(P.legL,P.legR);
+  const tail=new THREE.Group();tail.position.set(0,.6,-.5);tail.add(mesh(G.cap,d,[0,.35,-.15],[.18,.7,.18],[-.5,0,0]));body.add(tail);P.tail=tail;}
+ else if(kind==="robot"){const c=mat("#74c0fc",{roughness:.35,metalness:.25}),d=mat("#1c7ed6",{roughness:.4,metalness:.2}),s=mat("#1b1e28",{roughness:.2}),g=mat("#69db7c",{emissive:"#40c057",emissiveIntensity:.8});
+  body.add(mesh(G.box,c,[0,.9,0],[1,.95,.7]),mesh(G.box,s,[0,.95,.36],[.6,.4,.02]),mesh(G.sph,g,[-.12,.95,.38],.06),mesh(G.sph,mat("#ffd43b",{emissive:"#fab005",emissiveIntensity:.8}),[.12,.95,.38],.06));
+  const head=new THREE.Group();head.position.set(0,1.75,0);body.add(head);P.head=head;
+  head.add(mesh(G.box,c,[0,0,0],[.95,.7,.75]),mesh(G.box,s,[0,0,.36],[.78,.48,.04]),mesh(G.cyl,d,[0,.45,0],[.04,.3,.04]),mesh(G.sph,mat("#ff6b6b",{emissive:"#fa5252",emissiveIntensity:1}),[0,.66,0],.1),mesh(G.cyl,d,[-.52,0,0],[.12,.08,.12],[0,0,Math.PI/2]),mesh(G.cyl,d,[.52,0,0],[.12,.08,.12],[0,0,Math.PI/2]));
+  const ey=mat("#63e6be",{emissive:"#20c997",emissiveIntensity:1.4});head.add(mesh(G.sph,ey,[-.18,.03,.39],[.1,.12,.04]),mesh(G.sph,ey,[.18,.03,.39],[.1,.12,.04]),mesh(G.smile,ey,[0,-.08,.39],[.13,.13,.13],[0,0,Math.PI]));
+  P.armL=new THREE.Group();P.armL.position.set(-.62,1.25,0);P.armL.add(mesh(G.cyl,d,[0,-.3,0],[.1,.55,.1]),mesh(G.sph,c,[0,-.62,0],.15));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.62,1.25,0);P.armR.add(mesh(G.cyl,d,[0,-.3,0],[.1,.55,.1]),mesh(G.sph,c,[0,-.62,0],.15));body.add(P.armR);
+  P.legL=mesh(G.box,d,[-.25,.2,0],[.3,.4,.4]);P.legR=mesh(G.box,d,[.25,.2,0],[.3,.4,.4]);body.add(P.legL,P.legR);}
+ else if(kind==="fox"){const c=mat("#ff7a1a"),w=mat("#fff9f0"),d=mat("#3b2a20");
+  body.add(mesh(G.sph,c,[0,.8,0],[.55,.62,.5]),mesh(G.sph,w,[0,.72,.3],[.36,.42,.26]));
+  const head=new THREE.Group();head.position.set(0,1.6,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,0,0],[.58,.5,.5]),mesh(G.cone,c,[0,-.08,.48],[.26,.42,.26],[Math.PI/2,0,0]),mesh(G.sph,w,[0,-.18,.4],[.32,.18,.3]),mesh(G.sph,d,[0,-.06,.86],.07),mesh(G.cone,c,[-.32,.52,0],[.2,.45,.12],[0,0,.25]),mesh(G.cone,c,[.32,.52,0],[.2,.45,.12],[0,0,-.25]),mesh(G.cone,d,[-.32,.68,0],[.1,.16,.08],[0,0,.25]),mesh(G.cone,d,[.32,.68,0],[.1,.16,.08],[0,0,-.25]));
+  eyes(head,.1,.42,.2,.12);cheeks(head,-.08,.44,.34,.08);
+  P.armL=new THREE.Group();P.armL.position.set(-.46,1.05,.1);P.armL.add(mesh(G.cap,d,[0,-.22,0],[.26,.38,.26]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.46,1.05,.1);P.armR.add(mesh(G.cap,d,[0,-.22,0],[.26,.38,.26]));body.add(P.armR);
+  P.legL=mesh(G.sph,d,[-.24,.15,.1],[.18,.15,.24]);P.legR=mesh(G.sph,d,[.24,.15,.1],[.18,.15,.24]);body.add(P.legL,P.legR);
+  const tail=new THREE.Group();tail.position.set(0,.6,-.45);tail.add(mesh(G.sph,c,[0,.3,-.35],[.3,.3,.6],[.6,0,0]),mesh(G.sph,w,[0,.62,-.72],[.2,.2,.24]));body.add(tail);P.tail=tail;}
+ else if(kind==="bug"){const r=mat("#fa5252",{roughness:.3}),k=mat("#1b1e28",{roughness:.4});
+  body.add(mesh(G.sph,r,[0,.75,0],[.85,.7,.95]),mesh(G.box,k,[0,1.2,0],[.04,.2,1.7]));
+  [[-.4,.95,.35],[.4,.95,.35],[-.5,.85,-.3],[.5,.85,-.3],[0,1.15,-.55]].forEach(p=>body.add(mesh(G.sph,k,p,.17)));
+  const head=new THREE.Group();head.position.set(0,1.05,.85);body.add(head);P.head=head;
+  head.add(mesh(G.sph,k,[0,0,0],[.48,.42,.42]),mesh(G.cyl,k,[-.18,.45,0],[.03,.35,.03],[0,0,.3]),mesh(G.cyl,k,[.18,.45,0],[.03,.35,.03],[0,0,-.3]),mesh(G.sph,r,[-.27,.62,0],.08),mesh(G.sph,r,[.27,.62,0],.08));
+  eyes(head,.08,.35,.17,.12);cheeks(head,-.1,.38,.28,.07);
+  P.armL=new THREE.Group();P.armL.position.set(-.7,.5,.3);P.armL.add(mesh(G.cyl,k,[0,-.2,0],[.06,.4,.06]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.7,.5,.3);P.armR.add(mesh(G.cyl,k,[0,-.2,0],[.06,.4,.06]));body.add(P.armR);
+  P.legL=mesh(G.sph,k,[-.45,.12,-.2],.14);P.legR=mesh(G.sph,k,[.45,.12,-.2],.14);body.add(P.legL,P.legR);}
+ else if(kind==="bird"){const c=mat("#4dabf7"),w=mat("#fff3bf"),o=mat("#ff922b");
+  body.add(mesh(G.sph,c,[0,.95,0],[.62,.66,.6]),mesh(G.sph,w,[0,.85,.32],[.42,.44,.32]));
+  const head=new THREE.Group();head.position.set(0,1.5,.1);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,.05,0],[.42,.4,.4]),mesh(G.cone,o,[0,-.02,.45],[.12,.26,.12],[Math.PI/2,0,0]),mesh(G.sph,c,[0,.42,-.05],[.08,.18,.08]));
+  eyes(head,.12,.34,.16,.1);cheeks(head,-.05,.35,.26,.06);
+  P.armL=new THREE.Group();P.armL.position.set(-.55,1.05,0);P.armL.add(mesh(G.sph,c,[-.15,-.1,0],[.18,.42,.3],[0,0,.4]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.55,1.05,0);P.armR.add(mesh(G.sph,c,[.15,-.1,0],[.18,.42,.3],[0,0,-.4]));body.add(P.armR);
+  P.legL=mesh(G.cyl,o,[-.18,.22,0],[.05,.4,.05]);P.legR=mesh(G.cyl,o,[.18,.22,0],[.05,.4,.05]);body.add(P.legL,P.legR);
+  const tail=new THREE.Group();tail.position.set(0,.85,-.55);tail.add(mesh(G.cone,c,[0,0,-.12],[.22,.4,.08],[-1.3,0,0]));body.add(tail);P.tail=tail;}
+ else if(kind==="dragon"){const c=mat("#51cf66"),y=mat("#ffe066"),p=mat("#e599f7");
+  body.add(mesh(G.sph,c,[0,.85,0],[.66,.75,.62]),mesh(G.sph,y,[0,.8,.35],[.44,.55,.3]));
+  [.3,.7,1.05].forEach((z,i)=>body.add(mesh(G.cone,p,[0,1.3-i*.25,-.45-i*.12],[.12,.25,.12],[-.6,0,0])));
+  const head=new THREE.Group();head.position.set(0,1.75,.05);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,0,0],[.6,.52,.55]),mesh(G.sph,c,[0,-.12,.42],[.42,.3,.3]),mesh(G.sph,mat("#2b8a3e"),[-.12,-.06,.7],.05),mesh(G.sph,mat("#2b8a3e"),[.12,-.06,.7],.05),mesh(G.cone,y,[-.3,.5,-.05],[.1,.3,.1],[-.3,0,.3]),mesh(G.cone,y,[.3,.5,-.05],[.1,.3,.1],[-.3,0,-.3]));
+  eyes(head,.14,.46,.22,.13);cheeks(head,-.1,.47,.36,.08);
+  P.armL=new THREE.Group();P.armL.position.set(-.6,1.25,-.25);P.armL.add(mesh(G.cone,p,[-.35,.1,0],[.5,.7,.06],[0,0,1.2]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.6,1.25,-.25);P.armR.add(mesh(G.cone,p,[.35,.1,0],[.5,.7,.06],[0,0,-1.2]));body.add(P.armR);
+  P.legL=mesh(G.sph,c,[-.3,.18,.1],[.22,.2,.28]);P.legR=mesh(G.sph,c,[.3,.18,.1],[.22,.2,.28]);body.add(P.legL,P.legR);
+  const tail=new THREE.Group();tail.position.set(0,.5,-.55);tail.add(mesh(G.cone,c,[0,0,-.4],[.22,.9,.22],[-1.6,0,0]));body.add(tail);P.tail=tail;}
+ else if(kind==="ball"){const g=new THREE.Group();g.position.y=.55;body.add(g);P.spinner=g;
+  g.add(mesh(G.sph,mat("#ffffff",{roughness:.4}),[0,0,0],.55));const k=mat("#1b1e28",{roughness:.5});
+  [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[.7,.7,0],[-.7,-.7,0],[.7,0,.7],[-.7,0,-.7],[0,.7,-.7],[0,-.7,.7]].forEach(v=>{const n=new THREE.Vector3(...v).normalize().multiplyScalar(.5);const m=mesh(G.sph,k,[n.x,n.y,n.z],[.16,.16,.08]);m.lookAt(n.clone().multiplyScalar(3));g.add(m)});
+  const head=new THREE.Group();head.position.set(0,.6,0);body.add(head);P.head=head;sh.scale.set(.6,.6,1);}
+ else if(kind==="hero"){const g=new THREE.Group();body.add(g);P.card=g;
+  const tex=heroTex();const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.8});
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;
+  const head=new THREE.Group();head.position.set(0,1.6,0);body.add(head);P.head=head;}
+ if(ghost)root.traverse(o=>{if(o.isMesh&&o!==P.shadow){o.material=o.material.map?new THREE.MeshBasicMaterial({map:o.material.map,transparent:true,opacity:.28,alphaTest:.3,depthWrite:false,side:THREE.DoubleSide}):GHOST}});
+ if(ghost)P.shadow.visible=false;
+ return P;
+}
+const GHOST=new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.28,depthWrite:false});
+
+/* ---------- мій герой: текстура-наліпка ---------- */
+let heroTexture=null;
+function heroTex(){if(heroTexture)return heroTexture;const c=document.createElement("canvas");c.width=c.height=512;heroTexture=new THREE.CanvasTexture(c);heroTexture.colorSpace=THREE.SRGBColorSpace;paintHero(c);return heroTexture}
+function paintHero(c){const x=c.getContext("2d");x.clearRect(0,0,512,512);
+ if(!D||!D.hero){x.font="300px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🎨",256,280);return}
+ const src=new Image();src.onload=()=>{/* обрізаємо по малюнку й ставимо «на ноги» */
+  const a=document.createElement("canvas");a.width=a.height=512;const ax=a.getContext("2d");ax.drawImage(src,0,0,512,512);const d=ax.getImageData(0,0,512,512).data;let x0=512,y0=512,x1=0,y1=0;
+  for(let y=0;y<512;y+=2)for(let xx=0;xx<512;xx+=2)if(d[(y*512+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0){x0=0;y0=0;x1=511;y1=511}const w=x1-x0+2,h=y1-y0+2,k=Math.min(460/w,460/h),dw=w*k,dh=h*k;
+  const im=document.createElement("canvas");im.width=im.height=512;im.getContext("2d").drawImage(a,x0,y0,w,h,(512-dw)/2,500-dh,dw,dh);
+  x.clearRect(0,0,512,512);const t=document.createElement("canvas");t.width=t.height=512;const tx=t.getContext("2d");
+  /* біла обводка наліпки */
+  for(let a=0;a<16;a++){const dx=Math.cos(a/16*TAU)*12,dy=Math.sin(a/16*TAU)*12;tx.drawImage(im,dx,dy,512,512)}
+  tx.globalCompositeOperation="source-in";tx.fillStyle="#ffffff";tx.fillRect(0,0,512,512);
+  x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(t,0,0);x.shadowBlur=0;x.drawImage(im,0,0,512,512);heroTexture.needsUpdate=true};src.src=D.hero}
+
+/* ---------- фони ---------- */
+let bgGroup=null,bgAnim=[];
+function skyTex(top,bot){const c=document.createElement("canvas");c.width=4;c.height=256;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function ground(r,col,y){return mesh(new THREE.CylinderGeometry(r,r*1.04,.5,64),mat(col,{roughness:.9}),[0,(y||0)-.25,0])}
+function tree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.add(mesh(G.cyl,mat("#8d5524"),[0,.6,0],[.15,1.2,.15]),mesh(G.sph,mat("#40c057"),[0,1.6,0],[.75,.7,.75]),mesh(G.sph,mat("#69db7c"),[.35,1.95,.1],[.45,.42,.45]),mesh(G.sph,mat("#2f9e44"),[-.3,1.4,.3],[.4,.38,.4]));return g}
+function cloud(x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);const m=mat("#ffffff",{roughness:1});[[0,0,0,.8],[.8,-.1,0,.6],[-.8,-.15,0,.55],[.3,.35,0,.55]].forEach(p=>g.add(mesh(G.sph,m,[p[0],p[1],p[2]],p[3])));return g}
+function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];const g=bgGroup=new THREE.Group();scene.add(g);scene.fog=null;
+ if(k==="stage"){scene.background=skyTex("#2b1a4a","#7b2f5a");g.add(ground(6.4,"#b07a4f"));
+  const cur=mat("#c92a2a",{roughness:.85});for(let i=0;i<14;i++){const a=-1.25+i*.19;g.add(mesh(G.cyl,cur,[Math.sin(a)*8.5,4,-Math.cos(a)*8.5+1],[.45,9,.45]))}
+  g.add(mesh(G.box,mat("#ffd43b",{metalness:.4,roughness:.35}),[0,8.2,-6.5],[18,.6,.6]));
+  for(let i=0;i<9;i++)g.add(mesh(G.sph,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1.2}),[-6+i*1.5,.05,4.6],.12));
+  const spot=mesh(G.circ,new THREE.MeshBasicMaterial({color:"#fff3bf",transparent:true,opacity:.18,depthWrite:false}),[0,.02,0],[3.2,3.2,1],[-Math.PI/2,0,0]);g.add(spot);}
+ if(k==="meadow"){scene.background=skyTex("#4dabf7","#d0ebff");scene.fog=new THREE.Fog("#d0ebff",18,40);g.add(ground(6.4,"#69db7c"),mesh(G.sph,mat("#8ce99a",{roughness:1}),[0,-30,-38],[60,34,20]));
+  [[-5,-3,1.2],[5.2,-2.5,1],[-3.2,-4.6,.9],[3.5,-4.8,1.1],[0,-6,1.3]].forEach(p=>g.add(tree(...p)));
+  for(let i=0;i<26;i++){const a=Math.random()*TAU,r=1.5+Math.random()*4.6,c=["#ff8787","#ffd43b","#f783ac","#ffffff","#b197fc"][i%5];const f=mesh(G.sph,mat(c),[Math.cos(a)*r,.12,Math.sin(a)*r],.09);g.add(f)}
+  const cl=[cloud(-7,7,-12,1.4),cloud(6,8,-14,1.8),cloud(0,9.5,-16,1.2)];cl.forEach(c=>{g.add(c);bgAnim.push(t=>{c.position.x+=.004;if(c.position.x>14)c.position.x=-14})});
+  g.add(mesh(G.sph,mat("#ffe066",{emissive:"#fcc419",emissiveIntensity:1.5}),[9,11,-20],1.6));}
+ if(k==="space"){scene.background=skyTex("#0b0b2b","#2b1b5e");g.add(ground(6.4,"#ced4da"));
+  [[1.5,.01,1,.5],[-2.6,.01,-1.2,.7],[3.2,.01,-2.4,.45],[-1,.01,2.6,.35]].forEach(p=>g.add(mesh(G.circ,mat("#adb5bd",{roughness:1}),[p[0],p[1],p[2]],[p[3],p[3],1],[-Math.PI/2,0,0])));
+  const sg=new THREE.BufferGeometry(),n=900,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(40+Math.random()*20);if(v.y<-2)v.y=-v.y;pos.set([v.x,v.y,v.z],i*3)}
+  sg.setAttribute("position",new THREE.BufferAttribute(pos,3));const st=new THREE.Points(sg,new THREE.PointsMaterial({color:"#ffffff",size:.18,sizeAttenuation:true}));g.add(st);bgAnim.push(t=>st.rotation.y+=.0004);
+  const pl=new THREE.Group();pl.position.set(-8,7,-16);pl.add(mesh(G.sph,mat("#9775fa",{roughness:.5}),[0,0,0],2.4),mesh(G.tor,mat("#ffd8a8",{roughness:.4}),[0,0,0],[3.6,3.6,.35],[1.25,.3,0]));g.add(pl);bgAnim.push(t=>pl.rotation.y+=.002);
+  g.add(mesh(G.sph,mat("#4dabf7",{emissive:"#1971c2",emissiveIntensity:.4}),[9,4,-18],1.4));
+  const rk=new THREE.Group();rk.position.set(4.6,0,-3.4);rk.add(mesh(G.cap,mat("#f1f3f5",{metalness:.3,roughness:.35}),[0,1.4,0],[.9,1.6,.9]),mesh(G.cone,mat("#fa5252"),[0,2.6,0],[.46,.8,.46]),mesh(G.sph,mat("#74c0fc",{emissive:"#339af0",emissiveIntensity:.5}),[0,1.7,.42],[.2,.2,.08]),mesh(G.cone,mat("#fa5252"),[-.5,.5,0],[.3,.6,.1]),mesh(G.cone,mat("#fa5252"),[.5,.5,0],[.3,.6,.1]));g.add(rk);}
+ if(k==="sea"){scene.background=skyTex("#3bc9db","#e3fafc");scene.fog=new THREE.Fog("#e3fafc",20,45);g.add(ground(6.4,"#ffe8a1"));
+  const wg=new THREE.PlaneGeometry(80,80,60,60);wg.rotateX(-Math.PI/2);const water=mesh(wg,mat("#22b8cf",{roughness:.25,metalness:.1,transparent:true,opacity:.92}),[0,-.15,0]);g.add(water);
+  const base=wg.attributes.position.array.slice();bgAnim.push(t=>{const a=wg.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]=Math.sin(base[i]*.5+t*1.6)*.08+Math.cos(base[i+2]*.4+t*1.2)*.08}wg.attributes.position.needsUpdate=true});
+  const palm=new THREE.Group();palm.position.set(-4.4,0,-2.8);for(let i=0;i<6;i++)palm.add(mesh(G.cyl,mat("#b07a4f"),[Math.sin(i*.25)*.2*i*.3,.4+i*.55,0],[.16-i*.012,.55,.16-i*.012],[0,0,-.06*i]));
+  for(let i=0;i<6;i++){const a=i/6*TAU;palm.add(mesh(G.sph,mat("#2f9e44"),[Math.cos(a)*.9+.5,3.4,Math.sin(a)*.9],[1,.12,.32],[0,-a,-.35]))}g.add(palm);
+  g.add(mesh(G.sph,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1.6}),[10,9,-22],2));[cloud(-9,8,-16,1.4),cloud(7,10,-18,1.6)].forEach(c=>{g.add(c);bgAnim.push(t=>{c.position.x+=.003;if(c.position.x>16)c.position.x=-16})});}
+ if(k==="city"){scene.background=skyTex("#ff922b","#ffd8a8");scene.fog=new THREE.Fog("#ffd8a8",16,40);g.add(ground(6.4,"#868e96"),mesh(G.box,mat("#495057"),[0,.01,0],[12.6,.02,2.4]));
+  for(let i=-5;i<=5;i+=2)g.add(mesh(G.box,mat("#ffffff"),[i,.03,0],[.8,.01,.12]));
+  const cols=["#748ffc","#f783ac","#63e6be","#ffd43b","#ff8787","#b197fc","#74c0fc"];
+  for(let i=0;i<9;i++){const h=3+((i*37)%5)*1.2,x=-10+i*2.5,b=new THREE.Group();b.position.set(x,0,-9-(i%2)*2);b.add(mesh(G.box,mat(cols[i%cols.length]),[0,h/2,0],[2,h,2]));
+   for(let y=1;y<h-.5;y+=1)for(const wx of[-.5,0,.5])b.add(mesh(G.box,mat("#fff3bf",{emissive:"#ffe066",emissiveIntensity:.6}),[wx,y,1.01],[.3,.4,.02]));g.add(b)}
+  [[-5.2,-1.6],[5.2,-1.6]].forEach(p=>{const l=new THREE.Group();l.position.set(p[0],0,p[1]);l.add(mesh(G.cyl,mat("#343a40"),[0,1.3,0],[.06,2.6,.06]),mesh(G.sph,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1.4}),[0,2.7,0],.2));g.add(l)});
+  g.add(tree(-4,-4,.8),tree(4.2,-4.2,.9));}
+ g.traverse(o=>{if(o.isMesh)o.userData.bg=1});
+}
+
+/* ---------- актори ---------- */
+const ACTORS=new Map();
+function stateOf(a){return{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:0,pose:a.pose||"stand",say:"",t:0,bob:0,armL:0,armR:0,leg:0,tilt:0,spinX:0}}
+function syncActors(){
+ const ids=new Set(D.actors.map(a=>a.id));
+ for(const[id,o]of ACTORS)if(!ids.has(id)){scene.remove(o.P.root);if(o.G)scene.remove(o.G.root);ACTORS.delete(id)}
+ D.actors.forEach(a=>{if(!ACTORS.has(a.id)){const P=build(a.kind);scene.add(P.root);const Gh=build(a.kind,true);Gh.root.visible=false;scene.add(Gh.root);ACTORS.set(a.id,{P,G:Gh,s:stateOf(a)})}});
+}
+function apply(P,s,t){
+ P.root.position.set(s.x,s.y,s.z);P.root.rotation.y=s.rot;const sc=s.scale;P.root.scale.setScalar(sc);
+ const idle=RM?0:Math.sin(t*2.2+s.x)*.03;P.body.position.y=s.bob;P.body.rotation.z=s.tilt;P.body.scale.set(1,1+idle,1);
+ if(P.head){P.head.rotation.z=Math.sin(t*1.6+s.z)*.05*(RM?0:1);if(!P.card&&!P.spinner){let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;d=Math.atan2(Math.sin(d),Math.cos(d));const want=clamp(d,-1.25,1.25)*.85;P.head.rotation.y+=(want-P.head.rotation.y)*.15}}
+ const pose=s.pose;let aL=s.armL,aR=s.armR,lg=s.leg;
+ if(pose==="up"){aL=2.6;aR=-2.6}if(pose==="wave"){aR=-2.4+Math.sin(t*10)*.35}if(pose==="step"){lg=.5;aL=.5;aR=-.5}if(pose==="hug"){aL=1.2;aR=-1.2}
+ if(P.armL)P.armL.rotation.z=-aL;if(P.armR)P.armR.rotation.z=-aR;
+ if(P.legL){P.legL.position.z=(P.legL.userData.z??(P.legL.userData.z=P.legL.position.z))+lg*.2;P.legR.position.z=(P.legR.userData.z??(P.legR.userData.z=P.legR.position.z))-lg*.2}
+ if(P.tail)P.tail.rotation.y=Math.sin(t*3)*.35*(RM?0:1);
+ if(P.spinner)P.spinner.rotation.x=s.spinX;
+ if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;P.card.rotation.z=s.tilt*.6+(aR?-aR*.05:0)}
+ if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k}
+}
+
+/* ---------- програма героя (режисер) ---------- */
+function compile(script){const outS=[];const base=[];script.forEach(b=>{if(b.a==="repeat"){const k=clamp(b.k||1,1,4),n=clamp(b.n||2,2,10);const seg=base.slice(-k);for(let i=1;i<n;i++)seg.forEach(x=>outS.push(x));}else{const s=Object.assign({},b);base.push(s);outS.push(s)}});return outS}
+function steps(script){const res=[];compile(script).forEach(b=>{const n=ACT[b.a]&&ACT[b.a].num&&b.a==="walk"?clamp(b.n||1,1,6):1;for(let i=0;i<n;i++)res.push(b.a==="walk"?{a:"walk"}:b)});return res}
+const BOUND={x:5.6,z:3.4};
+function runPlan(a){/* обчислює часову шкалу дій */
+ const s={x:a.x,z:a.z,rot:a.rot,scale:a.scale};const plan=[];let t=0;
+ steps(a.script||[]).forEach(b=>{const d=(b.a==="wait"?clamp(b.n||1,1,5):1)*(ACT[b.a]?ACT[b.a].d:1);const from=Object.assign({},s);
+  if(b.a==="walk"){const nx=s.x+Math.sin(s.rot)*1.1,nz=s.z+Math.cos(s.rot)*1.1;s.x=clamp(nx,-BOUND.x,BOUND.x);s.z=clamp(nz,-BOUND.z,BOUND.z)}
+  if(b.a==="left")s.rot+=Math.PI/2;if(b.a==="right")s.rot-=Math.PI/2;if(b.a==="spin")s.rot+=0;
+  if(b.a==="grow")s.scale=clamp(s.scale*1.3,.5,2.2);if(b.a==="shrink")s.scale=clamp(s.scale/1.3,.4,2.2);
+  plan.push({b,t0:t,d,from,to:Object.assign({},s)});t+=d});
+ return{plan,dur:t,end:s}}
+function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
+ for(const p of plan.plan){if(time>=p.t0&&time<p.t0+p.d){cur=p;break}}
+ if(!cur){const last=plan.plan[plan.plan.length-1];Object.assign(st,last&&time>=plan.dur?last.to:{x:a.x,z:a.z,rot:a.rot,scale:a.scale});return{st,cur:null}}
+ const k=(time-cur.t0)/cur.d,e=ease(k),f=cur.from,to=cur.to;
+ st.x=f.x+(to.x-f.x)*e;st.z=f.z+(to.z-f.z)*e;st.rot=f.rot+(to.rot-f.rot)*e;st.scale=f.scale+(to.scale-f.scale)*e;
+ const A=cur.b.a;
+ if(A==="walk"){st.bob=Math.abs(Math.sin(k*TAU))*.14;st.leg=Math.sin(k*TAU*2)*.9;st.armL=Math.sin(k*TAU*2)*.6;st.armR=Math.sin(k*TAU*2)*.6;st.spinX=(f.spinX||0)+k*3}
+ if(A==="jump"){st.y=Math.sin(k*Math.PI)*1.5;st.armL=1.8*Math.sin(k*Math.PI);st.armR=-1.8*Math.sin(k*Math.PI);st.bob=0}
+ if(A==="fly"){st.y=Math.sin(k*Math.PI)*2.6;st.armL=Math.sin(k*TAU*4)*1.2+1;st.armR=-Math.sin(k*TAU*4)*1.2-1;st.rot=f.rot+Math.sin(k*TAU)*.3}
+ if(A==="spin")st.rot=f.rot+e*TAU;
+ if(A==="wave"){st.armR=-2.4+Math.sin(k*TAU*4)*.45}
+ if(A==="dance"){st.tilt=Math.sin(k*TAU*3)*.25;st.armL=2.2+Math.sin(k*TAU*3)*.4;st.armR=-2.2+Math.sin(k*TAU*3)*.4;st.y=Math.abs(Math.sin(k*TAU*3))*.25;st.rot=f.rot+Math.sin(k*TAU*1.5)*.5}
+ if(A==="say"){st.say=cur.b.t||"…";st.tilt=Math.sin(k*TAU*2)*.04}
+ if(A==="sound"&&!cur.fired){cur.fired=1;sfx(cur.b.s||"boing")}
+ if(A==="jump"&&!cur.fired){cur.fired=1;sfx("boing")}
+ if((A==="jump"||A==="fly")&&k>.92&&!cur.land){cur.land=1;burst(st.x,.2,st.z,"dust",10)}
+ if((A==="dance"||A==="spin"||A==="grow")&&!cur.sp){cur.sp=1;burst(st.x,1.6*st.scale,st.z,"spark",16)}
+ return{st,cur}}
+
+/* ---------- музика й звуки (WebAudio, генерується) ---------- */
+let AC=null,master=null,musGain=null,recDest=null,musT=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);musGain=AC.createGain();musGain.gain.value=.5;musGain.connect(master)}if(AC.state==="suspended")AC.resume();return AC}
+function note(f,t,d,type,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(dest||musGain);o.start(t);o.stop(t+d+.05)}
+function sfx(k){if(!AC||D.music==="mute")return;const t=AC.currentTime;
+ if(k==="boing"){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(660,t+.18);o.frequency.exponentialRampToValueAtTime(330,t+.35);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(master);o.start(t);o.stop(t+.42)}
+ if(k==="ding"){note(1318,t,.6,"sine",.25,master);note(1975,t+.08,.7,"sine",.15,master)}
+ if(k==="meow"){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type="sawtooth";o.frequency.setValueAtTime(500,t);o.frequency.linearRampToValueAtTime(800,t+.15);o.frequency.linearRampToValueAtTime(420,t+.5);f.type="bandpass";f.frequency.value=1200;f.Q.value=4;g.gain.setValueAtTime(.0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+.6)}
+ if(k==="beep"){note(880,t,.12,"square",.12,master);note(660,t+.14,.12,"square",.12,master)}
+ if(k==="tada"){[523,659,784,1046].forEach((f,i)=>note(f,t+i*.09,.5,"triangle",.2,master))}
+}
+const SONGS={
+ fun:{bpm:124,sc:[0,2,4,5,7,9,11,12],mel:[0,2,4,2,5,4,2,0,4,5,7,5,4,2,1,0],bass:[0,0,3,4],w:"triangle"},
+ space:{bpm:96,sc:[0,3,5,7,10,12,15],mel:[0,2,4,6,4,2,3,1,0,2,4,5,6,4,2,0],bass:[0,5,3,4],w:"sine"},
+ calm:{bpm:80,sc:[0,2,4,7,9,12,14],mel:[2,4,3,1,0,1,2,4,5,4,2,1,0,-1,0,0],bass:[0,3,4,3],w:"sine"},
+ epic:{bpm:132,sc:[0,2,3,5,7,8,10,12],mel:[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1],bass:[0,5,3,4],w:"square"}};
+function musicStart(){musicStop();if(D.music==="none")return;ac();const S=SONGS[D.music]||SONGS.fun,root=D.music==="space"?220:261.6,beat=60/S.bpm/2;let i=0,next=AC.currentTime+.06;
+ const f=st=>root*Math.pow(2,(S.sc[((st%S.sc.length)+S.sc.length)%S.sc.length]+12*Math.floor(st/S.sc.length))/12);
+ musT=setInterval(()=>{while(next<AC.currentTime+.25){const m=S.mel[i%16];if(m>=0)note(f(m),next,beat*1.6,S.w,S.w==="square"?.06:.16);
+  if(i%4===0){note(f(S.bass[(i/4|0)%4])/2,next,beat*3.6,"triangle",.22)}if(i%2===1){const n=AC.createBufferSource(),b=AC.createBuffer(1,800,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<800;j++)d[j]=(Math.random()*2-1)*(1-j/800);n.buffer=b;const g=AC.createGain();g.gain.value=.05;n.connect(g).connect(musGain);n.start(next)}
+  i++;next+=beat}},60)}
+function musicStop(){clearInterval(musT);musT=null}
+
+/* ---------- частинки: блискітки, пил, конфеті ---------- */
+const PT=[];const starTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.translate(32,32);x.fillStyle="#fff";x.beginPath();for(let i=0;i<10;i++){const r=i%2?10:30,a=i/10*TAU-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.shadowColor="#fff";x.shadowBlur=8;x.fill();return new THREE.CanvasTexture(c)})();
+const dotTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function burst(x,y,z,kind,n){if(RM)return;const cols={spark:["#ffd43b","#fff3bf","#f783ac","#74c0fc"],dust:["#ffffff","#f1f3f5"],confetti:["#ff6b6b","#ffd43b","#51cf66","#4dabf7","#cc5de8","#ff922b"]}[kind];
+ for(let i=0;i<(n||14);i++){const m=new THREE.SpriteMaterial({map:kind==="dust"?dotTex:starTex,color:cols[i%cols.length],transparent:true,depthWrite:false});const sp=new THREE.Sprite(m);sp.position.set(x,y,z);
+  const v=kind==="dust"?new THREE.Vector3((Math.random()-.5)*2.2,Math.random()*.6,(Math.random()-.5)*2.2):kind==="confetti"?new THREE.Vector3((Math.random()-.5)*6,4+Math.random()*4,(Math.random()-.5)*3):new THREE.Vector3((Math.random()-.5)*2.4,1+Math.random()*2,(Math.random()-.5)*2.4);
+  const s0=kind==="dust"?.35:kind==="confetti"?.22:.28;sp.scale.setScalar(s0);scene.add(sp);PT.push({sp,v,life:0,max:kind==="confetti"?2.2:kind==="dust"?.7:1.1,g:kind==="dust"?0:kind==="confetti"?6:3,s0,kind})}}
+let lastT=0;function stepPT(t){const dt=Math.min(.05,t-lastT);lastT=t;for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.life+=dt;p.v.y-=p.g*dt;p.sp.position.addScaledVector(p.v,dt);const k=p.life/p.max;p.sp.material.opacity=1-k;p.sp.material.rotation+=dt*4;if(p.kind==="dust")p.sp.scale.setScalar(p.s0*(1+k*2));if(k>=1){scene.remove(p.sp);p.sp.material.dispose();PT.splice(i,1)}}}
+
+/* ---------- рендер ---------- */
+const selRing=mesh(new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:"#ffd43b",transparent:true,opacity:.9,depthWrite:false}),[0,.03,0],null,[-Math.PI/2,0,0]);scene.add(selRing);
+let overlay=null;const clock0=performance.now();
+function screenOf(v){const p=v.clone().project(camera);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H,vis:p.z<1}}
+function bubble(x,y,txt){octx.save();octx.font="800 30px Nunito, system-ui, sans-serif";const lines=wrapT(txt,16),w=Math.min(520,Math.max(...lines.map(l=>octx.measureText(l).width))+40),h=lines.length*36+24;
+ let bx=clamp(x-w/2,10,W-w-10),by=clamp(y-h-34,10,H-h-10);octx.fillStyle="#fff";octx.strokeStyle="#1b1e28";octx.lineWidth=4;rr(bx,by,w,h,22);octx.fill();octx.stroke();
+ octx.beginPath();octx.moveTo(clamp(x-14,bx+20,bx+w-40),by+h-2);octx.lineTo(clamp(x,bx+26,bx+w-26),by+h+26);octx.lineTo(clamp(x+14,bx+40,bx+w-20),by+h-2);octx.closePath();octx.fill();octx.stroke();
+ octx.fillStyle="#fff";octx.fillRect(clamp(x-12,bx+22,bx+w-38),by+h-6,26,6);octx.fillStyle="#1b1e28";octx.textAlign="center";octx.textBaseline="top";lines.forEach((l,i)=>octx.fillText(l,bx+w/2,by+14+i*36));octx.restore()}
+function wrapT(t,n){const w=String(t).split(/\s+/),o=[];let c="";w.forEach(x=>{if((c+" "+x).trim().length>n&&c){o.push(c);c=x}else c=(c+" "+x).trim()});if(c)o.push(c);return o.slice(0,3)}
+function rr(x,y,w,h,r){octx.beginPath();octx.moveTo(x+r,y);octx.arcTo(x+w,y,x+w,y+h,r);octx.arcTo(x+w,y+h,x,y+h,r);octx.arcTo(x,y+h,x,y,r);octx.arcTo(x,y,x+w,y,r);octx.closePath()}
+function card(kind,k){const t=D.title||"Мій мультик",au=recording&&recording.author||"";octx.save();octx.globalAlpha=k;
+ const g=octx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#5f3dc4");g.addColorStop(1,"#e64980");octx.fillStyle=g;octx.fillRect(0,0,W,H);
+ octx.fillStyle="rgba(255,255,255,.08)";for(let i=0;i<14;i++){octx.beginPath();octx.arc((i*173)%W,(i*97)%H,40+(i*29)%90,0,TAU);octx.fill()}
+ octx.fillStyle="#fff";octx.textAlign="center";octx.textBaseline="middle";
+ if(kind==="title"){octx.font="800 30px Nunito, sans-serif";octx.fillText("🎬 МультСтудія представляє",W/2,H/2-110);octx.font="800 76px Unbounded, Nunito, sans-serif";wrapT(t,22).forEach((l,i,a)=>octx.fillText(l,W/2,H/2-(a.length-1)*44+i*88));if(au){octx.font="700 32px Nunito, sans-serif";octx.fillText("Режисер: "+au,W/2,H/2+130)}}
+ else{octx.font="800 84px Unbounded, Nunito, sans-serif";octx.fillText("Кінець",W/2,H/2-40);octx.font="700 30px Nunito, sans-serif";octx.fillText((au?au+" · ":"")+"знято в МультСтудії 3D",W/2,H/2+50);octx.font="700 24px Nunito, sans-serif";octx.globalAlpha=k*.8;octx.fillText("urokinfo.com.ua",W/2,H/2+100)}
+ octx.restore()}
+function render(){const t=(performance.now()-clock0)/1000;
+ stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));
+ const says=[];let ph=null;
+ if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
+  D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;const r=poseAt(a,playing.plans[a.id],el,t);o.s=r.st;if(r.st.say)says.push([o,r.st.say]);});
+  hiBlock(el);
+  if(el>=playing.dur+.4)stopPlay(true)}
+ else if(playing&&playing.kind==="fr"){const n=D.frames.length;const el=(performance.now()-playing.t0)/1000;let i=Math.floor(el*D.fps);if(playing.loops&&i>=n*playing.loops){stopPlay(true)}else{i=i%n;showFrame(i,true)}}
+ D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;if(!playing&&mode==="dir"&&curFrame<0){o.s=Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:o.s.y*.8,bob:0,tilt:0,armL:0,armR:0,leg:0,say:"",pose:a.pose||"stand"})}apply(o.P,o.s,t);
+  /* калька попереднього кадру */
+  const showG=mode==="fr"&&!playing&&$("#onion").checked&&curFrame>0&&D.frames[curFrame-1];o.G.root.visible=!!showG;if(showG){const fs=D.frames[curFrame-1].a[a.id];if(fs){apply(o.G,Object.assign(stateOf(a),fs),t)}else o.G.root.visible=false}});
+ const sa=D.actors[sel],so=sa&&ACTORS.get(sa.id);selRing.visible=!!so&&!playing&&!recording;if(so){selRing.position.set(so.s.x,.03,so.s.z);selRing.scale.setScalar(so.s.scale);selRing.material.opacity=.6+Math.sin(t*5)*.3}
+ renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0,W,H);
+ says.forEach(([o,txt])=>{const hp=new THREE.Vector3();(o.P.head||o.P.root).getWorldPosition(hp);hp.y+=.75*o.s.scale;const s=screenOf(hp);if(s.vis)bubble(s.x,s.y,txt)});
+ if(mode==="fr"&&!playing&&!recording&&curFrame>=0){octx.save();octx.fillStyle="rgba(0,0,0,.55)";rr(W-190,18,170,46,23);octx.fill();octx.fillStyle="#fff";octx.font="800 24px Nunito, sans-serif";octx.textAlign="center";octx.textBaseline="middle";octx.fillText("кадр "+(curFrame+1)+" / "+D.frames.length,W-105,41);octx.restore()}
+ if(overlay)overlay();
+ if(recording&&!recording.done){octx.save();octx.globalAlpha=.85;octx.fillStyle="#fff";octx.font="700 20px Nunito, sans-serif";octx.textAlign="right";octx.fillText("МультСтудія · urokinfo.com.ua",W-20,H-20);octx.restore()}
+ requestAnimationFrame(render)}
+
+/* ---------- інтерфейс ---------- */
+function hint(t){$("#hint").textContent=t}
+function hud(){$("#hud").innerHTML=(recording&&!recording.done?'<span class="rd">● REC</span>':"")+`<span>${BGS[D.bg].e} ${BGS[D.bg].n}</span><span>${MUS[D.music].e} ${MUS[D.music].n}</span>`+(mode==="fr"?`<span>🎞 ${D.frames.length} кадр.</span>`:"")}
+function drawActors(){const b=$("#actors");b.innerHTML=D.actors.map((a,i)=>`<button class="ac" data-i="${i}" aria-pressed="${i===sel}"><i>${KINDS[a.kind].e}</i>${esc(a.name||KINDS[a.kind].n)}</button>`).join("")+
+ `<button class="tb" id="addA">＋ Додати героя</button>`+(D.actors.length?`<button class="tb" id="rotA" title="Повернути">🔄 Повернути</button><button class="tb" id="delA">🗑 Прибрати</button>`:"");
+ b.querySelectorAll(".ac").forEach(x=>x.onclick=()=>{sel=+x.dataset.i;drawActors();drawScript();drawPoses()});
+ $("#addA").onclick=pickActor;if($("#delA"))$("#delA").onclick=()=>{const a=D.actors[sel];if(!a)return;D.actors.splice(sel,1);D.frames.forEach(f=>delete f.a[a.id]);sel=Math.max(0,sel-1);syncActors();drawActors();drawScript();save()};
+ if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);save()}}
+function pickActor(){if(D.actors.length>=5){KIT.toast("На сцені вже 5 героїв — досить для одного мультика!");return}
+ dlg("Обери героя",`<div class="pick">${Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}"><i>${v.e}</i>${v.n}${k==="hero"&&!D.hero?"<small class='note'>спершу намалюй</small>":""}</button>`).join("")}</div>`,b=>b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(k==="hero"&&!D.hero){closeDlg();drawHero();return}addActor(k);closeDlg()}))}
+function addActor(k){touch();const n=D.actors.length,slots=[[-2.6,0],[2.6,0],[0,-1.2],[-1.2,1.6],[1.4,1.6]],p=slots[n]||[0,0];
+ const a={id:D.nid++,kind:k,x:p[0],z:p[1],rot:p[0]>0?-Math.PI/2:Math.PI/2,scale:1,script:[],pose:"stand"};if(k==="ball")a.rot=Math.PI/2;
+ D.actors.push(a);L.kinds[k]=1;sel=D.actors.length-1;syncActors();drawActors();drawScript();drawPoses();sfx("ding");save();chk();hint(mode==="fr"?"Постав героя → 📸 кадр → трохи посунь → ще кадр":"Склади для героя програму з блоків нижче й натисни ▶ Грати")}
+function drawPal(){$("#pal").innerHTML=Object.entries(ACT).map(([k,v])=>`<button class="blk ${v.c}" data-a="${k}">${v.e} ${v.n}${k==="repeat"?" ×N":""}</button>`).join("");
+ $$("#pal .blk").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Спершу додай героя ＋");return}touch();const k=x.dataset.a,b={a:k};if(ACT[k].num)b.n=ACT[k].num;if(k==="repeat"){b.n=3;b.k=1}if(k==="say")b.t=ACT.say.txt;if(k==="sound")b.s=a.kind==="cat"?"meow":a.kind==="robot"?"beep":"boing";
+  if((a.script||[]).length>=24){KIT.toast("Максимум 24 блоки в програмі");return}a.script.push(b);drawScript();save();chk()})}
+function drawScript(){const a=D.actors[sel],el=$("#script");if(!a){el.innerHTML='<span class="note">Додай героя на сцену — і складай для нього програму з кольорових блоків.</span>';return}
+ el.innerHTML=`<span class="start">▶ коли старт · ${KINDS[a.kind].e}</span>`+(a.script||[]).map((b,i)=>{const v=ACT[b.a];let inner=`${v.e} ${v.n}`;
+  if(b.a==="walk")inner=`${v.e} Іти <input type="number" min="1" max="6" value="${b.n||1}" data-i="${i}" data-f="n" aria-label="кроків"> крок.`;
+  if(b.a==="wait")inner=`${v.e} Чекати <input type="number" min="1" max="5" value="${b.n||1}" data-i="${i}" data-f="n" aria-label="секунд"> с`;
+  if(b.a==="say")inner=`${v.e} <input class="t" type="text" maxlength="40" value="${esc(b.t||"")}" data-i="${i}" data-f="t" aria-label="що сказати">`;
+  if(b.a==="repeat")inner=`🔁 Повторити <input type="number" min="1" max="4" value="${b.k||1}" data-i="${i}" data-f="k" aria-label="скільки блоків"> попер. блок(и) × <input type="number" min="2" max="10" value="${b.n||3}" data-i="${i}" data-f="n" aria-label="разів">`;
+  if(b.a==="sound")inner=`${v.e} <select data-i="${i}" data-f="s" style="border:0;border-radius:8px;font:800 13px var(--f-body)">${["boing","meow","beep","ding","tada"].map(s=>`<option value="${s}" ${b.s===s?"selected":""}>${{boing:"Боїнг",meow:"Няв",beep:"Біп",ding:"Дзінь",tada:"Тада!"}[s]}</option>`).join("")}</select>`;
+  return`<span class="arr">→</span><span class="blk ${v.c}${b.a==="repeat"?" rep":""}" data-b="${i}">${inner}<button class="x" data-del="${i}" aria-label="видалити блок">✕</button></span>`}).join("");
+ el.querySelectorAll("input,select").forEach(x=>{x.onchange=x.oninput=()=>{const b=a.script[+x.dataset.i],f=x.dataset.f;b[f]=f==="t"||f==="s"?x.value:Math.round(+x.value||1);save();chk()};x.onclick=e=>e.stopPropagation()});
+ el.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{a.script.splice(+x.dataset.del,1);drawScript();save()})}
+function hiBlock(el){const a=D.actors[sel];if(!a||!playing||!playing.map)return;const pl=playing.plans[a.id];if(!pl)return;let idx=-1;for(const p of pl.plan)if(el>=p.t0&&el<p.t0+p.d){idx=p.b.__i;break}
+ $$("#script .blk").forEach(x=>x.classList.toggle("on",+x.dataset.b===idx))}
+
+function play(){if(!D.actors.length){KIT.toast("Додай героя й склади йому програму");return}if(!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Додай героєві блоки дій із палітри");return}
+ touch();ac();stopPlay(false);curFrame=-1;const plans={};let dur=0;D.actors.forEach(a=>{(a.script||[]).forEach((b,i)=>b.__i=i);plans[a.id]=runPlan(a);dur=Math.max(dur,plans[a.id].dur)});
+ const spd=+$("#spd").value;playing={kind:"dir",t0:performance.now(),plans,dur:dur,spd,map:1};musicStart();hint("▶ Мультик іде…");return dur/spd}
+function stopPlay(done){if(!playing)return;const p=playing;playing=null;musicStop();$$(".script .blk.on").forEach(x=>x.classList.remove("on"));
+ if(p.kind==="dir"&&done){L.played++;L.spd[String(p.spd)]=1;L.runs.push(snapshot(p));if(L.runs.length>12)L.runs.shift();sfx("tada");burst(0,3,0,"confetti",60);save();chk();hint("Готово! Зніми мультик ⏺, щоб показати вдома 🍿")}
+ if(p.kind==="fr"){if(done){L.framesPlayed.push({fps:D.fps,n:D.frames.length});if(L.framesPlayed.length>12)L.framesPlayed.shift();save();chk()}showFrame(Math.max(0,curFrame),false)}
+ if(p.onEnd)p.onEnd()}
+function snapshot(p){return{t:Date.now(),bg:D.bg,cam:D.cam,actors:D.actors.map(a=>({id:a.id,kind:a.kind,x:a.x,z:a.z,rot:a.rot,script:JSON.parse(JSON.stringify(a.script||[])),end:p.plans[a.id].end,steps:steps(a.script||[]).map(b=>b.a),dur:p.plans[a.id].dur}))}}
+
+/* кадр за кадром */
+const POSES={stand:"🧍 Стоїть",step:"🚶 Крок",up:"🙌 Руки вгору",wave:"👋 Махає",hug:"🤗 Обійми",jump:"⤴️ У стрибку"};
+function drawPoses(){const a=D.actors[sel];$("#poses").innerHTML=Object.entries(POSES).map(([k,v])=>`<button class="tb" data-p="${k}" aria-pressed="${a&&(a.pose||"stand")===k}">${v}</button>`).join("");
+ $$("#poses [data-p]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a)return;a.pose=x.dataset.p;a.y=a.pose==="jump"?1:0;touch();liveEdit();drawPoses();save()})}
+function liveEdit(){const a=D.actors[sel];if(!a)return;const o=ACTORS.get(a.id);Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":a.pose,y:a.y||0})}
+function drawPad(){const B=[["","⬆️","up"],["⟲","",""],["","",""]];const P=[["↺","rl"],["⬆️","u"],["↻","rr"],["⬅️","l"],["＋","big"],["➡️","r"],["－","small"],["⬇️","d"],["🔄","turn"]];
+ $("#pad").innerHTML=P.map(([t,k])=>`<button data-m="${k}" aria-label="${k}">${t}</button>`).join("");
+ $$("#pad [data-m]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Додай героя ＋");return}touch();const m=x.dataset.m,st=.5;
+  if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl")a.rot+=Math.PI/4;if(m==="rr")a.rot-=Math.PI/4;if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
+  a.x=clamp(a.x,-BOUND.x,BOUND.x);a.z=clamp(a.z,-BOUND.z,BOUND.z);if(a.kind==="ball"&&(m==="l"||m==="r"))a.spinX=(a.spinX||0)+(m==="r"?.9:-.9);liveEdit();const o=ACTORS.get(a.id);o.s.spinX=a.spinX||0;save()})}
+function frameState(){const f={a:{}};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0}});return f}
+const THUMBS=[];
+function thumb(i){const c=document.createElement("canvas");c.width=224;c.height=126;c.getContext("2d").drawImage(out,0,0,224,126);THUMBS[i]=c.toDataURL("image/jpeg",.7)}
+function shot(){if(!D.actors.length){KIT.toast("Додай героя на сцену");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
+ const i=curFrame>=0&&curFrame<D.frames.length-1?curFrame+1:D.frames.length;D.frames.splice(i,0,frameState());THUMBS.splice(i,0,null);curFrame=i;
+ if($("#onion").checked&&i>0)L.onionUsed=1;sfx("ding");flash();setTimeout(()=>{thumb(i);drawFilm()},60);save();chk();hud()}
+function flash(){const s=$("#screen");s.animate([{filter:"brightness(2)"},{filter:"none"}],{duration:220})}
+function showFrame(i,fromPlay){curFrame=i;const f=D.frames[i];if(!f)return;D.actors.forEach(a=>{const o=ACTORS.get(a.id),fs=f.a[a.id];if(!o)return;if(fs){Object.assign(o.s,stateOf(a),fs);o.P.root.visible=true}else o.P.root.visible=false;
+  if(!fromPlay&&fs){Object.assign(a,{x:fs.x,z:fs.z,rot:fs.rot,scale:fs.scale,pose:fs.y>0?"jump":fs.pose,y:fs.y,spinX:fs.spinX})}});if(!fromPlay){drawFilm();drawPoses()}}
+function drawFilm(){const f=$("#film");if(!D.frames.length){f.innerHTML='<div class="empty">Тут з\'являться кадри. Постав героїв → 📸 Додати кадр → трохи посунь → ще кадр…</div>';return}
+ f.innerHTML=D.frames.map((x,i)=>`<button data-f="${i}" class="${i===curFrame?"on":""}" aria-label="кадр ${i+1}">${THUMBS[i]?`<img src="${THUMBS[i]}" alt="">`:""}<b>${i+1}</b></button>`).join("");
+ $$("#film [data-f]").forEach(x=>x.onclick=()=>{if(playing)return;showFrame(+x.dataset.f,false)});const on=$("#film .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});$("#fpsV").textContent=D.fps}
+async function regenThumbs(){for(let i=0;i<D.frames.length;i++){if(THUMBS[i])continue;showFrame(i,true);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));thumb(i)}drawFilm()}
+function playFrames(loops){if(D.frames.length<2){KIT.toast("Потрібно хоча б 2 кадри");return 0}touch();ac();stopPlay(false);playing={kind:"fr",t0:performance.now(),loops:loops||2};musicStart();hint("▶ Кадри біжать зі швидкістю "+D.fps+" кадр/с");return D.frames.length/D.fps*(loops||2)}
+
+/* перетягування на сцені */
+const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);let drag=null;
+function ndc(e){const r=out.getBoundingClientRect();return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1)}
+out.addEventListener("pointerdown",e=>{if(playing||recording)return;ray.setFromCamera(ndc(e),camera);let hit=-1,best=1e9;
+ D.actors.forEach((a,i)=>{const o=ACTORS.get(a.id);if(!o)return;const h=ray.intersectObject(o.P.root,true).filter(x=>x.object!==o.P.shadow);if(h.length&&h[0].distance<best){best=h[0].distance;hit=i}});
+ if(hit>=0){sel=hit;drawActors();drawScript();drawPoses();drag={i:hit};out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}});
+out.addEventListener("pointermove",e=>{if(!drag)return;ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){const a=D.actors[drag.i];a.x=clamp(p.x,-BOUND.x,BOUND.x);a.z=clamp(p.z,-BOUND.z,BOUND.z);liveEdit();drag.moved=1}});
+out.addEventListener("pointerup",()=>{if(drag&&drag.moved){touch();save()}drag=null;out.style.cursor=""});
+
+/* діалоги */
+function dlg(t,html,init){$("#dlgT").textContent=t;$("#dlgB").innerHTML=html;const d=$("#dlg");if(!d.open)d.showModal();if(init)init($("#dlgB"))}
+function closeDlg(){const d=$("#dlg");if(d.open)d.close()}
+$("#dlgX").onclick=closeDlg;$("#dlg").addEventListener("close",()=>{const v=$("#dlgB video");if(v)v.pause()});
+function choose(title,M,cur,cb){dlg(title,`<div class="pick">${Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}</button>`).join("")}</div>`,b=>b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{cb(x.dataset.k);closeDlg()}))}
+$("#bBg").onclick=()=>choose("Фон сцени",BGS,D.bg,k=>{touch();D.bg=k;L.bgs[k]=1;setBg(k);hud();save();chk()});
+$("#bCam").onclick=()=>choose("Ракурс камери",CAMS,D.cam,k=>{touch();D.cam=k;L.cams[k]=1;camT.p.set(...CAMS[k].p);camT.l.set(...CAMS[k].l);save();chk()});
+$("#bMus").onclick=()=>choose("Музика для мультика",MUS,D.music,k=>{touch();D.music=k;hud();save();chk();if(k!=="none"){ac();musicStart();setTimeout(musicStop,3200)}});
+function setMode(m){mode=m;stopPlay(false);$("#mDir").setAttribute("aria-pressed",m==="dir");$("#mFr").setAttribute("aria-pressed",m==="fr");$("#pDir").hidden=m!=="dir";$("#pFr").hidden=m!=="fr";
+ if(m==="dir"){curFrame=-1;D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(o)o.P.root.visible=true});hint("Обери героя й додавай блоки дій. ▶ Грати — подивитися мультик.")}
+ else{if(D.frames.length){showFrame(Math.min(Math.max(curFrame,0),D.frames.length-1),false);regenThumbs()}else drawFilm();hint("Постав героїв → 📸 кадр → трохи посунь → ще кадр. Так знімають справжні мультики!")}hud()}
+$("#mDir").onclick=()=>setMode("dir");$("#mFr").onclick=()=>setMode("fr");
+$("#bPlay").onclick=play;$("#bStop").onclick=()=>stopPlay(false);$("#bReset").onclick=()=>{stopPlay(false)};
+$("#bShot").onclick=shot;$("#bPlayF").onclick=()=>playFrames(2);$("#bStopF").onclick=()=>stopPlay(false);
+$("#bDelF").onclick=()=>{if(curFrame<0||!D.frames.length)return;D.frames.splice(curFrame,1);THUMBS.splice(curFrame,1);L.delFrame=1;curFrame=Math.min(curFrame,D.frames.length-1);if(curFrame>=0)showFrame(curFrame,false);else drawFilm();save();chk();hud()};
+$("#fps").oninput=e=>{D.fps=+e.target.value;$("#fpsV").textContent=D.fps;if(playing&&playing.kind==="fr")playing.t0=performance.now();save()};
+$("#onion").onchange=()=>{if($("#onion").checked)L.onionUsed=1;save()};
+
+/* малювання героя */
+function drawHero(){const cols=["#1b1e28","#e03131","#f76707","#fab005","#40c057","#15aabf","#4c6ef5","#ae3ec9","#f783ac","#8d5524","#ffffff"];
+ dlg("🎨 Намалюй свого героя",`<p class="note" style="margin:0">Малюй пальцем або мишкою. Фон прозорий — герой стане 3D-наліпкою на сцені!</p><canvas id="drawCv" width="512" height="512"></canvas>
+ <div class="cols">${cols.map((c,i)=>`<button data-c="${c}" style="background:${c}" aria-pressed="${i===0}" aria-label="колір"></button>`).join("")}</div>
+ <div class="row" style="justify-content:center"><label>Пензлик <input type="range" id="bw" min="4" max="40" value="14"></label><button class="tb" id="er">🧽 Гумка</button><button class="tb" id="clr">🗑 Очистити</button><button class="tb play" id="ok">✨ Оживити в 3D</button></div>`,b=>{
+  const c=$("#drawCv"),x=c.getContext("2d");let col=cols[0],er=false,last=null,drawn=0;x.lineCap=x.lineJoin="round";
+  if(D.hero){const im=new Image();im.onload=()=>x.drawImage(im,0,0,512,512);im.src=D.hero}
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*512,(e.clientY-r.top)/r.height*512]};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=pt(e);dot(last)};c.onpointermove=e=>{if(!last)return;const p=pt(e);x.globalCompositeOperation=er?"destination-out":"source-over";x.strokeStyle=col;x.lineWidth=+$("#bw").value;x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p;drawn++};c.onpointerup=c.onpointercancel=()=>last=null;
+  function dot(p){x.globalCompositeOperation=er?"destination-out":"source-over";x.fillStyle=col;x.beginPath();x.arc(p[0],p[1],+$("#bw").value/2,0,TAU);x.fill();drawn++}
+  b.querySelectorAll("[data-c]").forEach(y=>y.onclick=()=>{col=y.dataset.c;er=false;b.querySelectorAll("[data-c]").forEach(z=>z.setAttribute("aria-pressed",z===y))});
+  $("#er").onclick=()=>{er=!er;$("#er").setAttribute("aria-pressed",er)};$("#clr").onclick=()=>x.clearRect(0,0,512,512);
+  $("#ok").onclick=()=>{const d=x.getImageData(0,0,512,512).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<300){KIT.toast("Намалюй трохи більше — герой ще зовсім маленький 🙂");return}
+   touch();D.hero=c.toDataURL("image/png");L.heroMade=1;paintHero(heroTex().image);if(!D.actors.some(a=>a.kind==="hero"))addActor("hero");closeDlg();save();chk();KIT.toast("✨ Твій герой ожив!")}})}
+$("#bHero").onclick=drawHero;
+
+/* ---------- запис відео ---------- */
+function recMime(){const c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||""}
+$("#bRec").onclick=()=>{if(!window.MediaRecorder||!out.captureStream){KIT.toast("Цей браузер не вміє записувати відео. Спробуй Chrome або Edge.");return}
+ const can=mode==="dir"?D.actors.some(a=>a.script&&a.script.length):D.frames.length>=2;if(!can){KIT.toast(mode==="dir"?"Спершу склади героям програму з блоків":"Спершу зніми хоча б 2 кадри");return}
+ let who="";try{who=(JSON.parse(localStorage.getItem("live")||"null")||{}).name||""}catch(e){}
+ dlg("⏺ Зняти мультик",`<label class="note">Назва мультика<input type="text" id="rT" maxlength="40" value="${esc(D.title||"")}" placeholder="Напр. Пригоди котика в космосі"></label>
+ <label class="note">Режисер (ім'я)<input type="text" id="rA" maxlength="30" value="${esc(who)}" placeholder="Напр. Софія"></label>
+ <label class="row"><input type="checkbox" id="rMic"> 🎙 Озвучити своїм голосом (мікрофон)</label>
+ <p class="note" style="margin:0">Буде: титри з назвою → ${mode==="dir"?"мультик за програмою героїв":"твої кадри ("+D.frames.length+" шт., "+D.fps+" кадр/с)"} → «Кінець». Музика: ${MUS[D.music].e} ${MUS[D.music].n}.</p>
+ <button class="tb rec" id="rGo" style="align-self:flex-start">🎬 Мотор!</button>`,b=>{$("#rGo").onclick=async()=>{D.title=$("#rT").value.trim();const au=$("#rA").value.trim(),mic=$("#rMic").checked;closeDlg();save();await record(au,mic)}})};
+async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,micNode=null;
+ if(useMic){try{micS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){KIT.toast("Мікрофон не дозволено — запишемо без голосу")}}
+ recDest=AC.createMediaStreamDestination();master.connect(recDest);if(micS){micNode=AC.createMediaStreamSource(micS);const g=AC.createGain();g.gain.value=1.4;micNode.connect(g).connect(recDest);musGain.gain.value=.25}
+ const vs=out.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...recDest.stream.getAudioTracks()]),mime=recMime();
+ const mr=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recording={author,done:false};hud();
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ /* відлік */
+ for(const n of["3","2","1"]){$("#screen").insertAdjacentHTML("beforeend",`<div class="big" id="cd">${n}</div>`);sfx("beep");await wait(650);$("#cd").remove()}
+ mr.start(250);const t0=performance.now();overlay=()=>{const e=(performance.now()-t0)/1000;card("title",e<1.9?1:clamp(1-(e-1.9)/.5,0,1))};sfx("tada");musicStart();await wait(2400);overlay=null;
+ let dur=mode==="dir"?play():playFrames(D.frames.length/D.fps<4?3:2);
+ await new Promise(r=>{const iv=setInterval(()=>{if(!playing){clearInterval(iv);r()}},100)});
+ musicStart();const t1=performance.now();overlay=()=>{const e=(performance.now()-t1)/1000;card("end",clamp(e/.5,0,1))};await wait(2600);
+ mr.stop();await new Promise(r=>mr.onstop=r);musicStop();overlay=null;recording.done=true;
+ try{master.disconnect(recDest)}catch(e){}if(micS)micS.getTracks().forEach(t=>t.stop());musGain.gain.value=.5;
+ const type=(mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),len=(performance.now()-t0)/1000;
+ L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
+ const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
+ dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a>${navigator.canShare?'<button class="tb" id="sh">📤 Надіслати батькам</button>':""}</div>
+ <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p>`,b=>{
+  if($("#sh"))$("#sh").onclick=async()=>{const f=new File([blob],fn,{type});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:D.title||"Мій мультик",text:"Мій мультик з МультСтудії urokinfo.com.ua 🎬"});else KIT.toast("Збережи файл і надішли його з галереї")}catch(e){}}});
+ sfx("tada");try{window.confetti&&confetti()}catch(e){}}
+
+/* ---------- набори завдань ---------- */
+const runs=()=>L.runs||[];
+const R=(f)=>runs().some(f);
+const sub=(arr,seq)=>{let i=0;for(const x of arr){if(x===seq[i])i++;if(i===seq.length)return true}return false};
+const hasKind=k=>D.actors.some(a=>a.kind===k);
+const sameXZ=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.35;
+const SETS={
+ m2:{name:"Мій перший мультик",cls:2,lvl:1,norm:15,story:"Ти — режисер! Збери сцену, додай героїв і скажи кожному, що робити. Програма — це черга команд для героя.",tasks:[
+  {t:"Обери фон <b>🌳 Галявина</b> (кнопка 🌄 Фон).",ok:()=>D.bg==="meadow"},
+  {t:"Додай на сцену <b>🐱 Котика</b> (＋ Додати героя).",ok:()=>hasKind("cat")},
+  {t:"Склади котикові програму: <b>Іти 2 кроки</b>, потім <b>Стрибнути</b>. Натисни <b>▶ Грати</b>.",hint:"Блок «Іти» має віконце для кількості кроків.",ok:()=>R(r=>r.actors.some(a=>a.kind==="cat"&&sub(a.steps,["walk","walk","jump"])))},
+  {t:"Додай другого героя й навчи його <b>👋 Помахати</b>.",ok:()=>R(r=>r.actors.length>=2&&r.actors.some(a=>a.kind!=="cat"&&a.steps.includes("wave")))},
+  {t:"Нехай котик <b>💬 скаже</b> щось своє (не «Привіт!»).",ok:()=>R(r=>r.actors.some(a=>a.kind==="cat"&&a.script.some(b=>b.a==="say"&&(b.t||"").trim().length>=2&&b.t.trim()!=="Привіт!")))},
+  {bit:{say:"Герой виконує всі команди одночасно, а не по черзі.",ok:false,why:"Команди одного героя виконуються по черзі — одна за одною. Тому порядок блоків дуже важливий!"},t:"Зміни <b>порядок</b>: нехай котик спершу стрибне, а потім іде. Подивись, що змінилося.",ok:()=>R(r=>r.actors.some(a=>a.kind==="cat"&&sub(a.steps,["jump","walk"])))},
+  {t:"<b>⏺ Зніми мультик</b> з назвою й збережи відео — покажи вдома! 🍿",ok:()=>L.recorded>=1&&!!(L.recMeta&&L.recMeta.title)}]},
+ m3:{name:"Алгоритми для героїв",cls:3,lvl:2,norm:18,story:"Робот Біт вчиться ходити по колу, а друзі танцюють і розмовляють. Склади алгоритми з повторенням і подбай, щоб усе відбувалося вчасно.",tasks:[
+  {t:"Додай <b>🤖 Робота Біта</b> й обери будь-який фон, крім «Сцени».",ok:()=>hasKind("robot")&&D.bg!=="stage"},
+  {t:"Біт обходить <b>квадрат</b> і повертається на старт: <b>Іти + Праворуч</b> і блок <b>🔁 Повторити</b>.",hint:"🔁 Повторити 2 попередні блоки × 4",ok:()=>R(r=>r.actors.some(a=>a.kind==="robot"&&a.script.some(b=>b.a==="repeat")&&a.steps.filter(s=>s==="walk").length>=4&&sameXZ(a.end,a)&&a.steps.filter(s=>s==="right"||s==="left").length>=4))},
+  {t:"Додай ще героя: нехай він <b>танцює</b>, поки Біт ходить (одночасно).",ok:()=>R(r=>r.actors.length>=2&&r.actors.some(a=>a.kind==="robot"&&a.steps.includes("walk"))&&r.actors.some(a=>a.kind!=="robot"&&a.steps.includes("dance")))},
+  {t:"Діалог: другий герой <b>⏳ чекає</b>, а потім <b>💬 відповідає</b> Біту, який щось сказав першим.",ok:()=>R(r=>{const b=r.actors.find(a=>a.kind==="robot"),o=r.actors.find(a=>a.kind!=="robot"&&a.steps.includes("say"));return b&&o&&b.steps.includes("say")&&o.script.findIndex(x=>x.a==="wait")>-1&&o.script.findIndex(x=>x.a==="wait")<o.script.findIndex(x=>x.a==="say")})},
+  {t:"Додай героєві <b>🔔 Звук</b> і зміни <b>швидкість</b> мультика повзунком 🐢/🐇.",ok:()=>R(r=>r.actors.some(a=>a.steps.includes("sound")))&&Object.keys(L.spd).some(s=>s!=="1")},
+  {bit:{say:"Щоб Біт пройшов 10 кроків, треба поставити 10 однакових блоків — інакше ніяк.",ok:false,why:"Для цього є повторення: один блок «Повторити ×10» замість десяти однакових. Програма коротша й зрозуміліша."},t:"Обери ракурс <b>🎥 Камери</b> (не «Загальний план»).",ok:()=>D.cam!=="wide"},
+  {t:"<b>⏺ Зніми мультик</b> з назвою й музикою.",ok:()=>L.recorded>=1&&L.recMeta&&!!L.recMeta.title&&L.recMeta.music!=="none"}]},
+ m4:{name:"Кадр за кадром",cls:4,lvl:2,norm:18,story:"Справжні мультики складаються з кадрів: герой щоразу трохи зсувається, а потім кадри швидко змінюються — і нам здається, що він рухається. Спробуй сам!",tasks:[
+  {t:"Перейди в режим <b>🎞 Кадр за кадром</b> і додай <b>⚽ М'ячик</b>.",ok:()=>hasKind("ball")&&mode==="fr"},
+  {t:"Зніми <b>щонайменше 6 кадрів</b>, у яких м'ячик котиться <b>зліва направо</b>.",hint:"Після кожного кадру натискай ➡️ один раз.",ok:()=>{const b=D.actors.find(a=>a.kind==="ball");if(!b)return false;const xs=D.frames.map(f=>f.a[b.id]&&f.a[b.id].x).filter(v=>v!=null);let up=1;for(let i=0;i<xs.length;i++)if(xs[i]>xs[i-1]+.01)up++;return xs.length>=6&&xs[xs.length-1]-xs[0]>=2&&up>=6}},
+  {t:"Увімкни <b>🧅 Кальку</b> — вона показує попередній кадр прозорим.",ok:()=>!!L.onionUsed},
+  {t:"Програй кадри на <b>2 кадри/с</b>, а потім на <b>12 кадрів/с</b>. Порівняй!",ok:()=>{const f=L.framesPlayed||[];return f.some(x=>x.fps<=3)&&f.some(x=>x.fps>=12)}},
+  {bit:{say:"Що менше кадрів за секунду, то плавніший мультик.",ok:false,why:"Навпаки! Що більше кадрів за секунду, то плавніший рух. У кіно — 24 кадри за секунду."},t:"Додай <b>другого героя</b>, який у кадрах змінює <b>позу</b> (наприклад, махає).",ok:()=>{const o=D.actors.find(a=>a.kind!=="ball");if(!o)return false;const ps=new Set(D.frames.map(f=>f.a[o.id]&&f.a[o.id].pose).filter(Boolean));return ps.size>=2}},
+  {t:"<b>Видали</b> зайвий кадр (🗑) — монтажер так прибирає помилки.",ok:()=>!!L.delFrame},
+  {t:"Зніми мультик ⏺ з <b>10+ кадрів</b> і збережи відео.",ok:()=>L.recorded>=1&&L.recMeta&&L.recMeta.mode==="fr"&&L.recMeta.frames>=10}]},
+ m5:{name:"Мій герой оживає",cls:5,lvl:3,norm:22,story:"Створи власного персонажа й зніми про нього короткий мультфільм з діалогом, повторенням і музикою. Це вже справжній проєкт аніматора!",tasks:[
+  {t:"Намалюй <b>свого героя</b> (🎨 Мій герой) і оживи його в 3D.",ok:()=>!!L.heroMade&&hasKind("hero")},
+  {t:"Додай ще <b>двох героїв</b> і обери фон для своєї історії.",ok:()=>D.actors.length>=3&&D.bg!=="stage"},
+  {t:"Твій герой виконує <b>щонайменше 5 різних дій</b>.",ok:()=>R(r=>r.actors.some(a=>a.kind==="hero"&&new Set(a.steps).size>=5))},
+  {t:"<b>Діалог</b>: щонайменше 3 репліки двох героїв по черзі (використай ⏳ Чекати).",ok:()=>R(r=>{let says=0,sp=0;r.actors.forEach(a=>{const n=a.steps.filter(s=>s==="say").length;says+=n;if(n)sp++});return says>=3&&sp>=2&&r.actors.some(a=>a.steps.includes("wait"))})},
+  {t:"Використай <b>🔁 Повторити</b> хоча б раз.",ok:()=>R(r=>r.actors.some(a=>a.script.some(b=>b.a==="repeat")))},
+  {t:"Обери <b>музику</b> й <b>ракурс камери</b> під настрій історії.",ok:()=>D.music!=="fun"&&D.cam!=="wide"},
+  {bit:{say:"Якщо мультик знято в школі, його можна викладати в інтернет з будь-якою музикою.",ok:false,why:"Чужа музика захищена авторським правом. Тут музика створена самою програмою, тож мультик можна сміливо показувати."},t:"<b>⏺ Зніми мультик</b> тривалістю <b>понад 12 секунд</b> з назвою та ім'ям режисера.",ok:()=>L.recorded>=1&&L.recMeta&&L.recMeta.len>=12&&!!L.recMeta.title&&!!L.recMeta.author}]},
+ m7:{name:"Анімований ролик для сайту",cls:7,lvl:3,norm:20,story:"Шкільному сайту потрібен короткий анімований ролик-анонс. Сплануй сюжет, зніми, озвуч і збережи відеофайл у форматі для інтернету.",tasks:[
+  {t:"Сцена: <b>фон</b>, щонайменше <b>3 герої</b> і власний <b>намальований</b> персонаж-талісман.",ok:()=>D.bg!=="stage"&&D.actors.length>=3&&hasKind("hero")},
+  {t:"Сюжет на <b>12+ дій</b> загалом: зав'язка, подія, фінал.",ok:()=>R(r=>r.actors.reduce((s,a)=>s+a.steps.length,0)>=12)},
+  {t:"Заклик до дії: герой <b>каже</b> фразу з назвою гуртка/події чи сайту.",ok:()=>R(r=>r.actors.some(a=>a.script.some(b=>b.a==="say"&&/(гурт|сайт|приход|запрош|урок|школ|клуб)/i.test(b.t||""))))},
+  {t:"Принаймні дві <b>зміни ракурсу</b> під час роботи (спробуй 3 різні ракурси).",ok:()=>Object.keys(L.cams).length>=3},
+  {t:"Ролик тривалістю <b>10–30 секунд</b> (з титрами) і з музикою.",ok:()=>L.recMeta&&L.recMeta.len>=10&&L.recMeta.len<=32&&L.recMeta.music!=="none"},
+  {bit:{say:"Формат MP4 переглядається майже на всіх пристроях, а WebM — не всюди.",ok:true,why:"Саме так. MP4 (H.264) — найсумісніший відеоформат для сайтів і месенджерів."},t:"<b>Озвуч</b> ролик своїм голосом 🎙 і збережи відеофайл.",ok:()=>L.recMeta&&L.recMeta.mic}]}
+};
+
+/* ---------- старт ---------- */
+function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();
+ THUMBS.length=0;for(const[id,o]of ACTORS){scene.remove(o.P.root);scene.remove(o.G.root)}ACTORS.clear();heroTexture=null;
+ if(D.hero)paintHero(heroTex().image);setBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);
+ sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(k==="m4"?"fr":"dir");$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;hud()}
+drawPal();drawPad();
+KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+requestAnimationFrame(render);
+window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay};

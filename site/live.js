@@ -39,7 +39,7 @@ function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url)===here)return i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url).split("?")[0]===hp&&!/\?/.test(norm(T[i].url)))return i;return -1}
 var META=null,TI=-1;
-function send(force){var L=me();if(!L)return;if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
+function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.top.LIVE)return}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
   if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null};d.ti=TI}else d.ti=-1;
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
@@ -121,7 +121,7 @@ function findRowFn(){if(typeof window.__urow==="function")return window.__urow;v
 function lessonTick(){if(!rowFn&&rowTried<3){rowTried++;rowFn=findRowFn()}if(!rowFn)return;
   try{var o=parseRow(rowFn("·","·"));if(o){o.w=wrongs();report(o)}}catch(e){}}
 function wrongs(){var W=window.__WR||[];if(!W.length)return null;var M={},K=[];W.forEach(function(x){var a=String(x.a||"—").replace(/[|~]/g," ")||"—",k=x.c+"~"+a;if(!M[k]){M[k]=0;K.push(k)}M[k]++});return K.map(function(k){return k+"~"+M[k]}).join("|").slice(0,1200)}
-function hookLesson(){if(!/^\/a\//.test(location.pathname))return;
+function hookLesson(){if(!/^\/(a|kontrolna)\//.test(location.pathname))return;
   setInterval(function(){if(me()&&!document.hidden)lessonTick()},4000);setTimeout(lessonTick,1500);
 }
 

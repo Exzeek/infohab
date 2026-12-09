@@ -125,10 +125,11 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 const NORM=PR?PR.st.reduce((s,x)=>s+x.norm,0):40;
 const maxOf=x=>x.lab?x.tasks.length:x.n;
-function scoreOf(i){const x=PR.st[i],v=S.st[i]||{};
+function scoreOf(i){const x=PR.st[i],v=S.st[i]||{};if(!x.lab)return doneOf(i);
   if(x.lab){let p=0;x.tasks.forEach((t,j)=>{const r=(v.t||{})[j];if(r&&r.ok)p+=r.tries<=1?1:r.tries===2?.5:0});return p}
   return Math.min(x.n,v.d||0)}
-function doneOf(i){const x=PR.st[i],v=S.st[i]||{};if(x.lab)return Object.values(v.t||{}).filter(r=>r.ok||r.fail).length;return Math.min(x.n,v.d||0)}
+function envDone(x){try{const d=JSON.parse(localStorage.getItem("env-"+x.env+"-"+x.set)||"null");return d&&d.done||{}}catch(e){return{}}}
+function doneOf(i){const x=PR.st[i],v=S.st[i]||{};if(x.lab)return Object.values(v.t||{}).filter(r=>r.ok||r.fail).length;return Math.min(x.n,Math.max(v.d||0,Object.values(envDone(x)).filter(Boolean).length))}
 function clearEnv(){PR.st.forEach(x=>{if(!x.env)return;const tag="-"+x.env+"-"+x.set;try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("env")&&(k.endsWith(tag)||k.includes(tag+"-")))localStorage.removeItem(k)})}catch(e){}})}
 
 /* ===== екрани ===== */
@@ -211,12 +212,13 @@ function lab(i){const x=PR.st[i];S.st[i]=S.st[i]||{t:{}};S.st[i].t=S.st[i].t||{}
 /* ===== результат ===== */
 function compute(){const mx=PR.st.reduce((s,x)=>s+maxOf(x),0),sc=PR.st.reduce((s,x,i)=>s+scoreOf(i),0),T=(S.t1||Date.now())-S.t0;
   const pen=T>NORM*1.5*60e3?1:0;const g=Math.max(1,Math.min(12,Math.round(12*sc/mx-pen)));
-  const errs=PR.st.reduce((s,x,i)=>s+(x.lab?Object.values((S.st[i]||{}).t||{}).reduce((a,r)=>a+Math.max(0,r.tries-(r.ok?1:0)),0):x.n-doneOf(i)),0);
+  const errs=PR.st.reduce((s,x,i)=>s+(x.lab?Object.values((S.st[i]||{}).t||{}).reduce((a,r)=>a+Math.max(0,r.tries-(r.ok?1:0)),0):(S.fin?x.n-doneOf(i):0)),0);
   return{g,sc:Math.round(sc*10)/10,mx,T,pen,errs}}
 function finish(){S.t1=Date.now();S.fin=true;S.res=compute();save();try{window.confetti&&confetti()}catch(e){}result()}
-function codes(){const out=[];PR.st.forEach((x,i)=>{if(x.lab)x.tasks.forEach((t,j)=>{const r=((S.st[i]||{}).t||{})[j]||{tries:0};out.push("П"+(i+1)+"."+(j+1)+":"+(r.ok?r.tries-1:Math.max(1,r.tries))+(r.ok?"":"н"))});else{const u=x.n-doneOf(i);out.push("П"+(i+1)+":"+u+(u?"н":""))}});return out.join(",")}
+function codes(){const out=[];PR.st.forEach((x,i)=>{if(x.lab)x.tasks.forEach((t,j)=>{const r=((S.st[i]||{}).t||{})[j]||{tries:0};out.push("П"+(i+1)+"."+(j+1)+":"+(r.ok?r.tries-1:r.tries)+(r.ok?"":"н"))});else{const D=envDone(x);for(let j=0;j<x.n;j++)out.push("П"+(i+1)+"."+(j+1)+":"+(D[j]?"0":"0н"))}});return out.join(",")}
 function kontrRow(n,c){const cl=v=>String(v==null?"":v).replace(/[|\n\r]/g," ").trim()||"—";
-  if(!S||!S.fin)return["v1",K+"-"+new Date().getFullYear(),"Підсумковий проєкт · І семестр",cl(c||K),cl(n||(S&&S.name)),1,"проєкт","—","0","—",0,"0 хв 00 с",NORM+" хв","—","не завершено","—"].join("|");
+  if(!S)return["v1",K+"-"+new Date().getFullYear(),"Підсумковий проєкт · І семестр",cl(c||K),cl(n),1,"проєкт","—","0","—",0,"0 хв 00 с",NORM+" хв","—","не завершено","—"].join("|");
+  if(!S.fin){const G=compute();return["v1",K+"-"+new Date().getFullYear(),"Підсумковий проєкт · І семестр · "+PR.name,cl(c||S.cls),cl(n||S.name),1,"проєкт","—",G.sc+" з "+G.mx,Math.round(100*G.sc/G.mx),G.errs,fmt(G.T),NORM+" хв","—","не завершено",codes()].join("|")}
   const G=S.res;return["v1",K+"-"+new Date().getFullYear(),"Підсумковий проєкт · І семестр · "+PR.name,cl(c||S.cls),cl(n||S.name),1,"проєкт",G.g,G.sc+" з "+G.mx,Math.round(100*G.sc/G.mx),G.errs,fmt(G.T),NORM+" хв",G.T<0.3*NORM*60e3?"занадто швидко":(G.pen?"понад норму":"—"),"завершено",codes()].join("|")}
 window.kontrRow=kontrRow;
 function result(){const G=S.res||compute();

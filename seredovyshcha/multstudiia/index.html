@@ -40,6 +40,7 @@ body{font-size:16px}
 .script .blk.on{outline:3px solid #ffd43b;outline-offset:2px}
 .script .blk input{width:3.2em;border:0;border-radius:8px;padding:3px 4px;font:800 13px var(--f-body);text-align:center}
 .script .blk input.t{width:8em;text-align:left}
+.script .blk .mic{background:#fff3;border:0;border-radius:8px;height:24px;min-width:26px;font:800 13px var(--f-body);cursor:pointer;padding:0 4px}.script .blk .mic.on{background:#fff;box-shadow:0 0 0 2px #ffd43b}.tb.rec.on{animation:recP 1s infinite}@keyframes recP{50%{box-shadow:0 0 0 6px #e0313155}}
 .script .blk .x{background:#0003;border:0;color:#fff;border-radius:8px;width:22px;height:22px;font:800 12px var(--f-body);cursor:pointer;padding:0}
 .script .start{background:var(--ev);color:#fff;border-radius:16px 16px 12px 12px;padding:8px 12px;font:800 13px var(--f-body)}
 .script .arr{color:var(--muted);font-weight:800}
@@ -83,7 +84,7 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
   <button class="tb" id="bBg">🌄 Фон</button>
   <button class="tb" id="bCam">🎥 Камера</button>
   <button class="tb" id="bMus">🎵 Музика</button>
-  <button class="tb" id="bHero">🎨 Мій герой</button>
+  <button class="tb" id="bHero">🎨 Мій герой</button><button class="tb" id="bSnd">🎙 Мої звуки</button>
   <button class="tb rec" id="bRec">⏺ Зняти мультик</button>
  </div>
  <div class="screen" id="screen"><canvas id="out" width="1280" height="720" aria-label="Сцена мультфільму"></canvas><div class="hud" id="hud"></div><div class="hint" id="hint">Клацни героя, щоб вибрати. Перетягни — щоб поставити на місце.</div></div>

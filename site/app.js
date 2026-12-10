@@ -97,8 +97,13 @@ function add(){if(document.getElementById("uPj")||document.querySelector("header
  var st=document.createElement("style");st.textContent="@media print{#uPj{display:none!important}}";document.head.appendChild(st);document.body.appendChild(b);if(window.UPROJ)UPROJ.sync()}
 function later(){setTimeout(add,400)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",later);else later()})();
 /* ♿ контраст кнопок кольору класу (WCAG AA): у світлій темі фон трохи темніший, у темній — темний текст */
-(function(){if(document.getElementById("uA11y"))return;var st=document.createElement("style");st.id="uA11y";st.textContent=
-"@media (prefers-color-scheme:light){html:not([data-theme=dark]) nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .btn:not(.ghost){background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}}"+
-"html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .btn:not(.ghost){background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}"+
-"@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is(.btn:not(.ghost),nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is(.btn:not(.ghost),nav.tabs button[aria-selected=true]){color:#12141b}";
+/* лише на сторінках з кольором класу (--class): у середовищах його немає, і правило ховало кнопки (напр. «＋ Правило» в РозумЛабі) */
+(function(){if(document.getElementById("uA11y"))return;
+var cv=function(e){try{return e&&getComputedStyle(e).getPropertyValue("--class").trim()}catch(x){return""}};
+if(!cv(document.documentElement)&&!cv(document.body))return;
+var B=".btn:not(.ghost):not(.g)";
+var st=document.createElement("style");st.id="uA11y";st.textContent=
+"@media (prefers-color-scheme:light){html:not([data-theme=dark]) nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}}"+
+"html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}"+
+"@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}";
 (document.head||document.documentElement).appendChild(st)})();

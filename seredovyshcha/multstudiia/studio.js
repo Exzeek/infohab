@@ -332,7 +332,7 @@ function card(kind,k){const t=D.title||"Мій мультик",au=recording&&rec
  if(kind==="title"){octx.font="800 30px Nunito, sans-serif";octx.fillText("🎬 МультСтудія представляє",W/2,H/2-110);octx.font="800 76px Unbounded, Nunito, sans-serif";wrapT(t,22).forEach((l,i,a)=>octx.fillText(l,W/2,H/2-(a.length-1)*44+i*88));if(au){octx.font="700 32px Nunito, sans-serif";octx.fillText("Режисер: "+au,W/2,H/2+130)}}
  else{octx.font="800 84px Unbounded, Nunito, sans-serif";octx.fillText("Кінець",W/2,H/2-40);octx.font="700 30px Nunito, sans-serif";octx.fillText((au?au+" · ":"")+"знято в МультСтудії 3D",W/2,H/2+50);octx.font="700 24px Nunito, sans-serif";octx.globalAlpha=k*.8;octx.fillText("urokinfo.com.ua",W/2,H/2+100)}
  octx.restore()}
-function render(){const t=(performance.now()-clock0)/1000;
+function render(){if(!D){requestAnimationFrame(render);return}const t=(performance.now()-clock0)/1000;
  stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));
  const says=[];let ph=null;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
@@ -552,11 +552,34 @@ const SETS={
 };
 
 /* ---------- старт ---------- */
-function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();
+function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();setup(k==="m4"?"fr":"dir")}
+function setup(m0){
  THUMBS.length=0;for(const[id,o]of ACTORS){scene.remove(o.P.root);scene.remove(o.G.root)}ACTORS.clear();for(const k in HTEX)delete HTEX[k];if(!D.heroes)D.heroes=[];if(!D.sounds)D.sounds=[];if(D.hero&&!D.heroes.length){const id=D.nid++;D.heroes.push({id,name:"Мій герой",img:D.hero});D.actors.forEach(a=>{if(a.kind==="hero"&&!a.hero)a.hero=id})}D.hero=null;
  shownBg=null;(D.frames||[]).forEach(f=>{if(!f.bg)f.bg=D.bg;if(!f.cam)f.cam=D.cam});useBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);
- sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(k==="m4"?"fr":"dir");$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;hud()}
+ sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;hud()}
 drawPal();drawPad();
-KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+const VIEW=new URLSearchParams(location.search).get("view");
+if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+/* ---------- галерея: надіслати мультик ---------- */
+function galData(){const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;C.actors.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"}));return{v:1,mode,D:C}}
+function galGet(){if(!D.actors.length){KIT.toast("Спершу додай героя й зроби мультик");return null}
+ if(mode==="fr"&&D.frames.length<2){KIT.toast("Зніми хоча б 2 кадри 📸");return null}
+ if(mode==="dir"&&!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Склади героям програму з блоків");return null}
+ stopPlay(false);if(mode==="fr"&&D.frames.length)showFrame(Math.min(D.frames.length-1,Math.max(0,curFrame)),true);
+ return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r({env:"mult",envName:"МультСтудія 3D",title:D.title,img:out,data:galData(),note:(D.sounds||[]).length?"Записаний голос у галерею не потрапляє — лише бульбашки й звуки.":"",onSent(){L.gal=(L.gal||0)+1;save()}}))))}
+function galBtn(){const host=$("#bRec");if(!host||!window.GAL||$("#bGal"))return;const b=GAL.button(null,galGet);b.id="bGal";b.className="tb";host.after(b)}
+if(!VIEW){if(window.GAL)galBtn();else{const t=setInterval(()=>{if(window.GAL){clearInterval(t);galBtn()}},300);setTimeout(()=>clearInterval(t),15000)}}
+/* ---------- перегляд мультика з галереї (?view=id) ---------- */
+async function viewer(id){document.documentElement.classList.add("ms-view");KIT.store=KIT.touch=KIT.refresh=()=>{};
+ const sc=$("#screen");sc.insertAdjacentHTML("beforeend",`<div class="vwo" id="vwo"><div class="vwc"><div class="vwi">🎬</div><h2 id="vwT">Завантажую мультик…</h2><p id="vwM"></p><button class="tb play" id="vwP" disabled>▶ Дивитись</button></div></div>`);
+ const ok=await new Promise(r=>{let n=0;const t=setInterval(()=>{if(window.LIVE){clearInterval(t);r(true)}else if(++n>80){clearInterval(t);r(false)}},100);if(!document.getElementById("liveJs")){const s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";document.head.appendChild(s)}});
+ let rec=null,meta=null;try{if(!ok)throw 0;const q=id.startsWith("q:"),k=q?id.slice(2):id;rec=await LIVE.api(q?"gal/q/"+k:"gal/d/"+k);meta=q?rec:await LIVE.api("gal/p/"+k)}catch(e){}
+ if(!rec||!rec.data){$("#vwT").textContent="Мультик не знайдено 😢";return}
+ let obj;try{obj=JSON.parse(rec.data)}catch(e){$("#vwT").textContent="Мультик пошкоджено";return}
+ D=obj.D;L=freshL();if(!D.sounds)D.sounds=[];setup(obj.mode==="fr"?"fr":"dir");
+ $("#vwT").textContent=(meta&&meta.t)||D.title||"Мультик";$("#vwM").textContent=meta?meta.by+" · "+meta.cls:"";
+ const go=()=>{$("#vwo").hidden=true;ac();if(obj.mode==="fr")playFrames(3);else play();const t=setInterval(()=>{if(!playing){clearInterval(t);$("#vwo").hidden=false;$("#vwP").textContent="↻ Ще раз"}},300)};
+ $("#vwP").disabled=false;$("#vwP").onclick=go;
+ if(obj.mode==="fr"&&D.frames.length)showFrame(0,true)}
 requestAnimationFrame(render);
 window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay};

@@ -174,3 +174,8 @@ function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(fre
 KIT.start({id:"fotolab",title:"ФотоЛаб",sub:"фотостудія і пікселі",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)}});
 requestAnimationFrame(loop);
 window.__FL={get D(){return D},get L(){return L},snap,showTab,get SH(){return SH}};
+/* ---------- галерея ---------- */
+function galPhoto(){renderer.render(scene,camera);const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(renderer.domElement,0,0);return{env:"foto",envName:"ФотоЛаб",title:"",img:c}}
+function galArt(){const n=D.artN,cells=Object.keys(D.art).filter(k=>k.startsWith(n+":")&&D.art[k]&&D.art[k]!=="#ffffff").length;if(cells<6){KIT.toast("Спершу намалюй піксель-арт ✏️");return null}
+ const k=Math.floor(768/n),c=document.createElement("canvas");c.width=c.height=n*k;const x=c.getContext("2d");for(let i=0;i<n*n;i++){x.fillStyle=D.art[n+":"+i]||"#ffffff";x.fillRect((i%n)*k,(i/n|0)*k,k,k)}return{env:"pix",envName:"ФотоЛаб",title:"",img:c}}
+(window.GALQ=window.GALQ||[]).push(()=>{GAL.button($("#snap").parentNode,galPhoto,"🖼 Фото в галерею").className="tb";GAL.button($("#aDl").parentNode,galArt).className="tb"});

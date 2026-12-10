@@ -36,7 +36,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
 /*a11y*/@media (prefers-color-scheme:dark){button.p{color:#120a2e}main a{color:#b197fc}}
 /* WCAG-AA контраст */@media (prefers-color-scheme:dark){button.p{color:#12141b}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
-<h1>📡 Пульт уроку</h1><p class="mut">Учні входять за кодом на телефоні чи комп'ютері, ви даєте завдання всьому класу й бачите прогрес кожного наживо. Реєстрація не потрібна.</p>
+<h1>📡 Пульт уроку</h1><a id="galQ" href="/galereia/#vchytel" style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px;padding:7px 14px;border-radius:999px;background:#7048e81a;border:1px solid #7048e855;font-weight:800;text-decoration:none">🖼 Галерея робіт учнів<span id="galN"></span></a><p class="mut">Учні входять за кодом на телефоні чи комп'ютері, ви даєте завдання всьому класу й бачите прогрес кожного наживо. Реєстрація не потрібна.</p>
 <div class="card" id="start"><label><b>Клас / група (необов'язково)</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б"></label>
 <div id="impl" hidden class="mut"></div><p class="mut" style="margin:0;font-size:14px">🔒 Учні вписують лише ім'я й першу літеру прізвища. Прогрес бачите тільки ви; після «Завершити урок» він видаляється, а незавершені уроки видаляються через добу. <a href="/dani/">Детальніше</a></p><button class="p" id="new">▶ Почати урок</button><div class="err" id="e1"></div><details id="hwbox" style="border-top:1px dashed var(--line);padding-top:10px"><summary>📚 Задати як домашнє завдання</summary><p class="mut" style="font-size:14px;margin:6px 0">Учні виконують удома за посиланням до вказаної дати. Ви бачите прогрес, оцінки й типові помилки класу; після терміну нові результати не приймаються. Дані зберігаються ще 7 днів після терміну.</p><div class="row"><label>Здати до <input type="date" id="due"></label><button class="p" id="newhw">📚 Створити домашнє</button></div></details><div id="hwlist"></div>
 <p class="mut" style="margin:0">Зібрати урок з кількох завдань зручно в <a href="/konstruktor/">Конструкторі</a> (кнопка «📡 Провести наживо»), або додайте завдання тут після старту. Учні відкривають <b>urokinfo.com.ua/klas</b> або вводять 5-значний код у полі «Код» угорі будь-якої сторінки.</p></div>
@@ -218,5 +218,8 @@ function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",n
  .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
 if(P&&P.code)resume(0);
 </script>
-<script src="/site/nav.js" defer></script>
+<script src="/site/nav.js" defer>
+/* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
+setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q").then(q=>{const n=Object.keys(q||{}).length;if(n){const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
+</script>
 </body></html>

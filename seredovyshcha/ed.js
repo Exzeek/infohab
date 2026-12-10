@@ -48,7 +48,7 @@ function ui(){const h=`<div class="ed">
   <button data-a="group" title="Згрупувати (2+ об'єкти)">⧉ Групувати</button><button data-a="ungroup">Розгрупувати</button>
   <span class="sep"></span><span class="al">${[["l","⇤","ліворуч"],["c","⇔","по центру"],["r","⇥","праворуч"],["t","⤒","вгору"],["m","⇕","посередині"],["b","⤓","донизу"],["dh","↔","розподілити по горизонталі"],["dv","↕","розподілити по вертикалі"]].map(a=>`<button data-al="${a[0]}" title="Вирівняти: ${a[2]}">${a[1]}</button>`).join("")}</span>
   <span class="sep"></span><button data-a="dup" title="Дублювати">⧉ Копія</button><button data-a="del" title="Видалити">🗑</button><button data-a="undo" title="Скасувати">↩️</button>
-  <span class="sp"></span>${C.proto?`<button data-a="preview" class="pri">▶ Перегляд</button>`:""}<button data-a="png" class="pri">⬇ PNG</button></div>
+  <span class="sp"></span>${C.proto?`<button data-a="preview" class="pri">▶ Перегляд</button>`:""}${C.gallery?`<button data-a="gal">🖼 У галерею</button>`:""}<button data-a="png" class="pri">⬇ PNG</button></div>
  <div class="ebody"><div class="epages" id="ePages"></div><div class="ecan" id="eCan"></div><div class="eside"><div class="eprops" id="eProps"></div><div class="elayers"><h4>Шари</h4><ul id="eLayers"></ul></div></div></div></div>
  <div class="eprev" id="ePrev"><div id="ePrevBox"></div><button class="btn" data-a="closeprev">✕ Закрити перегляд</button></div>
  <div class="edlg" id="eDlg"><div id="eDlgBox"></div></div>`;
@@ -104,6 +104,7 @@ function onClick(e){const t=e.target;
  if(A==="undo"){if(!hist.length){C.toast("Немає що скасовувати");return}D=JSON.parse(hist.pop());ED.D=D;sel=[];commit()}
  if(A==="addpage"){snap();const f=C.pageFormat||{w:P().w,h:P().h};D.pages.push({id:"p"+nid(),name:(C.pageWord||"Сторінка")+" "+(D.pages.length+1),w:f.w,h:f.h,bg:"#ffffff",objs:[],notes:""});pg=D.pages.length-1;sel=[];commit()}
  if(A==="png")exportPNG();
+ if(A==="gal")galSend();
  if(A==="preview")preview(pg);if(A==="closeprev"){$("#ePrev").classList.remove("on")}
  if(A==="imgpick"||A==="framepick")pickImg(selO()[0]);
  if(A==="badd"){const c=$("#bNew").value;if(!D.brand.colors.includes(c))D.brand.colors.push(c);commit()}
@@ -161,6 +162,9 @@ addEventListener("keydown",e=>{if(!C||$("#ePrev").classList.contains("on")||/INP
 function preview(i){const p=D.pages[i];D.log.visited=D.log.visited||[];if(!D.log.visited.includes(p.id))D.log.visited.push(p.id);D.log.preview=(D.log.preview||0)+1;onChange(D);
  $("#ePrevBox").innerHTML=pageSVG(p,true);$("#ePrev").classList.add("on");$("#ePrevBox").onclick=e=>{const l=e.target.closest("[data-link]");if(l){const j=D.pages.findIndex(q=>q.id===l.dataset.link);if(j>=0)preview(j)}}}
 /* ---------- експорт ---------- */
+function galSend(){const p=P();if(!p.objs.length){C.toast("Спершу створи дизайн");return}if(!window.GAL){C.toast("Галерея ще завантажується…");return}
+ const img=new Image();img.onload=()=>{const k=Math.min(2,1600/Math.max(p.w,p.h)),c=document.createElement("canvas");c.width=Math.round(p.w*k);c.height=Math.round(p.h*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);GAL.open({env:"design",envName:C.galName||"ДизайнЛаб",title:"",img:c})};
+ img.onerror=()=>C.toast("Не вдалося підготувати зображення");img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(pageSVG(p))}
 function exportPNG(){const p=P(),s=pageSVG(p),img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=p.w;c.height=p.h;c.getContext("2d").drawImage(img,0,0);
   const a=document.createElement("a");a.download=(p.name||"дизайн")+".png";a.href=c.toDataURL("image/png");a.click();D.log.png=(D.log.png||0)+1;onChange(D);C.toast("PNG збережено")};
  img.onerror=()=>{D.log.png=(D.log.png||0)+1;onChange(D);C.toast("Збережено")};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)}

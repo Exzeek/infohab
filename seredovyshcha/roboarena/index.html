@@ -56,6 +56,9 @@ body{font-size:16px}
 .rival{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
 .rival label{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;font:800 13px var(--f-body);cursor:pointer;background:var(--bg)}
 .note{font:600 13px var(--f-body);color:var(--muted)}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding:6px 2px;align-items:center}.rd{display:flex;flex-direction:column;gap:10px;min-width:190px}.rd h4{margin:0;font:800 14px Unbounded,var(--f-body);color:var(--muted)}
+.mt{border:2px solid var(--line);border-radius:14px;padding:6px 8px;background:var(--bg);font:800 14px var(--f-body);display:flex;flex-direction:column;gap:3px}.mt.nx{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.mt .win{color:var(--ink)}.mt .out{opacity:.45;text-decoration:line-through}.champ{font:800 22px Unbounded,var(--f-body);text-align:center;padding:10px;border-radius:16px;background:linear-gradient(135deg,#fff3bf,#ffe066);color:#5c3c00;margin:6px 0}
 .res table{width:100%;border-collapse:collapse}.res td,.res th{padding:6px;border-bottom:1px solid var(--line);font:700 14px var(--f-body);text-align:left}.res tr.me{background:color-mix(in srgb,#ffd43b 25%,transparent)}
 dialog.md{border:0;border-radius:24px;padding:0;max-width:min(96vw,760px);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
@@ -87,7 +90,7 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
  <section id="pArena" hidden>
   <div class="panel"><h3>⚔️ Режим бою</h3><div class="modes" id="modes"></div>
    <p class="note" style="margin:10px 0 4px">Суперники (до 7):</p><div class="rival" id="rival"></div>
-   <div class="row" style="margin-top:10px"><button class="tb fight" id="go">⚔️ У бій! (3 хв)</button><button class="tb" id="go1">⚡ Швидкий бій (1 хв)</button><button class="tb" id="rec">⏺ Записати бій</button><button class="tb" id="share">📤 В арену класу</button></div>
+   <div class="row" style="margin-top:10px"><button class="tb fight" id="go">⚔️ У бій! (3 хв)</button><button class="tb" id="go1">⚡ Швидкий бій (1 хв)</button><button class="tb" id="tour">🏆 Турнір</button><button class="tb" id="rec">⏺ Записати бій</button><button class="tb" id="share">📤 В арену класу</button></div>
    <p class="note" id="clsNote" style="margin:6px 0 0"></p></div>
  </section>
  <section id="pFight" hidden>
@@ -95,6 +98,7 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
   <div class="panel" style="margin-top:8px"><h3 style="font-size:15px">🧠 Зараз мій робот виконує:</h3><div id="liveRule" class="note">—</div></div>
  </section>
  <section id="pRes" class="panel res" hidden></section>
+ <section id="pTour" class="panel" hidden></section>
 </div>
 </main>
 <dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>

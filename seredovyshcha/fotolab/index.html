@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ФотоЛаб</title>
+<meta name="description" content="3D-фотостудія: світло, фон, ракурс, експозиція й гістограма. Зніми фото з різною роздільністю, збільш до пікселів, подивись RGB-код і двійковий запис кольору…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/fotolab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ФотоЛаб — як фото стає числами"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#e8590c}
+@media (prefers-color-scheme:dark){:root{--acc:#ff922b}}
+body{font-size:16px}[hidden]{display:none!important}
+.fl{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1200px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:800 15px var(--f-body);cursor:pointer;min-height:44px}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{border-color:var(--acc)}.tb[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
+.shot{background:linear-gradient(135deg,#e8590c,#f59f00);color:#fff;border-color:transparent;box-shadow:0 6px 18px #e8590c55;font-size:16px;padding:10px 20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
+@media (max-width:900px){.ws{grid-template-columns:1fr}}
+.screen{position:relative;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 10px 30px #0003,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%}
+.screen canvas{width:100%;height:100%;display:block}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px}
+.panel h3{margin:0 0 8px;font:800 15px Unbounded,var(--f-body)}
+.ctl{display:grid;grid-template-columns:118px 1fr 44px;gap:6px;align-items:center;margin:5px 0;font:800 13px var(--f-body)}
+.ctl input[type=range]{width:100%}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.chips button{border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:800 13px var(--f-body);padding:5px 9px;cursor:pointer;min-height:36px}
+.chips button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--bg))}
+.sw{display:inline-block;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+#hist{width:100%;height:70px;display:block;border-radius:10px;background:#1b1e28}
+.warn{font:800 13px var(--f-body);min-height:1.3em}
+.film{display:flex;gap:6px;overflow-x:auto;padding:4px 2px}.film button{flex:none;border:3px solid var(--line);border-radius:10px;padding:0;background:#000;cursor:pointer;width:112px;aspect-ratio:16/9;overflow:hidden;position:relative}
+.film button img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}.film button b{position:absolute;left:4px;bottom:2px;color:#fff;font:800 11px var(--f-body);text-shadow:0 1px 3px #000}
+.film button.on{border-color:var(--acc)}
+.pxwrap{position:relative;border-radius:18px;overflow:hidden;background:#222 repeating-conic-gradient(#2b2b2b 0 25%,#222 0 50%) 0 0/16px 16px;aspect-ratio:16/9;touch-action:none;cursor:crosshair}
+.pxwrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.info{font:700 14px/1.6 var(--f-body)}.info code{font:700 13px "JetBrains Mono",monospace;background:var(--bg);padding:1px 5px;border-radius:6px}
+.big{font:800 22px Unbounded,var(--f-body)}
+.bits{font:700 13px "JetBrains Mono",monospace;word-break:break-all}
+.art{display:grid;gap:2px;background:var(--line);padding:2px;border-radius:10px;touch-action:none;user-select:none;max-width:420px;width:100%;aspect-ratio:1}
+.art div{background:#fff;cursor:pointer}
+.ref{display:grid;gap:1px;width:96px;aspect-ratio:1;background:var(--line);padding:1px;border-radius:6px}
+.note{font:600 13px var(--f-body);color:var(--muted)}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app">
+<div class="fl">
+ <div class="tabs"><button class="tab" data-t="studio" aria-pressed="true">📸 Студія</button><button class="tab" data-t="pix" aria-pressed="false">🔍 Пікселі</button><button class="tab" data-t="art" aria-pressed="false">✏️ Піксель-арт</button></div>
+ <section id="tStudio" class="ws">
+  <div><div class="screen"><canvas id="out" width="1280" height="720" aria-label="Видошукач фотокамери"></canvas></div>
+   <div class="row" style="margin-top:8px"><span class="note">Роздільність:</span><div class="chips" id="res"></div></div>
+   <div class="row" style="margin-top:6px"><button class="tb shot" id="snap">📸 Зняти</button><button class="tb" id="thirds" aria-pressed="false">#️⃣ Сітка третин</button><span class="note" id="snapInfo"></span></div>
+   <div class="film" id="film" style="margin-top:6px"></div></div>
+  <div class="panel"><h3>💡 Світло й камера</h3>
+   <p class="note" style="margin:0 0 4px">Хто позує:</p><div class="chips" id="subj"></div>
+   <p class="note" style="margin:8px 0 4px">Фон:</p><div class="row" id="bgc"></div>
+   <div class="ctl"><span>☀️ Основне світло</span><input type="range" id="key" min="0" max="10" step="0.5"><b id="keyV"></b></div>
+   <div class="ctl"><span>↔️ Звідки світить</span><input type="range" id="keyA" min="-90" max="90" step="5"><b id="keyAV"></b></div>
+   <p class="note" style="margin:4px 0">Колір світла:</p><div class="chips" id="gel"></div>
+   <div class="row" style="margin:6px 0"><label class="note"><input type="checkbox" id="fill"> 🔦 Заповнювальне</label><label class="note"><input type="checkbox" id="rim"> ✨ Контурне ззаду</label></div>
+   <div class="ctl"><span>🎚 Експозиція</span><input type="range" id="exp" min="0.2" max="3" step="0.1"><b id="expV"></b></div>
+   <div class="ctl"><span>🔭 Зум</span><input type="range" id="zoom" min="18" max="60" step="1"><b id="zoomV"></b></div>
+   <div class="ctl"><span>🔄 Ракурс</span><input type="range" id="orb" min="-70" max="70" step="5"><b id="orbV"></b></div>
+   <div class="ctl"><span>↕️ Висота</span><input type="range" id="hgt" min="0.4" max="4" step="0.1"><b id="hgtV"></b></div>
+   <div class="ctl"><span>📐 Кадр ↔</span><input type="range" id="fx" min="-1.6" max="1.6" step="0.1"><b id="fxV"></b></div>
+   <div class="ctl"><span>📐 Кадр ↕</span><input type="range" id="fy" min="-1" max="1" step="0.1"><b id="fyV"></b></div>
+   <p class="note" style="margin:6px 0 2px">Гістограма яскравості:</p><canvas id="hist" width="256" height="70"></canvas><div class="warn" id="hw"></div>
+  </div>
+ </section>
+ <section id="tPix" class="ws" hidden>
+  <div><div class="pxwrap" id="pxw"><canvas id="px" aria-label="Збільшене фото з пікселями"></canvas></div>
+   <div class="row" style="margin-top:8px"><span class="note">Збільшення:</span><input type="range" id="pz" min="1" max="40" step="1" value="1" style="flex:1;max-width:320px"><b id="pzV">×1</b><button class="tb" id="grid" aria-pressed="true">▦ Сітка пікселів</button><button class="tb" id="dl">⬇ Зберегти фото</button></div>
+   <div class="row" style="margin-top:6px"><span class="note">Глибина кольору:</span><div class="chips" id="depth"></div></div>
+   <div class="film" id="film2" style="margin-top:6px"></div></div>
+  <div class="panel"><h3>🔬 Піксель під лупою</h3><div class="info" id="pinfo">Клацни будь-який піксель на фото.</div>
+   <h3 style="margin-top:12px">💾 Розмір файлу</h3><div class="info" id="fsize"></div></div>
+ </section>
+ <section id="tArt" class="ws" hidden>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="artT">✏️ Піксель-арт</h3><div class="chips" id="asz"></div></div>
+   <div class="art" id="art"></div>
+   <div class="row" style="margin-top:8px"><button class="tb" id="aClr">🗑 Очистити</button><button class="tb" id="aFill">🪣 Заливка: <span id="aFillV">ні</span></button><button class="tb" id="aDl">⬇ Зберегти</button></div></div>
+  <div class="panel"><h3>🎨 Колір пензлика</h3><div class="row" id="apal"></div>
+   <div class="ctl"><span style="color:#e03131">R червоний</span><input type="range" id="cR" min="0" max="255"><b id="cRV"></b></div>
+   <div class="ctl"><span style="color:#2f9e44">G зелений</span><input type="range" id="cG" min="0" max="255"><b id="cGV"></b></div>
+   <div class="ctl"><span style="color:#1c7ed6">B синій</span><input type="range" id="cB" min="0" max="255"><b id="cBV"></b></div>
+   <div class="row"><span id="cSw" style="width:54px;height:54px;border-radius:12px;border:2px solid var(--line)"></span><div class="info">HEX <code id="cHex"></code><br><span class="bits" id="cBin"></span></div></div>
+   <div id="refBox" style="margin-top:10px"></div></div>
+ </section>
+</div>
+</main>
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="../kit.js"></script>
+<script type="module" src="foto.js"></script>
+</body></html>

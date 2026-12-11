@@ -44,15 +44,17 @@ def seob(aid, h):
 def plural(n, a, b, c):
     n = abs(n); return a if n % 10 == 1 and n % 100 != 11 else (b if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else c)
 
-CSS = '''<style>:root{--bg:#f7f7fb;--fg:#1d1d2b;--mut:#62657a;--card:#fff;--line:#e3e4ee;--acc:#5b3cc4;--ok:#2b8a3e}@media(prefers-color-scheme:dark){:root{--bg:#14141c;--fg:#ececf3;--mut:#a3a6ba;--card:#1d1d28;--line:#2e2f3d;--acc:#a58cff;--ok:#69db7c}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}main{max-width:900px;margin:auto;padding:18px 16px 48px}
-nav.bc{font-size:14px;color:var(--mut)}nav.bc a{color:var(--acc)}h1{font:800 clamp(22px,4vw,30px)/1.25 Unbounded,system-ui,sans-serif;margin:10px 0 8px}h2{font:800 19px/1.3 Unbounded,system-ui,sans-serif;margin:28px 0 8px}
-p.lead{color:var(--mut);max-width:72ch}a{color:var(--acc)}.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.facts span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.btn{display:inline-block;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-weight:700}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin:8px 0}table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}table.plan td:first-child{white-space:nowrap;font-weight:800;color:var(--acc);width:70px}
-ul.ok{list-style:none;padding:0;margin:4px 0}ul.ok li{padding-left:24px;position:relative;margin:3px 0}ul.ok li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:800}.cd{font:700 13px "JetBrains Mono",monospace;color:var(--mut);margin-left:6px}
-ol.q li{margin:10px 0}ol.q .o{color:var(--mut);font-size:15px}details summary{cursor:pointer;color:var(--mut);font-size:14px}.nx{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px}
-.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 6px}footer{margin-top:36px;font-size:14px;color:var(--mut)}</style>'''
+from ih_style import BASE, cvars
+CSS = BASE + '''<style>.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.facts span{background:var(--surface-2);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:800}.btn:hover{border-color:var(--c)}.btn.p{background:var(--c);border-color:var(--c);color:#fff}
+table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}table.plan tr:last-child td{border-bottom:0}table.plan td:first-child{white-space:nowrap;font:700 13px "JetBrains Mono",monospace;color:var(--c);width:84px;padding-top:10px}
+ul.ok{list-style:none;padding:0;margin:4px 0}ul.ok li{padding-left:26px;position:relative;margin:4px 0}ul.ok li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:800}
+ul.mt{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}ul.mt li{padding:9px 14px;border-bottom:1px dashed var(--line)}ul.mt li:last-child{border-bottom:0}ul.mt a{font-weight:700;text-decoration:none}ul.mt a:hover{text-decoration:underline}
+.cd{font:700 12px "JetBrains Mono",ui-monospace,monospace;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);margin-left:6px;white-space:nowrap}
+ol.q{padding-left:22px}ol.q li{margin:10px 0}ol.q .o{color:var(--muted);font-size:15px}details summary{cursor:pointer;color:var(--c);font-size:14px;font-weight:700}
+.nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px}.nx a{font-weight:700;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.faq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 10px}.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 6px;color:var(--muted)}p.nt{font-size:14px;color:var(--muted)}
+@media(max-width:640px){.btn{padding:9px 12px;font-size:15px}table.plan td:first-child{width:70px}}</style>'''
 
 made = []
 for ks, secs in KTP.items():
@@ -94,7 +96,7 @@ for ks, secs in KTP.items():
             desc = f'Готовий урок «{title}» з інформатики для {k} класу НУШ (Біос, розділ {r}, тема {num}{", с. " + p if p else ""}): план на 45 хв, інтерактивні вправи, місія, тренажер і презентація. Без реєстрації.'
             if len(desc) > 160: desc = desc[:159].rsplit(' ', 1)[0] + '…'
             lead = (f'Розділ {r} «{E(secname)}», тема {num}' + (f', підручник Біос с. {E(p)}' if p else '') + '. ' + E(story))
-            facts = [f'{k} клас', f'Розділ {r}', f'Тема {num}'] + ([f'Підручник с. {p}'] if p else []) + ['45 хв', 'без реєстрації'] + ([f'код {code}'] if code else [])
+            facts = ([f'Підручник с. {p}'] if p else []) + ['45 хв', 'без реєстрації'] + ([f'код {code}'] if code else [])
             # план уроку
             plan = [('0–5 хв', f'Розминка: {len(L.get("warm", [])) or 3} питання на повторення попередніх тем (без оцінки). Учні входять за кодом <b>{E(code)}</b> на urokinfo.com.ua.'),
                     ('5–12 хв', 'Нове: картки з поняттями' + (f' ({", ".join(E(t) for t in terms[:4])}…)' if terms else '') + (' і презентація на екрані.' if slides else '.')),
@@ -124,11 +126,11 @@ for ks, secs in KTP.items():
                 s = f'<a href="/ktp/{kk}/{a}/">{SHORT[a]}, {kk} клас</a>: «{E(tt)}»'
                 if s not in al: al.append(s)
             # ---- HTML
-            body = f'<div class="facts">' + ''.join(f'<span>{E(x)}</span>' for x in facts) + '</div>'
-            body += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={READY[aid]}&go=1">📡 Провести наживо (готовий урок 45 хв)</a><a class="btn" href="/konstruktor/#r={READY[aid]}">🧩 Змінити план у Конструкторі</a>' if aid in READY else f'<a class="btn" href="/pult/">📡 Провести через Пульт</a>') + '</div>'
-            body += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
+            hero = f'<div class="facts">' + ''.join(f'<span>{E(x)}</span>' for x in facts) + '</div>'
+            hero += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={READY[aid]}&go=1">📡 Провести наживо (готовий урок 45 хв)</a><a class="btn" href="/konstruktor/#r={READY[aid]}">🧩 Змінити план у Конструкторі</a>' if aid in READY else f'<a class="btn" href="/pult/">📡 Провести через Пульт</a>') + '</div>'
+            hero += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
                      + f'<button type="button" class="col" data-u="{B}{path_for(k, r, num)}" data-t="{E(title)}">👩‍🏫 Надіслати колезі</button></span></div>')
-            body += '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
+            body = '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
             mats = [f'<li><a href="/a/{aid}/">Інтерактивний урок «{E(title)}»</a><span class="cd">{E(code)}</span></li>']
@@ -137,13 +139,13 @@ for ks, secs in KTP.items():
             mats += [f'<li><a href="{E(g["u"])}">{E(g["l"])}</a> — гра на великий екран для повторення розділу</li>' for g in games[:1]]
             mats += [f'<li><a href="{E(e["u"])}">Також у розділі: {E(e["l"])}</a><span class="cd">{E(e["c"])}</span></li>' for e in sec_env[:3]]
             mats += [f'<li><a href="{E(x["u"])}">Практичний проєкт розділу: {E(x["l"])}</a><span class="cd">{E(x.get("c",""))}</span></li>' for x in sec.get('proj', [])[:1]]
-            body += '<h2>Матеріали до уроку</h2><ul>' + ''.join(mats) + '</ul><p style="font-size:14px;color:var(--mut)">Код біля матеріалу учні вводять на головній urokinfo.com.ua — і одразу потрапляють на потрібну сторінку. Можна задати й як домашнє завдання з терміном здачі через Пульт.</p>'
+            body += '<h2>Матеріали до уроку</h2><ul class="mt">' + ''.join(mats) + '</ul><p class="nt">Код біля матеріалу учні вводять на головній urokinfo.com.ua — і одразу потрапляють на потрібну сторінку. Можна задати й як домашнє завдання з терміном здачі через Пульт.</p>'
             if qs:
                 body += '<h2>Приклади завдань з уроку</h2><p style="color:var(--mut);font-size:15px">У самому уроці вправи щоразу інші: змінюються варіанти, порядок і числа.</p><ol class="q">'
                 for q, o, a in qs:
                     body += f'<li>{E(q)}' + (f'<div class="o">{" · ".join(E(x) for x in o)}</div>' if o else '') + f'<details><summary>Відповідь</summary>{E(a)}</details></li>'
                 body += '</ol>'
-            if concepts: body += '<h2>Ключові поняття</h2><ul>' + ''.join(f'<li>{c}</li>' for c in concepts) + '</ul>'
+            if concepts: body += '<h2>Ключові поняття</h2><ul class="mt">' + ''.join(f'<li>{c}</li>' for c in concepts) + '</ul>'
             if al: body += '<h2>Працюєте за іншою програмою?</h2><p>Цей урок підходить до тем:</p><ul>' + ''.join(f'<li>{x}</li>' for x in al[:6]) + '</ul>'
             faq = [(f'Чи потрібна учням реєстрація для уроку «{title}»?', f'Ні. Учні відкривають urokinfo.com.ua, вводять код {code} і працюють у браузері на телефоні чи комп\'ютері. Акаунти не потрібні.'),
                    ('Як побачити результати учнів?', 'Запустіть Пульт і дайте учням код класу: результати кожного з’являються наживо, з помилками за кожним завданням. Без Пульта учень може натиснути «Надіслати вчителю».'),
@@ -167,7 +169,7 @@ for ks, secs in KTP.items():
             h = f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(ttl)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA"><meta property="og:title" content="{E(ttl)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
-{"".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}{CSS}</head><body><main><nav class="bc">{bc}</nav><h1>{E(h1)}</h1><p class="lead">{lead}</p>{body}
+{"".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}{CSS}{cvars(k)}</head><body><main><nav class="bc">{bc}</nav><header class="hero"><span class="badge">{k} клас · розділ {r} · тема {num}</span><h1>{E(h1)}</h1><p class="lead">{lead}</p>{hero}</header>{body}
 <footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками «Біос». <a href="/{k}-klas/rozdil-{r}/">Усі теми розділу</a> · <a href="/ktp/{k}/">КТП {k} клас</a> · <a href="/tema/">Теми</a> · <a href="/">Головна</a></footer></main><script src="/site/share.js" defer></script><script src="/site/nav.js" defer></script></body></html>'''
             os.makedirs(ROOT + path, exist_ok=True)
             open(ROOT + path + 'index.html', 'w', encoding='utf-8').write(h)

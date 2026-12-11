@@ -42,15 +42,14 @@ def items_for(rx):
     txt=x['ti']+(' '+x.get('l','') if x['y']=='island' else '')
     if R.search(txt): out.append(x)
   return out
-CSS='''<style>:root{--bg:#f7f7fb;--fg:#1d1d2b;--mut:#62657a;--card:#fff;--line:#e3e4ee;--acc:#5b3cc4}@media(prefers-color-scheme:dark){:root{--bg:#14141c;--fg:#ececf3;--mut:#a3a6ba;--card:#1d1d28;--line:#2e2f3d;--acc:#a58cff}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}main{max-width:900px;margin:auto;padding:18px 16px 48px}
-nav.bc{font-size:14px;color:var(--mut)}nav.bc a{color:var(--acc)}h1{font:800 clamp(22px,4vw,30px)/1.2 Unbounded,system-ui,sans-serif;margin:10px 0 8px}h2{font:800 19px Unbounded,system-ui,sans-serif;margin:26px 0 8px}
-p.lead{color:var(--mut);max-width:70ch}a{color:var(--acc)}.cl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cl a{padding:4px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:14px}.cl a.on{border-color:var(--acc);color:var(--acc);font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:8px 0}ul.r{list-style:none;margin:0;padding:0}ul.r li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}ul.r li:last-child{border:0}
-.k{display:inline-block;min-width:84px;font-size:12px;color:var(--mut)}.cd{margin-left:auto;font:700 13px "JetBrains Mono",monospace;color:var(--mut)}.sm{display:block;width:100%;font-size:13px;color:var(--mut);padding-left:92px}
-.t{font-size:11px;padding:1px 6px;border-radius:6px;background:#ffb02033}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.tc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--fg)}.tc:hover{border-color:var(--acc)}.tc b{display:block}.tc small{color:var(--mut)}
-footer{margin-top:36px;font-size:14px;color:var(--mut)}@media(max-width:520px){.sm{padding-left:0}.k{min-width:0}}</style>'''
-def page(path,title,desc,h1,lead,body,crumbs,extra_ld=None):
+from ih_style import BASE, KC
+CSS=BASE+'<style>'+''.join(f'.c{k}{{--c:{v[0]}}}' for k,v in KC.items())+'@media(prefers-color-scheme:dark){'+''.join(f'.c{k}{{--c:{v[1]}}}' for k,v in KC.items())+'}</style>'+'''<style>.cl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.cl a{padding:4px 12px;border-radius:999px;background:var(--surface-2);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}.cl a:hover{background:var(--c);color:#fff}
+h2 a{font:700 14px Nunito,sans-serif;text-decoration:none;white-space:nowrap}h2[id]{scroll-margin-top:70px}
+.card{padding:2px 16px}ul.r{list-style:none;margin:0;padding:0}ul.r li{padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}ul.r li:last-child{border:0}ul.r a{font-weight:700;text-decoration:none}ul.r a:hover{text-decoration:underline}
+.k{display:inline-block;min-width:92px;font:800 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.cd{margin-left:auto;font:700 12px "JetBrains Mono",ui-monospace,monospace;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap}.sm{display:block;width:100%;font-size:13px;color:var(--muted);padding-left:100px}
+.t{font-size:11px;padding:1px 6px;border-radius:6px;background:#ffb02033;text-transform:none;letter-spacing:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.tc{display:block;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}.tc:hover{box-shadow:0 4px 16px color-mix(in srgb,var(--c) 18%,transparent)}.tc b{display:block;font:700 15px/1.3 Unbounded,Nunito,sans-serif;margin-bottom:4px}.tc small{color:var(--muted);font-weight:600}
+@media(max-width:640px){.sm{padding-left:0}.k{min-width:0}.cl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.cl a{flex:none}}</style>'''
+def page(path,title,desc,h1,lead,body,crumbs,extra_ld=None,badge='Теми',top=''):
   url=B+path
   bl={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":B+u} for i,(n,u) in enumerate(crumbs)]}
   cp={"@context":"https://schema.org","@type":"CollectionPage","name":h1,"description":desc,"url":url,"inLanguage":"uk","isAccessibleForFree":True}
@@ -60,7 +59,7 @@ def page(path,title,desc,h1,lead,body,crumbs,extra_ld=None):
   h=f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
-{ld}{CSS}</head><body><main><nav class="bc">{bc}</nav><h1>{E(h1)}</h1><p class="lead">{lead}</p>{body}
+{ld}{CSS}</head><body><main><nav class="bc">{bc}</nav><header class="hero"><span class="badge">{badge}</span><h1>{E(h1)}</h1><p class="lead">{lead}</p>{top}</header>{body}
 <footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками «Біос». Відкриваються без реєстрації — посилання можна давати учням. <a href="/tema/">Усі теми</a> · <a href="/start/">Старт за 5 хвилин</a> · <a href="/vse/">Уся бібліотека</a> · <a href="/">Головна</a></footer></main><script src="/site/nav.js" defer></script></body></html>'''
   d=ROOT+path;os.makedirs(d,exist_ok=True);open(d+'index.html','w',encoding='utf8').write(h)
 idx=[];made=[]
@@ -69,7 +68,7 @@ for slug,name,h1w,desc,rx in TOP:
   stu=[x for x in it if x['y']!='slides'];sl=[x for x in it if x['y']=='slides']
   if len(stu)<3: continue
   ks=sorted({x['k'] for x in stu});kr=f"{KL[ks[0]].split()[0]}–{KL[ks[-1]]}" if len(ks)>1 else KL[ks[0]]
-  body=['<nav class="cl">'+''.join(f'<a href="#k{k}">{KL[k]}</a>' for k in ks)+'</nav>']
+  top='<nav class="cl">'+''.join(f'<a href="#k{k}">{KL[k]}</a>' for k in ks)+'</nav>';body=[]
   ilist=[]
   for k in ks:
     S=sorted([x for x in stu if x['k']==k],key=lambda x:(x['y']!='ex',x['y']=='island',x.get('n',0),x.get('c','')))
@@ -81,15 +80,15 @@ for slug,name,h1w,desc,rx in TOP:
       ilist.append({"@type":"ListItem","position":len(ilist)+1,"name":x['ti'],"url":(u if ext else B+u)})
     ss=[x for x in sl if x['k']==k]
     if ss: li.append('<li><span class="k">Слайди <span class=t>вчителю</span></span><span>'+' · '.join(f'<a href="{E(x["u"])}" target=_blank rel=noopener>{E(x["ti"])}</a>' for x in ss[:12])+'</span></li>')
-    body.append(f'<h2 id="k{k}">{h1w} — {KL[k]} <a href="/{KS[k]}/" style="font:600 14px Nunito,sans-serif">усі теми класу →</a></h2><div class="card"><ul class="r">{"".join(li)}</ul></div>')
+    body.append(f'<section class="c{k}"><h2 id="k{k}">{h1w} — {KL[k]} <a href="/{KS[k]}/" style="font:600 14px Nunito,sans-serif">усі теми класу →</a></h2><div class="card"><ul class="r">{"".join(li)}</ul></div></section>')
   rel=[t for t in TOP if t[0]!=slug][:0]
   title=f'{name} — інтерактивні уроки інформатики {kr}'
   lead=f'{E(desc)} Усього {len(stu)} матеріалів для {kr}: відкриваються в браузері без реєстрації, учні входять за кодом.'
-  page(f'/tema/{slug}/',title,f'{desc} {kr}, безкоштовно, без реєстрації.',f'{name}: уроки інформатики {kr}',lead,''.join(body),[('Головна','/'),('Теми','/tema/'),(name,f'/tema/{slug}/')],{"@context":"https://schema.org","@type":"ItemList","itemListElement":ilist[:100]})
+  page(f'/tema/{slug}/',title,f'{desc} {kr}, безкоштовно, без реєстрації.',f'{name}: уроки інформатики {kr}',lead,''.join(body),[('Головна','/'),('Теми','/tema/'),(name,f'/tema/{slug}/')],{"@context":"https://schema.org","@type":"ItemList","itemListElement":ilist[:100]},badge=f'Тема · {kr}',top=top)
   idx.append((slug,name,kr,len(stu)));made.append(slug)
 cards=''.join(f'<a class="tc" href="/tema/{s}/"><b>{E(n)}</b><small>{kr} · {c} матеріалів</small></a>' for s,n,kr,c in idx)
 page('/tema/','Теми з інформатики — уроки за темами для 2–11 класу','Інтерактивні уроки інформатики за темами: Скретч, алгоритми, Python, електронні таблиці, бази даних, презентації, безпека в інтернеті та інші — для 2–11 класу.',
-     'Інформатика за темами','Шукаєте все про одну тему з різних класів? Тут матеріали зібрані за темами: від перших алгоритмів у 2 класі до Python і баз даних у старших.',f'<div class="grid">{cards}</div>',[('Головна','/'),('Теми','/tema/')])
+     'Інформатика за темами','Шукаєте все про одну тему з різних класів? Тут матеріали зібрані за темами: від перших алгоритмів у 2 класі до Python і баз даних у старших.',f'<div class="grid">{cards}</div>',[('Головна','/'),('Теми','/tema/')],badge='2–11 клас')
 # sitemap
 s=open('sitemap.xml').read();d=datetime.date.today().isoformat();add=0
 for u in ['tema/','prohrama/']+[f'tema/{x}/' for x in made]:

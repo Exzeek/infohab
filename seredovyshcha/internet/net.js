@@ -192,6 +192,9 @@ const SETS={
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();SET=SETS[k];cur=null;pickD=null;
  $("#tabs").innerHTML=SET.screens.length>1?SET.screens.map(s=>`<button class="tab" data-s="${s}">${SCR[s][0]}</button>`).join(""):"";$$("#tabs .tab").forEach(b=>b.onclick=()=>show(b.dataset.s));
  $("#lgSlow").hidden=!SET.slow;show(SET.screens[0])}
+/* для 3D-вигляду (net3d.js): лише читає стан і кличе ті самі дії, що й 2D — перевірки завдань не дублюються */
+window.NETLAB={get D(){return D},get SL(){return SL},get screen(){return screen},get flying(){return flying},N,E,est,cell,bars,roomStats,meshOk,ROOMS,WALLS,GW,GH,SPEED,
+ drawWifi,save,chk,touch,edgeClick(id){const g=document.querySelector('#map [data-e="'+id+'"]');if(g&&g.onclick)g.onclick()}};
 KIT.start({id:"internet",title:"ІнтернетЛаб",sub:"як працює інтернет",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)}});
 window.__NL={get D(){return D},get L(){return L},send,show,drawWifi,roomStats,sig,bars};
 })();

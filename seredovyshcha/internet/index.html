@@ -50,7 +50,13 @@ dialog.md::backdrop{background:#0008;backdrop-filter:blur(3px)}
 .note{font:600 13px var(--f-body);color:var(--muted)}
 #home [data-d]:focus{outline:none}#home [data-d]:focus-visible circle{stroke:#fab005}
 .site{border:2px solid var(--line);border-radius:14px;overflow:hidden}.site .bar{background:var(--bg);padding:6px 10px;font:700 13px var(--f-body);color:var(--muted)}.site .body{padding:16px;text-align:center;font:800 18px var(--f-body)}
+.stage .v3d{position:absolute;inset:0;display:none;z-index:1}.stage.is3d .v3d{display:block}.stage.is3d>svg,.stage.is3d>canvas{visibility:hidden}
+.stage .msg{z-index:3}.v3c{display:block;width:100%;height:100%;touch-action:none;outline:none}.v3c:focus-visible{box-shadow:inset 0 0 0 4px #fab005}
+.w3s{position:absolute;left:10px;top:10px;z-index:2;background:#fffffff0;border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);color:#18202f;box-shadow:0 4px 14px #0002;max-width:min(330px,70%)}.w3s small{display:block;font-weight:700;font-size:12px;color:#5b6578}.w3s:empty{display:none}
+.v3h{position:absolute;right:10px;top:10px;z-index:2;background:#18202fcc;color:#fff;border-radius:999px;padding:4px 10px;font:700 12px var(--f-body);pointer-events:none}
+@media (max-width:700px){.v3h{display:none}.w3s{font-size:12px;padding:4px 8px}.w3s small{display:none}}
 </style>
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="nl">
@@ -61,15 +67,15 @@ dialog.md::backdrop{background:#0008;backdrop-filter:blur(3px)}
  </section>
  <section id="sPack" hidden>
   <div class="grid2">
-   <div class="stage"><svg id="map" viewBox="0 0 960 540" aria-label="Карта мережі"></svg><div class="msg" id="pMsg">Обери фото й натисни «Надіслати бабусі»</div></div>
+   <div class="stage s3" data-v="pack"><div class="v3d"></div><svg id="map" viewBox="0 0 960 540" aria-label="Карта мережі"></svg><div class="msg" id="pMsg">Обери фото й натисни «Надіслати бабусі»</div></div>
    <div class="panel"><h3>👵 Телефон бабусі</h3><div class="rx" id="rx"></div><div class="order" id="order"></div><div id="resend"></div></div>
   </div>
-  <div class="row" style="margin-top:8px"><div class="pics" id="pics"></div><button class="tb go" id="send">📨 Надіслати бабусі</button><button class="tb" id="clrCut">🔧 Полагодити всі дороги</button></div>
+  <div class="row" style="margin-top:8px"><div class="pics" id="pics"></div><button class="tb go" id="send">📨 Надіслати бабусі</button><button class="tb" id="clrCut">🔧 Полагодити всі дороги</button><button class="tb" data-3d hidden>🧊 3D-вигляд</button></div>
   <div class="legend" style="margin-top:6px"><span><i style="background:#74c0fc"></i>дорога (кабель)</span><span><i style="background:var(--cut)"></i>перерізано 🚧</span><span id="lgSlow"><i style="background:var(--slow)"></i>погана лінія — пакети губляться</span><span>👆 Клацни на дорогу між містами, щоб її перекрити</span></div>
  </section>
  <section id="sWifi" hidden>
-  <div class="stage" style="background:#fff"><canvas id="wf" width="960" height="560" aria-label="План квартири з покриттям Wi‑Fi"></canvas><div class="msg" id="wMsg">Перетягни роутер 📡 — і подивись, де сигнал слабкий</div></div>
-  <div class="row" style="margin-top:8px"><span class="note">Частота:</span><button class="tb" id="b24">📶 2,4 ГГц</button><button class="tb" id="b5">🚀 5 ГГц</button><button class="tb" id="mesh">➕ Mesh-вузол</button><button class="tb" id="heat" aria-pressed="true">🌈 Теплова карта</button></div>
+  <div class="stage s3" data-v="wifi" style="background:#fff"><div class="v3d"><div class="w3s" id="w3s"></div><div class="v3h">🖱️ Тягни 📡 чи 📶 · пусте місце — обертай · колесо — ближче</div></div><canvas id="wf" width="960" height="560" aria-label="План квартири з покриттям Wi‑Fi"></canvas><div class="msg" id="wMsg">Перетягни роутер 📡 — і подивись, де сигнал слабкий</div></div>
+  <div class="row" style="margin-top:8px"><span class="note">Частота:</span><button class="tb" id="b24">📶 2,4 ГГц</button><button class="tb" id="b5">🚀 5 ГГц</button><button class="tb" id="mesh">➕ Mesh-вузол</button><button class="tb" data-3d hidden>🧊 3D-вигляд</button><button class="tb" id="heat" aria-pressed="true">🌈 Теплова карта</button></div>
   <div class="rooms" id="rooms" style="margin-top:8px"></div>
  </section>
 </div>
@@ -77,4 +83,14 @@ dialog.md::backdrop{background:#0008;backdrop-filter:blur(3px)}
 <dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>
 <script src="../kit.js"></script>
 <script src="net.js"></script>
+<script>/* 3D-вигляд (net3d.js) для «Wi‑Fi у квартирі» й «Подорожі фото»; без WebGL — лишається 2D-план */
+(function(){var GL=false;try{var c=document.createElement("canvas");GL=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}
+ var on=function(){try{return localStorage.getItem("net-3d")!=="0"}catch(e){return true}},mod=null,cur=null,bad=false;
+ function apply(){var sc=window.NETLAB&&NETLAB.screen,ok=GL&&!bad,want=ok&&on()&&(sc==="wifi"||sc==="pack");
+  document.querySelectorAll("[data-3d]").forEach(function(b){b.hidden=!ok;b.setAttribute("aria-pressed",String(on()));b.textContent=on()?"🗺️ 2D-план":"🧊 3D-вигляд"});
+  document.querySelectorAll(".stage.s3").forEach(function(s){s.classList.toggle("is3d",want&&s.dataset.v===sc)});
+  if(!want){if(mod)mod.unmount();cur=null;return}if(cur===sc)return;cur=sc;var host=document.querySelector('.stage.s3[data-v="'+sc+'"] .v3d');
+  (mod?Promise.resolve(mod):import("./net3d.js").then(function(m){return mod=m})).then(function(m){if(!m.ok||!m.mount(sc,host)){bad=true;cur=null;apply()}}).catch(function(){bad=true;cur=null;apply()})}
+ document.querySelectorAll("[data-3d]").forEach(function(b){b.onclick=function(){try{localStorage.setItem("net-3d",on()?"0":"1")}catch(e){}apply()}});
+ var mo=new MutationObserver(apply);["sWifi","sPack","sHome"].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:["hidden"]})});apply()})();</script>
 </body></html>

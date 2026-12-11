@@ -83,9 +83,13 @@ with sync_playwright() as p:
         for k in keys:
             visit(f"/seredovyshcha/{env}/?set={k}", f"середовище {env}?set={k}", 500)
 
+    # домашнє з терміном: Конструктор → Пульт → учень на /klas/ → «У журнал» → після терміну (Firebase підмінено)
+    import smoke_hw
+    smoke_hw.run(b, BASE, problems)
+
     b.close()
 
-print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів")
+print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів, домашнє з терміном")
 if problems:
     print(f"\n❌ Проблем: {len(problems)}")
     for x in problems:

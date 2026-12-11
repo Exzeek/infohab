@@ -134,7 +134,8 @@ function rowOf(u){try{return new URL(u,location.href).searchParams.get(FKEY)}cat
 function toast(t){var d=document.createElement("div");d.textContent=t;d.setAttribute("role","status");
   d.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100001;background:#2b8a3e;color:#fff;border-radius:16px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center";
   document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
-function deliver(row){var o=row&&parseRow(row);if(o)report(o);
+function deliver(row){var o=row&&parseRow(row);
+  try{var L0=me();if(L0&&TI>=0){var D=ls("live-done-"+L0.code)||{};D[TI]=o&&o.g?o.g:1;ls("live-done-"+L0.code,D)}}catch(e){}if(o)report(o);
   setTimeout(function(){send(true);var L=me();toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.")},o?900:300)}
 function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4]:"").trim();
   var m=document.getElementById("liveAsk");if(m)m.remove();m=document.createElement("div");m.id="liveAsk";

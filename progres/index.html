@@ -18,6 +18,7 @@ a.c:hover{border-color:var(--acc)}.c b{font-size:16px}.c span,.c small{color:var
 .g{font:800 22px Unbounded,sans-serif;color:var(--acc)}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .h{list-style:none;padding:0;margin:0;display:grid;gap:6px}.h a{display:flex;justify-content:space-between;gap:10px;background:var(--s);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);text-decoration:none}.h small{color:var(--mut);white-space:nowrap}
 .xpb{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.xpb .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.xpb .lv{font:800 28px Unbounded,sans-serif;color:var(--acc)}.xpb .bar{flex:1;min-width:180px;height:12px}
+.wk{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 12px;border:2px dashed var(--acc);border-radius:14px;color:var(--ink);text-decoration:none}.wk .em{font-size:34px}.wk>span:last-child{flex:1}.wk .bar{display:block;margin:6px 0 2px}.wk small{color:var(--mut)}.wk.ok{border-style:solid;border-color:var(--ok)}
 .bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.bd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;font-size:13px;color:var(--mut)}.bd div b{display:block;color:var(--ink);font-size:14px}.bd .em{font-size:28px;display:block}.bd .no{opacity:.55}.bd .no .em{filter:grayscale(1)}
 .note{background:var(--s);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:14px;margin-top:14px}</style>
 <h1>Мій прогрес</h1><p class="lead" id="hi">Тут видно, що ти вже зробив на сайті.</p>
@@ -41,7 +42,8 @@ document.getElementById("hist").innerHTML=H.length?H.map(x=>`<li><a href="${esc(
 document.getElementById("clr").onclick=()=>{if(confirm("Очистити список нещодавно відкритих? Результати в середовищах залишаться.")){localStorage.removeItem("ui-hist");location.reload()}};
 </script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
 <script>(function(){if(!window.XP)return;const o=XP.get(),t=o.t||0,L=XP.level(t),b=o.b||{},E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
- if(!t&&!Object.keys(b).length)return;const p=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,st=XP.streak();
+ const w=XP.week(),wp=Math.round(100*w.have/w.need),WK=`<a class="wk${w.done?" ok":""}" href="${E(w.u)}"><span class="em">${w.e}</span><span><b>🗓️ Виклик тижня</b><br>${E(w.t)}<span class="bar"><i style="width:${wp}%"></i></span><small>${w.done?"✅ Виконано! +50 XP отримано":w.have+" з "+w.need+(w.need>5?" XP":"")+" · бонус +50 XP"}</small></span></a>`;
+ if(!t&&!Object.keys(b).length){document.getElementById("xpb").insertAdjacentHTML("beforeend",WK);return}const p=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,st=XP.streak();
  document.getElementById("xpb").innerHTML=`<div class="top"><div class="lv">⭐ Рівень ${L.n}</div><div style="flex:1;min-width:180px"><div class="bar"><i style="width:${p}%"></i></div><small style="color:var(--mut)">${t} XP${L.to?` · до рівня ${L.n+1} ще ${L.to-t} XP`:" · найвищий рівень!"}${st>1?` · 🔥 найдовша серія: ${st} дн.`:""}</small></div></div>
- <div class="bd">${XP.badges.map(x=>`<div class="${b[x.id]?"":"no"}" title="${E(x.d)}"><span class="em">${x.e}</span><b>${E(x.n)}</b>${b[x.id]?"отримано":E(x.d)}</div>`).join("")}</div>`})();</script>
+ ${WK}<div class="bd">${XP.badges.map(x=>`<div class="${b[x.id]?"":"no"}" title="${E(x.d)}"><span class="em">${x.e}</span><b>${E(x.n)}</b>${b[x.id]?"отримано":E(x.d)}</div>`).join("")}</div>`})();</script>
 </body></html>

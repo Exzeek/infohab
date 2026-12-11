@@ -60,12 +60,20 @@ function submit(){
   renderRes();refresh();
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+/* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
+const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
+ kibershchyt:["/fortetsia/","🏰 Захисти Кібер-фортецю від атак"],poshta:["/fortetsia/","🎣 Переможи боса-фішера в Кібер-фортеці"],klaviatura:["/rybalka/","🎣 Потренуй пальці в Рибалці"],
+ myshka:["/seredovyshcha/klaviatura/","⌨️ Далі — клавіатурний тренажер"],merezha:["/seredovyshcha/internet/","🌐 Збудуй Wi‑Fi без мертвих зон у ІнтернетЛабі 3D"],internet:["/seredovyshcha/merezha/","🖧 Далі — МережаЛаб"],
+ tablytsi:["/ferma/","🌱 Дані теплиці — на Цифровій фермі"],rozum:["/ferma/","🌱 Розумна теплиця: датчики й правила на Цифровій фермі"],sortuvannia:["/kosmos/","🚀 Алгоритми в дії — Космодиспетчер"],
+ providnyk:["/seredovyshcha/git/","🌿 Далі — Git: версії файлів"],pk:["/seredovyshcha/zalizo/","🔧 Збери комп'ютер у ЗалізоЛабі"],zalizo:["/seredovyshcha/pk/","🖥️ Далі — ПК-тренажер"],
+ dokument:["/seredovyshcha/tablytsi/","📊 Далі — таблиці"],prezentatsiia:["/seredovyshcha/dyzain/","🎨 Прокачай дизайн слайдів"],dyzain:["/seredovyshcha/vektor/","✒️ Далі — векторна графіка"],vektor:["/seredovyshcha/multstudiia/","🎬 Оживи векторних героїв у МультСтудії"]};
 function renderRes(){
   const box=$("#kRes"),st=set();
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
   $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
+  {let nx=$("#kNext");const N=NEXT[C.id];if(N&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
   $("#kSubmit").hidden=true;$("#kAgain").hidden=false;
   $("#kRedo").hidden=!(S.sub<2&&r.n<r.tot);
 }

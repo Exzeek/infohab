@@ -20,6 +20,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.d{color
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .task{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}.task>*{min-width:0}#tl li{min-width:0}.task .cur{font-weight:800;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
 #res{max-height:240px;overflow:auto;display:grid;gap:4px}#res button{justify-content:space-between;text-align:left;font-weight:700;width:100%}#res small{color:var(--mut);white-space:nowrap}
+.tms{display:grid;gap:8px;margin-top:12px}.tms .t{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;gap:10px;align-items:center;font-weight:800}.tms .b{height:16px;border-radius:99px;background:var(--line);overflow:hidden}.tms .b i{display:block;height:100%;border-radius:99px;transition:width .6s}.tms small{color:var(--mut);font-weight:700}
 .tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.tops>div{background:var(--bg);border-radius:14px;padding:10px 12px}.tops h4{margin:0 0 6px;font:800 14px Nunito,sans-serif}.tops ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}.tops li{display:flex;justify-content:space-between;gap:8px;font-weight:700}.tops li span{white-space:nowrap;color:var(--mut,#5b6578);font-size:14px}.tops .e{color:var(--mut,#5b6578);font-size:14px}
 .stats{display:flex;gap:10px;flex-wrap:wrap}.stats div{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800}.stats span{font:800 22px Unbounded,sans-serif;display:block}
 table{width:100%;border-collapse:collapse;background:var(--s);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
@@ -52,7 +53,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
    <details id="add"><summary>➕ Додати завдання з бібліотеки</summary><div class="row" style="margin-top:8px"><select id="tk"><option value="">Усі класи</option></select><input id="tq" placeholder="Пошук: назва, тема або код" style="flex:1"></div><div id="res" style="margin-top:6px"></div></details>
    <div class="row"><button id="lock">🔒 Закрити вхід</button><button id="hide">🙈 Сховати імена</button><button id="csv">⬇ CSV</button><button class="d" id="end">⏹ Завершити урок</button></div></div></div>
  <div class="stats" id="stats"></div>
- <div class="card" id="top" hidden><div class="row" style="justify-content:space-between"><b>🏆 Таблиця класу</b><small class="mut">лише перші місця — останніх немає</small></div><div class="tops" id="tops"></div></div>
+ <div class="card" id="top" hidden><div class="row" style="justify-content:space-between"><b>🏆 Таблиця класу</b><span class="row" style="gap:8px"><small class="mut">лише перші місця — останніх немає</small><label class="mut" style="font-size:14px">⚔️ Команди <select id="tmN" aria-label="Кількість команд"><option value="0">вимк.</option><option>2</option><option>3</option><option>4</option></select></label></span></div><div class="tops" id="tops"></div><div id="teams"></div></div>
  <div class="card" id="hard" hidden><div class="row" style="justify-content:space-between"><b>🔥 Найважчі завдання</b><select id="hsel"></select></div><div id="hl"></div><div id="hwfix" class="row" style="margin-top:10px"></div></div>
  <div style="overflow-x:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 </section></main>
@@ -99,11 +100,18 @@ function jSave(){try{if(!CODE)return;const R=rows();if(!R.length)return;const t=
  J.L[k]={c:CODE,t,lbl:String(META.lbl||"").slice(0,60),hw:META.hw?1:0,due:+META.due||0,tasks:T().map(x=>String(x.title||"").slice(0,80)),st};
  const ks=Object.keys(J.L);if(ks.length>400)ks.sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-400).forEach(x=>delete J.L[x]);ls("pult-jrnl",J)}catch(e){}}
 /* 🏆 Таблиця класу: XP за урок (site/xp.js), «без помилок», «найбільший прогрес» — по 5 перших, без останніх місць */
-function tops(R){const M=["🥇","🥈","🥉","4.","5."],li=(A,f)=>A.length?"<ol>"+A.slice(0,5).map((r,i)=>`<li><b>${M[i]} ${esc(r.n)}</b><span>${f(r)}</span></li>`).join("")+"</ol>":'<div class="e">ще немає</div>';
+/* ⚔️ Командна битва: учні діляться за абеткою по колу (рівні команди), рахунок — середній XP за урок на учасника */
+const TEAMS=[["🔴 Марс","#e03131"],["🔵 Нептун","#1c7ed6"],["🟢 Земля","#2b8a3e"],["🟡 Сонце","#f08c00"]];
+function teams(R){const n=+(localStorage.getItem("pult-teams")||0),box=$("#teams");if(!box)return;const sel=$("#tmN");if(sel&&+sel.value!==n)sel.value=String(n);if(!n||!R.length){box.innerHTML="";return}
+ const S=[...R].sort((a,b)=>String(a.n).localeCompare(b.n,"uk")),T=TEAMS.slice(0,n).map(t=>({n:t[0],c:t[1],m:[],xp:0}));S.forEach((r,i)=>{const t=T[i%n];t.m.push(r.n);t.xp+=r.xp||0});
+ T.forEach(t=>t.avg=t.m.length?Math.round(t.xp/t.m.length):0);const mx=Math.max(1,...T.map(t=>t.avg));
+ box.innerHTML='<div class="tms">'+T.map(t=>`<div class="t" title="${esc(t.m.join(", "))}"><span>${t.n} <small>(${t.m.length})</small></span><span class="b"><i style="width:${Math.round(100*t.avg/mx)}%;background:${t.c}"></i></span><span>${t.avg} XP</span></div>`).join("")+'<small class="mut">Склад команд — за абеткою по колу (наведіть на команду, щоб побачити імена). Рахунок — середній XP за урок на учасника, тож менша команда не програє через кількість.</small></div>'}
+function tops(R){try{teams(R)}catch(e){}const M=["🥇","🥈","🥉","4.","5."],li=(A,f)=>A.length?"<ol>"+A.slice(0,5).map((r,i)=>`<li><b>${M[i]} ${esc(r.n)}</b><span>${f(r)}</span></li>`).join("")+"</ol>":'<div class="e">ще немає</div>';
  const sum=(r,k)=>Object.values(r.r||{}).reduce((s,x)=>s+(x&&+x[k]||0),0);
  const X=R.filter(r=>r.xp>0).sort((a,b)=>b.xp-a.xp),N=R.filter(r=>sum(r,"d")>0&&sum(r,"e")===0).sort((a,b)=>sum(b,"d")-sum(a,"d")),P=R.filter(r=>r.p>0).sort((a,b)=>b.p-a.p);
- $("#top").hidden=!(X.length||N.length||P.length);if($("#top").hidden)return;
+ $("#top").hidden=!(X.length||N.length||P.length||+(localStorage.getItem("pult-teams")||0)&&R.length);if($("#top").hidden)return;
  $("#tops").innerHTML=`<div><h4>⭐ Найбільше XP за урок</h4>${li(X,r=>r.xp+" XP")}</div><div><h4>💎 Без помилок</h4>${li(N,r=>"виконано "+sum(r,"d"))}</div><div><h4>📈 Найбільший прогрес</h4>${li(P,r=>Math.round(100*r.p)+"%")}</div>`}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="tmN"){localStorage.setItem("pult-teams",e.target.value);try{draw()}catch(x){}}});
 function rows(){const GI=gradable();return Object.entries(ST).filter(([,s])=>s&&s.n).map(([id,s])=>{const f=fin(s,GI);return{id,...s,on:online(s,id),p:prog(s),fg:f}})}
 function draw(){jSoon();if(!JBUSY)try{hwSum()}catch(e){}const R=rows(),L=T();try{tops(R)}catch(e){}R.sort((a,b)=>SORT==="n"?String(a.n).localeCompare(b.n,"uk"):SORT==="pg"?(a.ti??-1)-(b.ti??-1):SORT==="g"?((b.fg?b.fg.v:b.g)||0)-((a.fg?a.fg.v:a.g)||0):b.p-a.p);
  const on=R.filter(r=>r.on).length,avg=R.length?Math.round(100*R.reduce((s,r)=>s+r.p,0)/R.length):0,G=[];R.forEach(r=>Object.values(r.r||{}).forEach(x=>x&&x.g&&G.push(x.g)));

@@ -25,8 +25,22 @@
   {id:"kosmos",e:"🛰️",n:"Диспетчер Марса",d:"100 XP у Космодиспетчері",t:function(o){return S(o,"kosmos")>=100}},
   {id:"fortetsia",e:"🛡️",n:"Кібер-страж",d:"100 XP у Кібер-фортеці",t:function(o){return S(o,"fortetsia")>=100}},
   {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
-  {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}}
+  {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}},
+  {id:"week",e:"🗓️",n:"Виклик тижня",d:"Виконай виклик тижня",t:function(o){return Object.keys(o.wk||{}).length>0}}
  ];
+ /* 🗓 Виклик тижня: один на тиждень для всіх (за номером тижня), бонус +50 XP і значок */
+ var WEEK=[
+  {e:"🚀",t:"Набери 60 XP у Космодиспетчері",src:"kosmos",need:60,u:"/kosmos/"},
+  {e:"🛡️",t:"Набери 60 XP у Кібер-фортеці",src:"fortetsia",need:60,u:"/fortetsia/"},
+  {e:"📶",t:"Збудуй Wi‑Fi без мертвих зон: 40 XP в ІнтернетЛабі",src:"internet",need:40,u:"/seredovyshcha/internet/?set=i7"},
+  {e:"🎣",t:"Злови рибу на 40 XP у Рибалці",src:"rybalka",need:40,u:"/rybalka/"},
+  {e:"🌱",t:"Набери 50 XP на Цифровій фермі",src:"ferma",need:50,u:"/ferma/"},
+  {e:"🧭",t:"Отримай XP у 3 різних середовищах чи іграх",src:"*3",need:3,u:"/seredovyshcha/"},
+  {e:"⭐",t:"Набери 150 XP за тиждень — будь-де",src:"*",need:150,u:"/seredovyshcha/"}];
+ function wk(t){var d=new Date(t||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);var y=new Date(d.getFullYear(),0,4);return d.getFullYear()+"-"+(1+Math.round(((d-y)/864e5-3+(y.getDay()+6)%7)/7))}
+ function week(o){var id=wk(),n=+id.split("-")[1],W=WEEK[n%WEEK.length],mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  var L=(o.log||[]).filter(function(x){return x[0]>=+mon&&x[2]!=="week"}),have=W.src==="*3"?Object.keys(L.reduce(function(a,x){if(x[2])a[x[2]]=1;return a},{})).length:L.reduce(function(s,x){return W.src==="*"||x[2]===W.src?s+x[1]:s},0);
+  return{id:id,e:W.e,t:W.t,u:W.u,need:W.need,have:Math.min(have,W.need),done:!!(o.wk&&o.wk[id])}}
  function check(o){o.b=o.b||{};var nw=[];BADGES.forEach(function(b){if(!o.b[b.id]&&b.t(o)){o.b[b.id]=Date.now();nw.push(b)}});return nw}
  /* XP за урок: усе, що отримано після входу в живий урок */
  function lessonXP(o){var L=null;try{L=JSON.parse(localStorage.getItem("live")||"null")}catch(e){}if(!L||!L.at)return null;
@@ -42,9 +56,11 @@
   var o=ld(),L=level(o.t||0);
   tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+'</div>':"")+nb.map(function(b){return'<div class="bd">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
   requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length?4200:2400)}
+ function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="bd">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
  function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0;amt=Math.max(0,Math.round(amt));
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
    o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-60)}
+  if(add&&src!=="week"){var w=week(o);if(!w.done&&w.have>=w.need){o.wk=o.wk||{};o.wk[w.id]=Date.now();o.t+=50;add+=50;o.log=o.log.concat([[Date.now(),50,"week"]]);setTimeout(function(){toastMsg("🗓️ Виклик тижня виконано! +50 XP")},2600)}}
   if(flags){o.f=o.f||{};Object.keys(flags).forEach(function(f){if(flags[f])o.f[f]=1})}
   var nb=check(o);sv(o);if(add||nb.length){toast(add,nb);report(o)}return add}
  window.XP={
@@ -52,7 +68,7 @@
   gain:function(key,amt,src,flags){return commit(ld(),key,amt,src,flags)},
   /* лічильник із денною стелею (Рибалка): +step до cap за день */
   bump:function(key,step,cap,src){var o=ld(),k=key+":"+day();o.k=o.k||{};return commit(o,k,Math.min(cap,(o.k[k]||0)+step),src)},
-  get:ld,level:level,badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
+  get:ld,level:level,week:function(){return week(ld())},badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
   report:function(){report(ld())}
  };
  /* у живому уроці — одразу показати Пульту, скільки вже є */

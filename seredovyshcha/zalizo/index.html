@@ -43,15 +43,18 @@
 .stg{display:flex;gap:6px}.stg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:2px solid var(--line);font:800 13px var(--f-body)}.stg span.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--surface))}
 .quiz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:14px}
 #svc{background:#fff3bf;color:#1b1e28;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;gap:6px}#svc .who{font:900 16px var(--f-display,system-ui)}#svc .cmp{font-size:15px;font-weight:700}#svc .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#svc button{border:0;border-radius:10px;padding:8px 12px;font:800 14px var(--f-body,system-ui);background:#2b8a3e;color:#fff;cursor:pointer}#svc button:disabled{background:#adb5bd;cursor:not-allowed}#svc .q{display:flex;gap:4px}#svc .q span{padding:2px 8px;border-radius:99px;background:#fff;font-size:12px;font-weight:800}#svc .q span.ok{background:#2b8a3e;color:#fff}#svc .q span.cur{outline:2px solid #e8590c}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+.boardw .v3d{position:absolute;inset:0;display:none;z-index:1}.boardw.is3d .v3d{display:block}.boardw.is3d #board{visibility:hidden}.boardw .hint{z-index:2}
+.v3c{display:block;width:100%;height:100%;touch-action:none;outline:none}.v3h{position:absolute;right:10px;bottom:10px;z-index:2;background:#18202fcc;color:#fff;border-radius:999px;padding:4px 10px;font:700 12px var(--f-body);pointer-events:none}
+@media (max-width:700px){.v3h{display:none}}
+</style><script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="zw" id="buildV">
  <aside class="shop" id="shop" aria-label="Магазин комплектуючих"></aside>
  <div class="mid">
   <div id="svc" hidden></div>
-  <div class="boardw"><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
-  <div class="ctl"><button type="button" id="bPow">⚡ Увімкнути ПК</button><button type="button" class="g" id="bTest">📊 Тести швидкодії</button>
+  <div class="boardw s3"><div class="v3d"><div class="v3h">🖱️ Обери деталь ліворуч і клацни слот · тягни — обертай · колесо — ближче</div></div><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
+  <div class="ctl"><button type="button" id="bPow">⚡ Увімкнути ПК</button><button type="button" class="g" id="bTest">📊 Тести швидкодії</button><button type="button" class="g" data-3d hidden>🧊 3D-вигляд</button>
    <div class="meter"><span id="tBud"></span><div class="m"><i id="mBud"></i></div></div>
    <div class="meter"><span id="tPow"></span><div class="m"><i id="mPow"></i></div></div></div>
   <div class="scr" id="scr" aria-live="polite"></div>
@@ -320,8 +323,20 @@ const SETS={
 };
 /* запам'ятовуємо порівняння HDD/SSD і «стару» швидкість */
 const _post=post;post=function(){const r=_post();if(r.ok){const d=bootDrive();if(KIT.set==="k5"){if(d.t==="sata")R.bt5h=r.bt;else R.bt5s=r.bt}if(KIT.set==="upgrade"&&d===PARTS.hddo)R.btOld=r.bt}return r};
+/* для 3D-вигляду (zalizo3d.js): лише читає стан; кліки передаються в ті самі слоти SVG */
+window.ZLAB={get R(){return R},get hand(){return hand},get boot(){return boot},SL,PARTS,B,why,slotType,slotsOf,
+ click(sid){const g=document.querySelector('#board .slot[data-s="'+sid+'"]');if(g){g.dispatchEvent(new MouseEvent("click",{bubbles:true}));return true}return false}};
 KIT.start({id:"zalizo",title:"ЗалізоЛаб",sub:"збери ПК · архітектура · апгрейд",cls:8,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);hand=null;boot=null;
  const ar=!!SETS[k].arch;$("#buildV").hidden=ar;$("#archV").hidden=!ar;$("#bench").innerHTML="";
  if(ar){$("#alog").innerHTML="";alog("Натисни «💾 Завантажити програму в RAM».");adraw()}else{out([["Збери ПК і натисни «⚡ Увімкнути ПК».","d"]]);if(R.on){boot=post();if(boot.ok)benchRun(false)}draw()}}});
 </script>
+<script>/* 3D-вигляд збірки (zalizo3d.js); без WebGL — 2D-плата */
+(function(){var GL=false;try{var c=document.createElement("canvas");GL=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}
+ var on=function(){try{return localStorage.getItem("zal-3d")!=="0"}catch(e){return true}},mod=null,mt=false,bad=false,box=document.querySelector(".boardw.s3");
+ function apply(){var ok=GL&&!bad,want=ok&&on()&&!document.getElementById("buildV").hidden;
+  document.querySelectorAll("[data-3d]").forEach(function(b){b.hidden=!ok;b.textContent=on()?"🗺️ 2D-плата":"🧊 3D-вигляд"});box.classList.toggle("is3d",want);
+  if(!want){if(mod&&mt)mod.unmount();mt=false;return}if(mt)return;mt=true;
+  (mod?Promise.resolve(mod):import("./zalizo3d.js").then(function(m){return mod=m})).then(function(m){if(!m.ok||!m.mount(box.querySelector(".v3d"))){bad=true;mt=false;apply()}}).catch(function(){bad=true;mt=false;apply()})}
+ document.querySelectorAll("[data-3d]").forEach(function(b){b.onclick=function(){try{localStorage.setItem("zal-3d",on()?"0":"1")}catch(e){}apply()}});
+ new MutationObserver(apply).observe(document.getElementById("buildV"),{attributes:true,attributeFilter:["hidden"]});apply()})();</script>
 </body></html>

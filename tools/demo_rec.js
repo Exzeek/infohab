@@ -6,6 +6,7 @@
 //      -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart -an media/demo/N.mp4
 //    ffmpeg -ss <сек> -i media/demo/N.mp4 -frames:v 1 -q:v 6 media/demo/N.jpg
 //    ТаблиціЛаб — з наближенням: crop=640:360:0:268 перед scale.
+//    МультСтудія й РобоАрена — лише канва: crop=W:H:X:Y з рядка «канва x:y:w:h» (у запису 1280×900).
 // Кирилицю в клітинки вводити через рядок формул #fx: Playwright набирає її без keydown.
 const {chromium} = require('playwright');
 const fs = require('fs');
@@ -23,6 +24,35 @@ const S = {
     for (let r = 2; r <= 5; r++) await put('E' + r, `=ROUND(AVERAGE(B${r}:D${r}),1)`);
     await p.click('#c_E6'); await W(1500);
   }],
+  // МультСтудія: мультик із двох сцен (галявина → місто, ракурс «Ближче»), «▶ Усі сцени»
+  multstudiia: ['/seredovyshcha/multstudiia/', async p => {
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await W(300);
+    await p.evaluate(() => { const M = __MS, D = M.D; D.bg = 'meadow'; D.music = 'none';
+      M.addActor('cat'); M.addActor('robot'); M.addActor('dragon');
+      D.actors[0].script = [{a: 'say', t: 'Куди йдемо?'}, {a: 'wait', n: 1}, {a: 'jump'}];
+      D.actors[1].script = [{a: 'wait', n: 2}, {a: 'say', t: 'У місто!'}, {a: 'walk', n: 1}];
+      D.actors[2].script = [{a: 'wait', n: 2}, {a: 'fly'}, {a: 'wave'}];
+      M.scAdd(); });
+    await W(300);
+    await p.evaluate(() => { const M = __MS, D = M.D; D.bg = 'city'; D.cam = 'close';
+      D.actors[0].script = [{a: 'say', t: 'Ура, місто!'}, {a: 'dance'}];
+      D.actors[1].script = [{a: 'wait', n: 1}, {a: 'spin'}, {a: 'say', t: 'Сцена 2!'}];
+      D.actors[2].script = [{a: 'dance'}, {a: 'wave'}];
+      document.querySelector('#scn [data-s="0"]').click(); });
+    await W(1200);
+    await p.click('#bPlayAll'); await W(11500);
+  }, {w: 1280, h: 900}],
+  // РобоАрена: бій з ланцюжком «чому» поверх арени (на запис панель накладено на канву), камера «Мій робот»
+  roboarena: ['/seredovyshcha/roboarena/?set=a8', async p => {
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await W(300);
+    await p.evaluate(() => { const A = __RA; A.D.bot.name = 'Мій робот'; A.D.mode = 'survival';
+      A.D.rules = [{c: 'lowhp', a: 'flee'}, {c: 'see', n: 1, c2: 'bonus', a: 'bonus'}, {c: 'inrange', a: 'attack'}, {c: 'see', a: 'chase'}, {c: 'always', a: 'patrol'}];
+      A.go('arena'); A.battle(180); });
+    await W(500);
+    await p.evaluate(() => { document.querySelector('#camM').click(); const r = document.querySelector('#out').getBoundingClientRect(), pn = document.querySelector('#liveRule').closest('.panel');
+      pn.style.cssText = `position:fixed;left:${r.left + 12}px;top:${r.bottom - 200}px;width:${Math.round(r.width * .62)}px;margin:0;z-index:50;background:rgba(255,255,255,.92);box-shadow:0 6px 20px #0005`; scrollTo(0, 0); });
+    await W(12000);
+  }, {w: 1280, h: 900}],
   // Ферма: посіяти лотки, полити, кілька днів — ростки ростуть
   ferma: ['/ferma/', async p => {
     await p.click('text=Почати'); await W(900);
@@ -60,15 +90,18 @@ const S = {
 (async () => {
   const only = process.argv.slice(2);
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
-  for (const [name, [url, act]] of Object.entries(S)) {
+  for (const [name, [url, act, vp]] of Object.entries(S)) {
     if (only.length && !only.includes(name)) continue;
-    const c = await b.newContext({viewport: {width: 1280, height: 720}, recordVideo: {dir: 'raw/' + name, size: {width: 1280, height: 720}}});
+    const V = vp ? {width: vp.w, height: vp.h} : {width: 1280, height: 720};
+    const c = await b.newContext({viewport: V, recordVideo: {dir: 'raw/' + name, size: V}});
     const p = await c.newPage(); p.on('pageerror', e => console.log(name, 'ERR', e.message));
     const t0 = Date.now(); await p.goto(B + url, {waitUntil: 'load'}); await W(3000);
     const tStart = (Date.now() - t0) / 1000;
     try { await act(p); } catch (e) { console.log(name, 'сценарій:', e.message.split('\n')[0]); }
     const dur = (Date.now() - t0) / 1000;
     await p.screenshot({path: 'raw/' + name + '-end.png'});
+    const box = await p.evaluate(() => { const r = document.querySelector('canvas#out').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(':'); }).catch(() => '');
+    if (box) console.log(name, 'канва x:y:w:h =', box);
     const v = p.video(); await c.close();
     fs.renameSync(await v.path(), 'raw/' + name + '.webm');
     console.log(name, 'старт дії', tStart.toFixed(1), 'с, усього', dur.toFixed(1), 'с');

@@ -14,6 +14,66 @@
           }
         }
       }
+    },
+    "gal": {
+      "admins": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      },
+      "q": {
+        ".read": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || root.child('gal/admins').child(auth.uid).exists())",
+          ".validate": "newData.hasChildren(['env', 't', 'by', 'cls', 'img', 'th', 'uid', 'ts'])",
+          "env": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "en": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "t": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40" },
+          "by": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 26" },
+          "cls": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5" },
+          "img": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 800000" },
+          "th": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 200000" },
+          "data": { ".validate": "newData.isString() && newData.val().length < 1000000" },
+          "uid": { ".validate": "newData.isString()" },
+          "ts": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)" },
+          "w": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000" },
+          "h": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000" },
+          "$other": { ".validate": false }
+        }
+      },
+      "p": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['env', 't', 'by', 'cls', 'th', 'ts'])",
+          "env": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "en": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "t": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "by": { ".validate": "newData.isString() && newData.val().length <= 26" },
+          "cls": { ".validate": "newData.isString() && newData.val().length <= 5" },
+          "th": { ".validate": "newData.isString() && newData.val().length < 200000" },
+          "ts": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "d": {
+        "$id": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['img'])",
+          "img": { ".validate": "newData.isString() && newData.val().length < 800000" },
+          "data": { ".validate": "newData.isString() && newData.val().length < 1000000" },
+          "$other": { ".validate": false }
+        }
+      },
+      "l": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true && root.child('gal/p').child($id).exists()"
+          }
+        }
+      }
     }
   }
 }

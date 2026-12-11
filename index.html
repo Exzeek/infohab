@@ -6,7 +6,7 @@
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:26px}
 .shc{--c:#5b3cc4;display:grid;gap:4px;align-content:start;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:14px 16px;color:var(--ink);text-decoration:none;transition:transform .15s}
 .shc:hover{transform:translateY(-2px)}.shc i{font-style:normal;font-size:34px;line-height:1}.shc b{font-size:18px;color:var(--c)}.shc span{color:var(--muted);font-size:15px}.shc small{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.how{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:h}
+.howv{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 16px}.howv .how{grid-template-columns:1fr;margin:0}@media(max-width:800px){.howv{grid-template-columns:1fr}}.how{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:h}
 .how li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:4px;counter-increment:h;position:relative}.how li b{font-size:17px}.how li span{color:var(--muted);font-size:15px}
 .row2{display:flex;flex-wrap:wrap;gap:8px}.sb{font:800 15px var(--f-body);border:2px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--ink);text-decoration:none;background:var(--surface)}.sb.pri{background:#5b3cc4;border-color:#5b3cc4;color:#fff}
 @media (prefers-reduced-motion:reduce){.shc{transition:none}.shc:hover{transform:none}}
@@ -362,11 +362,11 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <main id="list"></main>
 <section class="show" aria-label="Як проходить урок">
   <h2>Як проходить урок</h2>
-  <ol class="how">
+  <div class="howv" id="howv"><a class="dmc" href="/pult/" style="--c:#2f5bea"><div class="dmv"><video muted loop playsinline preload="none" poster="/media/demo/pult.jpg" data-src="/media/demo/pult.mp4" aria-label="Демо: урок з Пультом"></video><span class="dmp" aria-hidden="true">▶</span></div><div class="dmb"><b>📡 Урок з Пультом</b><span>Вибір уроку, код для учнів, презентація, завдання наживо, оцінки з розбором помилок і домашнє</span><small>22 с · відкрити Пульт →</small></div></a><ol class="how">
     <li><b>🧩 Учитель збирає урок</b><span>У Конструкторі з готових вправ, ігор і середовищ — 2 хвилини.</span></li>
     <li><b>📱 Учні входять за кодом</b><span>5 цифр на екрані або QR — з телефона чи комп'ютера, без акаунтів.</span></li>
     <li><b>📡 Учитель бачить прогрес</b><span>Хто на якому завданні, помилки, оцінки й найважчі вправи класу — наживо.</span></li>
-  </ol>
+  </ol></div>
   <div class="row2"><a class="sb pri" href="/pult/">📡 Провести урок наживо</a><a class="sb" href="/vchyteliu/">Як провести урок</a><a class="sb" href="/vse/">Уся бібліотека →</a></div>
 </section>
 <button class="totop" id="totop" type="button" aria-label="Нагору" hidden>↑</button>
@@ -376,10 +376,10 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 
 <script>
 /* демо-відео: на ПК грають самі, коли видно; на телефоні — після натискання */
-(function(){const box=document.getElementById("demo");if(!box)return;const V=[...box.querySelectorAll("video")];
+(function(){const box=document.getElementById("demo");if(!box)return;const V=[...document.querySelectorAll("#demo video,#howv video")];
  const mb=document.getElementById("dmore"),pst=()=>V.forEach(v=>{if(v.dataset.poster&&v.offsetParent){v.poster=v.dataset.poster;delete v.dataset.poster}});
- box.classList.add("cut");const n=V.filter(v=>!v.offsetParent).length;if(n&&mb){mb.hidden=false;mb.textContent="🎥 Ще середовища ("+n+") ↓";mb.onclick=()=>{box.classList.remove("cut");mb.hidden=true;pst()}}else box.classList.remove("cut");pst();
- addEventListener("resize",()=>{if(box.classList.contains("cut"))pst()});
+ box.classList.add("cut");const n=Math.max(0,box.querySelectorAll(".dmc").length-(matchMedia("(max-width:560px)").matches?3:8));if(n&&mb){mb.hidden=false;mb.textContent="🎥 Ще середовища ("+n+") ↓";mb.onclick=()=>{box.classList.remove("cut");mb.hidden=true;pst()}}else box.classList.remove("cut");pst();
+ addEventListener("resize",()=>{if(box.classList.contains("cut"))pst()});const sw=document.getElementById("show");if(sw&&"MutationObserver" in window)new MutationObserver(pst).observe(sw,{attributes:true,attributeFilter:["hidden"]});
  const auto=matchMedia("(min-width:701px)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData);
  const start=v=>{if(!v.src)v.src=v.dataset.src;const p=v.play();if(p&&p.catch)p.catch(()=>{});v.closest(".dmc").classList.add("on")},stop=v=>{v.pause();v.closest(".dmc").classList.remove("on")};
  if(auto&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?start(e.target):stop(e.target)),{threshold:.5});V.forEach(v=>io.observe(v))}

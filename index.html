@@ -61,7 +61,7 @@ header .brand{flex:1 1 100%}
 .doors{align-items:stretch}.doors .codebox{align-self:stretch;flex-direction:column;align-items:stretch;justify-content:center;gap:14px}.doors>*{min-width:0}.doors .codebox>*{min-width:0;width:100%}.doors .codebox label{flex:0 0 auto}.doors .codebox form{flex:0 0 auto;display:flex}.doors .codebox input{flex:1 1 0;width:0;min-width:0;font-size:34px;padding:12px}.doors .codebox button{flex:0 0 auto}.doors .codebox button{padding:0 28px;font-size:19px}.doors .codebox .msg:empty{display:none}
 .codebox small a{color:var(--accent);font-weight:800}
 .tdoor .tdb{order:2}.tdoor .newb{order:3;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px;flex-wrap:nowrap;font-size:13px}.tdoor .newb p{flex:1 1 auto}.tdoor .newb a,.tdoor .newb button{white-space:nowrap}
-.tdb #tdAll{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:8px 4px;font-weight:700}
+.tdb #tdAll{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:8px 2px;font-weight:700}
 .search .mode{flex:0 0 auto}
 @media (max-width:640px){.search{flex-wrap:wrap}.search .mode{order:-1}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…"><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
@@ -251,6 +251,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 .tdoor .tdh{font:800 20px/1.2 var(--f-display);color:var(--ink)}.tdoor small{font:600 14px/1.35 var(--f-body);color:var(--muted)}
 .tdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}.tdb a,.tdb button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px var(--f-body);text-decoration:none;cursor:pointer}
 .tdb .tdp{background:var(--accent);border-color:var(--accent);color:#fff}
+.tdb a.tdq{padding:8px 9px;font-size:14px;background:var(--surface-2,#e9edf5);border-color:transparent}
 @media (max-width:760px){.doors{grid-template-columns:1fr}}.doors[hidden]{display:none}
 @media (max-width:520px){.htot,.hstat{display:none}}
 .codebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--accent);border-radius:22px;padding:14px 18px;margin-top:12px}
@@ -306,8 +307,10 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
       <div class="tdb">
         <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
         <a href="/pult/">📡 Пульт уроку</a>
-        <a href="/start/#video">🎬 Відео: як провести (1 хв)</a>
-        <button type="button" id="tdAll">🧰 Усі інструменти</button>
+        <a class="tdq" href="/zhurnal/">📒 Журнал</a>
+        <a class="tdq" href="/pult/#hw">📚 Домашнє</a>
+        <a class="tdq" href="/galereia/">🖼️ Галерея</a>
+        <button type="button" id="tdAll">Усі інструменти</button>
       </div>
     </div>
   </div>
@@ -318,7 +321,11 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     <a class="tp" href="/vse/?w=t&amp;t=slides"><span>🖥️</span><b>Презентації</b><small>Слайди на 15 хв до кожної теми</small></a>
     <a class="tp" href="/infobytva/"><span>⚔️</span><b>Інфо-битва</b><small>Зберіть командну вікторину з обраних тем на проектор</small></a>
     <a class="tp" href="/prohrama/"><span>🗺️</span><b>Карта програми 2–11</b><small>Що вивчає кожен клас і що вміє учень після року</small></a>
+    <a class="tp" href="/zhurnal/"><span>📒</span><b>Журнал і семестрова</b><small>Оцінки з уроків і домашніх, підсумок за семестр</small></a>
+    <a class="tp" href="/pult/#hw"><span>📚</span><b>Домашнє завдання</b><small>Учні виконують удома до терміну, ви бачите, хто здав</small></a>
+    <a class="tp" href="/galereia/"><span>🖼️</span><b>Галерея робіт</b><small>Схвалюйте роботи учнів для публікації</small></a>
     <a class="tp" href="/kody/"><span>🔢</span><b>Коди для друку</b><small>Список кодів по класах для кабінету</small></a>
+    <a class="tp" href="/start/#video"><span>🎬</span><b>Відео: як провести</b><small>Хвилина про урок із кодом і Пультом</small></a>
     <a class="tp" href="/start/"><span>🚀</span><b>Старт за 5 хвилин</b><small>Перший урок з нуля: код, ігри, оцінки, Пульт</small></a>
     <a class="tp" href="/vchyteliu/"><span>📋</span><b>Як провести урок</b><small>3 кроки й усі матеріали для вчителя</small></a>
     <button class="tp" type="button" onclick="UFBgo('teacher')"><span>🍎</span><b>Відгук учителя</b><small>2 хвилини: що сподобалось і чого бракує</small></button>

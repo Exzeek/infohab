@@ -228,6 +228,8 @@ $("#new").onclick=()=>create(IMP&&IMP.tasks,IMP&&IMP.lbl);
 fetch("/site/catalog.json").then(r=>r.json()).then(j=>{CAT=j;const ks=[...new Set(j.map(x=>x.k).filter(Boolean))].sort((a,b)=>a-b);$("#tk").insertAdjacentHTML("beforeend",ks.map(k=>`<option value="${k}">${k} клас</option>`).join(""));search();imp()}).catch(()=>{});
 let IMP=null;
 function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");return decodeURIComponent(escape(atob(x)))}
+/* /pult/#hw — вхід «Домашнє» з головної: одразу відкрити блок домашнього */
+function hwOpen(){if(location.hash!=="#hw")return;const d=$("#hwbox");if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"center"}),200)}}
 async function imp(){const m=location.hash.match(/d=([^&]+)/);if(!m)return;try{const d=JSON.parse(b64d(decodeURIComponent(m[1])));const BY={};CAT.forEach(x=>BY[x.i]=x);
  IMP={lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?Object.assign({title:String(x[3]||"Своє завдання").slice(0,120)},/^\/[a-z0-9\/._-]*$/i.test(x[4]||"")?{url:x[4]}:{}):BY[x[0]]&&BY[x[0]].w!=="t"?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
  $("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>Урок з Конструктора:</b> "+IMP.tasks.length+" "+((n=>n%10==1&&n%100!=11?"завдання":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"завдання":"завдань")(IMP.tasks.length))+"<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями";if(/[#&]hw=1/.test(location.hash)){const h=$("#hwbox");h.open=true;$("#newhw").textContent="📚 Задати домашнє з цими завданнями";setTimeout(()=>h.scrollIntoView({block:"center"}),100)}}catch(e){console.warn(e)}}
@@ -236,13 +238,13 @@ function keep(x){return x.due?Date.now()<x.due+7*864e5:Date.now()-x.t<=864e5}
 const P=ls("pult");
 /* Відновлення уроку після оновлення сторінки: той самий код, доки урок не завершено */
 function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",null);return}
-  if(!/d=/.test(location.hash))return show(P.code);
+  if(!/d=|^#hw/.test(location.hash))return show(P.code);
   /* прийшли з Конструктора з новим уроком, а старий ще йде — даємо вибір */
   const r=document.createElement("div");r.id="resume";r.className="card";r.style.cssText="border:2px solid var(--acc);margin-bottom:10px";
   r.innerHTML=`<b>Урок ${P.code} ще триває${m.lbl?" ("+esc(m.lbl)+")":""}.</b> <button class="p" id="rsBack">↩ Повернутися до нього</button> <span class="mut" style="font-size:14px">або почніть новий нижче</span>`;
   $("#start").prepend(r);$("#rsBack").onclick=()=>show(P.code)})
  .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
-if(P&&P.code)resume(0);
+if(P&&P.code)resume(0);hwOpen();
 </script>
 <script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */

@@ -49,7 +49,7 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 <div class="grid" id="grid"></div>
 <h2>Створи свою роботу</h2><p class="note" style="margin:0">У кожному з цих середовищ є кнопка «🖼 У галерею».</p>
 <div class="mk"><a href="/seredovyshcha/multstudiia/"><span>🎬</span><div>МультСтудія 3D<small>свій мультфільм</small></div></a><a href="/seredovyshcha/maliuvalka/"><span>🖍️</span><div>Малювалка<small>малюнки й листівки</small></div></a><a href="/seredovyshcha/fotolab/"><span>📸</span><div>ФотоЛаб<small>фото й піксель-арт</small></div></a><a href="/seredovyshcha/dyzain/"><span>🎨</span><div>ДизайнЛаб<small>плакати й візитки</small></div></a></div>
-<details class="setup" id="vchytel"><summary><b>Для вчителя: як увімкнути перевірку робіт</b></summary><div id="setup"></div></details>
+<section class="setup" id="vchytel" hidden><div id="setup"></div></section>
 </main>
 <div class="ov" id="ov" hidden><button class="x" id="ovX" aria-label="Закрити">✕</button><div class="vw" id="vw"></div></div>
 <script src="/site/live.js"></script>
@@ -107,126 +107,11 @@ function drawAdmin(){if(!ADMIN){$("#admin").innerHTML="";return}
    try{const d={img:x.img};if(x.data)d.data=x.data;await LIVE.api("gal/d/"+id,"PUT",d);const p={env:x.env,en:x.en||"",t:x.t,by:x.by,cls:x.cls,th:x.th,ts:x.ts||Date.now()};await LIVE.api("gal/p/"+id,"PUT",p);await LIVE.api("gal/q/"+id,"DELETE");P[id]=p;delete Q[id];drawAdmin();draw()}catch(e){alert("Не вдалося: "+e.message);b.disabled=false;b.textContent="✅ Опублікувати"}});
   $$("[data-no]").forEach(b=>b.onclick=async()=>{const id=b.dataset.no;if(!confirm("Відхилити «"+Q[id].t+"»? Робота зникне без публікації."))return;try{await LIVE.api("gal/q/"+id,"DELETE");delete Q[id];drawAdmin()}catch(e){alert("Не вдалося: "+e.message)}});
 }
-const RULES=`"gal": {
-  "admins": {
-    "$uid": {
-      ".read": "auth != null && auth.uid === $uid"
-    }
-  },
-  "q": {
-    ".read": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
-    "$id": {
-      ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || root.child('gal/admins').child(auth.uid).exists())",
-      ".validate": "newData.hasChildren(['env', 't', 'by', 'cls', 'img', 'th', 'uid', 'ts'])",
-      "env": {
-        ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)"
-      },
-      "en": {
-        ".validate": "newData.isString() && newData.val().length <= 40"
-      },
-      "t": {
-        ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"
-      },
-      "by": {
-        ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 26"
-      },
-      "cls": {
-        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5"
-      },
-      "img": {
-        ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 800000"
-      },
-      "th": {
-        ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 200000"
-      },
-      "data": {
-        ".validate": "newData.isString() && newData.val().length < 1000000"
-      },
-      "uid": {
-        ".validate": "newData.isString()"
-      },
-      "ts": {
-        ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
-      },
-      "w": {
-        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000"
-      },
-      "h": {
-        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000"
-      },
-      "$other": {
-        ".validate": false
-      }
-    }
-  },
-  "p": {
-    ".read": "auth != null",
-    "$id": {
-      ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
-      ".validate": "newData.hasChildren(['env', 't', 'by', 'cls', 'th', 'ts'])",
-      "env": {
-        ".validate": "newData.isString() && newData.val().length <= 12"
-      },
-      "en": {
-        ".validate": "newData.isString() && newData.val().length <= 40"
-      },
-      "t": {
-        ".validate": "newData.isString() && newData.val().length <= 40"
-      },
-      "by": {
-        ".validate": "newData.isString() && newData.val().length <= 26"
-      },
-      "cls": {
-        ".validate": "newData.isString() && newData.val().length <= 5"
-      },
-      "th": {
-        ".validate": "newData.isString() && newData.val().length < 200000"
-      },
-      "ts": {
-        ".validate": "newData.isNumber()"
-      },
-      "$other": {
-        ".validate": false
-      }
-    }
-  },
-  "d": {
-    "$id": {
-      ".read": "auth != null",
-      ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
-      ".validate": "newData.hasChildren(['img'])",
-      "img": {
-        ".validate": "newData.isString() && newData.val().length < 800000"
-      },
-      "data": {
-        ".validate": "newData.isString() && newData.val().length < 1000000"
-      },
-      "$other": {
-        ".validate": false
-      }
-    }
-  },
-  "l": {
-    ".read": "auth != null",
-    "$id": {
-      ".write": "auth != null && root.child('gal/admins').child(auth.uid).exists()",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.val() === true && root.child('gal/p').child($id).exists()"
-      }
-    }
-  }
-},`;
-function drawSetup(){$("#setup").innerHTML=ADMIN?`<p>✅ Цей пристрій — учительський: ви бачите роботи на перевірці вгорі сторінки.</p><p class="note">Ваш ідентифікатор: <code>${esc(UID)}</code></p>`:
- `<p>Роботи учнів потрапляють у галерею лише після вашого схвалення. Налаштування робиться <b>один раз</b> у Firebase власником проєкту urokinfo (~5 хв):</p>
- <ol><li>Відкрийте <b>console.firebase.google.com</b> → проєкт urokinfo → <b>Realtime Database</b> → вкладка <b>Rules</b>.</li>
- <li>Усередину блоку <code>"rules": {</code> одразу після цього рядка вставте текст нижче (якщо розділ <code>"gal"</code> там уже є — замініть його цим) і натисніть <b>Publish</b>. Розділ <code>"s"</code> не чіпайте. Повний текст правил — у репозиторії сайту: <code>tools/firebase-rules/database.rules.json</code>.<pre id="rl">${esc(RULES)}</pre><button class="btn" id="cpR">📋 Скопіювати правила</button></li>
- <li>Вкладка <b>Data</b> → наведіть на корінь бази → <b>＋</b> → назва <code>gal</code>, у ньому <code>admins</code>, у ньому ключ — ваш ідентифікатор нижче, значення <code>true</code>.</li></ol>
- <p>Ідентифікатор цього пристрою: <code id="uid">${esc(UID||"…")}</code> <button class="btn" id="cpU">📋 Скопіювати</button></p>
- <p class="note">Щоб перевіряти роботи ще й з іншого комп'ютера чи телефона, відкрийте цю сторінку там і так само додайте його ідентифікатор у <code>gal/admins</code>. Ідентифікатор зміниться, якщо очистити дані браузера.</p>`;
- if($("#cpR"))$("#cpR").onclick=()=>{navigator.clipboard.writeText(RULES);$("#cpR").textContent="✅ Скопійовано"};
+
+/* лише за прямим посиланням /galereia/#vchytel: ідентифікатор пристрою для gal/admins (інструкція — tools/firebase-rules/README.md) */
+function drawSetup(){if(location.hash!=="#vchytel")return;$("#vchytel").hidden=false;$("#setup").innerHTML=ADMIN?`<p>✅ Цей пристрій — учительський: роботи на перевірці видно вгорі сторінки.</p>`:
+ `<p>Ідентифікатор цього пристрою: <code id="uid">${esc(UID||"…")}</code> <button class="btn" id="cpU">📋 Скопіювати</button></p>`;
  if($("#cpU"))$("#cpU").onclick=()=>{navigator.clipboard.writeText(UID);$("#cpU").textContent="✅ Скопійовано"}}
-if(location.hash==="#vchytel")$("#vchytel").open=true;
 load();
 })();
 </script><script src="/site/nav.js" defer></script>

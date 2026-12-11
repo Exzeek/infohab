@@ -39,6 +39,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
 @media (max-width:720px){.top{grid-template-columns:1fr}th.h,td.h{display:none}}
 /*a11y*/@media (prefers-color-scheme:dark){button.p{color:#120a2e}main a{color:#b197fc}}
 /* WCAG-AA контраст */@media (prefers-color-scheme:dark){button.p{color:#12141b}}
+.fairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}.fg{display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:2px solid #7048e855;text-decoration:none;color:inherit}.fg:hover{border-color:#7048e8}.fg span{font-size:13px;opacity:.75}.fg em{font-style:normal;font-weight:800;color:#7048e8}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <h1>📡 Пульт уроку</h1><a href="/zhurnal/" style="display:inline-flex;gap:6px;align-items:center;margin:0 6px 8px 0;padding:7px 14px;border-radius:999px;background:#2b8a3e1a;border:1px solid #2b8a3e55;font-weight:800;text-decoration:none;color:inherit">📒 Журнал і підсумок за семестр</a><a id="galQ" href="/galereia/#vchytel" style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px;padding:7px 14px;border-radius:999px;background:#7048e81a;border:1px solid #7048e855;font-weight:800;text-decoration:none">🖼 Галерея робіт учнів<span id="galN"></span></a><p class="mut">Учні входять за кодом на телефоні чи комп'ютері, ви даєте завдання всьому класу й бачите прогрес кожного наживо. Реєстрація не потрібна.</p>
 <div class="card" id="start"><label><b>Клас / група (необов'язково)</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б"></label>
@@ -54,6 +55,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
    <div class="row"><button id="lock">🔒 Закрити вхід</button><button id="hide">🙈 Сховати імена</button><button id="csv">⬇ CSV</button><button class="d" id="end">⏹ Завершити урок</button></div></div></div>
  <div class="stats" id="stats"></div>
  <div class="card" id="top" hidden><div class="row" style="justify-content:space-between"><b>🏆 Таблиця класу</b><span class="row" style="gap:8px"><small class="mut">лише перші місця — останніх немає</small><label class="mut" style="font-size:14px">⚔️ Команди <select id="tmN" aria-label="Кількість команд"><option value="0">вимк.</option><option>2</option><option>3</option><option>4</option></select></label></span></div><div class="tops" id="tops"></div><div id="teams"></div></div>
+ <div class="card" id="fair" hidden><div class="row" style="justify-content:space-between"><b>🎮 Ярмарок ігор</b><small class="mut">ігри з ГраМайстерні, які автори пройшли самі — відкрийте на екрані й пограйте всім класом</small></div><div id="fairs" class="fairs"></div></div>
  <div class="card" id="hard" hidden><div class="row" style="justify-content:space-between"><b>🔥 Найважчі завдання</b><select id="hsel"></select></div><div id="hl"></div><div id="hwfix" class="row" style="margin-top:10px"></div></div>
  <div style="overflow-x:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 </section></main>
@@ -106,7 +108,9 @@ function teams(R){const n=+(localStorage.getItem("pult-teams")||0),box=$("#teams
  const S=[...R].sort((a,b)=>String(a.n).localeCompare(b.n,"uk")),T=TEAMS.slice(0,n).map(t=>({n:t[0],c:t[1],m:[],xp:0}));S.forEach((r,i)=>{const t=T[i%n];t.m.push(r.n);t.xp+=r.xp||0});
  T.forEach(t=>t.avg=t.m.length?Math.round(t.xp/t.m.length):0);const mx=Math.max(1,...T.map(t=>t.avg));
  box.innerHTML='<div class="tms">'+T.map(t=>`<div class="t" title="${esc(t.m.join(", "))}"><span>${t.n} <small>(${t.m.length})</small></span><span class="b"><i style="width:${Math.round(100*t.avg/mx)}%;background:${t.c}"></i></span><span>${t.avg} XP</span></div>`).join("")+'<small class="mut">Склад команд — за абеткою по колу (наведіть на команду, щоб побачити імена). Рахунок — середній XP за урок на учасника, тож менша команда не програє через кількість.</small></div>'}
-function tops(R){try{teams(R)}catch(e){}const M=["🥇","🥈","🥉","4.","5."],li=(A,f)=>A.length?"<ol>"+A.slice(0,5).map((r,i)=>`<li><b>${M[i]} ${esc(r.n)}</b><span>${f(r)}</span></li>`).join("")+"</ol>":'<div class="e">ще немає</div>';
+function fair(R){const G=R.filter(r=>typeof r.gm==="string"&&/^[A-Za-z0-9_-]{20,3000}$/.test(r.gm));$("#fair").hidden=!G.length;if(!G.length)return;
+ $("#fairs").innerHTML=G.sort((a,b)=>(+b.gg||0)-(+a.gg||0)).map(r=>`<a class="fg" href="/hramaisternia/#g=${r.gm}" target="_blank" rel="noopener"><b>🎮 ${esc(String(r.gt||"Гра").slice(0,30))}</b><span>${esc(r.n)}${+r.gg?" · чек-лист "+(+r.gg)+"/12":""}</span><em>▶ Грати</em></a>`).join("")}
+function tops(R){try{teams(R)}catch(e){}try{fair(R)}catch(e){}const M=["🥇","🥈","🥉","4.","5."],li=(A,f)=>A.length?"<ol>"+A.slice(0,5).map((r,i)=>`<li><b>${M[i]} ${esc(r.n)}</b><span>${f(r)}</span></li>`).join("")+"</ol>":'<div class="e">ще немає</div>';
  const sum=(r,k)=>Object.values(r.r||{}).reduce((s,x)=>s+(x&&+x[k]||0),0);
  const X=R.filter(r=>r.xp>0).sort((a,b)=>b.xp-a.xp),N=R.filter(r=>sum(r,"d")>0&&sum(r,"e")===0).sort((a,b)=>sum(b,"d")-sum(a,"d")),P=R.filter(r=>r.p>0).sort((a,b)=>b.p-a.p);
  $("#top").hidden=!(X.length||N.length||P.length||+(localStorage.getItem("pult-teams")||0)&&R.length);if($("#top").hidden)return;

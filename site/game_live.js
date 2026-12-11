@@ -15,6 +15,7 @@
  function save(){ss(key(),S)}
  /* оцінка: як у середовищ — частка пройденого, поправка на якість (зірки чи влучність) */
  function calc(){
+  if(C.calc){var o=C.calc();return{d:o.d||0,t:o.t||1,e:o.e||0,g:o.g==null?null:o.g,x:o.x||"",w:o.w||"",q:o.q||""}}
   if(C.mode==="fish"){var c=S.c||{},ok=c.ok||0,bad=c.bad||0,acc=ok+bad?ok/(ok+bad):1,n=c.fish||0,kb=S.kb||{};
    var ks=Object.keys(kb).sort(function(a,b){return kb[b]-kb[a]}).slice(0,8);
    return{d:n,t:C.total,e:bad+(c.lost||0),g:n?Math.max(1,Math.min(12,Math.round(12*Math.min(1,n/C.total)*(0.7+0.3*acc)))):null,
@@ -61,6 +62,8 @@
    if(o.ok){L.ok=true;L.s=Math.max(L.s||0,o.s||1);window.XP&&XP.gain("game:"+C.id+":"+C.k+":"+i,10*L.s,C.id,{perfect:L.s===3&&!(o.e>0)})}if(o.why){L.w[o.why]=(L.w[o.why]||0)+1}if(o.w)Object.keys(o.w).forEach(function(k){L.w[k]=(L.w[k]||0)+o.w[k]});save();push()},
   /* лічильники (Рибалка, mode:"fish"): fish — спіймано, lost — зірвалось, ok/bad — натискання; key — клавіша з помилкою */
   cnt:function(f,n,key){if(!C)return;var c=S.c||(S.c={});c[f]=(c[f]||0)+(n||1);if(key){var kb=S.kb||(S.kb={});kb[key]=(kb[key]||0)+1}if(f==="fish"&&window.XP)XP.bump("game:"+C.id+":fish",4,40,C.id);save();push()},
+  /* ping — переслати стан у Пульт (для ігор зі своєю оцінкою C.calc, напр. ГраМайстерня) */
+  ping:function(){if(C)push()},
   open:open,calc:function(){return C?calc():null},row:row
  };
 })();

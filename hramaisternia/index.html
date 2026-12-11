@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ГраМайстерня 3D — створи свою 3D-гру: лабіринт чи збирач</title>
+<meta name="description" content="Конструктор 3D-ігор для учнів: намалюй поле 10×10, розстав героя, монети, ключі, двері, шипи й ворогів, налаштуй правила «КОЛИ — ТО», пройди гру сам і…">
+<link rel="canonical" href="https://urokinfo.com.ua/hramaisternia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ГраМайстерня 3D — створи свою гру"><meta property="og:description" content="Поле, об'єкти й правила «КОЛИ — ТО»: зроби гру, пройди сам і дай посилання другові."><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--bg:#f4f1fb;--s:#fff;--ink:#1d1b2e;--mut:#5f5b78;--line:#e2ddf0;--acc:#6d3fd6;--acc2:#e8590c;--ok:#2b8a3e;--bad:#c92a2a}
+@media (prefers-color-scheme:dark){:root{--bg:#14121f;--s:#1e1b2e;--ink:#efedf7;--mut:#aaa4c4;--line:#322d49;--acc:#a98bff;--acc2:#ff922b;--ok:#69db7c;--bad:#ff8787}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 4px;max-width:1280px;margin:0 auto}
+header.top a.bk{color:var(--mut);text-decoration:none;font-weight:800}
+h1{margin:0;font:800 clamp(20px,3.6vw,28px)/1.15 Unbounded,sans-serif}h1 small{font:700 14px Nunito,sans-serif;color:var(--mut);display:block;margin-top:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(330px,440px) 1fr;gap:16px;align-items:start}
+.pan{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:12px}
+.pan h2{margin:0 0 8px;font:800 15px Unbounded,sans-serif;display:flex;align-items:center;gap:6px}
+.pan+.pan{margin-top:12px}
+.btn{font:800 15px Nunito,sans-serif;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}.btn.or{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn:focus-visible,.cell:focus-visible,.tool:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.t,select{font:700 15px Nunito,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--s);color:var(--ink);min-width:0}
+input.t{flex:1}
+.tools{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tool{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 0 2px;cursor:pointer;display:grid;justify-items:center;font:700 10.5px Nunito,sans-serif;color:var(--mut)}
+.tool span{font-size:22px;line-height:1.1}.tool[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:10px;background:var(--line);padding:2px;border-radius:10px;touch-action:none;user-select:none}
+.cell{aspect-ratio:1;border:0;border-radius:4px;background:var(--s);font-size:clamp(14px,3.6vw,22px);padding:0;cursor:pointer;display:grid;place-items:center;line-height:1}
+.cell.w{background:#8b5a2b}.cell.hl{box-shadow:inset 0 0 0 2px var(--acc2)}
+.grid.play .cell{cursor:default}
+.rules{display:grid;gap:6px}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;background:var(--bg);border-radius:12px;padding:6px 8px}
+.rule .ic{font-size:20px;grid-row:span 2}.rule .w{font-size:13px;color:var(--mut)}.rule .w b{color:var(--acc)}
+.rule select{width:100%;padding:5px 8px;font-size:14px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.chk li{display:flex;gap:6px;align-items:flex-start}.chk li i{font-style:normal;flex:none;width:20px}.chk li.ok{color:var(--ok)}.chk li span{flex:1}.chk li b{flex:none;color:var(--mut)}
+.score{display:flex;align-items:baseline;gap:6px;margin-top:6px}.score b{font:800 30px Unbounded,sans-serif;color:var(--acc)}
+.warn{color:var(--bad);font-size:14px;font-weight:700;margin-top:4px}
+.stage{position:sticky;top:8px}
+.vw{position:relative;border-radius:18px;overflow:hidden;background:#bfe6ff;aspect-ratio:4/3;max-height:72vh;width:100%;touch-action:none}
+#cv{display:block;width:100%;height:100%}
+.vw.no3d #cv{display:none}.vw.no3d{aspect-ratio:auto;min-height:120px;background:var(--s);border:1px dashed var(--line)}
+.no3m{padding:16px;color:var(--mut)}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud span{background:#000a;color:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:15px}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:#0007;padding:14px;text-align:center}
+.ov>div{background:var(--s);color:var(--ink);border-radius:18px;padding:16px 18px;max-width:420px;box-shadow:0 18px 50px #0006}
+.ov h3{margin:0 0 6px;font:800 20px Unbounded,sans-serif}.ov p{margin:0 0 10px}
+.pad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}
+.pad button{border:0;border-radius:12px;background:#ffffffd9;font-size:22px;cursor:pointer;box-shadow:0 2px 8px #0003;touch-action:none}
+.pad [data-d=u]{grid-column:2}.pad [data-d=l]{grid-column:1;grid-row:2}.pad [data-d=d]{grid-column:2;grid-row:2}.pad [data-d=r]{grid-column:3;grid-row:2}
+.cam{position:absolute;right:10px;top:10px;display:flex;gap:4px}.cam button{border:0;border-radius:10px;background:#ffffffd9;font-size:18px;width:38px;height:38px;cursor:pointer}
+.steps{font-size:14px;color:var(--mut);margin:0;padding-left:20px}.steps li.ok{color:var(--ok);font-weight:700}
+.share{display:grid;gap:8px}.share input{width:100%}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:var(--acc);border-radius:999px;padding:2px 10px}
+.fr{background:linear-gradient(135deg,#6d3fd6,#e8590c);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px}.fr h2{margin:0;font:800 18px Unbounded,sans-serif}.fr p{margin:4px 0 8px}
+.fr .btn{background:#fff;color:#1d1b2e;border-color:#fff}
+.frt{display:none}.fm .frt{display:inline}.fm .edt,.fm #tools,.fm .nmrow,.fm .btrow{display:none}
+.emb header.top,.emb #glFab,.emb #steps{display:none!important}
+#glFab{top:auto!important;bottom:16px;left:auto!important;right:16px}
+.mine{display:grid;gap:4px;font-size:14px}.mine button{text-align:left}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.vw{aspect-ratio:1/1;max-height:62vh}}
+@media (max-width:420px){.tool{font-size:9px}.tool span{font-size:19px}.wrap{padding:8px 10px 40px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="/site/live.js" id="liveJs" defer></script><script src="/site/xp.js" defer></script><script src="/site/game_live.js" defer></script><script src="/site/gallery.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<header class="top"><a class="bk" href="/vse/?t=game">← Ігри</a><h1>🎮 ГраМайстерня 3D<small>Створи свою гру: поле, об'єкти, правила «КОЛИ — ТО». Пройди сам — і дай посилання другові.</small></h1></header>
+<div class="wrap">
+<section class="ed" id="ed">
+ <div class="fr" id="fr" hidden></div>
+ <div class="pan" id="pEd">
+  <h2><span class="edt">🛠 1. Поле 10×10</span><span class="frt">🗺 Поле гри</span></h2>
+  <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🌀 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="empty">⬜ Порожнє поле</option></select></div>
+  <div class="tools" id="tools" role="toolbar" aria-label="Об'єкти" style="margin-top:8px"></div>
+  <div class="grid" id="grid" role="grid" aria-label="Поле гри 10 на 10"></div>
+  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button></span></div>
+ </div>
+ <div class="pan" id="pRu"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div>
+  <div class="row" style="margin-top:6px"><label class="w" for="lives" style="font-size:14px">❤️ Життів на старті</label><select id="lives"><option>1</option><option selected>3</option><option>5</option></select><span class="tag" id="genre"></span></div></div>
+ <div class="pan" id="pCh"><h2>✅ 3. Перевірка гри</h2><ul class="chk" id="chk"></ul><div class="score"><b id="gr">0</b><span>з 12 — оцінка за чек-листом</span></div><div class="warn" id="warn"></div></div>
+ <div class="pan" id="pSh"><h2>🚀 4. Поділитися</h2>
+  <p class="w" id="shNote" style="margin:0 0 8px;font-size:14px;color:var(--mut)">Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.</p>
+  <div class="share"><div class="row"><button class="btn go" id="bLink" type="button" disabled>🔗 Посилання для друга</button><button class="btn" id="bGal" type="button" disabled>🖼 У галерею</button></div><input class="t" id="link" readonly hidden aria-label="Посилання на гру"></div>
+ </div>
+ <div class="pan" id="pMine" hidden><h2>💾 Мої ігри на цьому пристрої</h2><div class="mine" id="mine"></div></div>
+</section>
+<section class="stage">
+ <div class="vw" id="vw"><canvas id="cv" aria-label="3D-вигляд гри"></canvas>
+  <div class="hud" id="hud"></div>
+  <div class="cam" id="camB"><button type="button" data-r="-1" aria-label="Повернути камеру ліворуч">⟲</button><button type="button" data-r="1" aria-label="Повернути камеру праворуч">⟳</button></div>
+  <div class="pad" id="pad" hidden><button type="button" data-d="u" aria-label="Вгору">⬆️</button><button type="button" data-d="l" aria-label="Ліворуч">⬅️</button><button type="button" data-d="d" aria-label="Вниз">⬇️</button><button type="button" data-d="r" aria-label="Праворуч">➡️</button></div>
+  <div class="ov" id="ov" hidden><div id="ovB"></div></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button class="btn or" id="bPlay" type="button">▶ Пройти гру</button><button class="btn" id="bStop" type="button" hidden>🛠 До редактора</button><span style="flex:1"></span><small style="color:var(--mut)">Стрілки або WASD · на телефоні — кнопки</small></div>
+ <ol class="steps" id="steps" style="margin-top:10px"><li data-s="h">Постав героя 🙂 і мету: фініш 🏁 або монети 🪙</li><li data-s="o">Додай перешкоди: стіни 🧱, шипи 🔺, ворогів 👾, двері 🚪 з ключем 🔑</li><li data-s="r">Налаштуй правила «КОЛИ — ТО»</li><li data-s="p">Пройди свою гру до перемоги</li><li data-s="s">Дай посилання другові або надішли в галерею</li></ol>
+</section>
+</div>
+<script type="module" src="hra.js?v=1"></script>
+<script src="/site/nav.js" defer></script>
+</body></html>

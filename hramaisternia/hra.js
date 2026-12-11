@@ -1,0 +1,261 @@
+/* 🎮 ГраМайстерня 3D (v1): учень будує гру на полі 10×10 → налаштовує правила «КОЛИ — ТО» → проходить сам → ділиться.
+   Ідеї світових аналогів: Bloxels (малюєш поле блоками-об'єктами), Kodu (правила WHEN → DO),
+   Scratch (ремікс чужої гри), Roblox Studio (кнопка «Пройти» прямо в редакторі), Code.org Game Lab (гра за посиланням).
+   Логіка гри — на сітці й не залежить від 3D: без WebGL гра йде на 2D-полі. */
+import * as THREE from "three";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const N=10,IDX=(x,y)=>y*N+x;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TOOLS=[["#","🧱","Стіна"],["H","🙂","Герой"],["c","🪙","Монета"],["k","🔑","Ключ"],["D","🚪","Двері"],["^","🔺","Шипи"],["E","👾","Ворог"],["F","🏁","Фініш"],[".","🧽","Гумка"]];
+const EM={"#":"🧱",H:"🙂",c:"🪙",k:"🔑",D:"🚪","^":"🔺",E:"👾",F:"🏁",".":""};
+const NAME={"#":"стіна",H:"герой",c:"монета",k:"ключ",D:"двері","^":"шипи",E:"ворог",F:"фініш",".":"порожньо"};
+const LIM={H:1,F:1,E:6,c:20,k:5,D:5};
+const RULES=[
+ {id:"coin",ic:"🪙",when:"герой бере монету",opts:[[1,"+1 очко"],[5,"+5 очок"],[10,"+10 очок"]]},
+ {id:"spike",ic:"🔺",when:"герой наступає на шипи",opts:[["life","−1 життя"],["start","назад на старт"],["over","кінець гри"]]},
+ {id:"enemy",ic:"👾",when:"ворог торкається героя",opts:[["life","−1 життя"],["start","назад на старт"],["over","кінець гри"]]},
+ {id:"emove",ic:"🔁",when:"ворог ходить",opts:[["h","туди-сюди ↔"],["v","туди-сюди ↕"],["chase","женеться за героєм"]]},
+ {id:"win",ic:"🏆",when:"гравець перемагає",opts:[["fin","дійшов до 🏁"],["finall","зібрав усі 🪙 і дійшов до 🏁"],["all","зібрав усі 🪙"]]},
+ {id:"time",ic:"⏱",when:"минає час",opts:[[0,"без ліміту"],[60,"60 с — програш"],[90,"90 с — програш"],[120,"120 с — програш"]]}];
+const DEF={coin:1,spike:"life",enemy:"life",emove:"h",win:"fin",time:0,lives:3,th:"les"};
+const THEMES={les:{n:"🌳 Ліс",f1:0xb7e4a0,f2:0xa6d88e,wall:0x8b5a2b,top:0x2f7d32,sky:0xbfe6ff},zamok:{n:"🏰 Замок",f1:0xd2ccc2,f2:0xc1b9ad,wall:0x6c6f7d,top:0x8d90a0,sky:0xd8d4f0},kosmos:{n:"🚀 Космос",f1:0x40457a,f2:0x363b6b,wall:0x7c4dff,top:0xb197fc,sky:0x0b1026}};
+const TPL={
+ maze:{n:"Лабіринт з ключем",r:{win:"fin",emove:"h"},m:["##########","#H..#....#","#.#.#.##.#","#.#...#k.#","#.####.#.#","#....^...#","####.###.#","#F.D.E...#","#.##.###.#","##########"]},
+ coll:{n:"Збери всі монети",r:{win:"all",emove:"v",time:90},m:["..........",".c..c...c.","..##..##..",".c#.E..#c.","....H.....",".^......^.","..##..##..",".c#....#c.","......E...",".c..c...c."]},
+ empty:{n:"Моя гра",r:{},m:["..........","........F.","..........","..........","..........","..........","..........","..........",".H........",".........."]}};
+const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв","fuck","shit","bitch"];
+const clean=t=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,30);const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,"");return!t||BAD.some(w=>l.includes(w))?"":t};
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const Q=new URLSearchParams(location.search),K=Q.get("k")||"5";
+
+/* ---------- гра: G = {n, m: масив 100 символів, r: правила} ---------- */
+let G=null,mode="edit",friend=null,tool="#",hist=[],P=null;
+function fromTpl(id){const t=TPL[id];return{n:t.n,m:t.m.join("").split(""),r:Object.assign({},DEF,t.r)}}
+function norm(o){const m=String(o&&o.m||"").replace(/[^#Hck D^EF.]/g,".").padEnd(100,".").slice(0,100).replace(/ /g,".").split("");const r=Object.assign({},DEF);
+ RULES.forEach(R=>{const v=o&&o.r&&o.r[R.id];if(R.opts.some(x=>x[0]===v))r[R.id]=v});if(o&&o.r&&[1,3,5].includes(o.r.lives))r.lives=o.r.lives;if(o&&o.r&&THEMES[o.r.th])r.th=o.r.th;
+ return{n:clean(o&&o.n)||"Моя гра",m,r}}
+const code=g=>b64e({v:1,n:g.n,m:g.m.join(""),r:g.r});
+const count=(g,ch)=>g.m.reduce((s,x)=>s+(x===ch),0);
+const genre=g=>g.r.win==="all"?"🪙 Збирач":g.r.win==="finall"?"🌀🪙 Лабіринт-збирач":"🌀 Лабіринт";
+
+/* досяжність: BFS від героя крізь усе, крім стін (двері вважаємо прохідними, ключі перевіряє автор, проходячи гру) */
+function reach(g){const h=g.m.indexOf("H");if(h<0)return{ok:false,dist:0};const D=new Array(100).fill(-1);D[h]=0;const q=[h];
+ while(q.length){const i=q.shift(),x=i%N,y=(i/N)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)return;const j=IDX(nx,ny);if(D[j]>=0||g.m[j]==="#")return;D[j]=D[i]+1;q.push(j)})}
+ const goals=[];g.m.forEach((c,i)=>{if((c==="F"&&g.r.win!=="all")||(c==="c"&&g.r.win!=="fin"))goals.push(i)});
+ if(!goals.length)return{ok:false,dist:0};return{ok:goals.every(i=>D[i]>=0),dist:Math.max(...goals.map(i=>D[i]))}}
+function passed(g){return(ls.get("hra-pass",[])).includes(code(g))}
+/* чек-лист: 12 балів */
+function check(g){const c=ch=>count(g,ch),R=reach(g),kinds=new Set(g.m.filter(x=>x!==".")).size,changed=RULES.filter(x=>g.r[x.id]!==DEF[x.id]).length+(g.r.lives!==DEF.lives?1:0);
+ const goal=c("H")===1&&(g.r.win==="all"?c("c")>=3:c("F")===1&&(g.r.win!=="finall"||c("c")>=1));
+ const I=[[goal,2,"Є герой 🙂 і мета: "+(g.r.win==="all"?"щонайменше 3 монети 🪙":"фініш 🏁"+(g.r.win==="finall"?" і монети 🪙":""))],
+  [goal&&R.ok,1,"До мети можна дістатися — шлях не перекрито стінами"],
+  [passed(g),3,"Ти сам(-а) пройшов(-ла) гру до перемоги"],
+  [c("^")+c("E")>0,2,"Є перешкода: шипи 🔺 або ворог 👾"],
+  [kinds>=5,2,"Використано щонайменше 5 різних об'єктів (зараз "+kinds+")"],
+  [changed>=2,1,"Змінено хоча б 2 правила (зараз "+changed+")"],
+  [goal&&R.ok&&R.dist>=12,1,"Цікавий шлях: до мети щонайменше 12 кроків"+(goal&&R.ok?" (зараз "+R.dist+")":"")]];
+ const W=[];if(c("D")>c("k"))W.push("🚪 Дверей більше, ніж ключів 🔑 — частину дверей не відчинити.");
+ if(c("E")&&g.r.enemy==="over"&&g.r.spike==="over")W.push("Будь-яка помилка — кінець гри. Чи не надто важко?");
+ if(g.r.win==="fin"&&c("c")===0&&g.r.coin!==1)W.push("Правило монет змінено, але монет на полі немає.");
+ return{I,g:I.reduce((s,x)=>s+(x[0]?x[1]:0),0),W,R}}
+
+/* ---------- редактор ---------- */
+function drawTools(){$("#tools").innerHTML=TOOLS.map(([c,e,n])=>`<button type="button" class="tool" data-t="${esc(c)}" aria-pressed="${c===tool}" title="${n}"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}
+$("#tools").onclick=e=>{const b=e.target.closest(".tool");if(!b)return;tool=b.dataset.t;drawTools()};
+function drawGrid(){const g=$("#grid");if(!g.children.length){g.innerHTML=Array.from({length:100},(_,i)=>`<button type="button" class="cell" data-i="${i}" role="gridcell"></button>`).join("")}
+ const view=mode==="play"&&P?P.m:G.m;
+ [...g.children].forEach((b,i)=>{let ch=view[i];let e=EM[ch]||"";
+  if(mode==="play"&&P){if(ch==="H")e="";if(P.h===i)e="🙂";if(P.en.some(z=>z.i===i))e="👾"}
+  b.textContent=e;b.classList.toggle("w",ch==="#");b.setAttribute("aria-label",`клітинка ${i%N+1}, ${((i/N)|0)+1}: ${mode==="play"&&P&&P.h===i?"герой":NAME[ch]||"порожньо"}`)});
+ g.classList.toggle("play",mode==="play")}
+function put(i,t){if(mode!=="edit"||friend)return false;const was=G.m[i];if(was===t)return false;
+ if(t!=="."&&t!=="#"&&LIM[t]&&count(G,t)>=LIM[t]){if(LIM[t]===1){G.m=G.m.map(x=>x===t?".":x)}else{toast(`Не більше ${LIM[t]} — «${NAME[t]}»`);return false}}
+ G.m[i]=t;return true}
+let painting=false,stroke=false;
+function snap(){hist.push(JSON.stringify(G));if(hist.length>40)hist.shift()}
+$("#grid").addEventListener("pointerdown",e=>{const b=e.target.closest(".cell");if(!b||mode!=="edit"||friend)return;e.preventDefault();painting=true;snap();stroke=false;if(put(+b.dataset.i,tool)){stroke=true;changed()}else if(!stroke)hist.pop()});
+$("#grid").addEventListener("pointermove",e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest(".cell");if(b&&"H F".indexOf(tool)<0&&put(+b.dataset.i,tool)){stroke=true;changed()}});
+addEventListener("pointerup",()=>{painting=false});
+$("#grid").addEventListener("keydown",e=>{const b=e.target.closest(".cell");if(!b)return;let i=+b.dataset.i;const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:N,ArrowUp:-N}[e.key];
+ if(mv&&mode==="edit"){e.preventDefault();i=Math.min(99,Math.max(0,i+mv));$("#grid").children[i].focus()}});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b||e.detail!==0)return;snap();if(put(+b.dataset.i,tool))changed();else hist.pop()});/* клавіатура: Enter/пробіл */
+$("#undo").onclick=()=>{if(!hist.length||friend)return;G=JSON.parse(hist.pop());syncUI();changed(true)};
+$("#gName").addEventListener("input",()=>{G.n=clean($("#gName").value)||"Моя гра";changed(true)});
+$("#tpl").onchange=()=>{const v=$("#tpl").value;$("#tpl").value="";if(!v)return;if(G.m.some(x=>x!==".")&&!confirm("Замінити поточне поле шаблоном?"))return;snap();G=fromTpl(v);syncUI();changed()};
+$("#th").innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+$("#th").onchange=()=>{G.r.th=$("#th").value;changed()};
+$("#lives").onchange=()=>{G.r.lives=+$("#lives").value;changed()};
+function drawRules(){$("#rules").innerHTML=RULES.map(R=>`<div class="rule"><span class="ic" aria-hidden="true">${R.ic}</span><span class="w"><b>КОЛИ</b> ${R.when} <b>→ ТО</b></span>
+ <select data-r="${R.id}" aria-label="Коли ${R.when}, то">${R.opts.map(([v,t])=>`<option value="${v}"${String(G.r[R.id])===String(v)?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")}
+$("#rules").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const R=RULES.find(x=>x.id===s.dataset.r);const o=R.opts.find(x=>String(x[0])===s.value);if(o){G.r[R.id]=o[0];changed()}});
+function syncUI(){$("#gName").value=G.n==="Моя гра"?"":G.n;$("#th").value=G.r.th;$("#lives").value=G.r.lives;drawRules()}
+function changed(){if(!friend){ls.set("hra-draft",{n:G.n,m:G.m.join(""),r:G.r})}drawGrid();drawCheck();build3d()}
+function drawCheck(){const C=check(G);$("#chk").innerHTML=C.I.map(([ok,p,t])=>`<li class="${ok?"ok":""}"><i aria-hidden="true">${ok?"✅":"⬜"}</i><span>${t}</span><b>${ok?"+":""}${p}</b></li>`).join("");
+ $("#gr").textContent=C.g;$("#warn").innerHTML=C.W.map(esc).join("<br>");$("#genre").textContent=genre(G);
+ const c=ch=>count(G,ch);$("#cnt").textContent=`🪙 ${c("c")} · 👾 ${c("E")} · 🔑 ${c("k")} · 🚪 ${c("D")} · 🧱 ${c("#")}`;
+ const ok=passed(G);$("#bLink").disabled=!ok||!!friend;$("#bGal").disabled=!ok||!!friend;$("#shNote").textContent=friend?"Це гра друга. Натисни «🛠 Ремікс», щоб зробити свою версію.":ok?"Гру пройдено ✅ — можна ділитися! Будь-яка зміна поля чи правил — і треба пройти знову.":"Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.";
+ if(!ok)$("#link").hidden=true;
+ const st={h:c("H")===1&&(c("F")>0||c("c")>=3),o:c("^")+c("E")+c("D")+c("#")>0,r:RULES.some(x=>G.r[x.id]!==DEF[x.id]),p:ok,s:!!ls.get("hra-shared-"+code(G),0)};
+ $$("#steps li").forEach(li=>li.classList.toggle("ok",!!st[li.dataset.s]));
+ window.GL&&GL.ping&&GL.ping()}
+
+/* ---------- гра (логіка на сітці) ---------- */
+function start(){const C=check(G);if(count(G,"H")!==1){toast("Постав героя 🙂");return}
+ if(G.r.win!=="all"&&count(G,"F")!==1){toast("Постав фініш 🏁 або обери правило «зібрав усі 🪙»");return}
+ if(G.r.win!=="fin"&&count(G,"c")<1){toast("Постав монети 🪙");return}
+ const m=G.m.slice(),h=m.indexOf("H");m[h]=".";const en=[];m.forEach((c,i)=>{if(c==="E"){en.push({i,s:i,d:1,p:i});m[i]="."}});
+ P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0};mode="play";
+ $("#bPlay").textContent="↻ Заново";$("#bStop").hidden=!!friend;$("#pad").hidden=false;$("#camB").hidden=true;camT=0;
+ drawGrid();build3d();hud();msg(`<h3>${esc(G.n)}</h3><p>${genre(G)} · ❤️ ${G.r.lives}${G.r.time?` · ⏱ ${G.r.time} с`:""}<br>${G.r.win==="all"?"Збери всі монети 🪙":G.r.win==="finall"?"Збери всі монети 🪙 і дійди до фінішу 🏁":"Дійди до фінішу 🏁"}</p><button class="btn go" id="goB" type="button">▶ Старт</button>`);
+ $("#goB").onclick=run;$("#goB").focus()}
+function run(){if(!P||P.end)return;$("#ov").hidden=true;P.run=true;P.t0=performance.now();P.last=0;$("#cv").focus&&$("#vw").focus()}
+function stop(){mode="edit";P=null;$("#bPlay").textContent="▶ Пройти гру";$("#bStop").hidden=true;$("#pad").hidden=true;$("#camB").hidden=false;$("#ov").hidden=true;drawGrid();build3d();hud()}
+const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function step(dx,dy){if(!P||!P.run||P.end)return;const now=performance.now();if(now-P.last<110)return;P.last=now;
+ const x=P.h%N,y=(P.h/N)|0,nx=x+dx,ny=y+dy;P.dir=Math.atan2(dx,dy);if(nx<0||ny<0||nx>=N||ny>=N){fx("bump");return}
+ const j=IDX(nx,ny),c=P.m[j];if(c==="#"){fx("bump");return}
+ if(c==="D"){if(P.keys>0){P.keys--;P.m[j]=".";fx("door",j);sfx(520,.12)}else{toast("Потрібен ключ 🔑");fx("bump");return}}
+ P.prev=P.h;P.h=j;
+ if(c==="c"){P.m[j]=".";P.coins++;P.score+=G.r.coin;fx("coin",j);sfx(880,.08);if(G.r.win==="all"&&P.coins>=P.tot)return win()}
+ if(c==="k"){P.m[j]=".";P.keys++;fx("key",j);sfx(660,.1)}
+ if(c==="^")hurt(G.r.spike,"шипи 🔺");
+ if(!P.end&&c==="F"){if(G.r.win==="fin")return win();if(G.r.win==="finall"){if(P.coins>=P.tot)return win();toast(`Спершу збери всі монети: ${P.coins} з ${P.tot}`)}}
+ if(!P.end)touchEnemy();hud();drawGrid()}
+function hurt(kind,why){if(!P||P.end)return;const now=performance.now();if(now<P.inv)return;sfx(180,.2);fx("hurt");P.fails++;
+ if(kind==="over")return lose("Тебе зупинили "+why);
+ if(kind==="start"){P.h=P.s;P.inv=now+900;toast("Назад на старт!")}
+ else{P.lives--;P.inv=now+1200;if(P.lives<=0)return lose("Скінчилися життя ❤️")}
+ hud();drawGrid()}
+function touchEnemy(){if(P.en.some(z=>z.i===P.h))hurt(G.r.enemy,"ворог 👾")}
+const free=(i,forE)=>{const c=P.m[i];return c!=="#"&&c!=="D"&&(!forE||!P.en.some(z=>z.i===i))};
+function enemyTick(){const mv=G.r.emove;P.en.forEach(z=>{const x=z.i%N,y=(z.i/N)|0;z.p=z.i;
+ if(mv==="chase"){const nx=nextTo(z.i,P.h);if(nx>=0&&!P.en.some(o=>o!==z&&o.i===nx))z.i=nx;return}
+ const [dx,dy]=mv==="h"?[z.d,0]:[0,z.d];let tx=x+dx,ty=y+dy;
+ if(tx<0||ty<0||tx>=N||ty>=N||!free(IDX(tx,ty))||P.en.some(o=>o!==z&&o.i===IDX(tx,ty))){z.d=-z.d;tx=x-dx;ty=y-dy;if(tx<0||ty<0||tx>=N||ty>=N||!free(IDX(tx,ty))||P.en.some(o=>o!==z&&o.i===IDX(tx,ty)))return}
+ z.i=IDX(tx,ty)});touchEnemy();drawGrid()}
+function nextTo(a,b){if(a===b)return a;const prev=new Array(100).fill(-1);prev[a]=a;const q=[a];while(q.length){const i=q.shift();if(i===b)break;const x=i%N,y=(i/N)|0;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=IDX(nx,ny);if(prev[j]>=0||!free(j))continue;prev[j]=i;q.push(j)}}
+ if(prev[b]<0)return-1;let i=b;while(prev[i]!==a)i=prev[i];return i}
+function tick(){if(!P||!P.run||P.end)return;const now=performance.now();P.acc+=100;
+ if(P.acc>=(G.r.emove==="chase"?700:500)){P.acc=0;enemyTick()}
+ if(G.r.time){const left=G.r.time-(now-P.t0)/1000;if(left<=0)return lose("Час вийшов ⏱")}hud()}
+setInterval(tick,100);
+function hud(){const h=$("#hud");if(!P){h.innerHTML=mode==="edit"&&!friend?`<span>🛠 Редактор · ${genre(G)}</span>`:"";return}
+ const left=G.r.time?Math.max(0,Math.ceil(G.r.time-(P.run?(performance.now()-P.t0)/1000:0))):null;
+ h.innerHTML=`<span>❤️ ${P.lives}</span>${P.tot?`<span>🪙 ${P.coins}/${P.tot}</span>`:""}${P.keys?`<span>🔑 ${P.keys}</span>`:""}<span>⭐ ${P.score}</span>${left!=null?`<span>⏱ ${left}</span>`:""}`}
+function msg(html){$("#ovB").innerHTML=html;$("#ov").hidden=false}
+function win(){P.end="win";P.run=false;sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
+ let extra="";
+ if(friend){window.XP&&XP.bump("hra:play",15,60,"hra");extra=`<p>Гра «${esc(G.n)}» пройдена! +15 XP</p><button class="btn go" id="rmx" type="button">🛠 Ремікс: зробити свою версію</button> `}
+ else{const c=code(G),L=ls.get("hra-pass",[]),first=!L.includes(c);if(first){ls.set("hra-pass",[c].concat(L).slice(0,30));const C=check(G);
+   if(window.XP){XP.bump("hra:own",30,90,"hra");XP.gain("hra:best",5*C.g,"hra",{hra:C.g>=10})}
+   saveMine();report()}
+  drawCheck();extra=`<p>Ти пройшов(-ла) свою гру${first?" — тепер нею можна ділитися!":"."}</p><button class="btn go" id="shB" type="button">🔗 Поділитися</button> `}
+ msg(`<h3>🏆 Перемога!</h3><p>⭐ ${P.score} · ⏱ ${t} с · ❤️ ${P.lives}</p>${extra}<button class="btn" id="agB" type="button">↻ Ще раз</button> <button class="btn" id="edB" type="button">${friend?"Закрити":"🛠 До редактора"}</button>`);
+ $("#agB").onclick=start;$("#edB").onclick=()=>{if(friend){$("#ov").hidden=true}else stop()};
+ if($("#shB"))$("#shB").onclick=()=>{stop();shareLink();$("#pSh").scrollIntoView({behavior:"smooth",block:"center"})};
+ if($("#rmx"))$("#rmx").onclick=remix}
+function lose(why){P.end="lose";P.run=false;hud();drawGrid();msg(`<h3>😵 ${esc(why)}</h3><p>Спробуй ще раз${friend?"":" — або зміни гру, якщо вона виходить надто складною"}.</p><button class="btn go" id="agB" type="button">↻ Ще раз</button> <button class="btn" id="edB" type="button">${friend?"Закрити":"🛠 До редактора"}</button>`);
+ $("#agB").onclick=start;$("#edB").onclick=()=>{if(friend){$("#ov").hidden=true}else stop()};$("#agB").focus()}
+addEventListener("keydown",e=>{if(mode!=="play"||!P)return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"))return;
+ const k={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"}[e.code]||{ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r"}[e.key];
+ if(k){e.preventDefault();if(!P.run&&!P.end)run();step(...DIRS[k])}else if((e.key==="Enter"||e.key===" ")&&!P.run&&!P.end&&!$("#ov").hidden&&t&&t.id!=="goB"){e.preventDefault();run()}});
+{let rep=null;$("#pad").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-d]");if(!b)return;e.preventDefault();if(P&&!P.run&&!P.end)run();const d=DIRS[b.dataset.d];step(...d);clearInterval(rep);rep=setInterval(()=>step(...d),170)});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("#pad").addEventListener(ev,()=>clearInterval(rep)));}
+/* свайп по 3D-полю */
+{let sx=0,sy=0;$("#vw").addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY},{passive:true});
+ $("#vw").addEventListener("pointerup",e=>{if(mode!=="play"||!P||e.target.closest(".pad,.ov"))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;if(!P.run&&!P.end)run();
+  if(Math.abs(dx)>Math.abs(dy))step(dx>0?1:-1,0);else step(0,dy>0?1:-1)})}
+$("#bPlay").onclick=start;$("#bStop").onclick=stop;
+let toastT=0;function toast(t){let el=$("#hraT");if(!el){el=document.createElement("div");el.id="hraT";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1b2e;color:#fff;border-radius:999px;padding:9px 16px;font:800 15px Nunito,sans-serif;z-index:50;box-shadow:0 8px 24px #0005;max-width:calc(100vw - 24px);text-align:center";document.body.appendChild(el)}
+ el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2400)}
+let AC=null;function sfx(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- поділитися, ремікс, мої ігри, Пульт ---------- */
+function shareLink(){if(!passed(G))return;const u=location.origin+"/hramaisternia/#g="+code(G);$("#link").value=u;$("#link").hidden=false;$("#link").select();
+ try{navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>toast("Посилання скопійовано 📋"),()=>{})}catch(e){}ls.set("hra-shared-"+code(G),1);drawCheck()}
+$("#bLink").onclick=shareLink;
+$("#bGal").onclick=()=>{if(!passed(G)||!window.GAL)return;const img=snapshot();GAL.open({env:"game",envName:"ГраМайстерня 3D",title:G.n==="Моя гра"?"":G.n,img,data:{c:code(G)},note:"Гра відкриється в галереї, і її зможуть пройти інші.",onSent(){ls.set("hra-shared-"+code(G),1);drawCheck()}})};
+function remix(){const g=JSON.parse(JSON.stringify(G));friend=null;$("#fr").hidden=true;document.body.classList.remove("fm");["#pRu","#pCh","#pSh","#steps"].forEach(s=>$(s).hidden=false);g.n=(g.n+" (ремікс)").slice(0,30);G=g;history.replaceState(null,"",location.pathname+location.search.replace(/([?&])view=[^&]*&?/,"$1").replace(/[?&]$/,""));stop();syncUI();changed();toast("Тепер це твоя версія — зміни її й пройди сам")}
+function saveMine(){const L=ls.get("hra-mine",[]).filter(x=>x.c!==code(G));L.unshift({n:G.n,c:code(G),at:Date.now()});ls.set("hra-mine",L.slice(0,12));drawMine()}
+function drawMine(){const L=ls.get("hra-mine",[]);$("#pMine").hidden=!L.length||!!friend;$("#mine").innerHTML=L.map((x,i)=>`<button type="button" class="btn" data-m="${i}">🎮 ${esc(x.n)} <small style="color:var(--mut)">· ${new Date(x.at).toLocaleDateString("uk-UA")}</small></button>`).join("")}
+$("#mine").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const x=ls.get("hra-mine",[])[+b.dataset.m];if(!x)return;try{snap();G=norm(b64d(x.c));stop();syncUI();changed()}catch(err){toast("Не вдалося відкрити")}};
+function report(){if(friend)return;try{if(window.LIVE&&LIVE.report&&passed(G)){const C=check(G);LIVE.report({gm:code(G),gt:G.n,gg:C.g})}}catch(e){}window.GL&&GL.ping&&GL.ping()}
+function glInit(){if(!window.GL)return;GL.init({id:"hra",title:"ГраМайстерня 3D",k:K,set:"Моя гра",total:1,unit:"гра",
+ calc(){const C=check(G),ok=passed(G);return{d:ok?1:0,t:1,e:P?P.fails:0,g:ok?C.g:null,x:"",w:C.I.filter(x=>!x[0]).map(x=>"Чек-лист~"+x[2].replace(/[|~,:\n]/g," ").slice(0,40)+"~1").slice(0,6).join("|"),q:"чек-лист "+C.g+" з 12 · "+genre(G)}}})}
+
+/* ---------- 3D ---------- */
+let R3=null,camA=0,camT=0;const tmp=new THREE.Vector3();
+function init3d(){try{const cv=$("#cv"),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x445566,1.4));const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(6,12,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sc.add(sun);
+  R3={r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);return true}catch(e){return false}}
+const W2=(i)=>[(i%N)-4.5,((i/N)|0)-4.5];
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
+function mk(ch,th){const g=new THREE.Group();
+ if(ch==="#"){const b=new THREE.Mesh(new THREE.BoxGeometry(1,.62,1),M(th.wall));b.position.y=.31;b.castShadow=b.receiveShadow=true;const t=new THREE.Mesh(new THREE.BoxGeometry(1.02,.1,1.02),M(th.top));t.position.y=.66;g.add(b,t)}
+ else if(ch==="c"){const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.08,24),M(0xffc31a,{metalness:.6,roughness:.3,emissive:0x664400}));m.rotation.x=Math.PI/2;m.position.y=.5;m.castShadow=true;g.add(m);g.userData.spin=1}
+ else if(ch==="k"){const r=new THREE.Mesh(new THREE.TorusGeometry(.16,.06,10,20),M(0xffd43b,{metalness:.7,roughness:.3}));r.position.set(-.18,.55,0);const s=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.08),M(0xffd43b,{metalness:.7,roughness:.3}));s.position.set(.12,.55,0);const t=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.08),M(0xffd43b));t.position.set(.26,.48,0);g.add(r,s,t);g.userData.spin=1}
+ else if(ch==="D"){const d=new THREE.Mesh(new THREE.BoxGeometry(.9,1.05,.22),M(0xa0522d));d.position.y=.53;d.castShadow=true;const k=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xffd43b,{metalness:.8}));k.position.set(.28,.5,.13);const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,.06),M(0x495057));l.position.set(0,.6,.13);g.add(d,k,l)}
+ else if(ch==="^"){const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.06,.9),M(0xc92a2a));p.position.y=.03;g.add(p);[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,8),M(0xadb5bd,{metalness:.6,roughness:.3}));c.position.set(x,.27,z);c.castShadow=true;g.add(c)})}
+ else if(ch==="E"){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.36,1),M(0x9c36b5,{flatShading:true}));b.position.y=.45;b.castShadow=true;g.add(b);[-.13,.13].forEach(x=>{const w=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0xffffff));w.position.set(x,.55,.3);const p=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),M(0x111111));p.position.set(x,.55,.38);g.add(w,p)});g.userData.bob=1}
+ else if(ch==="F"){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.3,8),M(0xdee2e6));pole.position.set(-.2,.65,0);const fl=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.03),M(0xe8590c,{emissive:0x551a00}));fl.position.set(.06,1.12,0);const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.05,8,28),M(0x51cf66,{emissive:0x1b5e20}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;g.add(pole,fl,ring);g.userData.flag=fl}
+ else if(ch==="H"){const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.32,6,14),M(0xff922b));b.position.y=.45;b.castShadow=true;const h=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),M(0xffd8a8));h.position.y=.88;h.castShadow=true;g.add(b,h);
+  [-.08,.08].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M(0x111111));e.position.set(x,.92,.17);g.add(e)});const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.18,14),M(0x4263eb));cap.position.y=1.06;g.add(cap)}
+ return g}
+function clear(g){while(g.children.length){const c=g.children.pop();c.traverse&&c.traverse(o=>{o.geometry&&o.geometry.dispose()})}}
+function build3d(){if(!R3)return;const th=THEMES[G.r.th]||THEMES.les,w=R3.world;clear(w);R3.dyn={};R3.en=[];R3.hero=null;R3.sc.background=new THREE.Color(th.sky);
+ for(let i=0;i<100;i++){const [x,z]=W2(i),t=new THREE.Mesh(new THREE.BoxGeometry(1,.1,1),M(((i%N)+((i/N)|0))%2?th.f1:th.f2));t.position.set(x,-.05,z);t.receiveShadow=true;w.add(t)}
+ const base=new THREE.Mesh(new THREE.BoxGeometry(10.6,.3,10.6),M(th.wall));base.position.y=-.25;w.add(base);
+ const view=P?P.m:G.m;
+ view.forEach((ch,i)=>{if(ch==="."||(P&&(ch==="H"||ch==="E")))return;const o=mk(ch,th),[x,z]=W2(i);o.position.set(x,0,z);
+  if(ch==="D"){const l=i%N>0&&view[i-1]==="#",r=i%N<N-1&&view[i+1]==="#";if(!(l||r))o.rotation.y=Math.PI/2}
+  w.add(o);if(ch!=="#")R3.dyn[i]=o});
+ if(P){R3.hero=mk("H",th);const [x,z]=W2(P.h);R3.hero.position.set(x,0,z);w.add(R3.hero);P.en.forEach(e=>{const o=mk("E",th),[ex,ez]=W2(e.i);o.position.set(ex,0,ez);w.add(o);R3.en.push(o)})}}
+function fx(kind,i){if(!R3)return;if(i!=null&&R3.dyn[i]&&(kind==="coin"||kind==="key"||kind==="door")){const o=R3.dyn[i];delete R3.dyn[i];R3.fx.push({o,t:0,k:kind})}
+ if(kind==="win"){for(let n=0;n<40;n++){const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02),M([0xff6b6b,0xffd43b,0x51cf66,0x4dabf7,0xcc5de8][n%5]));c.position.copy(R3.hero?R3.hero.position:new THREE.Vector3());c.position.y=1;c.userData.v=new THREE.Vector3((Math.random()-.5)*4,3+Math.random()*3,(Math.random()-.5)*4);R3.world.add(c);R3.fx.push({o:c,t:0,k:"conf"})}}
+ if(kind==="bump"&&R3.hero)R3.hero.userData.bump=.15}
+function resize(){if(!R3)return;const cv=$("#cv"),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*R3.r.getPixelRatio())||cv.height!==Math.round(h*R3.r.getPixelRatio())){R3.r.setSize(w,h,false)}R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()}
+let lastT=0;
+function loop(t){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;R3.t+=dt;resize();
+ camA+=(camT-camA)*(1-Math.exp(-dt*6));const asp=R3.cam.aspect,dist=asp<.85?17.5:asp<1.15?15:13.2;
+ R3.cam.position.set(Math.sin(camA)*dist*.62,dist*.92,Math.cos(camA)*dist*.62);R3.cam.lookAt(0,-.3,0);
+ Object.values(R3.dyn).forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*2.2;if(o.userData.flag)o.userData.flag.rotation.y=Math.sin(R3.t*3)*.25});
+ if(P&&R3.hero){const [x,z]=W2(P.h);tmp.set(x,0,z);R3.hero.position.lerp(tmp,1-Math.exp(-dt*18));R3.hero.rotation.y+=(P.dir-R3.hero.rotation.y)*(1-Math.exp(-dt*14));
+  const b=R3.hero.userData.bump||0;R3.hero.position.y=b>0?Math.sin(b/.15*Math.PI)*.15:Math.abs(Math.sin(R3.t*8))*.03*(P.run?1:0);if(b>0)R3.hero.userData.bump=b-dt;
+  R3.hero.visible=performance.now()>P.inv||Math.floor(R3.t*12)%2===0;
+  P.en.forEach((e,k)=>{const o=R3.en[k];if(!o)return;const [ex,ez]=W2(e.i);tmp.set(ex,0,ez);o.position.lerp(tmp,1-Math.exp(-dt*10));o.children[0].position.y=.45+Math.sin(R3.t*5+k)*.06})}
+ R3.fx=R3.fx.filter(f=>{f.t+=dt;const o=f.o;if(f.k==="conf"){o.userData.v.y-=9*dt;o.position.addScaledVector(o.userData.v,dt);o.rotation.x+=dt*8;if(f.t>1.6){R3.world.remove(o);return false}return true}
+  o.position.y+=dt*2.5;o.scale.multiplyScalar(f.k==="door"?.9:1.03);if(f.t>.45){R3.world.remove(o);return false}return true});
+ R3.r.render(R3.sc,R3.cam)}
+$("#camB").onclick=e=>{const b=e.target.closest("[data-r]");if(b)camT+=Math.PI/2*+b.dataset.r};
+/* клік по 3D-полю в редакторі ставить об'єкт */
+{const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3(),v=new THREE.Vector2();let down=false;
+ const cell=e=>{const r=$("#cv").getBoundingClientRect();v.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v,R3.cam);if(!ray.ray.intersectPlane(pl,hit))return-1;const x=Math.round(hit.x+4.5),z=Math.round(hit.z+4.5);return x<0||z<0||x>=N||z>=N?-1:IDX(x,z)};
+ $("#cv").addEventListener("pointerdown",e=>{if(!R3||mode!=="edit"||friend)return;const i=cell(e);if(i<0)return;down=true;snap();if(put(i,tool))changed();else hist.pop()});
+ $("#cv").addEventListener("pointermove",e=>{if(!down||!R3||mode!=="edit"||"H F".indexOf(tool)>=0)return;const i=cell(e);if(i>=0&&put(i,tool))changed()});
+ addEventListener("pointerup",()=>{down=false})}
+function snapshot(){if(R3){R3.r.render(R3.sc,R3.cam);try{return $("#cv").toDataURL("image/jpeg",.85)}catch(e){}}
+ const c=document.createElement("canvas");c.width=c.height=400;const x=c.getContext("2d"),th=THEMES[G.r.th]||THEMES.les,hex=n=>"#"+n.toString(16).padStart(6,"0");x.fillStyle=hex(th.sky);x.fillRect(0,0,400,400);
+ x.font="32px serif";x.textAlign="center";x.textBaseline="middle";G.m.forEach((ch,i)=>{const px=(i%N)*40,py=((i/N)|0)*40;x.fillStyle=ch==="#"?hex(th.wall):((i%N+((i/N)|0))%2?hex(th.f1):hex(th.f2));x.fillRect(px,py,40,40);if(ch!=="."&&ch!=="#")x.fillText(EM[ch],px+20,py+22)});return c.toDataURL("image/jpeg",.85)}
+
+/* ---------- старт сторінки ---------- */
+async function boot(){drawTools();try{if(window.top!==window)document.body.classList.add("emb")}catch(e){document.body.classList.add("emb")}
+ const ok3=init3d();if(!ok3){$("#vw").classList.add("no3d");$("#vw").insertAdjacentHTML("afterbegin",'<p class="no3m">3D на цьому пристрої недоступне — гра йде на 2D-полі редактора. Керування те саме: стрілки, WASD або кнопки.</p>');$("#camB").hidden=true}
+ const hm=location.hash.match(/[#&]g=([A-Za-z0-9_-]+)/),vw=Q.get("view");
+ if(hm){try{G=norm(b64d(hm[1]));friend={src:"link"}}catch(e){toast("Посилання на гру пошкоджене")}}
+ else if(vw){friend={src:"gal"};G=fromTpl("empty");await galLoad(vw)}
+ if(!G){const d=ls.get("hra-draft",null);G=d?norm(d):fromTpl("maze")}
+ syncUI();changed(true);drawMine();hud();
+ if(friend){$("#fr").hidden=false;$("#fr").innerHTML=`<h2>🎮 ${esc(G.n)}</h2><p>${genre(G)} · гра від друга. Пройди її, а потім зроби свою версію.</p><div class="row"><button class="btn" id="frP" type="button">▶ Грати</button><button class="btn" id="frR" type="button">🛠 Ремікс</button></div>`;
+  $("#frP").onclick=start;$("#frR").onclick=remix;document.body.classList.add("fm");$("#pRu").hidden=$("#pCh").hidden=$("#pSh").hidden=true;$("#steps").hidden=true;start()}
+ if(ok3)requestAnimationFrame(loop);
+ const gi=()=>{if(window.GL){glInit()}else setTimeout(gi,300)};if(!friend)gi()}
+async function galLoad(id){const okL=await new Promise(r=>{let n=0;const t=setInterval(()=>{if(window.LIVE){clearInterval(t);r(true)}else if(++n>80){clearInterval(t);r(false)}},100)});
+ try{if(!okL)throw 0;const q=id.startsWith("q:"),k=q?id.slice(2):id;const rec=await LIVE.api(q?"gal/q/"+k:"gal/d/"+k);const d=JSON.parse(rec.data);G=norm(b64d(d.c));
+  if(!q){const meta=await LIVE.api("gal/p/"+k).catch(()=>null);if(meta&&meta.t)G.n=clean(meta.t)||G.n}}catch(e){toast("Гру з галереї не знайдено 😢")}}
+window.HRA={get G(){return G},get P(){return P},get mode(){return mode},code:()=>code(G),check:()=>check(G),start,run,stop,step,load(c){G=norm(b64d(c));friend=null;stop();syncUI();changed()},put(i,t){snap();const r=put(i,t);if(r)changed();return r},screenOf:()=>R3&&R3.r,remix};
+boot();

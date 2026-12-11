@@ -57,7 +57,7 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/seredovyshcha/maliuvalka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"]};
+const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/seredovyshcha/maliuvalka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"],game:["🎮","Гра","/hramaisternia/"]};
 let P={},LK={},Q={},UID=null,ADMIN=false,fEnv="all",fCls="all",sort="new";
 const num=c=>parseInt(c,10)||0,likes=id=>Object.keys(LK[id]||{}).length;
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c}
@@ -80,7 +80,7 @@ function draw(){
   $("#fCls").hidden=!cl.length;$("#fEnv").hidden=!all.length;
   let L=all.filter(x=>(fEnv==="all"||x.env===fEnv)&&(fCls==="all"||num(x.cls)===+fCls));
   L.sort(sort==="top"?(a,b)=>likes(b.id)-likes(a.id)||(b.ts||0)-(a.ts||0):(a,b)=>(b.ts||0)-(a.ts||0));
-  $("#grid").innerHTML=L.length?L.map(x=>{const e=ENV[x.env]||["🖼","Робота"];return`<button class="card" data-id="${x.id}" aria-label="${esc(x.t)} — ${esc(x.by)}"><img src="${x.th}" alt="" loading="lazy"><span class="tag">${e[0]} ${e[1]}</span>${x.env==="mult"?'<span class="play"><b>▶</b></span>':""}<div class="b"><h3>${esc(x.t)}</h3><div class="m">${esc(x.by)} · ${esc(x.cls)}<span class="lk">❤️ ${likes(x.id)}</span></div></div></button>`}).join(""):
+  $("#grid").innerHTML=L.length?L.map(x=>{const e=ENV[x.env]||["🖼","Робота"];return`<button class="card" data-id="${x.id}" aria-label="${esc(x.t)} — ${esc(x.by)}"><img src="${x.th}" alt="" loading="lazy"><span class="tag">${e[0]} ${e[1]}</span>${x.env==="mult"||x.env==="game"?'<span class="play"><b>▶</b></span>':""}<div class="b"><h3>${esc(x.t)}</h3><div class="m">${esc(x.by)} · ${esc(x.cls)}<span class="lk">❤️ ${likes(x.id)}</span></div></div></button>`}).join(""):
    `<div class="empty" style="column-span:all"><div style="font-size:46px">🎨</div><b>Тут поки порожньо.</b><br>Створи мультик, малюнок чи плакат і натисни «🖼 У галерею» — твоя робота може стати першою!</div>`;
   $$("#grid .card").forEach(c=>c.onclick=()=>open(c.dataset.id,false))}
 $("#fCls").onchange=e=>{fCls=e.target.value;draw()};
@@ -88,10 +88,10 @@ $$("[data-s]").forEach(b=>b.onclick=()=>{sort=b.dataset.s;$$("[data-s]").forEach
 async function open(id,fromQ){const x=fromQ?Q[id]:P[id];if(!x)return;const e=ENV[x.env]||["🖼","Робота","/"];
   $("#ov").hidden=false;document.body.style.overflow="hidden";
   const mine=!!(LK[id]&&LK[id][UID]);
-  $("#vw").innerHTML=`<div class="st2" id="stg">${x.env==="mult"?`<iframe src="/seredovyshcha/multstudiia/?view=${fromQ?"q:":""}${encodeURIComponent(id)}" title="Мультик ${esc(x.t)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<img src="${x.th}" alt="${esc(x.t)}" id="big">`}</div>
+  $("#vw").innerHTML=`<div class="st2" id="stg">${x.env==="game"?`<iframe src="/hramaisternia/?view=${fromQ?"q:":""}${encodeURIComponent(id)}" title="Гра ${esc(x.t)}" allow="fullscreen" allowfullscreen></iframe>`:x.env==="mult"?`<iframe src="/seredovyshcha/multstudiia/?view=${fromQ?"q:":""}${encodeURIComponent(id)}" title="Мультик ${esc(x.t)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<img src="${x.th}" alt="${esc(x.t)}" id="big">`}</div>
    <div class="in"><div style="flex:1;min-width:200px"><h3>${esc(x.t)}</h3><div class="m">${e[0]} ${e[1]} · ${esc(x.by)} · ${esc(x.cls)}</div></div>
    ${fromQ?"":`<button class="like" id="lk" aria-pressed="${mine}">❤️ <span id="lkN">${likes(id)}</span></button>`}${ADMIN&&!fromQ?'<button id="rm">🗑 Зняти з галереї</button>':""}<a class="b2" href="${e[2]}">${e[0]} Створити свою</a></div>`;
-  if(x.env!=="mult"){try{const d=fromQ?x:await LIVE.api("gal/d/"+id);if(d&&d.img&&$("#big"))$("#big").src=d.img}catch(err){}}
+  if(x.env!=="mult"&&x.env!=="game"){try{const d=fromQ?x:await LIVE.api("gal/d/"+id);if(d&&d.img&&$("#big"))$("#big").src=d.img}catch(err){}}
   if($("#rm"))$("#rm").onclick=async()=>{if(!confirm("Зняти роботу з галереї?"))return;try{await LIVE.api("gal/p/"+id,"DELETE");await LIVE.api("gal/d/"+id,"DELETE");await LIVE.api("gal/l/"+id,"DELETE").catch(()=>{});delete P[id];closeOv();draw()}catch(err){alert("Не вдалося: "+err.message)}};
   if($("#lk"))$("#lk").onclick=async ev=>{const on=!(LK[id]&&LK[id][UID]);LK[id]=LK[id]||{};if(on)LK[id][UID]=true;else delete LK[id][UID];$("#lk").setAttribute("aria-pressed",on);$("#lkN").textContent=likes(id);
    if(on){const h=document.createElement("div");h.className="heart";h.textContent="❤️";h.style.left=ev.clientX-17+"px";h.style.top=ev.clientY-30+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),1000)}

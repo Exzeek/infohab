@@ -193,7 +193,7 @@ for x in made:
     lp = f'{ROOT}/a/{aid}/index.html'
     s = open(lp, encoding='utf-8').read()
     if 'class="lp"' not in s and '<!--seobody-->' in s:
-        s2 = re.sub(r'(<section class="uis"[^>]*>.*?<div class="nx">)', lambda m: m.group(1) + f'<a class="lp" href="{path}">📋 План уроку для вчителя</a>', s, count=1, flags=re.S)
+        s2 = re.sub(r'(<section class="uis[^"]*"[^>]*>.*?<div class="nx">)', lambda m: m.group(1) + f'<a class="lp" href="{path}">📋 План уроку для вчителя</a>', s, count=1, flags=re.S)
         if s2 != s: open(lp, 'w', encoding='utf-8').write(s2)
 sm = open(f'{ROOT}/sitemap.xml', encoding='utf-8').read()
 add = ''.join(f'<url><loc>{B}{x["path"]}</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>\n' for x in made if f'{B}{x["path"]}<' not in sm)

@@ -38,14 +38,24 @@ for t in T:
             if i not in [x[0] for x in order[(t['k'], t['r'])]]:
                 order[(t['k'], t['r'])].append((i, clean(t['title']), clean(r.get('label'))))
 
-CSS = ('<style>.uis{box-sizing:border-box;max-width:860px;margin:28px auto 20px;padding:12px 18px;border:1px solid #e3e6ee;border-radius:16px;'
-       'font:15px/1.55 Nunito,system-ui,sans-serif;color:#41475a;background:#fff;text-align:left}'
-       '.uis a{color:#5b3cc4}.uis h2{font:800 19px/1.3 Nunito,system-ui,sans-serif;color:#1b1e28;margin:6px 0 8px}'
-       '.uis h3{font:800 15px Nunito,system-ui,sans-serif;color:#1b1e28;margin:16px 0 6px}'
-       '.uis .bc{font-size:13px;color:#5c6375}.uis .bc a{color:#5c6375}.uis b{color:#1b1e28}'
-       '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:#5c6375;padding:4px 0}.uis summary:hover{color:#5b3cc4}.uis details[open] summary{margin-bottom:6px}'
-       '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:2px 0}.uis li[aria-current]{font-weight:800}.uis .nx{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}'
-       '@media (prefers-color-scheme:dark){.uis{color:#b9bfce;border-color:#2c3142;background:#151924}.uis h2,.uis h3,.uis b{color:#eef0f6}.uis a{color:#a99bff}.uis .bc,.uis .bc a,.uis summary{color:#a3a9b8}}</style>')
+import sys; sys.path.insert(0, '/home/claude/infohab/tools')
+from ih_style import KC
+# Блок «Про цей урок» у стилі «Інфо-хаб»: токени лише всередині .uis (сторінка уроку має власну палітру),
+# колір класу — клас .kN на секції. Тексти й розмітка блоку не залежать від стилю.
+CSS = ('<style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;'
+       'box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;'
+       'font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}'
+       + ''.join(f'.uis.k{k}{{--u-c:{v[0]}}}' for k, v in KC.items()) +
+       '.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}'
+       '.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}'
+       '.uis h3{font:800 12px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}'
+       '.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}'
+       '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}'
+       '.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}'
+       '.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}'
+       '.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}'
+       '@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}'
+       + ''.join(f'.uis.k{k}{{--u-c:{v[1]}}}' for k, v in KC.items()) + '}</style>')
 
 def block(i):
     m = M.get(i); us = uses.get(i, [])
@@ -121,7 +131,7 @@ def block(i):
                 if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(lst[x+1][1])} →</a>')
                 if nx: nxh = '<div class="nx">' + ''.join(nx) + '</div>'
     p.append('<p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p>')
-    return ('<!--seobody-->' + CSS + '<section class="uis" aria-label="Про цей матеріал">' + top + nxh +
+    return ('<!--seobody-->' + CSS + '<section class="uis' + (f' k{ctx[0]["k"]}' if ctx and ctx[0]['k'] in KC else '') + '" aria-label="Про цей матеріал">' + top + nxh +
             '<details><summary>ℹ️ Про цей урок (для вчителя)</summary>' + ''.join(p) + '</details></section><!--/seobody-->')
 
 n = skip = 0

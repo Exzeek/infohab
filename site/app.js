@@ -61,6 +61,7 @@ vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);document.add
   if(t.matches(".skipb,.skipb2"))UE("ev-skip-lesson",location.pathname,false);else if(t.matches(".kskip"))UE("ev-skip-env",location.pathname,false);else if(t.id==="kSubmit")UE("ev-env-submit",location.pathname);else UE("ev-send-teacher",location.pathname)},true);
 })();
 (function(){var GC_ON=true,GC="https://urokinfo.goatcounter.com/count";if(!GC_ON||window.__gc||!/urokinfo\.com\.ua$/.test(location.hostname))return;window.__gc=1;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter",GC);document.head.appendChild(s)})();
+(function(){if(document.getElementById("impJs"))return;var s=document.createElement("script");s.id="impJs";s.src="/site/impact.js";s.defer=true;document.head.appendChild(s)})();
 (function(){if(!/^\/a\//.test(location.pathname)||document.getElementById("unxJs"))return;var s=document.createElement("script");s.id="unxJs";s.src="/site/next.js";s.defer=true;document.head.appendChild(s)})();
 (function(){if(window.LIVE||document.getElementById("liveJs"))return;var s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";s.defer=true;document.head.appendChild(s)})();
 

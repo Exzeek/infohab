@@ -75,6 +75,15 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
 #fab{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;background:var(--send);color:var(--send-ink);border:0;border-radius:999px;padding:12px 18px;font:800 16px var(--fb);box-shadow:0 8px 24px #0003}
 .xp{position:fixed;left:50%;top:40%;transform:translateX(-50%);font:800 28px var(--fd);color:var(--gold);pointer-events:none;animation:up 1s forwards;z-index:30;text-shadow:0 2px 6px #0005}
 @keyframes up{to{transform:translate(-50%,-80px);opacity:0}}
+.hands{border-top:1px dashed var(--line);margin:6px 0 14px;padding-top:12px}.hands h3{font:800 18px var(--fd);margin:0 0 8px}
+:root{--f1:#b197fc;--f2:#74c0fc;--f3:#8ce99a;--f4:#ffc078;--f5:#ffa8a8;--f6:#dee2e6}@media (prefers-color-scheme:dark){:root{--f1:#5f3dc4;--f2:#1864ab;--f3:#2b8a3e;--f4:#d9480f;--f5:#c92a2a;--f6:#495057}}
+.kb{display:grid;gap:4px;max-width:620px;margin:6px 0 10px;font:800 clamp(11px,2.6vw,16px) var(--fb)}.kb .r{display:flex;gap:4px}.kb .r1{padding-left:0}.kb .r2{padding-left:3.5%}.kb .r3{padding-left:7%}
+.kb span{flex:1 1 0;min-width:0;aspect-ratio:1/1;display:grid;place-items:center;border-radius:7px;background:var(--f);color:#18202f;border:2px solid transparent;position:relative}
+@media (prefers-color-scheme:dark){.kb span{color:#fff}}.kb span.h{border-color:var(--ink)}.kb span.bump::after{content:"";position:absolute;bottom:14%;width:32%;height:3px;border-radius:2px;background:currentColor}
+.kb .sp{flex:0 0 46%;margin-left:22%;aspect-ratio:auto;height:clamp(22px,4.6vw,36px);font-size:clamp(11px,2.2vw,14px)}
+.kl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--muted)}.kl i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--f);margin-right:5px;vertical-align:-2px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin:8px 0 10px}.pick .opt{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:14px;padding:12px}.pick .opt span{color:var(--muted);font-size:15px;flex:1}.pick .opt .btn{text-align:center}
+
 @media (prefers-reduced-motion:reduce){.xp{animation:none;opacity:0}.bar i{transition:none}}
 </style>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head>
@@ -89,7 +98,7 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
 <nav class="tabs" role="tablist">
  <button data-t="w" role="tab">1 · Розминка</button>
  <button data-t="s" role="tab">2 · Замір «Старт»</button>
- <button data-t="g" role="tab">3 · Рибалка</button>
+ <button data-t="g" role="tab">3 · Тренування</button>
  <button data-t="f" role="tab">4 · Замір «Фініш»</button>
  <button data-t="c" role="tab">5 · Листівка</button>
  <button data-t="r" role="tab">Результат</button>
@@ -99,6 +108,17 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
  <h2>🖐 Розминка: пальці на місці</h2>
  <p class="mut">Три питання без оцінки — лише XP. Відповідай, а потім поклади пальці на клавіатуру так, як написано.</p>
  <div id="wq"></div>
+ <div class="hands" id="hands">
+  <h3>🖐 Як поставити руки</h3>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+  <ul class="steps">
+   <li><b>Вказівні пальці</b> — на <b>А</b> і <b>О</b>: на цих клавішах є горбики, їх можна знайти наосліп.</li>
+   <li>Решта пальців лягає поруч: ліва рука — <b>Ф І В А</b>, права — <b>О Л Д Ж</b>. Це «домашній ряд».</li>
+   <li><b>Великі пальці</b> — над пробілом. Кожен палець натискає клавіші свого кольору й повертається додому.</li>
+   <li>Спина рівна, лікті збоку, зап'ястя не лежать на столі. Дивись на екран, а не на клавіші.</li>
+  </ul>
+  <p class="kl"><i style="--f:var(--f1)"></i>мізинці <i style="--f:var(--f2)"></i>безіменні <i style="--f:var(--f3)"></i>середні <i style="--f:var(--f4)"></i>вказівні ліва <i style="--f:var(--f5)"></i>вказівні права <i style="--f:var(--f6)"></i>великі</p>
+ </div>
  <button class="pri" data-go="s">Далі: замір «Старт» →</button>
 </section>
 
@@ -108,17 +128,20 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
 </section>
 
 <section id="t-g" class="card" hidden>
- <h2>🎣 Рибалка: тренування 7 хвилин</h2>
+ <h2>🎯 Тренування: 7 хвилин</h2>
+ <p class="mut" style="margin-top:0">Обери одне. Ще плутаєш, де яка літера, — починай із тренажера. Пальці вже знають домашній ряд — лови рибу!</p>
+ <div class="pick">
+  <div class="opt"><b>⌨️ Тренажер клавіатури</b><span>Підсвічує клавішу й палець, яким її натискати. Нові літери відкриваються, коли друкуєш точно.</span><a class="btn pri" id="klav" href="/seredovyshcha/klaviatura/" target="_blank" rel="noopener">⌨️ Відкрити тренажер</a></div>
+  <div class="opt"><b>🎣 Рибалка 3D</b><span>Набери приманку, а коли клює, швидко надрукуй слово чи речення. Рівень — твого класу.</span><a class="btn pri" id="ryb" href="/rybalka/?k=5" target="_blank" rel="noopener">🎣 Відкрити Рибалку</a></div>
+ </div>
  <ol class="steps">
-  <li>Натисни кнопку — гра відкриється в новій вкладці з рівнем твого класу.</li>
-  <li>Набери літери-приманку, а коли клює — швидко надрукуй слово чи речення.</li>
-  <li>Дивись на екран, а не на клавіатуру. Помилився — не поспішай, виправ.</li>
-  <li>Через 7 хвилин повернись сюди й напиши, скільки риб спіймав.</li>
+  <li>Натисни кнопку — тренування відкриється в новій вкладці, тут почнеться таймер.</li>
+  <li>Пальці — на домашньому ряду (А і О під вказівними). Помилився — не поспішай, виправ.</li>
+  <li>Через 7 хвилин повернись сюди й переходь до заміру «Фініш».</li>
  </ol>
- <p><a class="btn pri" id="ryb" href="/rybalka/?k=5" target="_blank" rel="noopener">🎣 Відкрити Рибалку</a></p>
  <div class="bar" aria-hidden="true"><i id="gBar"></i></div>
- <p class="mut" id="gTime">Таймер почнеться, коли відкриєш гру.</p>
- <p><label>Скільки риб я спіймав: <input type="number" id="fish" min="0" max="99" inputmode="numeric" style="width:6em"></label> <button id="fishOk">Зберегти</button></p>
+ <p class="mut" id="gTime">Таймер почнеться, коли відкриєш тренажер або гру.</p>
+ <p id="fishP"><label>Грав у Рибалку? Скільки риб спіймав: <input type="number" id="fish" min="0" max="99" inputmode="numeric" style="width:6em"></label> <button id="fishOk">Зберегти</button></p>
  <div class="fb" id="gFb" role="status"></div>
  <button class="pri" data-go="f">Далі: замір «Фініш» →</button>
 </section>
@@ -144,7 +167,7 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
  <div id="rOut"></div>
  <div class="card" style="background:var(--surface-2)">
   <b>📤 Надіслати вчителю</b>
-  <p class="mut" style="margin:4px 0 8px">Учитель побачить твою швидкість на старті й фініші, точність і кількість риб.</p>
+  <p class="mut" style="margin:4px 0 8px">Учитель побачить твою швидкість на старті й фініші, точність і тренування.</p>
   <p><label>Ім'я й перша літера прізвища <input type="text" id="rName" maxlength="30" autocomplete="off"></label></p>
   <button class="pri" id="rSend" style="background:var(--send);border-color:var(--send);color:var(--send-ink)">📤 Надіслати вчителю</button>
   <div class="fb" id="rFb" role="status"></div>
@@ -155,9 +178,9 @@ table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{bord
 <details class="tch"><summary>👩‍🏫 Для вчителя: план на 15–20 хв</summary>
  <table class="plan">
   <tr><td>0–2 хв</td><td>Вступ: що таке Друк Єдності, сьогодні друкуємо разом. Зручна посада, екран на рівні очей, українська розкладка.</td></tr>
-  <tr><td>2–4 хв</td><td>Розминка: 3 питання, пальці на домашній ряд (вказівні — на А та О).</td></tr>
+  <tr><td>2–4 хв</td><td>Розминка: 3 питання й схема «Як поставити руки» — усі кладуть пальці на домашній ряд (вказівні — на А та О), учитель обходить клас.</td></tr>
   <tr><td>4–6 хв</td><td>Замір «Старт»: 1 хвилина друку одного тексту для всього класу.</td></tr>
-  <tr><td>6–13 хв</td><td>«Рибалка 3D» на рівні класу. Нагадуйте: точність спершу, швидкість потім.</td></tr>
+  <tr><td>6–13 хв</td><td>Тренування на вибір: <b>тренажер клавіатури</b> (хто ще шукає літери, 2–3 клас) або <b>«Рибалка 3D»</b> на рівні класу. Нагадуйте: точність спершу, швидкість потім.</td></tr>
   <tr><td>13–15 хв</td><td>Замір «Фініш»: ще 1 хвилина, інший текст того ж рівня.</td></tr>
   <tr><td>15–18 хв</td><td>Листівка учасника й «Надіслати вчителю».</td></tr>
   <tr><td>18–20 хв</td><td>Підсумок: хто найбільше виріс за урок (не хто найшвидший). Спільна швидкість класу — сума знаків за хвилину.</td></tr>
@@ -192,6 +215,9 @@ load();
 const ks=$("#ksel");[2,3,4,5,6].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-pressed",k===K);if(k===K)b.className="pri";b.onclick=()=>{localStorage.setItem("ukK",k);location.hash="k"+k;location.reload()};ks.append(b)});
 $("#eb").textContent="Інформатика · "+K+" клас · До 29 січня";
 $("#ryb").href="/rybalka/?k="+K;
+/* схема рук: українська розкладка; колір клавіші — палець, яким її натискають */
+(function(){const R=["йцукенгшщзхї","фівапролджє","ячсмитьбю."],M=[1,2,3,4,4,5,5,6,7,8,8,8],F=["f1","f2","f3","f4","f5","f3","f2","f1"],HOME="фіваолдж";
+ $("#kb").innerHTML=R.map((r,ri)=>`<div class="r r${ri+1}">`+[...r].map((c,i)=>`<span class="${ri===1&&HOME.includes(c)?"h":""}${ri===1&&(c==="а"||c==="о")?" bump":""}" style="--f:var(--${F[M[i]-1]})">${c.toUpperCase()}</span>`).join("")+"</div>").join("")+`<div class="r"><span class="sp" style="--f:var(--f6)">пробіл — великі пальці</span></div>`})();
 /* вкладки */
 function tab(t){$$("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$$("section[id^=t-]").forEach(s=>s.hidden=s.id!=="t-"+t);if(t==="r")drawRes();scrollTo({top:Math.min(scrollY,$("nav.tabs").offsetTop),behavior:"smooth"})}
 $$("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));$$("[data-go]").forEach(b=>b.onclick=()=>tab(b.dataset.go));
@@ -217,7 +243,7 @@ function meter(box,n){
  if(r){box.innerHTML=`<div class="meter"><div>Швидкість<b>${r.cpm}</b>зн/хв</div><div>Точність<b>${r.acc}%</b>натискань без помилки</div><div>Помилок<b>${r.err}</b>за хвилину</div></div>`+(n===1&&S.m[0]?`<p><b>${grow()}</b></p>`:"")+`<p><button data-n="${n}" class="redo">↺ Переміряти</button> <button class="pri" data-go2="${n?"c":"g"}">${n?"Далі: листівка →":"Далі: Рибалка →"}</button></p>`;
   box.querySelector(".redo").onclick=()=>{S.m[n]=null;save();meter(box,n)};box.querySelector("[data-go2]").onclick=e=>tab(e.target.dataset.go2);return}
  const T=mkText(n);let typed="",keys=0,errs=0,t0=0,end=0,tick=0,lat=false;
- box.innerHTML=`<p class="mut">${n?"Інший текст того ж рівня. Покажи, чого навчився в «Рибалці»!":"Друкуй текст так, як він написаний: з великими літерами й розділовими знаками."} Час піде з першої літери. Виправляти помилки можна клавішею Backspace.</p>
+ box.innerHTML=`<p class="mut">${n?"Інший текст того ж рівня. Покажи, чого навчився на тренуванні!":"Друкуй текст так, як він написаний: з великими літерами й розділовими знаками."} Час піде з першої літери. Виправляти помилки можна клавішею Backspace.</p>
  <div class="bar" aria-hidden="true"><i></i></div><div class="tt" aria-live="off"></div>
  <input class="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поле для друку" placeholder="Почни друкувати тут…">
  <p class="warn" hidden>⚠ Схоже, увімкнена англійська розкладка. Перемкни на українську: Alt+Shift або Win+Пробіл.</p>
@@ -243,8 +269,8 @@ function grow(){const a=S.m[0].cpm,b=S.m[1].cpm,d=b-a;return d>0?`📈 За ур
 meter($("#m1"),0);meter($("#m2"),1);
 /* рибалка: таймер 7 хв від відкриття гри */
 let gT=0;function gTick(){if(!S.gameAt)return;const s=(Date.now()-S.gameAt)/1000,L=GAME_MIN*60;$("#gBar").style.width=Math.min(100,100*s/L)+"%";
- $("#gTime").textContent=s<L?"Залишилось "+Math.floor((L-s)/60)+":"+String(Math.floor((L-s)%60)).padStart(2,"0")+" — грай у вкладці з Рибалкою.":"⏰ Час! Повертайся й переходь до заміру «Фініш».";if(s>=L)clearInterval(gT)}
-$("#ryb").addEventListener("click",()=>{if(!S.gameAt){S.gameAt=Date.now();save()}clearInterval(gT);gT=setInterval(gTick,1000);gTick()});
+ $("#gTime").textContent=s<L?"Залишилось "+Math.floor((L-s)/60)+":"+String(Math.floor((L-s)%60)).padStart(2,"0")+" — тренуйся в сусідній вкладці.":"⏰ Час! Повертайся й переходь до заміру «Фініш».";if(s>=L)clearInterval(gT)}
+["#ryb","#klav"].forEach(id=>$(id).addEventListener("click",()=>{S.tool=id==="#ryb"?"ryb":"klav";if(!S.gameAt){S.gameAt=Date.now()}save();clearInterval(gT);gT=setInterval(gTick,1000);gTick()}));
 if(S.gameAt){gT=setInterval(gTick,1000);gTick()}
 if(S.fish!=null)$("#fish").value=S.fish;
 $("#fishOk").onclick=()=>{const v=parseInt($("#fish").value,10);if(!(v>=0&&v<100)){$("#gFb").className="fb bad";$("#gFb").textContent="Впиши число від 0 до 99.";return}const first=S.fish==null;S.fish=v;save();if(first)xp(Math.min(20,5+v));$("#gFb").className="fb ok";$("#gFb").textContent="✅ Збережено: "+v+" риб."};
@@ -258,7 +284,7 @@ function card(){const c=$("#pc"),x=c.getContext("2d");const W=1200,H=675;
  x.fillStyle="#18202f";x.font="800 58px Unbounded, Arial Black, sans-serif";x.fillText(S.name||"Учасник",100,205);
  x.font="700 30px Nunito, sans-serif";x.fillStyle="#5b6578";x.fillText(K+" клас · учасник флешмобу друку",100,252);
  x.fillStyle="#18202f";x.font="italic 700 36px Nunito, sans-serif";wrap(x,"«"+S.wish+"»",W-200).forEach((l,i)=>x.fillText(l,100,325+i*48));
- const m0=S.m[0],m1=S.m[1];const st=[["Старт",m0?m0.cpm+" зн/хв":"—"],["Фініш",m1?m1.cpm+" зн/хв":"—"],["Точність",m1?m1.acc+"%":m0?m0.acc+"%":"—"],["Риб",S.fish!=null?String(S.fish):"—"]];
+ const m0=S.m[0],m1=S.m[1];const st=[["Старт",m0?m0.cpm+" зн/хв":"—"],["Фініш",m1?m1.cpm+" зн/хв":"—"],["Точність",m1?m1.acc+"%":m0?m0.acc+"%":"—"],["Тренування",trn()]];
  st.forEach((s,i)=>{const bx=100+i*255;x.fillStyle="#eef1f8";x.fillRect(bx,465,230,110);x.fillStyle="#5b6578";x.font="700 24px Nunito, sans-serif";x.fillText(s[0],bx+18,500);x.fillStyle="#1c64c8";x.font="800 36px Unbounded, Arial Black, sans-serif";x.fillText(s[1],bx+18,552)});
  x.fillStyle="#5b6578";x.font="700 22px Nunito, sans-serif";x.fillText("urokinfo.com.ua · урок «Друк Єдності з Рибалкою»",100,612)}
 $("#cMake").onclick=()=>{const nm=$("#cName").value.trim(),w=$("#cWish").value.trim().replace(/\s+/g," ");const fb=$("#cFb");
@@ -270,16 +296,17 @@ $("#cMake").onclick=()=>{const nm=$("#cName").value.trim(),w=$("#cWish").value.t
 /* результат і рядок для вчителя */
 const clean=v=>String(v==null?"":v).replace(/[|\r\n]+/g," ").trim();
 function hm(ms){const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+" хв "+String(s%60).padStart(2,"0")+" с"}
-function taskStr(){const a=[];WQ.forEach((q,i)=>a.push("В"+(i+1)+":"+(S.w[i]!=null?S.w[i]:"0н")));a.push("Л1:"+(S.m[0]?S.m[0].err:"0н"));a.push("Л2:"+(S.fish!=null?"0":"0н"));a.push("Л3:"+(S.m[1]?S.m[1].err:"0н"));a.push("Л4:"+(S.wish?"0":"0н"));return a.join(",")}
+function trn(){return S.fish!=null?S.fish+" риб":S.tool==="klav"?"тренажер":S.tool==="ryb"?"Рибалка":"—"}
+function taskStr(){const a=[];WQ.forEach((q,i)=>a.push("В"+(i+1)+":"+(S.w[i]!=null?S.w[i]:"0н")));a.push("Л1:"+(S.m[0]?S.m[0].err:"0н"));a.push("Л2:"+(S.fish!=null||S.gameAt?"0":"0н"));a.push("Л3:"+(S.m[1]?S.m[1].err:"0н"));a.push("Л4:"+(S.wish?"0":"0н"));return a.join(",")}
 function done(){return !!(S.m[0]&&S.m[1])}
 function rowOf(name,cls){const m0=S.m[0],m1=S.m[1];const errs=(m0?m0.err:0)+(m1?m1.err:0)+WQ.reduce((a,q,i)=>a+(S.w[i+"e"]||0),0);
- const note=["старт "+(m0?m0.cpm:"—")+" зн/хв","фініш "+(m1?m1.cpm:"—")+" зн/хв","точність "+(m1?m1.acc:m0?m0.acc:"—")+"%","риб "+(S.fish!=null?S.fish:"—")].join(", ");
+ const note=["старт "+(m0?m0.cpm:"—")+" зн/хв","фініш "+(m1?m1.cpm:"—")+" зн/хв","точність "+(m1?m1.acc:m0?m0.acc:"—")+"%","тренування: "+trn()].join(", ");
  return["v1",K,"Друк Єдності з Рибалкою",clean(cls||K),clean(name),S.attempt,"—","—",(m1?m1.cpm:m0?m0.cpm:0)+" зн/хв","—",errs,hm(S.t0?Date.now()-S.t0:0),"20 хв 00 с",clean(note),done()?"завершено":"не завершено",taskStr()].join("|")}
 window.__urow=(name,cls)=>rowOf(name,cls);
-function live(){try{if(window.LIVE&&LIVE.report){const d=WQ.filter((q,i)=>S.w[i]!=null).length+(S.m[0]?1:0)+(S.fish!=null?1:0)+(S.m[1]?1:0)+(S.wish?1:0);LIVE.report({d:d,t:WQ.length+4})}}catch(e){}}
+function live(){try{if(window.LIVE&&LIVE.report){const d=WQ.filter((q,i)=>S.w[i]!=null).length+(S.m[0]?1:0)+(S.fish!=null||S.gameAt?1:0)+(S.m[1]?1:0)+(S.wish?1:0);LIVE.report({d:d,t:WQ.length+4})}}catch(e){}}
 function drawRes(){const m0=S.m[0],m1=S.m[1];
  $("#rOut").innerHTML=(m1?`<div class="big">${m1.cpm} <span style="font-size:.45em">зн/хв</span></div>`:`<p class="mut">Пройди обидва заміри, щоб побачити, наскільки ти виріс.</p>`)+
- `<div class="res"><div>Старт<b>${m0?m0.cpm+" зн/хв":"—"}</b></div><div>Фініш<b>${m1?m1.cpm+" зн/хв":"—"}</b></div><div>Точність на фініші<b>${m1?m1.acc+"%":"—"}</b></div><div>Риб у Рибалці<b>${S.fish!=null?S.fish:"—"}</b></div><div>XP<b>${S.xp}</b></div><div>Спроба<b>${S.attempt}</b></div></div>`+(m0&&m1?`<p><b>${grow()}</b></p>`:"")}
+ `<div class="res"><div>Старт<b>${m0?m0.cpm+" зн/хв":"—"}</b></div><div>Фініш<b>${m1?m1.cpm+" зн/хв":"—"}</b></div><div>Точність на фініші<b>${m1?m1.acc+"%":"—"}</b></div><div>Тренування<b>${trn()}</b></div><div>XP<b>${S.xp}</b></div><div>Спроба<b>${S.attempt}</b></div></div>`+(m0&&m1?`<p><b>${grow()}</b></p>`:"")}
 function send(){const nm=($("#rName").value||S.name||"").trim();const fb=$("#rFb");
  if(nm.length<2){tab("r");fb.className="fb bad";fb.textContent="Впиши ім'я й першу літеру прізвища.";$("#rName").focus();return}
  S.name=nm;save();window.open(FORM+encodeURIComponent(rowOf(nm,K)),"_blank");fb.className="fb ok";fb.textContent=done()?"✅ Надіслано.":"Надіслано, але заміри ще не завершено."}

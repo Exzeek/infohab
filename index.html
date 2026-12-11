@@ -1673,8 +1673,9 @@ const CODES={"001":"/a/QTVdiBQeMhqoXe8x3bsbsE/","002":"/a/J8Pzh21iXq2B7Lp3qzQzRB
 (function(){const f=document.getElementById("codeF"),i=document.getElementById("codeIn"),m=document.getElementById("codeMsg");
 i.addEventListener("input",()=>{i.value=i.value.replace(/\D/g,"").slice(0,5);m.textContent=""});
 f.addEventListener("submit",e=>{e.preventDefault();const c=i.value.trim();
-if(CODES[c]){location.href=CODES[c].replace(/^\//,"")}
-else if(/^\d{5}$/.test(c)){location.href="klas/?c="+c}
+const go=u=>{let d=0;try{if(window.UE&&window.goatcounter){UE("ev-code-"+c.length,c.length===3?"Код уроку":c.length===4?"Код гри чи середовища":"Код живого уроку");d=250}}catch(x){}setTimeout(()=>{location.href=u},d)};
+if(CODES[c]){go(CODES[c].replace(/^\//,""))}
+else if(/^\d{5}$/.test(c)){go("klas/?c="+c)}
 else m.textContent=c?"Такого коду немає. Перевір цифри або відкрий «Усі коди».":"Введи код з 3 або 4 цифр."});})();
 $("#tpQr").onclick=()=>{$("#qrov").hidden=false;$("#qrClose").focus()};$("#qrClose").onclick=()=>{$("#qrov").hidden=true};$("#qrov").onclick=e=>{if(e.target.id==="qrov")$("#qrov").hidden=true};addEventListener("keydown",e=>{if(e.key==="Escape")$("#qrov").hidden=true});
 $("#m-s").onclick=()=>setMode("s");

@@ -49,12 +49,53 @@ const FISH = [
  {id:"zolota",n:"Золота рибка",tier:2,w:[.1,.2],c:["#c2410c","#ffd166"],p:"plain",r:1.5,rare:1,gold:1}
 ];
 
-/* ================== ЗВУК (Web Audio, вимкнено за замовчуванням) ================== */
-let AC=null, soundOn=ls.get("ryb-sound",false);
-function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
-function tone(f,d,type,vol,slide){ if(!soundOn) return; const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.value=f; if(slide) o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d); g.gain.value=vol||.12; g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
-function noise(d,vol,freq){ if(!soundOn) return; const a=ac(); if(!a) return; const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*(1-i/x.length); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq||900; const g=a.createGain(); g.gain.value=vol||.25; s.connect(f).connect(g).connect(a.destination); s.start(); }
-const SFX={ plop:()=>{noise(.25,.3,700);tone(320,.18,"sine",.08,120)}, nibble:()=>tone(660,.08,"triangle",.06), bell:()=>{tone(1318,.6,"sine",.1);setTimeout(()=>tone(1760,.5,"sine",.07),90)}, click:()=>tone(1900,.03,"square",.03), bad:()=>tone(160,.15,"sawtooth",.06), splash:()=>noise(.6,.35,1400), win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.09),i*110)), lose:()=>tone(400,.5,"sine",.08,120) };
+/* ================== ЗВУК (Web Audio, вимкнено за замовчуванням; усе синтезується, без файлів) ==================
+   Фон «ранкове озеро»: хлюпіт води біля берега, легкий вітер, пташки, зрідка зозуля й сплеск риби вдалині.
+   Рибалка: свист вудки й тріскіт котушки при закиданні, «бульк» поплавця, смикання поплавця, дзвіночок клювання,
+   клацання котушки на кожну правильну літеру, натяг волосіні на помилці, ляскання риби в руках, обрив волосіні. */
+let AC=null, soundOn=ls.get("ryb-sound",false), MASTER=null, AMB=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=1; MASTER.connect(AC.destination); }catch(e){} }
+ if(AC&&AC.state==="suspended") AC.resume().catch(()=>{}); if(AC&&soundOn) ambStart(); return AC; }
+function out(){ return MASTER||(AC&&AC.destination); }
+function tone(f,d,type,vol,slide,when){ if(!soundOn) return; const a=ac(); if(!a) return; const t0=a.currentTime+(when||0); const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+d); g.gain.setValueAtTime(vol||.12,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g).connect(out()); o.start(t0); o.stop(t0+d+.02); }
+const NB={}; function nbuf(a,kind){ if(NB[kind]) return NB[kind]; const n=a.sampleRate*2,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0); let l=0;
+ for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(kind==="brown"){ l=(l+.02*w)/1.02; x[i]=l*3.5; } else x[i]=w; } return NB[kind]=b; }
+/* шумовий удар: тривалість, гучність, тип фільтра, частота (і куди її протягнути), затримка */
+function nz(d,vol,ft,f,f2,when,q){ if(!soundOn) return; const a=ac(); if(!a) return; const t0=a.currentTime+(when||0); const s=a.createBufferSource(); s.buffer=nbuf(a,"white");
+ const fl=a.createBiquadFilter(); fl.type=ft||"lowpass"; fl.frequency.setValueAtTime(f||900,t0); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t0+d); if(q) fl.Q.value=q;
+ const g=a.createGain(); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol||.25,t0+Math.min(.02,d/4)); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+ s.connect(fl).connect(g).connect(out()); s.start(t0,Math.random()); s.stop(t0+d+.02); }
+function noise(d,vol,freq){ nz(d,vol,"lowpass",freq); }
+function drops(n,when){ for(let i=0;i<n;i++) tone(900+Math.random()*900,.05,"sine",.035,500,(when||0)+.08+Math.random()*.35); }
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* ---- фон: ранкове озеро ---- */
+function ambStart(){ if(AMB||!soundOn||!AC) return; const a=AC, g=a.createGain(); g.gain.value=0; g.connect(out()); g.gain.linearRampToValueAtTime(1,a.currentTime+2.5); AMB={g,nodes:[],timers:[]};
+ const loop=(kind,ft,f,vol,lfoHz,lfoDepth)=>{ const s=a.createBufferSource(); s.buffer=nbuf(a,kind); s.loop=true; const fl=a.createBiquadFilter(); fl.type=ft; fl.frequency.value=f; const v=a.createGain(); v.gain.value=vol;
+  const lfo=a.createOscillator(), lg=a.createGain(); lfo.frequency.value=lfoHz; lg.gain.value=lfoDepth; lfo.connect(lg).connect(v.gain); s.connect(fl).connect(v).connect(g); s.start(); lfo.start(); AMB.nodes.push(s,lfo); };
+ loop("brown","lowpass",420,.05,.18,.03);    /* хлюпіт хвильок біля берега */
+ loop("white","bandpass",340,.006,.05,.004); /* легкий ранковий вітер */
+ const at=(ms,fn)=>{ AMB.timers.push(setTimeout(()=>{ if(AMB) fn(); },ms)); };
+ const lap=()=>{ nz(.5,.05,"lowpass",600,260); at(rnd(1800,4200),lap); };   /* окремі хвильки об берег */
+ const bird=()=>{ const n=2+Math.floor(Math.random()*4), base=rnd(2300,3400), w=Math.random();
+   for(let i=0;i<n;i++){ const d=i*rnd(.11,.17); if(w<.5) tone(base,.09,"sine",.022,base*1.35,d); else tone(base*1.2,.07,"sine",.02,base*.85,d); }
+   at(rnd(2500,7500),bird); };
+ const cuckoo=()=>{ tone(700,.32,"sine",.03,660,0); tone(560,.42,"sine",.03,530,.42); at(rnd(26000,45000),cuckoo); };
+ const fishJump=()=>{ nz(.35,.045,"lowpass",900,300); drops(3,.05); at(rnd(14000,30000),fishJump); };
+ at(400,lap); at(1200,bird); at(rnd(9000,16000),cuckoo); at(rnd(8000,15000),fishJump); }
+function ambStop(){ if(!AMB) return; const A=AMB; AMB=null; A.timers.forEach(clearTimeout); try{ A.g.gain.linearRampToValueAtTime(0,AC.currentTime+.6); }catch(e){} setTimeout(()=>{ A.nodes.forEach(n=>{ try{n.stop()}catch(e){} }); try{A.g.disconnect()}catch(e){} },800); }
+["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{ if(soundOn) ac(); },{once:true,capture:true}));   /* фон вмикається з першою дією (вимога браузера) */
+document.addEventListener("visibilitychange",()=>{ if(!AC) return; if(document.hidden) AC.suspend().catch(()=>{}); else if(soundOn) AC.resume().catch(()=>{}); });
+const SFX={
+ cast:()=>{ nz(.38,.16,"bandpass",500,2600,0,1.2); for(let i=0;i<14;i++) tone(2600+Math.random()*300,.012,"square",.018,0,.18+i*.045); },   /* свист вудки + тріскіт котушки */
+ plop:()=>{ tone(300,.18,"sine",.1,110); nz(.28,.22,"lowpass",900,300,.01); drops(3,.02); },                                                  /* «бульк» поплавця */
+ nibble:()=>{ tone(480,.07,"sine",.05,720); nz(.09,.06,"lowpass",1400,500); },                                                               /* поплавець смикнувся */
+ bell:()=>{ tone(1318,.6,"sine",.1);setTimeout(()=>tone(1760,.5,"sine",.07),90); nz(.25,.12,"lowpass",1200,400,.05); },                    /* дзвіночок + ривок води */
+ click:()=>{ nz(.018,.12,"highpass",3200,0); tone(1700,.012,"square",.012); },                                                              /* клацання котушки */
+ bad:()=>{ tone(150,.18,"sawtooth",.05,120); tone(1200,.15,"triangle",.015,1500); },                                                         /* натяг волосіні */
+ splash:()=>{ nz(.6,.32,"lowpass",1600,350); drops(6,.05); },
+ win:()=>{ for(let i=0;i<5;i++) nz(.06,.12,"bandpass",900,500,.15+i*.11,2); [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.08),350+i*110)); }, /* риба ляскає хвостом + перемога */
+ lose:()=>{ tone(2200,.12,"triangle",.05,700); tone(400,.5,"sine",.07,120,.1); }                                                            /* дзинь — обрив волосіні */
+};
 
 /* ================== СЦЕНА ================== */
 const canvas = $("#gl");
@@ -229,7 +270,7 @@ const bossEl=document.createElement("div"); bossEl.className="boss"; bossEl.hidd
 function bossHud(){ if(!curF||!curF.boss){ bossEl.hidden=true; return; } bossEl.hidden=false; bossEl.innerHTML=`<b>${curF.boss.n}</b> <span>${"❤️".repeat(phases.length-phase)}${"🖤".repeat(phase)}</span>`; }
 
 function cast(){ if(state!=="idle"&&state!=="done") return; ac(); clearFish(); $("#card").hidden=true;
- state="cast"; castT=0; bobTarget.set((Math.random()-.5)*4.5,0,-7.5-Math.random()*5); ui.btn.hidden=true; say("Закидаємо вудку…"); ui.tgt.innerHTML=""; ui.hint.textContent=""; ui.bar.hidden=true; }
+ state="cast"; castT=0; SFX.cast(); bobTarget.set((Math.random()-.5)*4.5,0,-7.5-Math.random()*5); ui.btn.hidden=true; say("Закидаємо вудку…"); ui.tgt.innerHTML=""; ui.hint.textContent=""; ui.bar.hidden=true; }
 function startWait(){ state="wait"; bait=pickBait(); baitPos=0; nibble=0; curF=pickCatch(); if(SAVE.bossCD>0&&!curF.boss){ SAVE.bossCD--; ls.set("ryb-save",SAVE); }
  say(curF.boss?"Вода дивно хвилюється… Набери приманку 🪱":"Набери приманку — і риба почне клювати 🪱"); paintTarget(bait,0,"bait");
  shadow.material.opacity=0; shadow.scale.set(curF.boss?4:1.8,curF.boss?1.3:.6,1); shadow.position.set(bobPos.x+(Math.random()-.5)*6,-.04,bobPos.z-5); }
@@ -271,7 +312,7 @@ function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok
    else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(4,Math.round((typedAll+text.length)*diff().errK))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
  } }
 function flashKey(ok){ ui.tgt.style.boxShadow=ok?"0 0 0 3px #40c05788":"0 0 0 3px #fa525288"; clearTimeout(flashKey.h); flashKey.h=setTimeout(()=>ui.tgt.style.boxShadow="",180); }
-document.addEventListener("keydown",e=>{ if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1)) return; // AltGr (Ctrl+Alt у Windows) потрібен для Ґ if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
+document.addEventListener("keydown",e=>{ if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1)) return; /* AltGr (Ctrl+Alt у Windows) потрібен для Ґ */ if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
  if((e.code==="Space"||e.code==="Enter")&&(state==="idle"||state==="done"||state==="card")){ e.preventDefault(); if(state==="card") $("#cNext").click(); else cast(); return; }
  if(state!=="wait"&&state!=="reel") return;
  let ch=null; const k=e.key;
@@ -285,7 +326,7 @@ ui.btn.onclick=()=>{ cast(); if(matchMedia("(pointer:coarse)").matches) setTimeo
 /* ================== HUD ================== */
 const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
 $("#rst").onclick=()=>restartGame();
-const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); ac(); SFX.nibble(); };
+const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); if(soundOn){ ac(); SFX.nibble(); } else ambStop(); };
 const lvEl=document.createElement("span"); lvEl.className="glass lv"; lvEl.title="Рівень рибалки: кожні 3 рибини — новий рівень"; $("#col").before(lvEl);
 function updHud(){ $("#cnt").textContent=SAVE.total; const L=lvl(); lvEl.innerHTML=`⭐ ${L}<i><b style="width:${L>=12?100:(SAVE.xp%3)/3*100}%"></b></i>`; }
 $("#col").onclick=()=>{ const m=$("#colm"); m.hidden=false; const got=FISH.filter(f=>SAVE.caught[f.id]).length;

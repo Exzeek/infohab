@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Майстерня вчителів — запропонуйте свій урок, ідею, гру чи середовище</title>
+<meta name="description" content="Вчителю інформатики: надішліть свій урок, ідею, гру чи середовище. Найкращі ідеї ми перетворимо на інтерактивні матеріали urokinfo з підписом автора.…">
+<link rel="canonical" href="https://urokinfo.com.ua/maisternia/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Майстерня вчителів urokinfo"><meta property="og:description" content="Надішліть свій урок чи ідею — найкращі стануть інтерактивними матеріалами на сайті з вашим підписом.">
+<meta property="og:url" content="https://urokinfo.com.ua/maisternia/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--surface-2:#e9edf5;--ink:#18202f;--muted:#5b6578;--line:#dfe4ee;--accent:#2f5bea;--ok:#2e7d32;--ok-bg:#e3f3e4;--bad:#b3261e;--bad-bg:#fbe7e6;--send:#ffb020;--send-ink:#18202f}
+@media (prefers-color-scheme:dark){:root{--bg:#11141b;--surface:#1a1f2a;--surface-2:#232a38;--ink:#e8ecf4;--muted:#9aa4b6;--line:#2b3242;--accent:#7d9bff;--ok:#7fd283;--ok-bg:#173322;--bad:#ff8a80;--bad-bg:#3a1c1c}}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 16px 60px}a{color:var(--accent)}
+.bc{font-size:14px;color:var(--muted)}.bc a{color:var(--muted)}
+h1{font:700 clamp(23px,4vw,34px)/1.18 Unbounded,Nunito,sans-serif;margin:8px 0 8px}h2{font:700 clamp(18px,3vw,22px)/1.25 Unbounded,Nunito,sans-serif;margin:0 0 10px}
+.hero{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:16px;padding:16px 18px;margin:10px 0 14px}
+.hero p{margin:0 0 8px;max-width:72ch;color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:12px 0 0}
+.how div{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:15px}.how b{display:block;font:700 15px Unbounded,Nunito,sans-serif;margin-bottom:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+label{display:block;font-weight:800;margin:12px 0 4px}label small,.hint{display:block;font-weight:600;color:var(--muted);font-size:14px}
+input[type=text],input[type=email],input[type=url],select,textarea{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);border-color:var(--accent)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.types label{margin:0;display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:800}
+.types label small{font-weight:600}.types input{margin-top:4px}.types label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin-top:14px}.chk input{margin-top:5px;flex:none;width:18px;height:18px}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--send);color:var(--send-ink);margin-top:16px}
+button:disabled{opacity:.6;cursor:default}
+.fb{margin-top:12px;font-weight:800;border-radius:12px;padding:0}.fb.ok{color:var(--ok);background:var(--ok-bg);padding:10px 12px}.fb.bad{color:var(--bad);background:var(--bad-bg);padding:10px 12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.done a{display:block;text-decoration:none;color:var(--ink);background:var(--surface-2);border-radius:12px;padding:12px}
+.done a b{display:block}.done a small{color:var(--muted)}
+.empty{color:var(--muted);background:var(--surface-2);border-radius:12px;padding:14px;text-align:center}
+ul.rules{margin:6px 0 0;padding-left:20px}ul.rules li{margin:3px 0}
+@media (max-width:600px){.two{grid-template-columns:1fr}main{padding:10px 12px 50px}}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head>
+<body><main>
+<nav class="bc"><a href="/">Головна</a> › <a href="/vchyteliu/">Для вчителя</a> › Майстерня вчителів</nav>
+<header class="hero">
+ <h1>🛠️ Майстерня вчителів</h1>
+ <p>Маєте вдалий урок, ідею гри чи середовища, у якому учні роблять щось руками? Надішліть її сюди. Найкращі ідеї ми перетворимо на інтерактивні матеріали urokinfo — з вашим ім'ям і школою на сторінці.</p>
+ <div class="how">
+  <div><b>1. Надсилаєте</b>Урок, ідею, гру чи середовище: опис і посилання.</div>
+  <div><b>2. Ми читаємо</b>Кожну заявку. Відповідь — на вашу пошту, якщо ви її вкажете.</div>
+  <div><b>3. Робимо разом</b>Найкращі ідеї оформлюємо в стилі сайту з автоперевіркою й кодом для учнів.</div>
+  <div><b>4. Ваш підпис</b>«Ідея: ім'я, школа» на сторінці матеріалу й тут, у переліку.</div>
+ </div>
+</header>
+
+<section class="card" aria-labelledby="fh">
+ <h2 id="fh">Надіслати ідею</h2>
+ <form id="f" novalidate>
+  <label>Що ви пропонуєте?</label>
+  <div class="types" role="radiogroup">
+   <label><input type="radio" name="type" value="Урок" required><span>📘 Урок<small>план, вправи, матеріали</small></span></label>
+   <label><input type="radio" name="type" value="Ідея"><span>💡 Ідея<small>задум, який варто зробити</small></span></label>
+   <label><input type="radio" name="type" value="Середовище"><span>🧪 Середовище<small>тренажер, симулятор</small></span></label>
+   <label><input type="radio" name="type" value="Гра"><span>🎮 Гра<small>для класу чи екрана</small></span></label>
+  </div>
+  <div class="two">
+   <div><label for="k">Клас</label><select id="k" required><option value="">— оберіть —</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10–11</option><option>Кілька класів</option></select></div>
+   <div><label for="topic">Тема<small>за підручником чи програмою</small></label><input type="text" id="topic" maxlength="120" placeholder="Напр.: 6 клас, Р2 «Інформаційні системи»"></div>
+  </div>
+  <label for="title">Назва</label><input type="text" id="title" maxlength="100" required placeholder="Напр.: «Квест: шифр Цезаря для 5 класу»">
+  <label for="desc">Опис<small>Що саме роблять учні руками? Скільки часу займає? Чому це працює у вашому класі?</small></label>
+  <textarea id="desc" maxlength="3000" required placeholder="Учні отримують зашифрований лист… За 15 хв кожен…"></textarea>
+  <label for="links">Посилання на матеріали<small>Google Docs/Drive, Canva, Scratch, LearningApps, Wordwall, YouTube… Доступ «усі, хто має посилання». Файли можна покласти на Google Drive.</small></label>
+  <textarea id="links" maxlength="1500" style="min-height:70px" placeholder="https://…"></textarea>
+  <div class="two">
+   <div><label for="name">Ім'я та прізвище<small>так вас підпишемо на сайті</small></label><input type="text" id="name" maxlength="80" required autocomplete="name"></div>
+   <div><label for="school">Школа й місто</label><input type="text" id="school" maxlength="120" placeholder="Ліцей №5, Львів"></div>
+  </div>
+  <label for="mail">Ваша пошта<small>необов'язково — щоб ми могли відповісти. На сайті не показується.</small></label><input type="email" id="mail" maxlength="120" autocomplete="email">
+  <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="chk"><input type="checkbox" id="own" required><span>Це моя власна робота (або я маю право нею ділитися). Дозволяю використати її на urokinfo з підписом автора, на умовах <a href="https://creativecommons.org/licenses/by/4.0/deed.uk" target="_blank" rel="noopener">CC BY 4.0</a>.</span></label>
+  <button type="submit" id="go">📤 Надіслати</button>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+ </form>
+</section>
+
+<section class="card">
+ <h2>Що беремо в роботу</h2>
+ <ul class="rules">
+  <li>Учні щось <b>роблять самі</b>: вписують, будують, сортують, шукають помилку — а не лише клацають варіанти.</li>
+  <li>Тема з програми інформатики 2–11 класу (або цифрові навички для інших предметів).</li>
+  <li>Без сторінок і картинок із підручників і чужих презентацій — лише власні матеріали.</li>
+  <li>Готовий файл не публікуємо як є: оформлюємо в єдиному стилі сайту, тож розробляти дизайн не потрібно — достатньо гарної ідеї.</li>
+ </ul>
+</section>
+
+<section class="card">
+ <h2>✨ Реалізовано з ідей учителів</h2>
+ <div class="done" id="done"></div>
+</section>
+</main>
+<script>
+/* Перелік реалізованих ідей. Додати: {t:"Назва",u:"/a/…/",a:"Ім'я П., школа, місто",k:"5 клас"} */
+const DONE=[];
+(function(){const d=document.getElementById("done");
+ d.innerHTML=DONE.length?DONE.map(x=>`<a href="${x.u}"><b>${x.t}</b><small>${x.k} · Ідея: ${x.a}</small></a>`).join(""):'<p class="empty" style="grid-column:1/-1">Тут з\'являться перші уроки за ідеями вчителів. Можливо, ваш буде першим 🙂</p>'})();
+(function(){
+const KEY="c0c99106-d9e3-4332-b4f3-8949459ad57e",$=id=>document.getElementById(id),f=$("f"),fb=$("fb"),go=$("go");
+const bad=(m,el)=>{fb.className="fb bad";fb.textContent=m;if(el)el.focus()};
+f.addEventListener("submit",async e=>{e.preventDefault();fb.className="fb";fb.textContent="";
+ const type=(f.querySelector("input[name=type]:checked")||{}).value,v=id=>$(id).value.trim();
+ if(!type)return bad("Оберіть, що ви пропонуєте: урок, ідею, середовище чи гру.",f.querySelector("input[name=type]"));
+ if(!v("k"))return bad("Оберіть клас.",$("k"));
+ if(v("title").length<4)return bad("Додайте назву (хоча б кілька слів).",$("title"));
+ if(v("desc").length<40)return bad("Опишіть ідею трохи докладніше — хоча б 2–3 речення.",$("desc"));
+ if(v("name").length<3)return bad("Вкажіть ім'я та прізвище — так ми підпишемо автора.",$("name"));
+ if(v("mail")&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("mail")))return bad("Перевірте адресу пошти або залиште поле порожнім.",$("mail"));
+ if(!$("own").checked)return bad("Підтвердьте, що це ваша робота й ви дозволяєте її використати.",$("own"));
+ if(f.botcheck.checked)return;
+ const data={access_key:KEY,subject:"urokinfo · Майстерня · "+type+" · "+v("k")+" кл · "+v("title").slice(0,60),from_name:"urokinfo.com.ua",
+  "Тип":type,"Клас":v("k"),"Тема":v("topic")||"—","Назва":v("title"),"Опис":v("desc"),"Посилання":v("links")||"—","Автор":v("name"),"Школа":v("school")||"—","Пошта автора":v("mail")||"—","Згода":"авторство підтверджено, CC BY 4.0"};
+ if(v("mail"))data.replyto=v("mail");
+ go.disabled=true;go.textContent="Надсилаю…";
+ try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.success===false)throw new Error(j.message||r.status);
+  f.reset();fb.className="fb ok";fb.textContent="✅ Дякуємо! Заявку отримано."+(data.replyto?" Відповімо на вашу пошту.":"")+" Хочете надіслати ще одну — форма вже чиста.";
+  try{window.UE&&UE("ev-maisternia",type)}catch(x){}
+ }catch(x){bad("Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз за хвилину.")}
+ go.disabled=false;go.textContent="📤 Надіслати"});
+})();
+</script>
+<script src="/site/nav.js" defer></script>
+</body></html>

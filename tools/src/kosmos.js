@@ -314,6 +314,9 @@ function renderTabs(st){ const T=$("#tabs"); if(MAPS.length<2){ T.innerHTML=""; 
  T.innerHTML=MAPS.map((_,i)=>`<button type="button" data-map="${i}" class="${i===mi?"on":""} ${st&&st[i]||""}">Карта ${AB[i]}</button>`).join("");
  T.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(!running) showMap(+b.dataset.map); }); }
 
+const GLW={edge:"з'їхав з плато",rock:"врізався в скелю",nobase:"не доїхав до бази",gems:"зібрав не всі кристали",loop:"програма по колу"};
+const glInit=()=>window.GL&&GL.init({id:"kosmos",title:"Космодиспетчер",k:K,set:K+" клас",total:LEVELS[K].length,unit:"рівнів"});
+const glLv=o=>window.GL&&GL.lv(LI,o);
 const WHY={edge:"Ровер з'їхав з плато! 😱 Подивись, куди він дивився перед кроком.",rock:"Бум! 💥 Ровер врізався в скелю.",nobase:"Програма закінчилась, а ровер ще не на базі ⛺.",gems:"Не всі кристали 💎 зібрано.",loop:"Програма не закінчується — ровер ходить по колу 🔄. Перевір умову."};
 async function play(){
  if(running) return; closePop();
@@ -352,18 +355,18 @@ async function animate(res){ let prevEl=null;
 function starsFor(){ const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
  let html="";
- if(kind==="win"){ await aWin(); const s=starsFor(); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
+ if(kind==="win"){ await aWin(); const s=starsFor(); glLv({ok:true,s}); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
   const par=count(parse(L.sol)); const n=count(prog);
   html=`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${L.t==="boss"?"🏆 Бурю подолано!":"Місію виконано!"}</h2>
    <p>Блоків у програмі: <b>${n}</b>. ${s<3?`Можна коротше — найкоротша програма має <b>${par}</b> ${par<5?"блоки":"блоків"}. Спробуєш?`:"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
    ${LI===9?`<p>🎉 Ти пройшов усі рівні ${K} класу! Спробуй наступний клас угорі.</p>`:""}
    <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${LI<9?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="map">🗺️ Рівні</button>`}</div>`;
  } else if(kind==="pred-ok"||kind==="pred-bad"){ const ok=kind==="pred-ok"; if(ok) await aWin(); else SFX.lose();
-  const arr=starsOf(K); arr[LI]=Math.max(arr[LI]||0, ok?(fails?2:3):1); ls.set("kos-save",SAVE); if(!ok) fails++;
+  const arr=starsOf(K); arr[LI]=Math.max(arr[LI]||0, ok?(fails?2:3):1); ls.set("kos-save",SAVE); glLv(ok?{ok:true,s:fails?2:3}:{ok:false,why:"хибне передбачення"}); if(!ok) fails++;
   html=`<div class="stars">${ok?"⭐".repeat(fails?2:3)+(fails?"<s>⭐</s>":""):"⭐<s>⭐</s><s>⭐</s>"}</div><h2>${ok?"Влучно передбачив! 🔮":"Ровер зупинився деінде"}</h2>
    <p>${ok?"Ти виконав програму в голові — так роблять справжні програмісти.":"Жовте кільце — твоя відповідь, а ровер стоїть там, де справді закінчилась програма. Пройди її ще раз крок за кроком."}</p>
    <div class="row">${ok?"":`<button type="button" data-a="again">🔁 Спробувати ще</button>`}<button type="button" class="pr" data-a="next">Далі ▶</button></div>`;
- } else { fails++; SFX.lose(); const r=info.res; let why=WHY[r.fail.why]; if(r.fail.why==="gems") why=`Не всі кристали 💎 зібрано — лишилось ${MAPS[info.i].crystals.length-r.got}.`;
+ } else { fails++; SFX.lose(); const r=info.res; glLv({ok:false,why:GLW[r.fail.why]||r.fail.why}); let why=WHY[r.fail.why]; if(r.fail.why==="gems") why=`Не всі кристали 💎 зібрано — лишилось ${MAPS[info.i].crystals.length-r.got}.`;
   html=`<h2>Ой! 😬</h2><p>${MAPS.length>1?`<b>Карта ${AB[info.i]}:</b> `:""}${why}</p>${fails>=2?`<p style="color:#7a4b00">💡 Є підказка — кнопка 💡 внизу.</p>`:""}<div class="row"><button type="button" class="pr" data-a="fix">🔧 Виправити програму</button></div>`;
   if(fails>=2) $("#hint").hidden=false; }
  const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false;
@@ -387,13 +390,13 @@ $("#hint").onclick=hint;
 $("#lvb").onclick=()=>{ if(!running) openMap(); };
 const snd=$("#snd"); const updSnd=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; updSnd();
 snd.onclick=()=>{ soundOn=!soundOn; ls.set("kos-sound",soundOn); updSnd(); if(soundOn){ ac()?.resume?.(); SFX.gem(); } };
-const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
+const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!running&&$("#ov").hidden&&!e.target.closest("select,button")){ play(); } if(e.key==="Escape"){ closePop(); } });
 
 window.__kos={ get mode(){return mode}, get running(){return running}, get level(){return LI}, get prog(){return prog},
  solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; } };
 
-resize(); loadLevel(LI); requestAnimationFrame(frame);
+resize(); glInit(); loadLevel(LI); requestAnimationFrame(frame);
 if(!ls.get("kos-seen",false)){ ls.set("kos-seen",true); const ov=$("#ov");
  ov.innerHTML=`<div class="cd"><div style="font-size:54px">🚀🪐</div><h2>Космодиспетчер</h2><p>Ти — диспетчер місії на Марсі. Марсохід виконує лише те, що написано в програмі.</p><p>👈 Перетягни або натисни блоки, склади програму й тисни <b>▶ Пуск</b>. Збирай кристали 💎 і веди ровер до бази ⛺.</p><p style="font-size:14px;color:#5c6375">Карту можна обертати пальцем або мишею.</p><div class="row"><button type="button" class="pr" data-a="ok">Почати місію</button></div></div>`;
  ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }

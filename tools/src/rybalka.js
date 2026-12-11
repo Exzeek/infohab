@@ -10,7 +10,7 @@ const FG = {};[["lp","Backquote Digit1 KeyQ KeyA KeyZ"],["lr","Digit2 KeyW KeyS 
 function codeFor(ch){ if(ch==null) return null; const low=ch.toLowerCase(); for(const c in UA) if(UA[c]===ch) return {c,sh:false}; for(const c in SH) if(SH[c]===ch) return {c,sh:true}; for(const c in UA) if(UA[c]===low && low!==ch) return {c,sh:true}; return null; }
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const STAT = ls.get("kbd-stat",{});
-function stat(ch,ok){const t=codeFor(ch);if(!t)return;const s=STAT[t.c]||(STAT[t.c]={n:0,e:0});s.n++;if(!ok)s.e++;ls.set("kbd-stat",STAT)}
+function stat(ch,ok){window.GL&&GL.cnt(ok?"ok":"bad",1,ok?null:(ch===" "?"пробіл":ch));const t=codeFor(ch);if(!t)return;const s=STAT[t.c]||(STAT[t.c]={n:0,e:0});s.n++;if(!ok)s.e++;ls.set("kbd-stat",STAT)}
 function weakLetters(n){return Object.keys(STAT).filter(c=>UA[c]&&/[а-яіїєґ]/.test(UA[c])&&STAT[c].n>=3).sort((a,b)=>(STAT[b].e/STAT[b].n)-(STAT[a].e/STAT[a].n)).slice(0,n).map(c=>UA[c])}
 
 // Класи: кількість літер-приманки, секунд на знак, тексти для риб різного розміру
@@ -290,9 +290,9 @@ function caught(){ state="jump"; fishT=0; SFX.win(); bossEl.hidden=true; ui.bar.
  let isRec=false,isNew=false;
  if(curF.boss){ SAVE.trophy["L"+L0]=1; const tr=SAVE.trophy[curF.id]||{n:0,best:0}; isNew=!tr.n; tr.n++; tr.best=Math.max(tr.best,w); SAVE.trophy[curF.id]=tr; }
  else { const rec=SAVE.caught[curF.id]||{n:0,best:0}; rec.n++; isRec=w>rec.best&&rec.n>1; isNew=rec.n===1; rec.best=Math.max(rec.best,w); SAVE.caught[curF.id]=rec; }
- SAVE.total++; SAVE.xp++; ls.set("ryb-save",SAVE); const up=lvl()>L0;
+ SAVE.total++; SAVE.xp++; ls.set("ryb-save",SAVE); window.GL&&GL.cnt("fish"); const up=lvl()>L0;
  setTimeout(()=>{ showCard(curF,w,cpm,isRec,isNew,up); },curF.boss?1300:900); updHud(); }
-function lost(why){ state="lose"; fishT=0; SAVE.lost++; if(curF&&curF.boss) SAVE.bossCD=2; ls.set("ryb-save",SAVE); SFX.lose(); SFX.splash(); doSplash(fish?fish.position:bobPos,50,1); ring(fish?fish.position:bobPos); bossEl.hidden=true;
+function lost(why){ state="lose"; fishT=0; SAVE.lost++; window.GL&&GL.cnt("lost"); if(curF&&curF.boss) SAVE.bossCD=2; ls.set("ryb-save",SAVE); SFX.lose(); SFX.splash(); doSplash(fish?fish.position:bobPos,50,1); ring(fish?fish.position:bobPos); bossEl.hidden=true;
  say(curF&&curF.boss?`${curF.boss.n} зірвався! Він повернеться за кілька закидань — готуйся 💪`:why||"Ех, зірвалася! 🐟💨 Спробуй ще раз — закинь вудку.",true); ui.tgt.innerHTML=""; ui.bar.hidden=true; ui.hint.textContent=""; setTimeout(()=>{ state="done"; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути знову"; ui.btn.focus(); },1600); }
 function clearFish(){ if(fish){ scene.remove(fish); fish=null; } }
 function cardShow(html){ const c=$("#card"); c.hidden=false; c.className="ov low"; c.innerHTML=`<div class="cd">${html}<button type="button" id="cNext">🎣 Ловити далі <small>Пробіл / Enter</small></button></div>`;
@@ -324,8 +324,9 @@ $("#stage").addEventListener("pointerdown",()=>{ if(matchMedia("(pointer:coarse)
 ui.btn.onclick=()=>{ cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); };
 
 /* ================== HUD ================== */
-const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
+const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); glInit(); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
 $("#rst").onclick=()=>restartGame();
+function glInit(){ window.GL&&GL.init({id:"rybalka",title:"Рибалка",k:K,set:K+" клас",total:10,unit:"рибок",mode:"fish"}); } glInit();
 const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); if(soundOn){ ac(); SFX.nibble(); } else ambStop(); };
 const lvEl=document.createElement("span"); lvEl.className="glass lv"; lvEl.title="Рівень рибалки: кожні 3 рибини — новий рівень"; $("#col").before(lvEl);
 function updHud(){ $("#cnt").textContent=SAVE.total; const L=lvl(); lvEl.innerHTML=`⭐ ${L}<i><b style="width:${L>=12?100:(SAVE.xp%3)/3*100}%"></b></i>`; }

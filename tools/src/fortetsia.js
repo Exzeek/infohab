@@ -192,6 +192,9 @@ async function animBlock(bad){ const o=cur.obj; cur.state="anim"; SFX.laser(); c
 
 /* ================== ЛОГІКА ================== */
 const CH={mail:"📧",sms:"💬",tg:"✈️",game:"🎮",qr:"🔳",site:"🌐",file:"📎",dragon:"🐉"};
+let glW={};
+const glInit=()=>window.GL&&GL.init({id:"fortetsia",title:"Кібер-фортеця",k:K,set:K+" клас",total:12,unit:"етапів"});
+const glMiss=t=>{ t=String(t||"помилка").slice(0,60); glW[t]=(glW[t]||0)+1; };
 let stage=null, queue=[], qi=0, mistakes=0, looked=false, busy=false, autoNext=null;
 const card=$("#card");
 function pool(){ // переважно повідомлення свого класу й на клас нижче, трохи простіших для розминки
@@ -205,7 +208,7 @@ function updHp(){ $("#hp").textContent="🛡️ "+"💙".repeat(Math.max(0,hp))+
 function updTimer(f){ const i=card.querySelector(".timer i"); if(i) i.style.width=(f*100)+"%"; }
 
 function startStage(i){ SI=i; const c=ls.get("fort-cur",{}); c[K]=i; ls.set("fort-cur",c); ls.set("fort-k",K); $("#stn").textContent=i+1;
- stage=STAGES[i]; mistakes=0; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
+ stage=STAGES[i]; mistakes=0; glW={}; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
  const intro={wave:"Гінці йдуть до воріт. Розглянь кожного й виріши: пропустити чи заблокувати.",pw:"До фортеці йде Зламник паролів! Встанови пароль, який він не зламає.",drag:"Летить зграя вірусів-драконів! На кожному — назва файлу чи сайту. Сортуй швидко.",bank:"Біля воріт — «працівник банку» з телефоном. Не дай себе обдурити.",fake:"Хтось телефонує по відео… Схоже на друга. Але чи це справді він?"}[stage.k];
  const boss=stage.k!=="wave";
  showOv(`<div style="font-size:50px">${boss?{pw:"🗿",drag:"🐉",bank:"🕵️",fake:"🎭"}[stage.k]:"🏰"}</div><h2>${boss?"⚡ БОС: ":""}${stage.n}</h2><p>Етап ${i+1} з 12 · ${K} клас</p><p>${intro}</p><div class="row"><button type="button" class="pr" data-a="go">${boss?"До бою!":"Почати"}</button></div>`, a=>{ if(a==="go") begin(); });
@@ -236,7 +239,7 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(!m.drag) markSeen(m);
  if(right && m.sg && m.sg!=="ok"){ SAVE.signs[m.sg]=(SAVE.signs[m.sg]||0)+1; save(); }
  if(right&&m.sg==="ok"){ SAVE.signs.ok=(SAVE.signs.ok||0)+1; save(); }
- if(!right){ mistakes++; hp--; updHp(); }
+ if(!right){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); }
  // результат на картці
  const sg=SIGNS[m.sg||(m.bad?"file":"ok")];
  const title = right ? (allow?"✅ Правильно — це справжнє повідомлення":"🛡️ Влучно! Загрозу зупинено") : (allow?(timeout?"⏰ Не встиг — і всередину пробралась загроза!":"💥 Ой! Це була пастка"):"😕 Це було справжнє повідомлення");
@@ -247,6 +250,7 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(m.drag) autoNext=setTimeout(nextCourier,1800);
 }
 function stageEnd(win){ clearTimeout(autoNext); removeCur(); cur=null; card.hidden=true;
+ window.GL&&GL.lv(SI,win?{ok:true,s:mistakes===0?3:mistakes===1?2:1,e:mistakes,w:glW}:{ok:false,e:mistakes,w:glW});
  if(win){ const s=mistakes===0?3:mistakes===1?2:1; const a=starsOf(K); a[SI]=Math.max(a[SI]||0,s); save(); SFX.win(); burst(new THREE.Vector3(0,8,9),"#ffd43b",120,8,8,2);
   showOv(`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${stage.k==="wave"?"Хвилю відбито!":"🏆 Боса переможено!"}</h2><p>Помилок: <b>${mistakes}</b>. ${s<3?"Спробуй без жодної — розглядай уважно 🔍":"Бездоганна оборона! 🛡️"}</p>${SI===11?`<p>🎉 Ти пройшов усю кампанію ${K} класу! Тепер ти справжній кібервартовий.</p>`:""}
    <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${SI<11?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="book">📖 Книга ознак</button>`}</div>`,a=>{ if(a==="next") startStage(SI+1); else if(a==="again") startStage(SI); else if(a==="book") openBook(); });
@@ -282,7 +286,7 @@ function bossPw(){ golem={obj:makeCourier("golem"),p:0}; golem.obj.position.copy
   const o=golem.obj; const a=o.position.clone(), b=new THREE.Vector3(0,0,3.5); await tween(1600,k=>o.position.lerpVectors(a,b,k));
   if(r.sec>=need){ for(let i=0;i<3;i++){ SFX.laser(); towerTops.forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,o.position.clone().setY(2.5),"#7ee0ff"); }); await wait(250); }
    SFX.boom(); burst(o.position.clone().setY(2.5),"#adb5bd",120,6,5,1.6); shake=.5; scene.remove(o); SAVE.signs.code=(SAVE.signs.code||0)+1; save(); toast(`Пароль ламали б ${human(r.sec)} — Зламник розсипався!`,3500); await wait(900); stageEnd(true); }
-  else { SFX.boom(); shake=.8; domeHit=1; hp--; updHp(); mistakes++; burst(new THREE.Vector3(0,3,6),"#ff4d4d",60,5,5,1.2); toast(`Зламано за ${human(r.sec)}! Потрібно щонайменше ${human(need)}.`,3800); await wait(1200);
+  else { SFX.boom(); shake=.8; domeHit=1; hp--; updHp(); mistakes++; glMiss("слабкий пароль"); burst(new THREE.Vector3(0,3,6),"#ff4d4d",60,5,5,1.2); toast(`Зламано за ${human(r.sec)}! Потрібно щонайменше ${human(need)}.`,3800); await wait(1200);
    if(hp<=0){ scene.remove(o); stageEnd(false); return; } await tween(800,k=>o.position.lerpVectors(b,a,k)); ov.hidden=false; ov.classList.add("pwov"); inp.value=""; upd(); inp.focus(); } };
 }
 
@@ -304,7 +308,7 @@ async function bossChat(kind){ const steps=kind==="bank"?BANK:FAKE; const fig=ma
  const ask=()=>{ const s=steps[si]; bub(s.q,"l"); SFX.msg(); cho.innerHTML=shuffle(s.o).map(o=>`<button type="button" data-i="${s.o.indexOf(o)}">${esc(o.t)}</button>`).join(""); };
  cho.onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const o=steps[si].o[+b.dataset.i]; cho.innerHTML="";
   bub(o.t,"r"+(o.s?"":" bad")); await wait(500); bub((o.s?"✅ ":"⚠️ ")+o.r,"n");
-  if(!o.s){ mistakes++; hp--; updHp(); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
+  if(!o.s){ mistakes++; hp--; updHp(); glMiss("повірив шахраю"); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
   SFX.good(); si++; glitch+=.12;
   if(si>=steps.length){ await wait(1200); if(kind==="fake"){ reveal=1; glitch=.6; bub("🤖 Обличчя «Максима» розсипалось на пікселі — це був діпфейк!","n"); await wait(2200); vidOn=false; }
    ov.hidden=true; if(kind==="bank"){ SFX.laser(); towerTops.slice(0,2).forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,fig.position.clone().setY(2),"#7ee0ff"); }); await wait(200); burst(fig.position.clone().setY(2),"#7ee0ff",90,5,5,1.4); }
@@ -321,7 +325,7 @@ function openStages(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Е�
 $("#stb").onclick=()=>{ if(!busy||!cur) openStages(); };
 $("#bk").onclick=()=>openBook();
 const snd=$("#snd"); const us=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; us(); snd.onclick=()=>{ soundOn=!soundOn; ls.set("fort-sound",soundOn); us(); if(soundOn){ ac()?.resume?.(); SFX.good(); } };
-const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ K=+ks.value; ls.set("fort-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); startStage(Math.min(ls.get("fort-cur",{})[K]||0,unlocked())); };
+const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ K=+ks.value; ls.set("fort-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); startStage(Math.min(ls.get("fort-cur",{})[K]||0,unlocked())); };
 document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT"){ if(e.key==="Enter") $("#pwgo")?.click(); return; } if(!cur||card.hidden) return;
  if(cur.state==="walk"&&!busy){ if(e.key==="ArrowLeft"||e.key==="1") decide(true); else if(e.key==="ArrowRight"||e.key==="2") decide(false); else if(e.key===" "||e.key==="3"){ e.preventDefault(); if(!looked){ looked=true; renderCard(); } } }
  else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); nextCourier(); } });
@@ -329,4 +333,4 @@ document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT"){ if(e.ke
 window.__fort={ get obj(){ return cur&&cur.obj?{p:cur.obj.position.toArray(),v:cur.obj.visible,s:cur.obj.scale.x,inScene:!!cur.obj.parent,kids:cur.obj.userData.body.children.length}:null }, get stage(){return SI}, get cur(){return cur&&cur.m}, get hp(){return hp}, decide(a){ decide(a); }, next(){ nextCourier(); }, start(i){ startStage(i); }, crack, fast(){ GRADE[K].sec=60; } };
 
 resize(); requestAnimationFrame(frame);
-startStage(SI);
+glInit(); startStage(SI);

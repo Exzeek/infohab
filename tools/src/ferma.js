@@ -173,7 +173,7 @@ function pultHTML(){ const s=set(); const o=outTemp(dIdx); const pre=climate(st,
  if(mis.power){ const e=energy(), b=budget(); h+=`<p style="margin:8px 0 0;font-weight:800" class="${e>b?"bad":"okc"}">⚡ Енергія: ${fmt(e)} з ${b} кВт·год ${e>b?"— забагато! Вимкни щось.":""}</p><small style="color:#5c6f62">світло ${POWER.lampH} кВт·год/год · вентилятор ${POWER.fan} · туман ${POWER.mist} · обігрів ${POWER.heat} · полив лотка ${POWER.pump}</small>`; }
  h+=`</div>`;
  if(!ro){ h+=`<div class="sec"><h3>🎛️ Керування</h3>
-  <div class="ctl"><label>💡 Світло: <b id="lv">${s.lamp}</b> год</label><input type="range" min="0" max="18" value="${s.lamp}" id="lamp"></div>
+  <div class="ctl"><label>💡 Світло: <b id="lv">${s.lamp}</b> год</label><input type="range" min="0" max="18" value="${s.lamp}" id="lamp" aria-label="Годин світла"></div>
   <div class="ctl"><button class="tg ${s.fan?"on":""}" data-tg="fan">🌀 Вентилятор</button><button class="tg ${s.mist?"on":""}" data-tg="mist">🌫️ Туман</button><button class="tg ${s.heat?"on":""}" data-tg="heat">🔥 Обігрів</button></div>
   <div class="ctl"><button class="tg" data-a="waterdry">💧 Полити сухі (&lt;45%)</button><small style="color:#5c6f62">полито сьогодні: ${s.water.size}</small></div></div>`; }
  h+=`<div class="sec"><h3>🌱 Лотки</h3><div class="trays">${st.trays.map((t,i)=>{ const C=t.crop?CROPS[t.crop]:null; const st2=!t.crop?"порожній":t.dead?"💀 загинув":t.mould>=2?"🍄 цвіль!":t.g>=1?"✂️ готово":`${Math.round(t.g*100)}%`;
@@ -239,7 +239,10 @@ function endMission(){ const g=mis.goal||{}; let ok=true, why2=[];
  if(g.order&&!delivered){ ok=false; why2.push("замовлення не виконано"); }
  if(g.money&&st.money<g.money){ ok=false; why2.push(`на рахунку ${Math.round(st.money)} грн з ${g.money}`); }
  finish(ok,why2); }
+const glInit=()=>window.GL&&GL.init({id:"ferma",title:"Цифрова ферма",k:K,set:K+" клас",total:MISSIONS.length,unit:"місій"});
 function finish(ok,why2,extra){ auto=false; let s=0; if(ok){ s=3; if(deaths>0) s--; if(deaths>1||errs>2) s--; if(mis.quiz){ const wrong=quizN-quizOk; s=wrong===0?3:wrong===1?2:1; if(deaths) s=Math.max(1,s-1); } s=Math.max(1,s); const a=starsOf(K); a[MI]=Math.max(a[MI]||0,s); ls.set("ferma-save",SAVE); }
+ { const qw=mis.quiz?Math.max(0,quizN-quizOk):0, W={}; if(deaths) W["загинули лотки"]=deaths; if(qw) W["хибна відповідь на планірці"]=qw; if(errs) W["помилка в розрахунках"]=errs; if(!ok) (why2||[]).forEach(t=>{ t=String(t).replace(/[|~,:]/g," ").slice(0,50); W[t]=(W[t]||0)+1; });
+  window.GL&&GL.lv(MI,{ok,s,e:deaths+qw+errs+(ok?0:1),w:W}); }
  showOv(ok?`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${mis.boss?"🏆 Випробування пройдено!":"Місію виконано!"}</h2>${extra||""}<p>На рахунку: <b>${Math.round(st.money)} грн</b>${deaths?` · загинуло лотків: ${deaths}`:""}</p>${MI===7?`<p>🎉 Ти пройшов усі місії ${K} класу — справжній агро-інженер!</p>`:""}<div class="row"><button data-a="again">🔁 Ще раз</button>${MI<7?`<button class="pr" data-a="next">Далі ▶</button>`:""}</div>`
   :`<div style="font-size:48px">🥀</div><h2>Не вийшло</h2>${extra||""}<p>${why2.map(esc).join("<br>")}</p><p style="font-size:14.5px;color:#5c6f62">${tipFor()}</p><div class="row"><button class="pr" data-a="again">🔁 Спробувати ще</button></div>`,a=>{ if(a==="next") startMission(MI+1); else startMission(MI); }); }
 function tipFor(){ return {heat:"💡 У спеку вмикай вентилятор і туман, зменш світло до 10–12 год і поливай щодня.",mould:"💡 Цвіль любить вологе повітря й мокру землю: вентилятор щодня і полив лише тих лотків, де земля нижче 45 %.",power:"💡 Найбільше енергії їсть світло. Скороти години світла, а вентилятор вмикай лише в теплі дні.",order:"💡 Горох посій одразу (3 лотки), редиску — до 5-го дня (2–3 лотки). Не забувай поливати й збирати.",auto:"💡 Потрібні правила на спеку (вентилятор, туман), на сухий ґрунт (полив) і на холод (обігрів).",data:"💡 Відповідь шукай у вкладці «📈 Дані»: там графіки й таблиця по днях."}[mis.id]||"💡 Тримай 18–26 °C, ґрунт 40–80 % і 12–16 год світла."; }
@@ -360,8 +363,8 @@ function checkSheet(){ const S=sheetState; S.res=S.tasks.map((t,i)=>{ const R=10
 function showOv(html,cb,opt){ const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button[data-a],button[data-m]"); if(!b) return; ov.hidden=true; cb&&cb(b.dataset.a||"",b.dataset.m); }; }
 function openMissions(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Місії · ${K} клас</h2><div class="mis">${MISSIONS.map((m,i)=>`<button type="button" data-m="${i}" class="${m.boss?"boss":""} ${i===MI?"cur":""}" ${i>u?"disabled":""}><i>${i>u?"🔒":m.e}</i><span><b>${i+1}. ${m.n}</b><br><small>${a[i]?"⭐".repeat(a[i]):m.boss?"⚡ випробування":""}</small></span></button>`).join("")}</div><div class="row"><button data-a="close">Закрити</button></div>`,(x,m)=>{ if(m!=null) startMission(+m); }); }
 $("#msb").onclick=()=>{ if(!auto&&!busyDay) openMissions(); };
-const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ if(auto||busyDay){ ks.value=K; return; } K=+ks.value; ls.set("ferma-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); cardOrder=null; startMission(Math.min(ls.get("ferma-cur",{})[K]||0,unlocked())); };
+const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ if(auto||busyDay){ ks.value=K; return; } K=+ks.value; ls.set("ferma-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); cardOrder=null; glInit(); startMission(Math.min(ls.get("ferma-cur",{})[K]||0,unlocked())); };
 
 window.__ferma={ get st(){return st}, get mis(){return mis}, get day(){return dIdx}, start(i){ startMission(i); }, today(){ return today; }, next(){ return $("#nx").click(); }, sheet(){ return sheetState; }, quiz(){ return {quizOk,quizN}; } };
 
-resize(); requestAnimationFrame(frame); startMission(MI);
+resize(); requestAnimationFrame(frame); glInit(); startMission(MI);

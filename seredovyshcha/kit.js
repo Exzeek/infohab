@@ -53,6 +53,10 @@ function submit(){
   touch();refresh();const sd=document.querySelector(".k-side");if(sd)sd.classList.remove("min");
   const st=set(),undone=st.tasks.length-Object.keys(S.done).length;
   S.sub=(S.sub||0)+1;S.err=(S.err||0)+undone;S.tEnd=Date.now();S.res=compute();save();
+  /* XP і зірки (site/xp.js): ⭐ усе виконано, ⭐⭐ ще й з першої здачі без пропусків, ⭐⭐⭐ ще й у межах норми часу */
+  try{const r=S.res,all=r.n===r.tot,clean1=all&&S.sub===1&&!Object.keys(S.skip||{}).length,fast=clean1&&r.T<=r.norm&&!r.tooFast;
+   r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
+   window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast})}catch(e){}
   renderRes();refresh();
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -61,7 +65,7 @@ function renderRes(){
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
-  $("#kInfo").innerHTML=`<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
+  $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
   $("#kSubmit").hidden=true;$("#kAgain").hidden=false;
   $("#kRedo").hidden=!(S.sub<2&&r.n<r.tot);
 }
@@ -93,6 +97,7 @@ function openSets(){let d=document.getElementById("kSets");if(!d){d=document.cre
     keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
   d.showModal()}
 function build(){
+  if(!window.XP&&!document.getElementById("xpJs")){const x=document.createElement("script");x.id="xpJs";x.src="/site/xp.js";x.defer=true;document.head.appendChild(x)}
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");

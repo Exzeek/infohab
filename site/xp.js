@@ -1,0 +1,60 @@
+/* XP і значки urokinfo — спільний шар для середовищ (kit.js), 3D-ігор (game_live.js), «Мого прогресу» й Пульта.
+   Лише в цьому браузері (localStorage "ih-xp"), без акаунтів. Антиклікер: XP за ключ дається один раз —
+   повтор того самого набору чи рівня додає лише різницю до кращого результату, а «занадто швидко» не дає нічого.
+   У живому уроці шле в Пульт XP за цей урок (xp), загальний XP (xpa) і кількість значків (bd). */
+(function(){
+ if(window.XP)return;
+ var K="ih-xp";
+ function ld(){try{return JSON.parse(localStorage.getItem(K)||"null")||{}}catch(e){return{}}}
+ function sv(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+ function day(t){var d=new Date(t||Date.now());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ /* рівні: скільки XP треба для кожного наступного */
+ var LV=[0,40,100,180,280,400,550,730,940,1180,1450,1750,2100,2500,3000];
+ function level(t){var i=0;while(i<LV.length-1&&t>=LV[i+1])i++;return{n:i+1,from:LV[i],to:LV[i+1]||null}}
+ function streak(o){var D=o.days||[],s=0,best=0,prev=null;D.slice().sort().forEach(function(x){var t=Date.parse(x+"T12:00:00");s=prev!==null&&Math.round((t-prev)/864e5)===1?s+1:1;prev=t;if(s>best)best=s});return best}
+ var S=function(o,id){return(o.src||{})[id]||0};
+ var BADGES=[
+  {id:"start",e:"🌱",n:"Перший крок",d:"Отримай перші XP",t:function(o){return(o.t||0)>0}},
+  {id:"xp100",e:"💯",n:"Сотня",d:"Набери 100 XP",t:function(o){return(o.t||0)>=100}},
+  {id:"xp500",e:"🚀",n:"Ракета",d:"Набери 500 XP",t:function(o){return(o.t||0)>=500}},
+  {id:"xp1000",e:"👑",n:"Тисячник",d:"Набери 1000 XP",t:function(o){return(o.t||0)>=1000}},
+  {id:"explorer",e:"🧭",n:"Дослідник",d:"Отримай XP у 5 різних середовищах чи іграх",t:function(o){return Object.keys(o.src||{}).length>=5}},
+  {id:"perfect",e:"💎",n:"Без помилок",d:"Пройди набір чи рівень на ⭐⭐⭐ без жодної помилки",t:function(o){return!!(o.f&&o.f.perfect)}},
+  {id:"fast",e:"⚡",n:"Блискавка",d:"Виконай увесь набір у межах норми часу",t:function(o){return!!(o.f&&o.f.fast)}},
+  {id:"streak3",e:"🔥",n:"Три дні поспіль",d:"Працюй на сайті 3 дні поспіль",t:function(o){return streak(o)>=3}},
+  {id:"kosmos",e:"🛰️",n:"Диспетчер Марса",d:"100 XP у Космодиспетчері",t:function(o){return S(o,"kosmos")>=100}},
+  {id:"fortetsia",e:"🛡️",n:"Кібер-страж",d:"100 XP у Кібер-фортеці",t:function(o){return S(o,"fortetsia")>=100}},
+  {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
+  {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}}
+ ];
+ function check(o){o.b=o.b||{};var nw=[];BADGES.forEach(function(b){if(!o.b[b.id]&&b.t(o)){o.b[b.id]=Date.now();nw.push(b)}});return nw}
+ /* XP за урок: усе, що отримано після входу в живий урок */
+ function lessonXP(o){var L=null;try{L=JSON.parse(localStorage.getItem("live")||"null")}catch(e){}if(!L||!L.at)return null;
+  return(o.log||[]).reduce(function(s,x){return x[0]>=L.at?s+x[1]:s},0)}
+ function report(o){try{if(window.LIVE&&LIVE.report){var lx=lessonXP(o);if(lx!==null)LIVE.report({xp:lx,xpa:o.t||0,bd:Object.keys(o.b||{}).length})}}catch(e){}}
+ /* ---- спливне «+20 XP» ---- */
+ var css=".ihxp{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:100001;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;opacity:0;transition:.35s}"+
+  ".ihxp.on{opacity:1;transform:translateX(-50%) translateY(0)}.ihxp div{background:#18202f;color:#fff;border-radius:999px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 8px 24px #0005;white-space:nowrap}"+
+  ".ihxp b{color:#ffb020}.ihxp .bd{background:#fff;color:#18202f;border:3px solid #ffb020}@media (prefers-reduced-motion:reduce){.ihxp{transition:none}}";
+ var tEl=null,tTm=null;
+ function toast(add,nb){if(!document.body)return;if(!document.getElementById("ihxpCss")){var s=document.createElement("style");s.id="ihxpCss";s.textContent=css;document.head.appendChild(s)}
+  if(!tEl){tEl=document.createElement("div");tEl.className="ihxp";tEl.setAttribute("role","status");tEl.setAttribute("aria-live","polite");document.body.appendChild(tEl)}
+  var o=ld(),L=level(o.t||0);
+  tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+'</div>':"")+nb.map(function(b){return'<div class="bd">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
+  requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length?4200:2400)}
+ function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0;amt=Math.max(0,Math.round(amt));
+  var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
+   o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-60)}
+  if(flags){o.f=o.f||{};Object.keys(flags).forEach(function(f){if(flags[f])o.f[f]=1})}
+  var nb=check(o);sv(o);if(add||nb.length){toast(add,nb);report(o)}return add}
+ window.XP={
+  /* найкращий результат за ключем: XP = amt, повтор додає лише приріст */
+  gain:function(key,amt,src,flags){return commit(ld(),key,amt,src,flags)},
+  /* лічильник із денною стелею (Рибалка): +step до cap за день */
+  bump:function(key,step,cap,src){var o=ld(),k=key+":"+day();o.k=o.k||{};return commit(o,k,Math.min(cap,(o.k[k]||0)+step),src)},
+  get:ld,level:level,badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
+  report:function(){report(ld())}
+ };
+ /* у живому уроці — одразу показати Пульту, скільки вже є */
+ setTimeout(function(){report(ld())},1500);
+})();

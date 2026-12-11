@@ -58,9 +58,9 @@
   init:function(o){C=o;load();ui();push()},
   /* рівень i (з 0): ok — пройдено, s — зірки 1–3, e — помилок за спробу (без e: невдача = 1), why — причина, w — {причина: скільки} */
   lv:function(i,o){if(!C)return;var L=S.lv[i]||(S.lv[i]={ok:false,s:0,e:0,w:{}});L.e+=o.e!=null?o.e:(o.ok?0:1);
-   if(o.ok){L.ok=true;L.s=Math.max(L.s||0,o.s||1)}if(o.why){L.w[o.why]=(L.w[o.why]||0)+1}if(o.w)Object.keys(o.w).forEach(function(k){L.w[k]=(L.w[k]||0)+o.w[k]});save();push()},
+   if(o.ok){L.ok=true;L.s=Math.max(L.s||0,o.s||1);window.XP&&XP.gain("game:"+C.id+":"+C.k+":"+i,10*L.s,C.id,{perfect:L.s===3&&!(o.e>0)})}if(o.why){L.w[o.why]=(L.w[o.why]||0)+1}if(o.w)Object.keys(o.w).forEach(function(k){L.w[k]=(L.w[k]||0)+o.w[k]});save();push()},
   /* лічильники (Рибалка, mode:"fish"): fish — спіймано, lost — зірвалось, ok/bad — натискання; key — клавіша з помилкою */
-  cnt:function(f,n,key){if(!C)return;var c=S.c||(S.c={});c[f]=(c[f]||0)+(n||1);if(key){var kb=S.kb||(S.kb={});kb[key]=(kb[key]||0)+1}save();push()},
+  cnt:function(f,n,key){if(!C)return;var c=S.c||(S.c={});c[f]=(c[f]||0)+(n||1);if(key){var kb=S.kb||(S.kb={});kb[key]=(kb[key]||0)+1}if(f==="fish"&&window.XP)XP.bump("game:"+C.id+":fish",4,40,C.id);save();push()},
   open:open,calc:function(){return C?calc():null},row:row
  };
 })();

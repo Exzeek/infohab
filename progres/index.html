@@ -17,8 +17,12 @@ a.c:hover{border-color:var(--acc)}.c b{font-size:16px}.c span,.c small{color:var
 <style>.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--ok)}
 .g{font:800 22px Unbounded,sans-serif;color:var(--acc)}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .h{list-style:none;padding:0;margin:0;display:grid;gap:6px}.h a{display:flex;justify-content:space-between;gap:10px;background:var(--s);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);text-decoration:none}.h small{color:var(--mut);white-space:nowrap}
+.xpb{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.xpb .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.xpb .lv{font:800 28px Unbounded,sans-serif;color:var(--acc)}.xpb .bar{flex:1;min-width:180px;height:12px}
+.bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.bd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;font-size:13px;color:var(--mut)}.bd div b{display:block;color:var(--ink);font-size:14px}.bd .em{font-size:28px;display:block}.bd .no{opacity:.55}.bd .no .em{filter:grayscale(1)}
 .note{background:var(--s);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:14px;margin-top:14px}</style>
 <h1>Мій прогрес</h1><p class="lead" id="hi">Тут видно, що ти вже зробив на сайті.</p>
+<h2>🎒 Мій рюкзак</h2>
+<div class="xpb" id="xpb"><p class="lead">Виконуй завдання в середовищах та іграх — тут з'являться XP, рівень і значки.</p></div>
 <h2>Середовища</h2><div class="grid" id="env"></div>
 <h2>Нещодавно відкриті</h2><ul class="h" id="hist"></ul>
 <div class="note">Прогрес зберігається лише в цьому браузері на цьому пристрої — без реєстрації. На іншому комп'ютері він буде порожній. Щоб учитель побачив результат, натисни «Надіслати вчителю» на сторінці уроку чи середовища.
@@ -35,4 +39,9 @@ document.getElementById("env").innerHTML=h||'<p class="lead">Ще немає. С
 const H=g("ui-hist",[]),ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"щойно":m<60?m+" хв тому":m<1440?Math.round(m/60)+" год тому":Math.round(m/1440)+" дн тому"};
 document.getElementById("hist").innerHTML=H.length?H.map(x=>`<li><a href="${esc(x.u)}"><span>${esc(x.t)}</span><small>${ago(x.ts)}</small></a></li>`).join(""):'<li class="lead">Тут з’являться уроки, які ти відкриватимеш.</li>';
 document.getElementById("clr").onclick=()=>{if(confirm("Очистити список нещодавно відкритих? Результати в середовищах залишаться.")){localStorage.removeItem("ui-hist");location.reload()}};
-</script><script src="/site/nav.js" defer></script></body></html>
+</script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
+<script>(function(){if(!window.XP)return;const o=XP.get(),t=o.t||0,L=XP.level(t),b=o.b||{},E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+ if(!t&&!Object.keys(b).length)return;const p=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,st=XP.streak();
+ document.getElementById("xpb").innerHTML=`<div class="top"><div class="lv">⭐ Рівень ${L.n}</div><div style="flex:1;min-width:180px"><div class="bar"><i style="width:${p}%"></i></div><small style="color:var(--mut)">${t} XP${L.to?` · до рівня ${L.n+1} ще ${L.to-t} XP`:" · найвищий рівень!"}${st>1?` · 🔥 найдовша серія: ${st} дн.`:""}</small></div></div>
+ <div class="bd">${XP.badges.map(x=>`<div class="${b[x.id]?"":"no"}" title="${E(x.d)}"><span class="em">${x.e}</span><b>${E(x.n)}</b>${b[x.id]?"отримано":E(x.d)}</div>`).join("")}</div>`})();</script>
+</body></html>

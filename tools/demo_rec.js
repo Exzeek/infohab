@@ -87,6 +87,8 @@ const S = {
   }],
 };
 
+Object.assign(S, require('./demo_rec_2d.js')); // 17 середовищ без 3D: node tools/demo_rec.js dokument git …
+
 (async () => {
   const only = process.argv.slice(2);
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});

@@ -26,7 +26,8 @@
   {id:"fortetsia",e:"🛡️",n:"Кібер-страж",d:"100 XP у Кібер-фортеці",t:function(o){return S(o,"fortetsia")>=100}},
   {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
   {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}},
-  {id:"week",e:"🗓️",n:"Виклик тижня",d:"Виконай виклик тижня",t:function(o){return Object.keys(o.wk||{}).length>0}}
+  {id:"week",e:"🗓️",n:"Виклик тижня",d:"Виконай виклик тижня",t:function(o){return Object.keys(o.wk||{}).length>0}},
+  {id:"bait",e:"☕",n:"Стажер «Байту»",d:"Пройди гілку кампанії «Стажер у кав'ярні «Байт»»",t:function(o){return!!(o.f&&o.f.bait)}}
  ];
  /* 🗓 Виклик тижня: один на тиждень для всіх (за номером тижня), бонус +50 XP і значок */
  var WEEK=[

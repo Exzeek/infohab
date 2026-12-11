@@ -67,13 +67,23 @@ const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер
  tablytsi:["/ferma/","🌱 Дані теплиці — на Цифровій фермі"],rozum:["/ferma/","🌱 Розумна теплиця: датчики й правила на Цифровій фермі"],sortuvannia:["/kosmos/","🚀 Алгоритми в дії — Космодиспетчер"],
  providnyk:["/seredovyshcha/git/","🌿 Далі — Git: версії файлів"],pk:["/seredovyshcha/zalizo/","🔧 Збери комп'ютер у ЗалізоЛабі"],zalizo:["/seredovyshcha/pk/","🖥️ Далі — ПК-тренажер"],
  dokument:["/seredovyshcha/tablytsi/","📊 Далі — таблиці"],prezentatsiia:["/seredovyshcha/dyzain/","🎨 Прокачай дизайн слайдів"],dyzain:["/seredovyshcha/vektor/","✒️ Далі — векторна графіка"],vektor:["/seredovyshcha/multstudiia/","🎬 Оживи векторних героїв у МультСтудії"]};
+/* ☕ Кампанія «Стажер у кав'ярні «Байт»» (?camp=bait): сюжетний банер і «Далі — розділ N» */
+const CAMP=new URLSearchParams(location.search).get("camp")==="bait";
+function campHit(){return CAMP&&window.BAIT?BAIT.find(C.id,setKey):null}
+function campNext(){const h=campHit();if(!h)return null;const T=BAIT.T[h.tr],nx=T.ch[h.i+1];
+  if(!BAIT.ok(S&&S.res))return["/seredovyshcha/kaviarnia/?tr="+h.tr,"☕ Для зарахування розділу потрібна оцінка від "+BAIT.MIN+" — доробіть і здайте ще раз. Назад у «Байт»"];
+  return["/seredovyshcha/kaviarnia/?tr="+h.tr,nx?"☕ Назад у «Байт» — розділ "+(h.i+2)+": «"+nx.t+"»":"☕ Назад у «Байт» — фінал кампанії"]}
+function campDraw(){const b=$("#kCamp");if(!b)return;const h=campHit();if(!h){b.hidden=true;return}const T=BAIT.T[h.tr];
+  b.hidden=false;b.innerHTML=`<a href="/seredovyshcha/kaviarnia/?tr=${h.tr}">☕ Кав'ярня «Байт» · ${esc(T.n)}</a><b>Розділ ${h.i+1} з ${T.ch.length}. ${esc(h.c.t)}</b><p><i>${esc(h.c.who)}:</i> ${esc(h.c.story)}</p><small>${esc(h.c.note)}</small>`}
+function campLoad(){if(!CAMP)return;if(window.BAIT){campDraw();return}if(document.getElementById("baitJs"))return;
+  const x=document.createElement("script");x.id="baitJs";x.src="/seredovyshcha/kaviarnia/camp.js";x.onload=()=>{campDraw();if(S&&S.res)renderRes()};document.head.appendChild(x)}
 function renderRes(){
   const box=$("#kRes"),st=set();
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
   $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
-  {let nx=$("#kNext");const N=NEXT[C.id];if(N&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
+  {let nx=$("#kNext");const N=campNext()||NEXT[C.id];if(N&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
   $("#kSubmit").hidden=true;$("#kAgain").hidden=false;
   $("#kRedo").hidden=!(S.sub<2&&r.n<r.tot);
 }
@@ -93,7 +103,7 @@ function chooseSet(k,reset){
   C.onSet&&C.onSet(k,!!reset||!ls.get("env-"+C.id+"-"+k+"-started",false));
   {const cl=C.sets[k].cls||C.cls;const tryS=()=>{if(window.USPEAK_LOAD){if(cl<=4)USPEAK_LOAD()}else setTimeout(tryS,500)};tryS();}
   ls.set("env-"+C.id+"-"+k+"-started",true);
-  renderSide();
+  renderSide();campDraw();
 }
 /* вибір набору завдань: усі набори картками з прогресом */
 function setStat(k){const s=ls.get("env-"+C.id+"-"+k,null),tot=C.sets[k].tasks.length;if(!s)return{t:"не розпочато",c:""};
@@ -114,7 +124,7 @@ function build(){
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
   const side=document.createElement("aside");side.className="k-side";
-  side.innerHTML=`<h2>Завдання <span><span id="kCount" class="sub"></span> <button class="k-toggle" id="kTog" type="button">згорнути</button></span></h2><div class="k-prog"><i id="kProg"></i></div><div class="k-setline" id="kSetLine"></div><div class="story" id="kStory"></div><ul class="k-tasks" id="kTasks"></ul>
+  side.innerHTML=`<h2>Завдання <span><span id="kCount" class="sub"></span> <button class="k-toggle" id="kTog" type="button">згорнути</button></span></h2><div class="k-prog"><i id="kProg"></i></div><div class="k-setline" id="kSetLine"></div><div class="k-camp" id="kCamp" hidden></div><div class="story" id="kStory"></div><ul class="k-tasks" id="kTasks"></ul>
 <div class="k-act"><button class="btn" id="kSubmit" type="button">Здати роботу й отримати оцінку</button><button class="btn ghost" id="kRedo" type="button" hidden>Доробити й здати ще раз (×0,8)</button><button class="btn ghost" id="kAgain" type="button">↺ Почати цей набір заново</button></div>
 <div class="k-res" id="kRes"><div class="row" style="align-items:baseline;gap:10px"><span class="big" id="kGrade">—</span><span>з 12</span></div><div class="row" id="kInfo"></div>
 <input id="kName" placeholder="Прізвище та ім'я" autocomplete="name"><input id="kCls" placeholder="Клас, напр. 8-Б"><a class="btn send" id="kSend" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📤 Надіслати вчителю</a><div class="msg" id="kMsg"></div></div>`;
@@ -138,7 +148,7 @@ function build(){
   timerI=setInterval(tick,1000);
 }
 window.KIT={openSets:()=>openSets(),
-  start(cfg){C=cfg;const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
+  start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
     if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);

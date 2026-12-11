@@ -91,3 +91,8 @@ html.k-embed .k-side:not(.min){max-height:40vh}
 
 .k-tasks li.skip .tx{opacity:.55;text-decoration:line-through}.k-tasks li.skip .n{border-style:dashed}.kskip{display:block;margin-top:6px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 8px;font:700 12px var(--f-body,system-ui);cursor:pointer}.kskip[hidden]{display:none}
 html.k-embed.k-full .k-side:not(.min){max-height:none}
+
+/* ☕ сюжетний банер кампанії «Байт» */
+.k-camp{background:linear-gradient(135deg,#fff4e6,#ffe8cc);color:#2a1d14;border:2px solid #d9822b;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4}
+.k-camp a{color:#9a4f1c;font-weight:800;text-decoration:none;display:block;margin-bottom:2px}.k-camp b{display:block;font-size:15px}.k-camp p{margin:4px 0}.k-camp small{color:#6d5c50}
+@media (prefers-color-scheme:dark){.k-camp{background:linear-gradient(135deg,#2c1f14,#3a2716);color:#f3ebe3;border-color:#b86a2a}.k-camp a{color:#f0a35e}.k-camp small{color:#bba99a}}

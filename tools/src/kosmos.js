@@ -296,14 +296,14 @@ function closePop(){ if(popEl){ popEl.remove(); popEl=null; } document.removeEve
 const AB="АБВГ";
 function toast(t,ms){ const el=$("#toast"); el.textContent=t; clearTimeout(toast.h); toast.h=setTimeout(()=>el.textContent="",ms||2600); }
 function sayText(){ return L.say.replace("{lim}",limitOf(L)); }
-function loadLevel(i){ LI=i; const cur=ls.get("kos-cur",{}); cur[K]=i; ls.set("kos-cur",cur); ls.set("kos-k",K);
- L=LEVELS[K][i]; MAPS=mapsOf(L); mi=0; fails=0; predSel=null; marker.visible=false; hoverM.visible=false; $("#hint").hidden=true;
+function loadLevel(i,own){ if(!own){ LI=i; const cur=ls.get("kos-cur",{}); cur[K]=i; ls.set("kos-cur",cur); ls.set("kos-k",K); }
+ L=own||LEVELS[K][i]; MAPS=mapsOf(L); mi=0; fails=0; predSel=null; marker.visible=false; hoverM.visible=false; $("#hint").hidden=true;
  mode=L.t==="predict"?"predict":"build";
  prog = L.t==="predict"? withIds(parse(L.prog)) : L.t==="fix"? withIds(parse(L.bug)) : [];
  cursor=null;
  const kind={build:"Місія",fix:"🐞 Знайди помилку",predict:"🔮 Передбач",boss:"⚡ БОС"}[L.t];
- $("#tkind").innerHTML=`Рівень ${i+1} з 10 · ${L.t==="boss"?'<span class="boss">'+kind+'</span>':kind}`+(MAPS.length>1?` · ${MAPS.length} карти`:"");
- $("#tname").textContent=L.n; $("#tsay").textContent=sayText(); $("#lvn").textContent=i+1;
+ $("#tkind").innerHTML=L.own?(L.own.author?"🛠 Свій рівень · перевірка автором":"🎁 Рівень від друга"):`Рівень ${i+1} з 10 · ${L.t==="boss"?'<span class="boss">'+kind+'</span>':kind}`+(MAPS.length>1?` · ${MAPS.length} карти`:"");
+ $("#tname").textContent=L.n; $("#tsay").textContent=sayText(); $("#lvb").innerHTML=L.own?'🛠 <span id="lvn">свій</span>':'🗺️ <span id="lvn">'+(i+1)+'</span>/10';
  $("#pal").hidden=mode==="predict"; $("#pred").hidden=mode!=="predict"; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер";
  $("#clr").hidden=mode==="predict";
  storm=L.t==="boss"?1:0;
@@ -352,10 +352,11 @@ async function animate(res){ let prevEl=null;
  }
  if(prevEl) prevEl.classList.remove("run"); return res.ok; }
 
-function starsFor(){ const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
+function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
  let html="";
- if(kind==="win"){ await aWin(); const s=starsFor(); glLv({ok:true,s}); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
+ if(kind==="win"&&L.own){ await aWin(); html=ownWin(); }
+ else if(kind==="win"){ await aWin(); const s=starsFor(); glLv({ok:true,s}); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
   const par=count(parse(L.sol)); const n=count(prog);
   html=`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${L.t==="boss"?"🏆 Бурю подолано!":"Місію виконано!"}</h2>
    <p>Блоків у програмі: <b>${n}</b>. ${s<3?`Можна коротше — найкоротша програма має <b>${par}</b> ${par<5?"блоки":"блоків"}. Спробуєш?`:"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
@@ -366,21 +367,88 @@ async function finish(kind,info){
   html=`<div class="stars">${ok?"⭐".repeat(fails?2:3)+(fails?"<s>⭐</s>":""):"⭐<s>⭐</s><s>⭐</s>"}</div><h2>${ok?"Влучно передбачив! 🔮":"Ровер зупинився деінде"}</h2>
    <p>${ok?"Ти виконав програму в голові — так роблять справжні програмісти.":"Жовте кільце — твоя відповідь, а ровер стоїть там, де справді закінчилась програма. Пройди її ще раз крок за кроком."}</p>
    <div class="row">${ok?"":`<button type="button" data-a="again">🔁 Спробувати ще</button>`}<button type="button" class="pr" data-a="next">Далі ▶</button></div>`;
- } else { fails++; SFX.lose(); const r=info.res; glLv({ok:false,why:GLW[r.fail.why]||r.fail.why}); let why=WHY[r.fail.why]; if(r.fail.why==="gems") why=`Не всі кристали 💎 зібрано — лишилось ${MAPS[info.i].crystals.length-r.got}.`;
+ } else { fails++; SFX.lose(); const r=info.res; if(!L.own) glLv({ok:false,why:GLW[r.fail.why]||r.fail.why}); let why=WHY[r.fail.why]; if(r.fail.why==="gems") why=`Не всі кристали 💎 зібрано — лишилось ${MAPS[info.i].crystals.length-r.got}.`;
   html=`<h2>Ой! 😬</h2><p>${MAPS.length>1?`<b>Карта ${AB[info.i]}:</b> `:""}${why}</p>${fails>=2?`<p style="color:#7a4b00">💡 Є підказка — кнопка 💡 внизу.</p>`:""}<div class="row"><button type="button" class="pr" data-a="fix">🔧 Виправити програму</button></div>`;
   if(fails>=2) $("#hint").hidden=false; }
  const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false;
  ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const a=b.dataset.a; ov.hidden=true; running=false; document.body.classList.remove("running"); clearRun();
-  if(a==="next") loadLevel(Math.min(9,LI+1)); else if(a==="map") openMap(); else { if(mi!==0) showMap(0); else resetRover(); if(a==="again"&&mode==="predict"){ predSel=null; marker.visible=false; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер"; } updCount(); } };
+  if(a==="next") loadLevel(Math.min(9,LI+1)); else if(a==="map") openMap(); else if(a==="own") ownEdit(); else if(a==="back") loadLevel(LI); else if(a==="copy"){ ownCopy(); ov.hidden=false; } else { if(mi!==0) showMap(0); else resetRover(); if(a==="again"&&mode==="predict"){ predSel=null; marker.visible=false; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер"; } updCount(); } };
 }
-function hint(){ const sol=parse(L.sol); const par=count(sol); const first=sol[0]; const nm=first.t==="mv"?"вперед":first.t==="rep"?"повторити "+first.n+" разів":first.t==="until"?"повторювати, поки не на базі":first.t.startsWith("if")?"якщо "+COND[first.c]:LBL[first.t];
+function hint(){ if(!L.sol){ const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>Це твій рівень — ти знаєш дорогу! Прокрути маршрут пальцем по карті й збери всі кристали 💎.</p><div class="row"><button type="button" class="pr">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; return; } const sol=parse(L.sol); const par=count(sol); const first=sol[0]; const nm=first.t==="mv"?"вперед":first.t==="rep"?"повторити "+first.n+" разів":first.t==="until"?"повторювати, поки не на базі":first.t.startsWith("if")?"якщо "+COND[first.c]:LBL[first.t];
  const t = L.t==="fix" ? "Помилка лише в одному блоці. Прокрути програму в голові й порівняй з картою: де ровер повертає не туди?" : L.t==="predict" ? "Візьми палець і пройди по карті крок за кроком, повторюючи блоки." : `Найкоротший розв'язок має ${par} ${par<5?"блоки":"блоків"} і починається з блоку «${nm}».`;
  const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>${t}</p><div class="row"><button type="button" class="pr" data-a="ok">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }
 function openMap(){ const arr=starsOf(K), um=unlockedMax(); const ov=$("#ov");
  ov.innerHTML=`<div class="cd"><h2>🗺️ Рівні · ${K} клас</h2><p>Пройди рівень — відкриється наступний. ⚡ — пилові бурі-боси.</p><div class="lvls">${LEVELS[K].map((l,i)=>`<button type="button" class="lv ${l.t==="boss"?"boss":""} ${i>um?"lock":""} ${i===LI?"cur":""}" data-l="${i}" ${i>um?"disabled":""}>${i>um?"🔒":l.t==="boss"?"⚡"+(i+1):i+1}<small>${arr[i]?"⭐".repeat(arr[i]):l.t==="predict"?"🔮":l.t==="fix"?"🐞":"·"}</small></button>`).join("")}</div>
- <p style="font-size:14px;color:#5c6375">Зірок: ${arr.reduce((a,b)=>a+(b||0),0)} з 30</p><div class="row"><button type="button" data-a="close">Закрити</button></div></div>`;
- ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; ov.hidden=true; if(b.dataset.l!=null) loadLevel(+b.dataset.l); };
+ <p style="font-size:14px;color:#5c6375">Зірок: ${arr.reduce((a,b)=>a+(b||0),0)} з 30</p><div class="row"><button type="button" data-a="close">Закрити</button><button type="button" data-a="own">🛠 Свій рівень</button><button type="button" data-a="friend">🎁 Рівень друга</button></div></div>`;
+ ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; ov.hidden=true; if(b.dataset.l!=null) loadLevel(+b.dataset.l); else if(b.dataset.a==="own") ownEdit(); else if(b.dataset.a==="friend") ownFriend(); };
 }
+
+/* ================= 🛠 СВІЙ РІВЕНЬ (як «майстерня островів»: намалюй → пройди сам → код другові) ================= */
+const OWNT=[[".","⬜","ґрунт"],["#","🪨","скеля"],["c","💎","кристал"],["R","🚀","старт"],["B","⛺","база"]];
+const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв"];
+const cleanName=t=>{ t=String(t||"").replace(/[<>"`]/g,"").replace(/\s+/g," ").trim().slice(0,30); const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,""); return !t||BAD.some(w=>l.includes(w))?"Мій рівень":t; };
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
+function ser(list){ return list.map(x=>x.t==="mv"?"F"+(x.n>1?x.n:""):x.t==="tl"?"L":x.t==="tr"?"R":x.t==="rep"?`[${x.n} ${ser(x.b)}]`:x.t==="until"?`*{${ser(x.b)}}`:x.t==="if"?`?${x.c}{${ser(x.b)}}`:`?${x.c}{${ser(x.b)}}{${ser(x.e||[])}}`).join(" "); }
+/* перевірка карти: один старт, одна база, до 6 кристалів, і до бази та кристалів можна доїхати */
+function ownCheck(o){ const g=o.m, H=g.length, W=g[0].length; let R=0,B=0,c=0,st=null; const need=[];
+ g.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==="R"){R++;st=[y,x]} if(ch==="B"){B++;need.push([y,x])} if(ch==="c"){c++;need.push([y,x])} }));
+ if(R!==1) return "Постав рівно один старт 🚀"; if(B!==1) return "Постав рівно одну базу ⛺"; if(c>6) return "Не більше 6 кристалів 💎";
+ const seen=new Set([st+""]), q=[st]; while(q.length){ const [y,x]=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dy,dx])=>{ const ny=y+dy,nx=x+dx; if(ny<0||nx<0||ny>=H||nx>=W||g[ny][nx]==="#"||seen.has(ny+","+nx)) return; seen.add(ny+","+nx); q.push([ny,nx]); }); }
+ if(need.some(p=>!seen.has(p+""))) return "До бази чи кристала не доїхати — скелі 🪨 перекрили дорогу";
+ return null; }
+function ownValid(o){ try{ if(!o||!Array.isArray(o.m)||o.m.length<2||o.m.length>9) return false; const W=o.m[0].length; if(W<2||W>10||!o.m.every(r=>typeof r==="string"&&r.length===W&&/^[.#cRB]+$/.test(r))) return false; if(!ORDER.includes(o.d)) return false; if(o.s) parse(o.s); return !ownCheck(o); }catch(e){ return false; } }
+function ownLevel(o,author){ return {n:cleanName(o.n),t:"build",d:o.d,m:o.m,sol:o.s||null,own:{author,o},
+ say:author?"Це твій рівень. Пройди його сам — тоді отримаєш посилання для друга.":`Друг створив цей рівень${o.s?` і пройшов його за ${blk(count(parse(o.s)))}`:""}. Доведи ровер до бази ⛺ і збери всі кристали 💎!`}; }
+function ownCss(){ if($("#ownCss")) return; const st=document.createElement("style"); st.id="ownCss"; st.textContent=`.own{max-width:640px!important}.own .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}.own .tools button{min-width:0;padding:8px 10px}.own .tools button[aria-pressed=true]{outline:3px solid #ffb020;background:#fff4d6}
+.own .gr{display:grid;gap:3px;margin:8px auto;width:min(100%,460px)}.own .gr button{aspect-ratio:1;border:0;border-radius:8px;font-size:clamp(14px,4vw,24px);padding:0;min-width:0;min-height:0;background:#f3d9c4;cursor:pointer;line-height:1}.own .gr button.r{background:#8d6e63}.own .gr button:focus-visible{outline:3px solid #2f5bea}
+.own .sz{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:14px}.own input,.own select,.own textarea{font:inherit;padding:6px 8px;border:1px solid #dfe4ee;border-radius:10px;max-width:100%}.own .er{color:#c92a2a;font-weight:800;min-height:1.3em;font-size:14px}.own .lnk{width:100%;box-sizing:border-box;font-size:13px}`; document.head.appendChild(st); }
+const blk=n=>n+" "+(n%10===1&&n%100!==11?"блок":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"блоки":"блоків");
+const DARR={N:"⬆️",E:"➡️",S:"⬇️",W:"⬅️"};
+function ownEdit(){ if(running) return; ownCss(); const ov=$("#ov");
+ let o=ls.get("kos-own",null); if(!o||!ownValid(o)&&!(o&&Array.isArray(o.m))) o={n:"",d:"E",m:["R.....","......","..##..","......","....cB"]};
+ let tool="#"; const grid=()=>o.m.map(r=>[...r]);
+ const draw=()=>{ const g=grid(), H=g.length, W=g[0].length;
+  ov.innerHTML=`<div class="cd own"><h2>🛠 Свій рівень</h2><p style="font-size:14px">Обери інструмент і клацай клітинки. Натисни 🚀 ще раз — ровер повернеться. Потім <b>пройди рівень сам</b> — і отримаєш посилання для друга.</p>
+  <div class="sz"><label>Назва <input id="oN" maxlength="30" value="${(o.n||"").replace(/"/g,"&quot;")}" placeholder="Мій рівень"></label>
+   <label>Ширина <select id="oW">${[4,5,6,7,8].map(n=>`<option ${n===W?"selected":""}>${n}</option>`).join("")}</select></label>
+   <label>Висота <select id="oH">${[3,4,5,6,7].map(n=>`<option ${n===H?"selected":""}>${n}</option>`).join("")}</select></label></div>
+  <div class="tools" role="radiogroup" aria-label="Інструмент">${OWNT.map(([ch,e,n])=>`<button type="button" data-t="${ch}" aria-pressed="${ch===tool}">${e} ${n}</button>`).join("")}</div>
+  <div class="gr" style="grid-template-columns:repeat(${W},1fr)">${g.map((row,y)=>row.map((ch,x)=>`<button type="button" data-y="${y}" data-x="${x}" class="${ch==="#"?"r":""}" aria-label="рядок ${y+1}, стовпець ${x+1}: ${(OWNT.find(t=>t[0]===ch)||OWNT[0])[2]}">${ch==="R"?DARR[o.d]:ch==="B"?"⛺":ch==="c"?"💎":ch==="#"?"🪨":""}</button>`).join("")).join("")}</div>
+  <div class="er" id="oE" role="status"></div>
+  <div class="row"><button type="button" data-a="x">Закрити</button><button type="button" data-a="clr">🧹 Очистити</button><button type="button" class="pr" data-a="test">▶ Пройти самому</button></div></div>`;
+  ov.hidden=false; };
+ const save=()=>{ o.n=($("#oN")||{}).value||o.n; ls.set("kos-own",o); };
+ draw();
+ ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.t){ tool=b.dataset.t; save(); draw(); return; }
+  if(b.dataset.y!=null){ const g=grid(), y=+b.dataset.y, x=+b.dataset.x, was=g[y][x];
+   if(tool==="R"&&was==="R"){ o.d=ORDER[(ORDER.indexOf(o.d)+1)%4]; }
+   else { if(tool==="R"||tool==="B") g.forEach(r=>r.forEach((c,i)=>{ if(c===tool) r[i]="."; })); g[y][x]=was===tool&&tool!=="."?".":tool; o.m=g.map(r=>r.join("")); }
+   save(); draw(); const nb=ov.querySelector(`[data-y="${y}"][data-x="${x}"]`); nb&&nb.focus(); return; }
+  const a=b.dataset.a; save();
+  if(a==="x"){ ov.hidden=true; return; }
+  if(a==="clr"){ o.m=o.m.map(r=>".".repeat(r.length)); draw(); return; }
+  if(a==="test"){ const er=ownCheck(o); if(er){ $("#oE").textContent="⚠ "+er; SFX.lose(); return; } o.n=cleanName(o.n); ls.set("kos-own",o); ov.hidden=true; loadLevel(LI,ownLevel({n:o.n,d:o.d,m:o.m},true)); toast("Склади програму й пройди свій рівень ▶"); }
+ };
+ ov.onchange=e=>{ if(e.target.id!=="oW"&&e.target.id!=="oH") return; save(); const W=+$("#oW").value, H=+$("#oH").value; const g=grid();
+  const ng=[...Array(H)].map((_,y)=>[...Array(W)].map((_,x)=>g[y]&&g[y][x]||".")); o.m=ng.map(r=>r.join("")); save(); draw(); };
+}
+function ownLink(){ return location.origin+"/kosmos/?k="+K+"#lv="+L.own.code; }
+function ownCopy(){ const t=ownLink(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("📋 Посилання скопійовано")).catch(()=>{ const i=$("#oL"); if(i){ i.select(); try{ document.execCommand("copy"); toast("📋 Скопійовано"); }catch(e){} } }); }
+function ownWin(){ const O=L.own, n=count(prog);
+ if(O.author){ const o=Object.assign({},O.o,{n:L.n,s:ser(prog),k:K}); O.code=b64e({v:1,n:o.n,d:o.d,m:o.m,s:o.s}); ls.set("kos-own",Object.assign(ls.get("kos-own",{}),{n:o.n,d:o.d,m:o.m}));
+  const key="kosmos:own:"+O.code.slice(0,40); try{ window.XP&&XP.gain(key,30,"kosmos"); }catch(e){}
+  return `<div class="stars">🛠⭐</div><h2>Рівень перевірено!</h2><p>Ти пройшов «${L.n}» за <b>${blk(n)}</b>. Тепер його можна дати другові — він побачить твою кількість блоків як рекорд.</p>
+   <input class="lnk" id="oL" readonly value="${ownLink()}" aria-label="Посилання на рівень" onclick="this.select()" style="width:100%;font-size:13px;padding:6px 8px;border:1px solid #dfe4ee;border-radius:10px;box-sizing:border-box">
+   <div class="row"><button type="button" data-a="own">✏️ Змінити</button><button type="button" data-a="copy">📋 Копіювати</button><button type="button" class="pr" data-a="back">🗺️ До рівнів</button></div>`; }
+ const par=O.o.s?count(parse(O.o.s)):null, best=par==null||n<=par; try{ window.XP&&XP.gain("kosmos:friend:"+b64e(O.o.m).slice(0,40),best?25:15,"kosmos",{perfect:best&&fails===0}); }catch(e){}
+ return `<div class="stars">${best?"⭐⭐⭐":"⭐⭐<s>⭐</s>"}</div><h2>🎁 Рівень друга пройдено!</h2><p>Блоків у тебе: <b>${n}</b>${par!=null?` · у автора: <b>${par}</b>. ${n<par?"Ти побив рекорд автора! 🏆":n===par?"Так само, як автор! 👏":"Можна коротше — спробуєш?"}`:""}</p>
+  <div class="row"><button type="button" data-a="again">🔁 Ще раз</button><button type="button" data-a="own">🛠 Створити свій</button><button type="button" class="pr" data-a="back">🗺️ До рівнів</button></div>`; }
+function ownOpen(code){ try{ const o=b64d(code); if(!ownValid(o)) throw 0; loadLevel(LI,ownLevel(o,false)); return true; }catch(e){ toast("⚠ Код рівня пошкоджений — попроси друга надіслати ще раз",3800); return false; } }
+function ownFriend(){ ownCss(); const ov=$("#ov"); ov.innerHTML=`<div class="cd own"><h2>🎁 Рівень друга</h2><p style="font-size:14px">Встав посилання або код, які надіслав друг.</p><textarea id="oF" rows="3" style="width:100%;box-sizing:border-box" aria-label="Посилання або код рівня"></textarea><div class="er" id="oE" role="status"></div><div class="row"><button type="button" data-a="x">Закрити</button><button type="button" class="pr" data-a="go">▶ Грати</button></div></div>`; ov.hidden=false;
+ ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.a==="x"){ ov.hidden=true; return; } const v=$("#oF").value.trim(), m=/#lv=([\w-]+)/.exec(v), c=m?m[1]:v.replace(/\s/g,"");
+  try{ const o=b64d(c); if(!ownValid(o)) throw 0; ov.hidden=true; loadLevel(LI,ownLevel(o,false)); }catch(x){ $("#oE").textContent="⚠ Не вдалося прочитати код. Перевір, що скопійовано повністю."; } }; }
 
 $("#go").onclick=play;
 $("#stop").onclick=()=>{ if(running) abort=true; else { if(mi!==0) showMap(0); else resetRover(); } };
@@ -397,6 +465,7 @@ window.__kos={ get mode(){return mode}, get running(){return running}, get level
  solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; } };
 
 resize(); glInit(); loadLevel(LI); requestAnimationFrame(frame);
+const LVH=/#lv=([\w-]+)/.exec(location.hash); if(LVH&&ownOpen(LVH[1])) ls.set("kos-seen",true);
 if(!ls.get("kos-seen",false)){ ls.set("kos-seen",true); const ov=$("#ov");
  ov.innerHTML=`<div class="cd"><div style="font-size:54px">🚀🪐</div><h2>Космодиспетчер</h2><p>Ти — диспетчер місії на Марсі. Марсохід виконує лише те, що написано в програмі.</p><p>👈 Перетягни або натисни блоки, склади програму й тисни <b>▶ Пуск</b>. Збирай кристали 💎 і веди ровер до бази ⛺.</p><p style="font-size:14px;color:#5c6375">Карту можна обертати пальцем або мишею.</p><div class="row"><button type="button" class="pr" data-a="ok">Почати місію</button></div></div>`;
  ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }

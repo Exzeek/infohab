@@ -182,6 +182,12 @@ for x in made:
         s = open(sp, encoding='utf-8').read()
         s2 = re.sub(r'<h3>(' + re.escape(tt) + r' · )([^<]+)</h3>', lambda m: f'<h3>{m.group(1)}{m.group(2)} <a href="{path}" style="font-size:13px;font-weight:600">план уроку →</a></h3>', s, count=1)
         if s2 != s: open(sp, 'w', encoding='utf-8').write(s2)
+    # нові сторінки класу й розділу: заглушка <!--lp:r:Т1--> у блоці «Учителю»
+    for fp in (f'{ROOT}/{k}-klas/index.html', sp):
+        if not os.path.exists(fp): continue
+        s = open(fp, encoding='utf-8').read()
+        s2 = s.replace(f'<!--lp:{r}:{tt}-->', f'<li><span class="ic">🧭</span><span class="lb"><small>Сторінка теми</small><a href="{path}">План уроку й питання вчителів</a></span></li>')
+        if s2 != s: open(fp, 'w', encoding='utf-8').write(s2)
     lp = f'{ROOT}/a/{aid}/index.html'
     s = open(lp, encoding='utf-8').read()
     if 'class="lp"' not in s and '<!--seobody-->' in s:

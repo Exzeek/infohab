@@ -81,6 +81,8 @@ table{width:100%;border-collapse:collapse;background:var(--s);border-radius:12px
 td:first-child{width:36px;color:var(--mut)}td:nth-child(2){width:64px}td:nth-child(4){width:70px;color:var(--mut)}td.m{font-size:13px;width:34%}td.m a{color:var(--ink)}td.m b{color:var(--acc)}
 tr.sec td{background:color-mix(in srgb,var(--acc) 10%,var(--s));font-weight:800}tr.proj td:nth-child(3){color:#5f3dc4;font-weight:700}tr.ctl td:nth-child(3){font-weight:800}tr.res td:nth-child(3){color:var(--mut)}
 [contenteditable]:focus{outline:2px solid var(--acc);border-radius:4px}[contenteditable]:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+#ctl select{max-width:100%;min-width:0}
+@media (max-width:640px){#plan{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 @media print{header,nav,#ctl,.btns,.noprint,.lead{display:none!important}body{background:#fff;color:#000}table{font-size:11px}td.m a{color:#000}}"""
 
 def head(title, desc, canon):

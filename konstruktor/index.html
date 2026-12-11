@@ -48,7 +48,8 @@ select,input,textarea{font:15px Nunito,sans-serif;padding:7px 10px;border-radius
 .share.on{display:flex}.share #qr{width:120px;height:120px;background:#fff;padding:6px;border-radius:10px}.share #qr svg{width:100%;height:100%;display:block}
 .share input{flex:1;min-width:200px;font:13px ui-monospace,Menlo,monospace}
 .ready{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 10px}.ready>summary{font-weight:800;cursor:pointer}
-.ready .f{margin:8px 0}.rl{display:grid;gap:6px;max-height:340px;overflow:auto}.rl .it{grid-template-columns:1fr auto auto}.rl small{display:block}
+.ready .f{margin:8px 0}.rl{display:grid;gap:6px;max-height:340px;overflow:auto}.rl .it{grid-template-columns:1fr auto auto}
+@media (max-width:520px){.rl .it{grid-template-columns:1fr 1fr}.rl .it>div{grid-column:1/-1}}.rl small{display:block}
 .mine{margin-top:14px}.mine .mh{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.mine li .btn{padding:5px 9px}.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mine li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .mine li span{flex:1;min-width:0}.mine li small{color:var(--mut)}

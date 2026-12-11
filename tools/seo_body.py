@@ -101,7 +101,9 @@ def block(i):
             key = (t['k'], t['r'])
             if key in seen: continue
             seen.add(key); slug, cname = CL[t['k']]; sn = secname(t['k'], t['r'])
-            li.append(f'<li><a href="/{slug}/{sslug(t["r"])}/">{E(cname)}' + (f' — {E(sn)}' if sn else '') + f'</a>: {E(clean(t["title"]))}</li>')
+            # розділ може не мати власної сторінки (напр. «uroky» у 2 класі) — тоді посилання на сторінку класу
+            href = f'/{slug}/{sslug(t["r"])}/' if os.path.exists(f'{slug}/{sslug(t["r"])}/index.html') else f'/{slug}/'
+            li.append(f'<li><a href="{href}">{E(cname)}' + (f' — {E(sn)}' if sn else '') + f'</a>: {E(clean(t["title"]))}</li>')
         if li: p.append('<h3>Також використовується</h3><ul>' + ''.join(li[:8]) + '</ul>')
     # сусідні теми розділу
     if ctx:

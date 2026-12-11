@@ -64,7 +64,7 @@ select,input,textarea{font:15px Nunito,sans-serif;padding:7px 10px;border-radius
 <p class="lead">Збери заняття з готових блоків: зліва знайди матеріал і натисни «+», справа впорядкуй етапи, задай хвилини й нотатки. Урок зберігається в посиланні — дай його учням або відкрий на проекторі з таймером.</p>
 <div class="cols">
  <section class="box lib" aria-label="Матеріали">
-  <h2>Матеріали <small id="cnt" style="font:700 13px Nunito;color:var(--mut)"></small></h2>
+  <h2>Матеріали <small id="cnt" style="font:700 13px Nunito;color:var(--mut)"><span data-st="items">992</span> <span data-pl="items" data-f="матеріал|матеріали|матеріалів">матеріали</span></small></h2>
   <div class="f"><select id="fk" aria-label="Клас"></select><select id="fy" aria-label="Тип"><option value="">усі типи</option><option value="ex">📘 уроки й вправи</option><option value="game">🎮 ігри</option><option value="env">🧪 середовища</option><option value="proj">🛠️ проєкти</option><option value="slides">🖥️ презентації</option><option value="other">📎 інше</option></select>
    <input type="search" id="fq" placeholder="Пошук: тема, слово, код…" aria-label="Пошук"></div>
   <div class="res" id="res"><p class="lead">Завантаження каталогу…</p></div>
@@ -101,7 +101,9 @@ const TI={ex:"📘",game:"🎮",env:"🧪",proj:"🛠️",slides:"🖥️",other
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-let CAT=[],BY={},L=ls.get("kb-draft",null)||{n:"",k:"",b:[],id:null};
+/* загальна кількість — з /site/stats.json (як на головній і в «Про проєкт») */
+const PL=(n,a)=>{const m=n%10,h=n%100;return a[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||h>=20)?1:2]};
+let TOT=0,CAT=[],BY={},L=ls.get("kb-draft",null)||{n:"",k:"",b:[],id:null};
 const opts=(sel,first)=>sel.innerHTML=first+Object.keys(CN).sort((a,b)=>[2,3,4,5,6,7,8,9,10,12,1,0].indexOf(+a)-[2,3,4,5,6,7,8,9,10,12,1,0].indexOf(+b)).map(k=>`<option value="${k}">${CN[k]}</option>`).join("");
 opts($("#fk"),'<option value="">усі класи</option>');opts($("#lk"),'<option value="">клас…</option>');
 const LEN=()=>["2","3","4"].includes(String(L.k))?40:45;
@@ -112,7 +114,7 @@ function link(teacher){return location.origin+"/urok/#d="+b64e(JSON.stringify(da
 function renderRes(){const k=$("#fk").value,y=$("#fy").value,q=$("#fq").value.trim().toLowerCase();
  const inL=new Set(L.b.map(x=>x.i));
  const r=CAT.filter(x=>(!k||String(x.k)===k)&&(!y||x.y===y)&&(!q||(x.ti+" "+x.l+" "+x.n+" "+x.c+" "+x.s).toLowerCase().includes(q)));
- $("#cnt").textContent=r.length+" з "+CAT.length;
+ $("#cnt").textContent=r.length===TOT?r.length+" "+PL(r.length,["матеріал","матеріали","матеріалів"]):r.length+" з "+TOT;
  $("#res").innerHTML=r.slice(0,120).map(x=>`<div class="it" style="--cc:${CC[x.k]}"><div><b>${TI[x.y]} ${esc(x.ti)}</b><small>${esc(x.l)}${x.w==="t"?" · <i>вчителю</i>":""}</small><small>${CN[x.k]}${x.s?" · "+esc(x.s):""}${x.c?` · <span class="cd">код ${x.c}</span>`:""}</small></div><button class="add${inL.has(x.i)?" in":""}" data-i="${x.i}" aria-label="Додати «${esc(x.ti)}» до уроку">${inL.has(x.i)?"✓":"+"}</button></div>`).join("")+(r.length>120?`<p class="lead">…ще ${r.length-120}. Уточни фільтр або пошук.</p>`:"")+(r.length?"":'<p class="lead">Нічого не знайдено.</p>')}
 $("#res").onclick=e=>{const b=e.target.closest(".add");if(!b)return;const x=BY[b.dataset.i];L.b.push({i:x.i,m:DM[x.y]||10,t:""});if(!L.k)L.k=String(x.k);save();draw();toast("Додано: "+x.ti)};
 ["#fk","#fy"].forEach(s=>$(s).onchange=renderRes);$("#fq").oninput=renderRes;
@@ -171,7 +173,7 @@ opts($("#rk"),'<option value="">усі класи</option>');$("#rk").onchange=r
 /* імпорт уроку з посилання: /konstruktor/#d=… (кнопка «Змінити» в плеєрі) */
 function imp(){const m=/d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try{const s=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));const d=JSON.parse(s);
  L={n:d.n||"",k:d.k||"",id:null,b:(d.b||[]).map(x=>x[0]==="_"?Object.assign({o:x[3]||"",m:x[1]||5,t:x[2]||""},x[4]?{u:x[4]}:{}):{i:x[0],m:x[1]||10,t:x[2]||""})};save();history.replaceState(null,"",location.pathname);toast("Урок відкрито для редагування")}catch(e){toast("Не вдалося прочитати урок з посилання")}}
-Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[])]).then(([j,rd])=>{CAT=j;j.forEach(x=>BY[x.i]=x);READY=rd;
+Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[]),fetch("/site/stats.json").then(r=>r.json()).catch(()=>({}))]).then(([j,rd,sn])=>{CAT=j;TOT=sn.items||j.length;j.forEach(x=>BY[x.i]=x);READY=rd;
  const ks=new Set(rd.map(x=>String(x.k)));[...$("#rk").options].forEach(o=>{if(o.value&&!ks.has(o.value))o.remove()});
  if(location.hash==="#ready"){const R=document.getElementById("ready");if(R){R.open=true;setTimeout(()=>R.scrollIntoView({block:"start"}),50)}}
  const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=/[#&]go=1/.test(location.hash);imp();

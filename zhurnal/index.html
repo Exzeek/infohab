@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Журнал результатів і підсумок за семестр | urokinfo</title><meta name="description" content="Журнал оцінок з уроків і домашніх у Пульті та підсумок за семестр: одна семестрова оцінка на учня, CSV і друк. Дані лише на комп'ютері вчителя.">
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#5b3cc4;--ok:#2b8a3e;--bad:#e03131;--soft:#eef0f7}
+@media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a3a9b8;--line:#2c3040;--acc:#9775fa;--ok:#51cf66;--bad:#ff6b6b;--soft:#232737}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}h1{font:800 clamp(22px,4vw,30px)/1.2 Unbounded,sans-serif;margin:0 0 4px}h2{font:800 clamp(18px,3vw,22px)/1.3 Unbounded,sans-serif;margin:0 0 10px}
+.mut{color:var(--mut)}.card{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+button,.btn{font:800 15px Nunito,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px 13px;background:var(--s);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.d{color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+select,input{font:700 15px Nunito,sans-serif;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:inherit;min-width:0;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;background:var(--s);min-width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:12px;color:var(--mut);vertical-align:bottom}th.l,td.l{text-align:left}td.l{font-weight:800;position:sticky;left:0;background:var(--s);z-index:1}
+th .dt{display:block;font:800 13px "JetBrains Mono",monospace;color:var(--ink)}th.off{opacity:.45}th label{cursor:pointer;display:block}
+td.x{color:var(--mut)}td.av{font-weight:800}td.sem{background:color-mix(in srgb,var(--acc) 6%,var(--s))}td.sem input{width:4.2em;text-align:center;font:800 17px Unbounded,sans-serif;padding:4px}
+td.sem input.ov{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.hw{font-size:10px;font-weight:800;color:var(--acc)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stats div{background:var(--soft);border-radius:14px;padding:8px 14px;font-weight:800}.stats span{font:800 22px Unbounded,sans-serif;display:block}
+.les{display:grid;gap:8px;margin-top:8px}.les .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.les .it small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:26px;text-align:center;color:var(--mut)}.note{font-size:14px;color:var(--mut)}
+details.help{margin-top:14px}details.help summary{cursor:pointer;font-weight:800}
+@media (max-width:520px){.les .it{grid-template-columns:minmax(0,1fr)}}
+@media print{body{background:#fff;color:#000}header,nav,.noprint,.tabs,#pLes,details.help,#fb{display:none!important}.card{border:0;padding:0}.tw{overflow:visible;border:0}td.l{position:static}td.sem input{border:0;box-shadow:none!important}main{padding:0}table{font-size:11px}th,td{padding:3px 5px}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><script src="/site/app.js" defer></script>
+</head><body><main>
+<p class="mut noprint" style="margin:0 0 6px"><a href="/pult/">← Пульт уроку</a> · <a href="/vchyteliu/">Для вчителя</a></p>
+<h1>📒 Журнал результатів</h1>
+<p class="mut" style="margin:0">Оцінки з уроків і домашніх, які ви проводили в <a href="/pult/">Пульті</a> на цьому комп'ютері. Журнал заповнюється сам: щойно учні здають роботи, оцінки записуються сюди. 🔒 Дані зберігаються лише в цьому браузері й нікуди не надсилаються.</p>
+<div class="tabs noprint" role="tablist"><button role="tab" data-t="sum" aria-selected="true">🎓 Підсумок за семестр</button><button role="tab" data-t="les" aria-selected="false">📚 Уроки в журналі</button><button role="tab" data-t="io" aria-selected="false">💾 Перенести / зберегти</button></div>
+
+<section class="card" id="pSum">
+ <h2>🎓 Підсумок за семестр</h2>
+ <div class="row noprint">
+  <label>Клас <select id="fCls"></select></label>
+  <label>Семестр <select id="fSem"></select></label>
+  <span id="cust" class="row" hidden><label>з <input type="date" id="fFrom"></label><label>по <input type="date" id="fTo"></label></span>
+ </div>
+ <p class="note noprint" style="margin:8px 0 0">Семестрова оцінка — середнє арифметичне оцінок учня за уроки й домашні на сайті, округлене до цілого (від ,5 — угору). Це розрахунок лише за роботами на urokinfo: остаточну оцінку виставляєте ви — її можна змінити в клітинці. Щоб не враховувати урок, зніміть позначку над його датою.</p>
+ <div id="sOut"></div>
+ <div class="row noprint" style="margin-top:12px"><button id="csv">⬇ CSV для Excel / Google Таблиць</button><button id="prn">🖨 Друк</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
+</section>
+
+<section class="card" id="pLes" hidden>
+ <h2>📚 Уроки в журналі</h2>
+ <p class="note" style="margin:0">Тут усі збережені уроки й домашні. Назву класу журнал бере з поля «Назва уроку» в Пульті (наприклад, «5-Б»), тому вписуйте її однаково. Неправильну назву можна виправити тут.</p>
+ <div class="les" id="lList"></div>
+</section>
+
+<section class="card" id="pIo" hidden>
+ <h2>💾 Перенести на інший комп'ютер</h2>
+ <p class="note" style="margin:0">Журнал живе лише в цьому браузері. Очищення даних браузера його видалить, тож час від часу зберігайте копію. На іншому комп'ютері натисніть «Відкрити копію» — уроки додадуться до тих, що там уже є.</p>
+ <div class="row" style="margin-top:10px"><button class="p" id="exp">⬇ Зберегти копію журналу (файл)</button><label class="btn" style="cursor:pointer">⬆ Відкрити копію<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="d" id="wipe">🗑 Очистити журнал</button></div>
+ <div class="note" id="ioMsg" role="status" style="margin-top:8px"></div>
+</section>
+
+<details class="help noprint"><summary>Як це працює</summary>
+ <ul class="note">
+  <li>Проведіть урок чи домашнє в <a href="/pult/">Пульті</a> на цьому комп'ютері. Поки відкритий Пульт, оцінки учнів записуються в журнал, а після «Завершити урок» вони тут і лишаються.</li>
+  <li>Оцінка учня за урок — та сама, що в колонці «Σ» Пульту: середня з оцінених завдань, які він здав. Якщо учень лише відкривав завдання, у клітинці «—».</li>
+  <li>Одного учня журнал впізнає за ім'ям і першою літерою прізвища («Оля К.»): великі й малі літери, крапка й зайві пробіли не важать. Якщо учень підписувався по-різному, він буде в двох рядках.</li>
+  <li>Семестри за замовчуванням: І — з 1 вересня по 31 грудня, ІІ — з 1 січня по 31 травня. Можна задати свої дати.</li>
+ </ul>
+</details>
+</main>
+<script>
+(function(){"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const JK="pult-jrnl",XK="pult-jrnl-x";
+let J=ls(JK)||{v:1,L:{}};J.L=J.L||{};
+let X=ls(XK)||{ex:{},ov:{}};X.ex=X.ex||{};X.ov=X.ov||{};
+const save=()=>{ls(JK,J);ls(XK,X)};
+const NOCLS="Без назви";
+const cls=l=>String(l.lbl||"").trim()||NOCLS;
+const key=n=>String(n||"").toLowerCase().replace(/[’ʼ`‘]/g,"'").replace(/\./g," ").replace(/\s+/g," ").trim();
+const d2=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")};
+const dfull=t=>new Date(t).toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"});
+const num=v=>String(v).replace(".",",");
+function round12(a){return Math.min(12,Math.max(1,Math.floor(a+0.5+1e-9)))}
+/* семестри: навчальний рік починається 1 вересня */
+function sems(){const n=new Date(),y=n.getMonth()>=8?n.getFullYear():n.getFullYear()-1;
+ return[{id:"1-"+y,name:"І семестр "+y+"/"+(y+1),a:new Date(y,8,1).getTime(),b:new Date(y,11,31,23,59,59).getTime()},
+  {id:"2-"+y,name:"ІІ семестр "+y+"/"+(y+1),a:new Date(y+1,0,1).getTime(),b:new Date(y+1,4,31,23,59,59).getTime()},
+  {id:"1-"+(y-1),name:"І семестр "+(y-1)+"/"+y,a:new Date(y-1,8,1).getTime(),b:new Date(y-1,11,31,23,59,59).getTime()},
+  {id:"2-"+(y-1),name:"ІІ семестр "+(y-1)+"/"+y,a:new Date(y,0,1).getTime(),b:new Date(y,4,31,23,59,59).getTime()},
+  {id:"c",name:"Свої дати…"}]}
+const S=sems();
+function curSem(){const n=Date.now();return(S.find(s=>s.a&&n>=s.a&&n<=s.b+30*864e5)||S[0]).id}
+function range(){const id=$("#fSem").value;if(id!=="c"){const s=S.find(x=>x.id===id);return[s.a,s.b]}
+ const a=$("#fFrom").value?new Date($("#fFrom").value+"T00:00").getTime():0,b=$("#fTo").value?new Date($("#fTo").value+"T23:59:59").getTime():Date.now();return[a,b]}
+function lessons(){return Object.entries(J.L).map(([k,l])=>Object.assign({k},l)).sort((a,b)=>a.t-b.t)}
+function fill(){const C=[...new Set(lessons().map(cls))].sort((a,b)=>a.localeCompare(b,"uk",{numeric:true}));
+ const cur=$("#fCls").value||ls("pult-jrnl-cls");$("#fCls").innerHTML=C.map(c=>`<option${c===cur?" selected":""}>${esc(c)}</option>`).join("");
+ if(!$("#fSem").options.length){$("#fSem").innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");$("#fSem").value=ls("pult-jrnl-sem")||curSem()}
+ $("#cust").hidden=$("#fSem").value!=="c"}
+let LAST=null;
+function compute(){const c=$("#fCls").value,[a,b]=range();
+ const L=lessons().filter(l=>cls(l)===c&&l.t>=a&&l.t<=b);
+ const P={};L.forEach(l=>Object.values(l.st||{}).forEach(s=>{const k=key(s.n);if(!k)return;const p=P[k]||(P[k]={k,names:{},g:{}});p.names[s.n]=(p.names[s.n]||0)+1;if(typeof s.g==="number"&&s.g>0){p.g[l.k]=p.g[l.k]!=null?Math.max(p.g[l.k],s.g):s.g}else if(p.g[l.k]===undefined)p.g[l.k]=null}));
+ const ok=l=>!X.ex[l.k];
+ const rows=Object.values(P).map(p=>{const nm=Object.entries(p.names).sort((x,y)=>y[1]-x[1])[0][0];const G=L.filter(ok).map(l=>p.g[l.k]).filter(v=>typeof v==="number");
+  const avg=G.length?G.reduce((s,v)=>s+v,0)/G.length:null,ovk=c+"|"+$("#fSem").value+"|"+p.k,ov=X.ov[ovk];
+  return{k:p.k,ovk,n:nm,g:p.g,cnt:G.length,avg,calc:avg!=null?round12(avg):null,sem:ov!=null?ov:(avg!=null?round12(avg):null),ov:ov!=null}}).sort((x,y)=>x.n.localeCompare(y.n,"uk"));
+ return LAST={c,L,rows}}
+function drawSum(){fill();const R=compute();
+ if(!lessons().length){$("#sOut").innerHTML='<div class="empty">Журнал поки порожній. Він заповниться сам, коли ви проведете урок або домашнє в <a href="/pult/">Пульті</a> на цьому комп\'ютері.</div>';$("#csv").disabled=$("#prn").disabled=true;$("#rstOv").hidden=true;return}
+ $("#csv").disabled=$("#prn").disabled=!R.rows.length;$("#rstOv").hidden=!R.rows.some(r=>r.ov);
+ if(!R.L.length){$("#sOut").innerHTML=`<div class="empty">У класі «${esc(R.c)}» за цей період немає уроків. Оберіть інший семестр або свої дати.</div>`;return}
+ const used=R.L.filter(l=>!X.ex[l.k]).length,S1=R.rows.filter(r=>r.sem!=null),avgSem=S1.length?S1.reduce((s,r)=>s+r.sem,0)/S1.length:null;
+ $("#sOut").innerHTML=`<div class="stats"><div><span>${R.rows.length}</span>учнів</div><div><span>${used}</span>${R.L.length!==used?"з "+R.L.length+" ":""}уроків і домашніх</div><div><span>${avgSem!=null?num(avgSem.toFixed(1)):"—"}</span>середня семестрова</div><div><span>${R.rows.filter(r=>r.sem==null).length}</span>без оцінок</div></div>
+ <p class="note" style="margin:8px 0 0">Клас ${esc(R.c)} · ${esc($("#fSem").selectedOptions[0].text)} · ${dfull(R.L[0].t)} — ${dfull(R.L[R.L.length-1].t)}</p>
+ <div class="tw"><table><thead><tr><th class="l">Учень</th><th>Семестрова</th><th>Середня</th><th>Оцінок</th>${R.L.map((l,i)=>`<th class="${X.ex[l.k]?"off":""}" title="${esc((l.hw?"Домашнє · ":"")+(l.tasks||[]).join(" · "))}"><label><input type="checkbox" class="noprint" data-ex="${esc(l.k)}" ${X.ex[l.k]?"":"checked"} aria-label="Враховувати урок ${d2(l.t)}"><span class="dt">${d2(l.t)}</span>${l.hw?'<span class="hw">ДЗ</span>':""}</label></th>`).join("")}</tr></thead>
+ <tbody>${R.rows.map(r=>`<tr><td class="l">${esc(r.n)}</td><td class="sem"><input type="number" min="1" max="12" step="1" inputmode="numeric" data-ov="${esc(r.ovk)}" value="${r.sem!=null?r.sem:""}" placeholder="н/о" class="${r.ov?"ov":""}" title="${r.calc!=null?"Розрахунок: "+r.calc:"Немає оцінок"}${r.ov?" · змінено вручну":""}" aria-label="Семестрова оцінка: ${esc(r.n)}"></td><td class="av">${r.avg!=null?num(r.avg.toFixed(1)):"—"}</td><td>${r.cnt}</td>${R.L.map(l=>{const v=r.g[l.k];return v===undefined?'<td class="x" title="Не був на уроці">·</td>':v===null?'<td class="x" title="Відкривав, але без оцінки">—</td>':`<td${X.ex[l.k]?' class="x"':""}>${num(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+ <p class="note">· — не було на уроці; — — відкривав завдання, але оцінки немає; н/о — немає жодної оцінки за семестр. Рамка навколо семестрової — змінено вручну.</p>`;
+ $$("[data-ex]").forEach(b=>b.onchange=()=>{const k=b.dataset.ex;if(b.checked)delete X.ex[k];else X.ex[k]=1;save();drawSum()});
+ $$("[data-ov]").forEach(i=>i.onchange=()=>{const k=i.dataset.ov,r=LAST.rows.find(x=>x.ovk===k),v=parseInt(i.value,10);
+  if(i.value===""||!(v>=1&&v<=12)||v===r.calc){delete X.ov[k]}else X.ov[k]=v;save();drawSum()})}
+function drawLes(){const L=lessons().reverse();
+ $("#lList").innerHTML=L.length?L.map(l=>{const st=Object.values(l.st||{}),G=st.map(s=>s.g).filter(v=>typeof v==="number");
+  return`<div class="it"><div><b>${dfull(l.t)}</b> · ${l.hw?"📚 домашнє":"📡 урок"} · клас <b>${esc(cls(l))}</b> · ${st.length} учн. · середня ${G.length?num((G.reduce((a,b)=>a+b,0)/G.length).toFixed(1)):"—"}<small>${esc((l.tasks||[]).join(" · ")||"Без завдань")}</small></div><div class="row"><button data-rn="${esc(l.k)}">✏️ Клас</button><button class="d" data-rm="${esc(l.k)}">🗑</button></div></div>`}).join(""):'<div class="empty">Ще немає жодного уроку.</div>';
+ $$("[data-rn]").forEach(b=>b.onclick=()=>{const l=J.L[b.dataset.rn],v=prompt("Назва класу для цього уроку (як у Пульті, напр. 5-Б):",l.lbl||"");if(v==null)return;l.lbl=v.trim().slice(0,60);save();drawLes()});
+ $$("[data-rm]").forEach(b=>b.onclick=()=>{const l=J.L[b.dataset.rm];if(!confirm("Видалити з журналу "+(l.hw?"домашнє":"урок")+" за "+dfull(l.t)+"? Оцінки з нього зникнуть із підсумку."))return;delete J.L[b.dataset.rm];delete X.ex[b.dataset.rm];save();drawLes()})}
+function tab(t){$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#pSum").hidden=t!=="sum";$("#pLes").hidden=t!=="les";$("#pIo").hidden=t!=="io";if(t==="sum")drawSum();if(t==="les")drawLes()}
+$$(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$("#fCls").onchange=()=>{ls("pult-jrnl-cls",$("#fCls").value);drawSum()};
+$("#fSem").onchange=()=>{ls("pult-jrnl-sem",$("#fSem").value);drawSum()};$("#fFrom").onchange=$("#fTo").onchange=drawSum;
+$("#rstOv").onclick=()=>{if(!confirm("Повернути розраховані оцінки замість змінених вручну?"))return;LAST.rows.forEach(r=>delete X.ov[r.ovk]);save();drawSum()};
+$("#csv").onclick=()=>{const R=LAST;if(!R)return;const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';const inc=R.L.filter(l=>!X.ex[l.k]);
+ const head=["Учень"].concat(inc.map(l=>d2(l.t)+(l.hw?" ДЗ":""))).concat(["Оцінок","Середня","Семестрова"]);
+ const body=R.rows.map(r=>[r.n].concat(inc.map(l=>{const v=r.g[l.k];return v==null?"":num(v)})).concat([r.cnt,r.avg!=null?num(r.avg.toFixed(2)):"",r.sem!=null?r.sem:"н/о"]));
+ const t="﻿"+[["Підсумок за семестр",R.c,$("#fSem").selectedOptions[0].text]].concat([head]).concat(body).map(x=>x.map(q).join(";")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="pidsumok-"+R.c.replace(/[^\wа-яіїєґ-]+/gi,"_")+"-"+$("#fSem").value+".csv";a.click()};
+$("#prn").onclick=()=>print();
+$("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:"urokinfo-jrnl",v:1,at:Date.now(),J,X})],{type:"application/json"}));a.download="zhurnal-urokinfo-"+new Date().toISOString().slice(0,10)+".json";a.click();$("#ioMsg").textContent="✅ Копію збережено у файл."};
+$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.kind!=="urokinfo-jrnl"||!d.J||!d.J.L)throw 0;let n=0;
+  Object.entries(d.J.L).forEach(([k,l])=>{if(!l||typeof l.t!=="number"||typeof l.st!=="object")return;if(!J.L[k])n++;J.L[k]=J.L[k]?Object.assign({},l,J.L[k],{st:Object.assign({},l.st,J.L[k].st)}):l});
+  if(d.X){Object.assign(X.ex,d.X.ex||{});Object.assign(X.ov,d.X.ov||{})}save();$("#ioMsg").textContent="✅ Додано уроків: "+n+". Разом у журналі: "+Object.keys(J.L).length+".";fill()}
+ catch(err){$("#ioMsg").textContent="⚠ Це не файл журналу urokinfo."}e.target.value=""};r.readAsText(f)};
+$("#wipe").onclick=()=>{if(!confirm("Очистити весь журнал на цьому комп'ютері? Повернути можна лише зі збереженої копії."))return;J={v:1,L:{}};X={ex:{},ov:{}};save();$("#ioMsg").textContent="Журнал очищено.";fill()};
+window.addEventListener("storage",e=>{if(e.key===JK){J=ls(JK)||{v:1,L:{}};J.L=J.L||{};if(!$("#pSum").hidden)drawSum()}});
+tab("sum");
+})();
+</script>
+<script src="/site/nav.js" defer></script>
+</body></html>

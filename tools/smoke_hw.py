@@ -153,6 +153,19 @@ def run(browser, base, problems, shots=None):
     except Exception as e:
         bad("«У журнал»: " + str(e)[:120])
 
+    # 📒 журнал: Пульт зберігає оцінки на комп'ютері вчителя → /zhurnal/ «Підсумок за семестр»
+    try:
+        fp.wait_for_function("(()=>{const J=JSON.parse(localStorage.getItem('pult-jrnl')||'null');return J&&Object.values(J.L).some(l=>Object.values(l.st).some(s=>s.n==='Оля К.'&&s.g===10))})()", timeout=8000)
+        jp = fc.new_page()
+        jp.goto(base + "/zhurnal/", wait_until="load")
+        jp.wait_for_selector("#sOut td.sem input", timeout=8000)
+        v = jp.evaluate("[...document.querySelectorAll('#sOut tbody tr')].map(r=>r.querySelector('td.l').textContent+'='+r.querySelector('td.sem input').value)")
+        if v != ["Оля К.=10"]:
+            bad(f"підсумок за семестр показав {v}, очікувалось ['Оля К.=10']")
+        jp.close()
+    except Exception as e:
+        bad("журнал /zhurnal/: " + str(e)[:120])
+
     try:
         db.put(f"s/{code}/meta/due", int(time.time() * 1000) - 60000)
         sp.click("#out")

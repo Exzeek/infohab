@@ -87,9 +87,13 @@ with sync_playwright() as p:
     import smoke_hw
     smoke_hw.run(b, BASE, problems)
 
+    # доробки середовищ: МультСтудія (скасувати, сцени, гучність), РобоАрена («чому», І/НЕ, версії, чемпіони)
+    import smoke_envs
+    smoke_envs.run(b, BASE, problems)
+
     b.close()
 
-print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів, домашнє з терміном")
+print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів, домашнє з терміном, доробки МультСтудії й РобоАрени")
 if problems:
     print(f"\n❌ Проблем: {len(problems)}")
     for x in problems:

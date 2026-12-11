@@ -34,7 +34,17 @@ const freshL=()=>({battles:[],recorded:0,shared:0,statsSeen:0,faceMade:0,progs:{
 const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{if(!CLASS_MODE)KIT.store({D,L})}catch(e){}},250)}})();
 const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e){}};
 const used=()=>Object.values(D.bot.stats).reduce((a,b)=>a+b,0);
-const progHash=r=>r.map(x=>x.c+">"+x.a).join("|");
+/* умова правила: c (+ НЕ n) і, для 8 класу, друга умова c2 (+ НЕ n2) через «І». Рядок: "!see&lowhp" */
+const rk=r=>(r.n?"!":"")+r.c+(r.c2?"&"+(r.n2?"!":"")+r.c2:"");
+const progHash=r=>r.map(x=>rk(x)+">"+x.a).join("|");
+const lit=(c,n)=>(n?"НЕ ":"")+COND[c];
+const condPlain=r=>lit(r.c,r.n)+(r.c2?" І "+lit(r.c2,r.n2):"");
+const condTxt=r=>lit(r.c,r.n)+(r.c2?" <b>І</b> "+lit(r.c2,r.n2):"");
+const ruleTxt=r=>"ЯКЩО "+condTxt(r)+" → "+ACTS[r.a];
+const isAdv=r=>!!(r.n||r.c2);
+function parseRule(x){const[cs,a]=String(x).split(">");const ps=String(cs||"").split("&").slice(0,2).map(p=>{const n=p[0]==="!",c=n?p.slice(1):p;return{c:COND[c]?c:"always",n}});
+ const r={c:ps[0].c,a:ACTS[a]?a:"attack"};if(ps[0].n)r.n=1;if(ps[1]){r.c2=ps[1].c;if(ps[1].n)r.n2=1}return r}
+let SETK=null;const ADV=()=>SETK==="a8"||(D&&D.rules.some(isAdv));
 
 /* ===================== Three.js ===================== */
 const out=$("#out"),octx=out.getContext("2d");
@@ -143,7 +153,7 @@ function startBattle(opts){touch();const mode=opts.mode,dur=opts.dur,team=mode==
   const pole=mesh(Gm.cyl,mat("#dee2e6"),[-1.1,1.1,0],[.04,2.2,.04]);g.add(pole);const ban=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:faceTex(bt.def.face,bt.def.color),side:THREE.DoubleSide}));ban.position.set(-.6,1.75,0);g.add(ban);arena.add(g);return g});
  PADS.forEach(p=>{p.b=null;p.t=2+Math.random()*4;if(p.m){p.m=null}});
  sim={mode,dur,t:0,bots,tscore:[0,0],tour:opts.tour||null,silent:!!opts.silent,proj:[],mines:[],flag:{x:0,z:0,carrier:null},feed:[],say:"",sayT:0,over:false,speed:1,rec:opts.rec,focus:null,focusT:0,cam:opts.camMode||"auto",events:0,firstBlood:false,opts};
- if(opts.silent)return;phase="fight";showPanel();say(team?"🔴 Червоні проти 🔵 синіх!":"Роботи на позиціях!");setTimeout(()=>say("Три, два, один… БІЙ! ⚔️"),900);snd(440,.15,"square",.06);
+ if(opts.silent)return;phase="fight";showPanel();pauseBtn(false);say(team?"🔴 Червоні проти 🔵 синіх!":"Роботи на позиціях!");setTimeout(()=>say("Три, два, один… БІЙ! ⚔️"),900);snd(440,.15,"square",.06);
 }
 function say(t){if(!sim)return;sim.say=t;sim.sayT=3}
 function feed(t,c){if(!sim)return;sim.feed.unshift({t,c,T:5});if(sim.feed.length>5)sim.feed.pop()}
@@ -206,6 +216,7 @@ function kill(t,o){t.alive=false;t.deathT=sim.t;t.hp=0;if(o&&o!==t){o.kills++;if
  feed(`💥 ${o?o.def.name:"?"} → ${t.def.name}`,o?o.def.color:"#fff");
  if(!sim.firstBlood){sim.firstBlood=true;say(`Перша перемога: ${o.def.name}!`)}else if(o&&o.kills===3)say(`${o.def.name} — справжній чемпіон! Уже 3 перемоги!`);else if(Math.random()<.5)say(`${t.def.name} вибуває!`);
  if(FL())t.respawn=sim.t+5;sim.focus={x:t.x,z:t.z};sim.focusT=sim.t+2.5}
+const ruleOk=(b,r)=>cond(b,r.c)!==!!r.n&&(!r.c2||cond(b,r.c2)!==!!r.n2);
 function tick(dt){const S=sim;S.t+=dt;
  /* бонуси */
  PADS.forEach(p=>{if(!p.b&&S.t>p.t){const ks=Object.keys(BONUS);p.b=ks[Math.floor(Math.random()*ks.length)];const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:eTex(BONUS[p.b].e)}));sp.scale.setScalar(.9);sp.position.set(p.x,1,p.z);arena.add(sp);p.m=sp}});
@@ -214,7 +225,8 @@ function tick(dt){const S=sim;S.t+=dt;
   b.cool-=dt;b.abl-=dt;b.stun-=dt;b.cloak-=dt;b.dome-=dt;b.repairing=false;
   if(b.stun>0){b.act="😵 оглушений";return}
   /* правила згори донизу */
-  let r=-1;const rules=b.def.rules;for(let i=0;i<rules.length;i++){if(cond(b,rules[i].c)){r=i;break}}
+  let r=-1;const rules=b.def.rules;for(let i=0;i<rules.length;i++){if(ruleOk(b,rules[i])){r=i;break}}
+  if(b.me&&!S.silent){const tr=b.tr||(b.tr={ok:{},sh:{},idle:0,alive:0});tr.alive+=dt;if(r<0)tr.idle+=dt;else{tr.ok[r]=(tr.ok[r]||0)+dt;for(let j=r+1;j<rules.length;j++)if(ruleOk(b,rules[j])){tr.ok[j]=(tr.ok[j]||0)+dt;const q=tr.sh[j]||(tr.sh[j]={});q[r]=(q[r]||0)+dt}}}
   b.rule=r;if(r>=0){b.fired[r]=(b.fired[r]||0)+dt;b.act=rules[r].a;act(b,rules[r].a,dt)}else{b.act="";b.goal=null}
   /* рух */
   const spd=b.st.spd*(b.buff.turbo>S.t?1.5:1)*(S.flag.carrier===b?.7:1);
@@ -241,7 +253,7 @@ function end(){const S=sim;if(S.over)return;S.over=true;const st=standings();con
  if(S.silent){tourDone(S,st);return}
  say(S.mode==="team"?(tw<0?"Нічия! Обидві команди молодці!":`🏆 Перемогли ${TEAMN[tw]}!`):`🏆 Перемога: ${st[0].def.name}!`);burst(0,3,0,["#ffd43b","#ff6b6b","#51cf66","#4dabf7","#cc5de8"],60,9,2,.5);snd(523,.2,"triangle",.07);setTimeout(()=>snd(659,.2,"triangle",.07),150);setTimeout(()=>snd(784,.4,"triangle",.07),300);
  if(me&&!CLASS_MODE){const place=st.indexOf(me)+1,R=D.rules;const used=Object.keys(me.fired).map(Number);
-  L.battles.push({t:Date.now(),mode:S.mode,n:S.bots.length,place,kills:me.kills,caps:me.caps,dmg:Math.round(me.dmg),surv:Math.round(me.alive?S.t:me.deathT),alive:me.alive,dur:Math.round(S.t),rules:R.length,team:me.team,teamWin:tw!=null&&tw===me.team,tour:!!S.tour,conds:[...new Set(R.map(r=>r.c))].length,used,ab:me.abUsed,prog:progHash(R),top:R[0]?R[0].c+">"+R[0].a:"",fired:me.fired});
+  L.battles.push({t:Date.now(),mode:S.mode,n:S.bots.length,place,kills:me.kills,caps:me.caps,dmg:Math.round(me.dmg),surv:Math.round(me.alive?S.t:me.deathT),alive:me.alive,dur:Math.round(S.t),rules:R.length,team:me.team,teamWin:tw!=null&&tw===me.team,tour:!!S.tour,conds:[...new Set(R.map(r=>r.c))].length,used,ab:me.abUsed,prog:progHash(R),top:R[0]?rk(R[0])+">"+R[0].a:"",fired:me.fired,cx:R.map((r,i)=>isAdv(r)?i:-1).filter(i=>i>=0)});
   if(L.battles.length>20)L.battles.shift();L.progs[progHash(R)]=1;save();chk()}
  setTimeout(()=>{if(S.rec)S.rec.stop();if(S.tour)tourDone(S,st);else showResults()},2600)}
 
@@ -251,7 +263,7 @@ let last=performance.now(),acc=0;
 function hpColor(k){return k>.6?"#51cf66":k>.3?"#fcc419":"#fa5252"}
 function rr(x,y,w,h,r){octx.beginPath();octx.moveTo(x+r,y);octx.arcTo(x+w,y,x+w,y+h,r);octx.arcTo(x+w,y+h,x,y+h,r);octx.arcTo(x,y+h,x,y,r);octx.arcTo(x,y,x+w,y,r);octx.closePath()}
 function loop(){const now=performance.now(),rdt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
- if(phase==="fight"&&sim&&!sim.over){acc+=rdt*sim.speed;let n=0;while(acc>=.05&&n++<12){tick(.05);acc-=.05}}
+ if(phase==="fight"&&sim&&!sim.over&&!sim.paused){acc+=rdt*sim.speed;let n=0;while(acc>=.05&&n++<12){tick(.05);acc-=.05}}
  stepPT(rdt);
  if(sim&&sim.beams)for(let i=sim.beams.length-1;i>=0;i--){const b=sim.beams[i];b.l-=rdt;b.m.material.opacity=Math.max(0,b.l/.12);if(b.l<=0){arena.remove(b.m);sim.beams.splice(i,1)}}
  if(sim){sim.bots.forEach(b=>{const P=b.P;P.root.position.x=lerp(P.root.position.x,b.x,.35);P.root.position.z=lerp(P.root.position.z,b.z,.35);let d=b.dir-P.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));P.root.rotation.y+=d*.25;
@@ -291,7 +303,24 @@ function overlay(){const S=sim;const v=new THREE.Vector3();
  if(S.sayT>0){S.sayT-=1/60;octx.globalAlpha=Math.min(1,S.sayT);octx.font="800 26px Nunito, sans-serif";const w=octx.measureText("🎙 "+S.say).width+40;octx.fillStyle="rgba(240,62,62,.9)";rr(W/2-w/2,H-70,w,48,24);octx.fill();octx.fillStyle="#fff";octx.textAlign="center";octx.fillText("🎙 "+S.say,W/2,H-37);octx.globalAlpha=1}
  if(S.rec&&!S.over){octx.fillStyle="#e03131";octx.beginPath();octx.arc(30,H-30,9,0,TAU);octx.fill();octx.fillStyle="#fff";octx.font="800 15px Nunito, sans-serif";octx.textAlign="left";octx.fillText("REC · РобоАрена urokinfo.com.ua",46,H-25)}
  octx.restore();
- const me=S.bots.find(b=>b.me);if(me&&$("#liveRule")){const r=D.rules[me.rule];$("#liveRule").innerHTML=!me.alive?"💥 Робот вибув. Подумай, яке правило його врятувало б!":me.stun>0?"😵 Оглушений ЕМП":r?`<b>${me.rule+1}.</b> ЯКЩО ${COND[r.c]} → ${ACTS[r.a]}`:"нічого не підійшло — стоїть";$$("#rules .rule").forEach((x,i)=>x.classList.toggle("live",i===me.rule))}}
+ const me=S.bots.find(b=>b.me);if(me&&$("#liveRule")&&(S.whyT==null||S.t-S.whyT>=.25||S.t<S.whyT)){S.whyT=S.t;$("#liveRule").innerHTML=whyHtml(me);$$("#rules .rule").forEach((x,i)=>x.classList.toggle("live",i===me.rule))}}
+/* ланцюжок «чому»: які правила вище робот перевірив і чому вони не підійшли */
+function condWhy(b,c){const vis=visible(b),ok=cond(b,c),f=Math.round;let t="";switch(c){
+ case"lowhp":t=`здоров'я ${f(100*b.hp/b.st.hp)}%`;break;
+ case"hit":t=sim.t-b.hitT<1.5?"мене щойно влучили":b.hitT<0?"мене ще не атакували":`останнє влучання ${f(sim.t-b.hitT)} с тому`;break;
+ case"see":t=vis.length?`бачу ворогів: ${vis.length}`:`у радарі (${f(b.st.rad)} м) ворогів немає`;break;
+ case"inrange":{const o=nearest(b,vis);t=!o?"ворогів не видно":ok?`ворог за ${dist(b,o).toFixed(1)} м — постріл дістане`:dist(b,o)>b.st.rg?`найближчий ворог за ${dist(b,o).toFixed(1)} м, а постріл — ${b.st.rg.toFixed(1)} м`:"ворога закриває стіна";break}
+ case"many":t=`поруч ворогів: ${vis.filter(o=>dist(b,o)<6).length} (треба 2+)`;break;
+ case"carry":case"enemyflag":case"flagfree":{if(!FL()){t="у цьому режимі прапора немає";break}const k=sim.flag.carrier;t=!k?"прапор лежить вільний":k===b?"прапор несу я":foe(b,k)?`прапор несе суперник ${k.def.name}`:`прапор несе союзник ${k.def.name}`;break}
+ case"bonus":t=ok?"бонус у радарі":"бонусів у радарі немає";break;
+ case"ready":t=ok?"суперздібність готова":`заряджається ще ${Math.ceil(b.abl)} с`;break;
+ case"allyhit":t=b.team==null?"у цьому режимі немає союзників":ok?"союзника атакують поруч":"союзників ніхто не атакує";break;
+ case"always":t="виконується завжди";break}return{ok,t}}
+function ruleWhy(b,r){const a=condWhy(b,r.c);let ok=a.ok!==!!r.n,t=(r.n?"НЕ: ":"")+a.t;if(r.c2){const c=condWhy(b,r.c2),C=c.ok!==!!r.n2;t+=" · "+(r.n2?"НЕ: ":"")+c.t;ok=ok&&C}return{ok,t}}
+function whyHtml(me){if(!me.alive)return"💥 Робот вибув. Подумай, яке правило його врятувало б!";if(me.stun>0)return"😵 Оглушений ЕМП — правила не перевіряються";
+ const R=me.def.rules,lim=me.rule>=0?me.rule:R.length-1,rows=[];for(let i=0;i<=lim&&i<R.length;i++){const w=ruleWhy(me,R[i]),cur=i===me.rule;rows.push(`<li class="${cur?"y":"n"}"><b>${i+1}.</b> ${cur?"✅":"✖"} ${condTxt(R[i])}${cur?" → "+ACTS[R[i].a]:""} <span>— ${esc(w.t)}</span></li>`)}
+ return`<div class="cur">${me.rule>=0?`<b>${me.rule+1}.</b> ${ruleTxt(R[me.rule])}`:"Нічого не підійшло — робот стоїть"}</div><div class="whyh">${me.rule>0?"Чому не правила вище:":me.rule===0?"Перше ж правило підійшло:":"Перевірені правила:"}</div><ol class="why">${rows.join("")}</ol>`}
+function pauseBtn(p){const b=$("#spP");if(!b)return;b.setAttribute("aria-pressed",String(!!p));b.textContent=p?"▶ Далі":"⏸ Пауза"}
 
 /* ===================== інтерфейс ===================== */
 function showPanel(){$("#pBuild").hidden=phase!=="build";$("#pProg").hidden=phase!=="prog";$("#pArena").hidden=phase!=="arena";$("#pFight").hidden=phase!=="fight";$("#pRes").hidden=phase!=="res";$("#pTour").hidden=phase!=="tour";
@@ -317,35 +346,112 @@ $("#bDraw").onclick=()=>{const cols=["#1b1e28","#e03131","#f76707","#fab005","#4
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);lastP=pt(e);x.fillStyle=col;x.beginPath();x.arc(lastP[0],lastP[1],+$("#bw").value/2,0,TAU);x.fill()};c.onpointermove=e=>{if(!lastP)return;const p=pt(e);x.strokeStyle=col;x.lineWidth=+$("#bw").value;x.beginPath();x.moveTo(...lastP);x.lineTo(...p);x.stroke();lastP=p};c.onpointerup=c.onpointercancel=()=>lastP=null;
   $$("#dlgB [data-c]").forEach(y=>y.onclick=()=>{col=y.dataset.c;$$("#dlgB [data-c]").forEach(z=>z.setAttribute("aria-pressed",z===y))});$("#clr").onclick=()=>x.clearRect(0,0,256,256);
   $("#ok").onclick=()=>{const d=x.getImageData(0,0,256,256).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<120){KIT.toast("Намалюй трохи більше 🙂");return}touch();D.bot.face=c.toDataURL("image/png");L.faceMade=1;refreshShow();closeDlg();save();chk();KIT.toast("✨ Робот отримав обличчя!")}})};
-function drawRules(){const R=D.rules,box=$("#rules");
- box.innerHTML=R.map((r,i)=>`<div class="rule" data-i="${i}"><span class="n">${i+1}</span><select class="if" data-f="c" aria-label="умова ${i+1}">${Object.entries(COND).map(([k,v])=>`<option value="${k}" ${k===r.c?"selected":""}>ЯКЩО ${v}</option>`).join("")}</select><select class="do" data-f="a" aria-label="дія ${i+1}">${Object.entries(ACTS).map(([k,v])=>`<option value="${k}" ${k===r.a?"selected":""}>ТО ${v}</option>`).join("")}</select><span class="ops"><button data-o="up" aria-label="вище">↑</button><button data-o="dn" aria-label="нижче">↓</button><button data-o="x" aria-label="видалити">✕</button></span></div>`).join("");
+function drawRules(){const R=D.rules,box=$("#rules"),adv=ADV();
+ const opts=(cur,pre)=>Object.entries(COND).map(([k,v])=>`<option value="${k}" ${k===cur?"selected":""}>${pre}${v}</option>`).join("");
+ box.innerHTML=R.map((r,i)=>`<div class="rule" data-i="${i}"><span class="n">${i+1}</span><span class="cnd">${adv?`<button class="neg" data-g="n" aria-pressed="${!!r.n}" title="НЕ — умова навпаки" aria-label="НЕ для умови ${i+1}">НЕ</button>`:""}<select class="if" data-f="c" aria-label="умова ${i+1}">${opts(r.c,"ЯКЩО ")}</select>${adv?(r.c2?`<span class="and">І</span><button class="neg" data-g="n2" aria-pressed="${!!r.n2}" title="НЕ — умова навпаки" aria-label="НЕ для другої умови ${i+1}">НЕ</button><select class="if" data-f="c2" aria-label="друга умова ${i+1}">${opts(r.c2,"")}</select><button class="neg" data-g="x2" aria-label="прибрати другу умову">✕</button>`:`<button class="neg" data-g="and" title="Додати другу умову через «І»">＋ І</button>`):""}</span><select class="do" data-f="a" aria-label="дія ${i+1}">${Object.entries(ACTS).map(([k,v])=>`<option value="${k}" ${k===r.a?"selected":""}>ТО ${v}</option>`).join("")}</select><span class="ops"><button data-o="up" aria-label="вище">↑</button><button data-o="dn" aria-label="нижче">↓</button><button data-o="x" aria-label="видалити">✕</button></span></div>`).join("");
  $$("#rules select").forEach(s=>s.onchange=()=>{touch();R[+s.closest(".rule").dataset.i][s.dataset.f]=s.value;save();chk()});
  $$("#rules [data-o]").forEach(b=>b.onclick=()=>{touch();const i=+b.closest(".rule").dataset.i,o=b.dataset.o;if(o==="x"){if(R.length<=1)return;R.splice(i,1)}if(o==="up"&&i>0)[R[i-1],R[i]]=[R[i],R[i-1]];if(o==="dn"&&i<R.length-1)[R[i+1],R[i]]=[R[i],R[i+1]];drawRules();save();chk()});
- $("#rCount").textContent=`${R.length} з 10 рішень`;$("#addR").disabled=R.length>=10}
+ $$("#rules [data-g]").forEach(b=>b.onclick=()=>{touch();const r=R[+b.closest(".rule").dataset.i],g=b.dataset.g;if(g==="n"){if(r.n)delete r.n;else r.n=1}if(g==="n2"){if(r.n2)delete r.n2;else r.n2=1}if(g==="and")r.c2=r.c==="see"?"lowhp":"see";if(g==="x2"){delete r.c2;delete r.n2}drawRules();save();chk()});
+ $("#rCount").textContent=`${R.length} з 10 рішень`;$("#addR").disabled=R.length>=10;
+ $("#advNote").hidden=!adv;const w=staticTips(R,D.mode);$("#rWarn").innerHTML=w.length?`<ul class="warn">${w.map(x=>`<li>⚠️ ${x.t}</li>`).join("")}</ul>`:"";drawVers()}
+/* ---------- аналіз програми: правила, які ніколи не спрацюють ---------- */
+const lits=r=>{const a=[[r.c,!!r.n]];if(r.c2)a.push([r.c2,!!r.n2]);return a};
+const never=r=>lits(r).some(([c,n])=>c==="always"&&n)||(!!r.c2&&r.c===r.c2&&!!r.n!==!!r.n2);
+const alwaysTrue=r=>lits(r).every(([c,n])=>c==="always"&&!n);
+/* правило a виконується щоразу, коли виконується b (умови a — частина умов b) */
+const covers=(a,b)=>{const lb=lits(b);return lits(a).filter(([c,n])=>!(c==="always"&&!n)).every(x=>lb.some(y=>y[0]===x[0]&&y[1]===x[1]))};
+function staticTips(R,mode){const T=[],fl=mode==="flag"||mode==="team";
+ R.forEach((r,j)=>{if(never(r)){T.push({j,t:`Правило ${j+1} не спрацює ніколи: умова «${condPlain(r)}» не може справдитися.`});return}
+  const i=R.findIndex((q,k)=>k<j&&!never(q)&&covers(q,r));
+  if(i>=0){T.push({j,t:alwaysTrue(R[i])?`Правило ${j+1} ніколи не спрацює, бо правило ${i+1} вище («🎲 Завжди») виконується щоразу. Його місце — в кінці.`:rk(R[i])===rk(r)?`Правило ${j+1} має ту саму умову, що й правило ${i+1}, тож черга до нього не дійде.`:`Правило ${j+1} ніколи не спрацює: коли «${condPlain(r)}», раніше вже підходить правило ${i+1} («${condPlain(R[i])}»).`});return}
+  if(mode&&!fl&&lits(r).some(([c,n])=>!n&&(c==="carry"||c==="enemyflag"||c==="flagfree")))T.push({j,t:`Правило ${j+1} у режимі «${MODES[mode].n}» не спрацює: прапора тут немає.`});
+  else if(mode&&mode!=="team"&&lits(r).some(([c,n])=>!n&&c==="allyhit"))T.push({j,t:`Правило ${j+1} працює лише в режимі «Команди»: тут союзників немає.`})});
+ if(R.length&&!R.some(alwaysTrue))T.push({j:-1,t:"Наприкінці немає правила «🎲 Завжди»: коли жодна умова не підходить, робот просто стоїть."});return T}
+function battleTips(me,R,skip){const T=[],tr=me.tr||{ok:{},sh:{},idle:0,alive:0},al=Math.max(1,tr.alive);
+ R.forEach((r,j)=>{if(me.fired[j]||skip.has(j)||alwaysTrue(r))return;const ok=tr.ok[j]||0;
+  if(ok>=.5){const sh=tr.sh[j]||{},i=+Object.keys(sh).sort((x,y)=>sh[y]-sh[x])[0];T.push(`Правило ${j+1} підходило ${Math.round(ok)} с, але щоразу раніше спрацьовувало правило ${i+1}${(tr.ok[i]||0)>=.9*al?`, яке виконувалось ${Math.round(100*tr.ok[i]/al)}% часу`:""}. Якщо правило ${j+1} важливіше — перенеси його вище.`)}
+  else T.push(`Умова правила ${j+1} («${condPlain(r)}») у цьому бою жодного разу не справдилась.`)});
+ if(tr.idle>=3)T.push(`Робот стояв без діла ${Math.round(tr.idle)} с: жодне правило не підходило.`);
+ const top=R.findIndex((r,i)=>(me.fired[i]||0)>=.8*al);if(top>=0&&R.length>2&&!alwaysTrue(R[top]))T.push(`Правило ${top+1} виконувалось ${Math.round(100*me.fired[top]/al)}% часу — решта програми майже не працювала.`);
+ return T}
+/* порівняння з попередньою версією програми */
+function cmpHtml(){const bs=B(),cur=bs[bs.length-1];if(!cur)return"";let prev=null;for(let i=bs.length-2;i>=0;i--)if(bs[i].prog!==cur.prog){prev=bs[i];break}
+ if(!prev)return`<h3 style="margin-top:14px">🔁 Порівняння версій</h3><p class="note" style="margin:0">Зміни програму й проведи ще бій — тут з'явиться порівняння з цією версією.</p>`;
+ L.cmpSeen=1;const a=prev.prog.split("|"),b=cur.prog.split("|"),add=b.filter(x=>!a.includes(x)),rem=a.filter(x=>!b.includes(x));
+ const ch=[...rem.map(x=>`<li class="rm">－ ${ruleTxt(parseRule(x))}</li>`),...add.map(x=>`<li class="ad">＋ ${ruleTxt(parseRule(x))}</li>`)].join("")||"<li>↕ Ті самі правила, але в іншому порядку</li>";
+ const row=(n,k,good)=>{const x=prev[k]||0,y=cur[k]||0,d=y-x;return`<tr><td>${n}</td><td>${x}</td><td class="${d?good(d)?"up":"dn":""}">${y} ${d?good(d)?"▲":"▼":"="}</td></tr>`};
+ return`<h3 style="margin-top:14px">🔁 Порівняння з попередньою версією</h3>${prev.mode!==cur.mode||prev.n!==cur.n?'<p class="note" style="margin:0 0 4px">Увага: попередній бій був в іншому режимі чи з іншою кількістю роботів — порівняння неточне.</p>':""}<ul class="diff">${ch}</ul>
+ <table class="cmp"><tr><th></th><th>Було</th><th>Стало</th></tr>${row("Місце","place",d=>d<0)}${row("⏱ Протримався, с","surv",d=>d>0)}${row("💥 Перемоги","kills",d=>d>0)}${row("🔥 Шкода","dmg",d=>d>0)}${cur.mode==="flag"||cur.mode==="team"?row("🏁 Прапори","caps",d=>d>0):""}</table>`}
+/* ---------- версії програми й обмін роботами без Пульта ---------- */
+const b64e=x=>btoa(unescape(encodeURIComponent(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=x=>decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/"))));
+function botCode(){const b=D.bot;return"RA1."+b64e(JSON.stringify({n:b.name||"Робот",ch:b.chassis,w:b.weapon,co:b.color,ab:b.abl,s:STATS.map(([k])=>b.stats[k]),r:progHash(D.rules)}))}
+function botParse(txt){const m=String(txt).match(/RA1\.[A-Za-z0-9_-]+/);if(!m)throw"Код не знайдено: він починається з «RA1.»";let o;try{o=JSON.parse(b64d(m[0].slice(4)))}catch(e){throw"Код пошкоджено — скопіюй його ще раз повністю"}
+ const stats=Object.fromEntries(STATS.map(([k],i)=>[k,clamp(Math.round(+(o.s||[])[i])||1,1,8)]));if(Object.values(stats).reduce((a,b)=>a+b,0)>BUDGET)throw"У цього робота забагато очок характеристик — так нечесно 🙂";
+ return{name:String(o.n||"Робот").slice(0,16)||"Робот",chassis:CHASSIS[o.ch]?o.ch:"wheels",weapon:WEAPONS[o.w]?o.w:"blaster",color:/^#[0-9a-f]{6}$/i.test(o.co)?o.co:"#1c7ed6",abl:ABIL[o.ab]?o.ab:"dash",stats,rules:String(o.r||"always>attack").split("|").slice(0,10).map(parseRule),face:null}}
+function verBest(v){const h=progHash(v.rules),bs=B().filter(b=>b.prog===h);return bs.length?Math.min(...bs.map(b=>b.place)):0}
+function drawVers(){const V=D.vers||[],box=$("#vers");if(!box)return;
+ box.innerHTML=`<button class="tb" id="vSave">💾 Зберегти версію</button>${V.length?`<select id="vSel" aria-label="збережені версії">${V.map((v,i)=>{const p=verBest(v);return`<option value="${i}">${esc(v.name)} · ${v.rules.length} пр.${p?" · найкраще: "+p+" місце":""}</option>`}).join("")}</select><button class="tb" id="vLoad">↩ Відкрити</button><button class="tb" id="vDel" aria-label="видалити версію">🗑</button>`:""}<span style="flex:1"></span><button class="tb" id="vShare">📤 Поділитися роботом</button><button class="tb" id="vGet">📥 Робот друга</button>`;
+ $("#vSave").onclick=()=>{const h=progHash(D.rules),old=V.find(v=>progHash(v.rules)===h);if(old){KIT.toast("Ця версія вже збережена: «"+old.name+"»");return}
+  dlg("💾 Зберегти версію програми",`<label class="note">Назва версії<input type="text" id="vNm" maxlength="24" value="Версія ${V.length+1}" style="display:block;width:100%;margin-top:4px;font:700 16px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><button class="tb fight" id="vOk">💾 Зберегти</button>`,()=>{$("#vOk").onclick=()=>{touch();D.vers=D.vers||[];D.vers.push({t:Date.now(),name:$("#vNm").value.trim().slice(0,24)||"Версія "+(D.vers.length+1),rules:JSON.parse(JSON.stringify(D.rules))});if(D.vers.length>8)D.vers.shift();closeDlg();drawVers();save();chk();KIT.toast("💾 Версію збережено")}})};
+ if($("#vLoad"))$("#vLoad").onclick=()=>{const v=V[+$("#vSel").value];if(!v)return;const h=progHash(D.rules);if(!V.some(x=>progHash(x.rules)===h)&&!confirm("Поточну програму не збережено. Замінити її версією «"+v.name+"»?"))return;touch();D.rules=JSON.parse(JSON.stringify(v.rules));drawRules();save();chk();KIT.toast("↩ Відкрито «"+v.name+"»")};
+ if($("#vDel"))$("#vDel").onclick=()=>{const i=+$("#vSel").value;if(!V[i]||!confirm("Видалити версію «"+V[i].name+"»?"))return;V.splice(i,1);drawVers();save()};
+ $("#vShare").onclick=shareDlg;$("#vGet").onclick=()=>importDlg("")}
+function qrSvg(t){return new Promise(r=>{const mk=()=>{try{const q=qrcode(0,"M");q.addData(t);q.make();r(q.createSvgTag({cellSize:4,margin:1,scalable:true}))}catch(e){r("")}};if(window.qrcode)return mk();const sc=document.createElement("script");sc.src="/site/qrcode.js";sc.onload=mk;sc.onerror=()=>r("");document.head.appendChild(sc)})}
+async function shareDlg(){if(used()>BUDGET){KIT.toast("Забагато очок характеристик — виправ у майстерні");return}const code=botCode(),url=location.origin+location.pathname+"?bot="+code;
+ dlg("📤 Поділитися роботом",`<p class="note" style="margin:0">Надішли другові код або посилання (чи покажи QR). Він додасть твого робота суперником або візьме програму за основу. Пульт не потрібен. Малюнок обличчя в код не потрапляє.</p>
+ <textarea id="shC" readonly rows="3" style="width:100%;font:700 13px ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(code)}</textarea>
+ <div class="row"><button class="tb fight" id="shCopy">📋 Копіювати код</button><button class="tb" id="shLink">🔗 Копіювати посилання</button></div><div id="shQR" style="width:180px;max-width:60vw;align-self:center;background:#fff;border-radius:12px;padding:6px"></div>`,()=>{
+  const cp=(t,m)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>KIT.toast(m)).catch(()=>{$("#shC").select();KIT.toast("Виділи й скопіюй вручну")})};
+  $("#shCopy").onclick=()=>cp(code,"📋 Код скопійовано");$("#shLink").onclick=()=>cp(url,"🔗 Посилання скопійовано");qrSvg(url).then(svg=>{const q=$("#shQR");if(q)q.innerHTML=svg||'<span class="note">QR недоступний</span>'})});
+ L.sharedCode=1;save();chk()}
+function importDlg(pre){dlg("📥 Робот друга",`<label class="note">Встав код або посилання від друга<textarea id="imC" rows="3" style="display:block;width:100%;margin-top:4px;font:700 13px ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)" placeholder="RA1.…">${esc(pre||"")}</textarea></label><div id="imP"></div>`,()=>{
+  const show=()=>{const box=$("#imP");let d;try{d=botParse($("#imC").value)}catch(e){box.innerHTML=$("#imC").value.trim()?`<p class="note" style="color:#c92a2a">${esc(e)}</p>`:"";return}
+   box.innerHTML=`<div class="panel" style="padding:10px"><b style="color:${d.color}">●</b> <b>${esc(d.name)}</b> · ${CHASSIS[d.chassis].e} ${WEAPONS[d.weapon].e} ${ABIL[d.abl].e}<ol style="margin:6px 0 0;padding-left:22px;font:700 13px var(--f-body)">${d.rules.map(r=>`<li>${ruleTxt(r)}</li>`).join("")}</ol></div>
+   <div class="row"><button class="tb fight" id="imFoe">⚔️ Додати суперником</button><button class="tb" id="imTake">🧠 Взяти програму собі</button></div>`;
+   $("#imFoe").onclick=()=>{touch();D.friends=(D.friends||[]).filter(f=>f.name!==d.name);const f=Object.assign({id:"fr_"+Date.now().toString(36)},d);D.friends.push(f);if(D.friends.length>4)D.friends.shift();D.rivals=D.rivals.filter(id=>!id.startsWith("fr_")||D.friends.some(x=>x.id===id));if(D.rivals.length<7)D.rivals.push(f.id);closeDlg();save();chk();KIT.toast("👫 "+d.name+" тепер серед суперників на арені");if(phase==="arena")drawArenaPanel()};
+   $("#imTake").onclick=()=>{touch();const h=progHash(D.rules);D.vers=D.vers||[];if(!D.vers.some(v=>progHash(v.rules)===h)){D.vers.push({t:Date.now(),name:"До коду друга",rules:JSON.parse(JSON.stringify(D.rules))});if(D.vers.length>8)D.vers.shift()}D.rules=d.rules;closeDlg();go("prog");save();chk();KIT.toast("🧠 Програму взято. Твоя попередня — у версіях 💾")}};
+  $("#imC").oninput=show;show()})}
+/* ---------- таблиця чемпіонів (зберігається на цьому пристрої) ---------- */
+const CHK=CLASS_MODE?"ra-champs-class":"ra-champs";
+function champsGet(){try{const a=JSON.parse(localStorage.getItem(CHK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function champsAdd(res){const a=champsGet();a.unshift({t:Date.now(),mode:TOUR.mode,n:TOUR.ent.length,top:res.slice(0,3).map(id=>{const d=tdef(id);return{n:String(d.name).slice(0,16),c:d.color,me:!!d.__me}})});if(a.length>60)a.length=60;try{localStorage.setItem(CHK,JSON.stringify(a))}catch(e){}}
+function champsHtml(){const a=champsGet();if(!a.length)return'<p class="note" style="margin:0">Ще не було жодного турніру. Проведи 🏆 Турнір — і чемпіон потрапить сюди.</p>';
+ const cup={};a.forEach(x=>x.top.forEach((p,i)=>{const c=cup[p.n]||(cup[p.n]={n:p.n,c:p.c,me:p.me,m:[0,0,0]});c.m[i]++}));
+ const rows=Object.values(cup).sort((x,y)=>y.m[0]-x.m[0]||y.m[1]-x.m[1]||y.m[2]-x.m[2]);const dt=t=>new Date(t).toLocaleDateString("uk-UA",{day:"numeric",month:"short"});
+ return`<table class="champs"><tr><th>#</th><th>Робот</th><th>🥇</th><th>🥈</th><th>🥉</th></tr>${rows.map((c,i)=>`<tr class="${c.me?"me":""}"><td>${i+1}</td><td><span style="color:${c.c}">●</span> ${esc(c.n)}${c.me?" ⭐":""}</td><td>${c.m[0]}</td><td>${c.m[1]}</td><td>${c.m[2]}</td></tr>`).join("")}</table>
+ <h4 style="margin:10px 0 4px">Історія турнірів (${a.length})</h4><table class="champs"><tr><th>Дата</th><th>Режим</th><th>Учасн.</th><th>Призери</th></tr>${a.slice(0,15).map(x=>`<tr><td>${dt(x.t)}</td><td>${MODES[x.mode]?MODES[x.mode].e+" "+MODES[x.mode].n:""}</td><td>${x.n}</td><td>${x.top.map((p,i)=>["🥇","🥈","🥉"][i]+" "+esc(p.n)).join(" ")}</td></tr>`).join("")}</table>`}
+function champsDlg(){dlg(CLASS_MODE?"🏆 Таблиця чемпіонів класу":"🏆 Таблиця чемпіонів",champsHtml()+`<div class="row"><button class="tb" id="chClr">🧹 Очистити таблицю</button></div><p class="note" style="margin:0">Таблиця зберігається в цьому браузері${CLASS_MODE?" на комп'ютері вчителя":""}.</p>`,()=>{$("#chClr").onclick=()=>{if(!confirm("Очистити всю таблицю чемпіонів?"))return;try{localStorage.removeItem(CHK)}catch(e){}champsDlg()}})}
+$("#champs").onclick=champsDlg;
 $("#addR").onclick=()=>{if(D.rules.length>=10)return;touch();D.rules.splice(Math.max(0,D.rules.length-1),0,{c:"see",a:"attack"});drawRules();save();chk()};
 $("#tplR").onclick=()=>{if(!confirm("Замінити програму прикладом? Потім обов'язково зміни її під свого робота!"))return;D.rules=[{c:"lowhp",a:"ability"},{c:"carry",a:"home"},{c:"inrange",a:"attack"},{c:"bonus",a:"bonus"},{c:"see",a:"attack"},{c:"always",a:"patrol"}];drawRules();save();chk()};
 function drawArenaPanel(){$("#modes").innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===D.mode}"><i>${v.e}</i>${v.n}<small>${v.d}</small></button>`).join("");$$("#modes [data-m]").forEach(b=>b.onclick=()=>{D.mode=b.dataset.m;drawArenaPanel();save()});
- const pool=CLASS_MODE?classBots():RIVALS;
- $("#rival").innerHTML=pool.map(r=>`<label><input type="checkbox" data-r="${r.id}" ${(CLASS_MODE?true:D.rivals.includes(r.id))?"checked":""}> <span style="color:${r.color}">●</span> ${esc(r.name)}</label>`).join("");
+ const pool=CLASS_MODE?classBots():POOL();
+ $("#rival").innerHTML=pool.map(r=>`<label><input type="checkbox" data-r="${r.id}" ${(CLASS_MODE?true:D.rivals.includes(r.id))?"checked":""}> <span style="color:${r.color}">●</span> ${String(r.id).startsWith("fr_")?"👫 ":""}${esc(r.name)}${String(r.id).startsWith("fr_")?` <button class="fx" data-fx="${r.id}" aria-label="прибрати робота друга">✕</button>`:""}</label>`).join("");
+ $$("#rival [data-fx]").forEach(x=>x.onclick=e=>{e.preventDefault();const id=x.dataset.fx;D.friends=(D.friends||[]).filter(f=>f.id!==id);D.rivals=D.rivals.filter(r=>r!==id);save();drawArenaPanel()});
  $$("#rival [data-r]").forEach(x=>x.onchange=()=>{const sel=$$("#rival [data-r]:checked").map(y=>y.dataset.r);const lim=CLASS_MODE?16:7;if(sel.length>lim){x.checked=false;KIT.toast(`Не більше ${lim} роботів на арені`);return}if(!CLASS_MODE){D.rivals=sel;save()}});
  $("#clsNote").textContent=CLASS_MODE?"🏫 Арена класу: роботи учнів із Пульта. Обери до 8 і запусти бій на проєкторі!":shareOK?"":"«В арену класу» надсилає робота вчителю, якщо ти зайшов в урок із Пультом.";$("#share").hidden=CLASS_MODE}
+const POOL=()=>[...RIVALS,...(D.friends||[])];
 function defsFor(){if(CLASS_MODE){const sel=$$("#rival [data-r]:checked").map(y=>y.dataset.r);return classBots().filter(b=>sel.includes(b.id)).slice(0,8)}
  if(false)return;
- const me=Object.assign(JSON.parse(JSON.stringify(D.bot)),{name:D.bot.name||"Мій робот",rules:D.rules,__me:true,id:"me"});const sel=RIVALS.filter(r=>D.rivals.includes(r.id)).slice(0,7).map(r=>Object.assign({},r,{rules:r.rules.map(x=>({c:x[0],a:x[1]}))}));
+ const me=Object.assign(JSON.parse(JSON.stringify(D.bot)),{name:D.bot.name||"Мій робот",rules:D.rules,__me:true,id:"me"});const sel=POOL().filter(r=>D.rivals.includes(r.id)).slice(0,7).map(r=>Object.assign({},r,{rules:r.rules.map(x=>Array.isArray(x)?{c:x[0],a:x[1]}:Object.assign({},x))}));
  sel.forEach((r,i)=>{if(r.color===me.color)r.color=COLORS[(COLORS.indexOf(me.color)+i+1)%COLORS.length]});return[me,...sel]}
 function canFight(){if(CLASS_MODE)return defsFor().length>=2;if(used()>BUDGET){KIT.toast("Забагато очок характеристик");return false}if(D.rules.length<1){KIT.toast("Склади програму з рішень");go("prog");return false}if(D.rivals.length<1){KIT.toast("Обери хоча б одного суперника");return false}return true}
 function battle(dur,rec){if(!canFight())return;const defs=defsFor();if(defs.length<2){KIT.toast("Потрібно щонайменше 2 роботи");return}
  if(CLASS_MODE&&$$("#rival [data-r]:checked").length>8)KIT.toast("На одній арені до 8 роботів — для всіх є 🏆 Турнір");if(sim)cleanup();let R=null;if(rec)R=startRec();startBattle({mode:D.mode,dur,defs,rec:R,teamOf:CLASS_MODE?((d,i)=>i%2):null});window.scrollTo({top:0,behavior:"smooth"})}
 $("#go").onclick=()=>battle(180);$("#tour").onclick=()=>{if(CLASS_MODE||canFight())tourNew()};$("#go1").onclick=()=>battle(60);$("#rec").onclick=()=>battle(D.mode==="flag"?120:90,true);
-["sp1","sp2","sp4"].forEach((id,i)=>$("#"+id).onclick=()=>{if(!sim)return;sim.speed=[1,2,4][i];["sp1","sp2","sp4"].forEach(j=>$("#"+j).setAttribute("aria-pressed",j===id))});
+$("#spP").onclick=()=>{if(!sim||sim.over)return;sim.paused=!sim.paused;pauseBtn(sim.paused);if(sim.paused){sim.whyT=null;if(!CLASS_MODE){L.whySeen=1;save();chk()}}};
+["sp1","sp2","sp4"].forEach((id,i)=>$("#"+id).onclick=()=>{if(!sim)return;sim.speed=[1,2,4][i];if(sim.paused){sim.paused=false;pauseBtn(false)}["sp1","sp2","sp4"].forEach(j=>$("#"+j).setAttribute("aria-pressed",j===id))});
 [["camA","auto"],["camM","me"],["camO","over"]].forEach(([id,m])=>$("#"+id).onclick=()=>{if(!sim)return;sim.cam=m;["camA","camM","camO"].forEach(j=>$("#"+j).setAttribute("aria-pressed",j===id))});
 $("#stopF").onclick=()=>{if(sim&&!sim.over)end()};
+function tipsHtml(me){const R=me.def.rules,st=staticTips(R,sim.mode),skip=new Set(st.map(x=>x.j)),all=[...st.map(x=>x.t),...battleTips(me,R,skip)];
+ return`<h3 style="margin-top:14px">💡 Підказки після бою</h3>${all.length?`<ul class="tips">${all.slice(0,6).map(t=>`<li>${t}</li>`).join("")}</ul>`:'<p class="note" style="margin:0">Усі правила працювали — сильна програма! Спробуй складніший режим або більше суперників.</p>'}`}
 function showResults(){phase="res";const S=sim;if(!S)return;const st=standings();const me=S.bots.find(b=>b.me);
  const rulesStat=me?D.rules.map((r,i)=>({i,r,t:me.fired[i]||0})):[];const tot=rulesStat.reduce((a,b)=>a+b.t,0)||1;
  $("#pRes").innerHTML=`<h3>🏆 Результати: ${MODES[S.mode].e} ${MODES[S.mode].n}</h3>${S.mode==="team"?`<div style="text-align:center;font:800 26px Unbounded,sans-serif;margin:6px 0"><span style="color:${TEAMC[0]}">🔴 ${S.tscore[0]}</span> : <span style="color:${TEAMC[1]}">${S.tscore[1]} 🔵</span><div style="font:800 17px var(--f-body);margin-top:4px">${S.tw<0?"Нічия!":`Перемогли ${TEAMN[S.tw]}`+(me&&me.team===S.tw?" — і твоя команда теж! 🎉":"")}</div></div>`:""}
  <div class="row" style="justify-content:center;gap:18px;margin:6px 0 12px">${[1,0,2].map(i=>st[i]?`<div style="text-align:center"><div style="font-size:${i===0?44:34}px">${["🥇","🥈","🥉"][i]}</div><b style="color:${st[i].def.color}">${esc(st[i].def.name)}</b><div style="background:${st[i].def.color};width:90px;height:${[80,55,40][i]}px;border-radius:10px 10px 0 0;margin:4px auto 0"></div></div>`:"").join("")}</div>
  <table><tr><th>#</th><th>Робот</th><th>💥 Перемоги</th><th>🏁 Прапори</th><th>🔥 Шкода</th><th>⏱ Протримався</th></tr>${st.map((b,i)=>`<tr class="${b.me?"me":""}"><td>${i+1}</td><td><span style="color:${b.def.color}">●</span> ${esc(b.def.name)}</td><td>${b.kills}</td><td>${b.caps}</td><td>${Math.round(b.dmg)}</td><td>${b.alive?"до кінця":Math.round(b.deathT)+" с"}</td></tr>`).join("")}</table>
- ${me?`<h3 style="margin-top:14px">🧠 Як працювала твоя програма</h3><p class="note" style="margin:0 0 6px">Скільки часу виконувалось кожне рішення. Правила, які не спрацювали жодного разу, можна замінити кращими!</p>${rulesStat.map(x=>`<div class="row" style="gap:6px;margin:3px 0"><b style="width:26px">${x.i+1}.</b><span style="flex:1;font:700 13px var(--f-body)">ЯКЩО ${COND[x.r.c]} → ${ACTS[x.r.a]}</span><span style="width:160px;height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(100*x.t/tot)}%;background:${x.t?"#f03e3e":"transparent"}"></i></span><span class="note" style="width:46px;text-align:right">${x.t?Math.round(100*x.t/tot)+"%":"0 😴"}</span></div>`).join("")}`:""}
+ ${me?`<h3 style="margin-top:14px">🧠 Як працювала твоя програма</h3><p class="note" style="margin:0 0 6px">Скільки часу виконувалось кожне рішення. Правила, які не спрацювали жодного разу, можна замінити кращими!</p>${rulesStat.map(x=>`<div class="row" style="gap:6px;margin:3px 0"><b style="width:26px">${x.i+1}.</b><span style="flex:1;font:700 13px var(--f-body)">${ruleTxt(x.r)}</span><span style="width:160px;height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(100*x.t/tot)}%;background:${x.t?"#f03e3e":"transparent"}"></i></span><span class="note" style="width:46px;text-align:right">${x.t?Math.round(100*x.t/tot)+"%":"0 😴"}</span></div>`).join("")}${tipsHtml(me)}${cmpHtml()}`:""}
  <div class="row" style="margin-top:12px"><button class="tb fight" id="again">⚔️ Ще бій</button>${me?'<button class="tb" id="toProg">🧠 Покращити програму</button><button class="tb" id="toBuild">🔧 Змінити робота</button>':""}</div>`;
  if(me){L.statsSeen=1;save();chk()}showPanel();$("#again").onclick=()=>{cleanup();phase="arena";showPanel();drawArenaPanel()};if($("#toProg"))$("#toProg").onclick=()=>go("prog");if($("#toBuild"))$("#toBuild").onclick=()=>go("build");
  if(S.recUrl)recDlg(S.recUrl,S.recType)}
@@ -356,9 +462,9 @@ function startRec(){if(!window.MediaRecorder||!out.captureStream){KIT.toast("З�
  mr.start(300);return{stop(){mr.onstop=()=>{const type=(mt||"video/webm").split(";")[0];const url=URL.createObjectURL(new Blob(ch,{type}));if(sim){sim.recUrl=url;sim.recType=type}L.recorded++;save();chk();recDest=null;recDlg(url,type)};mr.stop()}}}
 function recDlg(url,type){const ext=type.includes("mp4")?"mp4":"webm";dlg("🎬 Запис бою",`<video src="${url}" controls autoplay playsinline></video><a class="tb fight" href="${url}" download="робоарена_${(D.bot.name||"бій").replace(/[^\p{L}\p{N}]+/gu,"_")}.${ext}" style="align-self:flex-start;text-decoration:none">⬇ Зберегти відео</a>`)}
 /* арена класу */
-function compactBot(){const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");return new Promise(r=>{const fin=()=>r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:D.rules.map(q=>q.c+">"+q.a).join("|"),face:c.toDataURL("image/png")});if(!D.bot.face)return r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:D.rules.map(q=>q.c+">"+q.a).join("|"),face:null});const im=new Image();im.onload=()=>{x.drawImage(im,0,0,96,96);fin()};im.src=D.bot.face})}
+function compactBot(){const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");return new Promise(r=>{const fin=()=>r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:c.toDataURL("image/png")});if(!D.bot.face)return r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:null});const im=new Image();im.onload=()=>{x.drawImage(im,0,0,96,96);fin()};im.src=D.bot.face})}
 $("#share").onclick=async()=>{if(!window.LIVE||!LIVE.me()){KIT.toast("Спершу зайди в урок за кодом від учителя (кнопка «Увійти в урок» угорі)");return}if(used()>BUDGET||!D.rules.length)return;const bot=await compactBot();const me=LIVE.me();try{const a=await LIVE.token();await LIVE.api("s/"+me.code+"/st/"+a.uid,"PATCH",{bot});L.shared=1;shareOK=true;save();chk();KIT.toast("📤 Робота надіслано вчителю! Чекай на арену класу 🏟️")}catch(e){KIT.toast("Не вдалося надіслати робота: "+(e.status===401||e.status===403?"Пульт не приймає цей тип даних або урок завершено":"немає зв'язку"))}};
-function classBots(){let a=[];try{a=JSON.parse(localStorage.getItem("arena-class")||"[]")}catch(e){}return a.map((b,i)=>({id:"c"+i,name:String(b.name||"Робот").slice(0,16),chassis:CHASSIS[b.chassis]?b.chassis:"wheels",weapon:WEAPONS[b.weapon]?b.weapon:"blaster",color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:COLORS[i%COLORS.length],abl:ABIL[b.abl]?b.abl:"dash",stats:Object.fromEntries(STATS.map(([k])=>[k,clamp(+((b.stats||{})[k])||4,1,8)])),face:typeof b.face==="string"&&b.face.startsWith("data:image/png")?b.face:null,rules:String(b.rules||"always>attack").split("|").slice(0,10).map(s=>{const[c,a]=s.split(">");return{c:COND[c]?c:"always",a:ACTS[a]?a:"attack"}})}))}
+function classBots(){let a=[];try{a=JSON.parse(localStorage.getItem("arena-class")||"[]")}catch(e){}return a.map((b,i)=>({id:"c"+i,name:String(b.name||"Робот").slice(0,16),chassis:CHASSIS[b.chassis]?b.chassis:"wheels",weapon:WEAPONS[b.weapon]?b.weapon:"blaster",color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:COLORS[i%COLORS.length],abl:ABIL[b.abl]?b.abl:"dash",stats:Object.fromEntries(STATS.map(([k])=>[k,clamp(+((b.stats||{})[k])||4,1,8)])),face:typeof b.face==="string"&&b.face.startsWith("data:image/png")?b.face:null,rules:String(b.rules||"always>attack").split("|").slice(0,10).map(parseRule)}))}
 /* діалоги */
 function dlg(t,h,init){$("#dlgT").textContent=t;$("#dlgB").innerHTML=h;const d=$("#dlg");if(!d.open)d.showModal();if(init)init()}
 function closeDlg(){const d=$("#dlg");if(d.open)d.close()}$("#dlgX").onclick=closeDlg;
@@ -380,7 +486,7 @@ function tourPlay(fast){const m=tourNext();if(!m)return;const r=TOUR.rounds[TOUR
  startBattle(opts);window.scrollTo({top:0,behavior:"smooth"})}
 function tourDone(S,st){const m=S.tour.m;m.res=st.map(b=>b.def.tid);const silent=S.silent;cleanup();
  const r=TOUR.rounds[TOUR.rounds.length-1];
- if(r.ms.every(x=>x.res)){if(r.final){TOUR.champ=m.res[0];const me=TOUR.ent.find(d=>d.__me);if(me&&!CLASS_MODE){const pl=m.res.indexOf(me.tid);L.tours=L.tours||[];L.tours.push({t:Date.now(),n:TOUR.ent.length,final:pl>=0,place:pl>=0?pl+1:0});save();chk()}
+ if(r.ms.every(x=>x.res)){if(r.final){TOUR.champ=m.res[0];champsAdd(m.res);const me=TOUR.ent.find(d=>d.__me);if(me&&!CLASS_MODE){const pl=m.res.indexOf(me.tid);L.tours=L.tours||[];L.tours.push({t:Date.now(),n:TOUR.ent.length,final:pl>=0,place:pl>=0?pl+1:0});save();chk()}
    champShow()}
   else{const adv=[];r.ms.forEach(x=>adv.push(...x.res.slice(0,x.ids.length<=2?1:2)));const me=TOUR.ent.find(d=>d.__me);
    if(me&&!adv.includes(me.tid)&&!CLASS_MODE&&!(L.tours||[]).some(t=>t.t>Date.now()-6e5&&t.out)){L.tours=L.tours||[];L.tours.push({t:Date.now(),n:TOUR.ent.length,final:false,out:1});save();chk()}
@@ -395,10 +501,10 @@ function drawTour(){const T=TOUR,box=$("#pTour");if(!T){box.innerHTML="";return}
  box.innerHTML=`<h3>🏆 Турнір · ${MODES[T.mode].e} ${MODES[T.mode].n} · ${T.ent.length} учасників</h3>
  ${T.champ?`<div class="champ">🏆 Чемпіон: <b style="color:${tdef(T.champ).color}">${esc(tdef(T.champ).name)}</b>${tdef(T.champ).__me?" — це твій робот! 🎉":""}</div>`:""}
  <div class="bracket">${T.rounds.map(r=>`<div class="rd"><h4>${r.name}</h4>${r.ms.map(card).join("")}</div>`).join("")}${!T.champ&&!T.rounds[T.rounds.length-1].final?'<div class="rd"><h4>…</h4><div class="mt" style="opacity:.5">переможці груп</div></div>':""}</div>
- <div class="row" style="margin-top:10px">${T.champ?'<button class="tb fight" id="tNew">🔁 Новий турнір</button>':`<button class="tb fight" id="tGo">▶ ${nx&&T.rounds[T.rounds.length-1].final?"Фінал!":"Наступний бій"}</button><button class="tb" id="tFast">⚡ Прорахувати без показу</button>`}<button class="tb" id="tEnd">✖ Вийти з турніру</button></div>
+ <div class="row" style="margin-top:10px">${T.champ?'<button class="tb fight" id="tNew">🔁 Новий турнір</button>':`<button class="tb fight" id="tGo">▶ ${nx&&T.rounds[T.rounds.length-1].final?"Фінал!":"Наступний бій"}</button><button class="tb" id="tFast">⚡ Прорахувати без показу</button>`}<button class="tb" id="tCh">📜 Таблиця чемпіонів</button><button class="tb" id="tEnd">✖ Вийти з турніру</button></div>
  <p class="note" style="margin:6px 0 0">З кожного бою групи далі проходять двоє найкращих. Бій групи — 90 с, фінал — 2 хв.</p>`;
  if($("#tGo"))$("#tGo").onclick=()=>tourPlay(false);if($("#tFast"))$("#tFast").onclick=()=>{tourPlay(true)};if($("#tNew"))$("#tNew").onclick=()=>{TOUR=null;champName=null;tourNew()};
- $("#tEnd").onclick=()=>{TOUR=null;champName=null;refreshShow();phase="arena";showPanel();drawArenaPanel()}}
+ $("#tCh").onclick=champsDlg;$("#tEnd").onclick=()=>{TOUR=null;champName=null;refreshShow();phase="arena";showPanel();drawArenaPanel()}}
 
 /* ===================== набори завдань ===================== */
 const B=()=>L.battles||[];const nonAlways=()=>D.rules.filter(r=>r.c!=="always").length;
@@ -409,7 +515,8 @@ const SETS={
   {t:"Склади програму: щонайменше <b>3 рішення з умовою</b> «ЯКЩО…» і останнє — «🎲 Завжди».",ok:()=>nonAlways()>=3&&D.rules[D.rules.length-1].c==="always"},
   {bit:{say:"Робот виконує одночасно всі правила, що підходять.",ok:false,why:"Ні! Він перевіряє правила згори донизу й виконує лише перше, яке підійшло. Тому порядок важливий."},t:"Проведи бій у режимі <b>🏆 Виживання</b>.",ok:()=>B().some(b=>b.mode==="survival")},
   {t:"Твій робот протримався <b>60+ секунд</b> або посів місце <b>в першій четвірці</b>.",ok:()=>B().some(b=>b.surv>=60||b.place<=4)},
-  {t:"<b>Зміни програму</b> (порядок чи рішення) і проведи ще один бій. Що змінилося?",ok:()=>Object.keys(L.progs).length>=2}]},
+  {t:"<b>Зміни програму</b> (порядок чи рішення) і проведи ще один бій. Що змінилося?",ok:()=>Object.keys(L.progs).length>=2},
+  {t:"Під час бою натисни <b>⏸ Пауза</b> й прочитай, <b>чому</b> робот пропустив правила вище.",ok:()=>!!L.whySeen}]},
  a6:{name:"Стратегія перемоги",cls:6,lvl:2,norm:25,story:"Справжні програмісти покращують програму після кожного випробування. Склади стратегію з 6+ рішень, захопи прапор і дійди до п'єдесталу.",tasks:[
   {t:"Програма з <b>6+ рішень</b>, серед них <b>4+ різні умови</b>.",ok:()=>D.rules.length>=6&&new Set(D.rules.map(r=>r.c)).size>=4},
   {t:"Першим рішенням постав порятунок: <b>ЯКЩО 💔 здоров'я < 30%</b> → тікати, ремонт чи суперздібність. Проведи бій.",ok:()=>B().some(b=>/^lowhp>(flee|repair|ability|cover)$/.test(b.top))},
@@ -417,7 +524,8 @@ const SETS={
   {t:"Режим <b>🚩 Захоплення прапора</b>: занеси прапор на свою базу хоча б раз.",hint:"Потрібні рішення «🏃 Я несу прапор → 🏠 Нести на базу» і «🚩 Прапор вільний → бігти до прапора».",ok:()=>B().some(b=>b.mode==="flag"&&b.caps>=1)},
   {bit:{say:"Якщо робот програв, програму треба повністю стерти й почати з нуля.",ok:false,why:"Краще аналізувати статистику: яке правило не спрацювало, а яке заважало — і змінювати по одному. Так працюють інженери."},t:"Проведи бої з <b>3 різними версіями</b> програми.",ok:()=>Object.keys(L.progs).length>=3},
   {t:"Займи <b>1–3 місце</b> в бою з <b>5+ суперниками</b>.",ok:()=>B().some(b=>b.place<=3&&b.n>=6)},
-  {t:"Режим <b>🤝 Команди</b>: додай рішення «🤝 Союзника атакують → Допомогти союзнику» і виграй командою.",ok:()=>D.rules.some(r=>r.c==="allyhit"||r.a==="help")&&B().some(b=>b.mode==="team"&&b.teamWin)}]},
+  {t:"Режим <b>🤝 Команди</b>: додай рішення «🤝 Союзника атакують → Допомогти союзнику» і виграй командою.",ok:()=>D.rules.some(r=>r.c==="allyhit"||r.a==="help")&&B().some(b=>b.mode==="team"&&b.teamWin)},
+  {t:"Збережи <b>2 версії</b> програми (💾), проведи бій з кожною й подивись <b>порівняння</b> після бою.",ok:()=>(D.vers||[]).length>=2&&!!L.cmpSeen}]},
  a8:{name:"Алгоритм-чемпіон",cls:8,lvl:3,norm:30,story:"Турнір алгоритмів: оптимізуй робота й програму з 10 рішень проти всіх 7 суперників. Аналізуй статистику спрацювань, як справжній інженер даних.",tasks:[
   {t:"Повна програма: <b>10 рішень</b>, <b>6+ різних умов</b>.",ok:()=>D.rules.length===10&&new Set(D.rules.map(r=>r.c)).size>=6},
   {t:"Відкрий <b>статистику спрацювань</b> після бою: які рішення жодного разу не виконались?",ok:()=>!!L.statsSeen},
@@ -425,13 +533,16 @@ const SETS={
   {t:"<b>🚩 Прапор</b> проти 7 суперників: <b>2+ захоплення</b>.",ok:()=>B().some(b=>b.mode==="flag"&&b.caps>=2&&b.n>=8)},
   {bit:{say:"Правило «🎲 Завжди» краще ставити першим, тоді робот завжди буде активним.",ok:false,why:"Якщо «Завжди» стоїть першим, жодне правило нижче ніколи не виконається. Його місце — в кінці, як «інакше»."},t:"<b>Перемога</b> (1 місце) у режимі <b>💥 Знищення</b> або <b>🏆 Виживання</b> проти 7 суперників.",ok:()=>B().some(b=>b.place===1&&b.n>=8&&b.mode!=="flag")},
   {t:"<b>🏆 Турнір</b>: пройди групу й дійди до фіналу.",ok:()=>(L.tours||[]).some(t=>t.final)},
-  {t:"<b>⏺ Запиши бій</b> на відео або надішли робота в <b>арену класу</b> 📤.",ok:()=>L.recorded>=1||!!L.shared}]}
+  {t:"<b>⏺ Запиши бій</b> на відео або надішли робота в <b>арену класу</b> 📤.",ok:()=>L.recorded>=1||!!L.shared},
+  {t:"Складна умова з <b>І</b> або <b>НЕ</b> (напр. «ЯКЩО <b>НЕ</b> 💔 здоров'я < 30% <b>І</b> 👀 бачу ворога → атакувати»), яка <b>спрацювала</b> в бою.",hint:"Кнопки «НЕ» та «＋ І» з'являються біля умов у цьому наборі.",ok:()=>B().some(b=>(b.cx||[]).some(i=>(b.used||[]).includes(i)))},
+  {t:"Обміняйся роботами з другом: <b>📤 Поділитися</b> кодом або додай <b>📥 робота друга</b> суперником.",ok:()=>!!L.sharedCode||(D.friends||[]).length>0}]}
 };
 
 /* ===================== старт ===================== */
-function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();if(sim)cleanup();phase="build";refreshShow();drawBuild();drawRules();showPanel()}
+function load(k,fresh){SETK=k;const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();if(sim)cleanup();phase="build";refreshShow();drawBuild();drawRules();showPanel()}
 if(CLASS_MODE){D=freshD();L=freshL();document.querySelector(".steps").hidden=true;$("#pBuild").hidden=true;phase="arena";refreshShow();drawArenaPanel();showPanel();document.title="Арена класу — РобоАрена 3D";$("#camM").hidden=true;$("#liveRule").closest(".panel").hidden=true;
  const h=document.createElement("h2");h.textContent="🏟️ Арена класу";h.style.cssText="margin:0;font:800 22px Unbounded,sans-serif";$(".ra").prepend(h)}
-else KIT.start({id:"roboarena",title:"РобоАрена 3D",sub:"запрограмуй робота-чемпіона",cls:4,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+else{KIT.start({id:"roboarena",title:"РобоАрена 3D",sub:"запрограмуй робота-чемпіона",cls:4,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+ const bq=QS.get("bot");if(bq){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>{if(D)importDlg(bq)},700)}}
 requestAnimationFrame(loop);
-window.__RA={tick:(dt)=>tick(dt),get D(){return D},get L(){return L},get sim(){return sim},battle,go,end,statsOf};
+window.__RA={tick:(dt)=>tick(dt),get D(){return D},get L(){return L},get sim(){return sim},battle,go,end,statsOf,botCode,botParse,staticTips,parseRule,progHash,champsGet,drawRules,importDlg};

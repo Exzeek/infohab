@@ -17,6 +17,8 @@ body{font-size:16px}
 .tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .tb:hover{border-color:var(--acc)}
+.tb:disabled{opacity:.45;cursor:default}
+.vol{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vol input{flex:1;min-width:140px}
 .rec{background:linear-gradient(135deg,#ff4d6d,#ff8e3c);color:#fff;border-color:transparent;box-shadow:0 4px 14px #ff4d6d55}
 .screen{position:relative;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 10px 30px #0003,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%;max-height:calc(100dvh - 300px);align-self:center;touch-action:none}
 @media (max-width:860px){.screen{max-height:none}}
@@ -83,16 +85,18 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
  <div class="bar">
   <button class="tab" id="mDir" aria-pressed="true">🎬 Режисер</button>
   <button class="tab" id="mFr" aria-pressed="false">🎞 Кадр за кадром</button>
+  <button class="tb" id="bUndo" title="Скасувати (Ctrl+Z)" disabled>↶ Скасувати</button><button class="tb" id="bRedo" title="Повернути (Ctrl+Y)" aria-label="Повернути" disabled>↷</button>
   <span class="sp"></span>
   <button class="tb" id="bBg">🌄 Фон</button>
   <button class="tb" id="bCam">🎥 Камера</button>
-  <button class="tb" id="bMus">🎵 Музика</button>
+  <button class="tb" id="bMus">🎵 Музика</button><button class="tb" id="bVol">🎚 Гучність</button>
   <button class="tb" id="bHero">🎨 Мій герой</button><button class="tb" id="bSnd">🎙 Мої звуки</button>
   <button class="tb rec" id="bRec">⏺ Зняти мультик</button>
  </div>
  <div class="screen" id="screen"><canvas id="out" width="1280" height="720" aria-label="Сцена мультфільму"></canvas><div class="hud" id="hud"></div><div class="hint" id="hint">Клацни героя, щоб вибрати. Перетягни — щоб поставити на місце.</div></div>
  <div class="actors" id="actors"></div>
  <div class="panel" id="pDir">
+  <div class="bar" id="scn" style="margin-bottom:8px"></div>
   <div class="pal" id="pal"></div>
   <div class="script" id="script"></div>
   <div class="row" style="margin-top:8px"><button class="tb play" id="bPlay">▶ Грати мультик</button><button class="tb" id="bStop">⏹ Стоп</button><button class="tb" id="bReset">↺ На старт</button><label>🐢 Швидкість <input type="range" id="spd" min="0.5" max="2" step="0.25" value="1"> 🐇</label></div>
@@ -101,7 +105,7 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
   <div class="row" style="align-items:flex-start;gap:14px">
    <div><div class="note">Рухай вибраного героя:</div><div class="pad" id="pad"></div></div>
    <div style="flex:1;min-width:220px"><div class="note">Поза:</div><div class="poses" id="poses"></div>
-    <div class="row" style="margin-top:10px"><button class="tb play" id="bShot">📸 Додати кадр</button><button class="tb" id="bDelF">🗑 Видалити кадр</button><label><input type="checkbox" id="onion" checked> 🧅 Калька</label></div></div>
+    <div class="row" style="margin-top:10px"><button class="tb play" id="bShot">📸 Додати кадр</button><button class="tb" id="bCopyF" title="Скопіювати вибраний кадр — герой затримається на місці">⧉ Копія кадру</button><button class="tb" id="bDelF">🗑 Видалити кадр</button><label><input type="checkbox" id="onion" checked> 🧅 Калька</label><label title="Прозорість кальки">👻 <input type="range" id="onOp" min="10" max="70" step="5" value="28" style="width:90px" aria-label="прозорість кальки"> <b id="onOpV">28%</b></label></div></div>
   </div>
   <div class="film" id="film"></div>
   <div class="row"><button class="tb play" id="bPlayF">▶ Програти кадри</button><button class="tb" id="bStopF">⏹ Стоп</button><label>Кадрів за секунду: <b id="fpsV">6</b><input type="range" id="fps" min="1" max="24" step="1" value="6"></label></div>
@@ -111,5 +115,5 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
 <dialog class="md" id="dlg"><div class="h"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Закрити">✕</button></div><div class="b" id="dlgB"></div></dialog>
 <script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
 <script src="../kit.js"></script>
-<script type="module" src="studio.js?v=25"></script>
+<script type="module" src="studio.js?v=26"></script>
 </body></html>

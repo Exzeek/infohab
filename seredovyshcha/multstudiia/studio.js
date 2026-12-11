@@ -29,9 +29,9 @@ const ACT={
  repeat:{c:"co",e:"🔁",n:"Повторити",num:3}
 };
 let D,L,sel=0,mode="dir",playing=null,recording=null,curFrame=-1;
-function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,heroes:[],sounds:[],actors:[],frames:[],fps:6,nid:1}}
-function freshL(){return{played:0,runs:[],framesPlayed:[],recorded:0,recMeta:null,heroMade:0,bgs:{},cams:{},kinds:{},onionUsed:0,delFrame:0,spd:{}}}
-const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{KIT.store({D,L})}catch(e){}},250)}})();
+function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,heroes:[],sounds:[],actors:[],frames:[],fps:6,nid:1,vol:{m:50,v:100},onion:28}}
+function freshL(){return{played:0,runs:[],framesPlayed:[],recorded:0,recMeta:null,heroMade:0,bgs:{},cams:{},kinds:{},onionUsed:0,delFrame:0,spd:{},allPlayed:0,copyFrame:0,undo:0,onionOp:0,vol:0}}
+const save=(()=>{let t;return()=>{hist();clearTimeout(t);t=setTimeout(()=>{try{scSync();KIT.store({D,L})}catch(e){}},250)}})();
 function touch(){try{KIT.touch()}catch(e){}}
 function chk(){try{KIT.refresh()}catch(e){}}
 
@@ -195,7 +195,7 @@ function stateOf(a){return{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:0,pose:a.pose||
 function syncActors(){
  const ids=new Set(D.actors.map(a=>a.id));
  for(const[id,o]of ACTORS)if(!ids.has(id)){scene.remove(o.P.root);if(o.G)scene.remove(o.G.root);ACTORS.delete(id)}
- D.actors.forEach(a=>{if(!ACTORS.has(a.id)){const P=build(a.kind,false,a.hero);scene.add(P.root);const Gh=build(a.kind,true,a.hero);Gh.root.visible=false;scene.add(Gh.root);ACTORS.set(a.id,{P,G:Gh,s:stateOf(a)})}});
+ D.actors.forEach(a=>{if(!ACTORS.has(a.id)){const P=build(a.kind,false,a.hero);scene.add(P.root);const Gh=build(a.kind,true,a.hero);Gh.root.visible=false;scene.add(Gh.root);ACTORS.set(a.id,{P,G:Gh,s:stateOf(a)})}});setOnion(D.onion||28)
 }
 function apply(P,s,t){
  P.root.position.set(s.x,s.y,s.z);P.root.rotation.y=s.rot;const sc=s.scale;P.root.scale.setScalar(sc);
@@ -243,8 +243,8 @@ function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
  return{st,cur}}
 
 /* ---------- музика й звуки (WebAudio, генерується) ---------- */
-let AC=null,master=null,musGain=null,recDest=null,musT=null;
-function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);musGain=AC.createGain();musGain.gain.value=.5;musGain.connect(master)}if(AC.state==="suspended")AC.resume();return AC}
+let AC=null,master=null,musGain=null,voGain=null,recDest=null,musT=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);musGain=AC.createGain();musGain.gain.value=VOL().m/100;musGain.connect(master);voGain=AC.createGain();voGain.gain.value=VOL().v/100;voGain.connect(master)}if(AC.state==="suspended")AC.resume();return AC}
 function note(f,t,d,type,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(dest||musGain);o.start(t);o.stop(t+d+.05)}
 /* ---------- власні звуки й голос (мікрофон → ефекти WebAudio) ---------- */
 const FX={none:["🙂","Звичайний"],mouse:["🐭","Мишка"],bear:["🐻","Ведмідь"],robot:["🤖","Робот"],echo:["📢","Луна"],alien:["👽","Прибулець"]},FXR={mouse:1.6,bear:.68};
@@ -254,8 +254,8 @@ async function ubuf(sd){if(UBUF[sd.id]&&UBUF[sd.id].src===sd.data)return UBUF[sd
 function fxPlay(b,fx){ac();const t=AC.currentTime,src=AC.createBufferSource();src.buffer=b;let node=src;const g=AC.createGain();g.gain.value=1.4;const dur=b.duration/(FXR[fx]||1);
  if(FXR[fx])src.playbackRate.value=FXR[fx];
  if(fx==="robot"||fx==="alien"){const rm=AC.createGain();rm.gain.value=0;const o=AC.createOscillator();o.type=fx==="robot"?"square":"sine";o.frequency.value=fx==="robot"?55:7;if(fx==="alien"){src.playbackRate.value=1.25;const og=AC.createGain();og.gain.value=.6;o.connect(og).connect(rm.gain);rm.gain.value=.6}else o.connect(rm.gain);o.start(t);o.stop(t+dur+.2);node.connect(rm);node=rm}
- node.connect(g);g.connect(master);
- if(fx==="echo"){const d=AC.createDelay(1);d.delayTime.value=.26;const fb=AC.createGain();fb.gain.value=.45;g.connect(d);d.connect(fb).connect(d);d.connect(master)}
+ node.connect(g);g.connect(voGain||master);
+ if(fx==="echo"){const d=AC.createDelay(1);d.delayTime.value=.26;const fb=AC.createGain();fb.gain.value=.45;g.connect(d);d.connect(fb).connect(d);d.connect(voGain||master)}
  src.start(t);return src}
 function playUser(id){const sd=sndOf(id);if(!sd||!AC)return;ubuf(sd).then(b=>fxPlay(b,sd.fx)).catch(()=>{})}
 /* діалог «🎙 Мої звуки»: onPick(id) — коли звук обрано для блока */
@@ -389,11 +389,13 @@ function drawScript(){const a=D.actors[sel],el=$("#script");if(!a){el.innerHTML=
 function hiBlock(el){const a=D.actors[sel];if(!a||!playing||!playing.map)return;const pl=playing.plans[a.id];if(!pl)return;let idx=-1;for(const p of pl.plan)if(el>=p.t0&&el<p.t0+p.d){idx=p.b.__i;break}
  $$("#script .blk").forEach(x=>x.classList.toggle("on",+x.dataset.b===idx))}
 
-function play(){if(!D.actors.length){KIT.toast("Додай героя й склади йому програму");return}if(!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Додай героєві блоки дій із палітри");return}
- touch();ac();stopPlay(false);curFrame=-1;const plans={};let dur=0;D.actors.forEach(a=>{(a.script||[]).forEach((b,i)=>b.__i=i);plans[a.id]=runPlan(a);dur=Math.max(dur,plans[a.id].dur)});
- const spd=+$("#spd").value;playing={kind:"dir",t0:performance.now(),plans,dur:dur,spd,map:1};musicStart();hint("▶ Мультик іде…");return dur/spd}
-function stopPlay(done){if(!playing)return;const p=playing;playing=null;musicStop();$$(".script .blk.on").forEach(x=>x.classList.remove("on"));
- if(p.kind==="dir"&&done){L.played++;L.spd[String(p.spd)]=1;L.runs.push(snapshot(p));if(L.runs.length>12)L.runs.shift();sfx("tada");burst(0,3,0,"confetti",60);save();chk();hint("Готово! Зніми мультик ⏺, щоб показати вдома 🍿")}
+function play(o){o=o&&!o.target?o:{};
+ if(o.all){const S=scList();if(S.length<2)return play();if(!S.some(sc=>(sc.actors||[]).some(a=>a.script&&a.script.length))){KIT.toast("Додай героям блоки дій хоча б в одній сцені");return}stopPlay(false);const ch=S.map((_,i)=>i);scGo(ch.shift(),1);return play({chain:ch})}
+ if(!o.chain){if(!D.actors.length){KIT.toast("Додай героя й склади йому програму");return}if(!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Додай героєві блоки дій із палітри");return}}
+ touch();ac();if(!o.cont)stopPlay(false);curFrame=-1;const plans={};let dur=0;D.actors.forEach(a=>{(a.script||[]).forEach((b,i)=>b.__i=i);plans[a.id]=runPlan(a);dur=Math.max(dur,plans[a.id].dur)});if(o.chain)dur=Math.max(dur,1.5);
+ const spd=+$("#spd").value;playing={kind:"dir",t0:performance.now(),plans,dur:dur,spd,map:1,chain:o.chain||null,all:!!o.chain};if(!o.cont)musicStart();hint(o.chain?"▶ Сцена "+(D.sc+1)+" з "+D.scenes.length+"…":"▶ Мультик іде…");return dur/spd}
+function stopPlay(done){if(!playing)return;const p=playing;playing=null;const more=done&&p.kind==="dir"&&p.chain&&p.chain.length;if(!more)musicStop();$$(".script .blk.on").forEach(x=>x.classList.remove("on"));
+ if(p.kind==="dir"&&done){L.played++;L.spd[String(p.spd)]=1;L.runs.push(snapshot(p));if(L.runs.length>12)L.runs.shift();if(more){scGo(p.chain[0],1);play({chain:p.chain.slice(1),cont:1});if(playing)playing.onEnd=p.onEnd;return}if(p.all)L.allPlayed=(L.allPlayed||0)+1;sfx("tada");burst(0,3,0,"confetti",60);save();chk();hint("Готово! Зніми мультик ⏺, щоб показати вдома 🍿")}
  if(p.kind==="fr"){if(done){L.framesPlayed.push({fps:D.fps,n:D.frames.length});if(L.framesPlayed.length>12)L.framesPlayed.shift();save();chk()}showFrame(Math.max(0,curFrame),false)}
  if(p.onEnd)p.onEnd()}
 function snapshot(p){return{t:Date.now(),bg:D.bg,cam:D.cam,actors:D.actors.map(a=>({id:a.id,kind:a.kind,x:a.x,z:a.z,rot:a.rot,script:JSON.parse(JSON.stringify(a.script||[])),end:p.plans[a.id].end,steps:steps(a.script||[]).map(b=>b.a),dur:p.plans[a.id].dur}))}}
@@ -437,19 +439,66 @@ let dlgOff=null;function dlg(t,html,init,off){if(dlgOff){const f=dlgOff;dlgOff=n
 function closeDlg(){const d=$("#dlg");if(d.open)d.close()}
 $("#dlgX").onclick=closeDlg;$("#dlg").addEventListener("close",()=>{if(dlgOff){const f=dlgOff;dlgOff=null;f()}const v=$("#dlgB video");if(v)v.pause()});
 function choose(title,M,cur,cb){dlg(title,`<div class="pick">${Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}</button>`).join("")}</div>`,b=>b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{cb(x.dataset.k);closeDlg()}))}
-$("#bBg").onclick=()=>choose("Фон сцени",BGS,D.bg,k=>{touch();D.bg=k;L.bgs[k]=1;useBg(k);perFrame("bg",k,BGS[k].e+" "+BGS[k].n);hud();save();chk()});
+$("#bBg").onclick=()=>choose("Фон сцени",BGS,D.bg,k=>{touch();D.bg=k;L.bgs[k]=1;useBg(k);perFrame("bg",k,BGS[k].e+" "+BGS[k].n);hud();drawScenes();save();chk()});
 let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
 $("#bCam").onclick=()=>choose("Ракурс камери",CAMS,D.cam,k=>{touch();D.cam=k;L.cams[k]=1;useCam(k);perFrame("cam",k,CAMS[k].e+" "+CAMS[k].n);save();chk()});
 $("#bMus").onclick=()=>choose("Музика для мультика",MUS,D.music,k=>{touch();D.music=k;hud();save();chk();if(k!=="none"){ac();musicStart();setTimeout(musicStop,3200)}});
 function setMode(m){mode=m;stopPlay(false);$("#mDir").setAttribute("aria-pressed",m==="dir");$("#mFr").setAttribute("aria-pressed",m==="fr");$("#pDir").hidden=m!=="dir";$("#pFr").hidden=m!=="fr";
  if(m==="dir"){curFrame=-1;D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(o)o.P.root.visible=true});hint("Обери героя й додавай блоки дій. ▶ Грати — подивитися мультик.")}
- else{if(D.frames.length){showFrame(Math.min(Math.max(curFrame,0),D.frames.length-1),false);regenThumbs()}else drawFilm();hint("Постав героїв → 📸 кадр → трохи посунь → ще кадр. Так знімають справжні мультики!")}hud()}
+ else{if(D.frames.length){showFrame(Math.min(Math.max(curFrame,0),D.frames.length-1),false);regenThumbs()}else drawFilm();hint("Постав героїв → 📸 кадр → трохи посунь → ще кадр. Так знімають справжні мультики!")}hud();drawScenes()}
 $("#mDir").onclick=()=>setMode("dir");$("#mFr").onclick=()=>setMode("fr");
-$("#bPlay").onclick=play;$("#bStop").onclick=()=>stopPlay(false);$("#bReset").onclick=()=>{stopPlay(false)};
+$("#bPlay").onclick=()=>play();$("#bStop").onclick=()=>stopPlay(false);$("#bReset").onclick=()=>{stopPlay(false)};
 $("#bShot").onclick=shot;$("#bPlayF").onclick=()=>playFrames(2);$("#bStopF").onclick=()=>stopPlay(false);
 $("#bDelF").onclick=()=>{if(curFrame<0||!D.frames.length)return;D.frames.splice(curFrame,1);THUMBS.splice(curFrame,1);L.delFrame=1;curFrame=Math.min(curFrame,D.frames.length-1);if(curFrame>=0)showFrame(curFrame,false);else drawFilm();save();chk();hud()};
 $("#fps").oninput=e=>{D.fps=+e.target.value;$("#fpsV").textContent=D.fps;if(playing&&playing.kind==="fr")playing.t0=performance.now();save()};
 $("#onion").onchange=()=>{if($("#onion").checked)L.onionUsed=1;save()};
+/* ---------- гучність: музика окремо від голосу ---------- */
+function VOL(){return D&&D.vol||{m:50,v:100}}
+function applyVol(){if(!AC)return;musGain.gain.value=VOL().m/100;voGain.gain.value=VOL().v/100}
+let volT=null;
+$("#bVol").onclick=()=>{ac();const v=VOL();dlg("🎚 Гучність",`<label class="note vol">🎵 Музика <input type="range" id="vM" min="0" max="100" step="5" value="${v.m}"><b id="vMv">${v.m}%</b></label>
+ <label class="note vol">🎙 Голос (твої записи й мікрофон) <input type="range" id="vV" min="0" max="100" step="5" value="${v.v}"><b id="vVv">${v.v}%</b></label>
+ <p class="note" style="margin:0">Порада: коли герої говорять, музика має бути тихішою за голос — тоді слова добре чути.</p>`,b=>{
+  const up=(k,id)=>{const el=$("#"+id);el.oninput=()=>{touch();if(!D.vol)D.vol={m:50,v:100};D.vol[k]=+el.value;$("#"+id+"v").textContent=el.value+"%";L.vol=1;applyVol();save();chk()}};up("m","vM");up("v","vV");
+  $("#vM").onchange=()=>{if(D.music!=="none"&&!playing){musicStart();clearTimeout(volT);volT=setTimeout(()=>{if(!playing)musicStop()},2500)}};
+  $("#vV").onchange=()=>{const sd=(D.sounds||[])[0];if(sd)playUser(sd.id)}})};
+/* ---------- прозорість кальки ---------- */
+function setOnion(v){GHOST.opacity=v/100;for(const[,o]of ACTORS)if(o.G)o.G.root.traverse(m=>{if(m.isMesh&&m!==o.G.shadow&&m.material!==GHOST&&m.material.transparent)m.material.opacity=v/100})}
+$("#onOp").oninput=e=>{touch();D.onion=+e.target.value;$("#onOpV").textContent=D.onion+"%";setOnion(D.onion);L.onionOp=1;if(!$("#onion").checked){$("#onion").checked=true;L.onionUsed=1}save();chk()};
+/* ---------- копія кадру ---------- */
+function copyFrame(){if(curFrame<0||!D.frames[curFrame]){KIT.toast("Спершу вибери кадр на плівці");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
+ const i=curFrame+1;D.frames.splice(i,0,JSON.parse(JSON.stringify(D.frames[curFrame])));THUMBS.splice(i,0,THUMBS[curFrame]||null);L.copyFrame=1;pickedFrame=true;showFrame(i,false);sfx("ding");save();chk();hud();KIT.toast("⧉ Кадр скопійовано — герой «затримається» на місці")}
+$("#bCopyF").onclick=copyFrame;
+/* ---------- скасувати / повернути (Ctrl+Z / Ctrl+Y) ---------- */
+const UNDO=[],REDO=[];let histLast=null,histT=0,histMute=0;
+function histSer(){scSync();return JSON.stringify(D,function(k,v){return(this===D&&(k==="heroes"||k==="sounds"))||k.slice(0,2)==="__"?undefined:v})}
+function hist(){if(histMute||!D)return;const s=histSer();if(histLast===null||s===histLast){histLast=s;return}const now=Date.now(),ae=document.activeElement,typing=ae&&ae.tagName==="INPUT"&&/^(text|number|range)$/.test(ae.type);/* набір тексту й повзунки — один крок скасування */if(!typing||now-histT>700||!UNDO.length){UNDO.push(histLast);if(UNDO.length>40)UNDO.shift()}histT=now;REDO.length=0;histLast=s;undoBtns()}
+function histGo(from,to){if(!D||!from.length||(recording&&!recording.done))return false;stopPlay(false);to.push(histSer());const s=from.pop(),C=JSON.parse(s);C.heroes=D.heroes;C.sounds=D.sounds;C.hero=null;const sl=sel,cf=curFrame;D=C;histMute=1;
+ try{setup(mode,1);if(D.actors.length){sel=Math.min(sl,D.actors.length-1);drawActors();drawScript();drawPoses()}if(mode==="fr"&&D.frames.length&&cf>=0)showFrame(Math.min(cf,D.frames.length-1),false)}finally{histMute=0}
+ histLast=histSer();histT=0;save();undoBtns();return true}
+function undo(){if(histGo(UNDO,REDO)){L.undo=(L.undo||0)+1;KIT.toast("↶ Скасовано");chk()}else KIT.toast("Немає чого скасовувати")}
+function redo(){if(histGo(REDO,UNDO))KIT.toast("↷ Повернуто")}
+function undoBtns(){const u=$("#bUndo"),r=$("#bRedo");if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length}
+$("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!D)return;const t=e.target;if(t&&(t.tagName==="TEXTAREA"||t.isContentEditable||t.tagName==="INPUT"&&t.type==="text"))return;if($("#dlg").open)return;
+ const z=e.code==="KeyZ",y=e.code==="KeyY";if(!z&&!y)return;e.preventDefault();if(z&&!e.shiftKey)undo();else redo()});
+/* ---------- кілька сцен (режисер) ---------- */
+const SCMAX=6;
+function scSync(){if(D&&D.scenes&&D.scenes[D.sc]){const c=D.scenes[D.sc];c.bg=D.bg;c.cam=D.cam;c.actors=D.actors;c.frames=D.frames}}
+function scList(){scSync();return D.scenes&&D.scenes.length?D.scenes:[{bg:D.bg,cam:D.cam,actors:D.actors,frames:D.frames}]}
+function scLink(){if(!D.scenes||!D.scenes.length){delete D.scenes;D.sc=0;return}D.sc=clamp(D.sc|0,0,D.scenes.length-1);const c=D.scenes[D.sc];if(!c.actors)c.actors=[];if(!c.frames)c.frames=[];D.actors=c.actors;D.frames=c.frames;D.bg=c.bg||D.bg;D.cam=c.cam||D.cam}
+function scGo(i,quiet){scSync();if(!D.scenes||!D.scenes[i]||(i===D.sc&&!quiet))return;D.sc=i;scLink();sel=0;curFrame=-1;THUMBS.length=0;syncActors();useBg(D.bg);useCam(D.cam,true);
+ D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(o){o.P.root.visible=true;Object.assign(o.s,stateOf(a))}});drawActors();drawScript();drawPoses();hud();drawScenes();if(!quiet){if(mode==="fr")setMode("fr");save()}}
+function scAdd(){if(D.scenes&&D.scenes.length>=SCMAX){KIT.toast("Максимум "+SCMAX+" сцен в одному мультику");return}stopPlay(false);touch();
+ if(!D.scenes||!D.scenes.length){D.scenes=[{bg:D.bg,cam:D.cam,actors:D.actors,frames:D.frames}];D.sc=0}scSync();
+ const ns={bg:D.bg,cam:D.cam,actors:D.actors.map(a=>Object.assign(JSON.parse(JSON.stringify(a)),{id:D.nid++,script:[]})),frames:[]};
+ D.scenes.splice(D.sc+1,0,ns);scGo(D.sc+1);sfx("ding");chk();KIT.toast("🎬 Сцена "+(D.sc+1)+": ті самі герої, нова програма. Зміни фон чи ракурс!")}
+function scDel(){if(!D.scenes||D.scenes.length<2)return;stopPlay(false);touch();const i=D.sc;D.scenes.splice(i,1);D.sc=-1;scGo(Math.min(i,D.scenes.length-1));chk();KIT.toast("🗑 Сцену прибрано. Передумав — ↶ Скасувати")}
+function drawScenes(){const el=$("#scn");if(!el||!D)return;el.hidden=mode!=="dir";const S=D.scenes&&D.scenes.length?D.scenes:[{bg:D.bg}],cur=D.scenes&&D.scenes.length?D.sc:0;
+ el.innerHTML='<span class="note">🎬 Сцени:</span>'+S.map((c,i)=>{const b=BGS[i===cur?D.bg:c.bg];return`<button class="tab" data-s="${i}" aria-pressed="${i===cur}" aria-label="сцена ${i+1}">${i+1} ${b?b.e:""}</button>`}).join("")+
+  '<button class="tb" id="scAdd">＋ Сцена</button>'+(S.length>1?'<button class="tb" id="scDel">🗑 Сцену</button><button class="tb play" id="bPlayAll">▶ Усі сцени</button>':"");
+ el.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{stopPlay(false);scGo(+x.dataset.s)});$("#scAdd").onclick=scAdd;if($("#scDel"))$("#scDel").onclick=scDel;if($("#bPlayAll"))$("#bPlayAll").onclick=()=>play({all:1})}
+
 
 /* малювання героя */
 function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#40c057","#15aabf","#4c6ef5","#ae3ec9","#f783ac","#8d5524","#ffffff"];
@@ -473,16 +522,16 @@ $("#bHero").onclick=()=>drawHero();if($("#bSnd"))$("#bSnd").onclick=()=>soundDlg
 /* ---------- запис відео ---------- */
 function recMime(){const c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||""}
 $("#bRec").onclick=()=>{if(!window.MediaRecorder||!out.captureStream){KIT.toast("Цей браузер не вміє записувати відео. Спробуй Chrome або Edge.");return}
- const can=mode==="dir"?D.actors.some(a=>a.script&&a.script.length):D.frames.length>=2;if(!can){KIT.toast(mode==="dir"?"Спершу склади героям програму з блоків":"Спершу зніми хоча б 2 кадри");return}
+ const can=mode==="dir"?scList().some(sc=>(sc.actors||[]).some(a=>a.script&&a.script.length)):D.frames.length>=2;if(!can){KIT.toast(mode==="dir"?"Спершу склади героям програму з блоків":"Спершу зніми хоча б 2 кадри");return}
  let who="";try{who=(JSON.parse(localStorage.getItem("live")||"null")||{}).name||""}catch(e){}
  dlg("⏺ Зняти мультик",`<label class="note">Назва мультика<input type="text" id="rT" maxlength="40" value="${esc(D.title||"")}" placeholder="Напр. Пригоди котика в космосі"></label>
  <label class="note">Режисер (ім'я)<input type="text" id="rA" maxlength="30" value="${esc(who)}" placeholder="Напр. Софія"></label>
  <label class="row"><input type="checkbox" id="rMic"> 🎙 Озвучити своїм голосом (мікрофон)</label>
- <p class="note" style="margin:0">Буде: титри з назвою → ${mode==="dir"?"мультик за програмою героїв":"твої кадри ("+D.frames.length+" шт., "+D.fps+" кадр/с)"} → «Кінець». Музика: ${MUS[D.music].e} ${MUS[D.music].n}.</p>
+ <p class="note" style="margin:0">Буде: титри з назвою → ${mode==="dir"?"мультик за програмою героїв"+(scList().length>1?" ("+scList().length+" сцен)":""):"твої кадри ("+D.frames.length+" шт., "+D.fps+" кадр/с)"} → «Кінець». Музика: ${MUS[D.music].e} ${MUS[D.music].n}.</p>
  <button class="tb rec" id="rGo" style="align-self:flex-start">🎬 Мотор!</button>`,b=>{$("#rGo").onclick=async()=>{D.title=$("#rT").value.trim();const au=$("#rA").value.trim(),mic=$("#rMic").checked;closeDlg();save();await record(au,mic)}})};
 async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,micNode=null;
  if(useMic){try{micS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){KIT.toast("Мікрофон не дозволено — запишемо без голосу")}}
- recDest=AC.createMediaStreamDestination();master.connect(recDest);if(micS){micNode=AC.createMediaStreamSource(micS);const g=AC.createGain();g.gain.value=1.4;micNode.connect(g).connect(recDest);musGain.gain.value=.25}
+ recDest=AC.createMediaStreamDestination();master.connect(recDest);if(micS){micNode=AC.createMediaStreamSource(micS);const g=AC.createGain();g.gain.value=1.4*VOL().v/100;micNode.connect(g).connect(recDest);musGain.gain.value=VOL().m/100*.5}
  const vs=out.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...recDest.stream.getAudioTracks()]),mime=recMime();
  const mr=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recording={author,done:false};hud();
@@ -490,13 +539,13 @@ async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,
  /* відлік */
  for(const n of["3","2","1"]){$("#screen").insertAdjacentHTML("beforeend",`<div class="big" id="cd">${n}</div>`);sfx("beep");await wait(650);$("#cd").remove()}
  mr.start(250);const t0=performance.now();overlay=()=>{const e=(performance.now()-t0)/1000;card("title",e<1.9?1:clamp(1-(e-1.9)/.5,0,1))};sfx("tada");musicStart();await wait(2400);overlay=null;
- let dur=mode==="dir"?play():playFrames(D.frames.length/D.fps<4?3:2);
+ let dur=mode==="dir"?play({all:1}):playFrames(D.frames.length/D.fps<4?3:2);
  await new Promise(r=>{const iv=setInterval(()=>{if(!playing){clearInterval(iv);r()}},100)});
  musicStart();const t1=performance.now();overlay=()=>{const e=(performance.now()-t1)/1000;card("end",clamp(e/.5,0,1))};await wait(2600);
  mr.stop();await new Promise(r=>mr.onstop=r);musicStop();overlay=null;recording.done=true;
- try{master.disconnect(recDest)}catch(e){}if(micS)micS.getTracks().forEach(t=>t.stop());musGain.gain.value=.5;
+ try{master.disconnect(recDest)}catch(e){}if(micS)micS.getTracks().forEach(t=>t.stop());musGain.gain.value=VOL().m/100;
  const type=(mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),len=(performance.now()-t0)/1000;
- L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
+ L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,scenes:mode==="dir"?scList().length:1,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
  const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
  dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a>${navigator.canShare?'<button class="tb" id="sh">📤 Надіслати батькам</button>':""}</div>
  <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p>`,b=>{
@@ -509,6 +558,11 @@ const R=(f)=>runs().some(f);
 const sub=(arr,seq)=>{let i=0;for(const x of arr){if(x===seq[i])i++;if(i===seq.length)return true}return false};
 const hasKind=k=>D.actors.some(a=>a.kind===k);
 const sameXZ=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.35;
+const SCN=()=>scList();
+const allA=()=>SCN().flatMap(c=>c.actors||[]);
+const saysOf=a=>(a.script||[]).filter(b=>b.a==="say");
+const voiced=()=>allA().flatMap(a=>saysOf(a).filter(b=>b.v&&sndOf(b.v)).map(b=>({a,fx:sndOf(b.v).fx||"none"})));
+function turns(r){/* репліки по черзі: чи не накладаються в часі */const iv=[];r.actors.forEach(a=>runPlan(a).plan.forEach(x=>{if(x.b.a==="say")iv.push([x.t0,x.t0+x.d,a.id])}));iv.sort((x,y)=>x[0]-y[0]);let end=-1,ok=true;iv.forEach(x=>{if(x[0]<end-.05)ok=false;end=Math.max(end,x[1])});return{n:iv.length,sp:new Set(iv.map(x=>x[2])).size,ok}}
 const SETS={
  m2:{name:"Мій перший мультик",cls:2,lvl:1,norm:15,story:"Ти — режисер! Збери сцену, додай героїв і скажи кожному, що робити. Програма — це черга команд для героя.",tasks:[
   {t:"Обери фон <b>🌳 Галявина</b> (кнопка 🌄 Фон).",ok:()=>D.bg==="meadow"},
@@ -542,26 +596,50 @@ const SETS={
   {t:"Використай <b>🔁 Повторити</b> хоча б раз.",ok:()=>R(r=>r.actors.some(a=>a.script.some(b=>b.a==="repeat")))},
   {t:"Обери <b>музику</b> й <b>ракурс камери</b> під настрій історії.",ok:()=>D.music!=="fun"&&D.cam!=="wide"},
   {bit:{say:"Якщо мультик знято в школі, його можна викладати в інтернет з будь-якою музикою.",ok:false,why:"Чужа музика захищена авторським правом. Тут музика створена самою програмою, тож мультик можна сміливо показувати."},t:"<b>⏺ Зніми мультик</b> тривалістю <b>понад 12 секунд</b> з назвою та ім'ям режисера.",ok:()=>L.recorded>=1&&L.recMeta&&L.recMeta.len>=12&&!!L.recMeta.title&&!!L.recMeta.author}]},
+ s5:{name:"Правила безпеки",cls:5,lvl:3,norm:20,story:"Зніми короткий соціальний ролик-пам'ятку для молодших учнів: одна сцена показує небезпеку, друга — як правильно. Обери одне правило: дорога, вогонь, тонкий лід чи паролі в інтернеті.",tasks:[
+  {t:"Фон <b>🏙️ Місто</b> і щонайменше <b>два герої</b>: один порушує правило, інший підказує.",ok:()=>SCN().some(c=>c.bg==="city"&&(c.actors||[]).length>=2)},
+  {t:"Сцена «Небезпека»: один герой <b>іде</b>, а інший застерігає його реплікою зі словом <b>«Стій»</b>, <b>«Обережно»</b> чи <b>«Увага»</b>. Натисни ▶ Грати.",hint:"Блок 💬 Сказати — впиши свій текст у віконце.",ok:()=>R(r=>r.actors.some(a=>a.steps.includes("walk"))&&r.actors.some(a=>a.script.some(b=>b.a==="say"&&/(стій|стоп|обережн|увага|зачекай)/i.test(b.t||""))))},
+  {t:"Додай <b>другу сцену</b> (＋ Сцена) — «Як правильно». Зміни в ній <b>фон</b> або <b>ракурс камери</b>.",ok:()=>{const S=SCN();return S.length>=2&&S.some((c,i)=>i>0&&(c.bg!==S[0].bg||c.cam!==S[0].cam))}},
+  {t:"У другій сцені герой <b>називає правило</b> фразою з 4+ слів: «треба…», «не можна…», «завжди…» чи «ніколи…».",ok:()=>SCN().slice(1).some(c=>(c.actors||[]).some(a=>saysOf(a).some(b=>/(треба|не можна|завжди|ніколи|потрібно|слід)/i.test(b.t||"")&&(b.t||"").trim().split(/\s+/).length>=4)))},
+  {t:"<b>Озвуч</b> правило своїм голосом: кнопка 🎙 у блоці «Сказати».",ok:()=>voiced().length>=1},
+  {bit:{say:"У соціальному ролику краще одне правило, показане коротко й чітко.",ok:true,why:"Так. Глядач запам'ятовує одну зрозумілу думку, а десять правил в одному ролику забудуться одразу."},t:"Натисни <b>▶ Усі сцени</b> — переглянь ролик від початку до кінця.",ok:()=>(L.allPlayed||0)>=1},
+  {t:"<b>⏺ Зніми ролик</b> з назвою: у ньому мають бути <b>обидві сцени</b>.",ok:()=>L.recorded>=1&&!!L.recMeta&&L.recMeta.scenes>=2&&!!L.recMeta.title}]},
+ e6:{name:"Реклама екопроєкту",cls:6,lvl:3,norm:20,story:"Ваш клас запускає екопроєкт: збір батарейок, сортування сміття чи висадку дерев. Зніми рекламний ролик за схемою «проблема → рішення → заклик», щоб до проєкту долучилися інші.",tasks:[
+  {t:"Сплануй ролик із <b>трьох сцен</b>: «Проблема», «Рішення», «Заклик» (＋ Сцена).",ok:()=>SCN().length>=3},
+  {t:"Кожна сцена відрізняється від попередньої <b>фоном</b> або <b>ракурсом камери</b>.",ok:()=>{const S=SCN();return S.length>=3&&S.every((c,i)=>!i||c.bg!==S[i-1].bg||c.cam!==S[i-1].cam)}},
+  {t:"<b>Гасло</b>: герой каже фразу про довкілля — сортування, батарейки, пластик, дерева чи переробку.",ok:()=>allA().some(a=>saysOf(a).some(b=>/(сорт|батарей|сміт|еко|природ|пластик|дерев|переробк|довкілл|планет)/i.test(b.t||"")))},
+  {t:"<b>Заклик до дії</b> в останній сцені: «Приєднуйся», «Приходь», «Долучайся» чи «Принось».",ok:()=>{const S=SCN();return S.length>=2&&(S[S.length-1].actors||[]).some(a=>saysOf(a).some(b=>/(приєдн|приход|долуч|принос|допоможи|разом)/i.test(b.t||"")))}},
+  {t:"Герой <b>махає 3 рази</b> завдяки блоку <b>🔁 Повторити</b> — рух привертає увагу.",hint:"👋 Помахати, потім 🔁 Повторити 1 попер. блок × 3",ok:()=>allA().some(a=>(a.script||[]).some(b=>b.a==="repeat")&&steps(a.script||[]).filter(b=>b.a==="wave").length>=3)},
+  {bit:{say:"Рекламний ролик має бути довгим, щоб глядач точно все запам'ятав.",ok:false,why:"Навпаки: реклама коротка — 15–30 секунд. Глядач запам'ятовує одне гасло й один заклик, а довгий ролик просто перемикає."},t:"У <b>🎚 Гучності</b> зроби музику <b>не гучнішою за 40 %</b>, а голос — <b>від 70 %</b>.",ok:()=>D.music!=="none"&&VOL().m<=40&&VOL().v>=70},
+  {t:"<b>⏺ Зніми рекламу</b> з назвою: усі 3 сцени, тривалість <b>15–45 секунд</b>.",ok:()=>!!L.recMeta&&L.recMeta.scenes>=3&&L.recMeta.len>=15&&L.recMeta.len<=45&&!!L.recMeta.title}]},
  m7:{name:"Анімований ролик для сайту",cls:7,lvl:3,norm:20,story:"Шкільному сайту потрібен короткий анімований ролик-анонс. Сплануй сюжет, зніми, озвуч і збережи відеофайл у форматі для інтернету.",tasks:[
   {t:"Сцена: <b>фон</b>, щонайменше <b>3 герої</b> і власний <b>намальований</b> персонаж-талісман.",ok:()=>D.bg!=="stage"&&D.actors.length>=3&&hasKind("hero")},
   {t:"Сюжет на <b>12+ дій</b> загалом: зав'язка, подія, фінал.",ok:()=>R(r=>r.actors.reduce((s,a)=>s+a.steps.length,0)>=12)},
   {t:"Заклик до дії: герой <b>каже</b> фразу з назвою гуртка/події чи сайту.",ok:()=>R(r=>r.actors.some(a=>a.script.some(b=>b.a==="say"&&/(гурт|сайт|приход|запрош|урок|школ|клуб)/i.test(b.t||""))))},
   {t:"Принаймні дві <b>зміни ракурсу</b> під час роботи (спробуй 3 різні ракурси).",ok:()=>Object.keys(L.cams).length>=3},
   {t:"Ролик тривалістю <b>10–30 секунд</b> (з титрами) і з музикою.",ok:()=>L.recMeta&&L.recMeta.len>=10&&L.recMeta.len<=32&&L.recMeta.music!=="none"},
-  {bit:{say:"Формат MP4 переглядається майже на всіх пристроях, а WebM — не всюди.",ok:true,why:"Саме так. MP4 (H.264) — найсумісніший відеоформат для сайтів і месенджерів."},t:"<b>Озвуч</b> ролик своїм голосом 🎙 і збережи відеофайл.",ok:()=>L.recMeta&&L.recMeta.mic}]}
+  {bit:{say:"Формат MP4 переглядається майже на всіх пристроях, а WebM — не всюди.",ok:true,why:"Саме так. MP4 (H.264) — найсумісніший відеоформат для сайтів і месенджерів."},t:"<b>Озвуч</b> ролик своїм голосом 🎙 і збережи відеофайл.",ok:()=>L.recMeta&&L.recMeta.mic}]},
+ d7:{name:"Мультик із діалогом",cls:7,lvl:3,norm:22,story:"Напиши сценарій короткої розмови двох героїв, озвуч кожного своїм голосом з іншим ефектом і змонтуй мультик із кількох сцен — як справжня студія озвучення.",tasks:[
+  {t:"Двоє героїв в одній сцені, один із них — <b>власний намальований</b> (🎨 Мій герой).",ok:()=>SCN().some(c=>(c.actors||[]).length>=2&&(c.actors||[]).some(a=>a.kind==="hero"))},
+  {t:"<b>Діалог по черзі</b>: 4+ репліки двох героїв, які <b>не накладаються</b> (поки один говорить, інший ⏳ чекає). Натисни ▶ Грати.",hint:"Перед відповіддю постав ⏳ Чекати — стільки секунд, скільки триває репліка співрозмовника.",ok:()=>R(r=>{const q=turns(r);return q.n>=4&&q.sp>=2&&q.ok})},
+  {t:"У діалозі є <b>запитання</b> (репліка зі знаком «?»), а говорять обидва герої.",ok:()=>allA().filter(a=>saysOf(a).length).length>=2&&allA().some(a=>saysOf(a).some(b=>/\?/.test(b.t||"")))},
+  {t:"<b>Озвуч</b> репліки обох героїв, кожному — свій <b>ефект голосу</b> (🎙 у блоці «Сказати»).",ok:()=>{const v=voiced();return new Set(v.map(x=>x.a.id)).size>=2&&new Set(v.map(x=>x.fx)).size>=2}},
+  {t:"Додай <b>другу сцену</b> з ракурсом <b>🔍 Ближче</b> — для найважливішої репліки.",ok:()=>{const S=SCN();return S.length>=2&&S.some(c=>c.cam==="close")}},
+  {bit:{say:"Якщо двоє героїв говорять одночасно, глядач краще розуміє діалог.",ok:false,why:"Репліки накладаються й губляться. У діалозі говорять по черзі: один каже — інший чекає (⏳)."},t:"У <b>🎚 Гучності</b> зроби музику <b>до 30 %</b>, щоб вона не заглушала голоси.",ok:()=>D.music!=="none"&&VOL().m<=30},
+  {t:"<b>⏺ Зніми мультик</b> з 2+ сценами, назвою та ім'ям режисера.",ok:()=>!!L.recMeta&&L.recMeta.scenes>=2&&!!L.recMeta.title&&!!L.recMeta.author}]}
 };
 
 /* ---------- старт ---------- */
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();setup(k==="m4"?"fr":"dir")}
-function setup(m0){
+function setup(m0,keep){
  THUMBS.length=0;for(const[id,o]of ACTORS){scene.remove(o.P.root);scene.remove(o.G.root)}ACTORS.clear();for(const k in HTEX)delete HTEX[k];if(!D.heroes)D.heroes=[];if(!D.sounds)D.sounds=[];if(D.hero&&!D.heroes.length){const id=D.nid++;D.heroes.push({id,name:"Мій герой",img:D.hero});D.actors.forEach(a=>{if(a.kind==="hero"&&!a.hero)a.hero=id})}D.hero=null;
- shownBg=null;(D.frames||[]).forEach(f=>{if(!f.bg)f.bg=D.bg;if(!f.cam)f.cam=D.cam});useBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);
- sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;hud()}
+ if(D.scenes)scLink();shownBg=null;(D.frames||[]).forEach(f=>{if(!f.bg)f.bg=D.bg;if(!f.cam)f.cam=D.cam});useBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);
+ sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;$("#onOp").value=D.onion||28;$("#onOpV").textContent=(D.onion||28)+"%";hud();if(!keep){UNDO.length=REDO.length=0;histLast=histSer();undoBtns()}}
 drawPal();drawPad();
 const VIEW=new URLSearchParams(location.search).get("view");
 if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)}});
 /* ---------- галерея: надіслати мультик ---------- */
-function galData(){const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;C.actors.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"}));return{v:1,mode,D:C}}
+function galData(){scSync();const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;[C.actors,...(C.scenes||[]).map(x=>x.actors||[])].forEach(A=>A.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"})));return{v:1,mode,D:C}}
 function galGet(){if(!D.actors.length){KIT.toast("Спершу додай героя й зроби мультик");return null}
  if(mode==="fr"&&D.frames.length<2){KIT.toast("Зніми хоча б 2 кадри 📸");return null}
  if(mode==="dir"&&!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Склади героям програму з блоків");return null}
@@ -578,8 +656,8 @@ async function viewer(id){document.documentElement.classList.add("ms-view");KIT.
  let obj;try{obj=JSON.parse(rec.data)}catch(e){$("#vwT").textContent="Мультик пошкоджено";return}
  D=obj.D;L=freshL();if(!D.sounds)D.sounds=[];setup(obj.mode==="fr"?"fr":"dir");
  $("#vwT").textContent=(meta&&meta.t)||D.title||"Мультик";$("#vwM").textContent=meta?meta.by+" · "+meta.cls:"";
- const go=()=>{$("#vwo").hidden=true;ac();if(obj.mode==="fr")playFrames(3);else play();const t=setInterval(()=>{if(!playing){clearInterval(t);$("#vwo").hidden=false;$("#vwP").textContent="↻ Ще раз"}},300)};
+ const go=()=>{$("#vwo").hidden=true;ac();if(obj.mode==="fr")playFrames(3);else play({all:1});const t=setInterval(()=>{if(!playing){clearInterval(t);$("#vwo").hidden=false;$("#vwP").textContent="↻ Ще раз"}},300)};
  $("#vwP").disabled=false;$("#vwP").onclick=go;
  if(obj.mode==="fr"&&D.frames.length)showFrame(0,true)}
 requestAnimationFrame(render);
-window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay};
+window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay,undo,redo,copyFrame,scAdd,scGo,scList,get undoN(){return UNDO.length}};

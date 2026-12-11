@@ -46,6 +46,16 @@ body{font-size:16px}
 .rule select{width:100%;min-height:40px;border-radius:10px;border:0;font:800 14px var(--f-body);padding:4px 6px;color:#fff}
 .rule select.if{background:var(--if)}.rule select.do{background:var(--do)}
 .rule .ops{display:flex;gap:3px}.rule .ops button{width:30px;height:32px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:800}
+.rule .cnd{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}.rule .cnd select{flex:1 1 150px;width:auto;min-width:0}
+.rule .neg{min-height:40px;padding:0 8px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:800 13px var(--f-body);cursor:pointer}
+.rule .neg[aria-pressed=true]{background:#e03131;border-color:#e03131;color:#fff}.rule .and{font:800 15px var(--f-body);padding:0 2px}
+.warn{margin:8px 0 0;padding:8px 12px;list-style:none;border-radius:12px;background:color-mix(in srgb,#fab005 18%,var(--surface));font:700 13px var(--f-body);display:grid;gap:3px}
+#liveRule .cur{font:800 15px var(--f-body);color:var(--ink)}#liveRule .whyh{margin-top:6px;font:800 12px var(--f-body)}
+#liveRule ol.why{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:2px}#liveRule .why li{font:700 13px var(--f-body)}#liveRule .why li.y{color:var(--ink)}#liveRule .why span{opacity:.8}
+.tips{margin:0;padding-left:20px;font:700 14px var(--f-body);display:grid;gap:4px}.diff{list-style:none;padding:0;margin:4px 0;font:700 13px var(--f-body)}.diff .ad{color:#2b8a3e}.diff .rm{color:#c92a2a}
+.cmp td.up{color:#2b8a3e;font-weight:800}.cmp td.dn{color:#c92a2a;font-weight:800}
+table.champs{width:100%;border-collapse:collapse;font:700 13px var(--f-body)}table.champs td,table.champs th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}table.champs tr.me{background:color-mix(in srgb,#ffd43b 25%,transparent)}
+.rival .fx{border:0;background:none;color:var(--muted);cursor:pointer;font-weight:800;padding:0 2px}
 .rule .fired{font:700 11px var(--f-body);color:var(--muted);grid-column:2/4}
 @media (max-width:640px){.rule{grid-template-columns:28px 1fr auto}.rule select.do{grid-column:2/3}.rule .ops{grid-row:1/3;grid-column:3;flex-direction:column}}
 .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
@@ -84,18 +94,21 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
  <section id="pProg" class="panel" hidden>
   <h3>🧠 Програма робота: 10 рішень</h3>
   <p class="note" style="margin:0 0 8px">Щомиті робот перевіряє правила <b>згори донизу</b> й виконує <b>перше</b>, умова якого справджується. Тож найважливіше — вгорі! Останнє правило з умовою «🎲 Завжди» спрацює, якщо жодне інше не підійшло.</p>
+  <p class="note" id="advNote" hidden style="margin:0 0 8px">🧩 <b>8 клас:</b> <b>НЕ</b> перевертає умову (НЕ 👀 бачу ворога = ворогів не видно). <b>＋ І</b> додає другу умову: рішення спрацює, лише коли справджуються <b>обидві</b>.</p>
   <div class="rules" id="rules"></div>
   <div class="row" style="margin-top:8px"><button class="tb" id="addR">＋ Додати рішення</button><button class="tb" id="tplR">💡 Приклад стратегії</button><span class="note" id="rCount"></span></div>
+  <div id="rWarn"></div>
+  <div class="row" id="vers" style="margin-top:8px"></div>
  </section>
  <section id="pArena" hidden>
   <div class="panel"><h3>⚔️ Режим бою</h3><div class="modes" id="modes"></div>
    <p class="note" style="margin:10px 0 4px">Суперники (до 7):</p><div class="rival" id="rival"></div>
-   <div class="row" style="margin-top:10px"><button class="tb fight" id="go">⚔️ У бій! (3 хв)</button><button class="tb" id="go1">⚡ Швидкий бій (1 хв)</button><button class="tb" id="tour">🏆 Турнір</button><button class="tb" id="rec">⏺ Записати бій</button><button class="tb" id="share">📤 В арену класу</button></div>
+   <div class="row" style="margin-top:10px"><button class="tb fight" id="go">⚔️ У бій! (3 хв)</button><button class="tb" id="go1">⚡ Швидкий бій (1 хв)</button><button class="tb" id="tour">🏆 Турнір</button><button class="tb" id="rec">⏺ Записати бій</button><button class="tb" id="share">📤 В арену класу</button><button class="tb" id="champs">📜 Чемпіони</button></div>
    <p class="note" id="clsNote" style="margin:6px 0 0"></p></div>
  </section>
  <section id="pFight" hidden>
-  <div class="row"><button class="tb" id="sp1" aria-pressed="true">▶ ×1</button><button class="tb" id="sp2">⏩ ×2</button><button class="tb" id="sp4">⏩ ×4</button><span style="flex:1"></span><button class="tb" id="camA" aria-pressed="true">🎬 Авто-камера</button><button class="tb" id="camM">🤖 Мій робот</button><button class="tb" id="camO">🗺️ Огляд</button><button class="tb" id="stopF">⏹ Завершити</button></div>
-  <div class="panel" style="margin-top:8px"><h3 style="font-size:15px">🧠 Зараз мій робот виконує:</h3><div id="liveRule" class="note">—</div></div>
+  <div class="row"><button class="tb" id="sp1" aria-pressed="true">▶ ×1</button><button class="tb" id="sp2">⏩ ×2</button><button class="tb" id="sp4">⏩ ×4</button><button class="tb" id="spP" aria-pressed="false">⏸ Пауза</button><span style="flex:1"></span><button class="tb" id="camA" aria-pressed="true">🎬 Авто-камера</button><button class="tb" id="camM">🤖 Мій робот</button><button class="tb" id="camO">🗺️ Огляд</button><button class="tb" id="stopF">⏹ Завершити</button></div>
+  <div class="panel" style="margin-top:8px"><h3 style="font-size:15px">🧠 Зараз мій робот виконує — і чому:</h3><div id="liveRule" class="note">—</div></div>
  </section>
  <section id="pRes" class="panel res" hidden></section>
  <section id="pTour" class="panel" hidden></section>

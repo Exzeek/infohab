@@ -56,7 +56,7 @@ for t in T:
 for t in T:
   for r in t.get('res',[]):
     u=r.get('url') or ''
-    if not (u.startswith('seredovyshcha/') or u.startswith('rybalka/') or u.startswith('kosmos/') or u.startswith('fortetsia/') or u.startswith('ferma/') or u.startswith('kontrolna/')) or u in byurl: continue
+    if not (u.startswith('seredovyshcha/') or u.startswith('rybalka/') or u.startswith('kosmos/') or u.startswith('fortetsia/') or u.startswith('ferma/') or u.startswith('hramaisternia/') or u.startswith('kontrolna/')) or u in byurl: continue
     p=KD[t['k']];seq[p]=seq.get(p,100)+1
     add(p+'%03d'%seq[p],t,r,u)
 # закріплення: уже видані коди не змінюються; нові адреси отримують наступні вільні номери

@@ -25,7 +25,7 @@ s=open('sitemap.xml').read();d=datetime.date.today().isoformat();sm=0
 PG=[]
 try: PG=[x[1:] for x in json.load(open('/tmp/pages.json'))]
 except Exception: pass
-for u in PG+['seredovyshcha/','vchyteliu/','maisternia/','konstruktor/','yak-korystuvatysia/','pro-proekt/','infobytva/','start/','rybalka/','kosmos/','fortetsia/','ferma/']+sorted({v['url'][1:].split('?')[0] for v in C.values() if v['url'].startswith('/seredovyshcha/')})+sorted({u for u in (v['url'][1:].split('#')[0].split('?')[0] for v in C.values()) if re.fullmatch(r'a/[A-Za-z0-9]+/',u)}):
+for u in PG+['seredovyshcha/','vchyteliu/','maisternia/','konstruktor/','yak-korystuvatysia/','pro-proekt/','infobytva/','start/','rybalka/','kosmos/','fortetsia/','ferma/','hramaisternia/']+sorted({v['url'][1:].split('?')[0] for v in C.values() if v['url'].startswith('/seredovyshcha/')})+sorted({u for u in (v['url'][1:].split('#')[0].split('?')[0] for v in C.values()) if re.fullmatch(r'a/[A-Za-z0-9]+/',u)}):
   loc=f'https://urokinfo.com.ua/{u}'
   if f'<loc>{loc}</loc>' in s: continue
   s=s.replace('</urlset>',f'<url><loc>{loc}</loc><lastmod>{d}</lastmod><priority>0.8</priority></url>\n</urlset>');sm+=1

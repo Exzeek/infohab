@@ -85,6 +85,31 @@ const S = {
     await p.locator('.num[data-id]').last().click(); await W(700);
     await p.locator('button:text-is("7") >> visible=true').last().click(); await W(900); await p.click('#go'); await W(6500);
   }],
+  // Рибалка: закинути вудку, набрати приманку, витягти рибу словом (кирилиця — через #mob, як на телефоні)
+  rybalka: ['/rybalka/?k=3', async p => {
+    await p.evaluate(() => { localStorage.setItem('ryb-snd', '0'); });
+    const typeTgt = async () => { const t = (await p.textContent('#tgt')).trim(); await p.focus('#mob'); for (const ch of t) { await p.keyboard.insertText(ch); await W(95); } return t; };
+    for (let n = 0; n < 2; n++) {
+      await p.keyboard.press('Space'); await W(2200);
+      await typeTgt(); await W(900);
+      await typeTgt(); await W(2600);
+      await p.evaluate(() => document.querySelector('#cNext') && document.querySelector('#cNext').click()); await W(300);
+      if (n === 0) await W(600);
+    }
+  }],
+  // ГраМайстерня (монтаж: crop=1280:720:0:122): порожнє поле → стіни й монети → «Пройти гру» → герой збирає монети й доходить до фінішу
+  hramaisternia: ['/hramaisternia/', async p => {
+    p.on('dialog', d => d.accept());
+    await p.selectOption('#tpl', 'empty'); await W(500);
+    const paint = async (t, cells) => { await p.click(`#tools .tool[data-t="${t}"]`); await W(250); for (const i of cells) { await p.click(`#grid .cell[data-i="${i}"]`); await W(230); } };
+    await paint('#', [16, 26, 36, 46, 61, 62, 63, 66, 67]);
+    await paint('c', [84, 54, 58]);
+    await paint('^', [33]);
+    await W(600); await p.click('#bPlay'); await W(1200);
+    await p.keyboard.press('Enter'); await W(500);
+    for (const k of ['ArrowRight','ArrowRight','ArrowRight','ArrowUp','ArrowUp','ArrowUp','ArrowRight','ArrowRight','ArrowRight','ArrowRight','ArrowUp','ArrowUp','ArrowUp','ArrowUp']) { await p.keyboard.press(k); await W(330); }
+    await W(2500);
+  }, {w: 1280, h: 860}],
 };
 
 Object.assign(S, require('./demo_rec_2d.js')); // 17 середовищ без 3D: node tools/demo_rec.js dokument git …

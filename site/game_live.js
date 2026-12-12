@@ -28,7 +28,7 @@
   var avg=d?st/d:0,g=d?Math.max(1,Math.min(12,Math.round(12*(d/t)*(0.7+0.1*avg)))):null;
   return{d:d,t:t,e:e,g:g,x:X.join(","),w:W.slice(0,12).join("|"),q:d?"⭐ "+st+" з "+3*d:""}}
  function now(){clearTimeout(tm);if(!C||!window.LIVE||!LIVE.report)return;var r=calc();
-  LIVE.report({env:C.title,set:C.set,d:r.d,t:r.t,g:r.d>=r.t?r.g:null,e:r.e,x:r.x||null,w:r.w||null,m:Math.floor((Date.now()-S.t0)/60000)})}
+  var o={env:C.title,set:C.set,d:r.d,t:r.t,g:r.d>=r.t?r.g:null,e:r.e,x:r.x||null,w:r.w||null,m:Math.floor((Date.now()-S.t0)/60000)};if(C.mode==="fish")o.fi=r.d;LIVE.report(o)}
  function push(){clearTimeout(tm);tm=setTimeout(now,400)}
  function row(name,cls,fin){var r=calc();
   return["v1",C.k||"—",C.title+" · "+C.set,clean(cls),clean(name),1,"гра",r.g||"—",r.d+" з "+r.t+(r.q?" · "+r.q:""),r.t?Math.round(100*r.d/r.t):0,r.e,hm(Date.now()-S.t0),"—","",fin||r.d>=r.t?"завершено":"не завершено",r.x||"—"].join("|")}

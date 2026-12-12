@@ -153,7 +153,8 @@ function goalsHTML(){ if(!mis) return ""; const g=mis.goal||{}; const out=[]; co
  return out.map(x=>`<span>${x}</span>`).join(""); }
 
 /* ---------- панель ---------- */
-function render(){ $("#hday").textContent=mis&&mis.k!=="sheet"?`День ${dIdx+1}`:"📊"; $("#hmon").textContent="💰 "+Math.round(st.money); $("#tgoal").innerHTML=goalsHTML();
+let fmBest=500;
+function render(){ if(st&&st.money>fmBest&&mis&&mis.k!=="sheet"){ fmBest=st.money; try{ window.LIVE&&LIVE.report&&LIVE.report({fm:Math.round(fmBest)}); }catch(e){} } $("#hday").textContent=mis&&mis.k!=="sheet"?`День ${dIdx+1}`:"📊"; $("#hmon").textContent="💰 "+Math.round(st.money); $("#tgoal").innerHTML=goalsHTML();
  const T=[]; if(mis.k==="sheet") T.push(["sheet","📊 Журнал"]); else { if(mis.k==="rules") T.push(["rules","🤖 Правила"]); T.push(["pult","🎛️ Пульт"],["data","📈 Дані"]); }
  $("#tabs").innerHTML=T.map(([k,n])=>`<button type="button" data-t="${k}" class="${tab===k?"on":""}">${n}</button>`).join("");
  const B=$("#body"); document.body.classList.toggle("sheetmode",mis.k==="sheet");

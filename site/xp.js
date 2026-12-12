@@ -27,6 +27,10 @@
   {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
   {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}},
   {id:"week",e:"🗓️",n:"Виклик тижня",d:"Виконай виклик тижня",t:function(o){return Object.keys(o.wk||{}).length>0}},
+  {id:"git",e:"🌿",n:"Хранитель версій",d:"60 XP у Git-тренажері: коміти, гілки, злиття",t:function(o){return S(o,"git")>=60}},
+  {id:"cyber",e:"🔐",n:"Кібер-щит",d:"80 XP разом у КіберЩиті й Пошті: фішинг, паролі, 2FA",t:function(o){return S(o,"kibershchyt")+S(o,"poshta")>=80}},
+  {id:"office",e:"🗂️",n:"Офісний профі",d:"XP у всіх трьох: документи, таблиці, презентації",t:function(o){return S(o,"dokument")>0&&S(o,"tablytsi")>0&&S(o,"prezentatsiia")>0}},
+  {id:"net",e:"📡",n:"Мережевик",d:"XP і в ІнтернетЛабі, і в МережаЛабі",t:function(o){return S(o,"internet")>0&&S(o,"merezha")>0}},
   {id:"hra",e:"🎮",n:"Геймдизайнер",d:"Створи гру в ГраМайстерні на 10+ балів чек-листа й пройди її сам",t:function(o){return!!(o.f&&o.f.hra)}},
   {id:"bait",e:"☕",n:"Стажер «Байту»",d:"Пройди гілку кампанії «Стажер у кав'ярні «Байт»»",t:function(o){return!!(o.f&&o.f.bait)}}
  ];

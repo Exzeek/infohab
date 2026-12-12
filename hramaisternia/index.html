@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ГраМайстерня 3D — створи свою 3D-гру: лабіринт чи збирач</title>
-<meta name="description" content="Конструктор 3D-ігор для учнів: намалюй поле 10×10, розстав героя, монети, ключі, двері, шипи й ворогів, налаштуй правила «КОЛИ — ТО», пройди гру сам і…">
+<meta name="description" content="Конструктор 3D-ігор для учнів: намалюй поле 10×10 або 12×12, розстав героя, монети, ключі, двері, шипи, ворогів, телепорти й персонажів із питаннями, налаштуй…">
 <link rel="canonical" href="https://urokinfo.com.ua/hramaisternia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ГраМайстерня 3D — створи свою гру"><meta property="og:description" content="Поле, об'єкти й правила «КОЛИ — ТО»: зроби гру, пройди сам і дай посилання другові."><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
@@ -23,7 +23,7 @@ h1{margin:0;font:800 clamp(20px,3.6vw,28px)/1.15 Unbounded,sans-serif}h1 small{f
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input.t,select{font:700 15px Nunito,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--s);color:var(--ink);min-width:0}
 input.t{flex:1}
-.tools{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
 .tool{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 0 2px;cursor:pointer;display:grid;justify-items:center;font:700 10.5px Nunito,sans-serif;color:var(--mut)}
 .tool span{font-size:22px;line-height:1.1}.tool[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:10px;background:var(--line);padding:2px;border-radius:10px;touch-action:none;user-select:none}
@@ -60,6 +60,7 @@ input.t{flex:1}
 .frt{display:none}.fm .frt{display:inline}.fm .edt,.fm #tools,.fm .nmrow,.fm .btrow{display:none}
 .emb header.top,.emb #glFab,.emb #steps{display:none!important}
 #glFab{top:auto!important;bottom:16px;left:auto!important;right:16px}
+.qq{border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 8px;display:grid;gap:6px}.qq legend{font-weight:800;padding:0 4px}.qo{display:flex;gap:6px;align-items:center}.qo input[type=radio]{width:20px;height:20px;accent-color:var(--ok);flex:none}
 .mine{display:grid;gap:4px;font-size:14px}.mine button{text-align:left}
 @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.vw{aspect-ratio:1/1;max-height:62vh}}
 @media (max-width:420px){.tool{font-size:9px}.tool span{font-size:19px}.wrap{padding:8px 10px 40px}}
@@ -73,14 +74,15 @@ input.t{flex:1}
 <section class="ed" id="ed">
  <div class="fr" id="fr" hidden></div>
  <div class="pan" id="pEd">
-  <h2><span class="edt">🛠 1. Поле 10×10</span><span class="frt">🗺 Поле гри</span></h2>
-  <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🌀 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="empty">⬜ Порожнє поле</option></select></div>
+  <h2><span class="edt">🛠 1. Поле</span><span class="frt">🗺 Поле гри</span></h2>
+  <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🧭 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="quiz">🧙 Квест-вікторина (12×12)</option><option value="empty">⬜ Порожнє поле</option></select></div>
   <div class="tools" id="tools" role="toolbar" aria-label="Об'єкти" style="margin-top:8px"></div>
-  <div class="grid" id="grid" role="grid" aria-label="Поле гри 10 на 10"></div>
-  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button></span></div>
+  <div class="grid" id="grid" role="grid" aria-label="Поле гри"></div>
+  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="sz" aria-label="Розмір поля"><option value="10">10×10</option><option value="12">12×12</option></select><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button></span></div>
  </div>
  <div class="pan" id="pRu"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div>
   <div class="row" style="margin-top:6px"><label class="w" for="lives" style="font-size:14px">❤️ Життів на старті</label><select id="lives"><option>1</option><option selected>3</option><option>5</option></select><span class="tag" id="genre"></span></div></div>
+ <div class="pan" id="pQ" hidden><h2>🧙 Питання персонажів</h2><div id="qs"></div></div>
  <div class="pan" id="pCh"><h2>✅ 3. Перевірка гри</h2><ul class="chk" id="chk"></ul><div class="score"><b id="gr">0</b><span>з 12 — оцінка за чек-листом</span></div><div class="warn" id="warn"></div></div>
  <div class="pan" id="pSh"><h2>🚀 4. Поділитися</h2>
   <p class="w" id="shNote" style="margin:0 0 8px;font-size:14px;color:var(--mut)">Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.</p>
@@ -96,9 +98,9 @@ input.t{flex:1}
   <div class="ov" id="ov" hidden><div id="ovB"></div></div>
  </div>
  <div class="row" style="margin-top:10px"><button class="btn or" id="bPlay" type="button">▶ Пройти гру</button><button class="btn" id="bStop" type="button" hidden>🛠 До редактора</button><span style="flex:1"></span><small style="color:var(--mut)">Стрілки або WASD · на телефоні — кнопки</small></div>
- <ol class="steps" id="steps" style="margin-top:10px"><li data-s="h">Постав героя 🙂 і мету: фініш 🏁 або монети 🪙</li><li data-s="o">Додай перешкоди: стіни 🧱, шипи 🔺, ворогів 👾, двері 🚪 з ключем 🔑</li><li data-s="r">Налаштуй правила «КОЛИ — ТО»</li><li data-s="p">Пройди свою гру до перемоги</li><li data-s="s">Дай посилання другові або надішли в галерею</li></ol>
+ <ol class="steps" id="steps" style="margin-top:10px"><li data-s="h">Постав героя 🙂 і мету: фініш 🏁 або монети 🪙</li><li data-s="o">Додай перешкоди: стіни 🧱, шипи 🔺, ворогів 👾, двері 🚪 з ключем 🔑, телепорти 🌀, персонажів 🧙 з питаннями</li><li data-s="r">Налаштуй правила «КОЛИ — ТО»</li><li data-s="p">Пройди свою гру до перемоги</li><li data-s="s">Дай посилання другові або надішли в галерею</li></ol>
 </section>
 </div>
-<script type="module" src="hra.js?v=1"></script>
+<script type="module" src="hra.js?v=2"></script>
 <script src="/site/nav.js" defer></script>
 </body></html>

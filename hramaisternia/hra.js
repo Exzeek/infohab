@@ -108,7 +108,7 @@ function drawRules(){$("#rules").innerHTML=RULES.map(R=>`<div class="rule"><span
  <select data-r="${R.id}" aria-label="Коли ${R.when}, то">${R.opts.map(([v,t])=>`<option value="${v}"${String(G.r[R.id])===String(v)?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")}
 $("#rules").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const R=RULES.find(x=>x.id===s.dataset.r);const o=R.opts.find(x=>String(x[0])===s.value);if(o){G.r[R.id]=o[0];changed()}});
 function syncUI(){setN(G.s);drawQs();$("#gName").value=G.n==="Моя гра"?"":G.n;$("#th").value=G.r.th;$("#lives").value=G.r.lives;drawRules()}
-function changed(){if(!friend){ls.set("hra-draft",{s:G.s,n:G.n,m:G.m.join(""),r:G.r,q:G.q})}setN(G.s);drawGrid();drawCheck();build3d();if($("#qs").dataset.n!=String(count(G,"Q")))drawQs()}
+function changed(){if(!friend){ls.set("hra-draft",{s:G.s,n:G.n,m:G.m.join(""),r:G.r,q:G.q})}setN(G.s);drawGrid();drawCheck();build3d();if(mode==="edit")hud();if($("#qs").dataset.n!=String(count(G,"Q")))drawQs()}
 /* редактор питань персонажів 🧙 (у порядку на полі: зліва направо, згори донизу) */
 function drawQs(){const n=count(G,"Q");$("#pQ").hidden=!n||!!friend;$("#qs").dataset.n=n;while(G.q.length<n)G.q.push(JSON.parse(JSON.stringify(QDEF)));
  $("#qs").innerHTML=G.q.slice(0,n).map((x,k)=>`<fieldset class="qq" data-k="${k}"><legend>🧙 Персонаж ${k+1}</legend><input class="t" data-f="q" maxlength="80" value="${esc(x[0]===QDEF[0]?"":x[0])}" placeholder="Питання, напр.: Що таке пікcель?" aria-label="Питання персонажа ${k+1}">

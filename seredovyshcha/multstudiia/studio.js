@@ -8,10 +8,10 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- стан ---------- */
-const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},hero:{e:"🎨",n:"Мій герой"}};
-const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"}};
+const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
+const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
 const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
-const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},none:{e:"🔇",n:"Без музики"}};
+const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
 const ACT={
  walk:{c:"mo",e:"➡️",n:"Іти",d:.9,num:1},
  jump:{c:"mo",e:"⤴️",n:"Стрибнути",d:.8},
@@ -123,6 +123,54 @@ function build(kind,ghost,hid){
   const tex=heroTex(hid);const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.8});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;
   const head=new THREE.Group();head.position.set(0,1.6,0);body.add(head);P.head=head;}
+ else if(kind==="snowman"){const w=mat("#f8f9fa",{roughness:.85}),k=mat("#1b1e28",{roughness:.4}),br=mat("#7c4a1e"),rd=mat("#e03131");
+  body.add(mesh(G.sph,w,[0,.55,0],[.62,.58,.62]),mesh(G.sph,w,[0,1.28,0],[.46,.44,.46]));
+  [[0,1.42,.42],[0,1.24,.45],[0,1.06,.42]].forEach(p=>body.add(mesh(G.sph,k,p,.06)));
+  body.add(mesh(G.tor,rd,[0,1.66,0],[.36,.36,.5],[Math.PI/2,0,0]),mesh(G.box,rd,[.18,1.45,.34],[.14,.4,.05],[0,0,.15]));
+  const head=new THREE.Group();head.position.set(0,1.98,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,w,[0,0,0],.38),mesh(G.cone,mat("#ff922b"),[0,-.02,.52],[.07,.34,.07],[Math.PI/2,0,0]),mesh(G.smile,k,[0,-.14,.34],[.12,.12,.12],[0,0,Math.PI]));
+  head.add(mesh(G.cyl,k,[0,.3,0],[.42,.04,.42]),mesh(G.cyl,k,[0,.52,0],[.27,.42,.27]),mesh(G.cyl,rd,[0,.37,0],[.28,.08,.28]));
+  eyes(head,.1,.3,.13,.08);cheeks(head,-.08,.32,.24,.06);
+  P.armL=new THREE.Group();P.armL.position.set(-.4,1.38,0);P.armL.add(mesh(G.cyl,br,[-.3,-.13,0],[.035,.7,.035],[0,0,-1.15]),mesh(G.cyl,br,[-.5,-.12,0],[.025,.22,.025],[0,0,-.3]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.4,1.38,0);P.armR.add(mesh(G.cyl,br,[.3,-.13,0],[.035,.7,.035],[0,0,1.15]),mesh(G.cyl,br,[.5,-.12,0],[.025,.22,.025],[0,0,.3]));body.add(P.armR);}
+ else if(kind==="fir"){const gr=mat("#2b8a3e"),gr2=mat("#37b24d");
+  body.add(mesh(G.cyl,mat("#8d5524"),[0,.2,0],[.16,.4,.16]));
+  const tiers=[[.85,.4,1.05,gr],[.68,.95,.9,gr2],[.5,1.45,.75,gr]];tiers.forEach(([r,y,h,m])=>body.add(mesh(G.cone,m,[0,y+h/2,0],[r,h,r])));
+  const bc=["#fa5252","#ffd43b","#4dabf7","#f783ac","#ffffff"];let n=0;
+  tiers.forEach(([r,y,h])=>{for(let i=0;i<6;i++){const a=i/6*TAU+n*.5,hy=y+.12,rr=r*(1-(.12)/h)*.98;body.add(mesh(G.sph,mat(bc[(i+n)%5],{roughness:.2,metalness:.3,emissive:bc[(i+n)%5],emissiveIntensity:.25}),[Math.sin(a)*rr,hy,Math.cos(a)*rr],.075))}n++});
+  body.add(mesh(G.ico,mat("#ffd43b",{emissive:"#fab005",emissiveIntensity:1.2,metalness:.3,roughness:.3}),[0,2.3,0],[.2,.2,.08]));
+  const head=new THREE.Group();head.position.set(0,1.22,0);body.add(head);P.head=head;
+  eyes(head,.05,.4,.13,.1);head.add(mesh(G.smile,mat("#1b1e28"),[0,-.12,.43],[.08,.08,.08],[0,0,Math.PI]));cheeks(head,-.08,.42,.24,.06);
+  P.armL=new THREE.Group();P.armL.position.set(-.55,1.1,0);P.armL.add(mesh(G.cone,gr2,[-.18,.02,0],[.12,.4,.12],[0,0,1.35]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.55,1.1,0);P.armR.add(mesh(G.cone,gr2,[.18,.02,0],[.12,.4,.12],[0,0,-1.35]));body.add(P.armR);
+  sh.scale.set(.9,.9,1);}
+ else if(kind==="santa"){const r=mat("#e03131"),w=mat("#ffffff",{roughness:.9}),sk=mat("#ffd8b1"),k=mat("#1b1e28",{roughness:.4});
+  body.add(mesh(G.sph,r,[0,.82,0],[.62,.7,.56]),mesh(G.box,w,[0,.85,.2],[.16,1.1,.4]),mesh(G.cyl,k,[0,.72,0],[.6,.12,.54]),mesh(G.box,mat("#ffd43b",{metalness:.5,roughness:.3}),[0,.72,.53],[.2,.14,.04]));
+  const head=new THREE.Group();head.position.set(0,1.68,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,sk,[0,0,0],[.44,.42,.42]),mesh(G.sph,w,[0,-.28,.18],[.42,.4,.3]),mesh(G.sph,w,[-.13,-.08,.38],[.16,.07,.08]),mesh(G.sph,w,[.13,-.08,.38],[.16,.07,.08]),mesh(G.sph,mat("#ff8787"),[0,-.01,.43],.08));
+  head.add(mesh(G.cone,r,[0,.48,-.04],[.4,.62,.4],[-.25,0,0]),mesh(G.tor,w,[0,.22,0],[.42,.42,.45],[Math.PI/2-.12,0,0]),mesh(G.sph,w,[0,.74,-.22],.1));
+  eyes(head,.1,.36,.15,.09);
+  P.armL=new THREE.Group();P.armL.position.set(-.55,1.15,.05);P.armL.add(mesh(G.cap,r,[0,-.25,0],[.3,.44,.3]),mesh(G.sph,w,[0,-.58,0],.14));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.55,1.15,.05);P.armR.add(mesh(G.cap,r,[0,-.25,0],[.3,.44,.3]),mesh(G.sph,w,[0,-.58,0],.14));body.add(P.armR);
+  P.legL=mesh(G.sph,k,[-.25,.14,.1],[.2,.16,.28]);P.legR=mesh(G.sph,k,[.25,.14,.1],[.2,.16,.28]);body.add(P.legL,P.legR);
+  const bag=new THREE.Group();bag.position.set(0,1.05,-.55);bag.add(mesh(G.sph,mat("#a0522d",{roughness:.9}),[0,0,0],[.45,.5,.35]),mesh(G.cyl,mat("#ffd43b"),[0,.45,0],[.12,.08,.12]));body.add(bag);P.tail=bag;}
+ else if(kind==="deer"){const c=mat("#a0673a"),w=mat("#fff4e6"),an=mat("#6b4423"),k=mat("#3b2a20");
+  body.add(mesh(G.sph,c,[0,.8,0],[.55,.65,.5]),mesh(G.sph,w,[0,.75,.3],[.36,.44,.26]),mesh(G.tor,mat("#e03131"),[0,1.3,0],[.34,.34,.4],[Math.PI/2,0,0]),mesh(G.sph,mat("#ffd43b",{metalness:.6,roughness:.25}),[0,1.18,.36],.09));
+  const head=new THREE.Group();head.position.set(0,1.68,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,0,0],[.5,.46,.46]),mesh(G.sph,w,[0,-.16,.32],[.3,.22,.24]),mesh(G.sph,mat("#fa5252",{emissive:"#e03131",emissiveIntensity:.6,roughness:.3}),[0,-.08,.56],.1));
+  head.add(mesh(G.sph,c,[-.46,.16,0],[.24,.1,.12],[0,0,.4]),mesh(G.sph,c,[.46,.16,0],[.24,.1,.12],[0,0,-.4]));
+  [-1,1].forEach(s=>{head.add(mesh(G.cyl,an,[s*.2,.55,0],[.05,.4,.05],[0,0,-s*.3]),mesh(G.cyl,an,[s*.32,.82,0],[.04,.28,.04],[0,0,-s*.7]),mesh(G.cyl,an,[s*.18,.82,0],[.04,.22,.04],[0,0,s*.3]))});
+  eyes(head,.1,.38,.18,.11);cheeks(head,-.1,.4,.3,.07);
+  P.armL=new THREE.Group();P.armL.position.set(-.48,1.05,.1);P.armL.add(mesh(G.cap,c,[0,-.22,0],[.24,.38,.24]),mesh(G.sph,k,[0,-.48,0],.1));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.48,1.05,.1);P.armR.add(mesh(G.cap,c,[0,-.22,0],[.24,.38,.24]),mesh(G.sph,k,[0,-.48,0],.1));body.add(P.armR);
+  P.legL=mesh(G.sph,k,[-.24,.14,.1],[.17,.14,.24]);P.legR=mesh(G.sph,k,[.24,.14,.1],[.17,.14,.24]);body.add(P.legL,P.legR);
+  const tail=new THREE.Group();tail.position.set(0,.6,-.48);tail.add(mesh(G.sph,w,[0,.05,-.05],.13));body.add(tail);P.tail=tail;}
+ else if(kind==="gift"){const r=mat("#d6336c",{roughness:.45}),y=mat("#ffd43b",{roughness:.35,metalness:.2});
+  body.add(mesh(G.box,r,[0,.45,0],[.9,.8,.9]),mesh(G.box,y,[0,.45,0],[.18,.82,.92]),mesh(G.box,y,[0,.45,0],[.92,.82,.18]),mesh(G.box,r,[0,.9,0],[1,.14,1]),mesh(G.box,y,[0,.9,0],[.2,.16,1.02]),mesh(G.box,y,[0,.9,0],[1.02,.16,.2]));
+  /* обличчя з чотирьох боків — подарунок завжди «дивиться» в камеру */[0,1,2,3].forEach(q=>{const fc=new THREE.Group();fc.rotation.y=q*Math.PI/2;body.add(fc);const f=new THREE.Group();f.position.set(0,.5,.46);fc.add(f);eyes(f,.08,0,.24,.1);f.add(mesh(G.smile,mat("#1b1e28"),[0,-.12,.02],[.09,.09,.09],[0,0,Math.PI]));cheeks(f,-.06,.01,.34,.07)});
+  const head=new THREE.Group();head.position.set(0,1,0);body.add(head);P.head=head;
+  head.add(mesh(G.tor,y,[-.16,.1,0],[.16,.12,.16],[0,0,.5]),mesh(G.tor,y,[.16,.1,0],[.16,.12,.16],[0,0,-.5]),mesh(G.sph,y,[0,.04,0],.08));
+  P.legL=mesh(G.sph,r,[-.25,.05,.15],[.14,.08,.18]);P.legR=mesh(G.sph,r,[.25,.05,.15],[.14,.08,.18]);body.add(P.legL,P.legR);}
  if(ghost)root.traverse(o=>{if(o.isMesh&&o!==P.shadow){o.material=o.material.map?new THREE.MeshBasicMaterial({map:o.material.map,transparent:true,opacity:.28,alphaTest:.3,depthWrite:false,side:THREE.DoubleSide}):GHOST}});
  if(ghost)P.shadow.visible=false;
  return P;
@@ -152,6 +200,15 @@ let bgGroup=null,bgAnim=[];
 function skyTex(top,bot){const c=document.createElement("canvas");c.width=4;c.height=256;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function ground(r,col,y){return mesh(new THREE.CylinderGeometry(r,r*1.04,.5,64),mat(col,{roughness:.9}),[0,(y||0)-.25,0])}
 function tree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.add(mesh(G.cyl,mat("#8d5524"),[0,.6,0],[.15,1.2,.15]),mesh(G.sph,mat("#40c057"),[0,1.6,0],[.75,.7,.75]),mesh(G.sph,mat("#69db7c"),[.35,1.95,.1],[.45,.42,.45]),mesh(G.sph,mat("#2f9e44"),[-.3,1.4,.3],[.4,.38,.4]));return g}
+/* святкова ялинка з гірляндою, що мерехтить (для новорічних фонів) */
+function xmasFir(x,z,s,top){const big=new THREE.Group();big.position.set(x,0,z);big.scale.setScalar(s);big.add(mesh(G.cyl,mat("#8d5524"),[0,.2,0],[.18,.4,.18]));
+ [[1,.35,1.1],[.8,.95,.95],[.58,1.5,.8]].forEach(([r,y,h])=>{big.add(mesh(G.cone,mat("#2b8a3e"),[0,y+h/2,0],[r,h,r]));if(top)big.add(mesh(G.cone,top,[0,y+h*.98,0],[r*.28,h*.22,r*.28]))});
+ const lc=["#ff6b6b","#ffd43b","#69db7c","#4dabf7","#f783ac"],lights=[];
+ for(let i=0;i<34;i++){const f=i/34,y=.45+f*1.75,r=1.02*(1-f*.8),a=f*TAU*3.2;const m=new THREE.MeshStandardMaterial({color:lc[i%5],emissive:lc[i%5],emissiveIntensity:1.4});lights.push(m);big.add(mesh(G.sph,m,[Math.sin(a)*r,y,Math.cos(a)*r],.06))}
+ if(!top)[[.5,.7,.4],[-.6,.6,.3],[.2,1.2,.6],[-.3,1.35,-.5],[.45,1.65,.2],[-.25,1.9,.3]].forEach((p,i)=>big.add(mesh(G.sph,mat(["#e03131","#ffd43b","#4c6ef5"][i%3],{metalness:.5,roughness:.2}),p,.1)));
+ big.add(mesh(G.ico,mat("#ffd43b",{emissive:"#fab005",emissiveIntensity:1.6}),[0,2.45,0],[.24,.24,.1]));
+ bgAnim.push(t=>lights.forEach((m,i)=>m.emissiveIntensity=RM?1.2:.5+Math.max(0,Math.sin(t*3+i*1.3))*1.4));return big}
+function gifts(g,list){list.forEach(([c1,c2,x,z,s,r])=>{const b=new THREE.Group();b.position.set(x,0,z);b.rotation.y=r;b.add(mesh(G.box,mat(c1),[0,s/2,0],[s,s,s]),mesh(G.box,mat(c2),[0,s/2,0],[s*.2,s*1.02,s*1.02]),mesh(G.box,mat(c2),[0,s/2,0],[s*1.02,s*1.02,s*.2]));g.add(b)})}
 function cloud(x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);const m=mat("#ffffff",{roughness:1});[[0,0,0,.8],[.8,-.1,0,.6],[-.8,-.15,0,.55],[.3,.35,0,.55]].forEach(p=>g.add(mesh(G.sph,m,[p[0],p[1],p[2]],p[3])));return g}
 let shownBg=null;function useBg(k){k=BGS[k]?k:"stage";if(k!==shownBg){shownBg=k;setBg(k)}}
 function useCam(k,cut){const c=CAMS[k];if(c){camT.p.set(...c.p);camT.l.set(...c.l);if(cut){camera.position.copy(camT.p);camL.copy(camT.l)}}}
@@ -186,6 +243,57 @@ function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];const g=bgGroup=ne
    for(let y=1;y<h-.5;y+=1)for(const wx of[-.5,0,.5])b.add(mesh(G.box,mat("#fff3bf",{emissive:"#ffe066",emissiveIntensity:.6}),[wx,y,1.01],[.3,.4,.02]));g.add(b)}
   [[-5.2,-1.6],[5.2,-1.6]].forEach(p=>{const l=new THREE.Group();l.position.set(p[0],0,p[1]);l.add(mesh(G.cyl,mat("#343a40"),[0,1.3,0],[.06,2.6,.06]),mesh(G.sph,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1.4}),[0,2.7,0],.2));g.add(l)});
   g.add(tree(-4,-4,.8),tree(4.2,-4.2,.9));}
+ if(k==="winter"){scene.background=skyTex("#0b1338","#3b5bdb");scene.fog=new THREE.Fog("#2f3f8f",18,42);const sn=mat("#f1f3f5",{roughness:.95});
+  g.add(ground(6.4,"#f8f9fa"),mesh(G.sph,mat("#dbe4ff",{roughness:1}),[0,-30,-38],[60,34,20]),mesh(G.sph,sn,[-10,-1,-12],[6,3,4]),mesh(G.sph,sn,[10,-1.2,-11],[7,3,4]));
+  const sg=new THREE.BufferGeometry(),n=500,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(45+Math.random()*10);v.y=Math.abs(v.y)+6;pos.set([v.x,v.y,v.z],i*3)}
+  sg.setAttribute("position",new THREE.BufferAttribute(pos,3));g.add(new THREE.Points(sg,new THREE.PointsMaterial({color:"#ffffff",size:.16})));
+  g.add(mesh(G.sph,mat("#fff9db",{emissive:"#ffe066",emissiveIntensity:1.3}),[-10,11,-22],1.5));
+  /* велика ялинка з гірляндою, що мерехтить */
+  g.add(xmasFir(-4.4,-3.4,1.7,sn));
+  gifts(g,[["#e03131","#ffd43b",-3.2,-2.5,.5,.3],["#4c6ef5","#ffffff",-3.6,-1.9,.38,-.4],["#40c057","#e03131",-5.4,-2.2,.45,.6],["#ffd43b","#e03131",-2.7,-3.2,.34,.1]]);
+  const sm=build("snowman").root;sm.position.set(4.6,0,-3);sm.rotation.y=-.5;sm.scale.setScalar(1.1);g.add(sm);
+  [[-8,-8,1.3],[-6.5,-10,1],[7,-8.5,1.2],[9,-7,.9],[2.5,-10,1.1],[-1.5,-11,1.4]].forEach(([x,z,s])=>{const f=new THREE.Group();f.position.set(x,0,z);f.scale.setScalar(s);[[.9,0,1.2],[.7,.7,1],[.5,1.3,.8]].forEach(([r,y,h])=>f.add(mesh(G.cone,mat("#1f6f3a"),[0,y+h/2,0],[r,h,r]),mesh(G.cone,sn,[0,y+h*.97,0],[r*.3,h*.25,r*.3])));g.add(f)});
+  const roof=new THREE.ConeGeometry(1,1,4);[[4.5,-9,"#f783ac"],[-3.6,-9.5,"#ffa94d"]].forEach(([x,z,c])=>{const h=new THREE.Group();h.position.set(x,0,z);h.add(mesh(G.box,mat(c),[0,1,0],[2.4,2,2]),mesh(roof,sn,[0,2.6,0],[1.9,1.2,1.9],[0,Math.PI/4,0]),mesh(G.box,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1}),[-.5,1.1,1.01],[.5,.55,.02]),mesh(G.box,mat("#fff3bf",{emissive:"#ffd43b",emissiveIntensity:1}),[.5,1.1,1.01],[.5,.55,.02]),mesh(G.box,mat("#7c4a1e"),[0,.45,1.01],[.45,.9,.02]));g.add(h)});
+  /* сніг, що падає */
+  const fc=document.createElement("canvas");fc.width=fc.height=32;const fx=fc.getContext("2d"),fg=fx.createRadialGradient(16,16,1,16,16,15);fg.addColorStop(0,"rgba(255,255,255,1)");fg.addColorStop(1,"rgba(255,255,255,0)");fx.fillStyle=fg;fx.fillRect(0,0,32,32);
+  const N=700,fp=new Float32Array(N*3),sp=new Float32Array(N);for(let i=0;i<N;i++){fp.set([(Math.random()-.5)*30,Math.random()*14,-16+Math.random()*24],i*3);sp[i]=.012+Math.random()*.02}
+  const fl=new THREE.BufferGeometry();fl.setAttribute("position",new THREE.BufferAttribute(fp,3));const snow=new THREE.Points(fl,new THREE.PointsMaterial({map:new THREE.CanvasTexture(fc),size:.16,transparent:true,depthWrite:false}));g.add(snow);
+  if(!RM)bgAnim.push(t=>{for(let i=0;i<N;i++){fp[i*3+1]-=sp[i];fp[i*3]+=Math.sin(t+i)*.004;if(fp[i*3+1]<0)fp[i*3+1]=14}fl.attributes.position.needsUpdate=true});}
+ if(k==="xroom"){scene.background=skyTex("#3b1f2b","#1a0f14");
+  /* підлога, килим, стіни */
+  g.add(mesh(G.box,mat("#b07a4f",{roughness:.9}),[0,-.25,0],[16.4,.5,12.6]));for(let i=-7.6;i<=7.6;i+=.8)g.add(mesh(G.box,mat("#8d5524",{roughness:.8}),[i,.005,0],[.03,.01,12.6]));
+  g.add(mesh(G.circ,mat("#c92a2a",{roughness:1}),[0,.02,.4],[3.4,2.4,1],[-Math.PI/2,0,0]),mesh(G.tor,mat("#ffd43b",{roughness:.9}),[0,.025,.4],[3.15,2.2,.12],[-Math.PI/2,0,0]));
+  const wl=mat("#5b3cc4",{roughness:.95}),wl2=mat("#6b4fd6",{roughness:.95});
+  g.add(mesh(G.box,wl,[0,4.5,-6.2],[18,9,.3]),mesh(G.box,wl,[-8.2,4.5,0],[.3,9,13]),mesh(G.box,wl,[8.2,4.5,0],[.3,9,13]));
+  for(let x=-8;x<=8;x+=1.2)g.add(mesh(G.box,wl2,[x,4.5,-6.04],[.35,9,.02]));
+  g.add(mesh(G.box,mat("#f1f3f5"),[0,.25,-6.02],[18,.5,.08]),mesh(G.box,mat("#f1f3f5"),[-8.03,.25,0],[.08,.5,13]),mesh(G.box,mat("#f1f3f5"),[8.03,.25,0],[.08,.5,13]));
+  /* камін з вогнем і панчохами */
+  const fp=new THREE.Group();fp.position.set(1.8,0,-5.6);const brick=mat("#a63d40",{roughness:.95});
+  fp.add(mesh(G.box,brick,[0,1.3,0],[3.6,2.6,.9]),mesh(G.box,mat("#1b1e28"),[0,.85,.42],[2,1.5,.12]),mesh(G.box,mat("#f1f3f5"),[0,2.7,.1],[4,.25,1.2]));
+  for(let y=.3;y<2.6;y+=.35)fp.add(mesh(G.box,mat("#c2585b"),[0,y,.455],[3.6,.03,.01]));
+  const fire=[];[[-.3,"#ff922b",.9],[.25,"#fd7e14",.8],[0,"#ffd43b",1.05]].forEach(([x,c,h])=>{const m=mesh(G.cone,mat(c,{emissive:c,emissiveIntensity:1.8}),[x,.25+h/2,.3],[.28,h,.2]);fp.add(m);fire.push(m)});
+  fp.add(mesh(G.cyl,mat("#6b4423"),[0,.18,.3],[.1,1.4,.1],[0,0,Math.PI/2]));
+  const fl=new THREE.PointLight("#ff922b",6,9);fl.position.set(0,1,1.2);fp.add(fl);
+  bgAnim.push(t=>{fire.forEach((m,i)=>{m.scale.y=(RM?1:1+Math.sin(t*9+i*2)*.18)*[.9,.8,1.05][i];m.scale.x=.28*(RM?1:1+Math.sin(t*7+i)*.1)});fl.intensity=RM?6:5+Math.sin(t*11)*1.2});
+  [-1.2,0,1.2].forEach((x,i)=>{const st=new THREE.Group();st.position.set(x,2.35,.62);st.add(mesh(G.box,mat(["#e03131","#2f9e44","#e03131"][i]),[0,-.3,0],[.32,.55,.12]),mesh(G.box,mat(["#e03131","#2f9e44","#e03131"][i]),[.1,-.58,0],[.45,.18,.12]),mesh(G.box,mat("#ffffff",{roughness:1}),[0,0,0],[.38,.14,.16]));fp.add(st)});
+  [[-1.4,"#ffd43b"],[1.4,"#ffd43b"]].forEach(([x,c])=>{fp.add(mesh(G.cyl,mat("#ffffff"),[x,3.05,.1],[.08,.45,.08]),mesh(G.sph,mat(c,{emissive:"#ffa94d",emissiveIntensity:2}),[x,3.35,.1],[.06,.1,.06]))});
+  g.add(fp);
+  /* вікно, за яким падає сніг */
+  const win=new THREE.Group();win.position.set(-2.6,3.6,-6.02);
+  win.add(mesh(G.box,mat("#16244f",{emissive:"#1c2d6b",emissiveIntensity:.6}),[0,0,0],[2.6,2.4,.05]),mesh(G.sph,mat("#fff9db",{emissive:"#ffe066",emissiveIntensity:1.2}),[.7,.6,.05],[.25,.25,.02]));
+  const wf=mat("#f8f9fa");win.add(mesh(G.box,wf,[0,0,.08],[2.8,.14,.1]),mesh(G.box,wf,[0,0,.08],[.14,2.6,.1]),mesh(G.box,wf,[0,1.25,.08],[2.8,.14,.1]),mesh(G.box,wf,[0,-1.25,.08],[2.9,.2,.3]),mesh(G.box,wf,[-1.35,0,.08],[.14,2.6,.1]),mesh(G.box,wf,[1.35,0,.08],[.14,2.6,.1]));
+  const flakes=[];for(let i=0;i<36;i++){const m=mesh(G.sph,mat("#ffffff",{emissive:"#ffffff",emissiveIntensity:.6}),[(Math.random()-.5)*2.4,(Math.random()-.5)*2.2,.04],.03);win.add(m);flakes.push([m,.004+Math.random()*.006])}
+  if(!RM)bgAnim.push(t=>flakes.forEach(([m,v],i)=>{m.position.y-=v;m.position.x+=Math.sin(t*2+i)*.002;if(m.position.y<-1.1)m.position.y=1.1}));
+  [-1,1].forEach(sd=>win.add(mesh(G.box,mat("#e03131",{roughness:.9}),[sd*1.75,-.1,.15],[.5,2.9,.08])));g.add(win);
+  /* гірлянда через стіну */
+  const gl=[],lc=["#ff6b6b","#ffd43b","#69db7c","#4dabf7","#f783ac"];for(let i=0;i<40;i++){const x=-7.6+i*.39,y=6.6-Math.abs(Math.sin(i/40*Math.PI*3))*.6;const m=new THREE.MeshStandardMaterial({color:lc[i%5],emissive:lc[i%5],emissiveIntensity:1.4});gl.push(m);g.add(mesh(G.sph,m,[x,y,-6],.08))}
+  bgAnim.push(t=>gl.forEach((m,i)=>m.emissiveIntensity=RM?1.2:.4+Math.max(0,Math.sin(t*2.5+i*.9))*1.6));
+  /* ялинка, подарунки, крісло, годинник */
+  g.add(xmasFir(-5.6,-4.2,1.9));
+  gifts(g,[["#e03131","#ffd43b",-4.3,-3.3,.55,.3],["#4c6ef5","#ffffff",-4.8,-2.6,.4,-.4],["#40c057","#e03131",-6.3,-2.8,.45,.6],["#ffd43b","#e03131",-3.8,-4,.36,.1],["#f783ac","#ffffff",-5.2,-3,.3,.8]]);
+  const ch=new THREE.Group();ch.position.set(5.6,0,-3);ch.rotation.y=-.6;const cm=mat("#2f9e44",{roughness:.9});ch.add(mesh(G.box,cm,[0,.55,0],[1.6,.5,1.3]),mesh(G.box,cm,[0,1.3,-.55],[1.6,1.3,.3]),mesh(G.box,cm,[-.75,.95,0],[.25,.5,1.3]),mesh(G.box,cm,[.75,.95,0],[.25,.5,1.3]),mesh(G.box,mat("#ffd43b"),[0,.88,.1],[.6,.15,.5]));g.add(ch);
+  const clk=new THREE.Group();clk.position.set(6.2,4.6,-6);clk.add(mesh(G.cyl,mat("#ffd43b",{metalness:.4,roughness:.3}),[0,0,0],[.7,.1,.7],[Math.PI/2,0,0]),mesh(G.cyl,mat("#ffffff"),[0,0,.06],[.6,.02,.6],[Math.PI/2,0,0]),mesh(G.box,mat("#1b1e28"),[0,.2,.09],[.05,.42,.02]),mesh(G.box,mat("#1b1e28"),[.03,.12,.1],[.04,.28,.02],[0,0,-.1]));g.add(clk);
+  const amb=new THREE.PointLight("#ffd8a8",3,14);amb.position.set(0,5,2);g.add(amb);}
  g.traverse(o=>{if(o.isMesh)o.userData.bg=1});
 }
 
@@ -298,11 +406,12 @@ const SONGS={
  fun:{bpm:124,sc:[0,2,4,5,7,9,11,12],mel:[0,2,4,2,5,4,2,0,4,5,7,5,4,2,1,0],bass:[0,0,3,4],w:"triangle"},
  space:{bpm:96,sc:[0,3,5,7,10,12,15],mel:[0,2,4,6,4,2,3,1,0,2,4,5,6,4,2,0],bass:[0,5,3,4],w:"sine"},
  calm:{bpm:80,sc:[0,2,4,7,9,12,14],mel:[2,4,3,1,0,1,2,4,5,4,2,1,0,-1,0,0],bass:[0,3,4,3],w:"sine"},
+ xmas:{bpm:126,root:196,bar:6,bell:1,sc:[0,2,3,5,7,8,10,12],mel:[2,-1,1,2,0,-1,2,-1,1,2,0,-1,4,-1,3,4,2,-1,4,-1,3,4,2,-1],bass:[0,0,4,0],w:"triangle"},
  epic:{bpm:132,sc:[0,2,3,5,7,8,10,12],mel:[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1],bass:[0,5,3,4],w:"square"}};
-function musicStart(){musicStop();if(D.music==="none")return;ac();const S=SONGS[D.music]||SONGS.fun,root=D.music==="space"?220:261.6,beat=60/S.bpm/2;let i=0,next=AC.currentTime+.06;
+function musicStart(){musicStop();if(D.music==="none")return;ac();const S=SONGS[D.music]||SONGS.fun,root=S.root||(D.music==="space"?220:261.6),bar=S.bar||4,beat=60/S.bpm/2;let i=0,next=AC.currentTime+.06;
  const f=st=>root*Math.pow(2,(S.sc[((st%S.sc.length)+S.sc.length)%S.sc.length]+12*Math.floor(st/S.sc.length))/12);
- musT=setInterval(()=>{while(next<AC.currentTime+.25){const m=S.mel[i%16];if(m>=0)note(f(m),next,beat*1.6,S.w,S.w==="square"?.06:.16);
-  if(i%4===0){note(f(S.bass[(i/4|0)%4])/2,next,beat*3.6,"triangle",.22)}if(i%2===1){const n=AC.createBufferSource(),b=AC.createBuffer(1,800,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<800;j++)d[j]=(Math.random()*2-1)*(1-j/800);n.buffer=b;const g=AC.createGain();g.gain.value=.05;n.connect(g).connect(musGain);n.start(next)}
+ musT=setInterval(()=>{while(next<AC.currentTime+.25){const m=S.mel[i%S.mel.length];if(m>=0){note(f(m),next,beat*1.6,S.w,S.w==="square"?.06:.16);if(S.bell)note(f(m)*2,next,beat*2.4,"sine",.06)}
+  if(i%bar===0){note(f(S.bass[(i/bar|0)%S.bass.length])/2,next,beat*bar*.9,"triangle",.22)}if(i%2===1){const n=AC.createBufferSource(),b=AC.createBuffer(1,800,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<800;j++)d[j]=(Math.random()*2-1)*(1-j/800);n.buffer=b;const g=AC.createGain();g.gain.value=.05;n.connect(g).connect(musGain);n.start(next)}
   i++;next+=beat}},60)}
 function musicStop(){clearInterval(musT);musT=null}
 
@@ -364,11 +473,16 @@ function drawActors(){const b=$("#actors");b.innerHTML=D.actors.map((a,i)=>`<but
  if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);save()}}
 function pickActor(){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв — досить для одного мультика!");return}
  const own=(D.heroes||[]).map(h=>`<button data-h="${h.id}"><img src="${h.img}" alt="" style="width:56px;height:56px;object-fit:contain">${esc(h.name)}</button>`).join("");
- dlg("Обери героя",`<div class="pick">${Object.entries(KINDS).filter(([k])=>k!=="hero").map(([k,v])=>`<button data-k="${k}"><i>${v.e}</i>${v.n}</button>`).join("")}</div>
+ const kb=f=>Object.entries(KINDS).filter(([k,v])=>k!=="hero"&&!v.x===!f).map(([k,v])=>`<button data-k="${k}"><i>${v.e}</i>${v.n}</button>`).join("");
+ dlg("Обери героя",`<div class="pick">${kb(0)}</div>
+ <h3 style="margin:6px 0 0;font:800 15px var(--f-body)">🎄 Новорічне</h3><div class="pick">${kb(1)}<button data-xmas="1"><i>✨</i>Новорічна сцена одразу</button></div>
  <h3 style="margin:6px 0 0;font:800 15px var(--f-body)">🎨 Мої герої</h3><div class="pick">${own}<button data-new="1"><i>➕</i>Намалювати нового</button></div>`,b=>{
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{addActor(x.dataset.k);closeDlg()});
   b.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>{addActor("hero",+x.dataset.h);closeDlg()});
-  b.querySelector("[data-new]").onclick=()=>{closeDlg();drawHero()}})}
+  b.querySelector("[data-new]").onclick=()=>{closeDlg();drawHero()};
+  b.querySelector("[data-xmas]").onclick=()=>{closeDlg();xmasSet()}})}
+/* готова новорічна сцена: фон, музика й святкові герої */
+function xmasSet(){touch();if(D.bg!=="xroom")D.bg="winter";L.bgs[D.bg]=1;useBg(D.bg);D.music="xmas";["fir","snowman","santa"].forEach(k=>{if(D.actors.length<8)addActor(k)});hud();drawScenes();save();chk();KIT.toast("🎄 Новорічна сцена готова! Склади героям програму й натисни ▶")}
 function addActor(k,hid){touch();const n=D.actors.length,slots=[[-2.6,0],[2.6,0],[0,-1.2],[-1.2,1.6],[1.4,1.6],[-4.2,-1],[4.2,-1],[0,2.4]],p=slots[n]||[0,0];
  const a={id:D.nid++,kind:k,hero:k==="hero"?(hid||(D.heroes[0]||{}).id):undefined,x:p[0],z:p[1],rot:p[0]>0?-Math.PI/2:Math.PI/2,scale:1,script:[],pose:"stand"};if(k==="ball")a.rot=Math.PI/2;
  D.actors.push(a);L.kinds[k]=1;sel=D.actors.length-1;syncActors();drawActors();drawScript();drawPoses();sfx("ding");save();chk();hint(mode==="fr"?"Постав героя → 📸 кадр → трохи посунь → ще кадр":"Склади для героя програму з блоків нижче й натисни ▶ Грати")}
@@ -628,6 +742,16 @@ const SETS={
   {bit:{say:"Якщо двоє героїв говорять одночасно, глядач краще розуміє діалог.",ok:false,why:"Репліки накладаються й губляться. У діалозі говорять по черзі: один каже — інший чекає (⏳)."},t:"У <b>🎚 Гучності</b> зроби музику <b>до 30 %</b>, щоб вона не заглушала голоси.",ok:()=>D.music!=="none"&&VOL().m<=30},
   {t:"<b>⏺ Зніми мультик</b> з 2+ сценами, назвою та ім'ям режисера.",ok:()=>!!L.recMeta&&L.recMeta.scenes>=2&&!!L.recMeta.title&&!!L.recMeta.author}]}
 };
+
+SETS.ny={name:"Новорічний мультик",cls:3,lvl:1,norm:15,story:"Зніми святковий мультик для рідних! Сніговик, Ялинка, Миколай та їхні друзі вже чекають на сцені. Склади їм програму, додай привітання й музику «Щедрик».",tasks:[
+  {t:"Обери новорічний фон: <b>🎄 Новорічна ніч</b> або <b>🏠 Святкова кімната</b> (кнопка 🌄 Фон).",hint:"Швидкий старт: ＋ Додати героя → ✨ Новорічна сцена одразу.",ok:()=>SCN().some(c=>XBG.includes(c.bg))},
+  {t:"Додай щонайменше <b>двох новорічних героїв</b>: ⛄ 🎄 🎅 🦌 🎁.",ok:()=>allA().filter(a=>(KINDS[a.kind]||{}).x).length>=2},
+  {t:"Новорічний герой <b>💃 танцює</b> кілька разів завдяки блоку <b>🔁 Повторити</b>. Натисни ▶ Грати.",hint:"💃 Танцювати, потім 🔁 Повторити 1 попер. блок × 3",ok:()=>R(r=>r.actors.some(a=>(KINDS[a.kind]||{}).x&&a.script.some(b=>b.a==="repeat")&&a.steps.filter(s=>s==="dance").length>=2))},
+  {t:"<b>Привітання</b>: герой каже святкову фразу — «З Новим роком», «Веселих свят», «З Різдвом» чи «Щедрий вечір».",ok:()=>allA().some(a=>saysOf(a).some(b=>/(нов\S* рок|різдв|свят|щедр|вітаю|микола)/i.test(b.t||"")))},
+  {bit:{say:"Мелодію «Щедрика» створив український композитор Микола Леонтович.",ok:true,why:"Так! Леонтович обробив народну щедрівку, а у світі ця мелодія відома як «Carol of the Bells»."},t:"Увімкни музику <b>🔔 Щедрик</b> (кнопка 🎵 Музика).",ok:()=>D.music==="xmas"},
+  {t:"Додай <b>другу сцену</b> (＋ Сцена) з іншим новорічним фоном: спершу надворі, потім удома.",ok:()=>{const S=SCN();return S.length>=2&&new Set(S.map(c=>c.bg).filter(b=>XBG.includes(b))).size>=2}},
+  {t:"<b>⏺ Зніми мультик</b> з назвою й музикою та збережи відео — подаруй рідним! 🎁",ok:()=>L.recorded>=1&&!!L.recMeta&&!!L.recMeta.title&&L.recMeta.music!=="none"}]};
+const XBG=["winter","xroom"];
 
 /* ---------- старт ---------- */
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();setup(k==="m4"?"fr":"dir")}

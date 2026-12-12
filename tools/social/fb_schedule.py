@@ -63,6 +63,7 @@ for p in posts:
     n = str(p["n"])
     t = dt.datetime.fromisoformat(p["at_kyiv"]).replace(tzinfo=KYIV)
     if t.year == 2026 and t.month == 12: t += shift
+    if t.year == 2026 and "--all" not in args: print(f"#{n:>2} {t:%d.%m} — пропускаю: грудень уже веде сесія соцмереж (12–27.12 у Планувальнику); --all, щоб примусово"); continue
     tag = f"#{n:>2} {t:%d.%m %H:%M} {p['type']:5} {p['media'].rsplit('/', 1)[1]}"
     if n in done: print(tag, "— уже заплановано", done[n]); continue
     if t < now + dt.timedelta(minutes=20): print(tag, "— час минув, пропускаю (запустіть із --start)"); continue

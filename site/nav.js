@@ -70,7 +70,7 @@
   ft.innerHTML='<div><a href="/pro-proekt/">Про проєкт</a><a href="/yak-korystuvatysia/">Як користуватися</a><a href="/vchyteliu/">Для вчителя</a><a href="/start/">Старт за 5 хвилин</a><a href="/konstruktor/">Конструктор уроку</a><a href="/vse/">Бібліотека</a><a href="/tema/">Теми</a><a href="/kody/">Усі коди</a><a href="/galereia/">Галерея робіт</a><a href="/dani/">Дані учнів</a><a href="#" onclick="UFBgo(\'bug\');return false">🐞 Повідомити про помилку</a><a href="#" onclick="UFBgo(\'idea\');return false">💡 Запропонувати ідею</a><a href="#" onclick="UFBgo(\'teacher\');return false">🍎 Відгук учителя</a><span class="sp"></span><span>urokinfo.com.ua · оновлено '+(isNaN(d)?"":d.toLocaleDateString("uk-UA"))+'</span></div><div class="ufd" style="font-size:13px;margin-top:6px">© urokinfo.com.ua · Незалежний освітній проєкт, не є офіційним продуктом видавництв шкільних підручників. <a href="/pro-proekt/#prava">Авторські права</a></div>';
   document.body.appendChild(ft);
   /* соцмережі: посилання лише тут (порожня адреса — кнопку не показуємо) */
-  var SO=[["fb","📘 Facebook","https://www.facebook.com/urokinfo","#1877f2"],["tg","✈️ Telegram","","#229ed9"],["yt","▶️ YouTube","","#ff0033"],["th","🧵 Threads","","#000"]].filter(function(x){return x[2]});
+  var SO=[["fb","📘 Facebook","https://www.facebook.com/urokinfo","#1466d6"],["tg","✈️ Telegram","","#229ed9"],["yt","▶️ YouTube","","#ff0033"],["th","🧵 Threads","","#000"]].filter(function(x){return x[2]});
   window.USOC=SO;
   if(SO.length){
    var sb=function(w){return SO.map(function(x){return '<a class="usb" data-s="'+x[0]+'" data-w="'+w+'" href="'+x[2]+'" target="_blank" rel="noopener" style="--sc:'+x[3]+'">'+x[1]+'</a>'}).join("")};

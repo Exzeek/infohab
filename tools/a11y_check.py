@@ -95,6 +95,42 @@ with sync_playwright() as p:
                 pg.evaluate(SUBMIT); pg.wait_for_timeout(1500); shot(pg, f"{env}-zdacha-{scheme}")
             except Exception as e:
                 rep.append(f"- ⚠ {env} [{scheme}]: {str(e)[:120]}")
+        for lu, nm in (("/a/12KHdEtH8MmaYzqGG2QhgG/", "urok-oranzh"), ("/a/64SZxGV7eRipMZJuDjTJNj/", "urok-kvest")):
+            try:  # урок: вкладка «Мій результат» — оцінка читається, кнопка «Надіслати вчителю» не закриває плитки
+                pg.goto(BASE + lu, wait_until="load"); pg.wait_for_timeout(1200)
+                pg.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const t=document.querySelector('[data-t=res]');if(t)t.click();const g=document.getElementById('rGrade');if(g)g.textContent='9'}")
+                pg.wait_for_timeout(600); pg.locator("#p-res .stats").scroll_into_view_if_needed(); pg.wait_for_timeout(700)
+                fab = pg.evaluate("()=>{const f=document.getElementById('jFab');return f?getComputedStyle(f).visibility:'none'}")
+                shot(pg, f"{nm}-rezultat-{scheme}")
+                v = run_axe(pg); total += sum(x["n"] for x in v)
+                rep.append(f"### Урок {nm}: результат — {scheme}: кнопка вчителю {fab}; " + ("✅" if not v else ", ".join(f"{x['id']}×{x['n']}" for x in v)))
+                for x in v:
+                    for t in x["t"]:
+                        rep.append(f"  - {x['id']}: `{t[:200]}`")
+            except Exception as e:
+                rep.append(f"- ⚠ урок {nm} [{scheme}]: {str(e)[:160]}")
+        try:  # перший візит у середовище: спершу вибір набору, екскурсія — лише після закриття вікна
+            c2 = b.new_context(viewport={"width": 400, "height": 860}, color_scheme=scheme, device_scale_factor=1.5, locale="uk-UA")
+            p2 = c2.new_page(); p2.goto(BASE + "/seredovyshcha/fizlab/?tour=1", wait_until="load"); p2.wait_for_timeout(2500)
+            st1 = p2.evaluate("()=>({sets:!!(document.getElementById('kSets')||{}).open,tour:!!document.querySelector('.ih-bub')})")
+            shot(p2, f"pershyi-vizyt-1-{scheme}")
+            p2.evaluate("()=>document.getElementById('kSets').close()"); p2.wait_for_timeout(2500)
+            st2 = p2.evaluate("()=>({sets:!!(document.getElementById('kSets')||{}).open,tour:!!document.querySelector('.ih-bub')})")
+            shot(p2, f"pershyi-vizyt-2-{scheme}")
+            rep.append(f"### Перший візит — {scheme}: через 2,5 с {st1}; після закриття наборів {st2}")
+            c2.close()
+        except Exception as e:
+            rep.append(f"- ⚠ перший візит [{scheme}]: {str(e)[:160]}")
+        try:  # МультСтудія без 3D: зрозуміле повідомлення замість чорної сцени
+            b2 = p.chromium.launch(args=["--disable-webgl", "--disable-3d-apis"])
+            c3 = b2.new_context(viewport={"width": 400, "height": 860}, color_scheme=scheme, device_scale_factor=1.5, locale="uk-UA")
+            p3 = c3.new_page(); p3.goto(BASE + "/seredovyshcha/multstudiia/", wait_until="load"); p3.wait_for_timeout(1500)
+            p3.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); p3.wait_for_timeout(300)
+            p3.locator("#screen").scroll_into_view_if_needed(); shot(p3, f"multstudiia-bez-3d-{scheme}")
+            rep.append(f"### МультСтудія без 3D — {scheme}: повідомлення {p3.evaluate('()=>!!document.querySelector(\'.no3d\')')}")
+            b2.close()
+        except Exception as e:
+            rep.append(f"- ⚠ МультСтудія без 3D [{scheme}]: {str(e)[:160]}")
         KS = {  # КодСтудія: готовий розв'язок → запуск → що зарахувалось
             "p1": "function setup(){createCanvas(400,400)}\nfunction draw(){background(255,250,230);noStroke();fill(220,30,40);circle(200,210,170);fill(0);circle(200,115,70);circle(160,180,26);circle(240,180,26);circle(165,245,26);circle(235,245,26);fill(47,91,234);rect(20,20,70,44);fill(255,176,32);triangle(320,64,384,64,352,12);for(let i=0;i<10;i++){fill(81,207,102);circle(25+i*39,375,22)}}",
             "p2": "let x=60,speed=4,n=0;\nfunction setup(){createCanvas(400,400)}\nfunction draw(){background(24,32,47);noStroke();fill(random(255),random(255),random(255));circle(x,200,60);x=x+speed;if(x>width||x<0){speed=-speed}\nfill(255);circle(mouseX,mouseY,30);textSize(22);text('Кліки: '+n,20,34)}\nfunction mousePressed(){n=n+1}",

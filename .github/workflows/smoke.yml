@@ -26,7 +26,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          A11Y_LOG_SHOTS: "rezultat|zdacha|zapusk|kodstudiia|istoriialab|hrafiky|sertyfikaty|ekskursiia|onovlennia|golovna"
+          A11Y_LOG_SHOTS: "pershyi|bez-3d|rezultat|zdacha|zapusk|kodstudiia|istoriialab|hrafiky|sertyfikaty|ekskursiia|onovlennia|golovna"
         run: python tools/a11y_check.py http://localhost:8765
       - name: Зберегти скриншоти й звіт
         if: always()

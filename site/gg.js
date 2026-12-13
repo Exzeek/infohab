@@ -36,7 +36,7 @@ function css(){if(document.getElementById("ggCss"))return;var s=document.createE
 ".gg-hbar{height:22px;border-radius:7px;background:var(--g-line);overflow:hidden}.gg-hbar i{display:block;height:100%;border-radius:7px;background:var(--g-acc);transition:width .5s}"+
 ".gg-hrow.me .gg-hbar i{background:#f59f00}.gg-hrow b{text-align:right;font-variant-numeric:tabular-nums}.gg-hcap{color:var(--g-mut);font-size:14px;margin-top:6px}"+
 /* здогадки */
-".gg-ded{text-align:left}.gg-ded .slot{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}.gg-ded label{font-weight:700}"+
+".gg-ded,.gg-ov .gg-card.gg-ded{text-align:left}.gg-ded .slot{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}.gg-ded label{font-weight:700}"+
 ".gg-ded select{font:600 15px Nunito,system-ui,sans-serif;padding:8px;border-radius:10px;border:2px solid var(--g-line);background:var(--g-bg);color:var(--g-ink);width:100%;max-width:100%}"+
 ".gg-ded select.ok{border-color:var(--g-ok)}.gg-ded .dots{display:flex;gap:6px;margin-top:8px}.gg-ded .dots i{width:16px;height:16px;border-radius:50%;background:var(--g-line)}.gg-ded .dots i.on{background:var(--g-ok)}"+
 /* бульбик */
@@ -211,7 +211,7 @@ function checkdoc(o){css();var i=0,score=0,ov=el("div","gg gg-ov");ov.setAttribu
     ov.innerHTML='<div class="gg-card" style="text-align:left;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">'+ic("magnifying-glass")+esc(String(o.title||"Перевір за списком").replace(/^🔍\s*/,""))+'</h3><span style="font-weight:800;color:var(--g-mut)">'+(i+1)+" з "+o.docs.length+"</span></div>"+
      (i===0&&o.intro?'<p style="margin:6px 0 0">'+esc(o.intro)+"</p>":"")+doc(d)+
      '<b>📋 Список перевірки — познач, що порушено:</b><div class="gg-rules" style="display:grid;gap:6px;margin:6px 0">'+d.rules.map(function(r,j){return'<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--g-line);border-radius:10px;cursor:pointer"><input type="checkbox" data-j="'+j+'" style="width:20px;height:20px;flex:none;margin-top:2px"><span>'+esc(r[0])+"</span></label>"}).join("")+"</div>"+
-     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gg-btn" data-v="ok">✅ Справжній</button><button type="button" class="gg-btn pr" data-v="bad">🛡️ Шахрайський</button><button type="button" class="gg-btn" data-v="close" style="margin-left:auto">Закрити</button></div><div class="gg-out" aria-live="polite"></div></div>';
+     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gg-btn" data-v="ok">✅ Справжній</button><button type="button" class="gg-btn" data-v="bad">🛡️ Шахрайський</button><button type="button" class="gg-btn" data-v="close" style="margin-left:auto">Закрити</button></div><div class="gg-out" aria-live="polite"></div></div>';
     var box=ov.querySelector(".gg-card");box.querySelector("[data-v=close]").onclick=function(){ov.remove()};
     [].forEach.call(box.querySelectorAll("[data-v=ok],[data-v=bad]"),function(b){b.onclick=function(){judge(d,b.dataset.v==="bad",box)}});
     setTimeout(function(){var c=box.querySelector("input");c&&c.focus()},50)}

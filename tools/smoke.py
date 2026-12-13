@@ -83,6 +83,19 @@ with sync_playwright() as p:
         for k in keys:
             visit(f"/seredovyshcha/{env}/?set={k}", f"середовище {env}?set={k}", 500)
 
+    # телефон (400px): SEO-блок для вчителя (section.envt) не стискає середовище — він у кінці .k-main
+    mob = b.new_page(viewport={"width": 400, "height": 800})
+    for env in envs:
+        try:
+            mob.goto(BASE + f"/seredovyshcha/{env}/", wait_until="load", timeout=30000)
+            mob.wait_for_timeout(400)
+            r = mob.evaluate("()=>{const m=document.querySelector('.k-main'),s=document.querySelector('section.envt');if(!m||!s)return null;return {h:Math.round(m.getBoundingClientRect().height),in:m.contains(s)}}")
+            if r and (not r["in"] or r["h"] < 200):
+                problems.append(f"середовище {env} на телефоні: середовище стиснуте до {r['h']}px текстом для вчителя")
+        except Exception as e:
+            problems.append(f"середовище {env} на телефоні: {str(e)[:60]}")
+    mob.close()
+
     # домашнє з терміном: Конструктор → Пульт → учень на /klas/ → «У журнал» → після терміну (Firebase підмінено)
     import smoke_hw
     smoke_hw.run(b, BASE, problems)

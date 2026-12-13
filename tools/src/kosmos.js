@@ -174,6 +174,7 @@ const tweens=[];
 function tween(dur,fn){ return new Promise(res=>{ tweens.push({t:0,dur:dur/speed(),fn,res}); }); }
 const wait=ms=>new Promise(r=>setTimeout(r,ms/speed()));
 let storm=0, stormT=0;
+const blk=n=>n+" "+(n%10===1&&n%100!==11?"блок":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"блоки":"блоків");
 let chal=false; /* необов'язковий виклик «вклади в найкоротшу кількість блоків» (GameGene: обмежений ресурс) */
 let last=performance.now();
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
@@ -248,9 +249,9 @@ function updCount(){ const n=count(prog); const lim=L?limitOf(L):Infinity; const
 function chalChip(){ let b=$("#chal"); const par=L&&L.sol&&!L.own&&mode!=="predict"?count(parse(L.sol)):0;
  if(!par){ if(b) b.hidden=true; return; }
  if(!b){ b=document.createElement("button"); b.type="button"; b.id="chal"; b.className="chal"; $("#cnt").after(b);
-  b.onclick=()=>{ if(running) return; chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${count(parse(L.sol))} блоків. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
+  b.onclick=()=>{ if(running) return; chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${blk(count(parse(L.sol)))}. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
  b.hidden=false; b.setAttribute("aria-pressed",chal?"true":"false"); b.title="Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.";
- b.textContent=chal?`🎯 Виклик: ≤ ${par} блоків ✓`:`🎯 Прийняти виклик: ≤ ${par} блоків`; }
+ b.textContent=chal?`🎯 Виклик: ≤ ${blk(par)} ✓`:`🎯 Прийняти виклик: ≤ ${blk(par)}`; }
 function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {list:x.b,idx:0} : {list:target.list,idx:target.idx+1}; renderScript(); SFX.click(); }
 function removeNode(x,list){ const i=list.indexOf(x); if(i>=0) list.splice(i,1); if(cursor&&cursor.list===list&&cursor.idx>i) cursor.idx--; }
 
@@ -367,7 +368,7 @@ function solLine(n,par){ let A=[]; const key="kos-sol-"+K+"-"+LI; try{ A=JSON.pa
  const jig=`<span aria-hidden="true" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;background:#5b3cc4;-webkit-mask:url(/site/img/gi/jigsaw-piece.svg) center/contain no-repeat;mask:url(/site/img/gi/jigsaw-piece.svg) center/contain no-repeat"></span> `;
  let t=jig+(A.length>1?(fresh?`Новий спосіб! Ти знайшов уже <b>${A.length}</b> ${A.length<5?"різні програми":"різних програм"} для цього рівня.`:`Цю програму ти вже знаходив. Різних способів у тебе: <b>${A.length}</b>.`):`Існує й інший шлях? Спробуй — кожна нова правильна програма рахується.`);
  if(chal){ if(n<=par){ let b=0; try{ b=+localStorage.getItem("kos-badge-thrifty")||0; localStorage.setItem("kos-badge-thrifty",b+1); }catch(e){} t+=`<br><span aria-hidden="true" style="display:inline-block;width:20px;height:20px;vertical-align:-4px;background:#e8590c;-webkit-mask:url(/site/img/gi/trophy.svg) center/contain no-repeat;mask:url(/site/img/gi/trophy.svg) center/contain no-repeat"></span> Виклик виконано! Значок «Ощадливий диспетчер» (уже ${b+1}).`; }
-  else t+=`<br>🎯 Виклик ще попереду: у тебе ${n} блоків, ціль — ${par}. Рівень однаково зараховано.`; }
+  else t+=`<br>🎯 Виклик ще попереду: у тебе ${blk(n)}, ціль — ${par}. Рівень однаково зараховано.`; }
  return `<p class="sols">${t}</p>`; }
 function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
@@ -421,7 +422,6 @@ function ownLevel(o,author){ return {n:cleanName(o.n),t:"build",d:o.d,m:o.m,sol:
 function ownCss(){ if($("#ownCss")) return; const st=document.createElement("style"); st.id="ownCss"; st.textContent=`.own{max-width:640px!important}.own .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}.own .tools button{min-width:0;padding:8px 10px}.own .tools button[aria-pressed=true]{outline:3px solid #ffb020;background:#fff4d6}
 .own .gr{display:grid;gap:3px;margin:8px auto;width:min(100%,460px)}.own .gr button{aspect-ratio:1;border:0;border-radius:8px;font-size:clamp(14px,4vw,24px);padding:0;min-width:0;min-height:0;background:#f3d9c4;cursor:pointer;line-height:1}.own .gr button.r{background:#8d6e63}.own .gr button:focus-visible{outline:3px solid #2f5bea}
 .own .sz{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:14px}.own input,.own select,.own textarea{font:inherit;padding:6px 8px;border:1px solid #dfe4ee;border-radius:10px;max-width:100%}.own .er{color:#c92a2a;font-weight:800;min-height:1.3em;font-size:14px}.own .lnk{width:100%;box-sizing:border-box;font-size:13px}`; document.head.appendChild(st); }
-const blk=n=>n+" "+(n%10===1&&n%100!==11?"блок":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"блоки":"блоків");
 const DARR={N:"⬆️",E:"➡️",S:"⬇️",W:"⬅️"};
 function ownEdit(){ if(running) return; ownCss(); const ov=$("#ov");
  let o=ls.get("kos-own",null); if(!o||!ownValid(o)&&!(o&&Array.isArray(o.m))) o={n:"",d:"E",m:["R.....","......","..##..","......","....cB"]};

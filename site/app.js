@@ -63,7 +63,7 @@ vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);document.add
 (function(){var GC_ON=true,GC="https://urokinfo.goatcounter.com/count";if(!GC_ON||window.__gc||!/urokinfo\.com\.ua$/.test(location.hostname))return;window.__gc=1;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter",GC);document.head.appendChild(s)})();
 (function(){if(document.getElementById("impJs"))return;var s=document.createElement("script");s.id="impJs";s.src="/site/impact.js";s.defer=true;document.head.appendChild(s)})();
 /* Ігрові механіки (словник-підказки, таємне голосування, Бульбик-чекпоінт) */
-(function(){if(window.GG||document.getElementById("ggJs"))return;var s=document.createElement("script");s.id="ggJs";s.src="/site/gg.js?v=1";s.defer=true;document.head.appendChild(s)})();
+(function(){if(window.GG||document.getElementById("ggJs"))return;var s=document.createElement("script");s.id="ggJs";s.src="/site/gg.js?v=2";s.defer=true;document.head.appendChild(s)})();
 (function(){if(!/^\/a\//.test(location.pathname)||document.getElementById("unxJs"))return;var s=document.createElement("script");s.id="unxJs";s.src="/site/next.js";s.defer=true;document.head.appendChild(s)})();
 (function(){if(window.LIVE||document.getElementById("liveJs"))return;var s=document.createElement("script");s.id="liveJs";s.src="/site/live.js";s.defer=true;document.head.appendChild(s)})();
 

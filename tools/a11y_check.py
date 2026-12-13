@@ -105,6 +105,10 @@ with sync_playwright() as p:
             try:
                 pg.goto(BASE + f"/seredovyshcha/kodstudiia/?set={setk}", wait_until="load"); pg.wait_for_timeout(900)
                 pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                cons = []
+                pg.on("console", lambda m: cons.append(f"{m.type}: {m.text}"[:200]))
+                pg.on("pageerror", lambda e: cons.append(f"pageerror: {e}"[:200]))
+                pg.evaluate("()=>{window.__dbg=[];addEventListener('message',e=>{try{__dbg.push(JSON.stringify(e.data).slice(0,180))}catch(x){}})}")
                 pg.evaluate("c=>{__KS.setCode(c);__KS.run()}", src); pg.wait_for_timeout(2500)
                 fr = pg.frame_locator("#stage iframe")
                 if setk == "t1" and fr.locator("#snd").is_visible():
@@ -118,6 +122,8 @@ with sync_playwright() as p:
                 pg.locator("#stage").scroll_into_view_if_needed(); shot(pg, f"kodstudiia-{setk}-{scheme}")
                 lg = pg.evaluate("()=>__KS.log()");
                 errs = pg.evaluate("()=>document.getElementById('errs').innerText")
+                if setk in ("p1", "p2"):
+                    print(f"KSDBG {setk} {scheme} msgs:", pg.evaluate("()=>__dbg.slice(-2)"), "console:", cons[-6:])
                 rep.append(f"### КодСтудія {setk} — {scheme}: зараховано {sorted(k for k, v in lg.items() if v)}; повідомлення: {errs[:160]!r}")
                 pg.evaluate(SUBMIT); pg.wait_for_timeout(1500); shot(pg, f"kodstudiia-{setk}-zdacha-{scheme}")
                 v = run_axe(pg); total += sum(x["n"] for x in v)

@@ -27,7 +27,6 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -35,7 +34,6 @@
   "name": "02d-uchen-rezultat-light",
   "ok": true,
   "err": [
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
@@ -57,19 +55,33 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
  {
-  "name": "internet-light",
-  "ok": false,
-  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('Перевір сайт').first()\n    - locator resolved to <button data-a=\"s\" type=\"button\" class=\"gg-chip\">🔍 Перевір сайт</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - e"
+  "name": "07a-internet-sait-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03a-internet-rozsliduvannia-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07b-poshta-lyst-light",
+  "ok": true,
+  "err": []
  },
  {
   "name": "poshta-light",
   "ok": false,
-  "why": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#ggChk')\n    - locator resolved to <button id=\"ggChk\" type=\"button\" title=\"Режим інспектора: звір лист зі списком правил\">🔍 Перевір лист</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled a"
+  "why": "locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.gg input[type=checkbox]').first()\n    - locator resolved to <input data-j=\"0\" type=\"checkbox\"/>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled a"
+ },
+ {
+  "name": "03c-kvest6133-ekran-light",
+  "ok": true,
+  "err": []
  },
  {
   "name": "03b-kvest6133-final-light",
@@ -82,9 +94,9 @@
   "err": []
  },
  {
-  "name": "kosmos-light",
-  "ok": false,
-  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chal')\n    - locator resolved to <button id=\"chal\" class=\"chal\" type=\"button\" aria-pressed=\"false\" title=\"Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.\">🎯 Прийняти виклик: ≤ 1 блоків</button>\n  - att"
+  "name": "08-kosmos-vyklyk-light",
+  "ok": true,
+  "err": []
  },
  {
   "name": "06-fortetsia-bos-light",
@@ -166,14 +178,29 @@
   ]
  },
  {
-  "name": "internet-dark",
-  "ok": false,
-  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('Перевір сайт').first()\n    - locator resolved to <button data-a=\"s\" type=\"button\" class=\"gg-chip\">🔍 Перевір сайт</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - e"
+  "name": "07a-internet-sait-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03a-internet-rozsliduvannia-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07b-poshta-lyst-dark",
+  "ok": true,
+  "err": []
  },
  {
   "name": "poshta-dark",
   "ok": false,
-  "why": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#ggChk')\n    - locator resolved to <button id=\"ggChk\" type=\"button\" title=\"Режим інспектора: звір лист зі списком правил\">🔍 Перевір лист</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled a"
+  "why": "locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.gg input[type=checkbox]').first()\n    - locator resolved to <input data-j=\"0\" type=\"checkbox\"/>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled a"
+ },
+ {
+  "name": "03c-kvest6133-ekran-dark",
+  "ok": true,
+  "err": []
  },
  {
   "name": "03b-kvest6133-final-dark",
@@ -186,9 +213,9 @@
   "err": []
  },
  {
-  "name": "kosmos-dark",
-  "ok": false,
-  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chal')\n    - locator resolved to <button id=\"chal\" class=\"chal\" type=\"button\" aria-pressed=\"false\" title=\"Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.\">🎯 Прийняти виклик: ≤ 1 блоків</button>\n  - att"
+  "name": "08-kosmos-vyklyk-dark",
+  "ok": true,
+  "err": []
  },
  {
   "name": "06-fortetsia-bos-dark",

@@ -14,7 +14,7 @@ BASE = (args[0] if args else "http://localhost:8765").rstrip("/")
 OUT = os.path.join(ROOT, "tools/out/a11y")
 os.makedirs(OUT, exist_ok=True)
 AXE = open(os.path.join(ROOT, "tools/vendor/axe.min.js"), encoding="utf-8").read()
-PAGES = ["/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/seredovyshcha/fizlab/", "/seredovyshcha/hralab/", "/vchyteliu/"]
+PAGES = ["/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/seredovyshcha/fizlab/", "/seredovyshcha/hralab/", "/seredovyshcha/kodstudiia/", "/seredovyshcha/istoriialab/", "/vchyteliu/"]
 for a in sys.argv[1:]:
     if a.startswith("--pages="):
         PAGES = [x for x in a.split("=", 1)[1].split(",") if x]
@@ -39,8 +39,14 @@ def run_axe(pg):
       return r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,n:v.nodes.length,t:v.nodes.slice(0,3).map(x=>x.target.join(' ')+' — '+(x.failureSummary||'').split('\\n').slice(1,2).join(''))}))}""")
 
 rep, total = [], 0
+LOGSHOTS = os.environ.get("A11Y_LOG_SHOTS", "")  # regex назв: такі скриншоти ще й друкуються в журнал CI (JPEG, base64)
 def shot(pg, name):
     pg.screenshot(path=os.path.join(OUT, name + ".png"), full_page=False)
+    if LOGSHOTS and __import__("re").search(LOGSHOTS, name):
+        import base64
+        b64 = base64.b64encode(pg.screenshot(type="jpeg", quality=55)).decode()
+        for i in range(0, len(b64), 6000):
+            print(f"@@SHOT {name} {i // 6000} {b64[i:i + 6000]}")
 
 def slug(u):
     return (u.strip("/").replace("/", "_") or "golovna")
@@ -89,6 +95,35 @@ with sync_playwright() as p:
                 pg.evaluate(SUBMIT); pg.wait_for_timeout(1500); shot(pg, f"{env}-zdacha-{scheme}")
             except Exception as e:
                 rep.append(f"- ⚠ {env} [{scheme}]: {str(e)[:120]}")
+        KS = {  # КодСтудія: готовий розв'язок → запуск → що зарахувалось
+            "p1": "function setup(){createCanvas(400,400)}\nfunction draw(){background(255,250,230);noStroke();fill(220,30,40);circle(200,210,170);fill(0);circle(200,115,70);circle(160,180,26);circle(240,180,26);circle(165,245,26);circle(235,245,26);fill(47,91,234);rect(20,20,70,44);fill(255,176,32);triangle(320,64,384,64,352,12);for(let i=0;i<10;i++){fill(81,207,102);circle(25+i*39,375,22)}}",
+            "p2": "let x=60,speed=4,n=0;\nfunction setup(){createCanvas(400,400)}\nfunction draw(){background(24,32,47);noStroke();fill(random(255),random(255),random(255));circle(x,200,60);x=x+speed;if(x>width||x<0){speed=-speed}\nfill(255);circle(mouseX,mouseY,30);textSize(22);text('Кліки: '+n,20,34)}\nfunction mousePressed(){n=n+1}",
+            "a1": '<a-sky color="#9bd3ff"></a-sky>\n<a-plane position="0 0 -4" rotation="-90 0 0" width="10" height="10" color="#7bc67e"></a-plane>\n<a-box position="-1 0.5 -3" color="#2f5bea" animation="property: rotation; to: 0 360 0; loop: true; dur: 4000"></a-box>\n<a-sphere position="0 1.2 -4" radius="0.6" color="#e03131"></a-sphere>\n<a-cylinder position="1.2 0.5 -3" radius="0.3" height="1" color="#ffb020"></a-cylinder>\n<a-entity position="2.5 0 -5"><a-cylinder position="0 0.5 0" radius="0.15" height="1" color="#8b5a2b"></a-cylinder><a-cone position="0 1.5 0" radius-bottom="0.7" height="1.4" color="#2b8a3e"></a-cone></a-entity>\n<a-torus position="-2.5 1 -5" radius="0.5" color="#c3a6ff"></a-torus>\n<a-cone position="-3 0.5 -3" radius-bottom="0.4" height="1" color="#ff8787"></a-cone>',
+            "t1": "const synth=new Tone.Synth().toDestination();const drum=new Tone.MembraneSynth().toDestination();const now=Tone.now();\nconst notes=['Bb4','A4','Bb4','G4','Bb4','A4','Bb4','G4'];const durs=['8n','16n','16n','8n'];\nfor(let i=0;i<notes.length;i++){synth.triggerAttackRelease(notes[i],durs[i%4],now+i*0.3)}\nfor(let i=0;i<4;i++){drum.triggerAttackRelease('C2','8n',now+i*0.6)}",
+        }
+        for setk, src in KS.items():
+            try:
+                pg.goto(BASE + f"/seredovyshcha/kodstudiia/?set={setk}", wait_until="load"); pg.wait_for_timeout(900)
+                pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                pg.evaluate("c=>{__KS.setCode(c);__KS.run()}", src); pg.wait_for_timeout(2500)
+                fr = pg.frame_locator("#stage iframe")
+                if setk == "t1" and fr.locator("#snd").is_visible():
+                    fr.locator("#snd").click(); pg.wait_for_timeout(1500)
+                if setk == "p2":
+                    box = pg.locator("#stage iframe").bounding_box()
+                    for i in range(12):
+                        pg.mouse.move(box["x"] + box["width"] * (0.2 + i * 0.05), box["y"] + box["height"] * 0.6); pg.wait_for_timeout(60)
+                    pg.mouse.click(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5); pg.wait_for_timeout(300)
+                    pg.mouse.click(box["x"] + box["width"] * 0.4, box["y"] + box["height"] * 0.5); pg.wait_for_timeout(1500)
+                pg.locator("#stage").scroll_into_view_if_needed(); shot(pg, f"kodstudiia-{setk}-{scheme}")
+                lg = pg.evaluate("()=>__KS.log()");
+                errs = pg.evaluate("()=>document.getElementById('errs').innerText")
+                rep.append(f"### КодСтудія {setk} — {scheme}: зараховано {sorted(k for k, v in lg.items() if v)}; повідомлення: {errs[:160]!r}")
+                pg.evaluate(SUBMIT); pg.wait_for_timeout(1500); shot(pg, f"kodstudiia-{setk}-zdacha-{scheme}")
+                v = run_axe(pg); total += sum(x["n"] for x in v)
+                rep.append(f"### КодСтудія {setk}: після здачі — {scheme}: " + ("✅" if not v else ", ".join(f"{x['id']}×{x['n']}" for x in v)))
+            except Exception as e:
+                rep.append(f"- ⚠ КодСтудія {setk} [{scheme}]: {str(e)[:160]}")
         try:  # Журнал: графіки класу
             pg.goto(BASE + "/zhurnal/", wait_until="load"); pg.wait_for_timeout(800)
             pg.click("#grB", timeout=5000); pg.wait_for_selector("#zcLine", timeout=8000); pg.wait_for_timeout(900)

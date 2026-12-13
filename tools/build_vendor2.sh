@@ -25,3 +25,12 @@ mkdir -p $V/anime $V/matter $V/kaplay
 cp $N/animejs/lib/anime.min.js $V/anime/ && cp $N/animejs/LICENSE.md $V/anime/LICENSE.md
 cp $N/matter-js/build/matter.min.js $V/matter/ && cp $N/matter-js/LICENSE $V/matter/LICENSE
 sed '/sourceMappingURL/d' $N/kaplay/dist/kaplay.js > $V/kaplay/kaplay.js && cp $N/kaplay/LICENSE.md $V/kaplay/LICENSE.md
+# --- Хвиля 3 (npm i p5@1.11.13 aframe@1.8.0 tone@15.1.22 inkjs@2.4.0) ---
+# p5.js (LGPL-2.1): незмінений файл + ліцензія; вихідний код — https://github.com/processing/p5.js/tree/v1.11.13
+mkdir -p $V/p5 $V/aframe $V/tone $V/inkjs
+sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/p5/lib/p5.min.js > $V/p5/p5.min.js && cp $N/p5/license.txt $V/p5/LICENSE.txt
+printf 'p5.js 1.11.13, LGPL-2.1. Файл не змінено (прибрано лише рядок sourceMappingURL).\nВихідний код: https://github.com/processing/p5.js/tree/v1.11.13\n' > $V/p5/SOURCE.txt
+sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/aframe/dist/aframe-v1.8.0.min.js > $V/aframe/aframe.min.js && cp $N/aframe/LICENSE $V/aframe/LICENSE
+sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/tone/build/Tone.js > $V/tone/Tone.js && cp $N/tone/LICENSE.md $V/tone/LICENSE.md && cp $N/tone/build/Tone.js.LICENSE.txt $V/tone/
+sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/inkjs/dist/ink-full.js > $V/inkjs/ink-full.js && cp $N/inkjs/LICENSE.md $V/inkjs/LICENSE.md
+ls -la $V/p5 $V/aframe $V/tone $V/inkjs

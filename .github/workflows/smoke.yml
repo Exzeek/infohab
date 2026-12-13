@@ -25,6 +25,8 @@ jobs:
       - name: Доступність і скриншоти (axe-core, 400px, світла й темна тема)
         if: always()
         continue-on-error: true
+        env:
+          A11Y_LOG_SHOTS: "rezultat|zdacha|zapusk|kodstudiia|istoriialab|hrafiky|sertyfikaty|ekskursiia|onovlennia|golovna"
         run: python tools/a11y_check.py http://localhost:8765
       - name: Зберегти скриншоти й звіт
         if: always()

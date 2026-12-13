@@ -1,0 +1,2 @@
+p5.js 1.11.13, LGPL-2.1. Файл не змінено (прибрано лише рядок sourceMappingURL).
+Вихідний код: https://github.com/processing/p5.js/tree/v1.11.13

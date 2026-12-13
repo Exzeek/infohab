@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ГраЛаб — гра за урок на JavaScript: персонаж, монетки, вороги</title>
+<meta name="description" content="Створи справжню гру за один урок: JavaScript і бібліотека KAPLAY, керування стрілками, монетки, рахунок, вороги й кінець гри. Перевірка завдань і підказки…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/hralab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ГраЛаб — гра за урок на JavaScript"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#364fc7;--bad-bg:#fbe7e5;--ok-bg:#e3f3e4}
+@media (prefers-color-scheme:dark){:root{--acc:#91a7ff;--bad-bg:#3a1f1d;--ok-bg:#1f3522}}
+.hl{padding:14px;display:grid;gap:12px;max-width:1100px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.hl{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 0 var(--line);min-width:0}
+.box h3{margin:0 0 8px;font:800 16px var(--f-display);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ed{border:2px solid var(--acc);border-radius:12px;overflow:hidden;background:#11141b}
+.ed textarea{width:100%;min-height:340px;border:0;background:#11141b;color:#e8ecf4;font:15px/1.5 var(--f-mono);padding:10px;resize:vertical;box-sizing:border-box}
+.ed .cm-editor{max-height:460px}.ed .cm-scroller{overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row button{min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.row button.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+@media (prefers-color-scheme:dark){.row button.pri{color:#0d1330}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font:700 16px var(--f-body);padding:16px}
+.pad{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.pad button{width:64px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:800 22px var(--f-body);box-shadow:0 3px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.errs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.errs:empty{display:none}
+.errs li{background:var(--bad-bg);color:var(--ink);border-left:5px solid var(--bad);border-radius:10px;padding:8px 10px;font:700 15px/1.4 var(--f-body)}
+.errs li.ok{background:var(--ok-bg);border-left-color:var(--ok)}
+.errs .ln{font:700 13px var(--f-mono);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin-right:6px}
+details.ref{margin-top:10px;font-size:15px}details.ref summary{font-weight:800;cursor:pointer;min-height:32px}
+details.ref code{font:14px var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+details.ref ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
+const START1=`// 🎮 ГраЛаб: змінюй код і натискай «▶ Запустити».
+// Гра вже знає: width(), height(), add(), pos(), rect(), color(), area(), body()
+
+setGravity(1600);
+
+// підлога
+add([rect(width(), 40), pos(0, height() - 40), area(), body({ isStatic: true }), color(47, 158, 79), "floor"]);
+
+// гравець — синій квадрат
+const player = add([rect(36, 36), pos(80, 200), area(), body(), color(47, 91, 234), "player"]);
+
+// керування стрілками
+onKeyDown("left", () => player.move(-260, 0));
+onKeyDown("right", () => player.move(260, 0));
+`;
+const START2=`// 🎮 ГраЛаб: рівень 2. Гра з монетками вже працює — додай ворога й кінець гри.
+setGravity(1600);
+let score = 0;
+
+add([rect(width(), 40), pos(0, height() - 40), area(), body({ isStatic: true }), color(47, 158, 79), "floor"]);
+const player = add([rect(36, 36), pos(80, 200), area(), body(), color(194, 37, 92), "player"]);
+const label = add([text("Монетки: 0", { size: 24 }), pos(16, 12), color(24, 32, 47)]);
+
+onKeyDown("left", () => player.move(-260, 0));
+onKeyDown("right", () => player.move(260, 0));
+onKeyPress("space", () => { if (player.isGrounded()) player.jump(640); });
+
+function coin() {
+  add([circle(12), pos(rand(40, width() - 40), rand(80, height() - 120)), area(), color(255, 176, 32), "coin"]);
+}
+coin(); coin(); coin();
+
+player.onCollide("coin", (c) => {
+  destroy(c);
+  score = score + 1;
+  label.text = "Монетки: " + score;
+  coin();
+});
+`;
+const SETS={
+ g1:{name:"Перша гра: монетки й рахунок",cls:8,lvl:2,norm:20,start:START1,story:"У тебе є гравець і підлога. За урок зроби з цього справжню гру: стрибок, монетки й рахунок на екрані. Кожну зміну перевіряй кнопкою «▶ Запустити».",
+  tasks:[{t:"Запусти гру й порухай гравця стрілками ← →.",hint:"На телефоні є кнопки під грою",ok:()=>!!D.log.moved},
+   {t:"Зміни <b>колір гравця</b>: <code>color(…)</code> з іншими числами.",ok:()=>!!D.log.recolor},
+   {t:"Додай <b>стрибок</b> на пробіл: <code>onKeyPress(\"space\", …)</code> і <code>player.jump()</code>.",hint:"if (player.isGrounded()) player.jump(640);",ok:()=>!!D.log.jump},
+   {t:"Додай <b>монетку</b> з тегом <code>\"coin\"</code>.",hint:"add([circle(12), pos(300, 200), area(), color(255,176,32), \"coin\"])",ok:()=>!!D.log.coin},
+   {t:"Монетка <b>зникає</b>, коли гравець її торкається: <code>player.onCollide(\"coin\", …)</code> і <code>destroy</code>.",ok:()=>!!D.log.collect},
+   {t:"Покажи <b>рахунок</b> на екрані: <code>text(…)</code>, і він зростає після кожної монетки.",hint:"label.text = \"Монетки: \" + score;",ok:()=>!!D.log.score},
+   {t:"Зіграй: збери <b>3 монетки</b> за один запуск.",ok:()=>!!D.log.three}]},
+ g2:{name:"Вороги й кінець гри",cls:9,lvl:3,norm:25,start:START2,story:"Монетки вже працюють. Тепер зроби гру складнішою: ворог, кінець гри з повідомленням і перезапуск.",
+  tasks:[{t:"Додай <b>ворога</b> з тегом <code>\"enemy\"</code>.",ok:()=>!!D.log.enemy},
+   {t:"Ворог <b>рухається сам</b>: <code>onUpdate</code> або <code>move</code> у властивостях.",hint:"enemy.onUpdate(() => enemy.move(-120, 0));",ok:()=>!!D.log.enemyMove},
+   {t:"Створи сцену кінця гри: <code>scene(\"lose\", …)</code> з текстом.",ok:()=>!!D.log.sceneLose},
+   {t:"Торкання ворога відкриває сцену кінця гри: <code>go(\"lose\")</code>.",ok:()=>!!D.log.goLose},
+   {t:"Перезапуск: у сцені кінця гри пробіл запускає гру знову.",hint:"scene(\"game\", …) і go(\"game\")",ok:()=>!!D.log.restart},
+   {t:"Вороги <b>з'являються самі</b> раз на кілька секунд: <code>loop(…)</code>.",ok:()=>!!D.log.loop}]}
+};
+let D,view=null,ta=null,frame=null,runId=0;
+
+/* ---------- що виконується в рамці (окреме походження, без доступу до сайту) ---------- */
+function srcdoc(code){const bg=matchMedia("(prefers-color-scheme:dark)").matches?"[26,31,42]":"[244,246,251]";
+ const pre=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:rgb(${bg.slice(1,-1)})}canvas{display:block}</style></head><body>
+<script src="${location.origin}/site/vendor/kaplay/kaplay.js"><\/script>
+<script>
+(function(){const ID=${runId},send=(t,d)=>parent.postMessage({hl:1,id:ID,t,d},"*");window.__send=send;
+window.addEventListener("error",e=>{send("err",{m:String(e.message||e.error||"помилка"),l:e.lineno||0});});
+if(typeof kaplay!=="function"){send("err",{m:"KAPLAY не завантажився",l:0});return}
+kaplay({width:640,height:360,letterbox:true,background:${bg},global:true,debug:false,focus:true,font:"sans-serif"});
+const tagsOf=c=>c.filter(x=>typeof x==="string");
+const wrap=(n,f)=>{const o=window[n];if(typeof o!=="function")return;window[n]=function(...a){let r;try{f(a)}catch(e){}r=o.apply(this,a);return r}};
+const oAdd=window.add;window.add=function(c,...r){const o=oAdd.call(this,c,...r);try{const tg=tagsOf(c||[]);const col=(c||[]).find(x=>x&&x.id==="color"),hasT=(c||[]).some(x=>x&&x.id==="text");
+ send("add",{tg,col:col&&col.color?[col.color.r,col.color.g,col.color.b]:null,txt:hasT,mv:(c||[]).some(x=>x&&x.id==="move")});
+ if(o&&o.onDestroy)o.onDestroy(()=>send("destroy",{tg}));
+ if(tg.includes("player")&&o.onUpdate){let x0=null;o.onUpdate(()=>{if(x0==null)x0=o.pos.x;else if(Math.abs(o.pos.x-x0)>30){send("moved",{});x0=1e9}})}
+ if(tg.includes("enemy")&&o.onUpdate){let p0=null,n=0;o.onUpdate(()=>{if(++n===3)p0=[o.pos.x,o.pos.y];if(n===40&&p0&&Math.hypot(o.pos.x-p0[0],o.pos.y-p0[1])>4)send("enemyMove",{})})}
+ if(hasT&&o.onUpdate){let t0=null;o.onUpdate(()=>{if(t0==null)t0=o.text;else if(o.text!==t0){send("text",{t:String(o.text).slice(0,40)});t0=o.text}})}
+ }catch(e){}return o};
+wrap("onKeyPress",a=>send("key",{k:String(a[0])}));wrap("scene",a=>send("scene",{n:String(a[0])}));wrap("go",a=>send("go",{n:String(a[0])}));wrap("loop",a=>send("loop",{s:+a[0]}));
+window.addEventListener("message",e=>{const m=e.data||{};if(!m.key)return;const k={left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",space:" "}[m.key];
+ const ev=new KeyboardEvent(m.down?"keydown":"keyup",{key:k,code:m.key==="space"?"Space":k,bubbles:true});const cv=document.querySelector("canvas");(cv||document).dispatchEvent(ev);});
+send("ready",{});
+})();
+<\/script>
+<script>
+`;const lines=pre.split("\n").length;return{html:pre+code+"\n<\/script><!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ГраЛаб — гра за урок на JavaScript для 8–9 класу</h1><p>Справжня гра в браузері на JavaScript і бібліотеці KAPLAY: керування, стрибок, монетки, рахунок, вороги, сцени й кінець гри. Помилки пояснюються українською.</p><p><b>Що всередині:</b> JavaScript і бібліотека KAPLAY: гравець, стрибок, монетки й рахунок, вороги, сцени й кінець гри. Гра працює в окремому віконці, підказки до помилок українською.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 8–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Гра запускається в окремому віконці без доступу до сайту, кнопки керування є й на телефоні. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/hralab/?set=g1">Перша гра: монетки й рахунок</a> <small>· 8 кл · код 8147</small></li><li><a href="/seredovyshcha/hralab/?set=g2">Вороги й кінець гри</a> <small>· 9 кл · код 9127</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>",off:lines-1}}
+
+/* ---------- підказки до помилок українською ---------- */
+function explain(m){let x;
+ if((x=m.match(/(\w+) is not defined/)))return`Невідома назва <b>${esc(x[1])}</b>. Перевір написання (великі й малі літери важливі) і чи створено її раніше.`;
+ if((x=m.match(/(\S+) is not a function/)))return`<b>${esc(x[1])}</b> — не команда. Можливо, помилка в назві або забуто дужки.`;
+ if(/Unexpected end of input/.test(m))return"Код обірвався: не вистачає закривної дужки <b>}</b> або <b>)</b>.";
+ if((x=m.match(/Unexpected token '?([^' ]+)'?/)))return`Зайвий або непотрібний знак <b>${esc(x[1])}</b>. Перевір дужки, коми й лапки поруч.`;
+ if(/Invalid or unexpected token/.test(m))return"Незакриті лапки або дивний символ. Перевір, щоб кожен текст був у парних лапках \"…\".";
+ if((x=m.match(/Cannot read propert(?:y|ies) of (undefined|null)/)))return"Звернення до того, чого ще немає (undefined). Перевір, чи створено об'єкт перед використанням.";
+ if((x=m.match(/Identifier '(\w+)' has already been declared/)))return`Назву <b>${esc(x[1])}</b> оголошено двічі. Залиш одне <code>const</code>/<code>let</code>.`;
+ return esc(m)}
+
+/* ---------- запуск ---------- */
+function code(){return view?view.state.doc.toString():ta.value}
+function saveCode(){D.code=code();KIT.store(D);KIT.touch()}
+function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";D.run={coins:0,score:0};
+ if(frame)frame.remove();frame=document.createElement("iframe");frame.title="Гра";frame.setAttribute("sandbox","allow-scripts");
+ const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);
+ frame.onload=()=>{try{frame.focus()}catch(e){}};D.log.ran=1;setTimeout(()=>{if(!$("#errs").children.length)$("#errs").innerHTML='<li class="ok">✓ Гра запущена. Клацни на гру й керуй стрілками або кнопками нижче.</li>'},900)}
+addEventListener("message",e=>{const m=e.data;if(!m||!m.hl||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const L=D.log,d=m.d||{};
+ if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`}
+ else if(m.t==="moved")L.moved=1;
+ else if(m.t==="add"){if(d.tg.includes("player")&&d.col&&String(d.col)!=="47,91,234")L.recolor=1;if(d.tg.includes("coin"))L.coin=1;if(d.tg.includes("enemy")){L.enemy=1;if(d.mv)L.enemyMove=1}}
+ else if(m.t==="enemyMove")L.enemyMove=1;
+ else if(m.t==="key"){if(/space|up/.test(d.k)&&/\.jump\s*\(/.test(D.code))L.jump=1}
+ else if(m.t==="destroy"&&d.tg.includes("coin")){D.run.coins++;if(/onCollide/.test(D.code))L.collect=1;if(D.run.coins>=3)L.three=1}
+ else if(m.t==="text"){if(/\d/.test(d.t)&&D.run.coins>0)L.score=1}
+ else if(m.t==="scene"){if(d.n==="lose")L.sceneLose=1}
+ else if(m.t==="go"){if(d.n==="lose")L.goLose=1;if(d.n!=="lose"&&L.goLose&&/scene\(\s*["']lose["'][\s\S]*go\(/.test(D.code))L.restart=1}
+ else if(m.t==="loop"&&/["']enemy["']/.test(D.code))L.loop=1;
+ KIT.store(D);KIT.refresh()});
+function pad(k,down){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({key:k,down},"*")}
+
+/* ---------- редактор: CodeMirror (JavaScript), без нього — звичайне поле ---------- */
+function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement("textarea");ta.value=D.code;ta.setAttribute("aria-label","Код гри (JavaScript)");ta.spellcheck=false;box.append(ta);ta.oninput=()=>{clearTimeout(ta._t);ta._t=setTimeout(saveCode,500)};
+ const go=()=>{const C=window.CM;if(!C||!C.javascript)return;const{EditorView,EditorState,keymap,lineNumbers,highlightActiveLine,history,defaultKeymap,historyKeymap,indentWithTab,StreamLanguage,syntaxHighlighting,HighlightStyle,bracketMatching,closeBrackets,closeBracketsKeymap,t}=C;
+  const hs=HighlightStyle.define([{tag:t.keyword,color:"#c3a6ff",fontWeight:"700"},{tag:[t.string,t.special(t.string)],color:"#8fdf93"},{tag:[t.number,t.bool,t.null],color:"#f7bd74"},{tag:[t.function(t.variableName),t.propertyName],color:"#6cc4ff"},{tag:t.comment,color:"#9aa4b6",fontStyle:"italic"},{tag:[t.operator,t.punctuation,t.variableName],color:"#e8ecf4"}]);
+  const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection":{backgroundColor:"#7d9bff55!important"}},{dark:true});
+  view=new EditorView({parent:box,doc:D.code,extensions:[lineNumbers(),highlightActiveLine(),history(),bracketMatching(),closeBrackets(),EditorView.lineWrapping,keymap.of([indentWithTab,...closeBracketsKeymap,...defaultKeymap,...historyKeymap,{key:"Mod-Enter",run:()=>{run();return true}}]),
+   StreamLanguage.define(C.javascript),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":"Код гри (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
+   EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none"};
+ if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror/cm.js";s.onload=go;document.head.append(s)}}
+
+KIT.start({id:"hralab",title:"ГраЛаб",sub:"гра за урок на JavaScript",cls:8,sets:SETS,onSet(k,fresh){
+ if(!$("#ed"))$("#app").innerHTML=`<div class="hl">
+  <div class="box"><h3>Код гри <span class="note" style="margin:0">Ctrl+Enter — запуск</span></h3><div class="ed" id="ed"></div>
+   <div class="row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="reset">↺ Початковий код</button></div>
+   <ul class="errs" id="errs" aria-live="polite"></ul>
+   <details class="ref"><summary>📘 Шпаргалка команд</summary><ul>
+    <li><code>add([...])</code> — створити об'єкт зі списку властивостей; рядок у лапках — тег: <code>"coin"</code></li>
+    <li><code>rect(ш, в)</code>, <code>circle(r)</code>, <code>text("…", { size: 24 })</code> — вигляд</li>
+    <li><code>pos(x, y)</code>, <code>color(r, g, b)</code>, <code>area()</code> — зіткнення, <code>body()</code> — падає й стрибає</li>
+    <li><code>onKeyDown("left", () =&gt; …)</code> — поки натиснуто; <code>onKeyPress("space", …)</code> — один раз</li>
+    <li><code>player.onCollide("coin", (c) =&gt; { destroy(c) })</code> — дотик до об'єкта з тегом</li>
+    <li><code>scene("lose", () =&gt; { … })</code>, <code>go("lose")</code> — сцени; <code>loop(2, () =&gt; …)</code> — раз на 2 с; <code>rand(a, b)</code> — випадкове число</li></ul></details></div>
+  <div class="box"><h3>Гра</h3><div class="stage" id="stage"><div class="ph">Натисни «▶ Запустити», і гра з'явиться тут.</div></div>
+   <div class="pad" aria-label="Кнопки керування для телефона"><button type="button" data-k="left" aria-label="Ліворуч">◀</button><button type="button" data-k="space" aria-label="Стрибок">⤒</button><button type="button" data-k="right" aria-label="Праворуч">▶</button></div>
+   <p class="note">Гра працює в окремому віконці без доступу до сайту. Бібліотека KAPLAY (MIT).</p></div></div>`;
+ const d=!fresh&&KIT.load(null);D=d||{code:SETS[k].start,log:{}};D.log=D.log||{};if(!d)KIT.store(D);
+ if(frame){frame.remove();frame=null}$("#stage .ph").hidden=false;$("#errs").innerHTML="";view=null;editor();
+ $("#go").onclick=run;$("#reset").onclick=()=>{if(!confirm("Повернути початковий код? Твої зміни зникнуть."))return;D.code=SETS[KIT.set].start;KIT.store(D);view=null;editor()};
+ document.querySelectorAll(".pad button").forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();pad(k,true)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>pad(k,false)})}});
+</script>
+</body></html>

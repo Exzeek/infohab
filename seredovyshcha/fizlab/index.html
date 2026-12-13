@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ФізЛаб — катапульта: змінні, повторення й умови на справжній…</title>
+<meta name="description" content="Склади програму для катапульти: кут, сила, повторення й умови «якщо недоліт — сильніше». Справжня фізика польоту, автоприціл і перевірка завдань. 5–6 клас.">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/fizlab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ФізЛаб — катапульта: змінні, повторення й умови"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#2f9e4f;--hit:#276b2b;--hit-bg:#e3f3e4;--mis:#b3261e;--mis-bg:#fbe7e5;--ov:#b45309;--ov-bg:#fdf0e1}
+@media (prefers-color-scheme:dark){:root{--acc:#5cc77a;--hit:#7fd283;--hit-bg:#1f3522;--mis:#ff8a80;--mis-bg:#3a1f1d;--ov:#f2b46b;--ov-bg:#3a2a17}}
+.fz{padding:14px;display:grid;gap:12px;max-width:980px;margin:0 auto}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
+.box h3{margin:0 0 8px;font:800 16px var(--f-display)}
+.fz-scene{padding:8px}.fz-scene canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--bg);touch-action:manipulation}
+.fz-hud{display:flex;gap:6px 14px;flex-wrap:wrap;font:700 14px var(--f-mono);color:var(--muted);padding:8px 4px 2px}.fz-hud b{color:var(--ink)}
+.fz-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fz-row button,.fz-pal button,.fz-row select{min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.fz-row button.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+@media (prefers-color-scheme:dark){.fz-row button.pri{color:#0d1a10}}
+.fz-row button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--surface))}
+.fz-row button:disabled{opacity:.55;cursor:not-allowed}
+.fz-row label{display:flex;gap:6px;align-items:center;font-weight:800}
+.fz-msg{min-height:26px;font:700 16px/1.4 var(--f-body);padding:8px 12px;border-radius:12px;border-left:5px solid transparent}
+.fz-msg:empty{display:none}.fz-msg.ok{background:var(--hit-bg);border-color:var(--hit);color:var(--ink)}.fz-msg.bad{background:var(--mis-bg);border-color:var(--mis);color:var(--ink)}.fz-msg.inf{background:color-mix(in srgb,var(--acc) 10%,var(--surface));border-color:var(--acc);color:var(--ink)}
+.fz-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}@media (max-width:760px){.fz-cols{grid-template-columns:1fr}}
+ol.pg{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:ln}
+ol.pg ol.pg{margin:6px 0 2px 10px;padding-left:10px;border-left:4px solid color-mix(in srgb,var(--acc) 55%,var(--line))}
+.cm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.cm.run{outline:3px solid #ffb020;outline-offset:1px}
+.cm .k{font:800 15px var(--f-body);white-space:nowrap}.cm .k.blk{color:var(--acc)}
+.cm input{width:64px;min-height:40px;font:700 16px var(--f-mono);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 6px}
+.cm select{min-height:40px;font:700 15px var(--f-body);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 6px}
+.cm .ctl{margin-left:auto;display:flex;gap:4px}
+.cm .ctl button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:800 15px var(--f-body);cursor:pointer}
+.cm .body{flex-basis:100%}
+.fz-pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.fz-pal button{box-shadow:none;padding:6px 10px;font-size:14px}
+.empty{color:var(--muted);font-size:15px;padding:6px 2px}
+ol.lg{margin:0;padding-left:26px;display:grid;gap:4px;max-height:300px;overflow:auto;font:600 15px/1.4 var(--f-body)}
+ol.lg li span{font-weight:800;border-radius:8px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.r-hit{background:var(--hit-bg);color:var(--hit)}.r-under,.r-miss{background:var(--mis-bg);color:var(--mis)}.r-over{background:var(--ov-bg);color:var(--ov)}
+.note{color:var(--muted);font-size:14px;margin:6px 0 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app"></main>
+<script src="../kit.js"></script><script src="/site/vendor/matter/matter.min.js"></script><script src="sim.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
+const NAMES={a:"кут",p:"сила"},RES={hit:"влучив",under:"недоліт",over:"переліт",miss:"промах"};
+const TG={near:280,mid:450,far:640},RND=[360,520,300,450,660,400,560,500];
+const OPS={set:"🎯 встановити",chg:"➕ змінити",shot:"🚀 постріл",rep:"🔁 повторити",if:"❓ якщо",stop:"⏹ зупинити програму"};
+const num=v=>String(v).replace(".",",");
+let D,fast=false,busy=false,trails=[],cur=null;
+
+const SETS={
+ f1:{name:"Постріл у ціль",cls:5,lvl:1,norm:10,ops:["set","shot"],tgt:"pick",story:"Катапульта на шкільному подвір'ї. Задай кут і силу, запусти програму й влуч у кошики на різній відстані. Журнал підкаже, на скільки метрів недоліт або переліт.",
+  prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:10},{op:"shot"}],
+  tasks:[{t:"Запусти програму: натисни <b>▶ Запустити</b>.",ok:()=>D.log.shots>=1},
+   {t:"Влучи в <b>близький</b> кошик (14 м).",hint:"Обери кошик над програмою, змінюй силу на 1–2",ok:()=>!!D.log.hit.near},
+   {t:"Влучи в <b>середній</b> кошик (22,5 м).",ok:()=>!!D.log.hit.mid},
+   {t:"Влучи в <b>далекий</b> кошик (32 м).",ok:()=>!!D.log.hit.far},
+   {t:"Влучи в середній кошик під кутом <b>30° або менше</b>.",ok:()=>!!D.log.lowMid},
+   {t:"Влучи в далекий кошик під кутом <b>60° або більше</b>: висока дуга.",ok:()=>!!D.log.highFar}]},
+ f2:{name:"Повторення: серія пострілів",cls:5,lvl:2,norm:12,ops:["set","chg","shot","rep"],tgt:520,story:"Кошик стоїть на 26 м. Не натискай «постріл» десять разів, а склади коротку програму з повторенням.",
+  prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:14},{op:"shot"}],
+  tasks:[{t:"Додай у програму команду <b>🔁 повторити</b>.",ok:()=>FSIM.has(D.prog,c=>c.op==="rep")},
+   {t:"Програма робить <b>5 пострілів</b> за один запуск.",ok:()=>!!D.log.rep5},
+   {t:"Серія: всередині повторення сила <b>зростає на 1</b>, і хоча б один постріл влучає.",hint:"повторити → постріл, змінити силу на 1",ok:()=>!!D.log.ser},
+   {t:"Влучи <b>3 рази поспіль</b> за один запуск.",ok:()=>!!D.log.three},
+   {t:"Не більше <b>4 команд</b> у програмі, а пострілів за запуск — 6 або більше.",ok:()=>!!D.log.short}]},
+ f3:{name:"Автоприціл: якщо недоліт — сильніше",cls:6,lvl:3,norm:15,ops:["set","chg","shot","rep","if","stop"],tgt:"rnd",story:"Після кожного запуску кошик переїжджає. Навчи катапульту цілитися самій: стріляй у повторенні, а умови «якщо» хай виправляють силу.",
+  prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:10},{op:"shot"}],
+  tasks:[{t:"Постав <b>❓ якщо</b> всередину <b>🔁 повторити</b>.",ok:()=>FSIM.has(D.prog,c=>c.op==="if",true)},
+   {t:"Використай обидві умови: <b>недоліт</b> і <b>переліт</b>.",ok:()=>FSIM.has(D.prog,c=>c.op==="if"&&c.c==="under")&&FSIM.has(D.prog,c=>c.op==="if"&&c.c==="over")},
+   {t:"Програма сама влучила в кошик на <b>новому місці</b>.",ok:()=>Object.values(D.log.auto||{}).some(a=>a.length>=1)},
+   {t:"Автоприціл працює: <b>та сама програма</b> влучила в 3 різних місцях кошика.",ok:()=>Object.values(D.log.auto||{}).some(a=>a.length>=3)},
+   {t:"Після влучання програма <b>зупиняється</b>: влучання — останній постріл запуску.",hint:"якщо влучив → ⏹ зупинити програму",ok:()=>!!D.log.stopHit}]}
+};
+
+/* ---------- сцена ---------- */
+const cv=()=>$("#cv");
+function col(n,d){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}
+function tx(){const s=SETS[KIT.set];return s.tgt==="pick"?TG[D.tgt||"near"]:s.tgt==="rnd"?RND[(D.runs||0)%RND.length]:s.tgt}
+function draw(ball,a){const c=cv();if(!c)return;const g=c.getContext("2d"),W=FSIM.W,G=FSIM.G,X=tx(),acc=col("--acc","#2f9e4f"),ink=col("--ink","#18202f"),mut=col("--muted","#5b6578"),line=col("--line","#dfe4ee"),bg=col("--bg","#f4f6fb");
+ g.clearRect(0,0,W,420);g.fillStyle=bg;g.fillRect(0,0,W,420);
+ /* лінійка: кожні 5 м */
+ g.font="700 13px Nunito, sans-serif";g.textAlign="center";
+ for(let m=5;m*FSIM.SC<W;m+=5){const x=FSIM.CX+m*FSIM.SC;g.fillStyle=line;g.fillRect(x-1,G-6,2,6);g.fillStyle=mut;g.fillText(m+" м",x,G-10)}
+ g.fillStyle=line;g.fillRect(0,G,W,20);g.fillStyle=mut;g.fillRect(0,G,W,3);
+ /* сліди останніх пострілів */
+ trails.forEach((t,i)=>{g.strokeStyle=i===trails.length-1?acc:mut;g.globalAlpha=i===trails.length-1?.9:.35;g.setLineDash([4,6]);g.lineWidth=2;g.beginPath();t.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke()});
+ g.setLineDash([]);g.globalAlpha=1;
+ /* кошик */
+ const bw=FSIM.BW,bh=FSIM.BH;g.fillStyle=color_mix(acc);g.fillRect(X-bw/2,G-bh,bw,bh);g.fillStyle=acc;g.fillRect(X-bw/2-3,G-bh,6,bh);g.fillRect(X+bw/2-3,G-bh,6,bh);g.fillRect(X-bw/2,G-4,bw,4);
+ g.fillStyle=ink;g.font="800 14px Nunito, sans-serif";g.fillText("🧺 "+num(((X-FSIM.CX)/FSIM.SC).toFixed(1))+" м",X,G-bh-10);
+ /* катапульта */
+ const r=(a!=null?a:(cur?cur.a:45))*Math.PI/180;g.save();g.translate(FSIM.CX,FSIM.CY);g.rotate(-r);g.fillStyle=ink;g.beginPath();g.roundRect?g.roundRect(-6,-8,44,16,8):g.rect(-6,-8,44,16);g.fill();g.restore();
+ g.fillStyle=acc;g.beginPath();g.arc(FSIM.CX,FSIM.CY+6,16,Math.PI,0);g.fill();g.fillRect(FSIM.CX-22,FSIM.CY+6,44,G-FSIM.CY-6);
+ /* м'ячик-сонечко */
+ if(ball){const[x,y]=ball;g.fillStyle="#e03131";g.beginPath();g.arc(x,y,8,0,7);g.fill();g.strokeStyle="#222";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke();g.fillStyle="#222";[[-3.5,-2],[3.5,-2],[-3,3.5],[3,3.5]].forEach(([dx,dy])=>{g.beginPath();g.arc(x+dx,y+dy,1.6,0,7);g.fill()})}}
+function color_mix(h){return h.length===7?h+"22":h}
+function hud(s){$("#hud").innerHTML=`<span>кут <b>${s.a}°</b></span><span>сила <b>${s.p}</b></span><span>пострілів <b>${s.shots||0}</b></span><span>влучань <b>${s.hits||0}</b></span>`}
+
+function fire(a,p,s){return new Promise(ok=>{const X=tx(),r=FSIM.shot(a,p,X),P=r.path;cur={a};trails.push(P);if(trails.length>3)trails.shift();
+ const fin=()=>{draw(P[P.length-1],a);logShot(s,a,p,r);ok(r)};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){fin();return}
+ let i=0;const step=()=>{i+=fast?8:2;if(i>=P.length)return fin();const t=trails[trails.length-1];trails[trails.length-1]=P.slice(0,i);draw(P[i],a);trails[trails.length-1]=t;requestAnimationFrame(step)};step()})}
+function logShot(s,a,p,r){const li=document.createElement("li");const lbl=r.res==="hit"?"влучив 🎯":RES[r.res]+" "+num(r.d)+" м";
+ li.innerHTML=`кут ${a}°, сила ${p} → <span class="r-${r.res}">${lbl}</span>`;$("#lg").append(li);li.scrollIntoView({block:"nearest"});
+ cv().setAttribute("aria-label","Постріл "+s.shots+": "+lbl);hud(s)}
+
+/* ---------- програма ---------- */
+function at(path){let L=D.prog;for(const i of path.slice(0,-1))L=L[i].body;return[L,path[path.length-1]]}
+function mk(op){return op==="set"?{op,v:"p",n:10}:op==="chg"?{op,v:"p",n:1}:op==="rep"?{op,n:3,body:[{op:"shot"}]}:op==="if"?{op,c:"under",body:[{op:"chg",v:"p",n:1}]}:{op}}
+function ops(){return SETS[KIT.set].ops}
+function rowHTML(c,path){const P=path.join("."),vsel=`<select data-f="v" aria-label="Що змінити">${Object.entries(NAMES).map(([k,n])=>`<option value="${k}"${c.v===k?" selected":""}>${n}</option>`).join("")}</select>`;
+ let inner="";
+ if(c.op==="set")inner=`<span class="k">🎯 встановити</span>${vsel}<span class="k">=</span><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="Значення">`;
+ else if(c.op==="chg")inner=`<span class="k">➕ змінити</span>${vsel}<span class="k">на</span><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="На скільки (мінус — зменшити)">`;
+ else if(c.op==="shot")inner=`<span class="k">🚀 постріл</span>`;
+ else if(c.op==="stop")inner=`<span class="k">⏹ зупинити програму</span>`;
+ else if(c.op==="rep")inner=`<span class="k blk">🔁 повторити</span><input data-f="n" type="number" min="1" max="20" inputmode="numeric" value="${c.n}" aria-label="Скільки разів"><span class="k blk">разів:</span>`;
+ else if(c.op==="if")inner=`<span class="k blk">❓ якщо останній постріл —</span><select data-f="c" aria-label="Умова">${["under","over","hit","miss"].map(k=>`<option value="${k}"${c.c===k?" selected":""}>${RES[k]}</option>`).join("")}</select><span class="k blk">, то:</span>`;
+ const ctl=`<span class="ctl"><button type="button" data-a="up" aria-label="Вище">↑</button><button type="button" data-a="dn" aria-label="Нижче">↓</button><button type="button" data-a="del" aria-label="Видалити команду">✕</button></span>`;
+ const body=c.body?`<div class="body"><ol class="pg">${c.body.map((x,i)=>rowHTML(x,path.concat(i))).join("")}</ol><select data-a="addin" aria-label="Додати команду всередину"><option value="">＋ додати всередину…</option>${ops().map(o=>`<option value="${o}">${OPS[o]}</option>`).join("")}</select></div>`:"";
+ return`<li><div class="cm" data-p="${P}">${inner}${ctl}${body}</div></li>`}
+function renderProg(){$("#pg").innerHTML=D.prog.length?D.prog.map((c,i)=>rowHTML(c,[i])).join(""):'<li class="empty">Програма порожня. Додай команди кнопками нижче.</li>';
+ $("#pal").innerHTML=ops().map(o=>`<button type="button" data-add="${o}">${OPS[o]}</button>`).join("");
+ const S=SETS[KIT.set];$("#tgtW").hidden=S.tgt!=="pick";if(S.tgt==="pick")$("#tgt").value=D.tgt||"near";
+ $("#note").textContent=S.tgt==="rnd"?"Кошик переїжджає після кожного запуску. Зараз він на "+num(((tx()-FSIM.CX)/FSIM.SC).toFixed(1))+" м.":"Кут — від 5° до 85°, сила — від 1 до 30. Початок: кут 45°, сила 10.";
+ draw(null)}
+function save(){KIT.store(D);KIT.touch()}
+function edit(e){if(busy||KIT.frozen())return;const el=e.target,cm=el.closest(".cm");if(!cm)return;const path=cm.dataset.p.split(".").map(Number),[L,i]=at(path);
+ if(el.dataset.f){const f=el.dataset.f;L[i][f]=f==="n"?Math.round(+el.value||0):el.value;save();return}
+ if(el.dataset.a==="addin"&&el.value){L[i].body.push(mk(el.value));save();renderProg();return}
+ const a=el.dataset.a;if(!a)return;
+ if(a==="del")L.splice(i,1);else if(a==="up"&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==="dn"&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else return;save();renderProg()}
+function msg(t,k){const m=$("#msg");m.className="fz-msg "+(k||"inf");m.innerHTML=t}
+
+async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здано. Щоб стріляти знову, почни набір заново.","inf");return}
+ busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];
+ document.querySelectorAll(".cm.run").forEach(x=>x.classList.remove("run"));
+ let s;try{s=await FSIM.run(D.prog,fire,(st)=>hud(st))}catch(e){busy=false;$("#go").disabled=false;msg("⚠ Програма зламалася: "+esc(e.message||e),"bad");return}
+ D.runs=(D.runs||0)+1;const L=D.log;L.shots+=s.shots;
+ if(S.tgt==="pick"&&s.hits){const k=D.tgt||"near";L.hit[k]=1;if(k==="mid"&&s.seq.some((r,i)=>r==="hit"&&s.angles[i]<=30))L.lowMid=1;if(k==="far"&&s.seq.some((r,i)=>r==="hit"&&s.angles[i]>=60))L.highFar=1}
+ if(S.tgt===520){if(s.shots>=5&&FSIM.has(D.prog,c=>c.op==="rep"))L.rep5=1;
+  if(s.hits&&FSIM.has(D.prog,c=>c.op==="chg"&&c.v==="p"&&+c.n===1,true))L.ser=1;
+  if(/hit,hit,hit/.test(s.seq.join(",")))L.three=1;if(FSIM.count(D.prog)<=4&&s.shots>=6)L.short=1}
+ if(S.tgt==="rnd"&&s.hits&&FSIM.has(D.prog,c=>c.op==="if",true)){const h=FSIM.hash(D.prog);L.auto=L.auto||{};const a=L.auto[h]||(L.auto[h]=[]);if(!a.includes(X))a.push(X);
+  const ks=Object.keys(L.auto);if(ks.length>8)delete L.auto[ks[0]];
+  if(s.stopped&&s.seq[s.seq.length-1]==="hit")L.stopHit=1}
+ save();KIT.refresh();busy=false;$("#go").disabled=false;
+ const w=s.warn?" ⚠ "+esc(s.warn)+".":"";
+ if(!s.shots)msg("У програмі немає жодного пострілу. Додай 🚀 постріл."+w,"bad");
+ else if(s.hits)msg(`🎯 Влучань: ${s.hits} з ${s.shots}.${S.tgt==="rnd"?" Кошик переїде на нове місце.":""}${w}`,"ok");
+ else{const last=s.seq[s.seq.length-1];msg(`Влучань немає (${s.shots} пострілів). Останній — ${RES[last]}: ${last==="under"?"додай сили або зміни кут":"зменш силу"}.${w}`,"bad")}
+ if(S.tgt==="rnd")renderProg()}
+
+KIT.start({id:"fizlab",title:"ФізЛаб",sub:"катапульта: змінні, повторення, умови",cls:5,sets:SETS,onSet(k,fresh){
+ if(!$("#cv"))$("#app").innerHTML=`<div class="fz">
+  <div class="box fz-scene"><canvas id="cv" width="800" height="420" role="img" aria-label="Поле з катапультою й кошиком"></canvas><div class="fz-hud" id="hud"></div></div>
+  <div class="fz-row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="fast" aria-pressed="false">⏩ Швидко</button>
+   <label id="tgtW">Кошик <select id="tgt"><option value="near">близький · 14 м</option><option value="mid">середній · 22,5 м</option><option value="far">далекий · 32 м</option></select></label></div>
+  <div id="msg" class="fz-msg" role="status" aria-live="polite"></div>
+  <div class="fz-cols"><div class="box"><h3>Програма катапульти</h3><ol class="pg" id="pg"></ol><div class="fz-pal" id="pal"></div><p class="note" id="note"></p></div>
+   <div class="box"><h3>Журнал пострілів</h3><ol class="lg" id="lg"></ol></div></div></div>`;
+ const d=!fresh&&KIT.load(null);D=d||{prog:SETS[k].prog(),tgt:"near",runs:0,log:{shots:0,hit:{}}};D.log=D.log||{shots:0,hit:{}};D.log.hit=D.log.hit||{};if(!d)KIT.store(D);
+ trails=[];$("#lg").innerHTML="";$("#msg").className="fz-msg";$("#msg").textContent="";hud({a:45,p:10});renderProg();
+ $("#go").onclick=run;$("#fast").onclick=e=>{fast=!fast;e.currentTarget.setAttribute("aria-pressed",fast)};
+ $("#tgt").onchange=e=>{D.tgt=e.target.value;save();renderProg()};
+ $("#pal").onclick=e=>{const b=e.target.closest("[data-add]");if(!b||busy||KIT.frozen())return;D.prog.push(mk(b.dataset.add));save();renderProg()};
+ $("#pg").onclick=edit;$("#pg").onchange=edit;
+ if(!window.__fzR){window.__fzR=1;addEventListener("resize",()=>draw(null))}}});
+</script>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ФізЛаб — катапульта: повторення й умови на справжній фізиці, 5–6 клас</h1><p>Учні складають програму для катапульти з команд: кут, сила, постріл, повторення, «якщо недоліт — сильніше». Фізика польоту справжня, журнал показує недоліт або переліт у метрах.</p><p><b>Що всередині:</b> Програма для катапульти: кут, сила, повторення й умови «якщо недоліт — сильніше». Справжня фізика польоту, журнал недольотів і автоприціл.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 5–6 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Три набори: постріл у ціль, серія пострілів із повторенням і автоприціл, що сам знаходить кошик на новому місці. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/fizlab/?set=f1">Постріл у ціль</a> <small>· 5 кл · код 5146</small></li><li><a href="/seredovyshcha/fizlab/?set=f2">Повторення: серія пострілів</a> <small>· 5 кл · код 5147</small></li><li><a href="/seredovyshcha/fizlab/?set=f3">Автоприціл: якщо недоліт — сильніше</a> <small>· 6 кл · код 6134</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

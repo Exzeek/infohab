@@ -14,7 +14,7 @@ BASE = (args[0] if args else "http://localhost:8765").rstrip("/")
 OUT = os.path.join(ROOT, "tools/out/a11y")
 os.makedirs(OUT, exist_ok=True)
 AXE = open(os.path.join(ROOT, "tools/vendor/axe.min.js"), encoding="utf-8").read()
-PAGES = ["/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/vchyteliu/"]
+PAGES = ["/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/seredovyshcha/fizlab/", "/seredovyshcha/hralab/", "/vchyteliu/"]
 for a in sys.argv[1:]:
     if a.startswith("--pages="):
         PAGES = [x for x in a.split("=", 1)[1].split(",") if x]
@@ -77,6 +77,16 @@ with sync_playwright() as p:
             rep.append(f"### Результат у середовищі — {scheme}: " + ("✅" if not v else ", ".join(f"{x['id']}×{x['n']}" for x in v)))
         except Exception as e:
             rep.append(f"- ⚠ результат середовища [{scheme}]: {str(e)[:120]}")
+        for env, setk, sel, wait in (("fizlab", "f2", "#go", 7000), ("hralab", "g1", "#go", 3500)):
+            try:  # нові середовища: запуск програми → журнал/гра, потім здача → святкування
+                pg.goto(BASE + f"/seredovyshcha/{env}/?set={setk}", wait_until="load"); pg.wait_for_timeout(900)
+                pg.evaluate("()=>{const d=document.getElementById('kSets');if(d&&d.open)d.close()}")
+                pg.click(sel, timeout=5000); pg.wait_for_timeout(wait); shot(pg, f"{env}-zapusk-{scheme}")
+                v = run_axe(pg); total += sum(x["n"] for x in v)
+                rep.append(f"### {env}: після запуску — {scheme}: " + ("✅" if not v else ", ".join(f"{x['id']}×{x['n']}" for x in v)))
+                pg.click("#kSubmit", timeout=5000); pg.wait_for_timeout(700); shot(pg, f"{env}-zdacha-{scheme}")
+            except Exception as e:
+                rep.append(f"- ⚠ {env} [{scheme}]: {str(e)[:120]}")
         try:  # Журнал: графіки класу
             pg.goto(BASE + "/zhurnal/", wait_until="load"); pg.wait_for_timeout(800)
             pg.click("#grB", timeout=5000); pg.wait_for_selector("#zcLine", timeout=8000); pg.wait_for_timeout(900)

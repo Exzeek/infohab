@@ -48,7 +48,7 @@ for i in sorted(os.listdir('a')):
   arch=bool(studs) and all(x[1].get('kind')=='Архів' for x in studs)
   out[i]=dict(noindex=arch,title=title,desc=desc,name=name,lvl=lvl,url=f'{B}a/{i}/',_tl=[clean(x[1].get('label')) for x in studs if clean(x[1].get('label'))]+[clean(x[0]['title']) for x in studs])
 # власні назви сторінок, що ділять тему з іншим уроком (щоб не перейменовувати старий урок)
-OVR={'64SZxGV7eRipMZJuDjTJNj':'Справа про зниклу презентацію — квест, інформатика 6 клас'}
+OVR={'64SZxGV7eRipMZJuDjTJNj':'Справа про зниклу презентацію — квест, інформатика 6 клас','Jq8sRzY3mKcW5vT2nXe7Pd':'ШІ-детективи: справа про бота в масці — квест, інформатика 6 клас'}
 for i,t in OVR.items():
   if i in out: out[i]['title']=t
 import collections

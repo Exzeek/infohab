@@ -55,7 +55,7 @@ function send(kind,msg,src,line,col,stack){
   row.ts={".sv":"timestamp"};
   try{fetch(DB,{method:"POST",body:JSON.stringify(row),keepalive:true}).catch(function(){})}catch(e){}
 }
-window.addEventListener("error",function(e){
+function onErr(e){
   var t=e.target;
   if(t&&t!==window&&t.tagName){ /* файл не завантажився: лише наші скрипти й стилі */
     var u=t.src||t.href||"";
@@ -63,11 +63,16 @@ window.addEventListener("error",function(e){
     return;
   }
   send("js",e.message||(e.error&&e.error.message)||"",e.filename,e.lineno,e.colno,e.error&&e.error.stack);
-},true);
-window.addEventListener("unhandledrejection",function(e){
+}
+function onRej(e){
   var r=e.reason;if(r==null)return;
   send("promise",(r&&r.message)||String(r),"",0,0,r&&r.stack);
-});
+}
+window.addEventListener("error",onErr,true);
+window.addEventListener("unhandledrejection",onRej);
+/* помилки, що сталися ще до завантаження цього файлу: їх зберіг буфер #ihEq у <head> (tools/err_apply.py) */
+var early=window.__eq;window.__eq={length:99,push:function(){}};
+if(early&&early.forEach)early.forEach(function(e){try{e.type==="unhandledrejection"?onRej(e):onErr(e)}catch(x){}});
 /* сторінка відкрилась порожньою (як було з порожніми файлами під час викладення) або середовище стиснуте */
 function emptyCheck(){
   if(document.hidden)return;

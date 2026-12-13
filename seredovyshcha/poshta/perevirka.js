@@ -14,7 +14,7 @@ var LIST=[
   why:"Справжнє нагадування: шкільна адреса, звичайний термін, нічого не треба вводити чи відкривати.",
   rules:[["Адреса відправника — з домену самої організації",false,"library@shkola.ua — шкільна адреса."],["Немає поспіху й погроз",false,"термін названо спокійно."],["Посилання веде туди, куди написано",false,"посилань немає."],["Лист не просить пароль чи код",false,"не просить."]]}
 ];
-function go(){if(!window.GG||!GG.checkdoc){var s=document.createElement("script");s.src="/site/gg.js?v=1";s.onload=go;document.head.appendChild(s);return}
+function go(){if(!window.GG||!GG.checkdoc){var s=document.createElement("script");s.src="/site/gg.js?v=2";s.onload=go;document.head.appendChild(s);return}
  GG.checkdoc({title:"🔍 Перевір лист",intro:"Ти — інспектор пошти. Звір кожен лист зі списком правил, познач порушення й винеси вердикт.",docs:LIST,done:function(r){try{window.UE&&UE("ev-gg-checkdoc","poshta "+r.score+"/"+r.total)}catch(e){}}})}
 function btn(){var top=document.querySelector(".k-top");if(!top){return setTimeout(btn,400)}if(document.getElementById("ggChk"))return;
  var b=document.createElement("button");b.id="ggChk";b.type="button";b.textContent="🔍 Перевір лист";b.title="Режим інспектора: звір лист зі списком правил";

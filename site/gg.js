@@ -36,7 +36,7 @@ function css(){if(document.getElementById("ggCss"))return;var s=document.createE
 ".gg-hbar{height:22px;border-radius:7px;background:var(--g-line);overflow:hidden}.gg-hbar i{display:block;height:100%;border-radius:7px;background:var(--g-acc);transition:width .5s}"+
 ".gg-hrow.me .gg-hbar i{background:#f59f00}.gg-hrow b{text-align:right;font-variant-numeric:tabular-nums}.gg-hcap{color:var(--g-mut);font-size:14px;margin-top:6px}"+
 /* здогадки */
-".gg-ded .slot{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}.gg-ded label{font-weight:700}"+
+".gg-ded{text-align:left}.gg-ded .slot{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}.gg-ded label{font-weight:700}"+
 ".gg-ded select{font:600 15px Nunito,system-ui,sans-serif;padding:8px;border-radius:10px;border:2px solid var(--g-line);background:var(--g-bg);color:var(--g-ink);width:100%;max-width:100%}"+
 ".gg-ded select.ok{border-color:var(--g-ok)}.gg-ded .dots{display:flex;gap:6px;margin-top:8px}.gg-ded .dots i{width:16px;height:16px;border-radius:50%;background:var(--g-line)}.gg-ded .dots i.on{background:var(--g-ok)}"+
 /* бульбик */

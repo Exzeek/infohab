@@ -3,7 +3,7 @@
 
 1. `--ok` у світлій темі: #2e7d32 / #2f9e44 / #2b8a3e → #276b2b (контраст 5,65:1 замість 3,4–4,45).
 2. Текст кольором класу: `color:var(--c)` → `color:var(--c-text)`, де
-   `--c-text` = color-mix(--c 72%, #000) у світлій темі і сам `--c` у темній.
+   `--c-text` = color-mix(--c 72%, #000) у світлій темі і color-mix(--c 60%, #fff) у темній.
    Смуги, рамки й заливки лишаються на `--c`.
 """
 import os, re, sys
@@ -12,9 +12,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {".git", "node_modules", "tools", "media", "vendor"}
 OK_LIGHT = re.compile(r"--ok:\s*#(2e7d32|2f9e44|2b8a3e)\b", re.I)
 CTEXT_USE = re.compile(r"(?<![-\w])color:var\(--c\)")
-CTEXT_CSS = ('<style id="ds-ctext">*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}'
-             '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:var(--c)}}'
-             ':root[data-theme="dark"] *{--c-text:var(--c)}</style>')
+CTEXT_OLD = ('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:var(--c)}}'
+             ':root[data-theme="dark"] *{--c-text:var(--c)}')
+# у темній темі колір класу світлішає (60% кольору + 40% білого), щоб текст мав контраст ≥4,5:1 на темному тлі
+CTEXT_DARK = ('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}}'
+              ':root[data-theme="dark"] *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}')
+CTEXT_CSS = ('<style id="ds-ctext">*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}' + CTEXT_DARK + '</style>')
 
 
 def in_dark(s, pos):
@@ -44,6 +47,8 @@ def fix_ok(s):
 
 
 def fix_ctext(s):
+    if CTEXT_OLD in s:  # оновлення старого блоку (темна тема без підсвітлення)
+        s = s.replace(CTEXT_OLD, CTEXT_DARK)
     if not CTEXT_USE.search(s) or not re.search(r"--bg:\s*#f", s):
         return s
     def sub_style(m):

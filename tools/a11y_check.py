@@ -20,6 +20,8 @@ for a in sys.argv[1:]:
         PAGES = [x for x in a.split("=", 1)[1].split(",") if x]
 
 # тестовий журнал: 1 клас, 5 уроків, 6 учнів (лише для скриншотів, у браузері перевірки)
+SUBMIT = "()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const sd=document.querySelector('.k-side');if(sd)sd.classList.remove('min');const b=[...document.querySelectorAll('#kSubmit,#kRedo')].find(x=>!x.hidden);if(b)b.click();return !!b}"
+
 def demo_journal():
     now = time.time() * 1000
     names = ["Бондар Олег", "Ковальчук Марія", "Лисенко Іра", "Мельник Тарас", "Савчук Дарина", "Ткач Андрій"]
@@ -70,7 +72,7 @@ with sync_playwright() as p:
             pg.goto(BASE + "/seredovyshcha/tablytsi/", wait_until="load"); pg.wait_for_timeout(900)
             pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
             pg.evaluate("()=>{const d=document.getElementById('kSets');if(d&&d.open)d.close()}")
-            pg.click("#kSubmit", timeout=5000); pg.wait_for_timeout(1200)
+            pg.evaluate(SUBMIT); pg.wait_for_timeout(1200)
             pg.locator("#kRes").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
             shot(pg, f"rezultat-seredovyshcha-{scheme}")
             v = run_axe(pg); total += sum(x["n"] for x in v)
@@ -81,10 +83,10 @@ with sync_playwright() as p:
             try:  # нові середовища: запуск програми → журнал/гра, потім здача → святкування
                 pg.goto(BASE + f"/seredovyshcha/{env}/?set={setk}", wait_until="load"); pg.wait_for_timeout(900)
                 pg.evaluate("()=>{const d=document.getElementById('kSets');if(d&&d.open)d.close()}")
-                pg.click(sel, timeout=5000); pg.wait_for_timeout(wait); shot(pg, f"{env}-zapusk-{scheme}")
+                pg.evaluate(f"()=>document.querySelector('{sel}').click()"); pg.wait_for_timeout(wait); shot(pg, f"{env}-zapusk-{scheme}")
                 v = run_axe(pg); total += sum(x["n"] for x in v)
                 rep.append(f"### {env}: після запуску — {scheme}: " + ("✅" if not v else ", ".join(f"{x['id']}×{x['n']}" for x in v)))
-                pg.click("#kSubmit", timeout=5000); pg.wait_for_timeout(700); shot(pg, f"{env}-zdacha-{scheme}")
+                pg.evaluate(SUBMIT); pg.wait_for_timeout(1500); shot(pg, f"{env}-zdacha-{scheme}")
             except Exception as e:
                 rep.append(f"- ⚠ {env} [{scheme}]: {str(e)[:120]}")
         try:  # Журнал: графіки класу

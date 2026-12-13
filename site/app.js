@@ -113,3 +113,11 @@ var st=document.createElement("style");st.id="uA11y";st.textContent=
 (function(){function go(){var f=document.getElementById("jFab"),s=document.getElementById("sendbox");if(!f||!s||!("IntersectionObserver" in window))return;
 new IntersectionObserver(function(es){es.forEach(function(e){f.style.visibility=e.isIntersecting?"hidden":"";f.setAttribute("aria-hidden",e.isIntersecting?"true":"false")})}).observe(s)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+
+/* Редактор CodeMirror для полів Python і окремі бонус-завдання (Sortable / Mermaid / Blockly) — вантажимо лише там, де вони є */
+(function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname))return;
+ function add(src){var s=document.createElement("script");s.src=src;s.defer=true;document.body.appendChild(s)}
+ function go(){var h=document.documentElement.innerHTML;
+  if(h.indexOf('class:"pyed"')>=0||h.indexOf("pyed")>=0&&document.querySelector("textarea.pyed")||h.indexOf('id="code" class="ed"')>=0)add("/site/cm-py.js?v=1");
+  if(/\/a\/(Lt545dW26fMfAtE77xn2Zw|BthrPx2m7pB7yw56xBuZKz|1ezp2MoThUgCGzbrSCNRPf|HmaTwnuhJTRWrvV7fWCK9H|Np4ecwgvB8Y8UhuvHeDwjB)\//.test(location.pathname))add("/site/bonus.js?v=1")}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();

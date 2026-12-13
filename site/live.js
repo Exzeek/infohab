@@ -173,3 +173,5 @@ if(me()){
   document.addEventListener("visibilitychange",function(){if(!document.hidden){send(true);watchTask()}});
 }
 })();
+/* сигналізація поломок: технічні помилки → автору (site/err.js) */
+(function(){if(window.__ihErr||document.getElementById("errJs"))return;var s=document.createElement("script");s.id="errJs";s.src="/site/err.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();

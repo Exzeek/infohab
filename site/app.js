@@ -125,3 +125,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* ігровий шар (трек Бульбика, серія, XP, «Пропустити» в кожній вправі) — для всіх уроків з розминкою/вправами */
   if(document.getElementById("warmList")||document.getElementById("exList"))add("/site/gx.js?v=1")}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+/* сигналізація поломок: технічні помилки → автору (site/err.js) */
+(function(){if(window.__ihErr||document.getElementById("errJs"))return;var s=document.createElement("script");s.id="errJs";s.src="/site/err.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();

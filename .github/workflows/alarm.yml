@@ -1,0 +1,104 @@
+name: Сигналізація поломок
+# Що робить і як отримувати сповіщення — tools/README.md, розділ «Сигналізація поломок».
+on:
+  push:
+    branches: [main, claude/urokinfo-syhnalizatsiia]
+  schedule:
+    - cron: "40 4 * * *"     # живий сайт щоранку (06:40 за Києвом узимку)
+    - cron: "5 */3 * * *"    # помилки з браузерів кожні 3 години
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Перевірити саму сигналізацію на навмисно зламаній копії (лист прийде з позначкою «тест»)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+  actions: read
+concurrency:
+  group: alarm-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  live:
+    name: Живий сайт після викладення
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event.schedule == '40 4 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.test))
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Перевірити живий сайт
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/live_check.py https://urokinfo.com.ua --wait-deploy ${{ github.sha }} --report tools/out/alarm/report.md
+      - name: Сповістити про поломку
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/alarm_issue.py live fail tools/out/alarm/report.md
+      - name: Закрити тривогу, якщо все знову гаразд
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/alarm_issue.py live ok
+      - name: Зберегти звіт і скриншоти
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: syhnalizatsiia
+          path: tools/out/alarm/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  errors:
+    name: Помилки з браузерів учнів
+    if: github.event.schedule == '5 */3 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Зібрати й надіслати зведення
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/err_digest.py
+
+  selftest:
+    name: Перевірка самої сигналізації
+    if: (github.event_name == 'workflow_dispatch' && inputs.test) || github.ref == 'refs/heads/claude/urokinfo-syhnalizatsiia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Зламати копію й перевірити, що сигналізація це ловить
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALARM_TEST_ISSUE: "0"
+        run: python tools/alarm_selftest.py
+      - name: Зберегти звіт і скриншоти
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: syhnalizatsiia-test
+          path: tools/out/alarm/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -74,6 +74,25 @@
           }
         }
       }
+    },
+    "err": {
+      ".read": "auth != null",
+      ".indexOn": ["ts"],
+      "$id": {
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && !newData.exists() && data.child('ts').val() < now - 172800000)",
+        ".validate": "newData.hasChildren(['k', 'm', 'p', 'ts'])",
+        "k": { ".validate": "newData.isString() && newData.val().matches(/^(js|promise|res|empty)$/)" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 220" },
+        "p": { ".validate": "newData.isString() && newData.val().beginsWith('/') && newData.val().length <= 130" },
+        "s": { ".validate": "newData.isString() && newData.val().length <= 130" },
+        "st": { ".validate": "newData.isString() && newData.val().length <= 220" },
+        "l": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "c": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "b": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "w": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+        "ts": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

@@ -191,3 +191,5 @@ window.KIT={openSets:()=>openSets(),
 /* один H1 на сторінку: якщо є SEO-блок середовища (#envt-h), заголовок шапки стає звичайним текстом */
 (function(){function f(){if(!document.getElementById("envt-h"))return;document.querySelectorAll("h1.k-h1").forEach(function(h){var b=document.createElement("b");b.className="k-h1";b.textContent=h.textContent;h.replaceWith(b)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f()})();
+/* сигналізація поломок: технічні помилки → автору (site/err.js) */
+(function(){if(window.__ihErr||document.getElementById("errJs"))return;var s=document.createElement("script");s.id="errJs";s.src="/site/err.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();

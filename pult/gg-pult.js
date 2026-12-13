@@ -34,7 +34,7 @@ function paint(box){var S=stud(),L=[];try{L=T()}catch(e){}
 function drawVote(){var v=META&&META.vote;$("#ggVf").hidden=!!(v&&v.id);$("#ggVr").hidden=!(v&&v.id);if(!(v&&v.id))return;
   var S=stud(),got=S.filter(function(s){return s.vt&&s.vt.id===v.id});
   $("#ggVq").textContent=v.q;$("#ggVc").textContent="Проголосували: "+got.length+" з "+S.length+(v.rv?"":" · відповіді приховані, поки ви не відкриєте");
-  $("#ggReveal").hidden=!!v.rv;
+  $("#ggReveal").hidden=!!v.rv;$("#ggReveal").style.display=v.rv?"none":"";
   if(v.rv){var C=(v.o||[]).map(function(_,i){return got.filter(function(s){return +s.vt.a===i}).length});
     GG.hist($("#ggVh"),{bins:v.o.map(function(x,i){return[AB[i]+") "+x+(+v.a===i&&v.a!==""&&v.a!=null?" ✅":""),C[i]]}),cap:"Обговоріть: чому частина класу обрала інший варіант?"})}else $("#ggVh").innerHTML=""}
 $("#ggStart").onclick=function(){var q=$("#ggQ").value.trim(),O=[].map.call(document.querySelectorAll(".ggO"),function(x){return x.value.trim()}).filter(Boolean),a=document.querySelector("input[name=ggA]:checked");

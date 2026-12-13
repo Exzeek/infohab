@@ -87,6 +87,8 @@ function deduce(box,o){css();box.classList.add("gg","gg-ded","gg-card");var trie
     /* помилка стає підказкою: після 2-ї спроби показуємо, які саме вже правильні */
     if(tries>=2)sels.forEach(function(x,i){if(ok[i]){x.classList.add("ok")}});
     out.innerHTML='<div class="gg-res bad">🤔 Правильних: '+n+" з "+S.length+".<span>"+(tries>=2?"Зелена рамка — те, що вже правильно. Зміни решту.":"Не кажу, які саме, — перевір докази ще раз і зміни одну-дві здогадки.")+(tries>=3&&o.hint?" 💡 "+esc(o.hint):"")+"</span></div>"};
+  /* результат не ховається під плаваючою кнопкою внизу екрана */
+  box.querySelector("button").addEventListener("click",function(){setTimeout(function(){var r=out.firstChild;if(r&&r.scrollIntoView)r.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},30)});
   return box}
 
 /* ---------- 3. Бульбик: повернення до чекпоінта ----------
@@ -157,6 +159,8 @@ function openTip(btn,trail){css();var k=btn.getAttribute("data-gg"),g=G[k];if(!g
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".gg-term");if(b&&!(tip&&tip.contains(b))){e.preventDefault();openTip(b);return}if(tip&&!tip.contains(e.target))closeTip()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeTip()});
 /* позначити перше входження кожного терміна в тексті уроку */
+/* велика літера посеред речення — це ім'я (напр. «Слайдоїд»), а не термін */
+function capOk(t,i,s){var c=s.charAt(0);if(c===c.toLowerCase())return true;var pre=t.slice(0,i).replace(/[\s«"„(]+$/,"");return !pre||/[.!?…:]$/.test(pre)}
 function glossary(root){css();root=root||document.getElementById("app")||document.querySelector("#mission,main article,main")||null;if(!root||root.__gg)return;root.__gg=1;
   var used={},nodes=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||!n.nodeValue.trim())return 2;
     /* питання, варіанти відповідей і картки-визначення не чіпаємо: підказка не має видавати відповідь */
@@ -165,7 +169,8 @@ function glossary(root){css();root=root||document.getElementById("app")||documen
   while(w.nextNode())nodes.push(w.currentNode);
   var keys=Object.keys(G);
   while(nodes.length){var n=nodes.shift(),t=n.nodeValue,hit=null;
-    keys.forEach(function(k){if(used[k])return;var m=new RegExp("(^|[^а-яіїєґa-zА-ЯІЇЄҐ'])("+G[k][0]+")(?![а-яіїєґ])","i").exec(t);if(m&&(!hit||m.index+m[1].length<hit.i))hit={k:k,i:m.index+m[1].length,s:m[2]}});
+    keys.forEach(function(k){if(used[k])return;var re=new RegExp("(^|[^а-яіїєґa-zА-ЯІЇЄҐ'])("+G[k][0]+")(?![а-яіїєґ])","gi"),m;
+      while((m=re.exec(t))){var i=m.index+m[1].length;if(capOk(t,i,m[2])){if(!hit||i<hit.i)hit={k:k,i:i,s:m[2]};break}}});
     if(!hit)continue;used[hit.k]=1;var b=document.createElement("button");b.type="button";b.className="gg-term";b.setAttribute("data-gg",hit.k);b.title="Що таке «"+hit.k+"»?";b.textContent=hit.s;
     var after=n.splitText(hit.i);after.nodeValue=after.nodeValue.slice(hit.s.length);n.parentNode.insertBefore(b,after);if(after.nodeValue.trim())nodes.unshift(after)}
   return Object.keys(used).length}

@@ -305,6 +305,10 @@ boot();
 /* ---------- 🔎 Інспектор змінних + «передбач, потім перевір» (перша хвиля механік GameGene, тест) ----------
    Клік по об'єкту показує його змінні (як у програмі: назва = значення). Для ворога можна передбачити,
    де він буде через 3 такти, і перевірити — симуляція повторює правила гри. Нічого не змінює в самій грі. */
+/* картка інспектора — власне вікно поверх сторінки: поле редагується нижче за ігрову сцену, тож #ov там не видно */
+function imsg(html){let o=$("#iov");if(!o){o=document.createElement("div");o.id="iov";o.className="ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.style.cssText="position:fixed;z-index:60";o.innerHTML='<div id="iovB"></div>';o.addEventListener("click",e=>{if(e.target===o)iclose()});document.body.appendChild(o)}$("#iovB").innerHTML=html;o.hidden=false;const b=o.querySelector("button");b&&b.focus()}
+function iclose(){const o=$("#iov");if(o)o.hidden=true}
+addEventListener("keydown",e=>{if(e.key==="Escape")iclose()});
 let insp=false,predE=null;
 const ruleLbl=id=>{const R=RULES.find(x=>x.id===id);if(!R)return"";const o=R.opts.find(x=>String(x[0])===String(G.r[id]));return o?o[1]:String(G.r[id])};
 const xy=i=>`(${i%N+1}; ${((i/N)|0)+1})`;
@@ -329,15 +333,15 @@ function simEnemy(i0,steps){const m=G.m,h=m.indexOf("H"),ok=j=>m[j]!=="#"&&m[j]!
   i=IDX(tx,ty)}
  return i}
 function inspCard(i){const c=G.m[i];const V=varsOf(i);
- if(!V.length){msg(`<h3>🔎 Порожня клітинка ${xy(i)}</h3><p>Тут немає об'єкта — і змінних теж. Натисни на героя, ворога чи монету.</p><button class="btn go" type="button" id="iOk">Зрозуміло</button>`);$("#iOk").onclick=()=>$("#ov").hidden=true;return}
- msg(`<h3>${EM[c]} ${NAME[c]}: змінні</h3><pre class="vars" style="text-align:left;font:600 14.5px 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;margin:8px 0">${V.map(([k,v])=>`${esc(k)} = ${esc(v)}`).join("\n")}</pre>
+ if(!V.length){imsg(`<h3>🔎 Порожня клітинка ${xy(i)}</h3><p>Тут немає об'єкта — і змінних теж. Натисни на героя, ворога чи монету.</p><button class="btn go" type="button" id="iOk">Зрозуміло</button>`);$("#iOk").onclick=()=>iclose();return}
+ imsg(`<h3>${EM[c]} ${NAME[c]}: змінні</h3><pre class="vars" style="text-align:left;font:600 14.5px 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;margin:8px 0">${V.map(([k,v])=>`${esc(k)} = ${esc(v)}`).join("\n")}</pre>
   <p style="font-size:14px">Значення в лапках беруться з правил «КОЛИ → ТО». Зміни правило — і змінна теж зміниться.</p>
   <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${c==="E"?`<button class="btn" type="button" id="iPr">🔮 Передбач: де він буде через 3 такти?</button>`:""}<button class="btn go" type="button" id="iOk">Зрозуміло</button></div>`);
- $("#iOk").onclick=()=>$("#ov").hidden=true;
- if(c==="E")$("#iPr").onclick=()=>{$("#ov").hidden=true;predE=i;toast("🔮 Натисни клітинку, де, на твою думку, буде ворог через 3 такти")}}
+ $("#iOk").onclick=()=>iclose();
+ if(c==="E")$("#iPr").onclick=()=>{iclose();predE=i;toast("🔮 Натисни клітинку, де, на твою думку, буде ворог через 3 такти")}}
 function inspCheck(pick){const i0=predE;predE=null;const real=simEnemy(i0,3),ok=real===pick;
  const cells=$("#grid").children;if(cells[real]){cells[real].style.outline="3px solid #2f9e44";setTimeout(()=>cells[real].style.outline="",2600)}
- msg(`<h3>${ok?"✅ Влучно!":"🤔 Не зовсім"}</h3><p>${ok?`Ворог справді буде в ${xy(real)}. Ти виконав правила в голові — як програміст.`:`Ти обрав ${xy(pick)}, а ворог буде в ${xy(real)} (зелена рамка). Подивись на змінні «рух» і «напрям»: дійшовши до стіни, ворог розвертається.`}</p><button class="btn go" type="button" id="iOk">${ok?"Супер":"Спробую ще"}</button>`);$("#iOk").onclick=()=>$("#ov").hidden=true}
+ imsg(`<h3>${ok?"✅ Влучно!":"🤔 Не зовсім"}</h3><p>${ok?`Ворог справді буде в ${xy(real)}. Ти виконав правила в голові — як програміст.`:`Ти обрав ${xy(pick)}, а ворог буде в ${xy(real)} (зелена рамка). Подивись на змінні «рух» і «напрям»: дійшовши до стіни, ворог розвертається.`}</p><button class="btn go" type="button" id="iOk">${ok?"Супер":"Спробую ще"}</button>`);$("#iOk").onclick=()=>iclose()}
 {const tb=document.createElement("button");tb.type="button";tb.className="btn";tb.id="bInsp";tb.setAttribute("aria-pressed","false");tb.textContent="🔎 Змінні об'єктів";tb.title="Натисни на об'єкт на полі — побачиш його змінні";tb.style.marginTop="8px";
  const tl=$("#tools");tl&&tl.after(tb);
  tb.onclick=()=>{insp=!insp;predE=null;tb.setAttribute("aria-pressed",String(insp));tb.textContent=insp?"🔎 Інспектор увімкнено — натисни на об'єкт":"🔎 Змінні об'єктів";$("#grid").classList.toggle("insp",insp)};

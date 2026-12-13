@@ -1,0 +1,213 @@
+[
+ {
+  "name": "01-pult-rozpodil-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "02a-pult-golos-do-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02b-pult-golos-pislia-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02c-uchen-golos-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02d-uchen-rezultat-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "09-slovnychok-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "internet-light",
+  "ok": false,
+  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('Перевір сайт').first()\n    - locator resolved to <button data-a=\"s\" type=\"button\" class=\"gg-chip\">🔍 Перевір сайт</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - e"
+ },
+ {
+  "name": "poshta-light",
+  "ok": false,
+  "why": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#ggChk')\n    - locator resolved to <button id=\"ggChk\" type=\"button\" title=\"Режим інспектора: звір лист зі списком правил\">🔍 Перевір лист</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled a"
+ },
+ {
+  "name": "03b-kvest6133-final-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04-kosmos-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "kosmos-light",
+  "ok": false,
+  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chal')\n    - locator resolved to <button id=\"chal\" class=\"chal\" type=\"button\" aria-pressed=\"false\" title=\"Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.\">🎯 Прийняти виклик: ≤ 1 блоків</button>\n  - att"
+ },
+ {
+  "name": "06-fortetsia-bos-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "10-fortetsia-vidrodzhennia-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05a-hra-zminni-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05b-hra-peredbach-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "01-pult-rozpodil-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "02a-pult-golos-do-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02b-pult-golos-pislia-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02c-uchen-golos-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02d-uchen-rezultat-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "09-slovnychok-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "internet-dark",
+  "ok": false,
+  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('Перевір сайт').first()\n    - locator resolved to <button data-a=\"s\" type=\"button\" class=\"gg-chip\">🔍 Перевір сайт</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - e"
+ },
+ {
+  "name": "poshta-dark",
+  "ok": false,
+  "why": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#ggChk')\n    - locator resolved to <button id=\"ggChk\" type=\"button\" title=\"Режим інспектора: звір лист зі списком правил\">🔍 Перевір лист</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled a"
+ },
+ {
+  "name": "03b-kvest6133-final-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04-kosmos-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "kosmos-dark",
+  "ok": false,
+  "why": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chal')\n    - locator resolved to <button id=\"chal\" class=\"chal\" type=\"button\" aria-pressed=\"false\" title=\"Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.\">🎯 Прийняти виклик: ≤ 1 блоків</button>\n  - att"
+ },
+ {
+  "name": "06-fortetsia-bos-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "10-fortetsia-vidrodzhennia-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05a-hra-zminni-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05b-hra-peredbach-dark",
+  "ok": true,
+  "err": []
+ }
+]

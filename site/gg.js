@@ -14,6 +14,9 @@ var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matc
 var BUB='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#3d2b1f" d="M9 13c2-8 20-8 22 0z"/><rect fill="#3d2b1f" x="6" y="12" width="28" height="3" rx="1.5"/><circle cx="20" cy="17" r="6" fill="#222"/><circle cx="17.5" cy="16.5" r="1.6" fill="#fff"/><circle cx="22.5" cy="16.5" r="1.6" fill="#fff"/><ellipse cx="20" cy="28" rx="11" ry="10" fill="#e03131"/><path d="M20 19v19" stroke="#222" stroke-width="1.6"/><circle cx="15" cy="25" r="2.2" fill="#222"/><circle cx="25" cy="25" r="2.2" fill="#222"/><circle cx="15.5" cy="32" r="1.8" fill="#222"/><circle cx="24.5" cy="32" r="1.8" fill="#222"/></svg>';
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+/* готові іконки: game-icons.net (CC BY 3.0, Lorc і Delapouite) — фарбуються під тему; Fluent Emoji (MIT, Microsoft). Автори: /avtory-hrafiky/ */
+function ic(n,t){return'<span class="gg-ic" aria-hidden="true" style="--u:url(/site/img/gi/'+n+'.svg)'+(t?";"+t:"")+'"></span>'}
+function fl(n,sz){return'<img class="gg-fl" src="/site/img/fluent/'+n+'.svg" alt="" width="'+(sz||28)+'" height="'+(sz||28)+'" loading="lazy" decoding="async">'}
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
 /* ---------- стилі (світла й темна тема, 400px без горизонтальної прокрутки) ---------- */
@@ -53,6 +56,7 @@ function css(){if(document.getElementById("ggCss"))return;var s=document.createE
 ".gg-vote .opts{display:grid;gap:8px;margin-top:10px}.gg-vote .opts .gg-btn{text-align:left}.gg-vote .opts .gg-btn.sel{outline:3px solid var(--g-acc)}"+
 ".gg-chip{display:inline-flex;align-items:center;gap:6px;border:2px dashed var(--g-acc);color:var(--g-acc);background:transparent;border-radius:99px;padding:6px 12px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}"+
 ".gg-chip[aria-pressed=true]{border-style:solid;background:var(--g-acc);color:#fff}@media (prefers-color-scheme:dark){.gg-chip[aria-pressed=true]{color:#14102b}}"+
+".gg-ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:6px;background:var(--g-acc);-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat}.gg-fl{vertical-align:middle}"+
 "@media (prefers-reduced-motion:reduce){.gg *{animation:none!important;transition:none!important}}";
 document.head.appendChild(s)}
 
@@ -60,7 +64,7 @@ document.head.appendChild(s)}
    hist(box,{bins:[["0–20%",n],…], cap:"…", me:index, title:"…"}) */
 function hist(box,o){css();o=o||{};var B=o.bins||[],mx=Math.max.apply(null,B.map(function(b){return b[1]}).concat([1])),tot=B.reduce(function(s,b){return s+b[1]},0);
   box.classList.add("gg");
-  box.innerHTML=(o.title?"<h4>"+esc(o.title)+"</h4>":"")+'<div class="gg-hist" role="img" aria-label="'+esc((o.title||"Розподіл")+": "+B.map(function(b){return b[0]+" — "+b[1]}).join(", "))+'">'+
+  box.innerHTML=(o.title?"<h4>"+ic("histogram")+esc(o.title)+"</h4>":"")+'<div class="gg-hist" role="img" aria-label="'+esc((o.title||"Розподіл")+": "+B.map(function(b){return b[0]+" — "+b[1]}).join(", "))+'">'+
    B.map(function(b,i){return'<div class="gg-hrow'+(o.me===i?" me":"")+'"><span>'+esc(b[0])+(o.me===i?" ← ти":"")+'</span><div class="gg-hbar"><i style="width:'+Math.round(100*b[1]/mx)+'%"></i></div><b>'+b[1]+"</b></div>"}).join("")+"</div>"+
    (o.cap?'<div class="gg-hcap">'+esc(o.cap)+"</div>":"")+(tot?"":'<div class="gg-hcap">Ще немає даних.</div>');
   return box}
@@ -70,7 +74,7 @@ function bins5(vals){var L=["0–20%","21–40%","41–60%","61–80%","81–100
 /* ---------- 2. Пакетна перевірка здогадок ----------
    deduce(box,{title, story, slots:[{q:"Хто…?", opts:[…], a:"…"}], done(fn), why:"…"}) */
 function deduce(box,o){css();box.classList.add("gg","gg-ded","gg-card");var tries=0,S=o.slots;
-  box.innerHTML=(o.title?"<h3>"+esc(o.title)+"</h3>":"")+(o.story?"<p>"+esc(o.story)+"</p>":"")+
+  box.innerHTML=(o.title?"<h3>"+ic("sherlock-holmes")+esc(o.title)+"</h3>":"")+(o.story?"<p>"+esc(o.story)+"</p>":"")+
    S.map(function(s,i){return'<div class="slot"><label for="ggd'+i+'">'+esc(s.q)+'</label><select id="ggd'+i+'"><option value="">— обери —</option>'+s.opts.map(function(x){return"<option>"+esc(x)+"</option>"}).join("")+"</select></div>"}).join("")+
    '<button type="button" class="gg-btn pr">🔎 Перевірити всі здогадки разом</button><div class="dots" aria-hidden="true">'+S.map(function(){return"<i></i>"}).join("")+'</div><div class="gg-out" aria-live="polite"></div>';
   var sels=[].slice.call(box.querySelectorAll("select")),out=box.querySelector(".gg-out"),dots=[].slice.call(box.querySelectorAll(".dots i"));
@@ -88,8 +92,8 @@ function deduce(box,o){css();box.classList.add("gg","gg-ded","gg-card");var trie
 /* ---------- 3. Бульбик: повернення до чекпоінта ----------
    respawn({title, where, hint, keep, go:"Продовжити", onGo}) */
 function respawn(o){css();var ov=el("div","gg gg-ov");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  ov.innerHTML='<div class="gg-card'+(RM?"":" anim")+'"><div class="gg-bub">'+BUB+'</div><h3>'+esc(o.title||"Не біда! Бульбик поруч")+"</h3><p>"+esc(o.where||"Повертаю тебе до останнього чекпоінта.")+"</p>"+
-   (o.hint?'<div class="gg-hint">💡 '+esc(o.hint)+"</div>":"")+'<p class="gg-keep">✔ '+esc(o.keep||"Усе, що ти вже зробив, збережено. XP не знімаю.")+'</p><button type="button" class="gg-btn pr">'+esc(o.go||"▶ Продовжити з чекпоінта")+"</button></div>";
+  ov.innerHTML='<div class="gg-card'+(RM?"":" anim")+'"><div class="gg-bub" style="position:relative">'+BUB+'<span style="position:absolute;right:-14px;bottom:-4px">'+fl("hammer-and-wrench",34)+'</span></div><h3>'+esc(o.title||"Не біда! Бульбик поруч")+"</h3><p>"+esc(o.where||"Повертаю тебе до останнього чекпоінта.")+"</p>"+
+   (o.hint?'<div class="gg-hint" style="display:flex;gap:8px;align-items:flex-start">'+fl("light-bulb",26)+"<span>"+esc(o.hint)+"</span></div>":"")+'<p class="gg-keep">'+ic("flying-flag","background:var(--g-ok)")+esc(o.keep||"Усе, що ти вже зробив, збережено. XP не знімаю.")+'</p><button type="button" class="gg-btn pr">'+esc(o.go||"▶ Продовжити з чекпоінта")+"</button></div>";
   document.body.appendChild(ov);var b=ov.querySelector("button");setTimeout(function(){b.focus()},60);
   b.onclick=function(){ov.remove();o.onGo&&o.onGo()};return ov}
 
@@ -179,7 +183,7 @@ function showVote(L,v){css();var mine=ls("gg-vote-"+v.id);
     VT.innerHTML='<div class="gg-card" style="text-align:left"><h3>📊 Відповіді класу</h3><p>'+esc(v.q)+'</p><div class="gg-hb"></div>'+(v.a!=null&&v.a!==""?'<div class="gg-res ok">Правильна відповідь: '+AB[+v.a]+") "+esc(O[+v.a])+"</div>":"")+'<button type="button" class="gg-btn pr" style="margin-top:10px">Зрозуміло</button></div>';
     hist(VT.querySelector(".gg-hb"),{bins:O.map(function(x,i){return[AB[i]+") "+x,C[i]]}),me:mine==null?undefined:+mine,cap:"Проголосували: "+tot+". Імен ніхто не бачить."});
   } else if(v.open&&mine==null){
-    VT.innerHTML='<div class="gg-card" style="text-align:left"><h3>🤫 Таємне голосування</h3><p>'+esc(v.q)+'</p><div class="opts">'+O.map(function(x,i){return'<button type="button" class="gg-btn" data-i="'+i+'">'+AB[i]+") "+esc(x)+"</button>"}).join("")+'</div><p style="font-size:14px;margin:10px 0 0">Ніхто не бачить, що ти обрав. Відповіді класу відкриються всім разом.</p></div>';
+    VT.innerHTML='<div class="gg-card" style="text-align:left"><h3>'+ic("crystal-ball")+'Таємне голосування</h3><p>'+esc(v.q)+'</p><div class="opts">'+O.map(function(x,i){return'<button type="button" class="gg-btn" data-i="'+i+'">'+AB[i]+") "+esc(x)+"</button>"}).join("")+'</div><p style="font-size:14px;margin:10px 0 0">Ніхто не бачить, що ти обрав. Відповіді класу відкриються всім разом.</p></div>';
   } else {VT.innerHTML='<div class="gg-card"><div class="gg-bub">'+BUB+'</div><h3>Голос прийнято 🤫</h3><p>Чекаємо решту класу. Учитель відкриє відповіді для всіх разом.</p><button type="button" class="gg-btn">Сховати</button></div>'}
   document.body.appendChild(VT);
   VT.onclick=function(e){var b=e.target.closest("button");if(!b)return;
@@ -187,7 +191,38 @@ function showVote(L,v){css();var mine=ls("gg-vote-"+v.id);
     VT.remove();VT=null;VT={remove:function(){},dataset:{id:v.id,rv:String(!!v.rv),on:String(!!v.open)}}}}
 function vote(){if(window.__ggVote)return;window.__ggVote=1;setInterval(voteLoop,7000);setTimeout(voteLoop,1500)}
 
-window.GG={hist:hist,bins5:bins5,deduce:deduce,respawn:respawn,telegraph:telegraph,solutions:solutions,glossary:glossary,terms:G,vote:vote,css:css,esc:esc,BUB:BUB};
+
+/* ---------- 8. Перевірка документа за списком ----------
+   checkdoc({title, intro, docs:[{kind:"mail"|"site", from, addr, subj, body, link:[видно,справжнє], att, rules:[["Правило", порушено?, "чому"]] , bad:bool, why}], done})
+   Учень звіряє документ зі списком правил, позначає порушення й виносить вердикт. Помилка стає підказкою, XP не знімаємо. */
+function checkdoc(o){css();var i=0,score=0,ov=el("div","gg gg-ov");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);
+  function doc(d){var lk=d.link?'<p style="margin:6px 0">🔗 <u>'+esc(d.link[0])+"</u></p>":"";
+    return'<div style="border:1px solid var(--g-line);border-radius:12px;padding:10px;margin:8px 0;text-align:left;background:color-mix(in srgb,var(--g-bg) 92%,var(--g-acc))">'+
+     (d.kind==="site"?'<div style="font:600 13.5px JetBrains Mono,monospace;color:var(--g-mut);word-break:break-all">🌐 '+esc(d.addr)+"</div><b>"+esc(d.subj||"")+"</b>":
+      '<div style="font-size:14px;color:var(--g-mut)">Від: <b style="color:var(--g-ink)">'+esc(d.from)+'</b> <span style="font-family:JetBrains Mono,monospace;word-break:break-all">&lt;'+esc(d.addr)+"&gt;</span></div><b>"+esc(d.subj||"")+"</b>")+
+     '<p style="margin:6px 0">'+esc(d.body)+"</p>"+lk+(d.att?'<p style="margin:6px 0">📎 '+esc(d.att)+"</p>":"")+"</div>"}
+  function show(){var d=o.docs[i];
+    ov.innerHTML='<div class="gg-card" style="text-align:left;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">'+ic("magnifying-glass")+esc(String(o.title||"Перевір за списком").replace(/^🔍\s*/,""))+'</h3><span style="font-weight:800;color:var(--g-mut)">'+(i+1)+" з "+o.docs.length+"</span></div>"+
+     (i===0&&o.intro?'<p style="margin:6px 0 0">'+esc(o.intro)+"</p>":"")+doc(d)+
+     '<b>📋 Список перевірки — познач, що порушено:</b><div class="gg-rules" style="display:grid;gap:6px;margin:6px 0">'+d.rules.map(function(r,j){return'<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--g-line);border-radius:10px;cursor:pointer"><input type="checkbox" data-j="'+j+'" style="width:20px;height:20px;flex:none;margin-top:2px"><span>'+esc(r[0])+"</span></label>"}).join("")+"</div>"+
+     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gg-btn" data-v="ok">✅ Справжній</button><button type="button" class="gg-btn pr" data-v="bad">🛡️ Шахрайський</button><button type="button" class="gg-btn" data-v="close" style="margin-left:auto">Закрити</button></div><div class="gg-out" aria-live="polite"></div></div>';
+    var box=ov.querySelector(".gg-card");box.querySelector("[data-v=close]").onclick=function(){ov.remove()};
+    [].forEach.call(box.querySelectorAll("[data-v=ok],[data-v=bad]"),function(b){b.onclick=function(){judge(d,b.dataset.v==="bad",box)}});
+    setTimeout(function(){var c=box.querySelector("input");c&&c.focus()},50)}
+  function judge(d,saysBad,box){var C=[].map.call(box.querySelectorAll(".gg-rules input"),function(x){return x.checked}),miss=[],extra=[];
+    d.rules.forEach(function(r,j){if(r[1]&&!C[j])miss.push(r);if(!r[1]&&C[j])extra.push(r)});
+    var right=saysBad===!!d.bad,full=right&&!miss.length&&!extra.length;if(full)score++;
+    [].forEach.call(box.querySelectorAll(".gg-rules label"),function(lb,j){var r=d.rules[j];lb.style.borderColor=r[1]?"var(--g-bad)":"var(--g-line)";lb.insertAdjacentHTML("beforeend",'<small style="display:block;margin-left:auto;flex:1 0 100%;color:'+(r[1]?"var(--g-bad)":"var(--g-mut)")+'">'+(r[1]?"⚠️ Порушено: ":"✔ Гаразд: ")+esc(r[2])+"</small>");lb.style.flexWrap="wrap";lb.querySelector("input").disabled=true});
+    [].forEach.call(box.querySelectorAll("[data-v=ok],[data-v=bad]"),function(b){b.disabled=true});
+    box.querySelector(".gg-out").innerHTML='<div class="gg-res '+(right?"ok":"bad")+'">'+(right?(full?"✅ Влучно! Вердикт і всі позначки правильні.":"✅ Вердикт правильний."):"🤔 Вердикт не той — це "+(d.bad?"шахрайський":"справжній")+" документ.")+
+     "<span>"+esc(d.why||"")+(miss.length?" Пропущено: "+miss.map(function(r){return"«"+r[0]+"»"}).join(", ")+".":"")+(extra.length?" Зайва позначка: "+extra.map(function(r){return"«"+r[0]+"»"}).join(", ")+" — тут усе гаразд.":"")+"</span></div>"+
+     '<button type="button" class="gg-btn pr" style="margin-top:10px">'+(i<o.docs.length-1?"Наступний ▶":"Підсумок")+"</button>";
+    box.querySelector(".gg-out button").onclick=function(){i++;if(i<o.docs.length)show();else fin()};box.querySelector(".gg-out button").focus()}
+  function fin(){ov.innerHTML='<div class="gg-card"><div class="gg-bub" style="position:relative">'+BUB+'<span style="position:absolute;right:-14px;bottom:-4px">'+fl(score===o.docs.length?"party-popper":"thinking-face",34)+'</span></div><h3>Перевірку завершено</h3><p>Повністю правильно: <b>'+score+" з "+o.docs.length+"</b>.</p><p>"+(score===o.docs.length?"Ти справжній інспектор! 🕵️":"Помилки — це підказки: тепер ти знаєш, на що дивитись першим.")+'</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="gg-btn" data-a="again">🔁 Ще раз</button><button type="button" class="gg-btn pr" data-a="x">Готово</button></div></div>';
+    ov.querySelector("[data-a=again]").onclick=function(){i=0;score=0;show()};ov.querySelector("[data-a=x]").onclick=function(){ov.remove()};o.done&&o.done({score:score,total:o.docs.length})}
+  show();return ov}
+
+window.GG={ic:ic,fl:fl,hist:hist,checkdoc:checkdoc,bins5:bins5,deduce:deduce,respawn:respawn,telegraph:telegraph,solutions:solutions,glossary:glossary,terms:G,vote:vote,css:css,esc:esc,BUB:BUB};
 
 /* автозапуск: словник на сторінках уроків, голосування — коли учень на живому уроці */
 function auto(){try{if(document.getElementById("warmList")||document.getElementById("exList")||document.querySelector("main article"))glossary()}catch(e){}

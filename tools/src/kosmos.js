@@ -364,8 +364,9 @@ async function animate(res){ let prevEl=null;
 /* Кілька правильних розв'язків (GameGene: «кілька правильних шляхів»): рахуємо різні програми, що пройшли рівень */
 function solLine(n,par){ let A=[]; const key="kos-sol-"+K+"-"+LI; try{ A=JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){}
  const sig=ser(prog), fresh=A.indexOf(sig)<0; if(fresh){ A.push(sig); try{ localStorage.setItem(key,JSON.stringify(A.slice(-12))); }catch(e){} }
- let t=A.length>1?(fresh?`🧩 Новий спосіб! Ти знайшов уже <b>${A.length}</b> різні програми для цього рівня.`:`🧩 Цю програму ти вже знаходив. Різних способів у тебе: <b>${A.length}</b>.`):`🧩 Існує й інший шлях? Спробуй — кожна нова правильна програма рахується.`;
- if(chal){ if(n<=par){ let b=0; try{ b=+localStorage.getItem("kos-badge-thrifty")||0; localStorage.setItem("kos-badge-thrifty",b+1); }catch(e){} t+=`<br>🏅 Виклик виконано! Значок «Ощадливий диспетчер» (уже ${b+1}).`; }
+ const jig=`<span aria-hidden="true" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;background:#5b3cc4;-webkit-mask:url(/site/img/gi/jigsaw-piece.svg) center/contain no-repeat;mask:url(/site/img/gi/jigsaw-piece.svg) center/contain no-repeat"></span> `;
+ let t=jig+(A.length>1?(fresh?`Новий спосіб! Ти знайшов уже <b>${A.length}</b> ${A.length<5?"різні програми":"різних програм"} для цього рівня.`:`Цю програму ти вже знаходив. Різних способів у тебе: <b>${A.length}</b>.`):`Існує й інший шлях? Спробуй — кожна нова правильна програма рахується.`);
+ if(chal){ if(n<=par){ let b=0; try{ b=+localStorage.getItem("kos-badge-thrifty")||0; localStorage.setItem("kos-badge-thrifty",b+1); }catch(e){} t+=`<br><span aria-hidden="true" style="display:inline-block;width:20px;height:20px;vertical-align:-4px;background:#e8590c;-webkit-mask:url(/site/img/gi/trophy.svg) center/contain no-repeat;mask:url(/site/img/gi/trophy.svg) center/contain no-repeat"></span> Виклик виконано! Значок «Ощадливий диспетчер» (уже ${b+1}).`; }
   else t+=`<br>🎯 Виклик ще попереду: у тебе ${n} блоків, ціль — ${par}. Рівень однаково зараховано.`; }
  return `<p class="sols">${t}</p>`; }
 function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }

@@ -1,0 +1,8 @@
+Іконки з game-icons.net (https://game-icons.net), ліцензія CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Змінено: прибрано чорне тло, колір замінено на currentColor.
+
+Icons made by Lorc. Available on https://game-icons.net
+  trophy.svg, magnifying-glass.svg, light-bulb.svg, checked-shield.svg, jigsaw-piece.svg,
+  open-book.svg, crystal-ball.svg, flying-flag.svg, cog.svg
+Icons made by Delapouite. Available on https://game-icons.net
+  sherlock-holmes.svg, histogram.svg

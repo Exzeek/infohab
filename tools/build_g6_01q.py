@@ -34,9 +34,9 @@ mission = {
           "Агенція «Слайд-Розшук» і детектив Бульбик 🐞 беруться до справи. На кожній станції — брифінг і завдання; "
           "за кожну розкриту станцію отримаєте <b>цифру коду</b>. П'ять цифр відчинять сейф із врятованою презентацією.<br>"
           "<b>Командна гра:</b> 3–4 учні за комп'ютером; у полі імені під час надсилання впишіть назву команди.",
- "codeLen": 5,
+ "codeLen": 5, "caseNo": "6-01",
  "stages": [
-  {"type": "sort", "icon": "🧩", "title": "Розсипаний слайд", "tag": "структура слайда", "digit": 1,
+  {"type": "sort", "art": "slide", "icon": "🧩", "title": "Розсипаний слайд", "tag": "структура слайда", "digit": 1,
    "how": "📁 Брифінг. Слайдоїд перемішав написи титульного слайда. Пам'ятай: головна думка — у заголовку, уточнення — у підзаголовку, деталі — в основному тексті, а підказки для доповідача — у нотатках (глядачі їх не бачать).",
    "bins": ["Заголовок", "Підзаголовок", "Основний текст", "Нотатки доповідача"],
    "items": [["Наша мікроферма", 0, "Коротка головна думка — це заголовок."],
@@ -47,7 +47,7 @@ mission = {
              ["Не забути подякувати за насіння", 3, "Глядачам це не показують — нотатки."]],
    "hintWrong": "Хто це має побачити: усі глядачі чи лише доповідач? Це головна думка чи деталь?",
    "reward": "Цифра коду: 1 — одна думка на одному слайді"},
-  {"type": "config", "icon": "🔎", "title": "Фоторобот шрифту", "tag": "оформлення тексту", "digit": 3,
+  {"type": "config", "art": "font", "icon": "🔎", "title": "Фоторобот шрифту", "tag": "оформлення тексту", "digit": 3,
    "win": "PowerPoint · Шрифт і кольори", "button": "Застосувати оформлення",
    "how": "📁 Брифінг. Слайд мають прочитати навіть з останньої парти. Свідки бачили: шрифт без засічок, великий заголовок, короткі речення, не більше 5 кольорів і не більше 3 шрифтів на всю презентацію.",
    "fields": [
@@ -58,7 +58,7 @@ mission = {
     {"label": "Скільки шрифтів максимум?", "re": "^\\s*3\\s*$", "ph": "число", "num": True, "why": "у брифінгу є відповідь"}],
    "okText": "Фоторобот складено: текст читається з останньої парти!",
    "reward": "Цифра коду: 3 — не більше трьох шрифтів"},
-  {"type": "input", "icon": "🖼️", "title": "Сплющене фото", "tag": "зображення на слайді", "digit": 4,
+  {"type": "input", "art": "photo", "icon": "🖼️", "title": "Сплющене фото", "tag": "зображення на слайді", "digit": 4,
    "how": "📁 Брифінг. Фото ферми на слайді сплющене! Бічні маркери спотворюють пропорції, а кутові — зберігають. Брати можна лише фото з ліцензією Creative Commons і з підписом автора.",
    "qs": [
     {"q": "За які маркери тягнути фото, щоб воно не сплющилось?", "a": ["кутові", "кутові маркери", "за кутові", "кутових", "кутовi"], "hint": "Маркери бувають бічні й…", "e": "Так, кутові маркери зберігають пропорції."},
@@ -66,7 +66,7 @@ mission = {
     {"q": "Як називається ліцензія, з якою можна брати фото? (латиницею)", "a": ["creative commons", "cc", "creativecommons"], "hint": "Дві англійські слова, перше — Creative…", "e": "Creative Commons — і обов'язково підпис автора."},
     {"q": "Яку клавішу тримати під час перетягування маркера, щоб центр фото не зсувався?", "a": ["ctrl", "control", "контрол", "ктрл", "ctl"], "hint": "Клавіша в лівому нижньому куті клавіатури.", "e": "Ctrl — зміна розміру від центру."}],
    "reward": "Цифра коду: 4 — стільки кутових маркерів"},
-  {"type": "choose", "icon": "🎬", "title": "Репетиція показу", "tag": "режими й клавіші показу", "digit": 5, "caseLabel": "Репетиція",
+  {"type": "choose", "art": "show", "icon": "🎬", "title": "Репетиція показу", "tag": "режими й клавіші показу", "digit": 5, "caseLabel": "Репетиція",
    "how": "📁 Брифінг. Перед ярмарком — генеральна репетиція. F5 — показ з початку, Esc — вихід, пропуск або → — далі, Backspace або ← — назад. Сортувальник слайдів переставляє слайди, а користувацький показ відтворює лише слайди зі списку.",
    "cases": [
     {"q": "Почати показ з першого слайда.", "o": ["F5", "Esc", "Tab", "Delete"], "a": 0, "e": "F5 — показ з початку.", "hint": "Це функціональна клавіша."},
@@ -75,7 +75,7 @@ mission = {
     {"q": "Перетягнути слайд на інше місце.", "o": ["Сортувальник слайдів", "Сторінки нотаток", "Користувацький показ", "Показ з початку"], "a": 0, "e": "У сортувальнику видно всі слайди — їх легко переставляти.", "hint": "Режим, де всі слайди видно мініатюрами."},
     {"q": "Показати лише 3 слайди з 10.", "o": ["Користувацький показ", "Сортувальник слайдів", "Показ з початку", "Звичайний режим"], "a": 0, "e": "Користувацький показ відтворює лише вибрані слайди.", "hint": "Показ за власним списком."}],
    "reward": "Цифра коду: 5 — як клавіша F5"},
-  {"type": "toggle", "icon": "🔦", "title": "Невидимий підпис", "tag": "колонтитули", "digit": 2,
+  {"type": "toggle", "art": "footer", "icon": "🔦", "title": "Невидимий підпис", "tag": "колонтитули", "digit": 2,
    "win": "Вставлення → Колонтитули", "button": "Застосувати до всіх",
    "how": "📁 Брифінг. Колонтитули — верхня й нижня області слайда, їх видно на кожному слайді. Замовлення: номер на кожному слайді, внизу підпис «Автори: 6-А клас», без дати, а титульний слайд — чистий.",
    "rows": [
@@ -85,7 +85,7 @@ mission = {
     {"label": "Не показувати на титульному слайді", "need": True, "why": "титульний має бути чистим"}],
    "okText": "Підпис проявився на всіх слайдах, крім титульного!",
    "reward": "Цифра коду: 2 — колонтитулів два: верхній і нижній"},
-  {"type": "safe", "icon": "🔐", "title": "Сейф Слайдоїда", "tag": "фінал", "code": "MTM0NTI=",
+  {"type": "safe", "art": "safe", "icon": "🔐", "title": "Сейф Слайдоїда", "tag": "фінал", "code": "MTM0NTI=",
    "how": "📁 Брифінг. Презентацію замкнено в сейфі. Введіть п'ять цифр зі смужки «Код сейфа» по порядку станцій. Три помилки поспіль — сейф блокується на 10 секунд.",
    "qs": [{"q": "Введіть код сейфа — 5 цифр зі станцій по порядку", "a": ["13452"], "hint": "Цифри видно в нагородах станцій."}],
    "reward": "Сейф відчинено!"}],
@@ -107,8 +107,8 @@ assert len(L["warm"]) == 3 and len(L["ex"]) == 10 and len(L["cards"]) == 13
 # ---------------- доповнення рушія ----------------
 ENGINE_SAFE = r''' safe(S,i,body,fb){ const code=atob(S.code), n=code.length; let val="", tries=0, streak=0, lockT=0;
   const disp=A.el("div",{class:"sf-disp","aria-live":"polite","aria-label":"Введений код"}), cells=[]; for(let q=0;q<n;q++){ const c=A.el("span",{class:"sf-c"},"•"); cells.push(c); disp.append(c); }
-  const door=A.el("div",{class:"sf-door","aria-hidden":"true"},A.el("span",{class:"sf-wheel"},"⚙️"));
-  const box=A.el("div",{class:"sf-box"},A.el("div",{class:"sf-in","aria-hidden":"true"},"📁"),door);
+  const door=A.el("div",{class:"sf-door","aria-hidden":"true",html:'<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="6" fill="#8a94a6"/><rect x="10" y="10" width="80" height="80" rx="4" fill="none" stroke="#5c6578" stroke-width="2"/><g class="sf-dial"><circle cx="50" cy="50" r="22" fill="#c5ccd8" stroke="#3b4252" stroke-width="4"/><path d="M50 30v10M50 60v10M30 50h10M60 50h10" stroke="#3b4252" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="#3b4252"/></g><rect x="82" y="40" width="6" height="20" rx="2" fill="#3b4252"/><rect x="2" y="18" width="5" height="14" rx="2" fill="#3b4252"/><rect x="2" y="68" width="5" height="14" rx="2" fill="#3b4252"/></svg>'});
+  const box=A.el("div",{class:"sf-box"},A.el("div",{class:"sf-in","aria-hidden":"true",html:'<svg viewBox="0 0 100 80"><path d="M6 14h30l8 8h50v52H6z" fill="#f59f00"/><rect x="20" y="10" width="60" height="44" rx="4" fill="#fff" stroke="#5c6578" stroke-width="2"/><rect x="28" y="18" width="34" height="6" rx="2" fill="#2f9e44"/><rect x="28" y="30" width="44" height="4" rx="2" fill="#adb5bd"/><rect x="28" y="38" width="36" height="4" rx="2" fill="#adb5bd"/><path d="M4 30h92l-6 46H10z" fill="#fcc419"/></svg>'}),door);
   const pad=A.el("div",{class:"sf-pad"}), lockMsg=A.el("div",{class:"muted sf-lock"});
   const draw=()=>cells.forEach((c,q)=>{ c.textContent=val[q]||"•"; c.classList.toggle("on",q<val.length); });
   const locked=()=>lockT>Date.now();
@@ -129,16 +129,30 @@ ENGINE_SAFE = r''' safe(S,i,body,fb){ const code=atob(S.code), n=code.length; le
 
 ENGINE_QUEST = r'''
 /* ---------- квест: смужка «Код сейфа» і мапа станцій ---------- */
+const BUG='<svg viewBox="0 0 40 40" class="ar" aria-hidden="true"><path class="hat" d="M9 13c2-8 20-8 22 0z"/><rect class="hat" x="6" y="12" width="28" height="3" rx="1.5"/><circle cx="20" cy="17" r="6" fill="#222"/><circle cx="17.5" cy="16.5" r="1.6" fill="#fff"/><circle cx="22.5" cy="16.5" r="1.6" fill="#fff"/><ellipse cx="20" cy="28" rx="11" ry="10" fill="#e03131"/><path d="M20 19v19" stroke="#222" stroke-width="1.6"/><circle cx="15" cy="25" r="2.2" fill="#222"/><circle cx="25" cy="25" r="2.2" fill="#222"/><circle cx="15.5" cy="32" r="1.8" fill="#222"/><circle cx="24.5" cy="32" r="1.8" fill="#222"/></svg>';
+const ART={
+ slide:'<svg viewBox="0 0 160 110" class="ar"><rect class="s o" x="16" y="12" width="128" height="84" rx="7"/><g class="fly"><rect class="c" x="30" y="24" width="72" height="11" rx="3" transform="rotate(-9 66 30)"/><rect class="m" x="44" y="46" width="58" height="6" rx="3" transform="rotate(7 73 49)"/><rect class="l" x="30" y="62" width="66" height="5" rx="2.5" transform="rotate(-4 63 64)"/><rect class="l" x="34" y="74" width="50" height="5" rx="2.5" transform="rotate(5 59 76)"/></g><g transform="rotate(10 124 72)"><rect x="106" y="56" width="34" height="32" rx="3" fill="#ffd43b"/><rect x="111" y="64" width="22" height="3" fill="#8f6b00"/><rect x="111" y="71" width="16" height="3" fill="#8f6b00"/></g><text x="118" y="38" class="c t">?</text></svg>',
+ font:'<svg viewBox="0 0 160 110" class="ar"><rect class="s o" x="14" y="12" width="132" height="84" rx="7"/><text x="30" y="70" class="k t" style="font-size:46px">Aa</text><circle cx="104" cy="50" r="22" class="st" style="stroke-width:5"/><circle cx="104" cy="50" r="18" class="c" opacity=".15"/><path d="M120 66l16 16" class="st" style="stroke-width:7;stroke-linecap:round"/><g><circle cx="30" cy="86" r="4" fill="#e03131"/><circle cx="42" cy="86" r="4" fill="#ffd43b"/><circle cx="54" cy="86" r="4" class="c"/><circle cx="66" cy="86" r="4" fill="#4c6ef5"/><circle cx="78" cy="86" r="4" class="m"/></g></svg>',
+ photo:'<svg viewBox="0 0 160 110" class="ar"><rect class="s o" x="12" y="10" width="136" height="90" rx="7"/><rect x="34" y="40" width="92" height="34" rx="2" fill="#a5d8ff"/><ellipse cx="104" cy="48" rx="9" ry="4" fill="#ffd43b"/><path d="M34 74l22-16 16 10 18-14 36 20z" class="c"/><rect x="34" y="40" width="92" height="34" fill="none" stroke="#4c6ef5" stroke-width="1.5" stroke-dasharray="4 3"/><g class="c"><rect x="30" y="36" width="8" height="8" rx="1.5"/><rect x="122" y="36" width="8" height="8" rx="1.5"/><rect x="30" y="70" width="8" height="8" rx="1.5"/><rect x="122" y="70" width="8" height="8" rx="1.5"/></g><g fill="#e03131"><circle cx="34" cy="57" r="3.5"/><circle cx="126" cy="57" r="3.5"/><circle cx="80" cy="40" r="3.5"/><circle cx="80" cy="74" r="3.5"/></g><text x="64" y="30" class="m t" style="font-size:13px">CC BY</text></svg>',
+ show:'<svg viewBox="0 0 160 110" class="ar"><rect class="o s" x="22" y="10" width="116" height="64" rx="6"/><path d="M80 74v14M62 96l18-8 18 8" class="st" style="stroke-width:4;stroke-linecap:round"/><path d="M70 28v28l24-14z" class="c"/><g><rect x="8" y="80" width="34" height="24" rx="5" class="k"/><text x="25" y="97" class="t" fill="var(--surface)" style="font-size:12px" text-anchor="middle">F5</text><rect x="118" y="80" width="34" height="24" rx="5" class="m"/><text x="135" y="97" class="t" fill="var(--surface)" style="font-size:12px" text-anchor="middle">Esc</text></g></svg>',
+ footer:'<svg viewBox="0 0 160 110" class="ar"><rect class="s o" x="16" y="8" width="128" height="94" rx="7"/><rect x="22" y="14" width="116" height="10" rx="3" fill="none" class="dash"/><rect class="m" x="32" y="34" width="70" height="9" rx="3"/><rect class="l" x="32" y="50" width="90" height="5" rx="2.5"/><rect class="l" x="32" y="60" width="76" height="5" rx="2.5"/><rect x="22" y="80" width="116" height="16" rx="3" class="c" opacity=".2"/><text x="30" y="92" class="k t" style="font-size:10px">Автори: 6-А клас</text><circle cx="126" cy="88" r="7" class="c"/><text x="126" y="92" class="t" fill="#fff" style="font-size:10px" text-anchor="middle">2</text></svg>',
+ safe:'<svg viewBox="0 0 160 110" class="ar"><rect x="38" y="8" width="84" height="88" rx="8" fill="#596273"/><rect x="46" y="16" width="68" height="72" rx="5" fill="#8a94a6"/><circle cx="80" cy="52" r="18" fill="#c5ccd8" stroke="#3b4252" stroke-width="3"/><path d="M80 38v8M80 58v8M66 52h8M86 52h8" stroke="#3b4252" stroke-width="3" stroke-linecap="round"/><rect x="104" y="44" width="6" height="16" rx="2" fill="#3b4252"/><rect x="46" y="96" width="12" height="8" fill="#3b4252"/><rect x="102" y="96" width="12" height="8" fill="#3b4252"/></svg>'
+};
+const BANNER='<svg viewBox="0 0 360 120" class="ar" role="img" aria-label="Слайдоїд тікає з частинами слайдів, детектив Бульбик іде слідом"><rect x="0" y="0" width="360" height="120" rx="14" class="c" opacity=".1"/><g class="ban-v"><rect x="40" y="26" width="74" height="56" rx="8" fill="#7048e8"/><circle cx="62" cy="48" r="7" fill="#fff"/><circle cx="92" cy="48" r="7" fill="#fff"/><circle cx="64" cy="49" r="3" fill="#222"/><circle cx="90" cy="49" r="3" fill="#222"/><path d="M54 38l14 5M100 38l-14 5" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M60 66h34l-4 6-4-6-5 6-4-6-4 6-4-6-5 6z" fill="#fff"/><path d="M48 82l-6 14M106 82l6 14" stroke="#7048e8" stroke-width="6" stroke-linecap="round"/></g><g class="ban-p"><rect x="134" y="20" width="26" height="8" rx="3" class="c" transform="rotate(-20 147 24)"/><rect x="150" y="52" width="22" height="6" rx="3" class="m" transform="rotate(15 161 55)"/><rect x="132" y="84" width="24" height="6" rx="3" fill="#ffd43b" transform="rotate(-8 144 87)"/></g><path d="M186 96c20-6 40 6 60 0s30-6 44 0" class="dash" fill="none"/><g transform="translate(258 18) scale(2.1)">'+BUG.replace(/<\/?svg[^>]*>/g,"")+'</g><g transform="translate(300 64)"><circle cx="0" cy="0" r="11" class="st" style="stroke-width:3.5"/><path d="M8 8l10 10" class="st" style="stroke-width:5;stroke-linecap:round"/></g></svg>';
 let QS=null;
 function questUI(){ if(!C.codeLen) return; const st=C.stages, dig=st.filter(s=>s.digit!=null);
   const strip=A.el("div",{class:"q-strip",role:"status","aria-label":"Код сейфа"},A.el("b",{},"🔐 Код сейфа:"));
   const dc=dig.map(()=>{ const c=A.el("span",{class:"q-d"},"_"); strip.append(c); return c; });
   const map=A.el("div",{class:"q-map","aria-hidden":"true"}), nodes=[];
   st.forEach((s,k)=>{ if(k) map.append(A.el("i",{class:"q-ln"})); const nd=A.el("span",{class:"q-n"+(s.type==="safe"?" safe":"")},s.type==="safe"?"🔐":String(k+1)); nodes.push(nd); map.append(nd); });
-  const bug=A.el("span",{class:"q-bug"},"🐞"); map.append(bug);
-  const wrap=A.el("div",{class:"q-top"},strip,map); A.root.prepend(wrap);
+  const bug=A.el("span",{class:"q-bug",html:BUG}); map.append(bug);
+  const wrap=A.el("div",{class:"q-top"},strip,map); A.root.prepend(wrap); A.root.prepend(A.el("div",{class:"q-ban"},A.el("div",{class:"ban-tx"},"Справа № "+(C.caseNo||"1")+" · агенція «Слайд-Розшук»"),A.el("div",{html:BANNER})));
   const top=()=>{ const t=document.querySelector("nav.tabs"); wrap.style.top=(t?t.offsetHeight:0)+"px"; }; top(); addEventListener("resize",top);
   QS={dig,dc,nodes,bug,map}; questDraw(); }
+function dossier(S,i){ const last=i===C.stages.length-1, txt=S.how.replace(/^📁\s*Брифінг\.?\s*/,"");
+  const ev=ART[S.art]?A.el("figure",{class:"dos-ev"},A.el("div",{html:ART[S.art]}),A.el("figcaption",{},"Доказ № "+(i+1))):"";
+  return A.el("div",{class:"dos"},A.el("div",{class:"dos-tab"},"📁 СПРАВА · "+(last?"ФІНАЛ":"СТАНЦІЯ "+(i+1))),A.el("span",{class:"dos-stamp","aria-hidden":"true"},"ТАЄМНО"),
+    A.el("div",{class:ev?"dos-in":""},ev,A.el("p",{class:"how dossier"},A.el("b",{},"Брифінг. "),txt))); }
 function questDraw(){ if(!QS) return; const cur=items.findIndex(x=>!x.done);
   QS.nodes.forEach((nd,k)=>{ nd.classList.toggle("done",items[k].done); nd.classList.toggle("cur",k===cur); });
   const at=QS.nodes[cur<0?QS.nodes.length-1:cur]; requestAnimationFrame(()=>{ QS.bug.style.left=(at.offsetLeft+at.offsetWidth/2)+"px"; }); }
@@ -159,7 +173,8 @@ QUEST_CSS = ("#mRoot>.card{scroll-margin-top:170px}.q-top{position:sticky;z-inde
  ".sf-side{display:grid;gap:10px}.sf-disp{display:flex;gap:6px;justify-content:center}.sf-c{display:grid;place-items:center;width:42px;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);font:800 24px var(--f-mono);color:var(--muted)}.sf-c.on{border-color:var(--class);color:var(--ink)}"
  ".sf-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:280px;width:100%;justify-self:center}.sf-k{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-weight:800;font-size:20px;cursor:pointer}.sf-k:hover{border-color:var(--class)}.sf-k.go{grid-column:1/-1;background:var(--class);border-color:var(--class);color:#fff;font-size:17px}"
  ".sf-pad.locked{opacity:.5;pointer-events:none}.sf-lock{text-align:center;min-height:1.3em;font-weight:800}"
- "@media (prefers-reduced-motion:reduce){.q-d.flip,.q-n.cur{animation:none}.q-bug,.sf-door,.sf-wheel{transition:none}}")
+ "@media (prefers-reduced-motion:reduce){.q-d.flip,.q-n.cur{animation:none}.q-bug,.sf-door,.sf-wheel{transition:none}}"
+ ".ar{display:block;width:100%;height:auto}.ar .c{fill:var(--class)}.ar .s{fill:var(--surface)}.ar .l{fill:var(--line)}.ar .m{fill:var(--muted)}.ar .k{fill:var(--ink)}.ar .o{stroke:var(--line);stroke-width:2}.ar .st{fill:none;stroke:var(--ink)}.ar .t{font:800 22px var(--f-head,inherit)}.ar .dash{stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4;fill:none}.ar .hat{fill:#8c6d46}.q-ban{position:relative;margin:0 0 10px;border-radius:14px;overflow:hidden}.q-ban .ban-tx{position:absolute;left:12px;top:8px;font:900 12px/1.2 var(--f-mono);letter-spacing:.12em;color:var(--class);text-transform:uppercase}.ban-v{animation:qrun 3s ease-in-out infinite;transform-box:fill-box}.ban-p{animation:qfly 3s ease-in-out infinite;transform-box:fill-box}@keyframes qrun{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}@keyframes qfly{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-4px)}}.q-bug{width:24px;height:24px}.q-bug svg{width:24px;height:24px}.dos{position:relative;border-radius:4px 14px 14px 14px;border:1px solid color-mix(in srgb,var(--class) 35%,var(--line));background:color-mix(in srgb,var(--class) 7%,var(--surface));padding:30px 12px 12px;margin-top:10px}.dos-tab{position:absolute;left:-1px;top:-12px;padding:4px 12px;border-radius:10px 10px 0 0;background:var(--class);color:#fff;font:800 11px/1.3 var(--f-mono);letter-spacing:.1em}.dos-in{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:start}@media (max-width:420px){.dos-in{grid-template-columns:96px minmax(0,1fr);gap:10px}}.dos-ev{position:relative;margin:4px 0 0;padding:6px 6px 4px;background:var(--surface);border-radius:4px;box-shadow:0 4px 12px #0000002e;transform:rotate(-3deg)}.dos-ev::before{content:\"\";position:absolute;left:50%;top:-8px;width:44px;height:14px;transform:translateX(-50%) rotate(4deg);background:color-mix(in srgb,#ffd43b 70%,transparent);border-radius:2px}.dos-ev figcaption{font:700 10px/1.2 var(--f-mono);text-align:center;color:var(--muted);margin-top:3px}.dos .how.dossier{border:0;background:none;padding:0;border-radius:0}.dos-stamp{position:absolute;right:10px;top:6px;padding:1px 8px;border:2px solid var(--bad);color:var(--bad);border-radius:6px;font:900 11px/1.4 var(--f-mono);letter-spacing:.12em;transform:rotate(6deg);opacity:.8}.sf-door svg,.sf-in svg{width:100%;height:100%}.sf-in{background:radial-gradient(circle,#fff3bf,#ffd43b)}.sf-in svg{padding:14%;box-sizing:border-box}.sf-dial{transform-box:fill-box;transform-origin:center;transition:transform 1s ease}.sf-box.open .sf-dial{transform:rotate(270deg)}.sf-box.open .sf-door{transform:rotateY(-105deg)}@media (prefers-reduced-motion:reduce){.ban-v,.ban-p{animation:none}.sf-dial{transition:none}}")
 
 def patch_engine(js):
     def rep(a, b, cnt=1):
@@ -179,7 +194,7 @@ def patch_engine(js):
     # новий тип
     rep('\n};\n\nfunction stageCard', ',\n' + ENGINE_SAFE.rstrip().rstrip(',') + '\n};\n' + ENGINE_QUEST + '\nfunction stageCard')
     # брифінг-досьє + запасний тип
-    rep('S.how?A.el("p",{class:"how"},S.how):""', 'S.how?A.el("p",{class:/^📁/.test(S.how)?"how dossier":"how"},S.how):""')
+    rep('S.how?A.el("p",{class:"how"},S.how):""', 'S.how?(/^📁/.test(S.how)?dossier(S,i):A.el("p",{class:"how"},S.how)):""')
     rep('T[S.type](S,i,body,fb); }', '(T[S.type]||(S.qs?T.input:T.choose))(S,i,body,fb); }')
     rep('input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}', 'input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}' + QUEST_CSS)
     rep('C.stages.forEach(stageCard); rep(); }', 'C.stages.forEach(stageCard); questUI(); rep(); }')

@@ -114,7 +114,7 @@ function run(Q){
     return null}
   function best(T){var L=LL();if(!L||!L.cards||!T)return null;var S={};stems(T.t).forEach(function(w){S[w]=1});var b=null,bs=0;
     L.cards.forEach(function(cd){var term=cd[0]||cd.t||"",def=cd[1]||cd.d||"",sc=0;stems(term).forEach(function(w){if(S[w])sc+=3});stems(def).forEach(function(w){if(S[w])sc+=1});if(sc>bs){bs=sc;b=[term,def]}});return bs>=2?b:null}
-  function show(c){var T=textOf(c),cd=best(T),L=LL();if(!cd&&!(T&&T.hw)&&!(L&&L.cards))return;
+  function show(c){var L0=LL(),st0=c[0]==="Л"&&L0&&L0.mission&&L0.mission.stages&&L0.mission.stages[parseInt(c.slice(1),10)-1];if(st0&&st0.type==="safe")return;var T=textOf(c),cd=best(T),L=LL();if(!cd&&!(T&&T.hw)&&!(L&&L.cards))return;
     if(tip)tip.remove();css();
     var nm=c[0]==="В"?"у вправі "+c.slice(1):"на етапі місії "+c.slice(1);
     tip=el("div",{class:"unt",role:"status","aria-live":"polite"});

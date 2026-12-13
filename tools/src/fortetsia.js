@@ -1,7 +1,7 @@
 // Гра «Кібер-фортеця» — безпека в Інтернеті, 3D (three.js). Збірка: bash tools/build_fortetsia.sh
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { SIGNS, MSG, DRAGONS, BANK, FAKE, GRADE, STAGES } from './fortetsia_data.js';
+import { TAC, SIGNS, MSG, DRAGONS, BANK, FAKE, GRADE, STAGES } from './fortetsia_data.js';
 
 const $ = s => document.querySelector(s);
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -160,6 +160,7 @@ const BADGE={}; Object.entries({mail:"📧",sms:"💬",tg:"✈️",game:"🎮",q
 /* ---------- кадр ---------- */
 let cur=null;   // поточний гінець {obj, p, dur, m, state}
 let shake=0, domeHit=0, hp=3, hpMax=3;
+let cp=0, respawns=0, lastHint=""; /* Бульбик-чекпоінт */
 const tweens=[]; const tween=(dur,fn)=>new Promise(r=>tweens.push({t:0,dur,fn,r}));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<.8?66:camera.aspect<1.2?58:50; camera.updateProjectionMatrix(); }
@@ -208,7 +209,7 @@ function updHp(){ $("#hp").textContent="🛡️ "+"💙".repeat(Math.max(0,hp))+
 function updTimer(f){ const i=card.querySelector(".timer i"); if(i) i.style.width=(f*100)+"%"; }
 
 function startStage(i){ SI=i; const c=ls.get("fort-cur",{}); c[K]=i; ls.set("fort-cur",c); ls.set("fort-k",K); $("#stn").textContent=i+1;
- stage=STAGES[i]; mistakes=0; glW={}; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
+ stage=STAGES[i]; mistakes=0; glW={}; cp=0; respawns=0; lastHint=""; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
  const intro={wave:"Гінці йдуть до воріт. Розглянь кожного й виріши: пропустити чи заблокувати.",pw:"До фортеці йде Зламник паролів! Встанови пароль, який він не зламає.",drag:"Летить зграя вірусів-драконів! На кожному — назва файлу чи сайту. Сортуй швидко.",bank:"Біля воріт — «працівник банку» з телефоном. Не дай себе обдурити.",fake:"Хтось телефонує по відео… Схоже на друга. Але чи це справді він?"}[stage.k];
  const boss=stage.k!=="wave";
  showOv(`<div style="font-size:50px">${boss?{pw:"🗿",drag:"🐉",bank:"🕵️",fake:"🎭"}[stage.k]:"🏰"}</div><h2>${boss?"⚡ БОС: ":""}${stage.n}</h2><p>Етап ${i+1} з 12 · ${K} клас</p><p>${intro}</p><div class="row"><button type="button" class="pr" data-a="go">${boss?"До бою!":"Почати"}</button></div>`, a=>{ if(a==="go") begin(); });
@@ -217,7 +218,10 @@ function begin(){ if(stage.k==="wave"){ queue=pool().slice(0,GRADE[K].n); qi=0; 
  else if(stage.k==="drag"){ queue=shuffle(DRAGONS).slice(0,12).map(d=>Object.assign({c:"dragon",drag:1},d)); qi=0; nextCourier(); }
  else if(stage.k==="pw") bossPw(); else if(stage.k==="bank") bossChat("bank"); else if(stage.k==="fake") bossChat("fake"); }
 
-function nextCourier(){ clearTimeout(autoNext); removeCur(); if(hp<=0) return stageEnd(false); if(qi>=queue.length) return stageEnd(true);
+/* Бульбик-чекпоінт (GameGene: відродження біля чекпоінта з підказкою, прогрес зберігається): кожні 4 гінці — чекпоінт */
+function respawnOrEnd(){ if(respawns<2&&window.GG){ respawns++; GG.respawn({title:"Щит тріснув — Бульбик латає!",where:`Повертаю тебе до чекпоінта: ${stage.k==="drag"?"дракон":"гінець"} ${cp+1} з ${queue.length}. Щит відновлено.`,hint:lastHint||"Перед рішенням натисни 🔍 і порівняй справжню адресу з тим, ким назвався гінець.",keep:"Ознаки в 📖 Книзі збережено. Помилки рахуються лише для зірок, XP не знімаю.",onGo:()=>{ hp=hpMax; updHp(); qi=cp; nextCourier(); }}); return; } stageEnd(false); }
+function nextCourier(){ clearTimeout(autoNext); removeCur(); if(hp<=0) return respawnOrEnd(); if(qi>=queue.length) return stageEnd(true);
+ if(qi%4===0) cp=qi;
  const m=queue[qi++]; looked=false; busy=false;
  const sec=GRADE[K].sec*(m.drag?.42:1);
  cur={m,obj:makeCourier(m.c),p:0,dur:sec,state:"walk"}; cur.obj.position.copy(road.getPointAt(0)); SFX.msg();
@@ -239,7 +243,7 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(!m.drag) markSeen(m);
  if(right && m.sg && m.sg!=="ok"){ SAVE.signs[m.sg]=(SAVE.signs[m.sg]||0)+1; save(); }
  if(right&&m.sg==="ok"){ SAVE.signs.ok=(SAVE.signs.ok||0)+1; save(); }
- if(!right){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); }
+ if(!right){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); lastHint=(sg0?sg0.e+" "+sg0.n+": ":"")+(m.why||""); }
  // результат на картці
  const sg=SIGNS[m.sg||(m.bad?"file":"ok")];
  const title = right ? (allow?"✅ Правильно — це справжнє повідомлення":"🛡️ Влучно! Загрозу зупинено") : (allow?(timeout?"⏰ Не встиг — і всередину пробралась загроза!":"💥 Ой! Це була пастка"):"😕 Це було справжнє повідомлення");
@@ -305,10 +309,11 @@ async function bossChat(kind){ const steps=kind==="bank"?BANK:FAKE; const fig=ma
    const gl=.08+glitch; if(Math.random()<gl){ const y=Math.random()*220; const h=6+Math.random()*24; const img=g.getImageData(0,y,320,h); g.putImageData(img,(Math.random()-.5)*30,y); g.fillStyle="rgba(0,255,255,.12)"; g.fillRect(0,y,320,h); }
    g.fillStyle="#fff"; g.font="bold 12px sans-serif"; g.fillText("● LIVE  🔈 голос трохи «металевий»",8,232); requestAnimationFrame(draw); })(); }
  const bub=(t,c)=>{ const d=document.createElement("div"); d.className="bub "+c; d.textContent=t; chb.appendChild(d); chb.scrollTop=1e5; };
- const ask=()=>{ const s=steps[si]; bub(s.q,"l"); SFX.msg(); cho.innerHTML=shuffle(s.o).map(o=>`<button type="button" data-i="${s.o.indexOf(o)}">${esc(o.t)}</button>`).join(""); };
+ const tel=()=>{ const T=(TAC[kind]||[])[si]; if(!T) return; const d=document.createElement("div"); d.className="tel"; d.setAttribute("role","status"); d.innerHTML=`<span class="ic">${T[0]}</span><div><b>⚡ Наступний хід боса: ${esc(T[1])}</b>${esc(T[2])}</div>`; chb.appendChild(d); chb.scrollTop=1e5; };
+ const ask=()=>{ const s=steps[si]; tel(); bub(s.q,"l"); SFX.msg(); cho.innerHTML=shuffle(s.o).map(o=>`<button type="button" data-i="${s.o.indexOf(o)}">${esc(o.t)}</button>`).join(""); };
  cho.onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const o=steps[si].o[+b.dataset.i]; cho.innerHTML="";
   bub(o.t,"r"+(o.s?"":" bad")); await wait(500); bub((o.s?"✅ ":"⚠️ ")+o.r,"n");
-  if(!o.s){ mistakes++; hp--; updHp(); glMiss("повірив шахраю"); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
+  if(!o.s){ mistakes++; hp--; updHp(); glMiss("повірив шахраю"); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); if(respawns<2&&window.GG){ respawns++; ov.hidden=true; GG.respawn({title:"Щит тріснув — Бульбик латає!",where:`Повертаю тебе до чекпоінта: крок ${si+1} з ${steps.length} розмови. Щит відновлено.`,hint:o.r+" Подивись на табличку «Наступний хід боса» — вона підказує прийом.",keep:"Пройдені кроки розмови збережено. Помилки рахуються лише для зірок, XP не знімаю.",onGo:()=>{ hp=hpMax; updHp(); ov.hidden=false; ask(); }}); return; } vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
   SFX.good(); si++; glitch+=.12;
   if(si>=steps.length){ await wait(1200); if(kind==="fake"){ reveal=1; glitch=.6; bub("🤖 Обличчя «Максима» розсипалось на пікселі — це був діпфейк!","n"); await wait(2200); vidOn=false; }
    ov.hidden=true; if(kind==="bank"){ SFX.laser(); towerTops.slice(0,2).forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,fig.position.clone().setY(2),"#7ee0ff"); }); await wait(200); burst(fig.position.clone().setY(2),"#7ee0ff",90,5,5,1.4); }

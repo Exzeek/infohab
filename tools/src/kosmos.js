@@ -174,6 +174,7 @@ const tweens=[];
 function tween(dur,fn){ return new Promise(res=>{ tweens.push({t:0,dur:dur/speed(),fn,res}); }); }
 const wait=ms=>new Promise(r=>setTimeout(r,ms/speed()));
 let storm=0, stormT=0;
+let chal=false; /* необов'язковий виклик «вклади в найкоротшу кількість блоків» (GameGene: обмежений ресурс) */
 let last=performance.now();
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
  for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt*1000; const k=Math.min(1,w.t/w.dur); w.fn(k); if(k>=1){ tweens.splice(i,1); w.res(); } }
@@ -243,7 +244,13 @@ function findNode(id,list=prog){ for(const x of list){ if(x.id===id) return {x,l
 function updCount(){ const n=count(prog); const lim=L?limitOf(L):Infinity; const c=$("#cnt");
  if(mode==="predict"){ c.textContent=""; $("#go").textContent="▶ Перевірити"; $("#go").disabled=!predSel; return; }
  $("#go").textContent="▶ Пуск"; $("#go").disabled=false;
- c.textContent=`Блоків: ${n}`+(lim<Infinity?` / ліміт ${lim}`:""); c.classList.toggle("over",n>lim); }
+ c.textContent=`Блоків: ${n}`+(lim<Infinity?` / ліміт ${lim}`:""); c.classList.toggle("over",n>lim); chalChip(); }
+function chalChip(){ let b=$("#chal"); const par=L&&L.sol&&!L.own&&mode!=="predict"?count(parse(L.sol)):0;
+ if(!par){ if(b) b.hidden=true; return; }
+ if(!b){ b=document.createElement("button"); b.type="button"; b.id="chal"; b.className="chal"; $("#cnt").after(b);
+  b.onclick=()=>{ if(running) return; chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${count(parse(L.sol))} блоків. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
+ b.hidden=false; b.setAttribute("aria-pressed",chal?"true":"false"); b.title="Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.";
+ b.textContent=chal?`🎯 Виклик: ≤ ${par} блоків ✓`:`🎯 Прийняти виклик: ≤ ${par} блоків`; }
 function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {list:x.b,idx:0} : {list:target.list,idx:target.idx+1}; renderScript(); SFX.click(); }
 function removeNode(x,list){ const i=list.indexOf(x); if(i>=0) list.splice(i,1); if(cursor&&cursor.list===list&&cursor.idx>i) cursor.idx--; }
 
@@ -307,6 +314,7 @@ function loadLevel(i,own){ if(!own){ LI=i; const cur=ls.get("kos-cur",{}); cur[K
  $("#pal").hidden=mode==="predict"; $("#pred").hidden=mode!=="predict"; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер";
  $("#clr").hidden=mode==="predict";
  storm=L.t==="boss"?1:0;
+ chal=false;
  renderPal(); renderScript(); showMap(0); renderTabs(); applyView();
 }
 function showMap(i){ mi=i; buildWorld(MAPS[i]); renderTabs(); }
@@ -353,6 +361,13 @@ async function animate(res){ let prevEl=null;
  }
  if(prevEl) prevEl.classList.remove("run"); showStep(null); return res.ok; }
 
+/* Кілька правильних розв'язків (GameGene: «кілька правильних шляхів»): рахуємо різні програми, що пройшли рівень */
+function solLine(n,par){ let A=[]; const key="kos-sol-"+K+"-"+LI; try{ A=JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){}
+ const sig=ser(prog), fresh=A.indexOf(sig)<0; if(fresh){ A.push(sig); try{ localStorage.setItem(key,JSON.stringify(A.slice(-12))); }catch(e){} }
+ let t=A.length>1?(fresh?`🧩 Новий спосіб! Ти знайшов уже <b>${A.length}</b> різні програми для цього рівня.`:`🧩 Цю програму ти вже знаходив. Різних способів у тебе: <b>${A.length}</b>.`):`🧩 Існує й інший шлях? Спробуй — кожна нова правильна програма рахується.`;
+ if(chal){ if(n<=par){ let b=0; try{ b=+localStorage.getItem("kos-badge-thrifty")||0; localStorage.setItem("kos-badge-thrifty",b+1); }catch(e){} t+=`<br>🏅 Виклик виконано! Значок «Ощадливий диспетчер» (уже ${b+1}).`; }
+  else t+=`<br>🎯 Виклик ще попереду: у тебе ${n} блоків, ціль — ${par}. Рівень однаково зараховано.`; }
+ return `<p class="sols">${t}</p>`; }
 function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
  let html="";
@@ -362,6 +377,7 @@ async function finish(kind,info){
   html=`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${L.t==="boss"?"🏆 Бурю подолано!":"Місію виконано!"}</h2>
    <p>Блоків у програмі: <b>${n}</b>. ${s<3?`Можна коротше — найкоротша програма має <b>${par}</b> ${par<5?"блоки":"блоків"}. Спробуєш?`:"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
    ${LI===9?`<p>🎉 Ти пройшов усі рівні ${K} класу! Спробуй наступний клас угорі.</p>`:""}
+   ${solLine(n,par)}
    <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${LI<9?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="map">🗺️ Рівні</button>`}</div>`;
  } else if(kind==="pred-ok"||kind==="pred-bad"){ const ok=kind==="pred-ok"; if(ok) await aWin(); else SFX.lose();
   const arr=starsOf(K); arr[LI]=Math.max(arr[LI]||0, ok?(fails?2:3):1); ls.set("kos-save",SAVE); glLv(ok?{ok:true,s:fails?2:3}:{ok:false,why:"хибне передбачення"}); if(!ok) fails++;

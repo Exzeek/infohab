@@ -117,6 +117,10 @@ function openSets(){let d=document.getElementById("kSets");if(!d){d=document.cre
   d.innerHTML=`<div class="k-sets-h"><h3>📚 ${esc(C.title)}: усі набори завдань (${keys.length})</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">Обери набір. Кожен набір має свої завдання й окрему оцінку; прогрес зберігається.</p><div class="k-sets-g">`+
     keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
   d.showModal()}
+/* SEO-блок середовища (section.envt) — у кінець прокручуваної області середовища, а не поруч із ним у body:
+   body — flex-колонка висотою 100%, тож блок поруч стискав середовище до нуля на телефоні (видно лише текст) */
+function envtIn(){const s=document.querySelector("body > section.envt"),m=document.querySelector(".k-main");if(s&&m)m.append(s)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",envtIn);
 function build(){
   if(!window.XP&&!document.getElementById("xpJs")){const x=document.createElement("script");x.id="xpJs";x.src="/site/xp.js";x.defer=true;document.head.appendChild(x)}
   const top=document.createElement("header");top.className="k-top";
@@ -132,6 +136,7 @@ function build(){
 <div class="k-res" id="kRes"><div class="row" style="align-items:baseline;gap:10px"><span class="big" id="kGrade">—</span><span>з 12</span></div><div class="row" id="kInfo"></div>
 <input id="kName" placeholder="Прізвище та ім'я" autocomplete="name"><input id="kCls" placeholder="Клас, напр. 8-Б"><a class="btn send" id="kSend" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📤 Надіслати вчителю</a><div class="msg" id="kMsg"></div></div>`;
   wrap.append(side);document.body.insertBefore(top,wrap);
+  envtIn();
   const bar=document.createElement("div");bar.id="kDone";bar.className="k-done";bar.innerHTML='<span>🎉 Усі завдання виконано!</span><button class="btn" type="button">Здати роботу й отримати оцінку</button>';document.body.append(bar);
   bar.querySelector("button").onclick=()=>{side.classList.remove("min");const tg=$("#kTog");if(tg)tg.textContent="згорнути";submit();bar.classList.remove("on")};
   $("#kSet").onchange=e=>chooseSet(e.target.value,false);

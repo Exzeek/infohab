@@ -69,6 +69,18 @@
   var d=new Date(document.lastModified),ft=document.createElement("footer");ft.className="uf";
   ft.innerHTML='<div><a href="/pro-proekt/">Про проєкт</a><a href="/yak-korystuvatysia/">Як користуватися</a><a href="/vchyteliu/">Для вчителя</a><a href="/start/">Старт за 5 хвилин</a><a href="/konstruktor/">Конструктор уроку</a><a href="/vse/">Бібліотека</a><a href="/tema/">Теми</a><a href="/kody/">Усі коди</a><a href="/galereia/">Галерея робіт</a><a href="/dani/">Дані учнів</a><a href="#" onclick="UFBgo(\'bug\');return false">🐞 Повідомити про помилку</a><a href="#" onclick="UFBgo(\'idea\');return false">💡 Запропонувати ідею</a><a href="#" onclick="UFBgo(\'teacher\');return false">🍎 Відгук учителя</a><span class="sp"></span><span>urokinfo.com.ua · оновлено '+(isNaN(d)?"":d.toLocaleDateString("uk-UA"))+'</span></div><div class="ufd" style="font-size:13px;margin-top:6px">© urokinfo.com.ua · Незалежний освітній проєкт, не є офіційним продуктом видавництв шкільних підручників. <a href="/pro-proekt/#prava">Авторські права</a></div>';
   document.body.appendChild(ft);
+  /* соцмережі: посилання лише тут (порожня адреса — кнопку не показуємо) */
+  var SO=[["fb","📘 Facebook","https://www.facebook.com/urokinfo","#1877f2"],["tg","✈️ Telegram","","#229ed9"],["yt","▶️ YouTube","","#ff0033"],["th","🧵 Threads","","#000"]].filter(function(x){return x[2]});
+  window.USOC=SO;
+  if(SO.length){
+   var sb=function(w){return SO.map(function(x){return '<a class="usb" data-s="'+x[0]+'" data-w="'+w+'" href="'+x[2]+'" target="_blank" rel="noopener" style="--sc:'+x[3]+'">'+x[1]+'</a>'}).join("")};
+   var sc=document.createElement("style");sc.textContent='.usb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--sc);color:#fff!important;font:800 15px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap}.usb:hover{filter:brightness(1.1)}.uf .ufs{padding-top:0;padding-bottom:6px}.uf .ufs .usb{padding:5px 12px;font-size:14px}'+
+    '.usoc{background:linear-gradient(120deg,#5b3cc4,#7b5cf0);color:#fff;border-radius:24px;padding:24px;margin:34px 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}.usoc[hidden]{display:none}.usoc h2{font:800 clamp(20px,3vw,26px)/1.2 Unbounded,sans-serif;margin:0 0 6px;color:#fff}.usoc h2 b{color:#ffd23f}.usoc p{margin:0;font-size:16px;opacity:.95}.usoc .ust{flex:1 1 320px}.usoc .usl{display:flex;flex-wrap:wrap;gap:8px}.usoc .usb{background:#fff;color:#1b1e28!important;padding:11px 18px;font-size:16px;box-shadow:0 6px 18px #0002}';
+   document.head.appendChild(sc);
+   var fr=document.createElement("div");fr.className="ufs";fr.innerHTML='<b>🔔 Підпишіться на urokinfo — нові уроки щотижня:</b>'+sb("foot");ft.insertBefore(fr,ft.lastChild);
+   var hb=document.getElementById("usoc");if(hb){hb.querySelector(".usl").innerHTML=sb("home");hb.hidden=false}
+   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".usb");if(!a)return;try{window.goatcounter&&goatcounter.count({path:"soc-"+a.dataset.s+"-"+a.dataset.w,title:"Соцмережі: "+a.dataset.s,event:true})}catch(_){}});
+  }
 })();
 /* 💻 «Надіслати собі на комп'ютер» — для вчителів, які відкрили сайт з телефона */
 (function(){try{

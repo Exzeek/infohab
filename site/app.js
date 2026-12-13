@@ -119,5 +119,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function add(src){var s=document.createElement("script");s.src=src;s.defer=true;document.body.appendChild(s)}
  function go(){var h=document.documentElement.innerHTML;
   if(h.indexOf('class:"pyed"')>=0||h.indexOf("pyed")>=0&&document.querySelector("textarea.pyed")||h.indexOf('id="code" class="ed"')>=0)add("/site/cm-py.js?v=1");
-  if(/\/a\/(Lt545dW26fMfAtE77xn2Zw|BthrPx2m7pB7yw56xBuZKz|1ezp2MoThUgCGzbrSCNRPf|HmaTwnuhJTRWrvV7fWCK9H|Np4ecwgvB8Y8UhuvHeDwjB)\//.test(location.pathname))add("/site/bonus.js?v=1")}
+  if(/\/a\/(Lt545dW26fMfAtE77xn2Zw|BthrPx2m7pB7yw56xBuZKz|1ezp2MoThUgCGzbrSCNRPf|HmaTwnuhJTRWrvV7fWCK9H|Np4ecwgvB8Y8UhuvHeDwjB)\//.test(location.pathname))add("/site/bonus.js?v=1");
+  /* ігровий шар (трек Бульбика, серія, XP, «Пропустити» в кожній вправі) — для всіх уроків з розминкою/вправами */
+  if(document.getElementById("warmList")||document.getElementById("exList"))add("/site/gx.js?v=1")}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();

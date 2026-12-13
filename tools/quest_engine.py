@@ -110,15 +110,16 @@ def patch_engine(js, extra_types="", extra_css="", extra_art=""):
     rep('cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));',
         'cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward)); questDigit(i); questSolved(i); questDraw();')
     # без «пропустити» на сейфі
-    rep('if(items[i].err>=2&&!items[i].done&&cards[i]', 'if(items[i].err>=2&&!items[i].done&&C.stages[i].type!=="safe"&&cards[i]')
+    rep('function addSkip(i){ if(items[i].done||', 'function addSkip(i){ if(items[i].done||C.stages[i].type==="safe"||')
     # числове поле в config
     rep('ctl=A.el("input",{type:"text",autocomplete:"off",placeholder:f.ph||"","aria-label":f.label});',
         'ctl=A.el("input",{type:f.num?"number":"text",inputmode:f.num?"numeric":null,autocomplete:"off",placeholder:f.ph||"","aria-label":f.label});')
     # новий тип
-    rep('\n};\n\nfunction stageCard', ',\n' + ENGINE_SAFE.rstrip().rstrip(',') + (',\n' + extra_types.strip().rstrip(',') if extra_types.strip() else '') + '\n};\n' + ENGINE_QUEST.replace('/*EXTRA_ART*/', extra_art + GAME_ART + READ_JS + GAME_JS) + '\nfunction stageCard')
+    rep('\n};\n\nfunction addSkip', ',\n' + ENGINE_SAFE.rstrip().rstrip(',') + (',\n' + extra_types.strip().rstrip(',') if extra_types.strip() else '') + '\n};\n' + ENGINE_QUEST.replace('/*EXTRA_ART*/', extra_art + GAME_ART + READ_JS + GAME_JS) + '\nfunction addSkip')
     # брифінг-досьє + запасний тип
     rep('S.how?A.el("p",{class:"how"},S.how):""', 'S.how?(/^📁/.test(S.how)?dossier(S,i):A.el("p",{class:"how"},S.how)):""')
-    rep('T[S.type](S,i,body,fb); }', '(T[S.type]||(S.qs?T.input:T.choose))(S,i,body,fb); hintLadder(S,i,card,fb); }')
+    # у квесті пропуск з підтвердженням додає skipper() одразу для всіх справ
+    rep('T[S.type](S,i,body,fb); addSkip(i); }', '(T[S.type]||(S.qs?T.input:T.choose))(S,i,body,fb); hintLadder(S,i,card,fb); }')
     rep('scores[i]=Math.max(0,Math.min(1,score));', 'scores[i]=Math.max(0,Math.min(1,score))*(it.half?0.5:1);')
     rep('questDigit(i); questSolved(i); questDraw();', 'questDigit(i); questSolved(i); questDraw(); questRoles(i);')
     rep('A.el("p",{},C.finale.text||""));', 'A.el("p",{},C.finale.text||""),...finaleMore());')

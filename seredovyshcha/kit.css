@@ -99,3 +99,5 @@ html.k-embed.k-full .k-side:not(.min){max-height:none}
 
 /* 🧭 екскурсія (site/tour.js) */
 .k-tour{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-width:40px;min-height:40px;font:800 17px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}.k-tour:active{transform:translateY(2px);box-shadow:none}.k-tour:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* SEO-блок усередині .k-main: не стискає середовище; у вбудованому уроці (?embed=1) не показуємо */
+.k-main>.envt{margin:28px auto 24px}html.k-embed .envt{display:none!important}

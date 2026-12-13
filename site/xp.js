@@ -63,14 +63,14 @@
  /* ---- спливне «+20 XP» ---- */
  var css=".ihxp{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:100001;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;opacity:0;transition:.35s}"+
   ".ihxp.on{opacity:1;transform:translateX(-50%) translateY(0)}.ihxp div{background:#18202f;color:#fff;border-radius:999px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 8px 24px #0005;white-space:nowrap}"+
-  ".ihxp b{color:#ffb020}.ihxp .bd{background:#fff;color:#18202f;border:3px solid #ffb020}@media (prefers-reduced-motion:reduce){.ihxp{transition:none}}";
+  ".ihxp{width:max-content;max-width:92vw}.ihxp div.ihb{white-space:normal;max-width:min(92vw,460px);box-sizing:border-box;border-radius:18px;text-align:center;line-height:1.35}.ihxp b{color:#ffb020}.ihxp .ihb{background:#fff;color:#18202f;border:3px solid #ffb020}@media (prefers-reduced-motion:reduce){.ihxp{transition:none}}";
  var tEl=null,tTm=null;
  function toast(add,nb){if(!document.body)return;if(!document.getElementById("ihxpCss")){var s=document.createElement("style");s.id="ihxpCss";s.textContent=css;document.head.appendChild(s)}
   if(!tEl){tEl=document.createElement("div");tEl.className="ihxp";tEl.setAttribute("role","status");tEl.setAttribute("aria-live","polite");document.body.appendChild(tEl)}
   var o=ld(),L=level(o.t||0);
-  tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+'</div>':"")+nb.map(function(b){return'<div class="bd">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
+  tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+'</div>':"")+nb.map(function(b){return'<div class="ihb">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
   requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length?4200:2400)}
- function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="bd">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
+ function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="ihb">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
  function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0;amt=Math.max(0,Math.round(amt));
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
    o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-120)}
@@ -85,6 +85,13 @@
   get:ld,level:level,week:function(){return week(ld())},badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
   report:function(){report(ld())}
  };
+ /* ігрова біблія п.12: пропущений тиждень нічого не «спалює». Після перерви ≥ 7 днів — один раз за тиждень —
+    вітаємо й показуємо, що нового (виклик тижня), а не «серію втрачено» */
+ function back(o){var d=(o.days||[]).slice().sort(),last=d[d.length-1];if(!last)return null;var gap=Math.floor((Date.now()-Date.parse(last+"T12:00:00"))/864e5);
+  if(gap<7||o.bk===wk())return null;return{days:gap,best:streak(o),w:week(o)}}
+ window.XP.back=function(){return back(ld())};
+ setTimeout(function(){var o=ld(),b=back(o);if(!b||!document.body)return;o.bk=wk();sv(o);
+  toastMsg("👋 З поверненням! Нічого не згоріло"+(b.best>1?" — найдовша серія "+b.best+" тиж. збережена":"")+". Нове цього тижня: "+b.w.e+" "+b.w.t+" (+50 XP)");if(tEl){clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},7000)}},1200);
  /* у живому уроці — одразу показати Пульту, скільки вже є */
  setTimeout(function(){report(ld())},1500);
 })();

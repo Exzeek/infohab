@@ -76,6 +76,8 @@ if(early&&early.forEach)early.forEach(function(e){try{e.type==="unhandledrejecti
 /* сторінка відкрилась порожньою (як було з порожніми файлами під час викладення) або середовище стиснуте */
 function emptyCheck(){
   if(document.hidden)return;
+  /* середовище на kit.js не зібралось (kit.js не прийшов або впав): #app так і не отримав клас k-main */
+  if(document.querySelector('script[src$="kit.js"]')&&document.getElementById("app")&&!document.querySelector(".k-main"))send("empty","Середовище не запустилося","",0,0,"");
   var km=document.querySelector(".k-main");
   if(km){var h=Math.round(km.getBoundingClientRect().height);if(h<120)send("empty","Середовище стиснуте до "+h+"px","",0,0,"")}
   var b=document.body;if(!b)return;

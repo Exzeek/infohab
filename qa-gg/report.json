@@ -64,6 +64,11 @@
   "err": []
  },
  {
+  "name": "07d-internet-knopky-light",
+  "ok": true,
+  "err": []
+ },
+ {
   "name": "03a-internet-rozsliduvannia-light",
   "ok": true,
   "err": []
@@ -74,9 +79,9 @@
   "err": []
  },
  {
-  "name": "poshta-light",
-  "ok": false,
-  "why": "locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.gg input[type=checkbox]').first()\n    - locator resolved to <input data-j=\"0\" type=\"checkbox\"/>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled a"
+  "name": "07c-poshta-vidpovid-light",
+  "ok": true,
+  "err": []
  },
  {
   "name": "03c-kvest6133-ekran-light",
@@ -183,6 +188,11 @@
   "err": []
  },
  {
+  "name": "07d-internet-knopky-dark",
+  "ok": true,
+  "err": []
+ },
+ {
   "name": "03a-internet-rozsliduvannia-dark",
   "ok": true,
   "err": []
@@ -193,9 +203,9 @@
   "err": []
  },
  {
-  "name": "poshta-dark",
-  "ok": false,
-  "why": "locator.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.gg input[type=checkbox]').first()\n    - locator resolved to <input data-j=\"0\" type=\"checkbox\"/>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled a"
+  "name": "07c-poshta-vidpovid-dark",
+  "ok": true,
+  "err": []
  },
  {
   "name": "03c-kvest6133-ekran-dark",

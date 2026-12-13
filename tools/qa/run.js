@@ -82,6 +82,7 @@ async function newPage(browser, mode, video) {
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 200)); });
+  page.on('response', async r => { if (r.request().resourceType() === 'document' && /urokinfo/.test(r.url())) { try { const b = await r.body(); errs.push(`doc ${r.status()} ${b.length}B ${r.url().replace(B, '')} age=${r.headers()['age']} cache=${r.headers()['x-cache']}`); } catch (e) {} } });
   page.on('requestfailed', r => { if (/urokinfo/.test(r.url())) errs.push('requestfailed: ' + r.url().slice(0, 120) + ' ' + (r.failure() || {}).errorText); });
   return {ctx, page, errs};
 }
@@ -100,6 +101,8 @@ async function checks(browser) {
         await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({path: `${OUT}/${id}-${mode.id}-res.png`});
         await page.screenshot({path: `${OUT}/${id}-${mode.id}-res-full.png`, fullPage: true});
       } else if (id === 'kosmos') {
+        const st = page.getByRole('button', {name: /Почати місію/}); if (await st.count()) { await st.first().click(); await W(1200); }
+        await page.screenshot({path: `${OUT}/${id}-${mode.id}-start.png`});
         r.nogl = await page.evaluate(() => { const n = document.getElementById('nogl'); return n ? !n.hidden && getComputedStyle(n).display !== 'none' : null; });
         for (const v of ['blockly', 'py']) { const b = page.locator(`#views [data-v="${v}"]`); if (await b.count()) { await b.click(); await W(1800); await page.screenshot({path: `${OUT}/${id}-${mode.id}-${v}.png`}); } }
         const go = page.locator('#go'); if (await go.count()) { await go.click().catch(() => {}); await W(3500); await page.screenshot({path: `${OUT}/${id}-${mode.id}-run.png`}); }
@@ -122,19 +125,26 @@ async function checks(browser) {
 
 async function video(browser, path) {
   const mode = {viewport: {width: 540, height: 960}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'light'};
-  const {ctx, page, errs} = await newPage(browser, mode, {dir: OUT + '/vid', size: {width: 1080, height: 1920}});
-  await page.goto(B + path, {waitUntil: 'load'}); await W(2500);
+  const {ctx, page, errs} = await newPage(browser, mode);
+  fs.mkdirSync(OUT + '/frames', {recursive: true}); let n = 0, on = true;
+  const shoot = async () => { while (on) { try { await page.screenshot({path: `${OUT}/frames/f${String(n).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88}); n++; } catch (e) {} await W(60); } };
+  await page.goto(B + path, {waitUntil: 'load'}); await W(1500);
+  const loop = shoot(); await W(1800);
   for (let y = 0; y < 3; y++) { await page.mouse.wheel(0, 300); await W(500); }
-  await page.evaluate(() => scrollTo(0, 0)); await W(600);
+  await page.evaluate(() => scrollTo(0, 0)); await W(500);
   const r = await fullRun(page, 380, true);
-  await W(1200); for (let y = 0; y < 6; y++) { await page.mouse.wheel(0, 420); await W(700); }
-  await W(1500); const v = page.video(); await ctx.close(); fs.renameSync(await v.path(), OUT + '/video-raw.webm');
-  console.log('VIDEO', JSON.stringify(r).slice(0, 600), errs.slice(0, 4));
+  await page.evaluate(() => { const p = document.getElementById('p-res'); scrollTo(0, 0); if (p) p.scrollIntoView({block: 'start'}); }); await W(3500);
+  for (let y = 0; y < 3; y++) { await page.mouse.wheel(0, 350); await W(900); }
+  await page.evaluate(() => { const p = document.getElementById('p-res'); if (p) p.scrollIntoView({block: 'start'}); }); await W(3000);
+  on = false; await loop; await ctx.close();
+  fs.writeFileSync(OUT + '/frames/count.txt', String(n));
+  console.log('VIDEO frames', n, JSON.stringify(r).slice(0, 600), errs.slice(0, 4));
 }
 
 (async () => {
   const browser = await chromium.launch({args: ARGS});
   const what = process.argv[3] || 'all';
+  if (what === 'retry') { LESSONS.splice(0, LESSONS.length, ...LESSONS.filter(l => /g6-01q|k2101|k4104|k9102|g6-15q/.test(l[0]))); ENVS.splice(0, ENVS.length, ...ENVS.filter(e => e[0] === 'kosmos' || e[0] === 'mult-m2')); await checks(browser); }
   if (what === 'all' || what === 'checks') await checks(browser);
   if (what === 'all' || what === 'video') await video(browser, process.argv[4] || '/a/64SZxGV7eRipMZJuDjTJNj/index.html');
   await browser.close();

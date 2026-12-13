@@ -13,17 +13,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
-      - run: node tools/qa/run.js qa-out all || true
+      - run: rm -rf qa-out && mkdir qa-out && node tools/qa/probe.js || true
+      - run: node tools/qa/run.js qa-out retry || true
+      - run: node tools/qa/run.js qa-out video || true
       - name: Відео ≤60 с, 1080x1920
         run: |
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          if [ -f qa-out/video-raw.webm ]; then
-            D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 qa-out/video-raw.webm | cut -d. -f1)
-            F=$(python3 -c "print(max(1.0, ($D+1)/57))")
-            echo "dur=$D factor=$F"
-            ffmpeg -y -i qa-out/video-raw.webm -vf "setpts=PTS/$F,scale=1080:1920:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -movflags +faststart -an qa-out/urok-proxid.mp4
-            rm -rf qa-out/vid
-          fi
+          N=$(cat qa-out/frames/count.txt); R=$(python3 -c "print(round($N/56,3))"); echo "frames=$N rate=$R"
+          ffmpeg -y -framerate $R -i qa-out/frames/f%05d.jpg -vf "scale=1080:1920:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 20 -movflags +faststart -an qa-out/urok-proxid.mp4
+          rm -rf qa-out/frames
       - name: Зберегти результати в гілку
         run: |
           git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"

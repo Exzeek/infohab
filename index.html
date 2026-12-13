@@ -64,6 +64,12 @@ header .brand{flex:1 1 100%}
 .tdb #tdAll{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:8px 2px;font-weight:700}
 .search .mode{flex:0 0 auto}
 @media (max-width:640px){.search{flex-wrap:wrap}.search .mode{order:-1}}
+.kls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:10px 14px;background:var(--surface);border:2px solid var(--line);border-radius:18px}
+.kls b{font:800 15px var(--f-body,Nunito,sans-serif);margin-right:4px}
+.kls a{display:inline-grid;place-items:center;min-width:44px;min-height:40px;padding:0 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--ink);font:800 16px var(--f-body,Nunito,sans-serif);text-decoration:none;border:1px solid var(--line)}
+.kls a:hover{border-color:var(--accent)}.kls a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.kls a.kall{margin-left:auto;background:none;border:none;min-width:0;font-size:15px;color:var(--accent)}
+@media (max-width:520px){.kls a.kall{margin-left:0}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><style id="ds-ctext">*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}}:root[data-theme="dark"] *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}</style><!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…"><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
 <title>Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…">
@@ -314,6 +320,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
       </div>
     </div>
   </div>
+  <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
   <section class="tpan" id="tpan" hidden aria-label="Інструменти вчителя">
     <a class="tp" href="/pult/"><span>📡</span><b>Пульт уроку</b><small>Учні входять за кодом — бачите прогрес кожного наживо</small></a>
     <a class="tp" href="/konstruktor/"><span>🧩</span><b>Конструктор уроку</b><small>Зберіть заняття з блоків, проведіть на екрані з таймером</small></a>
@@ -738,7 +745,7 @@ const TOPICS=[
  {k:7,r:"x",t:"І семестр",title:"Підсумкова робота І семестру",story:"Практичний проєкт у справжніх програмах (розділи 1–3) з автоперевіркою + короткий тест-теорія; оцінки одразу в Пульт",res:[{kind:"Проєкт",label:"🛠 Підсумковий проєкт: виконати в програмах",url:"kontrolna/proekt/?k=7&s=1",who:"s"},{kind:"Контрольна",label:"І семестр: Мій цифровий простір, Візуальний контент, Дизайн документів",url:"kontrolna/?k=7&s=1",who:"s"}]},
  {k:9,r:"x",t:"І семестр",title:"Підсумкова робота І семестру",story:"Практичний проєкт у справжніх програмах (розділи 1–3) з автоперевіркою + короткий тест-теорія; оцінки одразу в Пульт",res:[{kind:"Проєкт",label:"🛠 Підсумковий проєкт: виконати в програмах",url:"kontrolna/proekt/?k=9&s=1",who:"s"},{kind:"Контрольна",label:"І семестр: Життя з розумними пристроями, Дані, інформація, безпека, Упорядкування даних",url:"kontrolna/?k=9&s=1",who:"s"}]},
  {k:8,r:"x",t:"І семестр",title:"Підсумкова робота І семестру",story:"Практичний проєкт у справжніх програмах (розділи 1–2) з автоперевіркою + короткий тест-теорія; оцінки одразу в Пульт",res:[{kind:"Проєкт",label:"🛠 Підсумковий проєкт: виконати в програмах",url:"kontrolna/proekt/?k=8&s=1",who:"s"},{kind:"Контрольна",label:"І семестр: Основи інформатики, Працюємо із числами",url:"kontrolna/?k=8&s=1",who:"s"}]},
- {k:8,r:"x",t:"🕹 Прототип",title:"Арена героїв",story:"Учні збирають героя з блоків (рух, сила, автопілот) і грають до 12 на великому екрані: онлайн з телефонів, «Битва алгоритмів» за кодами героїв або з клавіатури",res:[
+ {k:8,r:"x",t:"🕹 Прототип",st:"beta",title:"Арена героїв",story:"Учні збирають героя з блоків (рух, сила, автопілот) і грають до 12 на великому екрані: онлайн з телефонів, «Битва алгоритмів» за кодами героїв або з клавіатури",res:[
    {kind:"Гра",label:"Майстерня героя · великий екран · пульт",url:A("GeqvcYxEHq62ZjZBHxosig"),who:"t",priv:true}]},
  {k:3,r:"a",t:"Інтернет",title:"Що я знаю про Інтернет?",story:"Тимко в Інтернет-місті",res:[
    {kind:"Квест",label:"Квест: 4 рівні, 16 завдань",url:T("zapytiv32"),short:"zapytiv32",who:"s"},
@@ -1612,7 +1619,7 @@ function render(){
   $("#liveBan").hidden = st.mode!=="t";
   $("#tpan").hidden = st.mode!=="t";
   document.querySelector(".codebox").hidden = st.mode==="t";{const d=document.querySelector(".doors");if(d)d.hidden=st.mode==="t"}
-  try{const H=JSON.parse(localStorage.getItem("ui-hist")||"[]").slice(0,4);const sp=$("#span");sp.hidden=st.mode==="t"||!H.length;
+  try{const H=JSON.parse(localStorage.getItem("ui-hist")||"[]").slice(0,4);const sp=$("#span");sp.hidden=!H.length;
     sp.innerHTML=H.length?`<h2>Продовжити, де зупинився</h2><ul>${H.map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a></li>`).join("")}</ul>`:""}catch(e){}
   $("#lead").innerHTML=st.mode==="s"
     ?"Учні не просто клацають тести, а <b>роблять руками</b>: таблиці, папки, пошта, презентації, Python і дизайн — у безпечних тренажерах просто в браузері. 2–11 клас, за програмою НУШ і не тільки."

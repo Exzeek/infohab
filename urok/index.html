@@ -47,6 +47,8 @@ ol.st{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 <main class="scr" id="scr"></main>
 <script src="/site/qrcode.js"></script>
 <script>
+/* посилання з чужого #d=… — лише http(s) або адреса сайту, без javascript: */
+const safeU=u=>/^(https?:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"#";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const CN={2:"2 клас",3:"3 клас",4:"4 клас",5:"5 клас",6:"6 клас",7:"7 клас",8:"8 клас",9:"9 клас",10:"10–11 клас",12:"Математика",1:"Читання",0:"Інструменти"};
 const CC={2:"#d98a00",3:"#1e8fd6",4:"#7a4fd8",5:"#c2255c",6:"#2f9e4f",7:"#364fc7",8:"#e0661b",9:"#0f8a8a",10:"#495057",12:"#2b8a3e",1:"#9c36b5",0:"#495057"};
@@ -66,7 +68,7 @@ function student(){document.body.classList.remove("t");const done=ls.get(key,{})
  const n=vis.filter(([s,i])=>done[i]).length;
  $("#stu").innerHTML=`<div class="eb">${D.k?CN[D.k]+" · ":""}урок від учителя</div><h1>${esc(D.n||"Урок")}</h1>
  <div class="pg"><div class="bar"><i style="width:${vis.length?100*n/vis.length:0}%"></i></div>${n} з ${vis.length}</div>
- <ol class="st">${vis.map(([s,i],j)=>`<li class="s${done[i]?" done":""}" style="${s.k!=null?"--cc:"+CC[s.k]:""}"><span class="n"><span>${j+1}</span></span><div><b>${s.own?"":TI[s.y]+" "}${esc(s.ti)}</b>${s.l?`<small>${esc(s.l)}</small>`:""}<small>${s.m?s.m+" хв":""}${s.c?` · <span class="cd">код ${s.c}</span>`:""}</small></div>${(s.own&&!s.u)||s.gone?`<button class="mk" data-i="${i}">${done[i]?"Зроблено":"Готово"}</button>`:`<a class="go" href="${esc(s.u)}" target="_blank" rel="noopener" data-i="${i}">${done[i]?"Ще раз":"Відкрити"}</a>`}</li>`).join("")}</ol>
+ <ol class="st">${vis.map(([s,i],j)=>`<li class="s${done[i]?" done":""}" style="${s.k!=null?"--cc:"+CC[s.k]:""}"><span class="n"><span>${j+1}</span></span><div><b>${s.own?"":TI[s.y]+" "}${esc(s.ti)}</b>${s.l?`<small>${esc(s.l)}</small>`:""}<small>${s.m?s.m+" хв":""}${s.c?` · <span class="cd">код ${s.c}</span>`:""}</small></div>${(s.own&&!s.u)||s.gone?`<button class="mk" data-i="${i}">${done[i]?"Зроблено":"Готово"}</button>`:`<a class="go" href="${esc(safeU(s.u))}" target="_blank" rel="noopener" data-i="${i}">${done[i]?"Ще раз":"Відкрити"}</a>`}</li>`).join("")}</ol>
  <div class="tools"><button class="btn" id="tv">🖥️ Режим учителя</button><a class="btn" href="/konstruktor/${location.hash.replace(/&v=t/,"")}">✏️ Змінити урок</a></div>`;
  $("#stu").onclick=e=>{const a=e.target.closest("[data-i]");if(a){const d=ls.get(key,{});d[a.dataset.i]=1;ls.set(key,d);setTimeout(student,a.tagName==="A"?400:0)}};
  $("#tv").onclick=()=>{location.hash=location.hash.replace(/&v=t/,"")+"&v=t";location.reload()};
@@ -83,7 +85,7 @@ function draw(){const s=S[cur],cc=s.k!=null?CC[s.k]:(CC[D.k]||"#c2255c"),tot=S.r
   ${s.c?`<div class="code"><small>Код для учнів — введи вгорі сайту urokinfo.com.ua</small>${s.c}</div>`:""}
   ${s.t?`<div class="note">📝 ${esc(s.t)}</div>`:""}
   <div class="timer" id="tmr">${fmt(left)}</div>
-  <div class="nav2"><button id="pv" ${cur?"":"disabled"}>← Назад</button><button class="pri" id="pl">${run?"⏸ Пауза":"▶ Старт"}</button><button id="rs">↺</button>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Відкрити ↗</a>`:""}<button class="pri" id="nx">${cur<S.length-1?"Далі →":"Завершити"}</button><button id="fs">⛶</button><button id="sv">Вигляд учня</button></div></section>
+  <div class="nav2"><button id="pv" ${cur?"":"disabled"}>← Назад</button><button class="pri" id="pl">${run?"⏸ Пауза":"▶ Старт"}</button><button id="rs">↺</button>${s.u?`<a href="${esc(safeU(s.u))}" target="_blank" rel="noopener">Відкрити ↗</a>`:""}<button class="pri" id="nx">${cur<S.length-1?"Далі →":"Завершити"}</button><button id="fs">⛶</button><button id="sv">Вигляд учня</button></div></section>
  <aside class="side"><div class="qr"><div id="qr"></div><b>Скануй — урок для учнів</b></div><ol>${S.map((x,i)=>`<li data-c="${i}" class="${i===cur?"cur":i<cur?"past":""}"><span>${esc(x.ti)}</span><small>${x.m} хв</small></li>`).join("")}</ol><div class="tot">Разом ${tot} хв</div></aside>`;
  try{const q=qrcode(0,su.length>900?"L":"M");q.addData(su);q.make();$("#qr").innerHTML=q.createSvgTag({scalable:true,margin:0})}catch(e){$("#qr").textContent="Посилання задовге для QR"}
  tick0();$("#pv").onclick=()=>go(cur-1);$("#nx").onclick=()=>cur<S.length-1?go(cur+1):(stop(),alert("Урок завершено! 🎉"));

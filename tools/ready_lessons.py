@@ -14,6 +14,22 @@ for x in C:
     if x['y'] == 'slides': slides[(x['k'], x['ti'])].append(x)
     if x['y'] == 'env' and x['w'] == 's': env[(x['k'], x['s'])].append(x)
 
+games = collections.defaultdict(list)
+for x in C:
+    if x['y'] == 'game' and x['k'] >= 5: games[x['k']].append(x)
+def best_game(x):
+    """Закріплення на 5 хв усім класом: «Матч» розділу → «Ігри розділу» (великий екран) (великий екран, весь клас разом)."""
+    same = [g for g in games.get(x['k'], []) if g['s'] == x['s']]
+    for pref in ('Матч', 'Ігри розділу', 'Гра наживо'):
+        for g in same:
+            if (g['ti'].startswith(pref) or g['l'].startswith(pref)) and g['w'] == 't': return g
+    # ігри для учнів (квест-кімнати, 3D) довші за 5 хв — їх у закріплення не ставимо
+    m = re.match(r'Р(\d+)\.', x['s'] or '')
+    if m:
+        for g in games.get(x['k'], []):
+            if re.match(r'Розділ ' + m.group(1) + r' ·', g['l']) and g['w'] == 't': return g
+    return None
+
 def best_env(x):
     t = stem(x['ti']) - STOP
     if not t: return None
@@ -34,8 +50,10 @@ for x in C:
     b = [['_', 3, 'Код уроку на екрані — учні входять на urokinfo.com.ua/klas', '👋 Вхід за кодом']]
     if sl: b.append([sl[0]['i'], 10, 'Пояснення: слайд «Передбач» — спершу думки учнів, потім відповідь'])
     else: b.append(['_', 10, 'Нові поняття теми: 2–3 приклади на дошці', '📢 Пояснення вчителя'])
-    b.append([x['i'], 20 if e else 27, 'Розминка → вправи → місія; наприкінці «Надіслати вчителю»'])
+    g = best_game(x)
+    b.append([x['i'], 27 - (7 if e else 0) - (5 if g else 0), 'Розминка → вправи → місія; наприкінці «Надіслати вчителю»'])
     if e: b.append([e['i'], 7, 'Практика в середовищі; хто не встиг — удома'])
+    if g: b.append([g['i'], 5, 'Закріплення грою' + (' на великому екрані: клас відповідає разом' if g['w'] == 't' else ': хто швидше й без помилок')])
     b.append(['_', 5, 'Що нового? Що було складно? Де це знадобиться?', '🔁 Рефлексія'])
     out.append({'id': x['c'] or x['i'], 'k': x['k'], 's': x['s'], 'ti': x['ti'], 'l': x['l'],
                 'd': {'n': x['ti'] + ' — урок 45 хв', 'k': str(x['k']), 'b': b}})
@@ -61,4 +79,4 @@ for x in C:
                 'd': {'n': f'{ti} — урок 40 хв', 'k': str(x['k']), 'b': b}})
 out.sort(key=lambda o: (o['k'], o['id']))
 json.dump(out, open(R + 'site/ready.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('ready', len(out), '(2–4 кл:', sum(1 for o in out if o.get('screen')), ') з середовищем', sum(1 for o in out if not o.get('screen') and len(o['d']['b']) == 5))
+print('ready', len(out), 'з грою', sum(1 for o in out if any(isinstance(z[0], str) and z[0] != '_' and z[2].startswith('Закріплення') for z in o['d']['b'])), '(2–4 кл:', sum(1 for o in out if o.get('screen')), ') з середовищем', sum(1 for o in out if any(z[2].startswith('Практика в середовищі') for z in o['d']['b'])))

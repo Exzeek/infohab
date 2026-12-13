@@ -48,9 +48,9 @@ for(const k of ORDER){
     const topic=r0.t&&!/^(Середовище|Проєкт|Підсумок)$/.test(r0.t)&&r0.t!==r0.kind?`${strip(r0.t)} · `:'';
     const kinds=[...new Set(g.items.map(x=>x.kind))],kd=kinds.length===1?kinds[0]:(t==='ex'?'Уроки':TN[t][1]);
     const L=g.items.map(r=>{const ext=/^https?:/.test(r.url),href=ext?r.url:'/'+r.url,code=U['/'+r.url]||'',lb=strip(r.label||r.kind);
-      CAT.push({i:fnv(r.url),k,y:t,n:r.kind,ti:tt,l:lb,u:href,c:code,w,s:sec});return {ext,href,code,lb,kind:r.kind}});
+      CAT.push(Object.assign({i:fnv(r.url),k,y:t,n:r.kind,ti:tt,l:lb,u:href,c:code,w,s:sec},r.st?{st:r.st}:{}));return {ext,href,code,lb,kind:r.kind}});
     const q=(tt+' '+kd+' '+sec+' '+L.map(x=>x.lb+' '+x.code+' '+x.kind).join(' ')).toLowerCase();
-    const top=`<span class="top"><span class="kd">${TN[t][0]} ${esc(kd)}</span>${w==='t'?'<span class="tch">вчителю</span>':''}${L.length===1&&L[0].code?`<span class="kc">${L[0].code}</span>`:''}</span>`;
+    const top=`<span class="top"><span class="kd">${TN[t][0]} ${esc(kd)}</span>${w==='t'?'<span class="tch">вчителю</span>':''}${g.items.some(x=>x.st==='beta')?'<span class="beta" title="Бета: уже працює, але ще доробляється. Помітили помилку — напишіть через «Відгук».">🧪 бета</span>':''}${L.length===1&&L[0].code?`<span class="kc">${L[0].code}</span>`:''}</span>`;
     const foot=pm?`<small>${esc([pm[1],strip(r0.title)].filter(Boolean).join(' · '))}</small>`:sm?`<small>${esc(sm[1])} · ${esc(strip(r0.title))}</small>`:sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
     if(L.length===1){const x=L[0];
       const f=t==='ex'?FMT(x.lb):'';const lbh=pm?`<span class="lb">${esc(r0.kind==='Творчий'?'Творчий практикум':r0.kind==='Практична'?'Практична робота':r0.kind)}${pm[2]&&r0.kind!=='QR'?' · '+esc(pm[2]):''}</span>`:sm?`<span class="lb">${/gamma/i.test(x.href)?'Gamma':'Canva'}-презентація</span>`:f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
@@ -98,7 +98,7 @@ section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px
 .c .top{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:var(--mut)}.c .kd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c .kc{font:700 12px ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--cc)}
 .c .tch{padding:1px 7px;border-radius:7px;background:#ffb02033;color:inherit}
-.c b{font-size:15.5px;line-height:1.25}.c .sets{display:grid;gap:5px;margin:4px 0 2px}.c .sets a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}.c .sets a:hover{border-color:var(--cc)}.c.multi:hover{box-shadow:none}.c .lb{font-size:14px;color:var(--mut)}.c small{margin-top:auto;font-size:12px;color:var(--mut)}
+.c .beta{font:800 12.5px var(--f-body,Nunito,sans-serif);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#f08c00 16%,var(--surface,#fff));color:var(--ink);border:1px dashed #f08c00}.c b{font-size:15.5px;line-height:1.25}.c .sets{display:grid;gap:5px;margin:4px 0 2px}.c .sets a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}.c .sets a:hover{border-color:var(--cc)}.c.multi:hover{box-shadow:none}.c .lb{font-size:14px;color:var(--mut)}.c small{margin-top:auto;font-size:12px;color:var(--mut)}
 .c{position:relative;overflow:hidden}.c>*{position:relative}.c .wm{position:absolute;right:-6px;bottom:-14px;font-style:normal;font-size:78px;line-height:1;opacity:.09;pointer-events:none;transform:rotate(-12deg)}
 .c .cta{font:800 13px Nunito,sans-serif;color:var(--tc,var(--cc));margin-top:4px}.c.multi .cta{display:none}
 .c .fmt{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--cc) 12%,transparent);color:var(--cc)}

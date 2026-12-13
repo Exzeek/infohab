@@ -64,6 +64,8 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
 <div id="big"><div><p>Заходь на <u>urokinfo.com.ua/klas</u></p><b id="bigc"></b><div class="qr" id="bigq"></div><button id="bigx">✕ Закрити</button></div></div>
 <script src="/site/qrcode.js"></script><script src="/site/live.js"></script><script src="/site/share.js"></script>
 <script>
+/* посилання з чужого #d=… — лише http(s) або адреса сайту, без javascript: */
+const safeU=u=>/^(https?:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"#";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 let CODE=null,META={},ST={},SEEN={},SORT="n",HIDE=false,STR=null,CAT=[];
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -88,12 +90,13 @@ function onEv(type,path,data){if(type==="cancel")return;const p=(path||"/").spli
  draw();try{arenaBtn()}catch(e){}}
 function T(){return META.tasks||[]}
 function drawMeta(){try{hwBar()}catch(e){}const L=T(),c=typeof META.cur==="number"?META.cur:-1;
- $("#tl").innerHTML=L.length?L.map((t,i)=>`<li class="${i===c?"cur":""}">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>`:`<span>📝 ${esc(t.title)}</span>`}${t.url?`<button data-cur="${i}" title="Відкрити це завдання в усіх учнів">${i===c?"✔ відкрито":"▶ всім"}</button>`:""}<button data-up="${i}" title="Вище" ${i?"":"disabled"}>↑</button><button data-del="${i}" title="Прибрати">✕</button></li>`).join(""):'<li style="justify-content:center;color:var(--mut)">Ще немає завдань — додайте з бібліотеки нижче</li>';
+ $("#tl").innerHTML=L.length?L.map((t,i)=>`<li class="${i===c?"cur":""}">${t.url?`<a href="${esc(safeU(t.url))}" target="_blank" rel="noopener">${esc(t.title)}</a>`:`<span>📝 ${esc(t.title)}</span>`}${t.url?`<button data-cur="${i}" title="Відкрити це завдання в усіх учнів">${i===c?"✔ відкрито":"▶ всім"}</button>`:""}<button data-up="${i}" title="Вище" ${i?"":"disabled"}>↑</button><button data-del="${i}" title="Прибрати">✕</button></li>`).join(""):'<li style="justify-content:center;color:var(--mut)">Ще немає завдань — додайте з бібліотеки нижче</li>';
  if(!L.length)$("#add").open=true;
  $("#mode").textContent=c>=0?"👣 Крок за кроком":"🏃 Кожен у своєму темпі";$("#modeh").textContent=c>=0?"учні бачать завдання, яке ви відкрили":"учні проходять список по черзі самі";
  $("#lock").textContent=META.open?"🔒 Закрити вхід":"🔓 Відкрити вхід";$("#lb").textContent=META.lbl||""}
 function online(s,id){return !s.off&&(Date.now()-(SEEN[id]||0)<75000||Date.now()-(s.ts||0)<75000)}
-function cell(r){if(!r)return"";const e=r.e?`<small style="color:var(--bad);display:block;font-size:11px">${r.e} пом.</small>`:"";if(r.g)return r.g+e;if(r.t)return r.d+"/"+r.t+e;return '<span class="v">👁</span>'}
+/* дані учня — лише текст: усе, що прийшло від учня, екранується (захист Пульта від XSS) */
+function cell(r){if(!r)return"";const e=r.e?`<small style="color:var(--bad);display:block;font-size:11px">${esc(r.e)} пом.</small>`:"";if(r.g)return esc(r.g)+e;if(r.t)return esc(r.d)+"/"+esc(r.t)+e;return '<span class="v">👁</span>'}
 function prog(s){const L=T(),R=s.r||{};if(!L.length)return s.t?s.d/s.t:0;let sum=0,n=0;L.forEach((t,i)=>{if(!t.url)return;n++;const x=R[i];if(x)sum+=x.g?1:x.t?x.d/x.t:0.5});return n?sum/n:0}
 function gradable(){const L=T(),G=new Set();Object.values(ST).forEach(s=>{if(!s||!s.r)return;Object.entries(s.r).forEach(([j,x])=>{if(x&&x.g&&L[j])G.add(+j)})});return[...G].sort((a,b)=>a-b)}
 function fin(s,GI){const R=s.r||{},g=GI.map(j=>R[j]&&R[j].g).filter(Boolean);return g.length?{v:Math.round(10*g.reduce((a,b)=>a+b,0)/g.length)/10,n:g.length,of:GI.length}:null}

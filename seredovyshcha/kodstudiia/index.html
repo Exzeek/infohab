@@ -246,7 +246,7 @@ function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement(
   const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground":{backgroundColor:"#3a4a7a"}},{dark:true});
   view=new EditorView({parent:box,doc:D.code,extensions:[basicSetup,EditorView.lineWrapping,EditorView.domEventHandlers({keydown:e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return true}}}),
    ...(typeof L==="function"?[L()]:[]),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":mode==="aframe"?"Код сцени (HTML)":"Код (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
-   EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none"};
+   EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none";view.scrollDOM.tabIndex=0;view.scrollDOM.setAttribute("aria-label","Прокрутка коду")};
  if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror.bundle.js";s.onload=go;document.head.append(s)}}
 
 const REF={p5:`<li><code>createCanvas(400, 400)</code> — полотно; <code>background(r, g, b)</code> — тло</li>

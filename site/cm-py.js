@@ -20,6 +20,8 @@ function check(doc){var out=[],lines=doc.split("\n"),pos=0,open=[],tq=false;
   var re=/[A-Za-z_]*[а-яіїєґА-ЯІЇЄҐ][A-Za-zа-яіїєґА-ЯІЇЄҐ_0-9]*/g,m;
   while((m=re.exec(t))){var w=m[0];if(/[A-Za-z]/.test(w)){var fix=w.split("").map(function(ch){return LAT[ch.toLowerCase()]||ch}).join("");
    out.push({from:s+m.index,to:s+m.index+w.length,severity:"error",message:"У слові «"+w+"» змішано українські й латинські літери, тож Python бачить зовсім інше слово. Набери все латиницею: "+fix+"."})}}
+  var ap=L.replace(/#.*$/,"").match(/^(\s*)([A-Za-z_а-яіїєґА-ЯІЇЄҐ]+['’][а-яіїєґА-ЯІЇЄҐ][A-Za-z_а-яіїєґА-ЯІЇЄҐ0-9]*)\s*([+\-*\/]?=)(?!=)/);
+  if(ap)out.push({from:s+ap[1].length,to:s+ap[1].length+ap[2].length,severity:"error",message:"Апостроф не можна ставити в назві змінної: Python думає, що тут починається текст. Пиши, наприклад, імя або name."});
   if(!open.length&&KW.test(tr)&&!/:\s*$/.test(tr)&&!/[(\[{,\\]\s*$/.test(tr))out.push({from:s+ind,to:s+L.length,severity:"error",message:"Після «"+tr.split(/[\s(:]/)[0]+"» потрібна двокрапка «:» у кінці рядка."});
   if(/^print\s+["'\w]/.test(L.trim()))out.push({from:s+ind,to:s+L.length,severity:"error",message:"print — це функція: дужки обов'язкові, наприклад print(\"Привіт\")."});
   var pl=ix>0?strip(lines[ix-1].replace(/#.*$/,"")).trim():"";

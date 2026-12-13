@@ -17,6 +17,8 @@ L615 = lesson_L(SRC)
 
 ex = [dict(e) for e in L615["ex"]]
 assert ex[3]["o"][0] == "Це наче крик"
+assert ex[9]["o"][0].startswith("Бо стосується")
+ex[9]["o"][0] = "Бо це про чесність і безпеку онлайн"
 ex[3]["o"] = ["Це наче крик на співрозмовника", "Це ввічливий тон у листуванні", "Так пишуть офіційні листи вчителям", "Так легше читати довгі тексти"]
 REPL = {"КАПСЛОК": ["Чат-бот", "Програма, що листується з людиною; чесний бот прямо каже, що він не людина."],
         "Спам": ["Перебільшення ШІ", "Обіцянки, що ШІ знає все й ніколи не помиляється; насправді він помиляється."],
@@ -117,6 +119,11 @@ L = {
  "warmIntro": L615["warmIntro"],
  "cardsWhy": "Кожна справа спирається на картки: персональні дані, пароль, нетикет, чат-бот, перебільшення ШІ, діпфейк. Хто знає картки — той розкриє справу!",
  "warm": L615["warm"], "ex": ex, "cards": cards, "mission": mission,
+ "gamify": {"energy0": 40, "brief": {
+   "ex:0": ["idcard", "Ім'я, телефон, адреса, номер школи — за такими даними тебе можна знайти. Ділись ними обережно."],
+   "ex:2": ["iceberg", "Цифровий слід — як айсберг: над водою те, що ти публікуєш сам, а під водою — те, що збирають без твого відома."],
+   "ex:5": ["shield", "Цькування онлайн не зникає саме. Не мовчи й не залишай друга сам на сам із цим."],
+   "ex:6": ["hook", "Фішинг — «подарунок» із гачком: незнайомець обіцяє приз чи знижку й просить пароль."]}},
 }
 
 # ---------------- нові типи етапів ----------------
@@ -130,7 +137,7 @@ TYPES = r''' scale(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b
   function draw(){ const q=P.filter(x=>x.at<0); cur=q[0]||null; stick.innerHTML="";
     if(cur) stick.append(A.el("span",{class:"sc-brand"},"🌱 Грядка-3000 обіцяє:"),A.el("p",{},"«"+cur.t+"»"),A.el("small",{class:"muted"},"Лишилось наліпок: "+q.length));
     else stick.append(A.el("p",{class:"muted"},items[i].done?"Усі обіцянки на своїх місцях.":"Усі наліпки на шкалі. Перевір або торкнися наліпки, щоб перенести."));
-    zb.querySelectorAll("button").forEach(b=>b.disabled=!cur||items[i].done); chk.disabled=!!q.length||items[i].done;
+    zb.querySelectorAll("button").forEach(b=>b.disabled=!cur||items[i].done); zb.hidden=!cur||items[i].done; chk.disabled=!!q.length||items[i].done;
     lists.forEach(l=>l.innerHTML=""); P.filter(x=>x.at>=0).forEach(x=>{ const t=A.el("button",{class:"chip sc-tag"+(x.ok?" ok":""),type:"button",disabled:x.ok||items[i].done?true:null},x.t); x.node=t;
       t.addEventListener("click",()=>{ if(x.ok||items[i].done||A.frozen()) return; x.at=-1; P.splice(P.indexOf(x),1); P.unshift(x); needle(null); draw(); }); lists[x.at].append(t); }); }
   S.bins.forEach((n,b)=>{ const btn=A.el("button",{class:"btn ghost sc-z",type:"button"},n); btn.addEventListener("click",()=>{ if(!cur||items[i].done||A.frozen()) return; A.start(); cur.at=b; needle(b); draw(); }); zb.append(btn); });

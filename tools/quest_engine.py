@@ -3,6 +3,7 @@
 (624, новий MISSION) типом `safe`, смужкою «Код сейфа», мапою станцій із Бульбиком, досьє-брифінгами.
 Додаткові типи етапів і графіку передає скрипт уроку (extra_types / extra_css / extra_art)."""
 import json, os, re, subprocess
+from quest_game import READ_CSS, READ_JS, GAME_ART, GAME_JS, GAME_CSS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = "2P6KH8dZH66RzTAPPyjDhy"   # 624 — шаблон сторінки з рушієм stages
@@ -114,12 +115,12 @@ def patch_engine(js, extra_types="", extra_css="", extra_art=""):
     rep('ctl=A.el("input",{type:"text",autocomplete:"off",placeholder:f.ph||"","aria-label":f.label});',
         'ctl=A.el("input",{type:f.num?"number":"text",inputmode:f.num?"numeric":null,autocomplete:"off",placeholder:f.ph||"","aria-label":f.label});')
     # новий тип
-    rep('\n};\n\nfunction stageCard', ',\n' + ENGINE_SAFE.rstrip().rstrip(',') + (',\n' + extra_types.strip().rstrip(',') if extra_types.strip() else '') + '\n};\n' + ENGINE_QUEST.replace('/*EXTRA_ART*/', extra_art) + '\nfunction stageCard')
+    rep('\n};\n\nfunction stageCard', ',\n' + ENGINE_SAFE.rstrip().rstrip(',') + (',\n' + extra_types.strip().rstrip(',') if extra_types.strip() else '') + '\n};\n' + ENGINE_QUEST.replace('/*EXTRA_ART*/', extra_art + GAME_ART + READ_JS + GAME_JS) + '\nfunction stageCard')
     # брифінг-досьє + запасний тип
     rep('S.how?A.el("p",{class:"how"},S.how):""', 'S.how?(/^📁/.test(S.how)?dossier(S,i):A.el("p",{class:"how"},S.how)):""')
     rep('T[S.type](S,i,body,fb); }', '(T[S.type]||(S.qs?T.input:T.choose))(S,i,body,fb); }')
-    rep('input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}', 'input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}' + QUEST_CSS + QUEST_CSS2 + extra_css)
-    rep('C.stages.forEach(stageCard); rep(); }', 'C.stages.forEach(stageCard); questUI(); rep(); }')
+    rep('input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}', 'input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}' + QUEST_CSS + QUEST_CSS2 + extra_css + READ_CSS + GAME_CSS)
+    rep('C.stages.forEach(stageCard); rep(); }', 'C.stages.forEach(stageCard); questUI(); readable(); if(window.L&&window.L.gamify) setTimeout(()=>game(window.L.gamify),0); rep(); }')
     return js
 
 def build_page(new, L, title, arts_title, extra_types="", extra_css="", extra_art=""):

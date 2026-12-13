@@ -92,8 +92,11 @@ jobs:
       - name: Зламати копію й перевірити, що сигналізація це ловить
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ALARM_TEST_ISSUE: "0"
+          ALARM_TEST_ISSUE: "1"
         run: python tools/alarm_selftest.py
+      - name: ТИМЧАСОВО — прогін по справжньому сайту (шукаю хибні тривоги; без сповіщення)
+        if: always() && github.ref == 'refs/heads/claude/urokinfo-syhnalizatsiia'
+        run: git fetch --depth=1 origin main && git checkout -q FETCH_HEAD && git checkout -q ${{ github.sha }} -- tools/live_check.py && (python tools/live_check.py https://urokinfo.com.ua --report /tmp/real.md || cat /tmp/real.md)
       - name: Зберегти звіт і скриншоти
         if: always()
         uses: actions/upload-artifact@v4

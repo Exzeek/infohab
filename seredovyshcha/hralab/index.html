@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ГраЛаб — гра за урок на JavaScript: персонаж, монетки, вороги</title>
+<title>ГраМайстерня: гра кодом — гра за урок на JavaScript</title>
 <meta name="description" content="Створи справжню гру за один урок: JavaScript і бібліотека KAPLAY, керування стрілками, монетки, рахунок, вороги й кінець гри. Перевірка завдань і підказки…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/hralab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="ГраЛаб — гра за урок на JavaScript"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="ГраМайстерня: гра кодом — гра за урок на JavaScript"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
@@ -36,13 +36,14 @@ details.ref ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/hm-modes.js" defer></script>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"></main>
 <script src="../kit.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
-const START1=`// 🎮 ГраЛаб: змінюй код і натискай «▶ Запустити».
+const START1=`// 🎮 ГраМайстерня, гра кодом: змінюй код і натискай «▶ Запустити».
 // Гра вже знає: width(), height(), add(), pos(), rect(), color(), area(), body()
 
 setGravity(1600);
@@ -57,7 +58,7 @@ const player = add([rect(36, 36), pos(80, 200), area(), body(), color(47, 91, 23
 onKeyDown("left", () => player.move(-260, 0));
 onKeyDown("right", () => player.move(260, 0));
 `;
-const START2=`// 🎮 ГраЛаб: рівень 2. Гра з монетками вже працює — додай ворога й кінець гри.
+const START2=`// 🎮 ГраМайстерня, гра кодом: рівень 2. Гра з монетками вже працює — додай ворога й кінець гри.
 setGravity(1600);
 let score = 0;
 
@@ -159,17 +160,17 @@ addEventListener("message",e=>{const m=e.data;if(!m||!m.hl||!frame||e.source!==f
  KIT.store(D);KIT.refresh()});
 function pad(k,down){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({key:k,down},"*")}
 
-/* ---------- редактор: CodeMirror (JavaScript), без нього — звичайне поле ---------- */
+/* ---------- редактор: CodeMirror з сайту (спільна збірка), без нього — звичайне поле ---------- */
 function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement("textarea");ta.value=D.code;ta.setAttribute("aria-label","Код гри (JavaScript)");ta.spellcheck=false;box.append(ta);ta.oninput=()=>{clearTimeout(ta._t);ta._t=setTimeout(saveCode,500)};
- const go=()=>{const C=window.CM;if(!C||!C.javascript)return;const{EditorView,EditorState,keymap,lineNumbers,highlightActiveLine,history,defaultKeymap,historyKeymap,indentWithTab,StreamLanguage,syntaxHighlighting,HighlightStyle,bracketMatching,closeBrackets,closeBracketsKeymap,t}=C;
+ const go=()=>{const C=window.CM;if(!C||!C.EditorView||!C.basicSetup)return;const{EditorView,basicSetup,syntaxHighlighting,HighlightStyle,t}=C;const L=C.javascript;
   const hs=HighlightStyle.define([{tag:t.keyword,color:"#c3a6ff",fontWeight:"700"},{tag:[t.string,t.special(t.string)],color:"#8fdf93"},{tag:[t.number,t.bool,t.null],color:"#f7bd74"},{tag:[t.function(t.variableName),t.propertyName],color:"#6cc4ff"},{tag:t.comment,color:"#9aa4b6",fontStyle:"italic"},{tag:[t.operator,t.punctuation,t.variableName],color:"#e8ecf4"}]);
   const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection":{backgroundColor:"#7d9bff55!important"}},{dark:true});
-  view=new EditorView({parent:box,doc:D.code,extensions:[lineNumbers(),highlightActiveLine(),history(),bracketMatching(),closeBrackets(),EditorView.lineWrapping,keymap.of([indentWithTab,...closeBracketsKeymap,...defaultKeymap,...historyKeymap,{key:"Mod-Enter",run:()=>{run();return true}}]),
-   StreamLanguage.define(C.javascript),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":"Код гри (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
+  view=new EditorView({parent:box,doc:D.code,extensions:[basicSetup,EditorView.lineWrapping,EditorView.domEventHandlers({keydown:e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return true}}}),
+   ...(typeof L==="function"?[L()]:[]),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":"Код гри (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
    EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none"};
- if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror/cm.js";s.onload=go;document.head.append(s)}}
+ if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror.bundle.js";s.onload=go;document.head.append(s)}}
 
-KIT.start({id:"hralab",title:"ГраЛаб",sub:"гра за урок на JavaScript",cls:8,sets:SETS,onSet(k,fresh){
+KIT.start({id:"hralab",title:"ГраМайстерня: гра кодом",sub:"гра за урок на JavaScript",cls:8,sets:SETS,onSet(k,fresh){
  if(!$("#ed"))$("#app").innerHTML=`<div class="hl">
   <div class="box"><h3>Код гри <span class="note" style="margin:0">Ctrl+Enter — запуск</span></h3><div class="ed" id="ed"></div>
    <div class="row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="reset">↺ Початковий код</button></div>
@@ -189,4 +190,4 @@ KIT.start({id:"hralab",title:"ГраЛаб",sub:"гра за урок на JavaS
  $("#go").onclick=run;$("#reset").onclick=()=>{if(!confirm("Повернути початковий код? Твої зміни зникнуть."))return;D.code=SETS[KIT.set].start;KIT.store(D);view=null;editor()};
  document.querySelectorAll(".pad button").forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();pad(k,true)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>pad(k,false)})}});
 </script>
-<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ГраЛаб — гра за урок на JavaScript для 8–9 класу</h1><p>Справжня гра в браузері на JavaScript і бібліотеці KAPLAY: керування, стрибок, монетки, рахунок, вороги, сцени й кінець гри. Помилки пояснюються українською.</p><p><b>Що всередині:</b> JavaScript і бібліотека KAPLAY: гравець, стрибок, монетки й рахунок, вороги, сцени й кінець гри. Гра працює в окремому віконці, підказки до помилок українською.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 8–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Гра запускається в окремому віконці без доступу до сайту, кнопки керування є й на телефоні. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/hralab/?set=g1">Перша гра: монетки й рахунок</a> <small>· 8 кл · код 8147</small></li><li><a href="/seredovyshcha/hralab/?set=g2">Вороги й кінець гри</a> <small>· 9 кл · код 9127</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ГраМайстерня: гра кодом — гра за урок на JavaScript, 8–9 клас</h1><p>Справжня гра в браузері на JavaScript і бібліотеці KAPLAY: керування, стрибок, монетки, рахунок, вороги, сцени й кінець гри. Помилки пояснюються українською.</p><h2>Для вчителя</h2><p><b>Для кого:</b> усі класи. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Гра запускається в окремому віконці без доступу до сайту, кнопки керування є й на телефоні. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

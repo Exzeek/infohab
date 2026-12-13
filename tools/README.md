@@ -47,6 +47,10 @@
 - Готові уроки на 45 хв (`site/ready.json`) будує `ready_lessons.py` з каталогу автоматично: нова тема отримає готовий урок, якщо презентація має ту саму назву теми, що й сторінка уроку. Середовище додається, коли назва набору середовища в тому ж розділі збігається з темою. Відкриваються в Конструкторі (`/konstruktor/#r=<код>`, `&go=1` — одразу в Пульт); кнопки є на сторінках тем.
 - Кнопки «Поділитися в Classroom» / «Надіслати колезі» — `site/share.js` (`USHARE.html({...})`).
 
+## Космодиспетчер: вигляди програми
+
+Три вигляди — «🧱 Блоки», «🧩 Blockly» (лише на широкому екрані; вантажить `site/vendor/blockly_compressed.js` і `blockly-uk.js` при першому відкритті) і «🐍 Python» (лише читання, підсвічує рядок під час запуску). Після змін у `tools/src/kosmos.js` запусти `bash tools/build_kosmos.sh` і зміни `game.js?v=` у `kosmos/index.html`.
+
 ## Бібліотеки з site/vendor (хвилі «25 бібліотек»)
 - Збірка локальних копій: `tools/build_vendor2.sh` (Chart.js, jsPDF + шрифти Nunito/Unbounded з кирилицею, Driver.js, Workbox Window, axe-core). Ліцензії лежать поруч із файлами. Важкі бібліотеки вантажаться лише на сторінці, де потрібні.
 - `site/upd.js` — реєструє сервіс-воркер через Workbox Window і показує «🔄 Сайт оновився…» з кнопкою «Оновити» (сам сторінку не перезавантажує, щоб учень не втратив роботу). Підключається з `app.js`/`nav.js`.
@@ -55,3 +59,5 @@
 - `tools/a11y_check.py` — axe-core (WCAG 2.1 AA) на 400px у світлій і темній темі + скриншоти екранів результату; у CI окремим кроком, звіт і картинки — в артефакті `a11y-skryinshoty`. Лише звітує.
 - Хвиля 2: `site/fx.js` (anime.js) — святкування після здачі набору в середовищах `kit.js` (зірки й Бульбик; «менше руху» — лише значок). `seredovyshcha/fizlab/` — ФізЛаб-катапульта на Matter.js (`sim.js`: фізика з фіксованим кроком і виконавець програми з команд; тест у Node: `FSIM.shot`, `FSIM.run`). `seredovyshcha/hralab/` — ГраЛаб: JavaScript + KAPLAY у пісочниці `iframe sandbox="allow-scripts"`, перевірка завдань за подіями з гри (`postMessage`). Каталог: `tools/add_envs_wave2.py` (вручну, ідемпотентно), далі `rebuild.sh`.
 - Хвиля 3: `seredovyshcha/kodstudiia/` — КодСтудія: набори p1/p2 (p5.js, LGPL-2.1, незмінений файл + `SOURCE.txt`), a1 (A-Frame, MIT), t1 (Tone.js, MIT; звук після жесту). Код учня виконується в `iframe sandbox="allow-scripts"`, рамка звітує через `postMessage`; `window.__KS` — для автоперевірки. `seredovyshcha/istoriialab/` — ІсторіяЛаб на inkjs (MIT): компілятор `ink-full.js` на сторінці, у збережену гру йде лише `ink.js`. Записи в каталог — `tools/add_envs_wave3.py`. Редактор коду бере CodeMirror з `/site/vendor/codemirror/cm.js`, якщо він є і має режими `javascript`/`html`; інакше працює звичайне поле.
+- ГраМайстерня — одна майстерня ігор з трьома залами: `/hramaisternia/` (3D-конструктор), `/seredovyshcha/fizlab/` (катапульта, Matter.js) і `/seredovyshcha/hralab/` (гра кодом, KAPLAY). Смужку залів під шапкою ставить `site/hm-modes.js`; у каталозі середовищ ці зали — в одній картці ГраМайстерні (`tools/env_index.py`), окремих карток ФізЛаб/ГраЛаб немає.
+- Редактор коду в ГраМайстерні (гра кодом) і КодСтудії — спільна збірка CodeMirror `site/vendor/codemirror.bundle.js` (та сама, що в уроках з Python). Якщо в збірку додати `javascript()`/`html()` як `CM.javascript`/`CM.html`, підсвітка JS і HTML увімкнеться сама.

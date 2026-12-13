@@ -227,7 +227,7 @@ function renderScript(){ const S0=$("#scr"); S0.innerHTML=""; nodeEl.clear(); sl
  const hat=document.createElement("div"); hat.className="hat"; hat.textContent="🚩 коли натиснуто «Пуск»"; S0.appendChild(hat);
  const root=document.createElement("div"); S0.appendChild(root); renderList(prog,root);
  if(!cursor||!listAlive(cursor.list)) cursor={list:prog,idx:prog.length};
- markCursor(); updCount();
+ markCursor(); updCount(); afterRender();
 }
 function listAlive(l){ if(l===prog) return true; let ok=false; (function walk(a){ a.forEach(x=>{ if(x.b===l||x.e===l) ok=true; if(x.b) walk(x.b); if(x.e) walk(x.e); }); })(prog); return ok; }
 function renderList(list,el){
@@ -307,7 +307,7 @@ function loadLevel(i,own){ if(!own){ LI=i; const cur=ls.get("kos-cur",{}); cur[K
  $("#pal").hidden=mode==="predict"; $("#pred").hidden=mode!=="predict"; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер";
  $("#clr").hidden=mode==="predict";
  storm=L.t==="boss"?1:0;
- renderPal(); renderScript(); showMap(0); renderTabs();
+ renderPal(); renderScript(); showMap(0); renderTabs(); applyView();
 }
 function showMap(i){ mi=i; buildWorld(MAPS[i]); renderTabs(); }
 function renderTabs(st){ const T=$("#tabs"); if(MAPS.length<2){ T.innerHTML=""; return; }
@@ -342,7 +342,8 @@ async function play(){
 function clearRun(){ nodeEl.forEach(el=>el.classList.remove("run","yes","no")); }
 async function animate(res){ let prevEl=null;
  for(const s of res.steps){ if(abort) return false;
-  const el=nodeEl.get(s.node.id); if(prevEl&&prevEl!==el) prevEl.classList.remove("run"); if(el){ el.classList.add("run"); prevEl=el; el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  const el=nodeEl.get(s.node.id); if(prevEl&&prevEl!==el) prevEl.classList.remove("run"); if(el){ el.classList.add("run"); prevEl=el; if(view==="blocks") el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  showStep(s.node);
   if(s.k==="mv"){ await aMove(s.r,s.c); curR=s.r; curC=s.c; if(s.gem!=null) await aGem(s.gem); }
   else if(s.k==="turn") await aTurn(s.d,s.dir);
   else if(s.k==="bump") await aBump(s.to[0],s.to[1]);
@@ -350,7 +351,7 @@ async function animate(res){ let prevEl=null;
   else if(s.k==="test"){ el&&el.classList.add(s.v?"yes":"no"); await wait(260); el&&el.classList.remove("yes","no"); }
   else await wait(160);
  }
- if(prevEl) prevEl.classList.remove("run"); return res.ok; }
+ if(prevEl) prevEl.classList.remove("run"); showStep(null); return res.ok; }
 
 function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
@@ -450,6 +451,81 @@ function ownFriend(){ ownCss(); const ov=$("#ov"); ov.innerHTML=`<div class="cd 
  ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.a==="x"){ ov.hidden=true; return; } const v=$("#oF").value.trim(), m=/#lv=([\w-]+)/.exec(v), c=m?m[1]:v.replace(/\s/g,"");
   try{ const o=b64d(c); if(!ownValid(o)) throw 0; ov.hidden=true; loadLevel(LI,ownLevel(o,false)); }catch(x){ $("#oE").textContent="⚠ Не вдалося прочитати код. Перевір, що скопійовано повністю."; } }; }
 
+/* ================= ВИГЛЯД ПРОГРАМИ: блоки · Blockly · Python ================= */
+// Python-вигляд — для всіх екранів (і як простий режим на телефоні). Blockly — лише на широкому екрані,
+// бібліотека /site/vendor/blockly_compressed.js (+ blockly-uk.js) вантажиться тільки після натискання «🧩 Blockly».
+const PYC={rock:"попереду_перешкода()",free:"попереду_вільно()",fr:"праворуч_вільно()",fl:"ліворуч_вільно()"};
+let view=ls.get("kos-view","blocks"); if(!["blocks","py","blockly"].includes(view)) view="blocks";
+const wide=()=>!matchMedia("(max-width:820px),(max-aspect-ratio:1/1)").matches;
+function genPy(list){ const out=[]; const V="ijk";
+ (function g(l,ind,d){ if(!l.length){ out.push({s:ind+"pass"}); return; }
+  l.forEach(x=>{ const P=s=>out.push({s:ind+s,id:x.id});
+   if(x.t==="mv") P(KIT[K].num?`вперед(${x.n})`:"вперед()");
+   else if(x.t==="tl") P("ліворуч()"); else if(x.t==="tr") P("праворуч()");
+   else if(x.t==="rep"){ P(`for ${V[d%3]} in range(${x.n}):`); g(x.b,ind+"    ",d+1); }
+   else if(x.t==="until"){ P("while not на_базі():"); g(x.b,ind+"    ",d); }
+   else { P(`if ${PYC[x.c]||PYC.rock}:`); g(x.b,ind+"    ",d); if(x.t==="ife"){ out.push({s:ind+"else:",id:x.id}); g(x.e||[],ind+"    ",d); } } }); })(list,"",0);
+ return out; }
+const escH=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function hlPy(line){ return escH(line).replace(/\b(for|in|while|not|if|else|pass)\b/g,'<b class="kw">$1</b>').replace(/\b(\d+)\b/g,'<span class="nm">$1</span>').replace(/^(\s*)(from|import)\b/,'$1<b class="kw">$2</b>'); }
+function renderPy(){ const box=$("#pyw"); if(!box||box.hidden) return; const L0=genPy(prog);
+ box.innerHTML=`<pre class="pyc" aria-label="Програма мовою Python"><span class="ln cm"># так ця програма виглядає мовою Python</span>\n<span class="ln"><b class="kw">from</b> ровер <b class="kw">import</b> *</span>\n\n${prog.length?L0.map(x=>`<span class="ln"${x.id!=null?` data-id="${x.id}"`:""}>${hlPy(x.s)}</span>`).join("\n"):'<span class="ln cm"># програма ще порожня</span>'}</pre>`+
+  `<p class="pyn">Python — справжня мова програмування. Команди ровера: <code>вперед()</code>, <code>ліворуч()</code>, <code>праворуч()</code>${KIT[K].blocks.includes("rep")?", цикл <code>for … in range(…)</code>":""}${KIT[K].conds?", умова <code>if … else</code>":""}${KIT[K].blocks.includes("until")?", цикл <code>while not на_базі()</code>":""}.</p>`; }
+/* --- Blockly --- */
+let BK=null, bkWs=null, bkLoading=null, fromWs=false;
+function bkLoad(){ if(window.Blockly) return Promise.resolve(window.Blockly);
+ return bkLoading||(bkLoading=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="/site/vendor/blockly_compressed.js"; sc.onload=()=>{ if(!window.Blockly) return rej(); const m=document.createElement("script"); m.src="/site/vendor/blockly-uk.js"; m.onload=m.onerror=()=>res(window.Blockly); document.head.appendChild(m); }; sc.onerror=()=>{ bkLoading=null; rej(); }; document.head.appendChild(sc); })); }
+function bkDefine(B){ if(B.Blocks.k_start) return;
+ const MOT="#4c97ff", CTL="#ffab19", condOpts=()=>(KIT[K].conds||["rock"]).map(c=>[COND[c],c]);
+ B.common.defineBlocksWithJsonArray([
+  {type:"k_start",message0:"🚩 коли натиснуто «Пуск»",nextStatement:null,colour:"#ffbf00",tooltip:"Звідси починається програма"},
+  {type:"k_mvn",message0:"вперед на %1 кр.",args0:[{type:"field_number",name:"N",value:1,min:1,max:9,precision:1}],previousStatement:null,nextStatement:null,colour:MOT},
+  {type:"k_mv1",message0:"рухатися вперед 1 крок",previousStatement:null,nextStatement:null,colour:MOT},
+  {type:"k_tl",message0:"поворот ↺ ліворуч",previousStatement:null,nextStatement:null,colour:MOT},
+  {type:"k_tr",message0:"поворот ↻ праворуч",previousStatement:null,nextStatement:null,colour:MOT},
+  {type:"k_rep",message0:"повторити %1 разів",args0:[{type:"field_number",name:"N",value:3,min:2,max:20,precision:1}],message1:"%1",args1:[{type:"input_statement",name:"B"}],previousStatement:null,nextStatement:null,colour:CTL},
+  {type:"k_until",message0:"🔁 повторювати, поки не на базі ⛺",message1:"%1",args1:[{type:"input_statement",name:"B"}],previousStatement:null,nextStatement:null,colour:CTL}]);
+ const ifBlock=(withElse)=>({ init(){ this.appendDummyInput().appendField("якщо").appendField(new B.FieldDropdown(condOpts),"C").appendField("то"); this.appendStatementInput("B");
+  if(withElse){ this.appendDummyInput().appendField("інакше"); this.appendStatementInput("E"); } this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(CTL); } });
+ B.Blocks.k_if=ifBlock(false); B.Blocks.k_ife=ifBlock(true); }
+const T2B={mv:()=>KIT[K].num?"k_mvn":"k_mv1",tl:()=>"k_tl",tr:()=>"k_tr",rep:()=>"k_rep",until:()=>"k_until",if:()=>"k_if",ife:()=>"k_ife"};
+function toolbox(){ return {kind:"flyoutToolbox",contents:KIT[K].blocks.map(t=>({kind:"block",type:T2B[t](),...(t==="if"||t==="ife"?{fields:{C:(KIT[K].conds||["rock"])[0]}}:{})}))}; }
+function toState(list){ let head=null, tail=null;
+ list.forEach(x=>{ const b={type:T2B[x.t](),id:"k"+x.id}; x.bid=b.id;
+  if(x.t==="mv"&&KIT[K].num) b.fields={N:x.n}; if(x.t==="rep") b.fields={N:x.n}; if(x.t==="if"||x.t==="ife") b.fields={C:x.c};
+  if(x.b){ b.inputs={}; const h=toState(x.b); if(h) b.inputs.B={block:h}; if(x.t==="ife"){ const e=toState(x.e||[]); if(e) b.inputs.E={block:e}; } }
+  if(tail) tail.next={block:b}; else head=b; tail=b; });
+ return head; }
+function fromBlock(bl){ const out=[]; for(let b=bl;b;b=b.getNextBlock()){ const ty=b.type; let x=null;
+  if(ty==="k_mvn") x={t:"mv",n:Math.max(1,Math.min(9,Math.round(+b.getFieldValue("N")||1)))}; else if(ty==="k_mv1") x={t:"mv",n:1};
+  else if(ty==="k_tl") x={t:"tl"}; else if(ty==="k_tr") x={t:"tr"};
+  else if(ty==="k_rep") x={t:"rep",n:Math.max(2,Math.min(20,Math.round(+b.getFieldValue("N")||2))),b:fromBlock(b.getInputTargetBlock("B"))};
+  else if(ty==="k_until") x={t:"until",b:fromBlock(b.getInputTargetBlock("B"))};
+  else if(ty==="k_if"||ty==="k_ife"){ x={t:ty==="k_if"?"if":"ife",c:b.getFieldValue("C"),b:fromBlock(b.getInputTargetBlock("B"))}; if(ty==="k_ife") x.e=fromBlock(b.getInputTargetBlock("E")); }
+  if(x){ x.id=nid(); x.bid=b.id; out.push(x); } }
+ return out; }
+function bkSync(){ if(!bkWs) return; const B=BK; B.Events.disable(); try{ bkWs.clear(); bkWs.updateToolbox(toolbox());
+  const st={type:"k_start",id:"k_start",x:16,y:16,deletable:false,movable:true}; const h=toState(prog); if(h) st.next={block:h};
+  B.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[st]}},bkWs); }finally{ B.Events.enable(); } }
+async function bkOpen(){ const box=$("#bk"); box.innerHTML='<p class="bkmsg">Завантажую Blockly…</p>';
+ let B; try{ B=await bkLoad(); }catch(e){ box.innerHTML='<p class="bkmsg">Blockly не завантажився. Перевір інтернет або перейди на «🧱 Блоки».</p>'; return; }
+ if(view!=="blockly") return; BK=B; bkDefine(B); box.innerHTML="";
+ if(!bkWs){ bkWs=B.inject(box,{toolbox:toolbox(),renderer:"zelos",media:"/site/vendor/blockly-media/",trashcan:true,sounds:false,move:{scrollbars:true,drag:true,wheel:true},zoom:{controls:true,startScale:.8,maxScale:1.6,minScale:.4},
+   theme:B.Theme.defineTheme("kosmos",{base:B.Themes.Classic,fontStyle:{family:"Nunito, system-ui, sans-serif",weight:"800",size:12},componentStyles:{workspaceBackgroundColour:"#f4f1ee",flyoutBackgroundColour:"#ffffff",flyoutOpacity:1,scrollbarColour:"#cfc6bd"}})});
+  bkWs.addChangeListener(ev=>{ if(ev.isUiEvent||running||fromWs) return; const top=bkWs.getBlockById("k_start"); prog=top?fromBlock(top.getNextBlock()):[]; fromWs=true; try{ cursor=null; renderScript(); }finally{ fromWs=false; } }); }
+ else { box.appendChild(bkWs.getParentSvg().parentNode); }
+ bkSync(); B.svgResize(bkWs); }
+/* --- перемикач --- */
+function applyView(){ if(view==="blockly"&&(!wide()||mode==="predict")) view="blocks";
+ const pred=mode==="predict"; $("#pal").hidden=pred||view!=="blocks"; $("#scr").hidden=view!=="blocks"; $("#pyw").hidden=view!=="py"; $("#bk").hidden=view!=="blockly";
+ document.querySelectorAll("#views button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.v===view); b.disabled=b.dataset.v==="blockly"&&pred; });
+ if(view==="py") renderPy(); if(view==="blockly"){ if(bkWs&&$("#bk").firstChild){ bkSync(); BK.svgResize(bkWs); } else bkOpen(); } }
+function afterRender(){ if(view==="py") renderPy(); if(view==="blockly"&&bkWs&&!fromWs) bkSync(); }
+function showStep(node){ if(view==="blockly"&&bkWs){ try{ bkWs.highlightBlock(node&&node.bid?node.bid:null); }catch(e){} }
+ if(view==="py"){ document.querySelectorAll("#pyw .ln.on").forEach(l=>l.classList.remove("on")); if(node){ const ln=$(`#pyw .ln[data-id="${node.id}"]`); if(ln){ ln.classList.add("on"); ln.scrollIntoView({block:"nearest"}); } } } }
+$("#views").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b||running) return; view=b.dataset.v; ls.set("kos-view",view); applyView(); });
+addEventListener("resize",()=>{ if(view==="blockly"&&!wide()) applyView(); else if(bkWs&&view==="blockly") BK.svgResize(bkWs); });
+
 $("#go").onclick=play;
 $("#stop").onclick=()=>{ if(running) abort=true; else { if(mi!==0) showMap(0); else resetRover(); } };
 $("#spd").onclick=()=>{ spd=spd===1?2.2:1; $("#spd").textContent=spd===1?"🐢":"🐇"; toast(spd===1?"Звичайна швидкість":"Швидко!"); };
@@ -459,9 +535,9 @@ $("#lvb").onclick=()=>{ if(!running) openMap(); };
 const snd=$("#snd"); const updSnd=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; updSnd();
 snd.onclick=()=>{ soundOn=!soundOn; ls.set("kos-sound",soundOn); updSnd(); if(soundOn){ ac()?.resume?.(); SFX.gem(); } };
 const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!running&&$("#ov").hidden&&!e.target.closest("select,button")){ play(); } if(e.key==="Escape"){ closePop(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!running&&$("#ov").hidden&&!e.target.closest("select,button,input,textarea,#bk,.blocklyWidgetDiv")){ play(); } if(e.key==="Escape"){ closePop(); } });
 
-window.__kos={ get mode(){return mode}, get running(){return running}, get level(){return LI}, get prog(){return prog},
+window.__kos={ get mode(){return mode}, get running(){return running}, get level(){return LI}, get prog(){return prog}, get view(){return view}, py(){ return genPy(prog).map(x=>x.s).join("\n"); }, setView(v){ view=v; applyView(); },
  solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; } };
 
 resize(); glInit(); loadLevel(LI); requestAnimationFrame(frame);

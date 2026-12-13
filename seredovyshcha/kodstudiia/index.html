@@ -239,15 +239,15 @@ addEventListener("message",e=>{const m=e.data;if(!m||!m.ks||!frame||e.source!==f
   fact([`нот: <b>${ev.length}</b>`,`інструментів: <b>${new Set(ev.map(x=>x.ins)).size}</b>`,`тривалостей: <b>${new Set(ev.map(x=>x.dur)).size}</b>`,`темп: <b>${d.bpm}</b>`])}
  KIT.store(D);KIT.refresh()});
 
-/* ---------- редактор: CodeMirror (JavaScript або HTML), без нього — звичайне поле ---------- */
+/* ---------- редактор: CodeMirror з сайту (спільна збірка), без нього — звичайне поле ---------- */
 function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement("textarea");ta.value=D.code;ta.setAttribute("aria-label",mode==="aframe"?"Код сцени (HTML)":"Код (JavaScript)");ta.spellcheck=false;box.append(ta);ta.oninput=()=>{clearTimeout(ta._t);ta._t=setTimeout(saveCode,500)};
- const go=()=>{const C=window.CM;if(!C||!C.javascript)return;const{EditorView,keymap,lineNumbers,highlightActiveLine,history,defaultKeymap,historyKeymap,indentWithTab,StreamLanguage,syntaxHighlighting,HighlightStyle,bracketMatching,closeBrackets,closeBracketsKeymap,t}=C;
+ const go=()=>{const C=window.CM;if(!C||!C.EditorView||!C.basicSetup)return;const{EditorView,basicSetup,syntaxHighlighting,HighlightStyle,t}=C;const L=(mode==="aframe"?C.html:C.javascript);
   const hs=HighlightStyle.define([{tag:t.keyword,color:"#c3a6ff",fontWeight:"700"},{tag:[t.string,t.special(t.string),t.attributeValue],color:"#8fdf93"},{tag:[t.number,t.bool,t.null],color:"#f7bd74"},{tag:[t.function(t.variableName),t.propertyName,t.tagName],color:"#6cc4ff"},{tag:t.attributeName,color:"#ffd166"},{tag:t.comment,color:"#9aa4b6",fontStyle:"italic"},{tag:[t.operator,t.punctuation,t.variableName,t.angleBracket],color:"#e8ecf4"}]);
   const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground":{backgroundColor:"#3a4a7a"}},{dark:true});
-  view=new EditorView({parent:box,doc:D.code,extensions:[lineNumbers(),highlightActiveLine(),history(),bracketMatching(),closeBrackets(),EditorView.lineWrapping,keymap.of([indentWithTab,...closeBracketsKeymap,...defaultKeymap,...historyKeymap,{key:"Mod-Enter",run:()=>{run();return true}}]),
-   StreamLanguage.define(mode==="aframe"?C.html:C.javascript),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":mode==="aframe"?"Код сцени (HTML)":"Код (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
+  view=new EditorView({parent:box,doc:D.code,extensions:[basicSetup,EditorView.lineWrapping,EditorView.domEventHandlers({keydown:e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return true}}}),
+   ...(typeof L==="function"?[L()]:[]),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":mode==="aframe"?"Код сцени (HTML)":"Код (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
    EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none"};
- if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror/cm.js";s.onload=go;document.head.append(s)}}
+ if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror.bundle.js";s.onload=go;document.head.append(s)}}
 
 const REF={p5:`<li><code>createCanvas(400, 400)</code> — полотно; <code>background(r, g, b)</code> — тло</li>
  <li><code>fill(r, g, b)</code> — колір фігур; <code>noStroke()</code> — без контуру; <code>stroke(0)</code>, <code>strokeWeight(4)</code></li>

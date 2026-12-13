@@ -57,7 +57,7 @@ function submit(){
   try{const r=S.res,all=r.n===r.tot,clean1=all&&S.sub===1&&!Object.keys(S.skip||{}).length,fast=clean1&&r.T<=r.norm&&!r.tooFast;
    r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
    window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast,fix:all&&S.sub>1&&!Object.keys(S.skip||{}).length})}catch(e){}
-  renderRes();refresh();
+  renderRes();refresh();celebrate(S.res);
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
@@ -77,6 +77,9 @@ function campDraw(){const b=$("#kCamp");if(!b)return;const h=campHit();if(!h){b.
   b.hidden=false;b.innerHTML=`<a href="/seredovyshcha/kaviarnia/?tr=${h.tr}">☕ Кав'ярня «Байт» · ${esc(T.n)}</a><b>Розділ ${h.i+1} з ${T.ch.length}. ${esc(h.c.t)}</b><p><i>${esc(h.c.who)}:</i> ${esc(h.c.story)}</p><small>${esc(h.c.note)}</small>`}
 function campLoad(){if(!CAMP)return;if(window.BAIT){campDraw();return}if(document.getElementById("baitJs"))return;
   const x=document.createElement("script");x.id="baitJs";x.src="/seredovyshcha/kaviarnia/camp.js";x.onload=()=>{campDraw();if(S&&S.res)renderRes()};document.head.appendChild(x)}
+/* святкування результату (site/fx.js, anime.js): лише після справжньої здачі, не у вбудованому режимі */
+function celebrate(r){if(!r||!r.stars||document.documentElement.classList.contains("k-embed"))return;const go=()=>{try{IHFX.win({stars:r.stars,el:$("#kRes")})}catch(e){}};
+  if(window.IHFX)return go();if(document.getElementById("ihfxJs"))return;const x=document.createElement("script");x.id="ihfxJs";x.src="/site/fx.js?v=1";x.onload=go;document.head.appendChild(x)}
 function renderRes(){
   const box=$("#kRes"),st=set();
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}

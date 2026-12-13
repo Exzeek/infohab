@@ -20,3 +20,8 @@ lic workbox workbox-window && cp $N/workbox-window/build/workbox-window.prod.umd
 # axe-core (MPL-2.0) — лише для перевірки перед публікацією (tools/a11y_check.py), на сайт не йде
 mkdir -p $R/tools/vendor && cp $N/axe-core/axe.min.js $R/tools/vendor/axe.min.js && cp $N/axe-core/LICENSE $R/tools/vendor/axe-LICENSE.txt
 ls -la $V/chart $V/jspdf $V/jspdf/fonts $V/driver $V/workbox
+# --- Хвиля 2 (npm i animejs@3.2.2 matter-js@0.20.0 kaplay@3001.0.19) ---
+mkdir -p $V/anime $V/matter $V/kaplay
+cp $N/animejs/lib/anime.min.js $V/anime/ && cp $N/animejs/LICENSE.md $V/anime/LICENSE.md
+cp $N/matter-js/build/matter.min.js $V/matter/ && cp $N/matter-js/LICENSE $V/matter/LICENSE
+sed '/sourceMappingURL/d' $N/kaplay/dist/kaplay.js > $V/kaplay/kaplay.js && cp $N/kaplay/LICENSE.md $V/kaplay/LICENSE.md

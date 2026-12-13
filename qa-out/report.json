@@ -1,0 +1,465 @@
+[
+ {
+  "id": "g6-01q",
+  "mode": "m400",
+  "title": "Квест «Справа про зниклу презентацію» 6 кл (код 6132)",
+  "path": "/a/64SZxGV7eRipMZJuDjTJNj/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/64SZxGV7eRipMZJuDjTJNj/",
+  "htmlLen": 229301,
+  "titleTag": "Справа про зниклу презентацію — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: choice,input,match,order,chips,number,choice,chips,errors,choice",
+   "mission: sort,config,input,choose,toggle,safe"
+  ],
+  "stages": [
+   "sort",
+   "config",
+   "input",
+   "choose",
+   "toggle",
+   "safe"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 271 | ",
+  "res": "Мій результат Оцінка 11 високий рівень Вправи 10 з 10 🕵️ Розслідування 83% Помилок 0 Час 0:17 норма 27:00 · вправи 0:03 · місія 0:13 XP 251 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    2.92,
+    "11",
+    "48px"
+   ],
+   [
+    5,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5,
+    "високий рівень",
+    "13px"
+   ],
+   [
+    5,
+    "Вправи",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 173768B /a/64SZxGV7eRipMZJuDjTJNj/ age=10 cache=HIT"
+  ]
+ },
+ {
+  "id": "g6-01q-index",
+  "mode": "m400",
+  "title": "той самий квест через /index.html",
+  "path": "/a/64SZxGV7eRipMZJuDjTJNj/index.html",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/64SZxGV7eRipMZJuDjTJNj/index.html",
+  "htmlLen": 227580,
+  "titleTag": "Справа про зниклу презентацію — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: choice,input,match,order,chips,number,choice,chips,errors,choice",
+   "mission: sort,config,input,choose,toggle,safe"
+  ],
+  "stages": [
+   "sort",
+   "config",
+   "input",
+   "choose",
+   "toggle",
+   "safe"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 271 | ",
+  "res": "Мій результат Оцінка 11 високий рівень Вправи 10 з 10 🕵️ Розслідування 83% Помилок 0 Час 0:17 норма 27:00 · вправи 0:03 · місія 0:13 XP 251 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    2.92,
+    "11",
+    "48px"
+   ],
+   [
+    5,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5,
+    "високий рівень",
+    "13px"
+   ],
+   [
+    5,
+    "Вправи",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 173768B /a/64SZxGV7eRipMZJuDjTJNj/index.html age=0 cache=MISS"
+  ]
+ },
+ {
+  "id": "g6-15q",
+  "mode": "m400",
+  "title": "Квест «ШІ-детективи» 6 кл (код 6133)",
+  "path": "/a/Jq8sRzY3mKcW5vT2nXe7Pd/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/Jq8sRzY3mKcW5vT2nXe7Pd/",
+  "htmlLen": 296922,
+  "titleTag": "ШІ-детективи: справа про бота в масці — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: input,input,chips,choice,match,order,chips,choice,errors,choice",
+   "mission: stage?scale"
+  ],
+  "stages": [
+   "stage?scale"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 151 | ",
+  "res": "Мій результат Оцінка 7 достатній рівень Вправи 10 з 10 🕵️ Розслідування 0% Помилок 0 Час 0:04 норма 27:00 · вправи 0:03 · місія 0:00 XP 151 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    2.92,
+    "7",
+    "48px"
+   ],
+   [
+    5,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5,
+    "достатній рівень",
+    "13px"
+   ],
+   [
+    5,
+    "Вправи",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 217882B /a/Jq8sRzY3mKcW5vT2nXe7Pd/ age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "k2101",
+  "mode": "m400",
+  "title": "2 клас, код 2101",
+  "path": "/2101/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/N8nWk6s9qJxtMWec8NqHsV/",
+  "htmlLen": 28759,
+  "titleTag": "2 клас · Карта року з Дослідиком — інформатика",
+  "err": "page.evaluate: Execution context was destroyed, most likely because of a navigation",
+  "contrast": [],
+  "errs": [
+   "doc 200 20326B /a/N8nWk6s9qJxtMWec8NqHsV/ age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "k4104",
+  "mode": "m400",
+  "title": "4 клас, код 4104",
+  "path": "/4104/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/G19LV7t55Jme5YPqtJEdJu/",
+  "htmlLen": 32109,
+  "titleTag": "Р1 Інформація та пристрої: Цифрова майстерня — Практичні роботи…",
+  "err": "немає window.L",
+  "contrast": [],
+  "webgl": true,
+  "errs": [
+   "doc 200 31214B /a/G19LV7t55Jme5YPqtJEdJu/ age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "k9102",
+  "mode": "m400",
+  "title": "9 клас, код 9102",
+  "path": "/9102/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/Y35Bt6ZpwoMGTnu8nkpF13/",
+  "htmlLen": 101081,
+  "titleTag": "База даних кав'ярні «Байт» — інформатика 9 клас",
+  "err": "немає window.L",
+  "contrast": [],
+  "webgl": true,
+  "errs": [
+   "doc 200 69798B /a/Y35Bt6ZpwoMGTnu8nkpF13/ age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "mult-m2",
+  "mode": "m400",
+  "title": "МультСтудія, набір 2156 (m2)",
+  "path": "/seredovyshcha/multstudiia/?set=m2",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/seredovyshcha/multstudiia/?set=m2",
+  "htmlLen": 24979,
+  "titleTag": "МультСтудія 3D — створи мультфільм онлайн, інформатика 2–7 клас",
+  "webgl": true,
+  "errs": [
+   "doc 200 17096B /seredovyshcha/multstudiia/?set=m2 age=20 cache=HIT"
+  ]
+ },
+ {
+  "id": "kosmos",
+  "mode": "m400",
+  "title": "Космодиспетчер",
+  "path": "/kosmos/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/kosmos/",
+  "htmlLen": 18539,
+  "titleTag": "Космодиспетчер — 3D-гра на алгоритми з блоками для 2–6 класу",
+  "nogl": false,
+  "err": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#views [data-v=\"blockly\"]')\n    - locator resolved to <button type=\"button\" data-v=\"blockly\" aria-pressed=\"false\">🧩 Blockly</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n",
+  "errs": [
+   "doc 200 16718B /kosmos/ age=0 cache=MISS"
+  ]
+ },
+ {
+  "id": "g6-01q",
+  "mode": "d1280",
+  "title": "Квест «Справа про зниклу презентацію» 6 кл (код 6132)",
+  "path": "/a/64SZxGV7eRipMZJuDjTJNj/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/64SZxGV7eRipMZJuDjTJNj/",
+  "htmlLen": 229312,
+  "titleTag": "Справа про зниклу презентацію — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: choice,input,match,order,chips,number,choice,chips,errors,choice",
+   "mission: sort,config,input,choose,toggle,safe"
+  ],
+  "stages": [
+   "sort",
+   "config",
+   "input",
+   "choose",
+   "toggle",
+   "safe"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 271 | ",
+  "res": "Мій результат Оцінка 11 високий рівень Вправи 10 з 10 🕵️ Розслідування 83% Помилок 0 Час 0:17 норма 27:00 · вправи 0:03 · місія 0:13 XP 251 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    5.73,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5.73,
+    "високий рівень",
+    "13px"
+   ],
+   [
+    5.73,
+    "Вправи",
+    "13px"
+   ],
+   [
+    5.73,
+    "🕵️ Розслідування",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 173768B /a/64SZxGV7eRipMZJuDjTJNj/ age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "g6-01q-index",
+  "mode": "d1280",
+  "title": "той самий квест через /index.html",
+  "path": "/a/64SZxGV7eRipMZJuDjTJNj/index.html",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/64SZxGV7eRipMZJuDjTJNj/index.html",
+  "htmlLen": 227591,
+  "titleTag": "Справа про зниклу презентацію — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: choice,input,match,order,chips,number,choice,chips,errors,choice",
+   "mission: sort,config,input,choose,toggle,safe"
+  ],
+  "stages": [
+   "sort",
+   "config",
+   "input",
+   "choose",
+   "toggle",
+   "safe"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 271 | ",
+  "res": "Мій результат Оцінка 11 високий рівень Вправи 10 з 10 🕵️ Розслідування 83% Помилок 0 Час 0:17 норма 27:00 · вправи 0:03 · місія 0:13 XP 251 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    5.73,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5.73,
+    "високий рівень",
+    "13px"
+   ],
+   [
+    5.73,
+    "Вправи",
+    "13px"
+   ],
+   [
+    5.73,
+    "🕵️ Розслідування",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 173768B /a/64SZxGV7eRipMZJuDjTJNj/index.html age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "g6-15q",
+  "mode": "d1280",
+  "title": "Квест «ШІ-детективи» 6 кл (код 6133)",
+  "path": "/a/Jq8sRzY3mKcW5vT2nXe7Pd/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/Jq8sRzY3mKcW5vT2nXe7Pd/",
+  "htmlLen": 296933,
+  "titleTag": "ШІ-детективи: справа про бота в масці — квест, інформатика 6 клас",
+  "log": [
+   "warm: choice,input,choice",
+   "cards 13",
+   "ex: input,input,chips,choice,match,order,chips,choice,errors,choice",
+   "mission: stage?scale"
+  ],
+  "stages": [
+   "stage?scale"
+  ],
+  "bad": [],
+  "hud": "Вправи: 10/10 | XP 151 | ",
+  "res": "Мій результат Оцінка 7 достатній рівень Вправи 10 з 10 🕵️ Розслідування 0% Помилок 0 Час 0:04 норма 27:00 · вправи 0:03 · місія 0:00 XP 151 Штрафів немає · спроба №1 · оцінка = 60 % вправи + 40 % місія ⚠ занадто швидко Завершити й отримати оцінку 📤 Надіслати результат учителю Надіслати вчителю Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен. Рейтинг класу Введи нікнейм або код від учителя (не прізвище) і збережи свій XP. Зберегти # Нікнейм XP Місія Рейтинг працює, коли сторінку відкрито з ",
+  "contrast": [
+   [
+    5.73,
+    "Оцінка",
+    "13px"
+   ],
+   [
+    5.73,
+    "достатній рівень",
+    "13px"
+   ],
+   [
+    5.73,
+    "Вправи",
+    "13px"
+   ],
+   [
+    5.73,
+    "🕵️ Розслідування",
+    "13px"
+   ]
+  ],
+  "webgl": true,
+  "errs": [
+   "doc 200 217882B /a/Jq8sRzY3mKcW5vT2nXe7Pd/ age=112 cache=HIT"
+  ]
+ },
+ {
+  "id": "k2101",
+  "mode": "d1280",
+  "title": "2 клас, код 2101",
+  "path": "/2101/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/N8nWk6s9qJxtMWec8NqHsV/",
+  "htmlLen": 28835,
+  "titleTag": "2 клас · Карта року з Дослідиком — інформатика",
+  "err": "немає window.L",
+  "contrast": [],
+  "webgl": true,
+  "errs": [
+   "doc 200 20326B /a/N8nWk6s9qJxtMWec8NqHsV/ age=112 cache=HIT",
+   "requestfailed: https://urokinfo.com.ua/a/N8nWk6s9qJxtMWec8NqHsV/t01.html net::ERR_ABORTED",
+   "doc 200 1517134B /a/N8nWk6s9qJxtMWec8NqHsV/t01.html age=0 cache=HIT"
+  ]
+ },
+ {
+  "id": "k4104",
+  "mode": "d1280",
+  "title": "4 клас, код 4104",
+  "path": "/4104/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/G19LV7t55Jme5YPqtJEdJu/",
+  "htmlLen": 32090,
+  "titleTag": "Р1 Інформація та пристрої: Цифрова майстерня — Практичні роботи…",
+  "err": "немає window.L",
+  "contrast": [],
+  "webgl": true,
+  "errs": [
+   "doc 200 31214B /a/G19LV7t55Jme5YPqtJEdJu/ age=112 cache=HIT"
+  ]
+ },
+ {
+  "id": "k9102",
+  "mode": "d1280",
+  "title": "9 клас, код 9102",
+  "path": "/9102/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/a/Y35Bt6ZpwoMGTnu8nkpF13/",
+  "htmlLen": 101062,
+  "titleTag": "База даних кав'ярні «Байт» — інформатика 9 клас",
+  "err": "немає window.L",
+  "contrast": [],
+  "webgl": true,
+  "errs": [
+   "doc 200 69798B /a/Y35Bt6ZpwoMGTnu8nkpF13/ age=111 cache=HIT"
+  ]
+ },
+ {
+  "id": "mult-m2",
+  "mode": "d1280",
+  "title": "МультСтудія, набір 2156 (m2)",
+  "path": "/seredovyshcha/multstudiia/?set=m2",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/seredovyshcha/multstudiia/?set=m2",
+  "htmlLen": 24971,
+  "titleTag": "МультСтудія 3D — створи мультфільм онлайн, інформатика 2–7 клас",
+  "webgl": true,
+  "errs": [
+   "doc 200 17096B /seredovyshcha/multstudiia/?set=m2 age=131 cache=HIT"
+  ]
+ },
+ {
+  "id": "kosmos",
+  "mode": "d1280",
+  "title": "Космодиспетчер",
+  "path": "/kosmos/",
+  "status": 200,
+  "url": "https://urokinfo.com.ua/kosmos/",
+  "htmlLen": 18539,
+  "titleTag": "Космодиспетчер — 3D-гра на алгоритми з блоками для 2–6 класу",
+  "nogl": false,
+  "webgl": true,
+  "errs": [
+   "doc 200 16718B /kosmos/ age=0 cache=HIT"
+  ]
+ }
+]

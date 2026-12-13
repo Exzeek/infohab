@@ -90,6 +90,15 @@
  function back(o){var d=(o.days||[]).slice().sort(),last=d[d.length-1];if(!last)return null;var gap=Math.floor((Date.now()-Date.parse(last+"T12:00:00"))/864e5);
   if(gap<7||o.bk===wk())return null;return{days:gap,best:streak(o),w:week(o)}}
  window.XP.back=function(){return back(ld())};
+ /* перенесення прогресу на інший пристрій: прогрес з іншого браузера ДОДАЄТЬСЯ до цього (кращий результат за кожним ключем), нічого не стирає */
+ window.XP.merge=function(m){if(!m||typeof m!=="object")return 0;var o=ld(),add=0;o.k=o.k||{};
+  Object.keys(m.k||{}).forEach(function(key){var v=+m.k[key]||0,h=o.k[key]||0;if(v>h){add+=v-h;o.k[key]=v}});
+  o.wk=o.wk||{};Object.keys(m.wk||{}).forEach(function(w){if(!o.wk[w]){o.wk[w]=m.wk[w];add+=50}});
+  o.t=(o.t||0)+add;o.src=o.src||{};Object.keys(m.src||{}).forEach(function(x){o.src[x]=Math.max(o.src[x]||0,+m.src[x]||0)});
+  o.f=o.f||{};Object.keys(m.f||{}).forEach(function(x){o.f[x]=1});
+  o.days=Array.from(new Set((o.days||[]).concat(Array.isArray(m.days)?m.days.filter(function(d){return/^\d{4}-\d\d-\d\d$/.test(d)}):[]))).sort().slice(-120);
+  o.log=(o.log||[]).concat(Array.isArray(m.log)?m.log.filter(Array.isArray):[]).sort(function(a,b){return a[0]-b[0]}).slice(-300);
+  o.b=o.b||{};Object.keys(m.b||{}).forEach(function(x){if(!o.b[x])o.b[x]=m.b[x]});check(o);sv(o);report(o);return add};
  setTimeout(function(){var o=ld(),b=back(o);if(!b||!document.body)return;o.bk=wk();sv(o);
   toastMsg("👋 З поверненням! Нічого не згоріло"+(b.best>1?" — найдовша серія "+b.best+" тиж. збережена":"")+". Нове цього тижня: "+b.w.e+" "+b.w.t+" (+50 XP)");if(tEl){clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},7000)}},1200);
  /* у живому уроці — одразу показати Пульту, скільки вже є */

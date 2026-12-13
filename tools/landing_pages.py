@@ -16,11 +16,12 @@ LS = json.load(open('/tmp/Ls.json')) if os.path.exists('/tmp/Ls.json') else {}
 KTP = json.load(open('site/ktp.json'))
 from urllib.parse import quote
 _CAT = {x['i']: x for x in json.load(open('site/catalog.json'))}
+READYD = {}
 READY = {}  # aid → код готового уроку (site/ready.json, tools/ready_lessons.py)
 for _r in (json.load(open('site/ready.json')) if os.path.exists('site/ready.json') else []):
     for _b in _r['d']['b']:
         _u = _CAT.get(_b[0], {}).get('u', '')
-        if _u.startswith('/a/'): READY.setdefault(_u.split('/')[2], _r['id'])
+        if _u.startswith('/a/'): READY.setdefault(_u.split('/')[2], _r['id']); READYD.setdefault(_r['id'], _r)
 AU = json.load(open('site/ktp_authors.json'))
 SHORT = {'morze': 'Морзе, Барна', 'rivkind': 'Ривкінд та ін.', 'korsh': 'Коршунова, Завадський'}
 
@@ -130,7 +131,17 @@ for ks, secs in KTP.items():
             hero += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={READY[aid]}&go=1">📡 Провести наживо (готовий урок 45 хв)</a><a class="btn" href="/konstruktor/#r={READY[aid]}">🧩 Змінити план у Конструкторі</a>' if aid in READY else f'<a class="btn" href="/pult/">📡 Провести через Пульт</a>') + '</div>'
             hero += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
                      + f'<button type="button" class="col" data-u="{B}{path_for(k, r, num)}" data-t="{E(title)}">👩‍🏫 Надіслати колезі</button></span></div>')
-            body = '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
+            body = ''
+            if aid in READY:  # «Пакет уроку»: усе, що потрібно на урок, і кнопка «усе в Конструктор»
+                ICO = {'slides': '🖥', 'ex': '📘', 'env': '🧪', 'game': '🎮', 'proj': '🛠️'}
+                pk = []
+                for z in READYD[READY[aid]]['d']['b']:
+                    c = _CAT.get(z[0])
+                    if c: pk.append(f'<li><a href="{E(c["u"])}"' + (' target="_blank" rel="noopener"' if c['u'].startswith('http') else '') + f'>{ICO.get(c["y"], "📄")} {E(c["n"])}: {E(c["ti"])}</a> <small>· {z[1]} хв</small></li>')
+                body += ('<h2>📦 Пакет уроку</h2><div class="card"><p>Усе для цієї теми в одному наборі — відкривається одним натисканням у Конструкторі, порядок і час можна змінити.</p>'
+                         f'<ul class="ok">{"".join(pk)}</ul><p class="cta"><a class="btn p" href="/konstruktor/#r={READY[aid]}">🧩 Увесь пакет у Конструктор</a>'
+                         f'<a class="btn" href="/pult/#hw">📚 Задати домашнє</a></p></div>')
+            body += '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
             mats = [f'<li><a href="/a/{aid}/">Інтерактивний урок «{E(title)}»</a><span class="cd">{E(code)}</span></li>']

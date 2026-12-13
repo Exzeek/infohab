@@ -20,10 +20,16 @@ a.c:hover{border-color:var(--acc)}.c b{font-size:16px}.c span,.c small{color:var
 .xpb{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.xpb .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.xpb .lv{font:800 28px Unbounded,sans-serif;color:var(--acc)}.xpb .bar{flex:1;min-width:180px;height:12px}
 .wk{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 12px;border:2px dashed var(--acc);border-radius:14px;color:var(--ink);text-decoration:none}.wk .em{font-size:34px}.wk>span:last-child{flex:1}.wk .bar{display:block;margin:6px 0 2px}.wk small{color:var(--mut)}.wk.ok{border-style:solid;border-color:var(--ok)}
 .bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.bd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;font-size:13px;color:var(--mut)}.bd div b{display:block;color:var(--ink);font-size:14px}.bd .em{font-size:28px;display:block}.bd .no{opacity:.55}.bd .no .em{filter:grayscale(1)}
-.note{background:var(--s);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:14px;margin-top:14px}</style>
+.note{background:var(--s);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:14px;margin-top:14px}.mv{margin-top:12px;background:var(--s);border:2px solid var(--line);border-radius:16px;padding:12px 16px}.mvw{margin:0 0 10px}.mvb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.mv textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);margin-top:6px}.mvm{margin:6px 0 0;font-weight:800}.mvm.ok{color:var(--ok)}.mvm.bad{color:#e03131}
+@media (prefers-color-scheme:dark){.mvm.bad{color:#ff8787}.btn.p{color:#11141b}}</style>
 <h1>Мій прогрес</h1><p class="lead" id="hi">Тут видно, що ти вже зробив на сайті.</p>
 <h2>🎒 Мій рюкзак</h2>
 <div class="xpb" id="xpb"><p class="lead">Виконуй завдання в середовищах та іграх — тут з'являться XP, рівень і значки.</p></div>
+<div class="mv" id="mv"><p class="mvw"><b>⚠ Прогрес живе лише в цьому браузері.</b> Якщо очистити браузер чи сісти за інший комп'ютер — XP, значки й середовища звідси не з'являться. Збережи код прогресу і встав його на іншому пристрої: усе <b>додасться</b> до того, що там уже є, нічого не зітреться.</p>
+<div class="mvb"><button class="btn p" type="button" id="mvCopy">📋 Скопіювати код прогресу</button><button class="btn" type="button" id="mvFile">⬇ Зберегти файлом</button><button class="btn" type="button" id="mvOpen">📥 Перенести прогрес сюди</button></div>
+<div id="mvIn" hidden><label for="mvTa">Встав код прогресу з іншого пристрою або відкрий збережений файл:</label><textarea id="mvTa" rows="3" spellcheck="false" placeholder="IHP1.…"></textarea><div class="mvb"><button class="btn p" type="button" id="mvGo">Перенести</button><label class="btn" for="mvF">📂 Відкрити файл</label><input type="file" id="mvF" accept=".txt,text/plain" hidden></div></div>
+<p class="mvm" id="mvMsg" role="status" aria-live="polite"></p></div>
 <h2>Середовища</h2><div class="grid" id="env"></div>
 <h2>Нещодавно відкриті</h2><ul class="h" id="hist"></ul>
 <div class="note">Прогрес зберігається лише в цьому браузері на цьому пристрої — без реєстрації. На іншому комп'ютері він буде порожній. Щоб учитель побачив результат, натисни «Надіслати вчителю» на сторінці уроку чи середовища.
@@ -46,4 +52,23 @@ document.getElementById("clr").onclick=()=>{if(confirm("Очистити спи�
  if(!t&&!Object.keys(b).length){document.getElementById("xpb").insertAdjacentHTML("beforeend",WK);return}const p=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,st=XP.streak();
  document.getElementById("xpb").innerHTML=`<div class="top"><div class="lv">⭐ Рівень ${L.n}</div><div style="flex:1;min-width:180px"><div class="bar"><i style="width:${p}%"></i></div><small style="color:var(--mut)">${t} XP${L.to?` · до рівня ${L.n+1} ще ${L.to-t} XP`:" · найвищий рівень!"}${st>1?` · 🔥 найдовша серія: ${st} тиж.`:""}</small></div></div>
  ${WK}<div class="bd">${XP.badges.map(x=>`<div class="${b[x.id]?"":"no"}" title="${E(x.d)}"><span class="em">${x.e}</span><b>${E(x.n)}</b>${b[x.id]?"отримано":E(x.d)}</div>`).join("")}</div>`})();</script>
+<script>/* 💾 перенесення прогресу між пристроями: код = усі ключі прогресу (XP, середовища) у base64 */
+(function(){const $=id=>document.getElementById(id),msg=(t,ok)=>{const m=$("mvMsg");m.textContent=t;m.className="mvm "+(ok?"ok":"bad")};
+ const KEY=k=>k==="ih-xp"||/^env-/.test(k);
+ function make(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KEY(k))o[k]=localStorage.getItem(k)}
+  const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(c=>s+=String.fromCharCode(c));return "IHP1."+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+ function done(v){try{const o=JSON.parse(v);return o&&o.done?Object.keys(o.done).length:0}catch(e){return 0}}
+ function apply(code){code=String(code||"").replace(/\s+/g,"");if(!/^IHP1\.[A-Za-z0-9_-]+$/.test(code)){msg("Це не схоже на код прогресу. Він починається з IHP1.",0);return}
+  let o;try{const s=atob(code.slice(5).replace(/-/g,"+").replace(/_/g,"/"));o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}catch(e){msg("Код пошкоджений — скопіюй його ще раз повністю.",0);return}
+  if(!o||typeof o!=="object"){msg("Код порожній.",0);return}let n=0,xp=0;
+  Object.keys(o).forEach(k=>{if(!KEY(k)||typeof o[k]!=="string")return;
+   if(k==="ih-xp"){try{xp=window.XP&&XP.merge?XP.merge(JSON.parse(o[k])):0}catch(e){}return}
+   const cur=localStorage.getItem(k);if(cur==null||done(o[k])>done(cur)){localStorage.setItem(k,o[k]);n++}});
+  msg("✅ Готово! Додано "+xp+" XP"+(n?" і результати середовищ (наборів: "+n+")":"")+". Сторінка оновиться…",1);setTimeout(()=>location.reload(),1800)}
+ $("mvCopy").onclick=()=>{const c=make();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>msg("📋 Код скопійовано. Встав його на іншому пристрої тут же, у «Мій прогрес» → «Перенести прогрес сюди».",1),()=>{$("mvIn").hidden=false;$("mvTa").value=c;$("mvTa").select();msg("Скопіюй код з поля вручну (Ctrl+C).",1)})};
+ $("mvFile").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([make()],{type:"text/plain"}));a.download="urokinfo-progres-"+new Date().toISOString().slice(0,10)+".txt";a.click();msg("⬇ Файл збережено. Відкрий його на іншому пристрої кнопкою «Перенести прогрес сюди».",1)};
+ $("mvOpen").onclick=()=>{$("mvIn").hidden=false;$("mvTa").focus()};
+ $("mvGo").onclick=()=>apply($("mvTa").value);
+ $("mvF").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(apply)};
+})();</script>
 </body></html>

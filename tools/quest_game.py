@@ -7,7 +7,7 @@ READ_CSS = (
  "body .fb{font-size:17px;font-weight:700;line-height:1.45;border:1px solid transparent}"
  "body .fb.ok{color:var(--ink);background:color-mix(in srgb,var(--ok) 22%,var(--surface));border-color:var(--ok);border-left:6px solid var(--ok)}"
  "body .fb.bad{color:var(--ink);background:color-mix(in srgb,var(--bad) 20%,var(--surface));border-color:var(--bad);border-left:6px solid var(--bad)}"
- "body .fb.info{border-color:var(--line)}body .fb div,body .fb b{color:inherit}"
+ "body .fb.info{border-color:var(--line)}.skipb,.skipx{margin-top:10px}.card.done>.skipb,.card.done>.skipx{display:none}.skipb.armed,.skipx.armed{border-color:var(--warn);color:var(--warn)}.card.skipped{opacity:.92}.skipnote{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:2px dashed var(--line);font-weight:700;color:var(--ink)}body .fb div,body .fb b{color:inherit}"
  ".card.done .actions .btn:disabled,#mRoot .card.done .btn:disabled{display:none}"
  ".q-ban .ban-tx{position:static;display:block;padding:10px 12px 0;color:var(--ink);font-size:12px}.q-ban{background:color-mix(in srgb,var(--class) 10%,var(--surface));border:1px solid var(--line)}.q-ban .ar>rect:first-child{display:none}"
  ".sc-st{background:color-mix(in srgb,#ffd43b 24%,var(--surface))!important;color:var(--ink)}.sc-st p,.sc-st .muted{color:var(--ink);font-weight:800}.sc-st small.muted{font-weight:700;opacity:.85}"
@@ -17,6 +17,22 @@ READ_CSS = (
  "@media (prefers-reduced-motion:reduce){.q-win::before{animation:none}}"
 )
 READ_JS = r'''
+/* пропуск: будь-яку справу місії (0 балів, цифру коду видно) і будь-яку вправу (можна повернутися) */
+function skipper(){
+  const confirmBtn=(b,label,go)=>{ let armed=0; b.addEventListener("click",()=>{ if(!armed){ armed=1; b.textContent="Точно? Натисни ще раз"; b.classList.add("armed"); setTimeout(()=>{ armed=0; b.textContent=label; b.classList.remove("armed"); },3500); return; } go(); }); };
+  cards.forEach((card,i)=>{ if(card.querySelector(".skipb")||items[i].done) return; const lab="⏭ Пропустити справу (0 балів)", sb=A.el("button",{class:"btn ghost small skipb",type:"button"},lab);
+    confirmBtn(sb,lab,()=>{ if(items[i].done) return; items[i].skip=true; sb.remove(); finish(i,0); cards[i].append(A.el("div",{class:"fb info"},"⏭ Справу пропущено. Цифру коду відкрито, щоб можна було йти далі. Розбери цю справу з учителем.")); });
+    card.append(sb); });
+  const lists=["warmList","exList"].map(id=>document.getElementById(id)).filter(Boolean);
+  lists.forEach(box=>{ const cardsOf=()=>[...box.children].filter(n=>n.classList&&n.classList.contains("card")&&!n.classList.contains("gx-allclear")&&!n.classList.contains("gx-left"));
+    const go=card=>{ const cs=cardsOf(), k=cs.indexOf(card), nx=cs.slice(k+1).concat(cs.slice(0,k)).find(c=>!c.classList.contains("done")&&!c.classList.contains("skipped")&&c!==card);
+      box.dispatchEvent(new CustomEvent("gx-skip",{detail:{card,next:nx}}));
+      if(nx){ const r=nx.getBoundingClientRect(), hud=document.querySelector(".gx-hud"), tabs=document.querySelector("nav.tabs"), off=(hud&&box.previousElementSibling===hud?hud.getBoundingClientRect().bottom:tabs?tabs.getBoundingClientRect().bottom:0)+10; scrollBy({top:r.top-off,behavior:A.reduced?"auto":"smooth"}); } };
+    const add=card=>{ if(card.querySelector(":scope > .skipx")||card.classList.contains("done")) return; const b=A.el("button",{class:"btn ghost small skipx",type:"button"},"⏭ Пропустити");
+      b.addEventListener("click",()=>{ if(card.classList.contains("done")) return; card.classList.add("skipped"); if(!card.querySelector(":scope > .skipnote")) card.append(A.el("p",{class:"skipnote"},"⏭ Пропущено. Повернися сюди будь-коли — бали ще можна отримати.")); go(card); });
+      card.append(b); };
+    const sync=()=>cardsOf().forEach(c=>{ add(c); if(c.classList.contains("done")&&c.classList.contains("skipped")){ c.classList.remove("skipped"); const n=c.querySelector(":scope > .skipnote"); if(n) n.remove(); } });
+    new MutationObserver(sync).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); sync(); }); }
 /* видимий результат: фідбек не ховається під липкою смужкою чи кнопкою «Надіслати вчителю» */
 function readable(){ let act=0; addEventListener("pointerdown",()=>{ act=Date.now(); },true); addEventListener("keydown",()=>{ act=Date.now(); },true);
   const topCover=()=>{ let t=0; document.querySelectorAll("nav.tabs,.q-top,.gx-hud").forEach(n=>{ const r=n.getBoundingClientRect(); if(getComputedStyle(n).position==="sticky"&&r.top<120&&r.height) t=Math.max(t,r.bottom); }); return t; };
@@ -64,11 +80,12 @@ function game(cfg){ if(!cfg) return; let gAct=0; addEventListener("pointerdown",
     const track=A.el("div",{class:"gx-track"}), bug=A.el("span",{class:"gx-bug",html:GXBUB}), streak=A.el("span",{class:"gx-streak"}), xp=A.el("span",{class:"gx-xp"});
     const hud=A.el("div",{class:"gx-hud",role:"status","aria-live":"polite"},A.el("div",{class:"gx-road"},track,bug),A.el("div",{class:"gx-stats"},streak,xp));
     box.parentNode.insertBefore(hud,box); Lx.hud=hud;
-    const cardsOf=()=>[...box.children].filter(n=>n.classList&&n.classList.contains("card")&&!n.classList.contains("gx-allclear"));
-    const draw=()=>{ const s=Lx.st, cs=cardsOf(), cur=cs.findIndex(x=>!x.classList.contains("done"));
+    const cardsOf=()=>[...box.children].filter(n=>n.classList&&n.classList.contains("card")&&!n.classList.contains("gx-allclear")&&!n.classList.contains("gx-left"));
+    const open_=c=>!c.classList.contains("done")&&!c.classList.contains("skipped");
+    const draw=()=>{ const s=Lx.st, cs=cardsOf(), cur=cs.findIndex(open_);
       if(track.children.length!==cs.length){ track.innerHTML=""; cs.forEach((c,k)=>track.append(A.el("i",{},String(k+1)))); }
-      [...track.children].forEach((d,k)=>{ const on=cs[k]&&cs[k].classList.contains("done"); d.className=on?"on":k===cur?"cur":""; d.textContent=on?"✓":String(k+1); });
-      const at=cur<0?cs.length-1:cur; bug.style.left="calc("+((at+.5)/Math.max(1,cs.length)*100).toFixed(2)+"% - 13px)";
+      [...track.children].forEach((d,k)=>{ const on=cs[k]&&cs[k].classList.contains("done"); const sk=!on&&cs[k]&&cs[k].classList.contains("skipped"); d.className=on?"on":sk?"skip":k===cur?"cur":""; d.textContent=on?"✓":sk?"–":String(k+1); });
+      const at=cur<0?Math.max(0,cs.length-1):cur; bug.style.left="calc("+((at+.5)/Math.max(1,cs.length)*100).toFixed(2)+"% - 13px)";
       streak.textContent="🔥 "+s.streak; streak.classList.toggle("hot",s.streak>1); streak.title="Серія правильних з першої спроби";
       xp.textContent="⭐ "+s.xp+" XP"; cs.forEach((c,k)=>c.classList.toggle("gx-cur",k===cur)); };
     const top=()=>{ const t=document.querySelector("nav.tabs"); hud.style.top=(t?t.offsetHeight:0)+"px"; }; top(); addEventListener("resize",top);
@@ -77,8 +94,11 @@ function game(cfg){ if(!cfg) return; let gAct=0; addEventListener("pointerdown",
       if(good){ if(!R){ const st=A.el("div",{class:"gx-stamp","aria-hidden":"true"},"ДОВЕДЕНО"); card.append(st); setTimeout(()=>st.remove(),1300); }
         card.querySelectorAll('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.chip.sel,.mi.paired,.row,tbody tr,input').forEach((n,i)=>{ n.style.setProperty("--d",(i*70)+"ms"); n.classList.remove("gx-wave"); void n.offsetWidth; n.classList.add("gx-wave"); setTimeout(()=>n.classList.remove("gx-wave"),900+i*70); }); } }
     function pop(card,t,cls){ const p=A.el("div",{class:"gx-pop "+(cls||""),"aria-hidden":"true"},t); card.append(p); setTimeout(()=>p.remove(),R?700:1400); }
-    function levelUp(k){ const t0=Date.now(), cs=cardsOf(), nx=cs.slice(k+1).find(c=>!c.classList.contains("done"))||cs.find(c=>!c.classList.contains("done"));
-      if(!nx){ if(cs.every(c=>c.classList.contains("done"))&&!box.querySelector(".gx-allclear")){ const b=A.el("div",{class:"card gx-allclear q-win"},A.el("span",{class:"gx-dance",html:GXBUB,"aria-hidden":"true"}),A.el("h3",{},"🏆 "+Lx.name+": усі рівні пройдено!"),A.el("p",{},"⭐ "+Lx.st.xp+" XP · найдовша серія 🔥 "+Lx.st.best)); box.insertBefore(b,cs[cs.length-1].nextSibling); if(!R) A.confetti(); } return; }
+    function left(){ const cs=cardsOf(), sk=cs.filter(c=>!c.classList.contains("done")); let L=box.querySelector(".gx-left"); if(!sk.length||sk.some(open_)){ if(L) L.remove(); return; }
+      if(!L){ L=A.el("div",{class:"card gx-left"}); box.insertBefore(L,cs[cs.length-1].nextSibling); } L.innerHTML=""; L.append(A.el("h3",{},"🐞 Майже все! Залишились пропущені:"),A.el("div",{class:"gx-left-b"},...sk.map(c=>{ const b=A.el("button",{class:"btn small",type:"button"},"Рівень "+(cs.indexOf(c)+1)); b.addEventListener("click",()=>{ const r=c.getBoundingClientRect(), off=hud.getBoundingClientRect().bottom+10; scrollBy({top:r.top-off,behavior:R?"auto":"smooth"}); }); return b; }))); }
+    box.addEventListener("gx-skip",()=>{ Lx.st.streak=0; draw(); left(); });
+    function levelUp(k){ const t0=Date.now(), cs=cardsOf(), nx=cs.slice(k+1).find(open_)||cs.find(open_);
+      if(!nx){ left(); if(cs.every(c=>c.classList.contains("done"))&&!box.querySelector(".gx-allclear")){ const b=A.el("div",{class:"card gx-allclear q-win"},A.el("span",{class:"gx-dance",html:GXBUB,"aria-hidden":"true"}),A.el("h3",{},"🏆 "+Lx.name+": усі рівні пройдено!"),A.el("p",{},"⭐ "+Lx.st.xp+" XP · найдовша серія 🔥 "+Lx.st.best)); box.insertBefore(b,cs[cs.length-1].nextSibling); if(!R) A.confetti(); } return; }
       const lv=cs.indexOf(nx)+1; nx.classList.remove("gx-unlock"); void nx.offsetWidth; nx.classList.add("gx-unlock"); const t=A.el("div",{class:"gx-lvl-t","aria-hidden":"true"},A.el("span",{html:GXBUB}),"Рівень "+lv+" відкрито!"); nx.append(t); setTimeout(()=>{ t.remove(); nx.classList.remove("gx-unlock"); },R?900:1900);
       setTimeout(()=>{ if(gAct>t0) return; const r=nx.getBoundingClientRect(), off=hud.getBoundingClientRect().bottom+10; if(r.top<off||r.top>innerHeight*0.6) scrollBy({top:r.top-off,behavior:R?"auto":"smooth"}); },R?100:900); }
     function onResult(card,k,ok){ const s=Lx.st; if(ok){ if(s.done[k]) return; s.done[k]=1; const first=!s.tries[k]; if(first){ s.streak++; s.best=Math.max(s.best,s.streak); } else s.streak=0;
@@ -120,7 +140,7 @@ GAME_CSS = (
  ".gx-streak,.gx-xp{padding:3px 10px;border-radius:99px;background:var(--surface-2);border:2px solid var(--line)}"
  ".gx-streak{color:var(--muted)}.gx-streak.hot{color:#fff;background:linear-gradient(180deg,#ff922b,#e8590c);border-color:#d9480f;animation:flame 1s ease-in-out infinite alternate}@keyframes flame{to{transform:scale(1.07) rotate(-2deg)}}"
  ".gx-xp{color:var(--send-ink);background:var(--send);border-color:color-mix(in srgb,var(--send) 70%,#000)}"
- ".gx>.card{position:relative;overflow:hidden;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);transition:border-color .2s,box-shadow .2s}"
+ ".gx>.card{position:relative;isolation:isolate;overflow:hidden;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);transition:border-color .2s,box-shadow .2s}"
  ".gx>.card.gx-cur{border-color:var(--accent);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 70%,#000)}"
  ".gx>.card.done{border-color:var(--class);box-shadow:0 4px 0 color-mix(in srgb,var(--class) 70%,#000);padding-bottom:44px}"
  ".gx>.card.done::after{content:\"✓ ДОВЕДЕНО\";position:absolute;right:14px;bottom:10px;transform:rotate(-5deg);padding:2px 10px;border:2px solid var(--class);border-radius:6px;font:900 12px var(--f-mono);letter-spacing:.12em;color:var(--class);background:var(--surface)}"
@@ -160,6 +180,7 @@ GAME_CSS = (
  ".gx-lvl-t span{width:26px;height:26px}.gx-lvl-t svg{width:100%;height:100%;display:block}"
  "@keyframes lvlin{0%{opacity:0;transform:translate(-50%,-30px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}"
  ".gx>.card.gx-unlock{animation:unlock .7s cubic-bezier(.3,1.5,.5,1)}@keyframes unlock{from{transform:translateY(14px) scale(.97);opacity:.6}}"
+ ".gx-track i.skip{background:var(--surface-2);border-style:dashed;border-color:var(--warn);color:var(--warn)}.gx-left{border-color:var(--warn)!important;box-shadow:0 4px 0 color-mix(in srgb,var(--warn) 60%,#000)!important}.gx-left-b{display:flex;flex-wrap:wrap;gap:8px}"
  ".gx-allclear{text-align:center}.gx-dance{display:block;width:64px;height:64px;margin:0 auto 4px;animation:dance .8s ease-in-out infinite alternate}.gx-dance svg{width:100%;height:100%}@keyframes dance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-6px)}}"
  "@media (prefers-reduced-motion:reduce){.gx-bug,.gx>.card,.gx .opt,.gx .mi{transition:none}.gx-streak.hot,.gx-dance,.gx>.card.gx-no,.gx>.card.gx-yes,.gx .gx-wave,.gx-mas,.gx-pop,.gx-lvl-t,.gx>.card.gx-unlock,.gx-t.new .ln,.gx-t.new .sh,.gx-t.new .pin{animation:none}.gx-t.new .ln,.gx-t.new .sh{stroke-dashoffset:0}}"
 )

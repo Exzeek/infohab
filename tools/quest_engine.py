@@ -120,7 +120,7 @@ def patch_engine(js, extra_types="", extra_css="", extra_art=""):
     rep('S.how?A.el("p",{class:"how"},S.how):""', 'S.how?(/^📁/.test(S.how)?dossier(S,i):A.el("p",{class:"how"},S.how)):""')
     rep('T[S.type](S,i,body,fb); }', '(T[S.type]||(S.qs?T.input:T.choose))(S,i,body,fb); }')
     rep('input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}', 'input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}' + QUEST_CSS + QUEST_CSS2 + extra_css + READ_CSS + GAME_CSS)
-    rep('C.stages.forEach(stageCard); rep(); }', 'C.stages.forEach(stageCard); questUI(); readable(); if(window.L&&window.L.gamify) setTimeout(()=>game(window.L.gamify),0); rep(); }')
+    rep('C.stages.forEach(stageCard); rep(); }', 'C.stages.forEach(stageCard); questUI(); readable(); skipper(); if(window.L&&window.L.gamify) setTimeout(()=>game(window.L.gamify),0); rep(); }')
     return js
 
 def build_page(new, L, title, arts_title, extra_types="", extra_css="", extra_art=""):

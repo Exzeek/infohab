@@ -104,14 +104,16 @@ var cv=function(e){try{return e&&getComputedStyle(e).getPropertyValue("--class")
 if(!cv(document.documentElement)&&!cv(document.body))return;
 var B=".btn:not(.ghost):not(.g)";
 var st=document.createElement("style");st.id="uA11y";st.textContent=
-"@media (prefers-color-scheme:light){html:not([data-theme=dark]) nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}}"+
-"html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}"+
+"@media (prefers-color-scheme:light){html:not([data-theme=dark]) nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html:not([data-theme=dark]) .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}html:not([data-theme=dark]) .stat .big{color:color-mix(in srgb,var(--class) 65%,#000)}html:not([data-theme=dark]) .uis a{color:color-mix(in srgb,var(--u-c) 70%,#000)}}"+
+"html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}html[data-theme=light] .stat .big{color:color-mix(in srgb,var(--class) 65%,#000)}html[data-theme=light] .uis a{color:color-mix(in srgb,var(--u-c) 70%,#000)}"+
 "@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}";
 (document.head||document.documentElement).appendChild(st)})();
 
 /* Плаваюча «📤 Надіслати вчителю» (#jFab) не перекриває форму надсилання: ховаємо її, поки #sendbox на екрані */
+/* і не закриває плитки «Мій результат» (.stats): поки на екрані будь-що з них, кнопки не видно */
 (function(){function go(){var f=document.getElementById("jFab"),s=document.getElementById("sendbox");if(!f||!s||!("IntersectionObserver" in window))return;
-new IntersectionObserver(function(es){es.forEach(function(e){f.style.visibility=e.isIntersecting?"hidden":"";f.setAttribute("aria-hidden",e.isIntersecting?"true":"false")})}).observe(s)}
+var on=new Set(),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)on.add(e.target);else on.delete(e.target)});var h=on.size>0;f.style.visibility=h?"hidden":"";f.setAttribute("aria-hidden",h?"true":"false")});
+io.observe(s);document.querySelectorAll(".stats").forEach(function(x){io.observe(x)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 
 /* Редактор CodeMirror для полів Python і окремі бонус-завдання (Sortable / Mermaid / Blockly) — вантажимо лише там, де вони є */

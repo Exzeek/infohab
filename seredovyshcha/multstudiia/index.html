@@ -94,6 +94,13 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
   <button class="tb rec" id="bRec">⏺ Зняти мультик</button>
  </div>
  <div class="screen" id="screen"><canvas id="out" width="1280" height="720" aria-label="Сцена мультфільму"></canvas><div class="hud" id="hud"></div><div class="hint" id="hint">Клацни героя, щоб вибрати. Перетягни — щоб поставити на місце.</div></div>
+<script>/* без WebGL сцена лишається чорною: пояснюємо, що робити */
+(function(){var GL=false;try{var c=document.createElement("canvas");GL=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}
+if(GL)return;var sc=document.getElementById("screen");if(!sc)return;var st=document.createElement("style");
+st.textContent=".no3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(135deg,#2a1f5c,#1b1e28);overflow:auto}.no3d>div{background:#fff;color:#1b1e28;border-radius:16px;padding:12px 14px;max-width:460px;font:600 14px/1.4 var(--f-body,Nunito,system-ui,sans-serif);box-shadow:0 8px 24px #0006}.no3d b{display:block;font:800 16px/1.3 var(--f-display,Unbounded,system-ui,sans-serif);color:#5b30c9;margin-bottom:4px}.no3d p{margin:4px 0 0}@media (max-width:520px){.no3d>div{font-size:13px;padding:10px 12px}.no3d b{font-size:14px}}";
+document.head.appendChild(st);var o=document.createElement("div");o.className="no3d";o.setAttribute("role","status");
+o.innerHTML="<div><b>🐞 Тут не вмикається 3D</b><p>Цей браузер або пристрій не показує 3D-сцену, тому мультфільм зняти тут не вийде.</p><p>Спробуй Chrome чи Edge на іншому комп'ютері або планшеті. Якщо це шкільний комп'ютер, у налаштуваннях браузера має бути ввімкнене апаратне прискорення.</p></div>";
+sc.appendChild(o)})();</script>
  <div class="actors" id="actors"></div>
  <div class="panel" id="pDir">
   <div class="bar" id="scn" style="margin-bottom:8px"></div>

@@ -174,7 +174,9 @@ window.KIT={openSets:()=>openSets(),
     const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
     if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);
-    if(!EMB)setTimeout(()=>{try{if(!localStorage.getItem("ih-tour-kit"))tour(true)}catch(e){}},1200);
+    if(!EMB){/* перший візит: спершу вибір набору, а екскурсія — лише після того, як вікно наборів закрито (не двома вікнами поспіль) */
+      const aT=()=>{try{if(localStorage.getItem("ih-tour-kit"))return;const d=document.getElementById("kSets");if(d&&d.open){d.addEventListener("close",()=>setTimeout(aT,700),{once:true});return}tour(true)}catch(e){}};
+      setTimeout(aT,1200)}
     setInterval(refresh,1500);},
   refresh,touch,toast,esc,ls,
   get set(){return setKey},

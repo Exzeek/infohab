@@ -42,7 +42,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c.ok{color:var(--ok
 .clubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}.clubs h4{margin:0 0 6px}.clubs p{margin:6px 0 2px}.clubs ol{margin:0;padding-left:0;list-style:none}.cb{height:14px;border-radius:99px;background:#8883;overflow:hidden}.cb i{display:block;height:100%;background:linear-gradient(90deg,#1c7ed6,#22b8cf)}
 .fairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}.fg{display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:2px solid #7048e855;text-decoration:none;color:inherit}.fg:hover{border-color:#7048e8}.fg span{font-size:13px;opacity:.75}.fg em{font-style:normal;font-weight:800;color:#7048e8}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
-<h1>📡 Пульт уроку</h1><a href="/zhurnal/" style="display:inline-flex;gap:6px;align-items:center;margin:0 6px 8px 0;padding:7px 14px;border-radius:999px;background:#2b8a3e1a;border:1px solid #2b8a3e55;font-weight:800;text-decoration:none;color:inherit">📒 Журнал і підсумок за семестр</a><a id="galQ" href="/galereia/#vchytel" style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px;padding:7px 14px;border-radius:999px;background:#7048e81a;border:1px solid #7048e855;font-weight:800;text-decoration:none">🖼 Галерея робіт учнів<span id="galN"></span></a><p class="mut">Учні входять за кодом на телефоні чи комп'ютері, ви даєте завдання всьому класу й бачите прогрес кожного наживо. Реєстрація не потрібна.</p>
+<h1>📡 Пульт уроку</h1><a href="/zhurnal/" style="display:inline-flex;gap:6px;align-items:center;margin:0 6px 8px 0;padding:7px 14px;border-radius:999px;background:#2b8a3e1a;border:1px solid #2b8a3e55;font-weight:800;text-decoration:none;color:inherit">📒 Журнал і підсумок за семестр</a><button type="button" id="tourB" class="ih-tour-btn" style="margin:0 6px 8px 0;border-radius:999px;padding:7px 14px">🧭 Екскурсія Пультом</button><a id="galQ" href="/galereia/#vchytel" style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px;padding:7px 14px;border-radius:999px;background:#7048e81a;border:1px solid #7048e855;font-weight:800;text-decoration:none">🖼 Галерея робіт учнів<span id="galN"></span></a><p class="mut">Учні входять за кодом на телефоні чи комп'ютері, ви даєте завдання всьому класу й бачите прогрес кожного наживо. Реєстрація не потрібна.</p>
 <div class="card" id="start"><label><b>Клас / група (необов'язково)</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б"></label>
 <div id="impl" hidden class="mut"></div><p class="mut" style="margin:0;font-size:14px">🔒 Учні вписують лише ім'я й першу літеру прізвища. Прогрес бачите тільки ви; після «Завершити урок» він видаляється з сервера, а незавершені уроки — через добу. Оцінки зберігаються лише на цьому комп'ютері в 📒 Журналі. <a href="/dani/">Детальніше</a></p><button class="p" id="new">▶ Почати урок</button><div class="err" id="e1"></div><details id="hwbox" style="border-top:1px dashed var(--line);padding-top:10px"><summary>📚 Задати як домашнє завдання</summary><p class="mut" style="font-size:14px;margin:6px 0">Учні виконують удома за посиланням до вказаної дати. Ви бачите прогрес, оцінки й типові помилки класу; після терміну нові результати не приймаються. Дані зберігаються ще 7 днів після терміну.</p><div class="row"><label>Здати до <input type="date" id="due"></label><label>о <input type="time" id="duet" value="23:59" step="300"></label><button class="p" id="newhw">📚 Створити домашнє</button></div><div class="row" id="dueq" style="gap:6px;font-size:14px"><span class="mut">Швидко:</span><button type="button" data-q="1|08:00">завтра до 8:00</button><button type="button" data-q="3|23:59">за 3 дні</button><button type="button" data-q="7|08:00">через тиждень до 8:00</button></div></details><div id="hwlist"></div>
 <p class="mut" style="margin:0">Зібрати урок з кількох завдань зручно в <a href="/konstruktor/">Конструкторі</a> (кнопка «📡 Провести наживо»), або додайте завдання тут після старту. Учні відкривають <b>urokinfo.com.ua/klas</b> або вводять 5-значний код у полі «Код» угорі будь-якої сторінки.</p></div>
@@ -279,5 +279,33 @@ if(P&&P.code)resume(0);hwOpen();
 <script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
 setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q").then(q=>{const n=Object.keys(q||{}).length;if(n){const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
+</script>
+<script src="/site/tour.js?v=1" defer></script>
+<script>
+/* 🧭 Екскурсія Пультом (Driver.js): перший візит — сама, потім за кнопкою. Кроки залежать від того, чи урок уже йде. */
+addEventListener("DOMContentLoaded",function(){
+ function steps(){var live=document.getElementById("live")&&getComputedStyle(document.getElementById("live")).display!=="none"&&document.getElementById("cd").textContent.trim();
+  return live?[
+   {el:"#cd",t:"Код уроку",d:"Цей код учні вводять на urokinfo.com.ua/klas або в полі «Код» угорі будь-якої сторінки. Можна й QR поруч.",side:"right"},
+   {el:"#bigb",t:"Код на весь екран",d:"Покажіть код і QR на проєкторі, поки клас заходить."},
+   {el:"#tl",t:"Завдання уроку",d:"Список завдань. Натисніть на завдання, щоб усі учні перейшли до нього, або дайте їм іти самим (кнопка режиму нижче)."},
+   {el:"#add",t:"Додати завдання",d:"Будь-який урок, гру чи середовище з бібліотеки можна додати просто під час уроку."},
+   {el:"#stats",t:"Хто що зробив",d:"Тут видно, скільки учнів увійшло, виконало й отримало оцінку. Таблиця нижче оновлюється наживо."},
+   {el:"#top",t:"Таблиця класу",d:"XP, команди й «клас проти мети». Особисті місця вмикаєте лише ви."},
+   {el:"#hard",t:"Найважчі завдання",d:"Розберіть їх на екрані або одним натиском задайте домашнє саме з помилок."},
+   {el:"#end",t:"Завершити урок",d:"Прогрес зникне з сервера, а оцінки лишаться в 📒 Журналі на цьому комп'ютері."}
+  ]:[
+   {t:"Вітаю в Пульті! 🐞",d:"Пульт показує, як клас виконує завдання наживо: без реєстрації, учні вписують лише ім'я. Покажу головне за хвилину."},
+   {el:"#lbl",t:"Клас",d:"Впишіть, наприклад, «5-Б». З цієї назви Журнал складе підсумок за семестр."},
+   {el:"#new",t:"Почати урок",d:"Отримаєте 5-значний код. Учні вводять його на телефоні чи комп'ютері."},
+   {el:"#hwbox",t:"Домашнє з терміном",d:"Те саме, але учні виконують удома до дати й часу, які ви оберете."},
+   {el:'a[href="/zhurnal/"]',t:"Журнал і підсумок",d:"Оцінки з уроків збираються самі. Там і семестрова оцінка, графіки класу й сертифікати PDF."},
+   {el:"#tourB",t:"Екскурсія ще раз",d:"Коли урок почнеться, ця кнопка покаже вже кнопки живого уроку."}
+  ]}
+ var b=document.getElementById("tourB");
+ function go(auto){if(window.IHTOUR)IHTOUR.run("pult",steps(),{auto:auto})}
+ b.onclick=function(){if(window.IHTOUR)IHTOUR.run("pult",steps())};
+ setTimeout(function(){if(!/[#&]d=/.test(location.hash))go(true)},900);
+});
 </script>
 </body></html>

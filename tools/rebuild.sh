@@ -45,3 +45,5 @@ python3 /home/claude/infohab/tools/og_pages.py
 python3 /home/claude/infohab/tools/sitemap_lastmod.py
 # останнім: canonical на саму сторінку + опис для пошуку там, де їх немає (Search Console, 3.12.2026)
 python3 /home/claude/infohab/tools/seo_canon.py
+# версія кешу sw.js з вмісту файлів (замість ручного підняття V)
+python3 /home/claude/infohab/tools/sw_version.py

@@ -10,7 +10,4 @@ python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!
 trap "kill $SRV 2>/dev/null" EXIT
 sleep 1
 python3 tools/smoke.py http://localhost:$PORT
-# сервіс-воркер: якщо змінено site/*.js, версію кешу треба підняти
-if git diff --name-only HEAD | grep -q '^site/.*\.js$' && ! git diff HEAD -- sw.js | grep -q '^+const V='; then
-  echo "⚠ Змінено site/*.js — підніміть версію V у sw.js (urokinfo-vN), інакше частина учнів отримає стару версію"
-fi
+# версію кешу sw.js тепер рахує tools/sw_version.py у rebuild.sh — вручну піднімати не треба

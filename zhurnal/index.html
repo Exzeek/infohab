@@ -43,7 +43,8 @@ details.help{margin-top:14px}details.help summary{cursor:pointer;font-weight:800
  </div>
  <p class="note noprint" style="margin:8px 0 0">Семестрова оцінка — середнє арифметичне оцінок учня за уроки й домашні на сайті, округлене до цілого (від ,5 — угору). Це розрахунок лише за роботами на urokinfo: остаточну оцінку виставляєте ви — її можна змінити в клітинці. Щоб не враховувати урок, зніміть позначку над його датою.</p>
  <div id="sOut"></div>
- <div class="row noprint" style="margin-top:12px"><button id="csv">⬇ CSV для Excel / Google Таблиць</button><button id="prn">🖨 Друк</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
+ <div id="zCharts" class="noprint" hidden aria-live="polite"></div>
+ <div class="row noprint" style="margin-top:12px"><button id="csv">⬇ CSV для Excel / Google Таблиць</button><button id="prn">🖨 Друк</button><button id="grB" aria-expanded="false" disabled>📈 Графіки класу</button><button id="pdfB" disabled>🏅 Сертифікати PDF</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
 </section>
 
 <section class="card" id="pLes" hidden>
@@ -109,7 +110,9 @@ function compute(){const c=$("#fCls").value,[a,b]=range();
   const avg=G.length?G.reduce((s,v)=>s+v,0)/G.length:null,ovk=c+"|"+$("#fSem").value+"|"+p.k,ov=X.ov[ovk];
   return{k:p.k,ovk,n:nm,g:p.g,cnt:G.length,avg,calc:avg!=null?round12(avg):null,sem:ov!=null?ov:(avg!=null?round12(avg):null),ov:ov!=null}}).sort((x,y)=>x.n.localeCompare(y.n,"uk"));
  return LAST={c,L,rows}}
-function drawSum(){fill();const R=compute();
+function drawSum(){drawSum0();try{const o=$("#fSem").selectedOptions[0];const d={R:LAST||compute(),sem:o?o.text:""};window.__zjSum=d;document.dispatchEvent(new CustomEvent("zj:sum",{detail:d}))}catch(e){}}
+window.__zjX=()=>X.ex;
+function drawSum0(){fill();const R=compute();
  if(!lessons().length){$("#sOut").innerHTML='<div class="empty">Журнал поки порожній. Він заповниться сам, коли ви проведете урок або домашнє в <a href="/pult/">Пульті</a> на цьому комп\'ютері.</div>';$("#csv").disabled=$("#prn").disabled=true;$("#rstOv").hidden=true;return}
  $("#csv").disabled=$("#prn").disabled=!R.rows.length;$("#rstOv").hidden=!R.rows.some(r=>r.ov);
  if(!R.L.length){$("#sOut").innerHTML=`<div class="empty">У класі «${esc(R.c)}» за цей період немає уроків. Оберіть інший семестр або свої дати.</div>`;return}
@@ -148,5 +151,6 @@ window.addEventListener("storage",e=>{if(e.key===JK){J=ls(JK)||{v:1,L:{}};J.L=J.
 tab("sum");
 })();
 </script>
+<script src="/zhurnal/plus.js?v=1" defer></script>
 <script src="/site/nav.js" defer></script>
 </body></html>

@@ -22,3 +22,14 @@ jobs:
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Димовий тест (уроки, середовища, коди)
         run: python tools/smoke.py http://localhost:8765
+      - name: Доступність і скриншоти (axe-core, 400px, світла й темна тема)
+        if: always()
+        continue-on-error: true
+        run: python tools/a11y_check.py http://localhost:8765
+      - name: Зберегти скриншоти й звіт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-skryinshoty
+          path: tools/out/a11y/
+          retention-days: 14

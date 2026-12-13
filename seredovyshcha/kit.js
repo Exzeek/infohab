@@ -119,7 +119,7 @@ function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span>`;
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
@@ -146,12 +146,27 @@ function build(){
   const who=ls.get("env-who",null);if(who){$("#kName").value=who.n;$("#kCls").value=who.c}
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
+  $("#kTourB").onclick=()=>tour(false);
 }
+/* 🧭 Екскурсія середовищем (site/tour.js, Driver.js): один раз на всі середовища, після вибору набору */
+function tour(auto){if(document.documentElement.classList.contains("k-embed"))return;
+  const go=()=>{if(!window.IHTOUR)return;const dl=document.getElementById("kSets");if(auto&&dl&&dl.open){dl.addEventListener("close",()=>setTimeout(()=>tour(true),300),{once:true});return}
+    IHTOUR.run("kit",[
+      {t:"Як працює середовище 🐞",d:"Ліворуч робоче поле, праворуч (на телефоні — знизу) список завдань. Покажу за пів хвилини."},
+      {el:"#kSet",t:"Набір завдань",d:"У кожного набору свої завдання й окрема оцінка. Прогрес зберігається сам."},
+      {el:"#kTasks",t:"Завдання",d:"Виконуй по черзі прямо в робочому полі. Виконане завдання саме позначається ✓.",side:"left"},
+      {el:"#app",t:"Робоче поле",d:"Тут ти працюєш руками: вписуєш, перетягуєш, будуєш. Тут ніщо не зламається, пробуй сміливо.",side:"top"},
+      {el:"#kSubmit",t:"Здати роботу",d:"Коли готово, здай роботу: отримаєш оцінку з 12, зірки й XP.",side:"left"},
+      {el:"#kSend",t:"Надіслати вчителю",d:"Впиши ім'я та клас і надішли результат. На живому уроці він піде в Пульт сам."},
+      {el:"#kTourB",t:"Екскурсія ще раз",d:"Цей компас покаже все знову."}],{auto})};
+  if(window.IHTOUR)return go();
+  if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}
 window.KIT={openSets:()=>openSets(),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
     if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);
+    if(!EMB)setTimeout(()=>{try{if(!localStorage.getItem("ih-tour-kit"))tour(true)}catch(e){}},1200);
     setInterval(refresh,1500);},
   refresh,touch,toast,esc,ls,
   get set(){return setKey},

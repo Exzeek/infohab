@@ -33,4 +33,5 @@ printf 'p5.js 1.11.13, LGPL-2.1. Файл не змінено (прибрано 
 sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/aframe/dist/aframe-v1.8.0.min.js > $V/aframe/aframe.min.js && cp $N/aframe/LICENSE $V/aframe/LICENSE
 sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/tone/build/Tone.js > $V/tone/Tone.js && cp $N/tone/LICENSE.md $V/tone/LICENSE.md && cp $N/tone/build/Tone.js.LICENSE.txt $V/tone/
 sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/inkjs/dist/ink-full.js > $V/inkjs/ink-full.js && cp $N/inkjs/LICENSE.md $V/inkjs/LICENSE.md
+sed 's|//[#@] sourceMappingURL=[^ ]*$||' $N/inkjs/dist/ink.js > $V/inkjs/ink.js
 ls -la $V/p5 $V/aframe $V/tone $V/inkjs

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ІсторіяЛаб — інтерактивна історія з виборами мовою ink</title>
+<meta name="description" content="Напиши текстовий квест із виборами: розділи, переходи, кілька кінцівок, змінні й умови мовою ink. Грай одразу, збережи гру одним файлом. Автоперевірка й…">
+<link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/istoriialab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ІсторіяЛаб — інтерактивна історія з виборами"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--acc:#9c36b5;--bad-bg:#fbe7e5;--ok-bg:#e3f3e4;--paper:#fffaf0;--paper-line:#efe3c8}
+@media (prefers-color-scheme:dark){:root{--acc:#e599f7;--bad-bg:#3a1f1d;--ok-bg:#1f3522;--paper:#221d16;--paper-line:#3b3223}}
+.hl{padding:14px;display:grid;gap:12px;max-width:1100px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.hl{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 0 var(--line);min-width:0}
+.box h3{margin:0 0 8px;font:800 16px var(--f-display);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ed{border:2px solid var(--acc);border-radius:12px;overflow:hidden;background:#11141b}
+.ed textarea{width:100%;min-height:380px;border:0;background:#11141b;color:#e8ecf4;font:15px/1.55 var(--f-mono);padding:10px;resize:vertical;box-sizing:border-box;tab-size:2}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row button{min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.row button.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+@media (prefers-color-scheme:dark){.row button.pri{color:#1f0f24}}
+.book{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:16px 16px 12px;min-height:300px;max-height:560px;overflow:auto;color:var(--ink)}
+.book p{margin:0 0 10px;font:600 17px/1.55 var(--f-body)}
+.book p.new{animation:pIn .35s ease-out}@keyframes pIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.book p.new{animation:none}}
+.book .picked{font:800 15px var(--f-body);color:var(--muted);margin:2px 0 10px}
+.ch{display:grid;gap:8px;margin:6px 0 4px}
+.ch button{text-align:left;min-height:48px;border:2px solid var(--acc);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 14px;font:800 16px/1.35 var(--f-body);cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 45%,transparent)}
+.ch button:hover{background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
+.ch button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;margin-right:8px;font-size:14px}
+@media (prefers-color-scheme:dark){.ch button b{color:#1f0f24}}
+.end{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:2px dashed var(--paper-line);padding-top:10px;margin-top:6px;font:800 16px var(--f-body)}
+.errs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.errs:empty{display:none}
+.errs li{background:var(--bad-bg);color:var(--ink);border-left:5px solid var(--bad);border-radius:10px;padding:8px 10px;font:700 15px/1.4 var(--f-body)}
+.errs li.warn{border-left-color:var(--warn,#b45309)}
+.errs .ln{font:700 13px var(--f-mono);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin-right:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.facts li{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:700 14px var(--f-body)}
+details.ref{margin-top:10px;font-size:15px}details.ref summary{font-weight:800;cursor:pointer;min-height:32px}
+details.ref code{font:14px var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+details.ref ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<main id="app"></main>
+<script src="/site/vendor/inkjs/ink-full.js"></script>
+<script src="../kit.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
+const I1=`// 📖 ІсторіяЛаб: інтерактивна історія мовою ink.
+// Рядок тексту — це текст історії. * [вибір] — кнопка для гравця.
+// -> назва — перехід до розділу. === назва === — початок розділу. -> END — кінець.
+
+Ранок у школі. Бульбик 🐞 помічає, що з кабінету інформатики зникла флешка з проєктом класу.
+
+* [Оглянути кабінет] -> кабінет
+* [Розпитати Маскобота] -> маскобот
+
+=== кабінет ===
+Під партою Бульбик знаходить відбиток кросівка й фантик від цукерки.
+* [Піти по сліду] -> бібліотека
+* [Спершу розпитати свідків] -> маскобот
+
+=== маскобот ===
+Маскобот 🤖 каже: «Флешку брала Оля, щоб записати презентацію. Вона в бібліотеці».
+-> бібліотека
+
+=== бібліотека ===
+Оля здивовано показує флешку: «Я ж залишила записку на дошці!»
+Справу розкрито: флешка ціла, проєкт врятовано. 🎉
+-> END
+`;
+const I2=`// 📖 Рівень 2: змінні й умови. Бульбик збирає докази.
+VAR докази = 0
+
+Хтось розмалював дошку в класі. Бульбик 🐞 береться за справу.
+-> клас
+
+=== клас ===
+Що оглянути?
+* [Дошку] На дошці сліди синього маркера.
+  ~ докази = докази + 1
+  -> клас
+* [Смітник] У смітнику порожній синій маркер.
+  ~ докази = докази + 1
+  -> клас
+* [Досить, оголосити висновок] -> фінал
+
+=== фінал ===
+Бульбик оголошує висновок.
+-> END
+`;
+const L=()=>D.log;
+const SETS={
+ i1:{name:"Інтерактивна історія",cls:7,lvl:1,norm:20,start:I1,story:"Квест, де читач сам обирає, що робити далі, — це медіа, яке можна створити без малювання й монтажу. Допиши детективну історію Бульбика.",
+  tasks:[{t:"Натисни «▶ Грати» й пройди історію до кінця.",ok:()=>!!L().end},
+   {t:"Додай <b>новий вибір</b>: рядок <code>* [текст кнопки] -> розділ</code>.",ok:()=>!!L().choice},
+   {t:"Додай <b>новий розділ</b> <code>=== назва ===</code> і потрап у нього під час гри.",hint:"Назва розділу — одне слово без пробілів, наприклад === подвір'я ===",ok:()=>!!L().knot},
+   {t:"Зроби <b>дві різні кінцівки</b> й дійди до кожної.",hint:"Кожна кінцівка закінчується -> END",ok:()=>!!L().ends2},
+   {t:"Пройди історію <b>трьома різними шляхами</b>.",ok:()=>!!L().paths3},
+   {t:"Збережи гру <b>одним файлом</b>, щоб пограти вдома або надіслати другу.",ok:()=>!!L().exp}]},
+ i2:{name:"Змінні й умови в історії",cls:8,lvl:2,norm:25,start:I2,story:"Справжні ігри пам'ятають, що ти робив: скільки знайшов доказів, кому повірив. Навчи історію рахувати й вирішувати.",
+  tasks:[{t:"Покажи змінну в тексті: <code>Доказів: {докази}</code>.",ok:()=>!!L().show},
+   {t:"Додай <b>свою змінну</b> (<code>VAR довіра = 0</code>), яка змінюється під час гри.",ok:()=>!!L().var2},
+   {t:"<b>Умовний текст</b>: <code>{докази &gt;= 2: … | …}</code> — різний текст залежно від змінної.",ok:()=>!!L().cond},
+   {t:"<b>Кінцівка залежить від змінної</b>: дійди до двох різних кінцівок.",hint:"{докази >= 2: -> впіймав | -> помилився}",ok:()=>!!L().condEnd},
+   {t:"<b>Вибір за умовою</b>: <code>* {докази &gt; 0} [Показати докази]</code> і побач його в грі.",ok:()=>!!L().condCh},
+   {t:"<b>Випадковість</b>: <code>{~Сонячно.|Дощить.|Туман.}</code>.",ok:()=>!!L().rnd},
+   {t:"<b>Повтор</b>: вибір <code>+</code>, який не зникає, і ти обираєш його двічі за одну гру.",ok:()=>!!L().loop}]}
+};
+let D,ta=null,story=null,meta=null,play=null;
+
+/* ---------- компіляція ink ---------- */
+function explain(m){let x;
+ if((x=m.match(/Divert target not found: '-> ?([^']+)'/)))return`Немає розділу з назвою <b>${esc(x[1])}</b>. Перевір назву після <code>-></code> і рядок <code>=== ${esc(x[1])} ===</code>.`;
+ if((x=m.match(/Unresolved variable: (\S+)/)))return`Невідома змінна <b>${esc(x[1])}</b>. Оголоси її на початку: <code>VAR ${esc(x[1])} = 0</code>.`;
+ if(/loose end/.test(m))return"Історія тут обривається: додай вибір, перехід <code>-> розділ</code> або <code>-> END</code>.";
+ if((x=m.match(/Expected (.*?) but saw (.*)/)))return`Помилка запису: очікувалось ${esc(x[1])}, а стоїть ${esc(x[2])}.`;
+ if(/Unbalanced|unbalanced|closing/.test(m))return"Не вистачає дужки: перевір, щоб кожна <b>{</b> мала свою <b>}</b>, а кожна <b>[</b> — свою <b>]</b>.";
+ if(/Duplicate identifier|already been used/i.test(m))return"Дві однакові назви розділів або змінних. Зроби назви різними.";
+ if(/doesn't have any content|no content/i.test(m))return"Розділ порожній: додай у нього текст.";
+ return esc(m)}
+function knotsOf(src){return[...src.matchAll(/^\s*={2,}\s*([^\s=(]+)/gm)].map(m=>m[1])}
+function varsOf(src){return[...src.matchAll(/^\s*VAR\s+([^\s=]+)\s*=/gm)].map(m=>m[1])}
+function compile(){const src=ta.value,box=$("#errs");box.innerHTML="";let c;
+ try{c=new inkjs.Compiler(src,new inkjs.CompilerOptions(null,[],true));const s=c.Compile();
+  const w=(c.warnings||[]).map(x=>`<li class="warn">${lnOf(x)}${explain(x)}</li>`);box.innerHTML=w.join("");return s}
+ catch(e){const er=(c&&c.errors&&c.errors.length?c.errors:[String(e.message||e)]);box.innerHTML=er.slice(0,4).map(x=>`<li>${lnOf(x)}${explain(x)}</li>`).join("");return null}}
+function lnOf(x){const m=String(x).match(/line (\d+)/);return m?`<span class="ln">ряд ${m[1]}</span>`:""}
+
+/* ---------- гра ---------- */
+function start(){saveCode();story=compile();const bk=$("#book");bk.innerHTML="";if(!story){bk.innerHTML='<p class="picked">Виправ помилку ліворуч і натисни «▶ Грати».</p>';return}
+ const src=D.code;meta={knots:knotsOf(src),vars:varsOf(src)};play={picks:[],cnt:{},v0:{}};meta.vars.forEach(v=>{try{play.v0[v]=story.variablesState[v]}catch(e){}});
+ D.log.ran=1;step()}
+function visited(){const k=new Set(D.seen||[]);meta.knots.forEach(n=>{try{if(story.state.VisitCountAtPathString(n)>0)k.add(n)}catch(e){}});D.seen=[...k]}
+function step(){const bk=$("#book");let txt="";
+ try{while(story.canContinue){const t=story.Continue();txt=t;const tr=t.trim();if(tr){const p=document.createElement("p");p.className="new";p.textContent=tr;bk.append(p)}}}
+ catch(e){bk.insertAdjacentHTML("beforeend",`<p class="picked">⚠ ${esc(e.message||e)}</p>`)}
+ visited();const G=D.log,src=D.code;
+ const sv=varsOf(SETS[KIT.set].start);meta.vars.filter(v=>!sv.includes(v)).forEach(v=>{try{if(story.variablesState[v]!==play.v0[v])G.var2=1}catch(e){}});
+ const ch=story.currentChoices;
+ if(ch.length){const box=document.createElement("div");box.className="ch";box.setAttribute("role","group");box.setAttribute("aria-label","Вибір");
+  ch.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<b aria-hidden="true">${i+1}</b>${esc(c.text)}`;b.onclick=()=>pick(c,i);box.append(b)});bk.append(box);
+  if(/^\s*[*+]\s*\{[^}]+\}/m.test(src)&&ch.some(c=>{const re=new RegExp("^\\s*[*+]\\s*\\{[^}]+\\}\\s*\\[?\\s*"+c.text.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"m");return re.test(src)}))G.condCh=1;
+  const f=box.querySelector("button");if(f&&play.picks.length)f.focus({preventScroll:true})}
+ else{const last=(bk.querySelector("p:last-of-type")||{}).textContent||"";G.end=1;
+  D.ends=[...new Set([...(D.ends||[]),last.slice(0,80)])];D.paths=[...new Set([...(D.paths||[]),play.picks.join("›")])];
+  if(D.ends.length>=2&&/->\s*END/.test(src)&&(src.match(/->\s*END/g)||[]).length>=2)G.ends2=1;if(D.paths.length>=3)G.paths3=1;
+  if(/\{[^{}]*(>=|<=|==|!=|>|<|\bnot\b|\band\b|\bor\b)[^{}]*:[^{}]*->[^{}]*\}/.test(src)&&D.ends.length>=2)G.condEnd=1;
+  if(/\{[^{}]*(>=|<=|==|!=|>|<)[^{}]*:[^{}]*\|/.test(src))G.cond=1;
+  if(/\{\s*~/.test(src))G.rnd=1;
+  bk.insertAdjacentHTML("beforeend",`<div class="end"><span>🏁 Кінець історії</span><span class="sp"></span></div>`);
+  const b=document.createElement("button");b.type="button";b.className="pri";b.textContent="↺ Грати знову";b.onclick=start;b.style.cssText="min-height:44px;border:0;border-radius:12px;padding:8px 14px;font:800 15px var(--f-body);background:var(--acc);color:var(--on-acc,#fff);cursor:pointer";
+  bk.querySelector(".end").append(b);b.focus({preventScroll:true})}
+ /* перевірки за кодом + що з'явилося в грі */
+ const N=(src.match(/^\s*[*+]/gm)||[]).length;if(N>=(KIT.set==="i1"?5:4))G.choice=1;
+ const newK=(D.seen||[]).filter(k=>!knotsOf(SETS[KIT.set].start).includes(k));if(newK.length)G.knot=1;
+ if(meta.vars.some(v=>new RegExp("\\{\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*\\}").test(src)))G.show=1;
+ facts();KIT.store(D);KIT.refresh();bk.scrollTop=bk.scrollHeight}
+function pick(c,i){const bk=$("#book");bk.querySelectorAll(".ch").forEach(x=>x.remove());bk.insertAdjacentHTML("beforeend",`<p class="picked">→ ${esc(c.text)}</p>`);
+ play.picks.push(c.text);play.cnt[c.text]=(play.cnt[c.text]||0)+1;if(play.cnt[c.text]>=2&&new RegExp("^\\s*\\+","m").test(D.code))D.log.loop=1;
+ story.ChooseChoiceIndex(i);step()}
+function facts(){const src=D.code;$("#facts").innerHTML=[`розділів: <b>${knotsOf(src).length}</b>`,`виборів: <b>${(src.match(/^\s*[*+]/gm)||[]).length}</b>`,`кінцівок знайдено: <b>${(D.ends||[]).length}</b>`,`шляхів: <b>${(D.paths||[]).length}</b>`].map(x=>`<li>${x}</li>`).join("")}
+
+/* ---------- гра одним файлом: рушій ink + історія, без інтернету ---------- */
+async function exportHtml(){const s=compile();if(!s){$("#errs").insertAdjacentHTML("afterbegin",'<li>Спершу виправ помилки, тоді збережи.</li>');return}
+ let rt="";try{rt=await (await fetch("/site/vendor/inkjs/ink.js")).text()}catch(e){}if(!rt){$("#errs").innerHTML='<li>Не вдалося підготувати файл: немає зв\'язку із сайтом. Спробуй ще раз.</li>';return}
+ const json=s.ToJson().replace(/</g,"\\u003c");
+ const html=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моя історія · ІсторіяЛаб<\/title>
+<style>body{margin:0;background:#f4f6fb;color:#18202f;font:600 18px/1.55 system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:24px 16px 60px}
+h1{font:800 22px system-ui,sans-serif;margin:0 0 14px}.bk{background:#fffaf0;border:1px solid #efe3c8;border-radius:16px;padding:18px}p{margin:0 0 12px}.pk{color:#5c6375;font-weight:800;font-size:15px}
+button{display:block;width:100%;text-align:left;margin:8px 0;min-height:48px;border:2px solid #9c36b5;background:#fff;color:#18202f;border-radius:14px;padding:10px 14px;font:800 17px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #9c36b5;outline-offset:2px}footer{color:#5c6375;font-size:14px;margin-top:16px}
+@media (prefers-color-scheme:dark){body{background:#12141b;color:#e8ecf4}.bk{background:#221d16;border-color:#3b3223}button{background:#1a1f2a;color:#e8ecf4;border-color:#e599f7}.pk,footer{color:#a3a9b8}}<\/style><\/head>
+<body><main><h1>📖 Моя історія<\/h1><div class="bk" id="bk" aria-live="polite"><\/div><footer>Зроблено в ІсторіяЛаб · urokinfo.com.ua · рушій inkjs (MIT, © inkle Ltd, Yannick Lohse)<\/footer><\/main>
+<script>${rt.replace(/<\/script/gi,"<\\/script")}<\/script>
+<script>const J=${JSON.stringify(json)};let S;const bk=document.getElementById("bk");
+function go(){S=new inkjs.Story(J);bk.innerHTML="";step()}
+function step(){while(S.canContinue){const t=S.Continue().trim();if(t){const p=document.createElement("p");p.textContent=t;bk.append(p)}}
+ if(S.currentChoices.length)S.currentChoices.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.text;b.onclick=()=>{bk.querySelectorAll("button").forEach(x=>x.remove());const p=document.createElement("p");p.className="pk";p.textContent="→ "+c.text;bk.append(p);S.ChooseChoiceIndex(i);step()};bk.append(b)});
+ else{const b=document.createElement("button");b.textContent="🏁 Кінець. Грати знову";b.onclick=go;bk.append(b)}}
+go()<\/script><\/body><\/html>`;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download="моя-історія.html";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+ D.log.exp=1;KIT.store(D);KIT.refresh();KIT.toast&&KIT.toast("📦 Файл «моя-історія.html» збережено. Відкрий його будь-яким браузером.")}
+
+function saveCode(){D.code=ta.value;KIT.store(D);KIT.touch()}
+window.__IL={setCode(c){ta.value=c;saveCode()},start:()=>start(),pick:i=>{const c=story.currentChoices[i];if(c)pick(c,i)},choices:()=>story?story.currentChoices.map(c=>c.text):[],log:()=>Object.assign({},D.log)};
+KIT.start({id:"istoriialab",title:"ІсторіяЛаб",sub:"інтерактивна історія з виборами",cls:7,sets:SETS,onSet(k,fresh){
+ $("#app").innerHTML=`<div class="hl">
+  <div class="box"><h3>Текст історії <span class="note" style="margin:0">мова ink · Ctrl+Enter — грати</span></h3><div class="ed"><textarea id="src" spellcheck="false" aria-label="Текст історії мовою ink"></textarea></div>
+   <div class="row"><button type="button" class="pri" id="go">▶ Грати</button><button type="button" id="exp">📦 Зберегти гру файлом</button><button type="button" id="reset">↺ Початковий текст</button></div>
+   <ul class="errs" id="errs" aria-live="polite"></ul>
+   <details class="ref"><summary>📘 Шпаргалка ink</summary><ul>
+    <li>Будь-який рядок — текст історії. <code>// …</code> — коментар для себе</li>
+    <li><code>* [Відкрити двері] -> кімната</code> — вибір: кнопка й перехід. <code>+</code> замість <code>*</code> — вибір не зникає</li>
+    <li><code>=== кімната ===</code> — розділ; <code>-> кімната</code> — перейти; <code>-> END</code> — кінець</li>
+    <li><code>VAR ключі = 0</code> — змінна; <code>~ ключі = ключі + 1</code> — змінити; <code>{ключі}</code> — показати</li>
+    <li><code>{ключі &gt;= 2: Двері відчинено. | Замкнено.}</code> — умова; <code>* {ключі &gt; 0} [Відімкнути]</code> — вибір за умовою</li>
+    <li><code>{~Сонячно.|Дощить.}</code> — випадковий варіант</li></ul></details></div>
+  <div class="box"><h3>Гра <span class="note" style="margin:0">так її побачить читач</span></h3><div class="book" id="book" aria-live="polite"><p class="picked">Натисни «▶ Грати», щоб почати.</p></div>
+   <ul class="facts" id="facts"></ul>
+   <p class="note">Рушій історій inkjs (MIT). Історія не виходить за межі цієї сторінки, поки ти сам не збережеш її файлом.</p></div></div>`;
+ const d=!fresh&&KIT.load(null);D=d||{code:SETS[k].start,log:{}};D.log=D.log||{};if(!d)KIT.store(D);
+ ta=$("#src");ta.value=D.code;ta.oninput=()=>{clearTimeout(ta._t);ta._t=setTimeout(saveCode,500)};
+ ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();start()}};
+ $("#go").onclick=start;$("#exp").onclick=exportHtml;
+ $("#reset").onclick=()=>{if(!confirm("Повернути початковий текст? Твої зміни зникнуть."))return;D.code=SETS[KIT.set].start;ta.value=D.code;KIT.store(D)};
+ story=null;facts();if(typeof inkjs==="undefined")$("#errs").innerHTML="<li>Рушій історій не завантажився. Перевір інтернет і онови сторінку.</li>"}});
+</script>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ІсторіяЛаб — інтерактивна історія з виборами для 7–8 класу</h1><p>Текстовий квест мовою ink: розділи, вибори, кілька кінцівок, змінні й умови. Історію одразу можна пограти, а готову гру — зберегти одним файлом і відкрити без інтернету.</p><p><b>Що всередині:</b> Інтерактивна історія з виборами мовою ink: розділи, переходи, кілька кінцівок, змінні й умови. Гру можна зберегти одним файлом.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 7–8 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Два набори: детективна історія Бульбика з розгалуженнями і рівень зі змінними, умовами й випадковістю. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/istoriialab/?set=i1">Інтерактивна історія</a> <small>· 7 кл · код 7132</small></li><li><a href="/seredovyshcha/istoriialab/?set=i2">Змінні й умови в історії</a> <small>· 8 кл · код 8149</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

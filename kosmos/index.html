@@ -25,7 +25,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1410;font-family:Nu
 .task .tl{font:800 12px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.8;display:flex;gap:8px;align-items:center}
 .task .tn{font:800 18px Unbounded,sans-serif;margin:2px 0 4px}.task .ts{font-size:15px;line-height:1.35}
 .task .boss{display:inline-block;background:#ffd43b;color:#5c200b;border-radius:8px;padding:0 6px}
-.work{flex:1;display:flex;min-height:0}
+.work{flex:1;display:flex;min-height:0}.work>[hidden]{display:none!important}
+.views{display:flex;gap:4px;padding:6px 8px;background:#fff;border-bottom:1px solid #e2ddd8;flex-wrap:wrap}
+.views button{font:800 13px Nunito,sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:32px;background:#eee;color:#1b1e28;cursor:pointer}
+.views button[aria-pressed=true]{background:#1b1e28;color:#fff}.views button:disabled{opacity:.45;cursor:not-allowed}.running .views button{pointer-events:none;opacity:.6}
+.pyw{flex:1;overflow:auto;background:#11141b;color:#e8ecf4;padding:10px 12px}
+.pyc{margin:0;font:600 14px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:pre;font-variant-ligatures:none}
+.pyc .kw{color:#c3a6ff;font-weight:800}.pyc .nm{color:#f7bd74}.pyc .cm{color:#9aa4b6;font-style:italic}
+.pyc .ln{display:inline-block;min-width:100%;border-radius:4px;padding-left:4px}.pyc .ln.on{background:#ffd43b33;box-shadow:inset 3px 0 #ffd43b}
+.pyn{font:600 13px/1.45 Nunito,sans-serif;color:#b8c0cf;margin:12px 0 0;white-space:normal}.pyn code{color:#e8ecf4;font-family:"JetBrains Mono",ui-monospace,monospace}
+.bk{flex:1;min-width:0;min-height:0;position:relative}.bkmsg{padding:16px;font-weight:800;color:#5c6375}.running .bk{pointer-events:none}
 .pal{width:150px;flex:none;background:#fff;border-right:1px solid #e2ddd8;padding:10px 8px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .pal>*{flex:none}.pal select{pointer-events:none}.pal .cat{font:800 11px Nunito,sans-serif;color:#8a7f76;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
 .scr{flex:1;overflow:auto;padding:12px 12px 40px;position:relative;background-image:radial-gradient(#ddd5cd 1px,transparent 1px);background-size:18px 18px}
@@ -78,6 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1410;font-family:Nu
  .pal{width:128px;padding:8px 6px}.blk{font-size:13px}.blk>.hd,.blk.simple{padding:6px 8px;min-height:32px}
  .tabs{bottom:auto;top:calc(42dvh - 44px)}.toast{left:50%;max-width:92vw;top:56px}
  .bar{padding:8px 10px}.bar button{padding:8px 12px;font-size:15px}#go{padding:8px 18px}
+ .views{padding:4px 8px}.views button{padding:4px 10px;min-height:30px}.views [data-v=blockly]{display:none}
 }
 @media (prefers-reduced-motion:reduce){.cd{animation:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/3b5c44cb7f44.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
@@ -93,12 +103,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1410;font-family:Nu
 <aside id="ed" aria-label="Редактор програми">
  <div class="task"><div class="tl"><span id="tkind">Рівень 1</span></div><div class="tn" id="tname"></div><div class="ts" id="tsay"></div></div>
  <div class="pred" id="pred" hidden>👆 Натисни на карті клітинку, де зупиниться ровер</div>
- <div class="work"><div class="pal" id="pal"></div><div class="scr" id="scr"></div></div>
+ <div class="views" id="views" role="group" aria-label="Вигляд програми"><button type="button" data-v="blocks" aria-pressed="true">🧱 Блоки</button><button type="button" data-v="blockly" aria-pressed="false">🧩 Blockly</button><button type="button" data-v="py" aria-pressed="false">🐍 Python</button></div>
+ <div class="work"><div class="pal" id="pal"></div><div class="scr" id="scr"></div><div class="pyw" id="pyw" hidden></div><div class="bk" id="bk" hidden></div></div>
  <div class="bar"><button id="go" type="button">▶ Пуск</button><button id="stop" type="button" title="Зупинити й повернути на старт">⏹</button><button id="spd" type="button" title="Швидкість">🐢</button><button id="clr" type="button" title="Очистити програму">🗑</button><button id="hint" type="button" hidden class="hintb">💡</button><span id="cnt"></span></div>
 </aside>
 <div class="ov" id="ov" hidden></div>
 <div id="nogl" hidden><div><h2>На цьому пристрої не працює 3D-графіка 😔</h2><p>Спробуйте інший браузер (Chrome, Edge).</p></div></div>
 <script src="/site/live.js" id="liveJs" defer></script><script src="/site/xp.js" defer></script><script src="/site/game_live.js" defer></script>
-<script type="module" src="game.js?v=1797024546"></script>
+<script type="module" src="game.js?v=1797181523"></script>
 <script>(function(){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="//gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://urokinfo.goatcounter.com/count");document.head.appendChild(s)})();</script>
 <script src="/site/impact.js" defer></script><!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">Космодиспетчер 3D — онлайн-гра на алгоритми з блоками для 2–6 класу</h1><p>Учні складають програму з блоків, як у Scratch: послідовність, повторення й розгалуження, і проводять марсохід через бурі та лабіринти.</p><h2>Для вчителя</h2><p><b>Для кого:</b> усі класи. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Рівні йдуть від простих до складних; учні працюють у парах і пояснюють одне одному свою програму. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

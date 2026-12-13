@@ -166,7 +166,11 @@ input[type=text]{font:700 16px var(--fb);padding:9px 12px;border-radius:10px;bor
 .match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.col{display:grid;gap:6px;align-content:start}
 .mb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px;font:700 14px var(--fb);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;justify-content:center}
 .mb.sel{border-color:#ffb020;box-shadow:0 0 0 3px #ffb020}.mb small{font-size:12px;color:var(--muted)}.mb:disabled{opacity:.35}
-.flc{width:100%;max-width:420px;display:block;margin:6px auto}.slotg,.bugg{cursor:pointer}
+.flc{width:100%;max-width:420px;display:block;margin:6px auto}#hint{white-space:pre-wrap}.split5{display:grid;gap:12px;margin-top:8px}@media(min-width:820px){.split5{grid-template-columns:1fr 1fr}}
+.src5{width:100%;min-height:230px;font:600 16px/1.6 var(--fm);font-variant-ligatures:none;background:var(--surface-2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;tab-size:4;box-sizing:border-box}.src5:focus{outline:3px solid var(--cls);outline-offset:1px}
+.keys5{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.keys5 button{font:700 15px var(--fb);border:0;border-radius:999px;background:var(--surface-2);color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.chart5{background:var(--surface);border:2px solid var(--line);border-radius:12px;min-height:140px;display:grid;place-items:center;overflow:auto;padding:6px}.chart5 svg{max-width:100%;height:auto}.chart5 svg *{filter:none!important}
+.mm5{font:600 13px/1.5 var(--fm);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:10px;white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}.slotg,.bugg{cursor:pointer}
 .bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .vars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:var(--surface-2);border-radius:10px;padding:8px;margin:6px 0;font-size:16px}
 .ti{width:70px;text-align:center;font-size:18px;padding:5px;border-radius:8px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink)}
@@ -180,7 +184,7 @@ input[type=text]{font:700 16px var(--fb);padding:9px 12px;border-radius:10px;bor
   <div class="eyebrow" id="eyebrow">Інформатика · Тиждень ШІ · 5–7 клас</div>
   <h1>Майстерня блок-схем</h1>
   <div class="card top story"><div class="heroE" aria-hidden="true">🤖🎢</div><p><b>Біт будує атракціони для шкільного свята!</b> Кожен атракціон керується алгоритмом, а алгоритм інженери малюють блок-схемою. Вивчи фігури, збери схему, виконай її й знайди помилки.</p></div>
-  <div class="hud" aria-live="polite"><span id="hLv">🔷 0/4</span><span id="hXp">XP 0</span><span id="hTm">⏱ 0:00</span></div>
+  <div class="hud" aria-live="polite"><span id="hLv">🔷 0/5</span><span id="hXp">XP 0</span><span id="hTm">⏱ 0:00</span></div>
  </header>
  <nav class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="map">🔷 Схеми</button>
@@ -230,7 +234,7 @@ input[type=text]{font:700 16px var(--fb);padding:9px 12px;border-radius:10px;bor
  <div class="row" style="margin-top:10px"><button class="btn sendBtn" id="mSend">Надіслати</button><button class="btn ghost" id="mClose">Закрити</button></div><div id="mMsg"></div></div></div>
 
 <script>"use strict";
-const NORM=18*60;
+const NORM=22*60;
 const TITLE="Майстерня блок-схем (Р4, гра)";
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSeaDGNzqpEMjZyDt4WUwg3k3FAhGGW4pG1E8IcOk8b4LQsBVw/viewform?usp=pp_url&entry.1997531456=";
 const CL={k5:["5","#c2255c","#f06595"],k7:["7","#364fc7","#91a7ff"]};
@@ -246,7 +250,8 @@ const LV=[
  {name:"Фігури",concept:"Елементи блок-схеми",kind:"match",story:"Біт будує атракціон для шкільного свята. Спершу треба знати «азбуку» блок-схем. З'єднай фігуру з її значенням: натисни фігуру, потім значення.",hint:"Овал — початок і кінець; ромб — питання; паралелограм — введення/виведення."},
  {name:"Збери схему",concept:"Розгалуження",kind:"build",story:"Атракціон пускає дітей від 12 років. Розклади кроки по фігурах: натисни картку, потім фігуру. Зверни увагу: «Так» — ліворуч, «Ні» — праворуч.",hint:"Вік вводимо (паралелограм), перевіряємо в ромбі, «Можна» — на гілці «Так»."},
  {name:"Виконай схему",concept:"Цикл і трасування",kind:"trace",story:"Біт рахує, скільки сходинок вийде на гірці. Спершу передбач, потім виконай схему по кроках.",hint:"Записуй x після кожного кола: 1 → 2 → 4 → … Коли x уже не менше 20, цикл закінчується."},
- {name:"Знайди помилки",concept:"Налагодження",kind:"bug",story:"Хтось намалював схему перевірки пароля для сейфа з призами. У ній <b>дві помилки</b>: два блоки намальовані не тією фігурою. Натисни на них.",hint:"Яка фігура для введення даних? А для дії «Відчини сейф» — ромб чи прямокутник?"}
+ {name:"Знайди помилки",concept:"Налагодження",kind:"bug",story:"Хтось намалював схему перевірки пароля для сейфа з призами. У ній <b>дві помилки</b>: два блоки намальовані не тією фігурою. Натисни на них.",hint:"Яка фігура для введення даних? А для дії «Відчини сейф» — ромб чи прямокутник?"},
+ {name:"Схема з тексту",concept:"Алгоритм словами",kind:"text",story:"Біт продає квитки на атракціон: діти <b>до 7 років</b> їдуть безкоштовно, решта платить <b>50 грн</b>. Запиши алгоритм словами, а гілки «так» і «ні» — з відступом. Блок-схема малюється сама.",hint:"якщо вік < 7\n    вивести \"Безкоштовно\"\nінакше\n    вивести \"Квиток 50 грн\""}
 ];
 const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -256,8 +261,9 @@ const dec=n=>String(Math.round(n*100)/100).replace(".",",");
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 const STAGES=LV.map((l,i)=>["Л"+(i+1),l.name]);
-function fresh(){return {st:LV.map(()=>({done:false,tries:0,err:0,pts:0})),cur:0,xp:0,t0:null,t1:null,frozen:false,cards:[],cardsBonus:false,pairs:{},slots:[null,null,null,null,null,null],pr:["",""],bugs:[]}}
-let S=load(KEY,null)||fresh();let attempt=load(KEY+"-attempt",1);
+const START5="початок\nввести вік\n\nкінець";
+function fresh(){return {st:LV.map(()=>({done:false,tries:0,err:0,pts:0})),cur:0,xp:0,t0:null,t1:null,frozen:false,cards:[],cardsBonus:false,pairs:{},slots:[null,null,null,null,null,null],pr:["",""],bugs:[],txt:START5}}
+let S=load(KEY,null)||fresh();while(S.st.length<LV.length)S.st.push({done:false,tries:0,err:0,pts:0});if(S.txt==null)S.txt=START5;let attempt=load(KEY+"-attempt",1);
 function save(){store(KEY,S)}
 function touch(){if(!S.t0&&!S.frozen){S.t0=Date.now();save()}}
 function elapsed(){if(!S.t0)return 0;return ((S.t1||Date.now())-S.t0)/1000}
@@ -317,8 +323,61 @@ function l4(){const M=id=>S.bugs.includes(id);const st=(id,t,cx,cy,w,h,label)=>`
  let g=`<svg class="flc" viewBox="0 0 360 380" role="img" aria-label="Блок-схема з помилками">${DEFS}`+arrow(180,43,180,67)+arrow(180,103,180,128)+`<path d="M115 160 H85 V227" stroke="var(--ink)" stroke-width="2" fill="none" marker-end="url(#ah)"/><path d="M245 160 H275 V227" stroke="var(--ink)" stroke-width="2" fill="none" marker-end="url(#ah)"/>`+txt(100,150,"Так",12)+txt(262,150,"Ні",12)+`<path d="M85 277 V318 H160" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M275 263 V318 H200" stroke="var(--ink)" stroke-width="2" fill="none"/>`+arrow(180,318,180,332);
  g+=st("s","o",180,25,120,36,"Початок")+st("in","r",180,85,140,36,"Введи пароль")+st("q","d",180,160,140,64,"Пароль вірний?")+st("act","d",85,252,130,50,"Відчини сейф")+st("no","p",275,245,150,36,"Покажи «Помилка»")+st("e","o",180,350,110,36,"Кінець");
  return g+`</svg><p class="muted" style="text-align:center">Позначено: <b>${S.bugs.length}</b> з 2</p>`}
+// ===== Л5: алгоритм словами → блок-схема (Mermaid, вантажиться лише тут) =====
+function l5(){return `<div class="split5"><div><label for="src5" class="muted">Алгоритм</label><textarea id="src5" class="src5" spellcheck="false" autocapitalize="off" autocomplete="off">${S.txt.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</textarea>
+ <div class="keys5" aria-label="Швидкі слова">${[["якщо ","якщо"],["інакше","інакше"],["вивести ","вивести"],["ввести ","ввести"],["    ","⇥ відступ"],["\"","лапки \""]].map(k=>`<button type="button" data-k="${k[0].replace(/"/g,"&quot;")}">${k[1]}</button>`).join("")}</div></div>
+ <div><div id="chart5" class="chart5" aria-live="polite"><p class="muted">Малюю схему…</p></div><details><summary class="muted" style="cursor:pointer;min-height:32px">Що бачить Mermaid</summary><pre class="mm5" id="mm5"></pre></details></div></div>`}
+function parse5(text){const root={body:[]},stack=[{ind:-1,node:root,key:"body"}],errs=[];
+ text.replace(/\t/g,"    ").split("\n").forEach((raw,i)=>{const line=raw.trimEnd();if(!line.trim())return;
+  const ind=line.match(/^ */)[0].length,s=line.trim().replace(/[“”«»„]/g,'"'),low=s.toLowerCase().replace(/:$/,"");
+  while(stack.length>1&&ind<=stack[stack.length-1].ind)stack.pop();const par=stack[stack.length-1];
+  if(low==="інакше"){const list=par.node[par.key],last=list[list.length-1];if(!last||last.t!=="if"||last.else){errs.push(list.some(x=>x.t==="if"&&!x.body.length)?"Рядки під «якщо» та «інакше» пиши з відступом: 4 пробіли або кнопка «⇥ відступ».":"Рядок "+(i+1)+": «інакше» має стояти під своїм «якщо» з тим самим відступом.");return}last.else=[];stack.push({ind,node:last,key:"else"});return}
+  const list=par.node[par.key];let m;const up=x=>x[0].toUpperCase()+x.slice(1);
+  if(/^(початок|кінець)$/.test(low))list.push({t:"term",s:up(low)});
+  else if(/^(ввести|вивести)\s+\S/i.test(s))list.push({t:"io",s:up(s)});
+  else if(m=s.match(/^якщо\s+(.+?):?$/i)){const n={t:"if",s:m[1],body:[]};list.push(n);stack.push({ind,node:n,key:"body"})}
+  else if(m=s.match(/^поки\s+(.+?):?$/i)){const n={t:"while",s:m[1],body:[]};list.push(n);stack.push({ind,node:n,key:"body"})}
+  else list.push({t:"act",s:up(s)})});
+ return{root,errs}}
+function mm5(tree,dark){let n=0;const L=["flowchart TD"],id=()=>"n"+(++n),q=x=>x.replace(/"/g,"#quot;").replace(/</g,"#lt;").replace(/>/g,"#gt;");
+ const link=(ex,to)=>ex.forEach(e=>L.push("  "+e.id+(e.l?' -->|"'+e.l+'"| ':" --> ")+to));
+ function gen(list,ex){for(const x of list){const k=id();
+  if(x.t==="term"){L.push("  "+k+'(["'+q(x.s)+'"]):::term');link(ex,k);ex=[{id:k}]}
+  else if(x.t==="io"){L.push("  "+k+'[/"'+q(x.s)+'"/]:::io');link(ex,k);ex=[{id:k}]}
+  else if(x.t==="act"){L.push("  "+k+'["'+q(x.s)+'"]:::act');link(ex,k);ex=[{id:k}]}
+  else if(x.t==="if"){L.push("  "+k+'{"'+q(x.s)+'?"}:::cond');link(ex,k);const a=gen(x.body,[{id:k,l:"так"}]),b=x.else?gen(x.else,[{id:k,l:"ні"}]):[{id:k,l:"ні"}];ex=[...a,...b]}
+  else{L.push("  "+k+'{"'+q(x.s)+'?"}:::cond');link(ex,k);link(gen(x.body,[{id:k,l:"так"}]),k);ex=[{id:k,l:"ні"}]}}return ex}
+ gen(tree.body,[]);
+ const P=dark?{term:"#5c1f37,#f06595",io:"#1f3550,#5ab6f0",cond:"#4a3412,#f2b46b",act:"#232a38,#9aa4b6",ink:"#e8ecf4"}:{term:"#fbe3ec,#c2255c",io:"#e3f0fb,#16679a",cond:"#fdf0dc,#b45309",act:"#ffffff,#5b6578",ink:"#18202f"};
+ for(const c of ["term","io","cond","act"]){const [f,st]=P[c].split(",");L.push("  classDef "+c+" fill:"+f+",stroke:"+st+",stroke-width:2px,color:"+P.ink)}
+ return L.join("\n")}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
+let mmLib=null,mmSeq=0,mmT=0;
+function mmLoad(){return mmLib||(mmLib=import("/site/vendor/mermaid/mermaid.js").then(m=>m.default).catch(e=>{mmLib=null;throw e}))}
+async function draw5(){const box=$("#chart5");if(!box)return;const dark=isDark(),code=mm5(parse5(S.txt).root,dark),my=++mmSeq;$("#mm5").textContent=code;
+ let mermaid;try{mermaid=await mmLoad()}catch(e){if(my===mmSeq&&$("#chart5"))$("#chart5").innerHTML='<p class="muted">Схема не завантажилася — перевір інтернет. Завдання можна перевірити й без неї.</p>';return}
+ mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",fontFamily:"Nunito, system-ui, sans-serif",
+  flowchart:{curve:"basis",padding:12,nodeSpacing:16,rankSpacing:30,wrappingWidth:120,diagramPadding:4,htmlLabels:true},
+  themeVariables:{fontFamily:"Nunito, system-ui, sans-serif",fontSize:"17px",background:dark?"#1a1f2a":"#ffffff",lineColor:dark?"#9aa4b6":"#5b6578",textColor:dark?"#e8ecf4":"#18202f",primaryTextColor:dark?"#e8ecf4":"#18202f",edgeLabelBackground:dark?"#1a1f2a":"#ffffff"}});
+ try{const {svg}=await mermaid.render("mm5g"+my,code);if(my===mmSeq&&$("#chart5"))$("#chart5").innerHTML=svg}
+ catch(e){if(my===mmSeq&&$("#chart5"))$("#chart5").innerHTML='<p class="muted">Схема поки не малюється: перевір відступи й рядки.</p>'}}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw5());
+new MutationObserver(()=>draw5()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+function check5(){const {root,errs}=parse5(S.txt),flat=[];(function w(l){l.forEach(x=>{flat.push(x);if(x.body)w(x.body);if(x.else)w(x.else)})})(root.body);
+ if(errs.length)return[1,errs[0]];
+ const top=root.body;if(!top.length||top[0].s!=="Початок"||top[top.length-1].s!=="Кінець")return[1,"Алгоритм має починатися словом «початок» і закінчуватися словом «кінець» (без відступу)."];
+ if(!flat.some(x=>x.t==="io"&&/^Ввести.*вік/i.test(x.s)))return[1,"Спершу треба ввести вік: «ввести вік»."];
+ const f=flat.find(x=>x.t==="if");if(!f)return[1,"Тут потрібне розгалуження: рядок, що починається словом «якщо»."];
+ if(!/вік/i.test(f.s)||!/\b[67]\b/.test(f.s))return[1,"Умова має порівнювати вік із числом 7, наприклад: якщо вік < 7"];
+ if(!f.body.length)return[1,"Під «якщо» немає дій з відступом. Додай 4 пробіли перед рядком, який виконується, коли умова правдива."];
+ if(!f.else||!f.else.length)return[1,"Бракує гілки «інакше» з відступом: що бачить той, кому вже є 7?"];
+ const out=l=>l.filter(x=>x.t==="io"&&/^Вивести/.test(x.s)).map(x=>x.s).join(" "),free=l=>/безкошт/i.test(out(l)),paid=l=>/50/.test(out(l));
+ const c=f.s.replace(/\s/g,""),lt=/<(?!=)|менш/i.test(c)&&!/неменш/i.test(c),ge=/>|≥|більш|неменш/i.test(c);
+ if((lt&&free(f.body)&&paid(f.else))||(ge&&paid(f.body)&&free(f.else)))return[0,""];
+ if(!flat.some(x=>x.t==="io"&&/^Вивести/.test(x.s)))return[1,"Що бачить відвідувач? Додай у гілки «вивести …»."];
+ return[1,"Гілки переплутано або бракує виводу. Коли вік < 7 — «Безкоштовно», інакше — «Квиток 50 грн»."]}
 function render(){if(auto){clearInterval(auto);auto=null}drawSteps();hud();const L=LV[S.cur],st=S.st[S.cur];
- const body=[l1,l2,l3,l4][S.cur]();
+ const body=[l1,l2,l3,l4,l5][S.cur]();
  $("#stage").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${S.cur+1}. ${L.name}</h2><span class="badge">${L.concept}</span></div><p>${L.story}</p>${body}
  <div class="row" style="margin-top:10px"><button class="btn" id="chk">Перевірити</button><button class="btn ghost" id="hintB">💡 Підказка</button><button class="btn ghost" id="skip" hidden>Пропустити (0 балів)</button></div><div id="hint" class="muted" hidden></div><div id="fb"></div>
  <div class="row" id="nextRow" hidden style="margin-top:10px"><button class="btn" id="nextBtn">${S.cur<LV.length-1?"Далі →":"До результату 🏆"}</button></div>`;
@@ -333,6 +392,9 @@ function bind(L,st){const k=(el,f)=>{el.onclick=f;el.onkeydown=e=>{if(e.key==="E
   $("#run3").onclick=()=>{touch();trace=mkTrace();ti=0;render();auto=setInterval(()=>{ti++;$("#fc3").innerHTML=l3svg(trace[ti-1][0]);const v=document.querySelector(".vars");const c=trace[ti-1];v.innerHTML=`<span>x = <b class="mono">${c[1]}</b></span><span>кіл циклу: <b class="mono">${c[2]}</b></span><span class="muted">${c[3]}</span>`;if(ti>=trace.length){clearInterval(auto);auto=null}},reduce?80:450)};
   ["pr0","pr1"].forEach((id,i)=>$("#"+id).oninput=e=>{touch();S.pr[i]=e.target.value.trim();save()})}
  document.querySelectorAll(".bugg").forEach(g=>k(g,()=>{if(st.done)return;touch();const id=g.dataset.b,i=S.bugs.indexOf(id);i<0?S.bugs.push(id):S.bugs.splice(i,1);save();render()}));
+ const t5=$("#src5");if(t5){t5.readOnly=st.done;t5.oninput=()=>{touch();S.txt=t5.value;save();clearTimeout(mmT);mmT=setTimeout(draw5,350)};
+  t5.onkeydown=e=>{if(e.key==="Tab"){e.preventDefault();t5.setRangeText("    ",t5.selectionStart,t5.selectionEnd,"end");t5.oninput()}};
+  document.querySelectorAll(".keys5 button").forEach(b=>b.onclick=()=>{if(st.done)return;t5.setRangeText(b.dataset.k,t5.selectionStart,t5.selectionEnd,"end");t5.focus();t5.oninput()});draw5()}
  $("#hintB").onclick=()=>{touch();$("#hint").hidden=false;$("#hint").textContent="💡 "+L.hint};
  $("#skip").onclick=()=>{st.done=true;st.pts=0;save();render()};
  $("#nextBtn").onclick=()=>{if(S.cur<LV.length-1){S.cur++;pick=null;save();render();scrollTo({top:$("#steps").offsetTop-60,behavior:reduce?"auto":"smooth"})}else showTab("res")};
@@ -341,6 +403,7 @@ function bind(L,st){const k=(el,f)=>{el.onclick=f;el.onkeydown=e=>{if(e.key==="E
   else if(S.cur===1){if(S.slots.some(x=>!x))return fb("bad","Заповни всі 6 фігур.");const want=L2CARDS.map(c=>c[0]);const w=S.slots.filter((x,i)=>x!==want[i]).length;
    w?fail(w,"Не на своєму місці: "+w+". Перевір форму фігури й гілки «Так» / «Ні»."):win("Схема атракціону готова: ромб розділяє шлях на «Так» і «Ні».")}
   else if(S.cur===2){if(!S.pr[0]||!S.pr[1])return fb("bad","Впиши обидві відповіді.");const ok0=S.pr[0]==="32",ok1=S.pr[1]==="5";ok0&&ok1?win("Так! x: 1 → 2 → 4 → 8 → 16 → 32. П'ять кіл, вивід 32."):fail((ok0?0:1)+(ok1?0:1),"Не зовсім. Натисни «Крок» і стеж за x та лічильником кіл.")}
+  else if(S.cur===4){const [w,msg]=check5();w?fail(w,msg):win("Блок-схема квитків готова: ромб ділить шлях на «так» і «ні», а Mermaid намалював її з твого тексту.")}
   else{const m=S.bugs.slice().sort().join();m===BUGS.slice().sort().join()?win("Знайдено! Введення — паралелограм, а дія «Відчини сейф» — прямокутник."):fail(1,S.bugs.length!==2?"Позначи рівно 2 блоки.":"Не ті блоки. Згадай, що означає кожна фігура.")}}}
 
 // ===== Картки =====
@@ -363,7 +426,7 @@ function again(){const bt=$("#againBtn");if(!againArm){againArm=true;bt.textCont
  attempt++;store(KEY+"-attempt",attempt);S=fresh();save();render();drawCards();drawRes();showTab("map")}
 let DB=null,ME=null;
 function drawRank(docs){const rows=docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>(b.xp-a.xp)||(b.st-a.st)).slice(0,40);
- $("#rankBody").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${String(r.nick||"?").replace(/[<>&"]/g,"")}</td><td>${+r.xp||0}</td><td>${+r.st||0}/4</td></tr>`).join(""):'<tr><td colspan="4" class="muted">Поки порожньо — будь першим!</td></tr>'}
+ $("#rankBody").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${String(r.nick||"?").replace(/[<>&"]/g,"")}</td><td>${+r.xp||0}</td><td>${+r.st||0}/${LV.length}</td></tr>`).join(""):'<tr><td colspan="4" class="muted">Поки порожньо — будь першим!</td></tr>'}
 (async()=>{const na=()=>{$("#rankBody").innerHTML='<tr><td colspan="4" class="muted">Рейтинг зараз недоступний.</td></tr>'};const tm=setTimeout(()=>{if(!DB)na()},10000);
  try{if(!window.claude||!claude.use)throw 0;const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)throw 0;DB=db;ME=await user.id();clearTimeout(tm);db.collection("board").onSnapshot(s=>drawRank(s.docs),na)}catch(e){clearTimeout(tm);na()}})();
 $("#rankSave").onclick=async()=>{const nick=$("#nick").value.trim().slice(0,18);if(!nick){$("#rankMsg").textContent="Впиши нікнейм.";return}if(!DB||!ME){$("#rankMsg").textContent="Рейтинг зараз недоступний.";return}

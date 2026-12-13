@@ -6,6 +6,8 @@ async function page(br,scheme,init){const ctx=await br.newContext({viewport:{wid
  await ctx.route(/googleapis\.com|firebaseio\.com|firebasedatabase|google-analytics|googletagmanager/,r=>r.abort());
  if(init)await ctx.addInitScript(init);const p=await ctx.newPage();p.__err=[];p.on('pageerror',e=>p.__err.push(String(e.message).slice(0,200)));p.on('console',m=>{if(m.type()==='error')p.__err.push(m.text().slice(0,200))});return p}
 async function shot(p,name,sel){const f=`${OUT}/${name}.png`;try{if(sel){const el=p.locator(sel).first();await el.scrollIntoViewIfNeeded();await el.screenshot({path:f})}else await p.screenshot({path:f});REP.push({name,ok:true,err:p.__err.slice()})}catch(e){REP.push({name,ok:false,why:String(e.message).slice(0,300),err:p.__err.slice()})}}
+async function intro(p){for(let k=0;k<3;k++){const b=p.locator('button:visible').filter({hasText:/^\s*(Почати|Почнімо|Старт|Зрозуміло|Далі|Грати|Вперед|Поїхали|Готов)/});if(await b.count()){await b.first().click({timeout:3000}).catch(()=>{});await wait(600)}else break}}
+async function jsClick(p,loc){await intro(p);await loc.first().evaluate(e=>e.click())}
 async function step(name,fn){try{await fn()}catch(e){REP.push({name,ok:false,why:String(e.message).slice(0,300)})}}
 (async()=>{const br=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 for(const sc of ['light','dark']){const S='-'+sc;
@@ -28,18 +30,18 @@ for(const sc of ['light','dark']){const S='-'+sc;
   const t=p.locator('.gg-term').first();await t.scrollIntoViewIfNeeded();await t.click();await wait(500);await shot(p,'09-slovnychok'+S);await p.context().close()});
  // 3+7. ІнтернетЛаб: перевірка сайту й розслідування
  await step('internet'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/seredovyshcha/internet/');await wait(3000);
-  await p.getByText('Перевір сайт').first().click();await wait(600);await shot(p,'07a-internet-sait'+S);await p.keyboard.press('Escape');await p.reload();await wait(3000);
-  await p.getByText('Розслідування').first().click();await wait(600);const s=p.locator('.gg select');const n=await s.count();for(let i=0;i<n;i++)await s.nth(i).selectOption({index:1});
+  await jsClick(p,p.getByText('Перевір сайт'));await wait(600);await shot(p,'07a-internet-sait'+S);await p.keyboard.press('Escape');await p.reload();await wait(3000);
+  await jsClick(p,p.getByText('Розслідування'));await wait(600);const s=p.locator('.gg select');const n=await s.count();for(let i=0;i<n;i++)await s.nth(i).selectOption({index:1});
   await p.locator('.gg button').filter({hasText:/Перевір/}).first().click().catch(()=>{});await wait(500);await shot(p,'03a-internet-rozsliduvannia'+S);await p.context().close()});
  // 7. Пошта
- await step('poshta'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/seredovyshcha/poshta/');await wait(2500);await p.click('#ggChk');await wait(600);await shot(p,'07b-poshta-lyst'+S);
+ await step('poshta'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/seredovyshcha/poshta/');await wait(2500);await jsClick(p,p.locator('#ggChk'));await wait(600);await shot(p,'07b-poshta-lyst'+S);
   const c=p.locator('.gg input[type=checkbox]');if(await c.count()){await c.first().check();}await p.locator('.gg button').filter({hasText:/Перевір|Вердикт|Готово|Шахрай|Справжній/}).first().click().catch(()=>{});await wait(500);await shot(p,'07c-poshta-vidpovid'+S);await p.context().close()});
  // 3. Квест 6133
  await step('kvest'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/a/Jq8sRzY3mKcW5vT2nXe7Pd/');await wait(3000);const s=p.locator('.gg select');const n=await s.count();for(let i=0;i<n;i++)await s.nth(i).selectOption({index:1});
-  await p.locator('.gg button').filter({hasText:/Перевір/}).first().click().catch(()=>{});await wait(500);await shot(p,'03b-kvest6133-final'+S,'.gg');await p.context().close()});
+  for(let r=0;r<2;r++){await p.locator('.gg button').filter({hasText:/Перевір/}).first().click().catch(()=>{});await wait(500)}await wait(600);await shot(p,'03c-kvest6133-ekran'+S);await shot(p,'03b-kvest6133-final'+S,'.gg');await p.context().close()});
  // 4+8. Космодиспетчер
- await step('kosmos'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/kosmos/');await wait(5000);await shot(p,'04-kosmos'+S);
-  const c=p.locator('#chal');if(await c.count()){await c.click();await wait(500);}await shot(p,'08-kosmos-vyklyk'+S);await p.context().close()});
+ await step('kosmos'+S,async()=>{const p=await page(br,sc);await p.goto(B+'/kosmos/');await wait(5000);await intro(p);await wait(800);await shot(p,'04-kosmos'+S);
+  const c=p.locator('#chal');if(await c.count()){await c.evaluate(e=>e.click());await wait(500);}await shot(p,'08-kosmos-vyklyk'+S);await p.context().close()});
  // 6+10. Кібер-фортеця: бос із телеграфом, відродження
  await step('fortetsia'+S,async()=>{const p=await page(br,sc,()=>{localStorage.setItem('fort-cur',JSON.stringify({6:8}));localStorage.setItem('fort-k','6')});await p.goto(B+'/fortetsia/?all=1&k=6');await wait(5000);
   await p.locator('#ov button[data-a=go]').click().catch(()=>{});await wait(3500);await shot(p,'06-fortetsia-bos'+S);

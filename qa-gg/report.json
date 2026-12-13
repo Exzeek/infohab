@@ -27,6 +27,7 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -41,6 +42,7 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -48,6 +50,7 @@
   "name": "09-slovnychok-light",
   "ok": true,
   "err": [
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
@@ -151,6 +154,7 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -165,6 +169,7 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -172,6 +177,7 @@
   "name": "09-slovnychok-dark",
   "ok": true,
   "err": [
+   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",

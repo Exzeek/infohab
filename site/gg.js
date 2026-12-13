@@ -69,7 +69,7 @@ function hist(box,o){css();o=o||{};var B=o.bins||[],mx=Math.max.apply(null,B.map
    (o.cap?'<div class="gg-hcap">'+esc(o.cap)+"</div>":"")+(tot?"":'<div class="gg-hcap">Ще немає даних.</div>');
   return box}
 /* розкласти числа 0..1 у 5 кошиків */
-function bins5(vals){var L=["0–20%","21–40%","41–60%","61–80%","81–100%"],C=[0,0,0,0,0];vals.forEach(function(v){v=Math.max(0,Math.min(1,+v||0));C[v>=1?4:Math.floor(v*5)]++});return L.map(function(l,i){return[l,C[i]]})}
+function bins5(vals){var L=["0–20%","21–40%","41–60%","61–80%","81–100%"],C=[0,0,0,0,0];vals.forEach(function(v){v=Math.max(0,Math.min(1,+v||0));C[v<=0?0:Math.min(4,Math.ceil(v*5)-1)]++});return L.map(function(l,i){return[l,C[i]]})}
 
 /* ---------- 2. Пакетна перевірка здогадок ----------
    deduce(box,{title, story, slots:[{q:"Хто…?", opts:[…], a:"…"}], done(fn), why:"…"}) */
@@ -157,16 +157,17 @@ function openTip(btn,trail){css();var k=btn.getAttribute("data-gg"),g=G[k];if(!g
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".gg-term");if(b&&!(tip&&tip.contains(b))){e.preventDefault();openTip(b);return}if(tip&&!tip.contains(e.target))closeTip()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeTip()});
 /* позначити перше входження кожного терміна в тексті уроку */
-function glossary(root){css();root=root||document.querySelector("#mission,main article,main")||null;if(!root||root.__gg)return;root.__gg=1;
+function glossary(root){css();root=root||document.getElementById("app")||document.querySelector("#mission,main article,main")||null;if(!root||root.__gg)return;root.__gg=1;
   var used={},nodes=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||!n.nodeValue.trim())return 2;
-    if(p.closest("a,button,code,pre,input,textarea,select,label,h1,h2,h3,h4,script,style,svg,.gg,[contenteditable],.k-top,nav,header,footer"))return 2;
-    return p.closest("p,li,dd,td,figcaption,blockquote")?1:2}});
+    /* питання, варіанти відповідей і картки-визначення не чіпаємо: підказка не має видавати відповідь */
+    if(p.closest("a,button,code,pre,input,textarea,select,label,h1,h2,h3,h4,script,style,svg,.gg,[contenteditable],.k-top,nav,footer,.q,.qhead,.opts,.flash,.fc,.match,.seq,.bins,.chips,.ticket,table.err,#rankBody,#warmList .card:not(.flat),#exList .card:not(.flat),form,[role=radiogroup],[role=listbox]"))return 2;
+    return p.closest(".story,.how,.why,.theory,.card.flat,article,figcaption")&&p.closest("p,li,dd,figcaption,blockquote,.story,.why-topic,.why-steps")?1:2}});
   while(w.nextNode())nodes.push(w.currentNode);
   var keys=Object.keys(G);
-  nodes.forEach(function(n){var t=n.nodeValue,hit=null;
-    keys.forEach(function(k){if(used[k]||hit)return;var m=new RegExp("(^|[^а-яіїєґa-zА-ЯІЇЄҐ'])("+G[k][0]+")(?![а-яіїєґ])","i").exec(t);if(m)hit={k:k,i:m.index+m[1].length,s:m[2]}});
-    if(!hit)return;used[hit.k]=1;var b=document.createElement("button");b.type="button";b.className="gg-term";b.setAttribute("data-gg",hit.k);b.title="Що таке «"+hit.k+"»?";b.textContent=hit.s;
-    var after=n.splitText(hit.i);after.nodeValue=after.nodeValue.slice(hit.s.length);n.parentNode.insertBefore(b,after)});
+  while(nodes.length){var n=nodes.shift(),t=n.nodeValue,hit=null;
+    keys.forEach(function(k){if(used[k])return;var m=new RegExp("(^|[^а-яіїєґa-zА-ЯІЇЄҐ'])("+G[k][0]+")(?![а-яіїєґ])","i").exec(t);if(m&&(!hit||m.index+m[1].length<hit.i))hit={k:k,i:m.index+m[1].length,s:m[2]}});
+    if(!hit)continue;used[hit.k]=1;var b=document.createElement("button");b.type="button";b.className="gg-term";b.setAttribute("data-gg",hit.k);b.title="Що таке «"+hit.k+"»?";b.textContent=hit.s;
+    var after=n.splitText(hit.i);after.nodeValue=after.nodeValue.slice(hit.s.length);n.parentNode.insertBefore(b,after);if(after.nodeValue.trim())nodes.unshift(after)}
   return Object.keys(used).length}
 
 /* ---------- 7. Таємне голосування (учень) ----------

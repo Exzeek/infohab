@@ -26,8 +26,8 @@ function paint(box){var S=stud(),L=[];try{L=T()}catch(e){}
   GG.hist(box||$("#ggH1"),{title:"Прогрес уроку",bins:GG.bins5(S.map(function(s){try{return prog(s)}catch(e){return 0}})),cap:S.length+" учнів"});
   if(box)return;
   /* на якому завданні клас найчастіше помиляється — без імен */
-  var B=[];L.forEach(function(t,i){if(!t||!t.url)return;var done=0,err=0;S.forEach(function(s){var x=s.r&&s.r[i];if(!x)return;if(x.g||(x.t&&x.d>=x.t))done++;if(x.e)err++});B.push([(i+1)+". "+String(t.title||"завдання").slice(0,22),done,err])});
-  GG.hist($("#ggH2"),{title:"Виконали завдання",bins:B.map(function(b){return[b[0],b[1]]}),cap:B.length?"Найбільше помилок: "+B.slice().sort(function(a,b){return b[2]-a[2]})[0][0]+" — варто розібрати разом.":"Додайте завдання уроку."});
+  var B=[];L.forEach(function(t,i){if(!t||!t.url)return;var done=0,err=0,es=0;S.forEach(function(s){var x=s.r&&s.r[i];if(!x)return;if(x.g||(x.t&&x.d>=x.t))done++;if(x.e){err++;es+=+x.e||0}});B.push([(i+1)+". "+String(t.title||"завдання").slice(0,22),done,err,es])});
+  GG.hist($("#ggH2"),{title:"Виконали завдання",bins:B.map(function(b){return[b[0],b[1]]}),cap:(function(){if(!B.length)return"Додайте завдання уроку.";var W=B.slice().sort(function(a,b){return b[2]-a[2]||b[3]-a[3]})[0];return W[2]?"Найбільше помилок: "+W[0]+" ("+W[2]+" уч.) — варто розібрати разом.":"Поки без помилок."})()});
   var all=S.length,fin=S.filter(function(s){try{return prog(s)>=.999}catch(e){return false}}).length;
   $("#ggGoal").textContent=all?"🎯 Клас проти мети: "+fin+" з "+all+" завершили все. Мета — 80% класу ("+Math.ceil(all*.8)+").":"";}
 
@@ -46,5 +46,5 @@ $("#ggStop").onclick=function(){setMeta({vote:null});document.querySelectorAll("
 
 function tick(){var on=false;try{on=!!CODE}catch(e){}dist.hidden=!on;vote.hidden=!on;if(!on)return;try{paint();drawVote()}catch(e){}}
 var od=window.draw;if(typeof od==="function"){window.draw=function(){var r=od.apply(this,arguments);try{tick()}catch(e){}return r}}
-setInterval(tick,4000);tick();
+if(!window.__ggNoTimer)setInterval(tick,4000);tick();
 })();

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Бджілка: блоки → Python — прев'ю Blockly</title>
+<link rel="stylesheet" href="../pv.css"><script src="../pv.js"></script>
+<style>
+#ws{height:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 0}
+.stage{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:color-mix(in srgb,#fab005 14%,var(--surface));border-radius:12px;padding:8px;margin:12px 0 0;max-width:320px}
+.cell{aspect-ratio:1;border-radius:8px;background:var(--surface);display:grid;place-items:center;font-size:24px;position:relative}
+.cell.hive{background:color-mix(in srgb,#fab005 30%,var(--surface))}
+.bee{transition:transform .25s}
+.py{font:600 14px/1.55 var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 12px;white-space:pre;overflow-x:auto;margin:10px 0 0;min-height:60px}
+.blocklyToolboxDiv{background:var(--surface-2)!important}
+.blocklyTreeLabel,.blocklyToolboxCategoryLabel{font:700 14px var(--f-body)!important;color:var(--ink)!important}.blocklyToolboxCategory{padding:6px 4px!important}
+.blocklyMainBackground{fill:var(--surface)!important;stroke:none!important}
+</style></head><body class="k5"><main class="wrap">
+<div class="pv-top"><a href="../">← Прев'ю</a><span class="pv-badge">Blockly 13.5</span></div>
+<h1>Бджілка: збери нектар блоками</h1>
+<div class="card">
+ <p class="q">Бджілка має зібрати нектар з усіх трьох квіток і повернутися у вулик. Склади програму з блоків — нижче одразу видно, як вона виглядає на Python.</p>
+ <div id="ws" aria-label="Робоче поле блоків"></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="run" type="button">▶ Запустити</button><button class="btn ghost" id="sol" type="button">Показати приклад</button></div>
+ <div class="stage" id="stage" aria-label="Поле Бджілки"></div>
+ <div class="fb" id="fb" aria-live="polite"></div>
+ <div class="py" id="py" aria-label="Код Python"></div>
+</div>
+<div class="pv-meter" id="pvMeter"></div>
+</main>
+<script src="../vendor/blockly_compressed.js"></script>
+<script src="../vendor/blocks_compressed.js"></script>
+<script src="../vendor/python_compressed.js"></script>
+<script src="../vendor/blockly-uk.js"></script>
+<script>
+var dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+Blockly.defineBlocksWithJsonArray([
+ {type:"bee_fwd",message0:"🐝 лети вперед",previousStatement:null,nextStatement:null,colour:"#c2255c",tooltip:"Одна клітинка вперед"},
+ {type:"bee_turn",message0:"↪ поверни %1",args0:[{type:"field_dropdown",name:"D",options:[["праворуч","R"],["ліворуч","L"]]}],previousStatement:null,nextStatement:null,colour:"#c2255c"},
+ {type:"bee_take",message0:"🌼 збери нектар",previousStatement:null,nextStatement:null,colour:"#2f9e4f"}]);
+var G=python.pythonGenerator;
+G.forBlock.bee_fwd=function(){return"bee.forward()\n"};
+G.forBlock.bee_turn=function(b){return b.getFieldValue("D")==="R"?"bee.turn_right()\n":"bee.turn_left()\n"};
+G.forBlock.bee_take=function(){return"bee.take_nectar()\n"};
+var theme=Blockly.Theme.defineTheme("ih"+(dark?"d":"l"),{base:Blockly.Themes.Classic,
+ componentStyles:{workspaceBackgroundColour:dark?"#1a1f2a":"#ffffff",toolboxBackgroundColour:dark?"#232a38":"#e9edf5",toolboxForegroundColour:dark?"#e8ecf4":"#18202f",flyoutBackgroundColour:dark?"#232a38":"#e9edf5",flyoutForegroundColour:dark?"#e8ecf4":"#18202f",flyoutOpacity:1,scrollbarColour:dark?"#5b6578":"#9aa4b6",insertionMarkerColour:"#2f5bea",cursorColour:"#2f5bea"},
+ fontStyle:{family:"Nunito, system-ui, sans-serif",weight:"700",size:16}});
+var NARROW=matchMedia("(max-width:560px)").matches;
+var ws=Blockly.inject("ws",{horizontalLayout:NARROW,toolboxPosition:"start",media:"../vendor/blockly-media/",sounds:false,theme:theme,renderer:"zelos",zoom:{startScale:matchMedia("(max-width:480px)").matches?.82:.9,controls:true,wheel:false},trashcan:true,move:{scrollbars:true,drag:true,wheel:false},
+ toolbox:{kind:"categoryToolbox",contents:[{kind:"category",name:"🐝 Бджілка",colour:"#c2255c",contents:[{kind:"block",type:"bee_fwd"},{kind:"block",type:"bee_turn"},{kind:"block",type:"bee_take"}]},{kind:"category",name:"🔁 Цикл",colour:"#2f9e4f",contents:[{kind:"block",type:"controls_repeat_ext",inputs:{TIMES:{shadow:{type:"math_number",fields:{NUM:2}}}}}]}]}});
+/* поле 5×5: вулик (0,4), квітки */
+var FL=[[2,4],[4,4],[4,2]],HIVE=[0,4];
+function drawStage(st){var h="";for(var y=0;y<5;y++)for(var x=0;x<5;x++){var f=FL.findIndex(function(p){return p[0]===x&&p[1]===y}),ic=f>=0?(st&&st.got[f]?"🌸":"🌼"):"";
+ var bee=st&&st.x===x&&st.y===y?'<span class="bee" style="transform:rotate('+[0,90,180,270][st.d]+'deg)">🐝</span>':"";
+ h+='<div class="cell'+(x===HIVE[0]&&y===HIVE[1]?" hive":"")+'">'+(bee||ic||(x===HIVE[0]&&y===HIVE[1]?"🏠":""))+"</div>"}document.getElementById("stage").innerHTML=h}
+/* напрям: 0=праворуч(схід),1=вниз,2=ліворуч,3=вгору */
+var DX=[1,0,-1,0],DY=[0,1,0,-1];
+function steps(){var out=[];function walk(b){while(b){var t=b.type;
+ if(t==="controls_repeat_ext"){var nb=b.getInputTargetBlock("TIMES"),n=nb?+nb.getFieldValue("NUM"):0;for(var i=0;i<Math.min(n,20);i++)walk(b.getInputTargetBlock("DO"))}
+ else if(t==="bee_fwd")out.push("F");else if(t==="bee_turn")out.push(b.getFieldValue("D"));else if(t==="bee_take")out.push("T");
+ b=b.getNextBlock()}}
+ ws.getTopBlocks(true).forEach(function(b){walk(b)});return out}
+function upd(){var code=G.workspaceToCode(ws);document.getElementById("py").textContent="# Python\n"+(code.trim()||"# склади блоки — код з'явиться тут")}
+ws.addChangeListener(function(e){if(!e.isUiEvent)upd()});
+var busy=false;
+document.getElementById("run").onclick=function(){if(busy)return;busy=true;var S=steps(),st={x:HIVE[0],y:HIVE[1],d:0,got:[0,0,0]},k=0,fb=document.getElementById("fb"),err="";fb.className="fb";fb.innerHTML="";
+ (function tick(){if(k>=S.length||err){busy=false;
+   var ok=!err&&st.got.every(Boolean)&&st.x===HIVE[0]&&st.y===HIVE[1];
+   var msg=err||(!S.length?"Програма порожня: перетягни блоки з панелі зліва.":!st.got.every(Boolean)?"Зібрано "+st.got.filter(Boolean).length+" з 3 квіток. Де бджілці треба зупинитися й зібрати нектар?":!(st.x===HIVE[0]&&st.y===HIVE[1])?"Нектар зібрано, але бджілка не повернулася у вулик 🏠.":(ws.getAllBlocks(false).some(function(b){return b.type==="controls_repeat_ext"})?"Усі квітки зібрано, бджілка вдома! Цикл «повторити» зробив програму коротшою.":"Усі квітки зібрано, бджілка вдома! Спробуй скоротити програму блоком «повторити»."));
+   fb.className="fb "+(ok?"ok":"bad");fb.innerHTML='<b class="ic">'+(ok?"✓":"✗")+"</b><span>"+msg+"</span>";return}
+  var c=S[k++];
+  if(c==="F"){var nx=st.x+DX[st.d],ny=st.y+DY[st.d];if(nx<0||ny<0||nx>4||ny>4)err="Бджілка вилетіла за межі поля. Перевір повороти.";else{st.x=nx;st.y=ny}}
+  else if(c==="R")st.d=(st.d+1)%4;else if(c==="L")st.d=(st.d+3)%4;
+  else{var f=FL.findIndex(function(p){return p[0]===st.x&&p[1]===st.y});if(f<0)err="Тут немає квітки — нектар збирати нічого.";else st.got[f]=1}
+  drawStage(st);setTimeout(tick,matchMedia("(prefers-reduced-motion:reduce)").matches?0:260)})()};
+document.getElementById("sol").onclick=function(){ws.clear();
+ function chain(a){if(!a.length)return undefined;var x=a[0],b={type:x[0]};if(x[1])b.fields={D:x[1]};var n=chain(a.slice(1));if(n)b.next={block:n};return b}
+ var rep={type:"controls_repeat_ext",x:16,y:16,inputs:{TIMES:{shadow:{type:"math_number",fields:{NUM:2}}},DO:{block:chain([["bee_fwd"],["bee_fwd"],["bee_take"]])}},
+  next:{block:chain([["bee_turn","L"],["bee_fwd"],["bee_fwd"],["bee_take"],["bee_turn","L"],["bee_fwd"],["bee_fwd"],["bee_fwd"],["bee_fwd"],["bee_turn","L"],["bee_fwd"],["bee_fwd"]])}};
+ Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[rep]}},ws);ws.scrollCenter()};
+drawStage({x:HIVE[0],y:HIVE[1],d:0,got:[0,0,0]});upd();
+window.addEventListener("load",function(){PV.ready()});
+</script></body></html>

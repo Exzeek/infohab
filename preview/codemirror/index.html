@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Python-редактор з підказками — прев'ю CodeMirror</title>
+<link rel="stylesheet" href="../pv.css"><script src="../pv.js"></script>
+<style>
+#ed{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 0}
+#ed .cm-editor{font-size:16px;background:var(--surface-2);color:var(--ink)}
+#ed .cm-scroller{font-family:var(--f-mono);line-height:1.6;min-height:200px}
+#ed .cm-gutters{background:var(--surface-2);color:var(--muted);border-right:1px solid var(--line)}
+#ed .cm-activeLine{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#ed .cm-activeLineGutter{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
+#ed .cm-cursor{border-left:2px solid var(--accent)}
+#ed .cm-selectionBackground,#ed .cm-focused .cm-selectionBackground{background:color-mix(in srgb,var(--accent) 25%,transparent)!important}
+#ed .cm-focused{outline:none}
+#ed:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.cm-tooltip{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px;font:600 15px/1.4 var(--f-body)}
+.cm-tooltip-lint{padding:0}.cm-diagnostic{padding:8px 10px!important;border-left-width:5px!important}
+.cm-diagnostic-error{border-left-color:var(--bad)!important}.cm-diagnostic-warning{border-left-color:var(--warn)!important}
+.cm-tooltip-autocomplete ul li[aria-selected]{background:var(--accent)!important;color:#fff!important}
+.cm-lintRange-error{background-image:none!important;text-decoration:underline wavy var(--bad);text-underline-offset:3px}
+.cm-lintRange-warning{background-image:none!important;text-decoration:underline wavy var(--warn);text-underline-offset:3px}
+.issues{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.issues li{display:flex;gap:8px;background:var(--bad-bg);border:1px solid var(--bad);border-radius:12px;padding:8px 10px;font:700 15px/1.4 var(--f-body);cursor:pointer}
+.issues li.w{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-color:var(--warn)}
+.issues li b{font-family:var(--f-mono);white-space:nowrap}
+</style></head><body><main class="wrap">
+<div class="pv-top"><a href="../">← Прев'ю</a><span class="pv-badge">CodeMirror 6</span></div>
+<h1>Python-редактор, який підказує</h1>
+<div class="card">
+ <p class="q">Виправ програму: вона має попросити ім'я й привітатися тричі. У коді чотири помилки — редактор підкреслить їх і пояснить українською.</p>
+ <div id="ed" aria-label="Редактор коду Python"></div>
+ <ul class="issues" id="iss" aria-live="polite"></ul>
+ <div class="fb" id="fb" aria-live="polite"></div>
+ <p class="note">Підказки: Ctrl+Пробіл — автодоповнення; наведи чи натисни на підкреслене слово — пояснення.</p>
+</div>
+<div class="pv-meter" id="pvMeter"></div>
+</main>
+<script src="../vendor/codemirror.bundle.js"></script>
+<script>
+var C=window.CM;
+var START='name = input("Як тебе звати? ")\nfor i in range(3)\nprint("Привіт, " + name)\nрrint("Бувай!")\nif name == "Бульбик":\n    print("О, це ж я!"\n';
+var KW=/^(if|elif|else|for|while|def|class|try|except|finally|with)\b/;
+var LAT={"а":"a","е":"e","і":"i","о":"o","р":"p","с":"c","х":"x","у":"y","т":"t","к":"k","м":"m","н":"h","в":"b"};
+/* українські підказки (без сервера) */
+function check(doc){var out=[],lines=doc.split("\n"),pos=0,depth=0,open=[];
+ lines.forEach(function(L,ix){var t=L.replace(/#.*$/,""),tr=t.trim(),ind=L.match(/^ */)[0].length,s=pos;
+  // кирилиця в коді поза рядками
+  var noStr=t.replace(/(["'])(?:\\.|(?!\1).)*\1/g,function(m){return " ".repeat(m.length)});
+  var re=/[A-Za-z_]*[а-яіїєґА-ЯІЇЄҐ][A-Za-zа-яіїєґА-ЯІЇЄҐ_0-9]*/g,m;
+  while((m=re.exec(noStr))){var w=m[0];if(/[A-Za-z]/.test(w)){
+   var fix=w.split("").map(function(ch){return LAT[ch.toLowerCase()]||ch}).join("");
+   out.push({from:s+m.index,to:s+m.index+w.length,severity:"error",message:"У слові «"+w+"» змішано українські й латинські літери, тож Python бачить зовсім інше слово. Набери все латиницею: "+fix+"."})}}
+  if(KW.test(tr)&&!/:\s*$/.test(tr))out.push({from:s+ind,to:s+L.length,severity:"error",message:"Після «"+tr.split(/[\s(:]/)[0]+"» потрібна двокрапка «:» у кінці рядка."});
+  if(/^print\s+["'\w]/.test(tr))out.push({from:s+ind,to:s+L.length,severity:"error",message:"print — це функція: дужки обов'язкові, наприклад print(\"Привіт\")."});
+  var prev=ix>0?lines[ix-1].replace(/#.*$/,"").trim():"";
+  if(ix>0&&(/:\s*$/.test(prev)||KW.test(prev))&&tr&&ind<=lines[ix-1].match(/^ */)[0].length)out.push({from:s,to:s+L.length,severity:"error",message:"Після рядка з двокрапкою тіло пишуть з відступом: 4 пробіли на початку рядка."});
+  // дужки
+  for(var k=0;k<noStr.length;k++){var ch=noStr[k];if("([{".indexOf(ch)>=0)open.push(s+k);else if(")]}".indexOf(ch)>=0){if(open.length)open.pop();else out.push({from:s+k,to:s+k+1,severity:"error",message:"Зайва закрита дужка: для неї немає пари."})}}
+  if(open.length&&(ix===lines.length-1||!/[,(\[{]\s*$/.test(t))){var o=open.pop();out.push({from:o,to:o+1,severity:"error",message:"Дужку відкрито, але не закрито. Додай «)» у кінці рядка."});open=[]}
+  if(/(^|[^=!<>])=([^=]|$)/.test(tr.replace(/(["'])(?:\\.|(?!\1).)*\1/g,""))&&/^(if|elif|while)\b/.test(tr))out.push({from:s+ind,to:s+L.length,severity:"warning",message:"Для порівняння пишуть «==». Один знак «=» — це присвоєння."});
+  pos+=L.length+1});
+ return out}
+var dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+var hl=C.HighlightStyle.define([
+ {tag:C.t.keyword,color:dark?"#b197fc":"#6741d9",fontWeight:"700"},
+ {tag:C.t.string,color:dark?"#7fd283":"#276b2b"},
+ {tag:[C.t.number,C.t.bool],color:dark?"#f2b46b":"#b45309"},
+ {tag:C.t.comment,color:dark?"#9aa4b6":"#5b6578",fontStyle:"italic"},
+ {tag:[C.t.function(C.t.variableName),C.t.standard(C.t.variableName)],color:dark?"#7d9bff":"#2f5bea"},
+ {tag:C.t.operator,color:dark?"#e8ecf4":"#18202f"}]);
+function render(diags){var ul=document.getElementById("iss"),fb=document.getElementById("fb");
+ ul.innerHTML=diags.map(function(d,i){var line=view.state.doc.lineAt(d.from).number;return'<li class="'+(d.severity==="warning"?"w":"")+'" data-i="'+i+'"><b>рядок '+line+'</b><span>'+d.message.replace(/</g,"&lt;")+"</span></li>"}).join("");
+ ul.onclick=function(e){var li=e.target.closest("li");if(!li)return;var d=diags[+li.dataset.i];view.dispatch({selection:{anchor:d.from,head:d.to},scrollIntoView:true});view.focus()};
+ var errs=diags.filter(function(d){return d.severity==="error"}).length;
+ var good=!errs&&/input\(/.test(view.state.doc.toString())&&/range\(\s*3\s*\)/.test(view.state.doc.toString());
+ fb.className="fb "+(good?"ok":"");fb.innerHTML=good?'<b class="ic">✓</b><span>Помилок немає! Програма попросить ім\'я й привітається тричі.</span>':errs?"":'<b class="ic">💡</b><span>Синтаксис гаразд. Перевір, чи програма вітається саме тричі.</span>'}
+var view=new C.EditorView({parent:document.getElementById("ed"),doc:START,extensions:[C.basicSetup,C.python(),C.syntaxHighlighting(hl),C.lintGutter(),
+ C.linter(function(v){var d=check(v.state.doc.toString());setTimeout(function(){render(d)});return d},{delay:300}),
+ C.EditorView.theme({},{dark:dark}),C.EditorView.contentAttributes.of({"aria-label":"Код Python","autocapitalize":"off","autocorrect":"off","spellcheck":"false"})]});
+render(check(START));
+window.addEventListener("load",function(){PV.ready()});
+</script></body></html>

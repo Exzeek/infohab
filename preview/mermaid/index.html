@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Алгоритм → блок-схема — прев'ю Mermaid</title>
+<link rel="stylesheet" href="../pv.css"><script src="../pv.js"></script>
+<style>
+textarea{width:100%;min-height:190px;resize:vertical;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 15px/1.6 var(--f-mono)}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.help{font-size:14px;color:var(--muted);margin:8px 0 0;padding-left:18px}.help li{margin:2px 0}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0 0;overflow-x:auto;text-align:center;min-height:120px}
+.chart svg{max-width:100%;height:auto}
+.chart .wait{color:var(--muted);font-size:15px;padding:30px 0}
+</style></head><body class="k3"><main class="wrap">
+<div class="pv-top"><a href="../">← Прев'ю</a><span class="pv-badge">Mermaid 12.4 (tiny)</span></div>
+<h1>Напиши алгоритм — побач блок-схему</h1>
+<div class="card">
+ <p class="q">Мікроферма: датчик міряє вологість ґрунту. Якщо вологість менша за 30, робот поливає грядку, інакше — пише «Полив не потрібен». Опиши алгоритм рядками.</p>
+ <label for="src" class="small muted" style="font-weight:700">Твій алгоритм (кожен крок — новий рядок)</label>
+ <textarea id="src" spellcheck="false">початок
+введи вологість
+якщо вологість < 30
+так: полий грядку
+ні: виведи «Полив не потрібен»
+кінець</textarea>
+ <ul class="help">
+  <li><code>введи …</code>, <code>виведи …</code> — паралелограм (введення/виведення)</li>
+  <li><code>якщо …</code>, а далі рядки <code>так: …</code> і <code>ні: …</code> — ромб із розгалуженням</li>
+  <li>будь-який інший рядок — дія в прямокутнику</li>
+ </ul>
+ <div class="chart" id="chart" aria-live="polite"><div class="wait">Малюю блок-схему…</div></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="chk" type="button">✓ Перевірити</button></div>
+ <div class="fb" id="fb" aria-live="polite"></div>
+</div>
+<div class="pv-meter" id="pvMeter"></div>
+</main>
+<script src="../vendor/mermaid.tiny.js"></script>
+<script>
+function dark(){var t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches}
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()}
+function init(){mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",flowchart:{htmlLabels:false,curve:"basis",useMaxWidth:true,wrappingWidth:130,nodeSpacing:24,rankSpacing:34,padding:8},
+ themeVariables:{fontFamily:"Nunito, system-ui, sans-serif",fontSize:(matchMedia("(max-width:480px)").matches?"20px":"16px"),background:css("--surface"),primaryColor:css("--surface-2"),primaryBorderColor:css("--c"),primaryTextColor:css("--ink"),lineColor:css("--muted"),textColor:css("--ink"),edgeLabelBackground:css("--surface"),tertiaryColor:css("--surface")}})}
+/* учнівський текст → модель */
+function parse(t){var L=t.split("\n").map(function(s){return s.trim()}).filter(Boolean),st=[],i=0;
+ while(i<L.length){var s=L[i],low=s.toLowerCase();
+  if(/^якщо\s+/.test(low)){var n={k:"if",t:s.replace(/^якщо\s+/i,"").replace(/[?:]$/,""),yes:null,no:null};i++;
+   while(i<L.length&&/^(так|ні)\s*:/i.test(L[i])){var m=/^(так|ні)\s*:\s*(.*)$/i.exec(L[i]);n[m[1].toLowerCase()==="так"?"yes":"no"]=kind(m[2]);i++}
+   st.push(n);continue}
+  st.push(kind(s));i++}
+ return st}
+function kind(s){var low=s.toLowerCase();return{k:/^(початок|кінець)$/.test(low)?"term":/^(введи|виведи)(\s|$)/.test(low)?"io":"act",t:s}}
+function q(s){return '"'+String(s).replace(/"/g,"'").replace(/[<>]/g,function(c){return c==="<"?"＜":"＞"})+'"'}
+function shape(id,n){return n.k==="term"?id+"(["+q(n.t)+"])":n.k==="io"?id+"[/"+q(n.t)+"/]":n.k==="if"?id+"{"+q(n.t+"?")+"}":id+"["+q(n.t)+"]"}
+function toMermaid(st){var out=["flowchart TD"],prev=[],c=0;
+ function link(to){prev.forEach(function(p){out.push(p.id+(p.l?' -- "'+p.l+'" --> ':" --> ")+to)})}
+ st.forEach(function(n){var id="n"+(c++);out.push(shape(id,n));link(id);
+  if(n.k==="if"){prev=[];["yes","no"].forEach(function(b){var lab=b==="yes"?"так":"ні";if(n[b]){var bid="n"+(c++);out.push(shape(bid,n[b]));out.push(id+' -- "'+lab+'" --> '+bid);prev.push({id:bid})}else prev.push({id:id,l:lab})})}
+  else prev=[{id:id}]});
+ return out.join("\n")}
+var seq=0,timer;
+async function draw(){var my=++seq,st=parse(document.getElementById("src").value),el=document.getElementById("chart");
+ if(!st.length){el.innerHTML='<div class="wait">Напиши перший крок.</div>';return}
+ try{var r=await mermaid.render("fc"+my,toMermaid(st));if(my===seq)el.innerHTML=r.svg}
+ catch(e){if(my===seq)el.innerHTML='<div class="wait">Не вдалося намалювати: перевір рядок із «якщо».</div>'}}
+document.getElementById("src").addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(draw,350)});
+document.getElementById("chk").onclick=function(){var st=parse(document.getElementById("src").value),fb=document.getElementById("fb"),msg,ok=false;
+ var has=function(k,re){return st.some(function(n){return n.k===k&&(!re||re.test(n.t.toLowerCase()))})};
+ var iff=st.filter(function(n){return n.k==="if"})[0];
+ if(!st.length||st[0].k!=="term"||!/початок/i.test(st[0].t))msg="Блок-схема починається з блоку «початок».";
+ else if(st[st.length-1].k!=="term"||!/кінець/i.test(st[st.length-1].t))msg="Останній крок — «кінець».";
+ else if(!has("io",/^введи.*волог/))msg="Звідки алгоритм знає вологість? Додай крок «введи вологість».";
+ else if(!iff)msg="Потрібне розгалуження: рядок «якщо …» і далі «так: …», «ні: …».";
+ else if(!/волог/.test(iff.t.toLowerCase())||!/30/.test(iff.t))msg="Умова має порівнювати вологість із 30.";
+ else if(!iff.yes||!iff.no)msg="У ромба дві гілки. Допиши і «так: …», і «ні: …».";
+ else{var y=iff.yes,n=iff.no,lt=/</.test(iff.t)||/менш/.test(iff.t.toLowerCase());
+  var pour=function(x){return x.k==="act"&&/поли/.test(x.t.toLowerCase())};
+  if(lt&&!(pour(y)&&!pour(n))||!lt&&!(pour(n)&&!pour(y)))msg="Гілки переплутано: поливати треба тоді, коли вологість менша за 30.";
+  else{ok=true;msg="Блок-схема правильна: введення, умова з двома гілками й кінець. Спробуй додати «виведи вологість» перед умовою."}}
+ fb.className="fb "+(ok?"ok":"bad");fb.innerHTML='<b class="ic">'+(ok?"✓":"✗")+"</b><span>"+msg+"</span>"};
+init();draw().then(function(){PV.ready("Схема готова за")});
+</script></body></html>

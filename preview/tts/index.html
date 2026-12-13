@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Голос Бульбика — прев'ю sherpa-onnx</title>
+<link rel="stylesheet" href="../pv.css"><script src="../pv.js"></script>
+<style>
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 17px/1.5 var(--f-body)}
+.voices{display:grid;gap:8px;margin:0 0 12px}
+.voices label{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;font:700 16px/1.35 var(--f-body)}
+.voices label:has(input:checked){border-color:var(--c)}
+.voices small{display:block;color:var(--muted);font-weight:600}
+.voices input{margin-top:4px;accent-color:var(--c-text);width:18px;height:18px}
+.tog{display:flex;gap:10px;align-items:center;font:700 16px var(--f-body);margin:10px 0}
+.tog input{width:20px;height:20px;accent-color:var(--c-text)}
+.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:10px 0 0}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+.st{font:700 15px var(--f-body);color:var(--muted);margin:6px 0 0;min-height:22px}
+.bulb{display:flex;gap:12px;align-items:center;margin:12px 0 0}
+.bulb .face{font-size:44px;line-height:1;transition:transform .15s}
+.bulb.talk .face{animation:bob .35s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px) scale(1.05)}}
+</style></head><body class="k6"><main class="wrap">
+<div class="pv-top"><a href="../">← Прев'ю</a><span class="pv-badge">sherpa-onnx 2.0.4 · Piper uk_UA</span></div>
+<h1>Голос Бульбика</h1>
+<div class="card">
+ <p class="q">Озвучка українською прямо в браузері, без сервера й без Edge. Обери голос і натисни «Прочитати».</p>
+ <div class="voices" role="radiogroup" aria-label="Голос">
+  <label><input type="radio" name="v" value="lada" checked><span>Лада — легка модель<small>один раз завантажити ≈ 35 МБ, працює швидко</small></span></label>
+  <label><input type="radio" name="v" value="uktts"><span>Тетяна — якісніша модель<small>один раз завантажити ≈ 88 МБ, на слабких телефонах повільніше</small></span></label>
+ </div>
+ <label class="tog"><input type="checkbox" id="cart" checked> 🐞 Мультяшний голос Бульбика (вищий і швидший)</label>
+ <label for="txt" class="small muted" style="font-weight:700">Текст</label>
+ <textarea id="txt">Привіт! Я Бульбик. Сьогодні ми з тобою дізнаємося, як працює цикл: робот повторює ті самі дії, доки не виконає завдання.</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" id="say" type="button">🔊 Прочитати</button><button class="btn ghost" id="stop" type="button">■ Стоп</button></div>
+ <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+ <div class="st" id="st" aria-live="polite">Голос ще не завантажено — він завантажиться при першому натисканні.</div>
+ <div class="bulb" id="bulb"><span class="face" aria-hidden="true">🐞</span><audio id="au" controls style="width:100%;max-width:420px"></audio></div>
+</div>
+<div class="pv-meter" id="pvMeter"></div>
+</main>
+<script>
+/* piper-phonemize (espeak-ng) у головному потоці: текст → фонеми */
+var phReady,phFail;var PH=new Promise(function(r,f){phReady=r;phFail=f});PH.catch(function(){});
+var Module={locateFile:function(p){return"a/"+p},onRuntimeInitialized:function(){try{piperPhonemizeInitialize()>=0?phReady():phFail(new Error("espeak-ng"))}catch(e){phFail(e)}}};
+</script>
+<script src="a/piper-phonemize.js"></script>
+<script src="a/piper-phonemize-wasm-main.js"></script>
+<script>
+var W=null,WM="",st=document.getElementById("st"),bar=document.getElementById("bar"),au=document.getElementById("au"),bulb=document.getElementById("bulb"),T={};
+async function meter(m,ms){var files=["a/sherpa-onnx-wasm-main-tts.wasm","a/tts-"+m+".data","a/tts-"+m+".js","a/sherpa-onnx-tts.js","a/piper-phonemize-wasm-main.wasm","a/piper-phonemize-wasm-main.data","a/piper-phonemize-wasm-main.js"],sum=0;
+ for(var i=0;i<files.length;i++){try{var r=await fetch(files[i],{method:"HEAD"});sum+=+(r.headers.get("content-length")||0)}catch(e){}}
+ window.__PV={ms:Math.round(ms),raw:sum};document.getElementById("pvMeter").innerHTML='<div>Рушій і голос<b>'+(sum/1048576).toFixed(0)+' МБ</b></div><div>Голос готовий за (тут, без мережі)<b>'+(ms/1000).toFixed(1).replace(".",",")+' с</b></div>'}
+function voice(){return document.querySelector('input[name=v]:checked').value}
+function say(msg){st.textContent=msg}
+function wav(s,rate){var b=new ArrayBuffer(44+s.length*2),v=new DataView(b);function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+ w(0,"RIFF");v.setUint32(4,36+s.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,s.length*2,true);
+ for(var i=0;i<s.length;i++){var x=Math.max(-1,Math.min(1,s[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([b],{type:"audio/wav"})}
+function worker(){if(W&&WM===voice())return Promise.resolve(W);if(W)W.terminate();WM=voice();T.load=performance.now();say("Завантажую голос…");bar.style.width="3%";
+ return new Promise(function(res,rej){W=new Worker("worker.js?m="+WM);W.onmessage=function(e){var d=e.data;
+  if(d.type==="progress"){bar.style.width=Math.max(3,100*d.got/d.total)+"%";say("Завантажую голос… "+Math.round(d.got/1048576)+" з "+Math.round(d.total/1048576)+" МБ")}
+  else if(d.type==="ready"){bar.style.width="100%";T.ready=performance.now()-T.load;window.__TTS=Object.assign(window.__TTS||{},{loadMs:Math.round(T.ready)});meter(WM,T.ready);res(W)}
+  else if(d.type==="error"){say("Помилка: "+d.message);rej(d)}
+  else if(d.type==="audio"){var cart=document.getElementById("cart").checked,dur=d.samples.length/d.rate;
+   au.src=URL.createObjectURL(wav(d.samples,d.rate));au.preservesPitch=!cart;au.playbackRate=cart?1.3:1;au.play().catch(function(){});
+   window.__TTS=Object.assign(window.__TTS||{},{genMs:d.ms,audioSec:+dur.toFixed(1)});
+   say("Готово: "+dur.toFixed(1).replace(".",",")+" с звуку згенеровано за "+(d.ms/1000).toFixed(1).replace(".",",")+" с.")}};
+  W.onerror=function(e){say("Помилка воркера: "+e.message);rej(e)}})}
+document.getElementById("say").onclick=async function(){var b=this;b.disabled=true;
+ try{await worker();await PH;var text=document.getElementById("txt").value.trim();if(!text){say("Напиши текст.");return}
+  /* Лада чекає фонеми espeak-ng, а модель ukrainian_tts — самі літери (phoneme_type: text) */
+  var ph=WM==="uktts"?text.toLowerCase().replace(/[’ʼ`]/g,"'").replace(/[«»"“”]/g,"").match(/[^.!?]+[.!?]*/g).map(function(x){return Array.from(x.trim()).map(function(ch){return ch.codePointAt(0)})})
+   :(piperPhonemize(text,"uk")||[]);ph=ph.filter(function(s){return s.length});
+  say("Генерую мовлення…");W.postMessage({type:"say",phonemes:ph,sid:WM==="uktts"?2:0,speed:document.getElementById("cart").checked?.85:1})}
+ catch(e){say("Не вдалося: "+(e.message||e))}finally{b.disabled=false}};
+document.getElementById("stop").onclick=function(){au.pause()};
+au.onplay=function(){bulb.classList.add("talk")};au.onpause=au.onended=function(){bulb.classList.remove("talk")};
+document.querySelectorAll("input[name=v]").forEach(function(r){r.onchange=function(){say("Голос зміниться при наступному «Прочитати».")}});
+</script></body></html>

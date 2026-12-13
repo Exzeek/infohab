@@ -49,7 +49,7 @@ function skipper(){
   lists.forEach(box=>{ const cardsOf=()=>[...box.children].filter(n=>n.classList&&n.classList.contains("card")&&!n.classList.contains("gx-allclear")&&!n.classList.contains("gx-left"));
     const go=card=>{ const cs=cardsOf(), k=cs.indexOf(card), nx=cs.slice(k+1).concat(cs.slice(0,k)).find(c=>!c.classList.contains("done")&&!c.classList.contains("skipped")&&c!==card);
       box.dispatchEvent(new CustomEvent("gx-skip",{detail:{card,next:nx}}));
-      if(nx){ const r=nx.getBoundingClientRect(), hud=document.querySelector(".gx-hud"), tabs=document.querySelector("nav.tabs"), off=(hud&&box.previousElementSibling===hud?hud.getBoundingClientRect().bottom:tabs?tabs.getBoundingClientRect().bottom:0)+10; scrollBy({top:r.top-off,behavior:A.reduced?"auto":"smooth"}); } };
+      if(nx){ const r=nx.getBoundingClientRect(), hud=box.previousElementSibling&&box.previousElementSibling.classList.contains("gx-hud")?box.previousElementSibling:null, tabs=document.querySelector("nav.tabs"), off=(tabs&&getComputedStyle(tabs).position==="sticky"?tabs.getBoundingClientRect().bottom:0)+(hud?hud.offsetHeight:0)+12; scrollBy({top:r.top-off,behavior:A.reduced?"auto":"smooth"}); } };
     const add=card=>{ if(card.querySelector(":scope > .skipx")||card.classList.contains("done")) return; const b=A.el("button",{class:"btn ghost small skipx",type:"button"},"⏭ Пропустити");
       b.addEventListener("click",()=>{ if(card.classList.contains("done")) return; card.classList.add("skipped"); if(!card.querySelector(":scope > .skipnote")) card.append(A.el("p",{class:"skipnote"},"⏭ Пропущено. Повернися сюди будь-коли — бали ще можна отримати.")); go(card); });
       card.append(b); };

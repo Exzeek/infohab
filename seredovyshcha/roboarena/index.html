@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>РобоАрена 3D</title>
+<title>РобоАрена 3D — онлайн-гра на правила «ЯКЩО — ТО» для 4–9 класу</title>
 <meta name="description" content="Намалюй свого робота, розподіли 7 характеристик, склади програму з 10 рішень «ЯКЩО — ТО» і випусти його на 3D-арену проти 7 суперників: виживання, захоплення…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/roboarena/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="РобоАрена 3D — битва запрограмованих роботів"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="РобоАрена 3D — онлайн-гра на правила «ЯКЩО — ТО» для 4–9 класу"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
@@ -27,14 +27,14 @@ body{font-size:16px}
 .screen{position:relative;border-radius:22px;overflow:hidden;background:#0b1020;box-shadow:0 10px 30px #0004,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%}
 .screen canvas{width:100%;height:100%;display:block}
 .stat{display:grid;grid-template-columns:150px 1fr 34px 34px 34px;gap:6px;align-items:center;margin:4px 0}
-.stat span{font:800 14px var(--f-body)}.stat small{display:block;font:600 11px var(--f-body);color:var(--muted)}
+.stat span{font:800 14px var(--f-body)}.stat small{display:block;font:600 13px var(--f-body);color:var(--muted)}
 .stat .bar{display:flex;gap:3px}.stat .bar i{flex:1;height:16px;border-radius:5px;background:var(--line)}.stat .bar i.on{background:linear-gradient(#ff8787,#f03e3e)}
 .stat button{min-height:34px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:800 16px var(--f-body);cursor:pointer}
 .budget{font:800 15px var(--f-body)}.budget b{font-size:22px;color:var(--acc)}
 .abl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .abl button,.chs button{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 6px;cursor:pointer;font:800 13px var(--f-body);color:var(--ink);text-align:center}
 .abl button i,.chs button i{display:block;font-style:normal;font-size:26px}
-.abl button small{display:block;font:600 11px var(--f-body);color:var(--muted)}
+.abl button small{display:block;font:600 13px var(--f-body);color:var(--muted)}
 .abl button[aria-pressed=true],.chs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
 .chs{display:flex;gap:6px;flex-wrap:wrap}
 .cols{display:flex;gap:6px;flex-wrap:wrap}.cols button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}.cols button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
@@ -50,17 +50,17 @@ body{font-size:16px}
 .rule .neg{min-height:40px;padding:0 8px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:800 13px var(--f-body);cursor:pointer}
 .rule .neg[aria-pressed=true]{background:#e03131;border-color:#e03131;color:#fff}.rule .and{font:800 15px var(--f-body);padding:0 2px}
 .warn{margin:8px 0 0;padding:8px 12px;list-style:none;border-radius:12px;background:color-mix(in srgb,#fab005 18%,var(--surface));font:700 13px var(--f-body);display:grid;gap:3px}
-#liveRule .cur{font:800 15px var(--f-body);color:var(--ink)}#liveRule .whyh{margin-top:6px;font:800 12px var(--f-body)}
+#liveRule .cur{font:800 15px var(--f-body);color:var(--ink)}#liveRule .whyh{margin-top:6px;font:800 13px var(--f-body)}
 #liveRule ol.why{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:2px}#liveRule .why li{font:700 13px var(--f-body)}#liveRule .why li.y{color:var(--ink)}#liveRule .why span{opacity:.8}
 .tips{margin:0;padding-left:20px;font:700 14px var(--f-body);display:grid;gap:4px}.diff{list-style:none;padding:0;margin:4px 0;font:700 13px var(--f-body)}.diff .ad{color:#2b8a3e}.diff .rm{color:#c92a2a}
 .cmp td.up{color:#2b8a3e;font-weight:800}.cmp td.dn{color:#c92a2a;font-weight:800}
 table.champs{width:100%;border-collapse:collapse;font:700 13px var(--f-body)}table.champs td,table.champs th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}table.champs tr.me{background:color-mix(in srgb,#ffd43b 25%,transparent)}
 .rival .fx{border:0;background:none;color:var(--muted);cursor:pointer;font-weight:800;padding:0 2px}
-.rule .fired{font:700 11px var(--f-body);color:var(--muted);grid-column:2/4}
+.rule .fired{font:700 13px var(--f-body);color:var(--muted);grid-column:2/4}
 @media (max-width:640px){.rule{grid-template-columns:28px 1fr auto}.rule select.do{grid-column:2/3}.rule .ops{grid-row:1/3;grid-column:3;flex-direction:column}}
 .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .modes button{border:3px solid var(--line);border-radius:18px;background:var(--bg);padding:10px;cursor:pointer;text-align:left;color:var(--ink);font:800 15px var(--f-body)}
-.modes button i{font-style:normal;font-size:30px;display:block}.modes button small{display:block;font:600 12px var(--f-body);color:var(--muted)}
+.modes button i{font-style:normal;font-size:30px;display:block}.modes button small{display:block;font:600 13px var(--f-body);color:var(--muted)}
 .modes button[aria-pressed=true]{border-color:var(--acc)}
 .hudbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rival{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
@@ -75,7 +75,7 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
 .md .h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--line)}.md .h h3{margin:0;font:800 18px Unbounded,var(--f-body)}
 .md .b{padding:14px 16px;display:flex;flex-direction:column;gap:10px}.md video{width:100%;border-radius:14px;background:#000}
 </style>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/d9048aecf70a.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="ra">
  <div class="steps"><button class="st" data-p="build" aria-pressed="true"><b>1</b>🔧 Майстерня</button><button class="st" data-p="prog" aria-pressed="false"><b>2</b>🧠 10 рішень</button><button class="st" data-p="arena" aria-pressed="false"><b>3</b>⚔️ Арена</button></div>
@@ -118,4 +118,4 @@ dialog.md::backdrop{background:#0009;backdrop-filter:blur(4px)}
 <script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
 <script src="../kit.js"></script>
 <script type="module" src="arena.js"></script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">РобоАрена 3D — онлайн-гра на правила «ЯКЩО — ТО» для 4–9 класу</h1><p>Учні малюють робота, розподіляють характеристики й складають до 10 правил «ЯКЩО — ТО» (у 8 класі — з «І» та «НЕ»), а в 3D-бою бачать ланцюжок «чому» робот обрав саме цю дію.</p><p><b>Що всередині:</b> Намалюй робота, розподіли 7 характеристик, склади 10 рішень «ЯКЩО — ТО» (у 8 класі — з «І» та «НЕ») і випусти на 3D-арену проти 7 суперників: ланцюжок «чому» в бою, підказки після бою, версії програми, обмін роботами з друзями, турніри й таблиця чемпіонів. Арена класу з Пульта.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 4–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Після кожного бою учні змінюють одне правило й перевіряють, чи стало краще, — так тренується налагодження програми. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/roboarena/?set=a4">Мій перший бойовий робот</a> <small>· 4 кл · код 4129</small></li><li><a href="/seredovyshcha/roboarena/?set=a6">Стратегія перемоги</a> <small>· 6 кл · код 5141</small></li><li><a href="/seredovyshcha/roboarena/?set=a8">Алгоритм-чемпіон</a> <small>· 8 кл · код 8144</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

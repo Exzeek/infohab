@@ -56,7 +56,7 @@ function submit(){
   /* XP і зірки (site/xp.js): ⭐ усе виконано, ⭐⭐ ще й з першої здачі без пропусків, ⭐⭐⭐ ще й у межах норми часу */
   try{const r=S.res,all=r.n===r.tot,clean1=all&&S.sub===1&&!Object.keys(S.skip||{}).length,fast=clean1&&r.T<=r.norm&&!r.tooFast;
    r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
-   window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast})}catch(e){}
+   window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast,fix:all&&S.sub>1&&!Object.keys(S.skip||{}).length})}catch(e){}
   renderRes();refresh();
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -119,7 +119,7 @@ function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1>${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span>`;
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
@@ -162,3 +162,7 @@ window.KIT={openSets:()=>openSets(),
 })();
 
 (function(){var h=location.hostname;if(window.__ugd||location.protocol==="file:"||/(^|\.)urokinfo\.com\.ua$|github\.io$|^localhost$|^127\./.test(h))return;window.__ugd=1;var f=function(){if(document.getElementById("ugd"))return;var b=document.createElement("a");b.id="ugd";b.href="https://urokinfo.com.ua"+location.pathname;b.textContent="Цей матеріал скопійовано з urokinfo.com.ua без дозволу — відкрити оригінал →";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#e03131;color:#fff;font:800 15px system-ui,sans-serif;padding:10px;text-align:center;text-decoration:none";document.body.appendChild(b)};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f()})();
+
+/* один H1 на сторінку: якщо є SEO-блок середовища (#envt-h), заголовок шапки стає звичайним текстом */
+(function(){function f(){if(!document.getElementById("envt-h"))return;document.querySelectorAll("h1.k-h1").forEach(function(h){var b=document.createElement("b");b.className="k-h1";b.textContent=h.textContent;h.replaceWith(b)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f()})();

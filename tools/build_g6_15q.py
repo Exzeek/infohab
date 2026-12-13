@@ -35,7 +35,7 @@ mission = {
           "<b>Командна гра:</b> 3–4 учні за комп'ютером; у полі імені під час надсилання впишіть назву команди.",
  "codeLen": 5, "caseNo": "6-15", "caseTab": "ШІ", "agency": "ШІ-Розшук", "banner": "maskban",
  "stages": [
-  {"type": "scale", "art": "promo", "icon": "📣", "title": "Розумна обіцянка", "tag": "перебільшення ШІ", "digit": 4,
+  {"type": "scale", "art": "promo", "icon": "📣", "title": "Розумна обіцянка", "hints": ["Чи можна це перевірити? Шукай чарівні слова: «усе», «ідеально», «щиро».", "Чесно — звичайна функція програми (розклад, чат, порада за даними). Перебільшення — «у 10 разів», «без жодної помилки». Неправда — почуття й «знає все».", "Приклад: «Щиро радіє врожаю» → у програми немає почуттів → Неправда. «Пише ідеальні тексти» → пише, але з помилками → Перебільшення."], "tag": "перебільшення ШІ", "digit": 4,
    "how": "📁 Брифінг. Реклама «Грядки-3000» обіцяє дива. Чесно — правда, яку можна перевірити. Перебільшення — правда, роздута до «чарівного». Неправда — те, чого ШІ не вміє взагалі: знати все, мати почуття, ніколи не помилятися.",
    "bins": ["Чесно", "Перебільшення", "Неправда"],
    "items": [["Нагадує полити розсаду за розкладом", 0, "Звичайна функція за розкладом — це чесно."],
@@ -47,7 +47,7 @@ mission = {
              ["Щиро радіє разом з тобою врожаю", 2, "Програма не має почуттів — неправда."]],
    "hintWrong": "Чи можна це перевірити? Чи не обіцяють тут чарівних «усе», «ідеально», «щиро»?",
    "reward": "Цифра коду: 4 — стільки нечесних обіцянок (перебільшення й неправда)"},
-  {"type": "chat", "art": "chat", "icon": "💬", "title": "Таємний співрозмовник", "tag": "чат-бот і пароль", "digit": 3,
+  {"type": "chat", "art": "chat", "icon": "💬", "title": "Таємний співрозмовник", "hints": ["Бот видає себе однаковими відповідями й надлюдською швидкістю.", "Подивись, на які людські питання «Оксана» відповіла тим самим шаблоном, і хто миттєво множить великі числа.", "Приклад: на «Яка погода?» і «Що ти їла?» — та сама фраза «Дякую за запитання!…» → це 2 докази. Третій — відповідь за 0,1 секунди."], "tag": "чат-бот і пароль", "digit": 3,
    "how": "📁 Брифінг. У чаті ферми пише «Оксана» й пропонує знижку. Чи це людина? Допитай її. Ознаки бота: однакові шаблонні відповіді, надлюдська швидкість, ухиляння від простих людських питань. І пам'ятай: служба підтримки НІКОЛИ не питає пароль.",
    "contact": {"name": "Оксана · підтримка", "sub": "онлайн", "ava": "👩"},
    "open": ["Вітаю! Я Оксана зі служби підтримки ферми 😊", "Сьогодні для вас знижка 90 % на мікрозелень!"],
@@ -63,7 +63,7 @@ mission = {
             "o": ["Не давати пароль і закрити чат", "Надіслати пароль — це ж підтримка", "Надіслати лише половину пароля", "Попросити ще більшу знижку"], "a": 0,
             "e": "Пароль не віддають нікому: служба підтримки ніколи його не питає."},
    "reward": "Цифра коду: 3 — стільки доказів видали бота"},
-  {"type": "board", "art": "pin", "icon": "📌", "title": "Перекладена провина", "tag": "хто відповідає", "digit": 1,
+  {"type": "board", "art": "pin", "icon": "📌", "title": "Перекладена провина", "hints": ["ШІ — інструмент. Хто натиснув кнопку, хто написав рекламу, а що зробила сама програма?", "Помилки в тексті й вигадки — це ШІ. Рішення «надіслати» і відмовки — людина. Обіцянки й попередження — компанія.", "Приклад: «Лист розіслали, не перечитавши» → перечитати мав Петро → нитка до «Менеджер Петро»."], "tag": "хто відповідає", "digit": 1,
    "how": "📁 Брифінг. Помилка в розсилці ферми! Усі кажуть: «Це ШІ винен». Але ШІ — інструмент, як калькулятор. Протягни нитки від кожного доказу до того, хто насправді за це відповідає.",
    "pins": [{"id": "ai", "label": "Грядка-3000", "sub": "ШІ-помічник", "icon": "🤖"},
             {"id": "man", "label": "Менеджер Петро", "sub": "натиснув «Надіслати»", "icon": "🧑‍💼"},
@@ -77,7 +77,7 @@ mission = {
    "final": {"q": "Хто відповідає за рішення, ухвалене з порадою ШІ?", "o": ["Людина, яка ухвалила рішення", "Лише програма, що дала пораду", "Ніхто, бо так вирішив комп'ютер", "Той, хто першим помітив помилку"], "a": 0,
              "e": "ШІ — інструмент. Перевіряти й відповідати за рішення завжди мусить людина."},
    "reward": "Цифра коду: 1 — за рішення відповідає одна людина, а не машина"},
-  {"type": "redact", "art": "marker", "icon": "🖍️", "title": "Цифровий двійник", "tag": "персональні дані", "digit": 5,
+  {"type": "redact", "art": "marker", "icon": "🖍️", "title": "Цифровий двійник", "hints": ["Персональні дані вказують саме на тебе.", "Замалюй ім'я, точну адресу, телефон, пошту й школу. Місто й саме прохання лишаються.", "Приклад: «вул. Садова, 7, кв. 12» → за цим тебе знайдуть → замалювати. «Львові» → велике місто, саме по собі не видає → лишити."], "tag": "персональні дані", "digit": 5,
    "how": "📁 Брифінг. Остап хоче попросити ШІ-помічника скласти план поливу. Але в повідомленні — забагато про нього самого: так ШІ збирає «цифрового двійника». Замалюй маркером усі персональні дані, а саме прохання лиши, щоб помічник зрозумів завдання.",
    "parts": ["Привіт! Мене звати ", ["Остап Коваль", 1], ". Я живу у ", ["Львові,", 0], " ", ["вул. Садова, 7, кв. 12", 1],
              ". Мій телефон ", ["+380 67 123 45 67", 1], ", пошта ", ["ostap.koval@ukr.net", 1], ". Вчуся в ", ["ліцеї № 3, 6-А клас", 1],
@@ -87,7 +87,7 @@ mission = {
    "okText": "Особисті дані сховано, а прохання помічник зрозумів!",
    "hintWrong": "Персональні дані вказують саме на тебе: ім'я, адреса, телефон, пошта, школа. Саме прохання не замальовуй.",
    "reward": "Цифра коду: 5 — стільки персональних даних сховано"},
-  {"type": "lupa", "art": "lens", "icon": "🔎", "title": "Фото-доказ", "tag": "діпфейк", "digit": 2, "scene": "mayor",
+  {"type": "lupa", "art": "lens", "icon": "🔎", "title": "Фото-доказ", "hints": ["Діпфейк видають дрібниці: руки, написи, тіні, годинник.", "Порахуй пальці, прочитай табличку, глянь, куди падає тінь і що показує годинник.", "Приклад: годинник показує 25:71 — такого часу не буває → слід ШІ."], "tag": "діпфейк", "digit": 2, "scene": "mayor",
    "how": "📁 Брифінг. У новинах — фото: мер тримає редиску завбільшки з кавун! Діпфейк видають дрібниці: зайві пальці, кракозябри замість літер, тінь не в той бік, неможливий час. З 2 серпня 2026 у ЄС діпфейк має дві позначки: видимий напис «створено ШІ» і машиночитну мітку у файлі. Знайди лупою щонайменше 3 сліди.",
    "spots": [{"id": "hand", "x": 528, "y": 238, "r": 38, "label": "Шість пальців на руці"},
              {"id": "sign", "x": 250, "y": 330, "r": 55, "label": "Кракозябри на табличці"},
@@ -102,7 +102,7 @@ mission = {
    "how": "📁 Брифінг. Маскобот сховався біля сейфа. Введіть 5 цифр зі смужки «Код сейфа» по порядку справ — і маска спаде! Три помилки поспіль — сейф блокується на 10 секунд.",
    "qs": [{"q": "Введіть код сейфа — 5 цифр зі справ по порядку", "re": "^\\s*" + CODE + "\\s*$", "hint": "Цифри видно в нагородах справ."}],
    "reward": "Сейф відчинено!"}],
- "finale": {"title": "🔓 Сейф відчинено! Маскобота викрито",
+ "finale": {"learned": ["ШІ — інструмент: він помиляється, тож відповідає за рішення людина.", "Бота видають шаблонні відповіді й надлюдська швидкість, а пароль не віддають нікому.", "Персональні дані не пишемо помічникам, а діпфейк шукаємо за дрібницями."], "reflect": "Що ти відчув, коли помилився?", "title": "🔓 Сейф відчинено! Маскобота викрито",
             "text": "Маскобот — звичайна програма компанії «ХайпТех». Бот ферми тепер пише «🤖 Я бот-помічник», а скасувати замовлення може лише людина. Пам'ятай: ШІ — інструмент, а перевіряє й відповідає людина."}}
 
 assert "".join(str(s["digit"]) for s in mission["stages"] if "digit" in s) == CODE
@@ -218,7 +218,7 @@ TYPES = r''' scale(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b
     fb.className="fb bad"; fb.textContent=(missed.length?"Не сховано персональних даних: "+missed.length+". ":"")+(extra.length?"Замальовано зайвих слів: "+extra.length+". ":"")+(S.hintWrong||""); });
   body.append(win); },
 
- lupa(S,i,body,fb){ const NS="http://www.w3.org/2000/svg", id="lps"+i, found=new Set(); let lx=400, ly=250, lastFind=Date.now(), hintB=null, qsOn=false;
+ lupa(S,i,body,fb){ const NS="http://www.w3.org/2000/svg", id="lps"+i, found=new Set(); let lx=400, ly=250, lastFind=Date.now(), hintB=null, qsOn=false, lpH=0;
   const ph=A.el("div",{class:"lp-ph",html:'<svg viewBox="0 0 800 500" tabindex="0" role="img" aria-label="Фото з новин. Рухай лупу мишею, пальцем або стрілками, Enter — позначити слід"><defs><clipPath id="'+id+'c"><circle r="60"/></clipPath></defs><g id="'+id+'">'+(SCENES[S.scene]||"")+'</g><g class="lp-marks"></g><g class="lp-lens"><g clip-path="url(#'+id+'c)"><rect x="-70" y="-70" width="140" height="140" fill="#bfe3ff"/><use href="#'+id+'"/></g><circle r="60" class="lp-ring"/><path d="M43 43 L82 82" class="lp-handle"/></g></svg>'});
   const svg=ph.querySelector("svg"), lens=svg.querySelector(".lp-lens"), use=lens.querySelector("use"), marks=svg.querySelector(".lp-marks");
   const cnt=A.el("b",{},"Знайдено 0 з "+S.spots.length), proto=A.el("ol",{class:"lp-pr-l"}), hs=A.el("div"), qbox=A.el("div");
@@ -236,9 +236,17 @@ TYPES = r''' scale(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b
   svg.addEventListener("click",e=>{ const p=pt(e); probe(p[0],p[1]); });
   svg.addEventListener("keydown",e=>{ const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key]; if(d){ e.preventDefault(); lx=Math.max(0,Math.min(800,lx+d[0])); ly=Math.max(0,Math.min(500,ly+d[1])); place(); } else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); probe(lx,ly); } });
   if(window.ResizeObserver) new ResizeObserver(place).observe(svg);
+  /* запасний спосіб без миші й зору: сітка зон 3×3 — кнопка наводить лупу на зону й шукає в ній слід */
+  const ZN=[["Ліворуч угорі","Угорі посередині","Праворуч угорі"],["Ліворуч посередині","У центрі","Праворуч посередині"],["Ліворуч унизу","Унизу посередині","Праворуч унизу"]];
+  const zg=A.el("div",{class:"lp-zones",role:"group","aria-label":"Зони фото"});
+  ZN.forEach((row,ry)=>row.forEach((nm,rx)=>{ const zb=A.el("button",{type:"button",class:"lp-z","aria-label":"Оглянути зону: "+nm.toLowerCase()},nm);
+    zb.addEventListener("click",()=>{ const x0=rx*800/3, y0=ry*500/3, x1=x0+800/3, y1=y0+500/3; const s=S.spots.find(s=>!found.has(s.id)&&s.x>=x0&&s.x<x1&&s.y>=y0&&s.y<y1);
+      lx=s?s.x:(x0+x1)/2; ly=s?s.y:(y0+y1)/2; place(); probe(lx,ly); });
+    zg.append(zb); }));
+  const zd=A.el("details",{class:"lp-zd"},A.el("summary",{},"⌨ Оглядати фото по зонах (без миші)"),zg);
   const tm=setInterval(()=>{ if(items[i].done){ clearInterval(tm); if(hintB) hintB.remove(); return; } if(cards[i].hidden){ lastFind=Date.now(); return; }
-    if(!hintB&&found.size<S.spots.length&&Date.now()-lastFind>40000){ hintB=A.el("button",{class:"btn ghost small",type:"button"},"💡 Підказка (+1 помилка)"); hs.append(hintB);
-      hintB.addEventListener("click",()=>{ const rest=S.spots.filter(s=>!found.has(s.id)).sort((a,b)=>Math.hypot(a.x-lx,a.y-ly)-Math.hypot(b.x-lx,b.y-ly)); if(!rest.length) return; miss(i,hintB,"підказка",null); const c=mark(rest[0],"lp-hint"); setTimeout(()=>c.remove(),1000); hintB.remove(); hintB=null; lastFind=Date.now(); }); } },1000);
+    if(!hintB&&found.size<S.spots.length&&Date.now()-lastFind>40000){ hintB=A.el("button",{class:"btn ghost small",type:"button"},lpH?"💡 Ще підказка на фото (XP етапу ×0,5)":"💡 Підказка на фото (безкоштовно)"); hs.append(hintB);
+      hintB.addEventListener("click",()=>{ const rest=S.spots.filter(s=>!found.has(s.id)).sort((a,b)=>Math.hypot(a.x-lx,a.y-ly)-Math.hypot(b.x-lx,b.y-ly)); if(!rest.length) return; if(lpH++) items[i].half=true; const c=mark(rest[0],"lp-hint"); setTimeout(()=>c.remove(),1000); hintB.remove(); hintB=null; lastFind=Date.now(); }); } },1000);
   function runQs(){ let k=0; const box=A.el("div",{class:"lp-qs"}); qbox.append(box);
     const show=()=>{ box.innerHTML=""; if(k>=S.qs.length){ finish(i,Math.max(0,1-0.25*items[i].err)); return; } const q=S.qs[k];
       const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь",placeholder:q.ph||""}), go=A.el("button",{class:"btn small",type:"button"},"Перевірити");
@@ -247,7 +255,7 @@ TYPES = r''' scale(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b
       go.addEventListener("click",chk); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk(); });
       box.append(A.el("div",{class:"muted"},"Питання "+(k+1)+" з "+S.qs.length),A.el("p",{class:"q"},q.q),A.el("div",{class:"row"},inp,go)); };
     show(); }
-  body.append(A.el("figure",{class:"lp"},A.el("figcaption",{class:"lp-cap"},A.el("b",{},S.channel||"📰 Новини міста"),A.el("small",{},S.when||"2 год тому")),ph),
+  body.append(A.el("figure",{class:"lp"},A.el("figcaption",{class:"lp-cap"},A.el("b",{},S.channel||"📰 Новини міста"),A.el("small",{},S.when||"2 год тому")),ph),zd,
     A.el("div",{class:"lp-pr"},A.el("div",{class:"lp-pr-h"},A.el("span",{},"🗂 Протокол доказів"),cnt),proto),hs,qbox); place(); },
 '''
 
@@ -294,8 +302,8 @@ MARK_CUR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
 CSS = (
  ".sc{display:grid;gap:10px}.sc-g{max-width:320px;width:100%;justify-self:center}.sc-g svg{display:block;width:100%}.sc-s0{fill:color-mix(in srgb,var(--class) 22%,var(--surface))}.sc-s1{fill:color-mix(in srgb,var(--class) 45%,var(--surface))}.sc-s2{fill:color-mix(in srgb,var(--class) 72%,var(--surface))}.sc-s{stroke:var(--surface);stroke-width:3}"
  ".sc-nd{fill:var(--ink);transform-box:view-box;transform-origin:120px 120px;transition:transform .3s ease}.sc-labs{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:800;font-size:13px;max-width:340px;width:100%;justify-self:center;margin-top:-6px}"
- ".sc-st{justify-self:center;max-width:360px;width:100%;text-align:center;padding:12px 14px;border-radius:14px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,#ffd43b 30%,var(--surface)) 0 12px,color-mix(in srgb,#ffd43b 18%,var(--surface)) 12px 24px);border:2px dashed color-mix(in srgb,#f59f00 60%,var(--line));box-shadow:0 4px 0 color-mix(in srgb,#f59f00 35%,transparent)}.sc-st p{margin:4px 0;font-weight:800;font-size:17px}.sc-brand{font:800 12px var(--f-mono);letter-spacing:.06em}"
- ".sc-zb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sc-z{padding:10px 4px;font-size:13px;white-space:normal;line-height:1.2;min-width:0}.sc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sc-col{display:grid;gap:4px;align-content:start;padding:6px;border-radius:10px;border:1px dashed var(--line);min-height:70px}.sc-col>b{font-size:12px;text-align:center}.sc-l{display:grid;gap:4px}.sc-l .chip.sc-tag{font-size:12px;line-height:1.25;padding:5px 7px;text-align:left;white-space:normal;border-radius:8px;width:100%}.chip.bad{border-color:var(--bad);background:var(--bad-bg)}"
+ ".sc-st{justify-self:center;max-width:360px;width:100%;text-align:center;padding:12px 14px;border-radius:14px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,#ffd43b 30%,var(--surface)) 0 12px,color-mix(in srgb,#ffd43b 18%,var(--surface)) 12px 24px);border:2px dashed color-mix(in srgb,#f59f00 60%,var(--line));box-shadow:0 4px 0 color-mix(in srgb,#f59f00 35%,transparent)}.sc-st p{margin:4px 0;font-weight:800;font-size:17px}.sc-brand{font:800 13px var(--f-mono);letter-spacing:.06em}"
+ ".sc-zb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sc-z{padding:10px 4px;font-size:13px;white-space:normal;line-height:1.2;min-width:0}.sc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sc-col{display:grid;gap:4px;align-content:start;padding:6px;border-radius:10px;border:1px dashed var(--line);min-height:70px}.sc-col>b{font-size:13px;text-align:center}.sc-l{display:grid;gap:4px}.sc-l .chip.sc-tag{font-size:12px;line-height:1.25;padding:5px 7px;text-align:left;white-space:normal;border-radius:8px;width:100%}.chip.bad{border-color:var(--bad);background:var(--bad-bg)}"
  ".ch{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--surface-2)}.ch-head{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}.ch-ava{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--class) 18%,var(--surface));font-size:20px}.ch-who{display:grid;line-height:1.2}.ch-who small{color:var(--ok)}.ch.locked .ch-who small{color:var(--muted)}"
  ".ch-log{display:flex;flex-direction:column;gap:6px;padding:12px;max-height:340px;overflow-y:auto}.cb{max-width:82%;padding:8px 12px;border-radius:16px;font:inherit;font-size:15px;line-height:1.35;text-align:left;border:2px solid transparent;position:relative;animation:cbin .25s ease-out}@keyframes cbin{from{opacity:0;transform:translateY(6px)}}"
  ".cb.bot{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px}.cb.me{align-self:flex-end;background:var(--class);color:#fff;border-bottom-right-radius:4px}button.cb{cursor:default}.ch.pick button.cb.bot{cursor:pointer;border-style:dashed;border-color:var(--line)}"
@@ -308,7 +316,7 @@ CSS = (
  ".bd-card{position:relative;display:grid;gap:2px;text-align:left;padding:14px 10px 9px;background:#fffdf5;color:#1b1e28;border:0;border-radius:3px;box-shadow:0 2px 5px #0005;font:inherit;font-size:14px;line-height:1.3;cursor:pointer;transform:rotate(-.8deg);transition:transform .15s,box-shadow .15s}.bd-card:nth-child(even){transform:rotate(.9deg)}"
  ".bd-card.sel{transform:translateY(-4px) scale(1.03);box-shadow:0 12px 22px #0006;outline:3px solid var(--class)}.bd-card.tied{outline:3px solid var(--tc,var(--warn))}.bd-pol.has{outline:3px solid var(--tc)}.bd-card.ok{outline:3px solid var(--ok)}.bd-card.bad{outline:3px solid var(--bad)}.bd-card:disabled{cursor:default;opacity:1}"
  ".bd-pin{position:absolute;z-index:3;top:-7px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8787,#c92a2a 70%);box-shadow:0 2px 3px #0006;touch-action:none}.bd-why{color:#b3261e;font-size:12px;font-weight:700}"
- ".bd-pol{position:relative;display:grid;justify-items:center;gap:2px;padding:14px 8px 10px;background:#fff;color:#1b1e28;border:0;border-radius:3px;box-shadow:0 3px 8px #0005;font:inherit;cursor:pointer;transform:rotate(1.5deg)}.bd-pol:nth-child(2){transform:rotate(-2deg)}.bd-ic{display:grid;place-items:center;width:100%;aspect-ratio:4/3;max-height:80px;background:#e9ecef;border-radius:2px;font-size:32px}.bd-pol b{font-size:13px;line-height:1.2;text-align:center}.bd-pol small{font-size:11px;color:#5c6375;text-align:center}"
+ ".bd-pol{position:relative;display:grid;justify-items:center;gap:2px;padding:14px 8px 10px;background:#fff;color:#1b1e28;border:0;border-radius:3px;box-shadow:0 3px 8px #0005;font:inherit;cursor:pointer;transform:rotate(1.5deg)}.bd-pol:nth-child(2){transform:rotate(-2deg)}.bd-ic{display:grid;place-items:center;width:100%;aspect-ratio:4/3;max-height:80px;background:#e9ecef;border-radius:2px;font-size:32px}.bd-pol b{font-size:13px;line-height:1.2;text-align:center}.lp-zd{margin:8px 0}.lp-zd summary{cursor:pointer;font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center}.lp-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lp-z{min-height:44px;padding:6px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);font:700 14px var(--f-body);cursor:pointer}.lp-z:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.bd-pol small{font-size:13px;color:var(--muted);text-align:center}"
  ".rd-box{display:grid;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line)}.rd-box.sent{display:none}.rd-msg{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);line-height:1.9;font-size:16px}"
  ".rd-w{all:unset;position:relative;cursor:url(\"" + MARK_CUR + "\") 3 24,pointer;border-radius:2px}.rd-w:focus-visible{outline:2px solid var(--class);outline-offset:1px}.rd-w::after{content:\"\";position:absolute;left:-2px;right:-2px;top:.1em;bottom:0;background:var(--ink);border-radius:2px;transform:scaleX(0);transform-origin:left center;transition:transform .25s ease}.rd-w.rd::after{transform:scaleX(1)}.rd-w.bad{outline:2px solid var(--bad);outline-offset:1px;background:var(--bad-bg)}.rd-bar{letter-spacing:-1px}"
  ".lp{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}.lp-cap{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;font-size:14px}.lp-cap small{color:var(--muted)}.lp-ph svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}.lp-ph svg:focus-visible{outline:3px solid var(--class);outline-offset:-3px}"

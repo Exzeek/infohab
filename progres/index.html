@@ -4,7 +4,7 @@
 
 <link rel="stylesheet" href="/site/fonts.css">
 <style>
-:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2255c;--ok:#2b8a3e}
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2255c;--ok:#276b2b}
 @media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a3a9b8;--line:#2c3040;--acc:#f06595;--ok:#69db7c}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:20px 14px 40px}h1{font:800 clamp(22px,4.5vw,32px)/1.15 Unbounded,sans-serif;margin:0 0 6px}
@@ -44,6 +44,6 @@ document.getElementById("clr").onclick=()=>{if(confirm("Очистити спи�
 <script>(function(){if(!window.XP)return;const o=XP.get(),t=o.t||0,L=XP.level(t),b=o.b||{},E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
  const w=XP.week(),wp=Math.round(100*w.have/w.need),WK=`<a class="wk${w.done?" ok":""}" href="${E(w.u)}"><span class="em">${w.e}</span><span><b>🗓️ Виклик тижня</b><br>${E(w.t)}<span class="bar"><i style="width:${wp}%"></i></span><small>${w.done?"✅ Виконано! +50 XP отримано":w.have+" з "+w.need+(w.need>5?" XP":"")+" · бонус +50 XP"}</small></span></a>`;
  if(!t&&!Object.keys(b).length){document.getElementById("xpb").insertAdjacentHTML("beforeend",WK);return}const p=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,st=XP.streak();
- document.getElementById("xpb").innerHTML=`<div class="top"><div class="lv">⭐ Рівень ${L.n}</div><div style="flex:1;min-width:180px"><div class="bar"><i style="width:${p}%"></i></div><small style="color:var(--mut)">${t} XP${L.to?` · до рівня ${L.n+1} ще ${L.to-t} XP`:" · найвищий рівень!"}${st>1?` · 🔥 найдовша серія: ${st} дн.`:""}</small></div></div>
+ document.getElementById("xpb").innerHTML=`<div class="top"><div class="lv">⭐ Рівень ${L.n}</div><div style="flex:1;min-width:180px"><div class="bar"><i style="width:${p}%"></i></div><small style="color:var(--mut)">${t} XP${L.to?` · до рівня ${L.n+1} ще ${L.to-t} XP`:" · найвищий рівень!"}${st>1?` · 🔥 найдовша серія: ${st} тиж.`:""}</small></div></div>
  ${WK}<div class="bd">${XP.badges.map(x=>`<div class="${b[x.id]?"":"no"}" title="${E(x.d)}"><span class="em">${x.e}</span><b>${E(x.n)}</b>${b[x.id]?"отримано":E(x.d)}</div>`).join("")}</div>`})();</script>
 </body></html>

@@ -47,8 +47,8 @@ CSS = ('<style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--
        'font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}'
        + ''.join(f'.uis.k{k}{{--u-c:{v[0]}}}' for k, v in KC.items()) +
        '.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}'
-       '.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}'
-       '.uis h3{font:800 12px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}'
+       '.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}'
+       '.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}'
        '.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}'
        '.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}'
        '.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}'
@@ -75,8 +75,9 @@ def block(i):
             bc.append(f'<a href="/{slug}/{sslug(r)}/">{E(("Розділ %s. " % r) if isinstance(r, int) else "")}{E(sn)}</a>')
     else:
         bc.append('<a href="/vse/">Усі матеріали</a>')
-    top = '<nav class="bc" aria-label="Навігація">' + ' › '.join(bc) + '</nav>'; nxh = ''
-    p.append(f'<h2>{E(m["name"])}</h2>')
+    # H1 — у видимій частині блоку (SEO-аудит: назва уроку має бути в H1), якщо на сторінці свого H1 немає
+    top = '<nav class="bc" aria-label="Навігація">' + ' › '.join(bc) + '</nav>' + ('' if HAS_H1.get(i) else f'<h1>{E(m["name"])}</h1>'); nxh = ''
+    if HAS_H1.get(i): p.append(f'<h2>{E(m["name"])}</h2>')
     p.append(f'<p>{E(m["desc"])}</p>')
     story = clean(L.get('story'))
     if story: p.append(f'<p>{E(story)}</p>')
@@ -134,6 +135,11 @@ def block(i):
     return ('<!--seobody-->' + CSS + '<section class="uis' + (f' k{ctx[0]["k"]}' if ctx and ctx[0]['k'] in KC else '') + '" aria-label="Про цей матеріал">' + top + nxh +
             '<details><summary>ℹ️ Про цей урок (для вчителя)</summary>' + ''.join(p) + '</details></section><!--/seobody-->')
 
+HAS_H1 = {}
+for i in os.listdir('a'):
+    f = f'a/{i}/index.html'
+    if os.path.isfile(f):
+        HAS_H1[i] = bool(re.search(r'<h1[\s>]', re.sub(r'<script[\s\S]*?</script>|<!--seobody-->.*?<!--/seobody-->', '', open(f, encoding='utf8').read(), flags=re.S)))
 n = skip = 0
 for i in sorted(os.listdir('a')):
     f = f'a/{i}/index.html'

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>КіберЩит</title>
+<title>КіберЩит — онлайн-тренажер з кібербезпеки для 5, 6 і 8 класу</title>
 <meta name="description" content="КіберЩит у браузері: розпізнай фішинг у SMS, листах, QR-кодах і дзвінках з підробленим голосом; перевір, за скільки зламають пароль, увімкни 2FA і ключ…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/kibershchyt/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="КіберЩит — симулятор кібербезпеки"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="КіберЩит — онлайн-тренажер з кібербезпеки для 5, 6 і 8 класу"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#c2255c;--ok:#2b8a3e;--bad:#e03131}@media (prefers-color-scheme:dark){:root{--acc:#f06595}}
+:root{--acc:#c2255c;--ok:#276b2b;--bad:#e03131}@media (prefers-color-scheme:dark){:root{--acc:#f06595}}
 .kw{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;padding:12px;align-items:start}
 @media (max-width:900px){.kw{grid-template-columns:1fr}}
 .dev{background:#1b1e28;border-radius:34px;padding:14px 12px;box-shadow:0 10px 30px #0003}
 .dev.pc{border-radius:16px;padding:10px}
 .scrn{background:var(--surface);border-radius:22px;overflow:hidden;min-height:520px;display:flex;flex-direction:column;color:var(--ink)}
 .dev.pc .scrn{border-radius:8px;min-height:440px}
-.sbar{display:flex;justify-content:space-between;padding:6px 16px;font:800 12px var(--f-body);color:var(--muted)}
+.sbar{display:flex;justify-content:space-between;padding:6px 16px;font:800 13px var(--f-body);color:var(--muted)}
 .app{flex:1;display:flex;flex-direction:column;min-height:0}
 .ab{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font:600 13px var(--f-mono)}
 .ab .url{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -34,7 +34,7 @@
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font:800 13px var(--f-body);cursor:pointer}.tabs button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}.tabs button.ok::after{content:" ✓";color:#2b8a3e}
 .res{border-radius:12px;padding:10px 12px;font-weight:700}.res.ok{background:#d3f9d8;color:#1b4332}.res.bad{background:#ffe3e3;color:#7d1a1a}.res.info{background:var(--bg)}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
-.tg small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.tg small{display:block;color:var(--muted);font-weight:600;font-size:13px}
 .sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:99px;background:#ced4da;transition:.2s;cursor:pointer}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#2b8a3e}.sw input:checked+i::after{left:23px}
 .pw{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}
 .pw input{font:15px var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;max-width:none}
@@ -42,18 +42,18 @@
 .ct{font:800 13px var(--f-body)}
 .btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 10px;font:700 13px var(--f-body);cursor:pointer}.btns button.pri{background:var(--acc);color:#fff;border-color:transparent}
 .post{border:1px solid var(--line);border-radius:12px;overflow:hidden}.post .ph{height:120px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#a5d8ff,#d0bfff);position:relative}
-.post .ph .geo{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font:700 12px var(--f-body);border-radius:99px;padding:3px 8px}
+.post .ph .geo{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font:700 13px var(--f-body);border-radius:99px;padding:3px 8px}
 .post .cap{padding:8px 10px;font-size:13px}
 .leak{outline:3px solid #e03131;border-radius:6px}
-.files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.files div{text-align:center;font:700 12px var(--f-body);display:grid;gap:4px}.files div span{font-size:36px}
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.files div{text-align:center;font:700 13px var(--f-body);display:grid;gap:4px}.files div span{font-size:36px}
 .ransom{background:#c92a2a;color:#fff;border-radius:12px;padding:14px;font:800 15px/1.4 var(--f-body);display:grid;gap:6px}
 .bot{font:13px/1.5 var(--f-mono);background:#14171f;color:#d7dae0;border-radius:10px;padding:8px 10px;min-height:44px}
-.irt{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.irt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 12px var(--f-body);cursor:pointer}.irt button.cur{background:var(--acc,#c2255c);color:#fff;border-color:transparent}
-.irlog{font:12px/1.55 var(--f-mono,monospace);background:#0b0d12;color:#c9d1d9;border-radius:10px;padding:8px;max-height:300px;overflow:auto}.irlog b{color:#ffd43b;font-weight:600}
-.irtb{width:100%;border-collapse:collapse;font-size:12px}.irtb td,.irtb th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}.irtb small{color:var(--muted);display:block;font-size:10.5px;word-break:break-all}.irtb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:3px 7px;font:700 11px var(--f-body);cursor:pointer}
+.irt{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.irt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 13px var(--f-body);cursor:pointer}.irt button.cur{background:var(--acc,#c2255c);color:#fff;border-color:transparent}
+.irlog{font:13px/1.55 var(--f-mono,monospace);background:#0b0d12;color:#c9d1d9;border-radius:10px;padding:8px;max-height:300px;overflow:auto}.irlog b{color:#ffd43b;font-weight:600}
+.irtb{width:100%;border-collapse:collapse;font-size:13px}.irtb td,.irtb th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}.irtb small{color:var(--muted);display:block;font-size:10.5px;word-break:break-all}.irtb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:3px 7px;font:700 13px var(--f-body);cursor:pointer}
 .irf{display:grid;gap:6px;margin-top:6px}.irf input,.irf select{font:600 13px var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
-<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/03570b286f9c.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"><div class="kw"><div class="dev" id="dev"><div class="scrn"><div class="sbar"><span id="clock">9:41</span><span>📶 🔋 87%</span></div><div class="app" id="screen"></div></div></div><div class="side" id="side"></div></div></main>
 <script src="../kit.js"></script>
 <script>
@@ -302,4 +302,4 @@ SETS.fish6s={name:"🎓 Семестр: безпека в спілкуванні
 /* SEM END */
 KIT.start({id:"kibershchyt",title:"КіберЩит",sub:"фішинг · паролі · приватність · захист ПК",cls:7,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);draw()}});
 </script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">КіберЩит — онлайн-тренажер з кібербезпеки для 5, 6 і 8 класу</h1><p>Фішинг у SMS, листах, QR-кодах і дзвінках-діпфейках, надійні паролі, двофакторна автентифікація, ключі доступу, приватність у соцмережах і захист від програм-вимагачів.</p><p><b>Що всередині:</b> Кібербезпека: фішинг у SMS, листах, QR і дзвінках-діпфейках; паролі, 2FA, ключі доступу; приватність соцмережі; захист від програм-вимагачів.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 5, 6, 8 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Учні шукають ознаки шахрайства в реалістичних, але безпечних прикладах; наприкінці — правила, які клас записує собі. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/kibershchyt/?set=fishing">Пастки в мережі: фішинг і шахраї</a> <small>· 5 кл · код 6120</small></li><li><a href="/seredovyshcha/kibershchyt/?set=paroli">Паролі, 2FA і ключі доступу</a> <small>· 6 кл · код 6121</small></li><li><a href="/seredovyshcha/kibershchyt/?set=profil">Приватність у соцмережі</a> <small>· 6 кл · код 6122</small></li><li><a href="/seredovyshcha/kibershchyt/?set=zahyst">Захист ПК від програм-вимагачів</a> <small>· 8 кл · код 8126</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

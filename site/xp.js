@@ -11,7 +11,15 @@
  /* рівні: скільки XP треба для кожного наступного */
  var LV=[0,40,100,180,280,400,550,730,940,1180,1450,1750,2100,2500,3000];
  function level(t){var i=0;while(i<LV.length-1&&t>=LV[i+1])i++;return{n:i+1,from:LV[i],to:LV[i+1]||null}}
- function streak(o){var D=o.days||[],s=0,best=0,prev=null;D.slice().sort().forEach(function(x){var t=Date.parse(x+"T12:00:00");s=prev!==null&&Math.round((t-prev)/864e5)===1?s+1:1;prev=t;if(s>best)best=s});return best}
+ /* серія — ТИЖНІ з роботою, не дні (інформатика 1–2 рази на тиждень): тиждень без роботи «заморожується»
+    не частіше 1 разу на 4 тижні, а тижні канікул серію не рвуть */
+ function mon(t){var d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
+ function hol(d){var m=d.getMonth()+1,x=d.getDate();return m>=6&&m<=8||m===12&&x>=22||m===1&&x<=12||m===10&&x>=25||m===11&&x<=3||m===3&&x>=22&&x<=31}
+ function streak(o){var W={};(o.days||[]).forEach(function(x){W[+mon(Date.parse(x+"T12:00:00"))]=1});var ks=Object.keys(W).map(Number).sort();if(!ks.length)return 0;
+  var s=1,best=1,lastFreeze=-1e9,k=0;for(var i=1;i<ks.length;i++){var gap=Math.round((ks[i]-ks[i-1])/6048e5),ok=gap===1;
+   if(!ok){var idle=0;for(var j=1;j<gap;j++){var dd=new Date(ks[i-1]+j*6048e5);if(!hol(dd))idle++}
+    if(idle===0)ok=true;else if(idle===1&&i-lastFreeze>=4){ok=true;lastFreeze=i}}
+   s=ok?s+1:1;if(s>best)best=s}return best}
  var S=function(o,id){return(o.src||{})[id]||0};
  var BADGES=[
   {id:"start",e:"🌱",n:"Перший крок",d:"Отримай перші XP",t:function(o){return(o.t||0)>0}},
@@ -20,8 +28,8 @@
   {id:"xp1000",e:"👑",n:"Тисячник",d:"Набери 1000 XP",t:function(o){return(o.t||0)>=1000}},
   {id:"explorer",e:"🧭",n:"Дослідник",d:"Отримай XP у 5 різних середовищах чи іграх",t:function(o){return Object.keys(o.src||{}).length>=5}},
   {id:"perfect",e:"💎",n:"Без помилок",d:"Пройди набір чи рівень на ⭐⭐⭐ без жодної помилки",t:function(o){return!!(o.f&&o.f.perfect)}},
-  {id:"fast",e:"⚡",n:"Блискавка",d:"Виконай увесь набір у межах норми часу",t:function(o){return!!(o.f&&o.f.fast)}},
-  {id:"streak3",e:"🔥",n:"Три дні поспіль",d:"Працюй на сайті 3 дні поспіль",t:function(o){return streak(o)>=3}},
+  {id:"fix",e:"🛠️",n:"Сам виправив",d:"Знайди свою помилку й виправ її без пропусків і підказок",t:function(o){return!!(o.f&&o.f.fix)}},
+  {id:"streak3",e:"🔥",n:"Три тижні поспіль",d:"Працюй на сайті 3 тижні поспіль (1 пропущений тиждень на місяць і канікули не рахуються)",t:function(o){return streak(o)>=3}},
   {id:"kosmos",e:"🛰️",n:"Диспетчер Марса",d:"100 XP у Космодиспетчері",t:function(o){return S(o,"kosmos")>=100}},
   {id:"fortetsia",e:"🛡️",n:"Кібер-страж",d:"100 XP у Кібер-фортеці",t:function(o){return S(o,"fortetsia")>=100}},
   {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
@@ -65,7 +73,7 @@
  function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="bd">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
  function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0;amt=Math.max(0,Math.round(amt));
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
-   o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-60)}
+   o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-120)}
   if(add&&src!=="week"){var w=week(o);if(!w.done&&w.have>=w.need){o.wk=o.wk||{};o.wk[w.id]=Date.now();o.t+=50;add+=50;o.log=o.log.concat([[Date.now(),50,"week"]]);setTimeout(function(){toastMsg("🗓️ Виклик тижня виконано! +50 XP")},2600)}}
   if(flags){o.f=o.f||{};Object.keys(flags).forEach(function(f){if(flags[f])o.f[f]=1})}
   var nb=check(o);sv(o);if(add||nb.length){toast(add,nb);report(o)}return add}

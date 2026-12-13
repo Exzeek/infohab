@@ -51,6 +51,10 @@ for i in sorted(os.listdir('a')):
 OVR={'64SZxGV7eRipMZJuDjTJNj':'Справа про зниклу презентацію — квест, інформатика 6 клас','Jq8sRzY3mKcW5vT2nXe7Pd':'ШІ-детективи: справа про бота в масці — квест, інформатика 6 клас'}
 for i,t in OVR.items():
   if i in out: out[i]['title']=t
+OVRD={'64SZxGV7eRipMZJuDjTJNj':('Справа про зниклу презентацію','Квест для 6 класу про презентації: структура слайда, шрифти, фото, колонтитули й клавіші показу. 5 станцій, код сейфа, командна гра без реєстрації.'),
+      'Jq8sRzY3mKcW5vT2nXe7Pd':('Квест «ШІ-детективи»: справа про бота в масці','Квест «ШІ-детективи» для 6 класу: чат-боти, діпфейки, персональні дані й відповідальність за рішення ШІ. 5 справ, код сейфа, командна гра без реєстрації.')}
+for i,(nm,d) in OVRD.items():
+  if i in out: out[i]['name']=nm; out[i]['desc']=d
 import collections
 cnt=collections.Counter(v['title'] for v in out.values())
 for i,v in out.items():

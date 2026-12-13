@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Алгоритми сортування — тренажер бульбашкою, вибором, вставками онлайн</title>
+<title>Алгоритми сортування — онлайн-тренажер для 8–9 класу</title>
 <meta name="description" content="Тренажер алгоритмів сортування для 8–9 класу: виконай сортування бульбашкою, вибором і вставками власноруч, крок за кроком, з лічильником порівнянь і…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/sortuvannia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Алгоритми сортування — тренажер"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Алгоритми сортування — онлайн-тренажер для 8–9 класу"><meta property="og:locale" content="uk_UA">
 
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
@@ -19,7 +19,7 @@
 .bars{display:flex;align-items:flex-end;gap:8px;height:230px;padding:10px 4px 0;justify-content:center}
 .bar{flex:1;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;user-select:none}
 .bar i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--acc) 55%,var(--surface));transition:height .25s,background .2s,transform .2s}
-.bar b{font:700 16px var(--f-mono)}.bar small{font:12px var(--f-mono);color:var(--muted)}
+.bar b{font:700 16px var(--f-mono)}.bar small{font:13px var(--f-mono);color:var(--muted)}
 .bar.sel i{background:#f59f00;transform:translateY(-6px)}
 .bar.done i{background:var(--ok)}
 .bar.cmp i{outline:3px solid #7048e8;outline-offset:2px}
@@ -35,7 +35,7 @@
 .pred{display:grid;gap:8px}.pred label{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
 .pred input{width:90px;font:16px var(--f-mono);padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 table.cmp{border-collapse:collapse;font:14px var(--f-mono);width:100%}table.cmp td,table.cmp th{border:1px solid var(--line);padding:6px 8px;text-align:center}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/3c6a1965cc42.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"><div class="sw">
  <div class="algs" id="algs"></div>
  <div class="box"><div class="rule" id="rule"></div></div>
@@ -130,4 +130,4 @@ const SETS={
 };
 KIT.start({id:"sortuvannia",title:"Алгоритми сортування",sub:"крок за кроком",cls:9,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);S=d||{set:k,cur:"a",err:0,runs:{bubble:init(DATA.a),select:init(DATA.a),insert:init(DATA.a)}};S.set=k;alg="bubble";msg("");draw();if(!d)save()}});
 </script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">Алгоритми сортування — онлайн-тренажер для 8–9 класу</h1><p>Сортування бульбашкою, вибором і вставками на стовпчиках: учень сам робить кожен обмін, а лічильник показує кількість порівнянь і перестановок.</p><p><b>Що всередині:</b> Бульбашка, вибір і вставки власноруч.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 8–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Порівняйте з класом, скільки кроків знадобилося різним алгоритмам на тих самих даних, — це природний вступ до складності алгоритмів. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/sortuvannia/?set=k8">Бульбашка й вибір</a> <small>· 8 кл · код 8108</small></li><li><a href="/seredovyshcha/sortuvannia/?set=k9">Три алгоритми</a> <small>· 9 кл · код 9109</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

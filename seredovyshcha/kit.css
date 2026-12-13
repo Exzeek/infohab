@@ -9,7 +9,7 @@ a{color:var(--acc)}
 button{font:inherit;cursor:pointer}
 .k-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .k-top .home{font-weight:800;text-decoration:none;color:var(--muted);font-size:14px}
-.k-top h1{font:800 20px/1.1 var(--f-display);margin:0;color:var(--acc)}
+.k-top .k-h1{font:800 20px/1.1 var(--f-display);margin:0;color:var(--acc)}
 .k-top .sub{color:var(--muted);font-size:14px}
 .k-top .sp{flex:1}
 .k-top select{font:600 14px var(--f-body);padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:320px}
@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer}
  .k-side.min .k-tasks,.k-side.min .story,.k-side.min .k-prog{display:none}
  .k-side.min .k-act,.k-side.min .k-res{display:none}
  .k-side.min{max-height:none}.k-side h2{cursor:pointer;padding:10px 14px}
- .k-top{padding:6px 10px;gap:6px}.k-top .sub:not(label){display:none}.k-top h1{font-size:16px}
+ .k-top{padding:6px 10px;gap:6px}.k-top .sub:not(label){display:none}.k-top .k-h1{font-size:16px}
  #uSpeak{bottom:62px!important}
  html.kbd-open .k-top,html.kbd-open .k-side,html.kbd-open #uSpeak,html.kbd-open #s2pc{display:none!important}
  .k-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--ink);font-size:13px}
@@ -86,7 +86,7 @@ dialog.k-sets::backdrop{background:#0007}
 @media (max-width:860px){.k-top .k-allsets{font-size:13px;padding:5px 10px}}
 
 /* вбудовано в урок (?embed=1): лише середовище й завдання */
-html.k-embed .k-top .home,html.k-embed .k-top label,html.k-embed #kAll,html.k-embed #kSetLine{display:none!important}html.k-embed .k-top{padding:6px 12px}html.k-embed .k-top h1{font-size:16px}
+html.k-embed .k-top .home,html.k-embed .k-top label,html.k-embed #kAll,html.k-embed #kSetLine{display:none!important}html.k-embed .k-top{padding:6px 12px}html.k-embed .k-top .k-h1{font-size:16px}
 html.k-embed .k-side:not(.min){max-height:40vh}
 
 .k-tasks li.skip .tx{opacity:.55;text-decoration:line-through}.k-tasks li.skip .n{border-style:dashed}.kskip{display:block;margin-top:6px;border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 8px;font:700 12px var(--f-body,system-ui);cursor:pointer}.kskip[hidden]{display:none}

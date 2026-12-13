@@ -12,7 +12,7 @@ C = json.load(open(ROOT + '/tools/data/codes.json'))
 CODES = [*range(2104, 2112), *range(3104, 3114), *range(4104, 4110)]
 
 ROOTCSS = '''<style>
-:root{--c:%s;--c2:color-mix(in srgb,var(--c) 16%%,#fff);--ink:#18202f;--muted:#5b6578;--bg:#f4f6fb;--card:#fff;--surface-2:#e9edf5;--line:#dfe4ee;--ok:#2e7d32;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff5f5;--send:#ffb020;--send-ink:#1d1d24;--r:18px}
+:root{--c:%s;--c2:color-mix(in srgb,var(--c) 16%%,#fff);--ink:#18202f;--muted:#5b6578;--bg:#f4f6fb;--card:#fff;--surface-2:#e9edf5;--line:#dfe4ee;--ok:#276b2b;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff5f5;--send:#ffb020;--send-ink:#1d1d24;--r:18px}
 @media (prefers-color-scheme:dark){:root{--c:%s;--c2:color-mix(in srgb,var(--c) 22%%,#fff);--ink:#e8ecf4;--muted:#9aa4b6;--bg:#11141b;--card:#1a1f2a;--surface-2:#232a38;--line:#2b3242;--okbg:#17321f;--badbg:#3a1a1a}}
 '''
 EXTRA = '''/*ih*/.wrap{padding:14px 16px 96px}.head{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--r);padding:12px 16px 14px;margin:4px 0 10px}

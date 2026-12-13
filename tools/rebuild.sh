@@ -37,6 +37,10 @@ python3 /home/claude/infohab/tools/ktp_data.py >/dev/null && python3 /home/claud
 python3 /home/claude/infohab/tools/landing_pages.py
 python3 /home/claude/infohab/tools/seo_fix.py
 python3 /home/claude/infohab/tools/stats_apply.py
+# дизайн-система: --ok і --c-text (DESIGN.md)
+python3 /home/claude/infohab/tools/env_seo.py
+python3 /home/claude/infohab/tools/ds_apply.py
+python3 /home/claude/infohab/tools/og_pages.py
 # дати в sitemap — після всіх кроків, що змінюють сторінки з sitemap (seo_fix, stats_apply), інакше вони щоразу «сьогодні»
 python3 /home/claude/infohab/tools/sitemap_lastmod.py
 # останнім: canonical на саму сторінку + опис для пошуку там, де їх немає (Search Console, 3.12.2026)

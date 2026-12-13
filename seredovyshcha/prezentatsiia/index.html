@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ПрезентаціяЛаб</title>
+<title>ПрезентаціяЛаб — онлайн-редактор презентацій для 6–9 класу</title>
 <meta name="description" content="Редактор презентацій у браузері, схожий на PowerPoint: нова презентація, відкриття й збереження .pptx, теми й фон, шрифти, фото з комп&#x27;ютера, фігури з…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/prezentatsiia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="ПрезентаціяЛаб — редактор презентацій для уроку"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="ПрезентаціяЛаб — онлайн-редактор презентацій для 6–9 класу"><meta property="og:locale" content="uk_UA">
 
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
@@ -27,8 +27,8 @@
 .tb .sep{width:1px;height:26px;background:var(--line);margin:0 2px}
 .thumbs{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
 .th{position:relative;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:var(--surface);padding:3px}
-.th.cur{border-color:var(--acc)}.th b{position:absolute;left:-2px;top:-2px;background:var(--acc);color:#fff;font:800 11px var(--f-body);border-radius:8px 0 8px 0;padding:1px 6px;z-index:2}
-.th .slide{pointer-events:none}.th i{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:11px;background:#0007;color:#fff;border-radius:6px;padding:0 4px;z-index:2}
+.th.cur{border-color:var(--acc)}.th b{position:absolute;left:-2px;top:-2px;background:var(--acc);color:#fff;font:800 13px var(--f-body);border-radius:8px 0 8px 0;padding:1px 6px;z-index:2}
+.th .slide{pointer-events:none}.th i{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:13px;background:#0007;color:#fff;border-radius:6px;padding:0 4px;z-index:2}
 .stage{display:flex;flex-direction:column;gap:8px;min-width:0}
 .slide{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;container-type:inline-size;box-shadow:0 2px 10px #0002}
 /* слайд не вище за екран: панель властивостей («Анімація», «Порядок») під ним завжди видно */
@@ -65,7 +65,7 @@
 .tr-fade{animation:t-fade .7s}.tr-push{animation:t-push .6s}.tr-zoom{animation:t-zoom .6s}
 @media (prefers-reduced-motion:reduce){.an-fade,.an-fly,.an-zoom,.tr-fade,.tr-push,.tr-zoom{animation:none}}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.thumbs{flex-direction:row;overflow-x:auto}.th{min-width:110px}.notes{grid-column:1}}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7668076cc8af.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="pl">
  <div class="fbar">
@@ -364,4 +364,4 @@ KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"реда
  if(d){P=d;$("#fName").value=d.fname||"Презентація1";fst=d.fst||{saved:false,savedName:"",opened:false};delete P.fname;delete P.fst}else{$("#fName").value=SETS[k].start?"Наша мікроферма":"Презентація1";fst={saved:false,savedName:"",opened:false};const st=SETS[k].start;P=st?st():{theme:"light",slides:[]};if(!st){uid=1;P.slides=[slide("title")]}}
  uid=Math.max(uid,...P.slides.flatMap(s=>[s.id,...s.els.map(e=>e.id)]).map(x=>+String(x).slice(1)||0))+1;cur=0;sel=null;$("#lint").hidden=true;draw()}});
 </script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">ПрезентаціяЛаб — онлайн-редактор презентацій для 6–9 класу</h1><p>Редактор, схожий на PowerPoint: теми й фон, шрифти, фото, фігури з текстом, діаграми, переходи, анімація, нотатки доповідача й показ на весь екран, збереження у .pptx.</p><p><b>Що всередині:</b> Як PowerPoint: нова презентація, відкриття й збереження .pptx, теми й фон, шрифти, власні фото, фігури з текстом, діаграми, переходи, анімація, нотатки й показ.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 6–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Учні готують коротку презентацію за завданням набору й показують її з нотатками; оцінку за чек-листом видно в Пульті. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/prezentatsiia/?set=vilna">Вільна презентація з нуля (13 завдань)</a> <small>· 6 кл · код 6118</small></li><li><a href="/seredovyshcha/prezentatsiia/?set=proekt">Захист проєкту</a> <small>· 8 кл · код 6119</small></li><li><a href="/seredovyshcha/prezentatsiia/?set=t1">Т1. Цікава презентація</a> <small>· 6 кл · код 6110</small></li><li><a href="/seredovyshcha/prezentatsiia/?set=t2">Т2. Переходи та анімація</a> <small>· 6 кл · код 6111</small></li><li><a href="/seredovyshcha/prezentatsiia/?set=t34">Т3–Т4. Звук, відео й діаграми</a> <small>· 6 кл · код 6112</small></li><li><a href="/seredovyshcha/prezentatsiia/?set=t5">Т5. Перевір і виправ</a> <small>· 6 кл · код 6113</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>РозумЛаб</title>
+<title>РозумЛаб — онлайн-тренажер розумних пристроїв і ШІ для 9 класу</title>
 <meta name="description" content="РозумЛаб у браузері: правила «якщо датчик — то дія» і доба розумного класу на графіку (зворотний зв&#x27;язок, енергія); мікроконтролер ESP32 з датчиками…">
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/rozum/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="РозумЛаб — розумні пристрої й ШІ"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="РозумЛаб — онлайн-тренажер розумних пристроїв і ШІ для 9 класу"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
@@ -12,7 +12,7 @@
 .two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}@media (max-width:980px){.two{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;min-width:0}
 .card h3{margin:0;font:800 16px var(--f-display);display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card h3 small{font:700 12px var(--f-body);color:var(--muted)}
+.card h3 small{font:700 13px var(--f-body);color:var(--muted)}
 svg.ch{display:block;width:100%;height:auto}
 svg text{font-family:var(--f-body)}
 .btn{border:0;border-radius:12px;padding:10px 14px;font:800 14px var(--f-body);cursor:pointer;background:var(--acc);color:#fff}
@@ -32,17 +32,17 @@ input[type=range]{width:100%}
 .parts{display:flex;gap:6px;flex-wrap:wrap}.parts button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 9px;font:700 13px var(--f-body);cursor:pointer}.parts button.hand{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}.parts button.used{opacity:.55}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .it{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;gap:4px;font-size:12.5px;background:var(--bg)}
-.it b{font-size:14px}.it select{font:700 12px var(--f-body);padding:3px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:none}
+.it b{font-size:14px}.it select{font:700 13px var(--f-body);padding:3px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:none}
 .it.wrong{border-color:#e03131;background:#fff5f5;color:#1b1e28}.it.right{border-color:#2b8a3e}
 .chat{display:grid;gap:8px}.bub{background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:14px}
 .bub label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.bub.f{border-color:#e03131}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
-.tg small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.tg small{display:block;color:var(--muted);font-weight:600;font-size:13px}
 .tg select,.tg input[type=time]{font:700 13px var(--f-body);padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:none;width:auto}
 .sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:99px;background:#ced4da;transition:.2s;cursor:pointer}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:#2b8a3e}.sw input:checked+i::after{left:23px}
 .sl{display:grid;gap:2px;font-size:13px;font-weight:700}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
-<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/5f79b80a2873.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"><div class="rw" id="view"></div></main>
 <script src="../kit.js"></script>
 <script>
@@ -255,4 +255,4 @@ SETS.sem9r={name:"🎓 Семестр: розумна кав'ярня «Байт
 /* SEM END */
 KIT.start({id:"rozum",title:"РозумЛаб",sub:"розумні пристрої · ESP32 · ШІ · здоров'я",cls:9,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh();hand=null;draw()}});
 </script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">РозумЛаб — онлайн-тренажер розумних пристроїв і ШІ для 9 класу</h1><p>Правила «якщо датчик — то дія» й доба розумного класу на графіку, мікроконтролер ESP32 з датчиками, машинне навчання, упередженість і «галюцинації» ШІ, цифрове здоров&#x27;я.</p><p><b>Що всередині:</b> Розумні пристрої й ШІ: правила «якщо — то» і доба розумного класу на графіку, мікроконтролер ESP32, машинне навчання, упередженість і галюцинації ШІ, цифрове здоров&#x27;я.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Учні складають правила керування, запускають симуляцію доби й порівнюють витрати енергії та комфорт. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/rozum/?set=kontur">Т1. Моніторинг і керування</a> <small>· 9 кл · код 9117</small></li><li><a href="/seredovyshcha/rozum/?set=mk">Т2. Мікроконтролер ESP32</a> <small>· 9 кл · код 9118</small></li><li><a href="/seredovyshcha/rozum/?set=ai">Т3. Навчи робота-сортувальника</a> <small>· 9 кл · код 9119</small></li><li><a href="/seredovyshcha/rozum/?set=zdorovia">Т4. Цифрові пристрої та здоров&#x27;я</a> <small>· 9 кл · код 9120</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

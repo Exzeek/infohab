@@ -331,7 +331,7 @@ function go(p){if(phase==="fight"&&sim&&!sim.over){if(!confirm("Зупинити
 function cleanup(){if(!sim)return;sim.proj.forEach(p=>arena.remove(p.m));sim=null;arena.clear();arena.visible=false;show.visible=true;refreshShow()}
 $$(".st").forEach(b=>b.onclick=()=>go(b.dataset.p));
 function drawBuild(){const b=D.bot;$("#nm").value=b.name;
- const opt=(el,M,cur,f)=>{$(el).innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}<small class="note" style="display:block;font-size:11px">${v.d}</small></button>`).join("");$$(el+" [data-k]").forEach(x=>x.onclick=()=>{touch();f(x.dataset.k);drawBuild();refreshShow();save();chk()})};
+ const opt=(el,M,cur,f)=>{$(el).innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}<small class="note" style="display:block;font-size:13px">${v.d}</small></button>`).join("");$$(el+" [data-k]").forEach(x=>x.onclick=()=>{touch();f(x.dataset.k);drawBuild();refreshShow();save();chk()})};
  opt("#chs",CHASSIS,b.chassis,k=>b.chassis=k);opt("#wpn",WEAPONS,b.weapon,k=>b.weapon=k);opt("#abl",ABIL,b.abl,k=>b.abl=k);
  $("#cols").innerHTML=COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${c===b.color}" aria-label="колір"></button>`).join("");$$("#cols [data-c]").forEach(x=>x.onclick=()=>{b.color=x.dataset.c;drawBuild();refreshShow();save()});
  const u=used();$("#budget").innerHTML=`Очки: <b>${BUDGET-u}</b> з ${BUDGET} вільні`;

@@ -1,7 +1,7 @@
 """Спільні токени дизайну «Інфо-хаб» для згенерованих сторінок (теми, /tema/).
 Старі назви змінних (--fg, --mut, --card, --acc) лишаються як псевдоніми."""
 KC={2:('#d9480f','#ff922b'),3:('#1e8fd6','#5ab6f0'),4:('#7a4fd8','#a98af0'),5:('#c2255c','#f06595'),6:('#2f9e4f','#5cc77a'),7:('#3b5bdb','#7c94ff'),8:('#e0661b','#f59152'),9:('#0f8a8a','#3cc0bf'),10:('#5f3dc4','#b197fc')}
-BASE='''<style>:root{--bg:#f4f6fb;--surface:#fff;--surface-2:#e9edf5;--ink:#18202f;--muted:#5b6578;--line:#dfe4ee;--accent:#2f5bea;--c:var(--accent);--send:#ffb020;--ok:#2e7d32;
+BASE='''<style>:root{--bg:#f4f6fb;--surface:#fff;--surface-2:#e9edf5;--ink:#18202f;--muted:#5b6578;--line:#dfe4ee;--accent:#2f5bea;--c:var(--accent);--send:#ffb020;--ok:#276b2b;
 --fg:var(--ink);--mut:var(--muted);--card:var(--surface);--acc:var(--c)}
 @media(prefers-color-scheme:dark){:root{--bg:#11141b;--surface:#1a1f2a;--surface-2:#232a38;--ink:#e8ecf4;--muted:#9aa4b6;--line:#2b3242;--accent:#7d9bff;--ok:#5cc77a}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}main{max-width:1040px;margin:auto;padding:14px 16px 48px}

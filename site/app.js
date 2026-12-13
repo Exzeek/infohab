@@ -86,7 +86,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 
 /* 🛠 «Зроби сам»: справжнє середовище теми прямо в місії уроку (див. /site/zrobysam.js) */
 (function(){if(!/^\/a\/[^\/]+\/$/.test(location.pathname)||window.self!==window.top)return;
- var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=3";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=8";document.body.appendChild(r)};
+ var ga=function(){if(document.getElementById("atS")||!document.querySelector("#mRoot,.q,.ticket"))return;var r=document.createElement("script");r.id="atS";r.src="/site/attn.js?v=3";document.body.appendChild(r)};var go=function(){if(!document.getElementById("mRoot")||document.getElementById("zsS"))return;var r=document.createElement("script");r.id="zsS";r.src="/site/result.js?v=9";document.body.appendChild(r)};
  if(document.readyState==="complete"){setTimeout(go,300);setTimeout(ga,200)}else addEventListener("load",function(){setTimeout(go,300);setTimeout(ga,200)})})();
 /* 🔆 Режим проектора (site/proj.js): кнопка для сторінок без спільної шапки; у шапці кнопку додає nav.js */
 (function(){if(window.self!==window.top||window.__upj)return;window.__upj=1;
@@ -108,3 +108,8 @@ var st=document.createElement("style");st.id="uA11y";st.textContent=
 "html[data-theme=light] nav.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] "+B+"{background:color-mix(in srgb,var(--class) 85%,#000)}html[data-theme=light] .fmt{color:color-mix(in srgb,var(--class) 75%,#000)}"+
 "@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}";
 (document.head||document.documentElement).appendChild(st)})();
+
+/* Плаваюча «📤 Надіслати вчителю» (#jFab) не перекриває форму надсилання: ховаємо її, поки #sendbox на екрані */
+(function(){function go(){var f=document.getElementById("jFab"),s=document.getElementById("sendbox");if(!f||!s||!("IntersectionObserver" in window))return;
+new IntersectionObserver(function(es){es.forEach(function(e){f.style.visibility=e.isIntersecting?"hidden":"";f.setAttribute("aria-hidden",e.isIntersecting?"true":"false")})}).observe(s)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#0b7285;--ok:#2b8a3e;--bad:#e03131;--warn:#f08c00}
+:root{--acc:#0b7285;--ok:#276b2b;--bad:#e03131;--warn:#f08c00}
 @media (prefers-color-scheme:dark){:root{--acc:#3bc9db}}
 .nw{display:grid;gap:10px;padding:10px 12px 14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -16,7 +16,7 @@
 .st{font:700 13px var(--f-body);color:var(--muted)}.st b{color:var(--ink)}
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #plan{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"⟷ план можна гортати";display:block;text-align:center;font:700 12px var(--f-body);color:var(--muted);padding:4px}}
+@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"⟷ план можна гортати";display:block;text-align:center;font:700 13px var(--f-body);color:var(--muted);padding:4px}}
 #plan text{font-family:var(--f-body)}
 .dev{cursor:pointer}.dev .bg{fill:var(--surface);stroke:var(--line);stroke-width:2}.dev.sel .bg{stroke:var(--acc);stroke-width:4}
 .dev.drag{cursor:grab;touch-action:none}
@@ -37,24 +37,24 @@
 .term .in span{color:#69db7c;white-space:nowrap}
 .term input{flex:1;background:transparent;border:0;color:#fff;font:15px var(--f-mono);outline:none;min-width:0}
 .term .g{color:#69db7c}.term .e{color:#ff8787}.term .d{color:#868e96}.term .c{color:#ffd43b}.term .m{color:#91a7ff}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.chips button{background:#242733;color:#d7dae0;border:1px solid #343849;border-radius:8px;font:12px var(--f-mono);padding:3px 8px;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.chips button{background:#242733;color:#d7dae0;border:1px solid #343849;border-radius:8px;font:13px var(--f-mono);padding:3px 8px;cursor:pointer}
 dialog.rt{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog.rt::backdrop{background:#0007}
 .rt .hd{padding:14px 18px;background:#1b1e28;color:#fff;display:flex;justify-content:space-between;align-items:center;font:800 16px var(--f-display)}
-.rt .hd small{font:600 12px var(--f-mono);opacity:.8}
+.rt .hd small{font:600 13px var(--f-mono);opacity:.8}
 .rt .bd{padding:12px 18px 18px;display:grid;gap:12px;max-height:72vh;overflow:auto}
 .rt fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin:0}
 .rt legend{font-weight:800;padding:0 6px;font-size:14px}
 .rt label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
 .rt input[type=text],.rt select{font:15px var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;max-width:none}
 .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s}
-.mtx{font-size:12px;font-weight:800}
+.mtx{font-size:13px;font-weight:800}
 .rt .row{display:flex;gap:14px;flex-wrap:wrap}
 .rt .fw{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .rt .fw button,.rt .ok{border:0;border-radius:10px;padding:9px 14px;font:800 14px var(--f-body);background:var(--acc);color:#fff;cursor:pointer}
 .rt .fw button:disabled{background:var(--line);color:var(--muted)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
-<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/b4768687b2c0.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="nw">
  <div class="bar">
@@ -354,4 +354,4 @@ SETS.sem7={name:"🎓 Семестр: Кібербаза після каніку
 KIT.start({id:"merezha",title:"МережаЛаб",sub:"роутер · Wi‑Fi · mesh · безпека",cls:7,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||preset(k);sel=null;$("#bHeat").checked=!!R.heat;$("#out").innerHTML="";
  log("МережаЛаб · "+SETS[k].name,"c");log("Клацай пристрої на плані. Команди: help · підказка: ada","d");draw()}});
 </script>
-</body></html>
+<!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style><section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">МережаЛаб — онлайн-симулятор комп&#x27;ютерної мережі для 7 класу</h1><p>Роутер, кабелі й Wi‑Fi 2,4/5/6 ГГц, mesh, теплова карта сигналу, WPA3, гостьова мережа для розумних пристроїв, NAS, ping і tracert.</p><p><b>Що всередині:</b> Симулятор мережі: роутер, кабелі й Wi‑Fi 2,4/5/6 ГГц, mesh, теплокарта сигналу, WPA3, гостьова мережа для IoT, NAS, ping і tracert.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 7 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Учні будують мережу Кібербази з нуля, а потім шукають і виправляють несправності за командами діагностики. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/merezha/?set=t1">Т1. Мережа Кібербази з нуля</a> <small>· 7 кл · код 7113</small></li><li><a href="/seredovyshcha/merezha/?set=nas">Т2. Домашній сервер і резервні копії</a> <small>· 7 кл · код 7114</small></li><li><a href="/seredovyshcha/merezha/?set=diag">Т3. IT-адміністратор: діагностика</a> <small>· 7 кл · код 7115</small></li><li><a href="/seredovyshcha/merezha/?set=bezpeka">Т4. Захисти мережу</a> <small>· 7 кл · код 7116</small></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section><!--/envseo--></body></html>

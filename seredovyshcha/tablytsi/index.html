@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#0f8a5f;--rib:#f1f7f4}@media (prefers-color-scheme:dark){:root{--acc:#3fd39b;--rib:#18211d}}
+:root{--acc:#0b7a53;--rib:#f1f7f4}@media (prefers-color-scheme:dark){:root{--acc:#3fd39b;--rib:#18211d}}
 .stick{position:sticky;top:0;z-index:5;background:var(--surface)}
 .fbar{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .fbar input.fname{font:700 15px var(--f-body);border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent;color:var(--ink);width:180px}
@@ -75,7 +75,7 @@ dialog label{display:grid;gap:4px;margin:8px 0;font-weight:700}
   <button id="bCsv" title="Зберегти як CSV">CSV</button>
   <button id="bPrint" title="Друк або PDF">🖨</button>
  </div>
- <div class="rtabs" role="tablist"><button data-t="home" class="on">Основне</button><button data-t="ins">Вставлення</button><button data-t="dat">Формули й дані</button></div>
+ <div class="rtabs" role="tablist" aria-label="Вкладки стрічки"><button role="tab" aria-selected="true" data-t="home" class="on">Основне</button><button role="tab" aria-selected="false" data-t="ins">Вставлення</button><button role="tab" aria-selected="false" data-t="dat">Формули й дані</button></div>
  <div class="rib on" id="r-home" role="toolbar" aria-label="Основне">
   <div class="grp"><button id="bCopy" title="Копіювати (Ctrl+C)">⧉</button><button id="bPaste" title="Вставити (Ctrl+V)">📋</button></div>
   <div class="grp"><button id="bBold" title="Жирний (Ctrl+B)"><b>Ж</b></button><button id="bItal" title="Курсив (Ctrl+I)"><i>К</i></button><button id="bUnd" title="Підкреслений (Ctrl+U)"><u>Ч</u></button>
@@ -546,7 +546,7 @@ $("#dChart").addEventListener("close",()=>{const v=$("#dChart").returnValue;if(v
   const val=$("#cVal").value.trim(),lab=$("#cLab").value.trim();if(!rangeVals(val)){KIT.toast("Перевір діапазон значень, напр. D2:D6");return}
   chart={type:$("#cType").value,lab,val,title:$("#cTitle").value.trim()};changed();setTimeout(()=>$("#chartw").scrollIntoView({behavior:"smooth",block:"nearest"}),50)});
 /* ---------- вкладки ---------- */
-$$(".rtabs button").forEach(b=>b.onclick=()=>{$$(".rtabs button").forEach(x=>x.classList.toggle("on",x===b));$$(".rib").forEach(r=>r.classList.toggle("on",r.id==="r-"+b.dataset.t))});
+$$(".rtabs button").forEach(b=>b.onclick=()=>{$$(".rtabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});$$(".rib").forEach(r=>r.classList.toggle("on",r.id==="r-"+b.dataset.t))});
 /* ---------- файл ---------- */
 function csv(){let out=[];for(let r=0;r<ROWS;r++){const row=[];let any=false;for(let c=0;c<COLS;c++){const ref=refStr(c,r),v=fmt(sh.value(ref),sh.st[ref]);if(v)any=true;row.push(/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}out.push(any?row.join(";"):"")}
   while(out.length&&!out[out.length-1])out.pop();const w=Math.max(...out.map(l=>l.split(";").length));OZIP.download(new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv"}),OZIP.safeName($("#fName").value,"Книга1")+".csv")}

@@ -1,0 +1,26 @@
+name: qa-tmp-vybirka
+on:
+  push:
+    branches: [qa-tmp/vybirka]
+permissions:
+  contents: write
+jobs:
+  vyb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: node tools/qa/shots.js http://localhost:8765 qa-out/vyb tools/qa/vyb.json || true
+      - run: node tools/qa/full.js http://localhost:8765 qa-out/vybl 0 1 tools/qa/vyb-lessons.json || true
+      - name: push
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          W=$(mktemp -d); mkdir -p $W/vyb; cp -r qa-out/vyb/* $W/vyb/; mkdir -p $W/vyb/les; cp qa-out/vybl/*.jsonl $W/vyb/les/ 2>/dev/null; cp qa-out/vybl/shots/*rez* qa-out/vybl/shots/*m375l.jpg $W/vyb/les/ 2>/dev/null
+          cd $W
+          for i in 1 2 3 4 5; do rm -rf repo; git clone -q --depth 1 --branch qa-tmp/povna-out "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+            rm -rf repo/vyb; cp -r vyb repo/; cd repo; git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+            git add -A && git commit -qm "qa vyb [skip ci]" && git push -q && exit 0; cd ..; sleep 5; done

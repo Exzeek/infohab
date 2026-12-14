@@ -137,7 +137,7 @@ let tiles=null, gems=[], baseObj=null, rocks=[];
 const KM={}; let kmOk=false;
 const KN=["rock_largeA","rock_largeB","rocks_smallA","rock_crystalsLargeA","rock_crystals","craterLarge","crater","satelliteDish_large","hangar_roundGlass","machine_generator","machine_wireless","rocket_baseA","rocket_fuelA","rocket_finsA","rocket_topA","meteor_detailed"];
 function kmFit(o,size,byW){ const b=new THREE.Box3().setFromObject(o), sz=new THREE.Vector3(), c=new THREE.Vector3(); b.getSize(sz); b.getCenter(c); const k=size/((byW?Math.max(sz.x,sz.z):sz.y)||1); o.scale.setScalar(k); o.position.set(-c.x*k,-b.min.y*k,-c.z*k);
- o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; m.userData.sh=1; } }); const w=new THREE.Group(); w.add(o); return w; }
+ o.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; m.userData.sh=1; (Array.isArray(m.material)?m.material:[m.material]).forEach(t=>{ if(t&&'metalness' in t&&!t.userData.fx){ t.metalness=Math.min(t.metalness,.05); t.roughness=Math.max(t.roughness,.6); t.userData.fx=1; } }); } }); const w=new THREE.Group(); w.add(o); return w; }
 function km(n,size,byW){ const s=KM[n]; return s?kmFit(s.clone(true),size,byW):null; }
 function kmRocket(h){ const g=new THREE.Group(); let y=0; for(const n of ["rocket_baseA","rocket_fuelA","rocket_finsA","rocket_topA"]){ if(!KM[n]) return null; const o=KM[n].clone(true); o.position.y=y; g.add(o); y=new THREE.Box3().setFromObject(o).max.y; } return kmFit(g,h); }
 const floorY=(x,z)=>fbm(x*.05,z*.05)*5-6;
@@ -146,13 +146,13 @@ function dress(){ if(!kmOk||!world||world.userData.dressed) return; world.userDa
  const pw=W*S/2, pd=H*S/2, D=new THREE.Group(); world.add(D);
  const put=(o,x,z,ry)=>{ if(!o) return; o.position.set(x,floorY(x,z)-.1,z); o.rotation.y=ry||0; D.add(o); };
  // база дослідників за дальнім краєм плато: її видно над краєм
- put(kmRocket(8.5), -pw-2.6, -pd-3.2, .3);
+ put(kmRocket(6.5), -pw-1.5, -pd-6.5, .3);
  put(km("satelliteDish_large",4.6), pw+2.4, -pd-2.6, -.6);
  put(km("hangar_roundGlass",3.6), pw*.2, -pd-4.6, 0);
  put(km("machine_generator",2.6), -pw*.5, -pd-3.4, .4);
  put(km("machine_wireless",3.2), pw+3.2, pd*.1, -1.2);
  // кристалічні скелі й кратери навколо
- const deco=[["rock_crystalsLargeA",2.6],["rock_largeA",3],["craterLarge",.9],["rock_largeB",2.4],["meteor_detailed",1.6],["rocks_smallA",1],["crater",.6]];
+ const deco=[["rock_crystalsLargeA",2.6],["rock_largeA",3],["craterLarge",.5],["rock_largeB",2.4],["meteor_detailed",1.6],["rocks_smallA",1],["crater",.4]];
  for(let i=0;i<22;i++){ const [n,h]=deco[i%deco.length], a=i/22*Math.PI*2+hash(i,3)*.25, rx=pw+3+hash(i,5)*7, rz=pd+3+hash(i,9)*7; const x=Math.cos(a)*rx, z=Math.sin(a)*rz;
   if(z<-pd-1&&Math.abs(x)<pw+4) continue; put(km(n,h*(.8+hash(i,11)*.5)),x,z,hash(i,13)*6.28); } }
 { const L=new GLTFLoader(); Promise.allSettled(KN.map(n=>L.loadAsync("/site/3d/space-"+n+".glb").then(g=>{ KM[n]=g.scene; }))).then(()=>{ kmOk=true; dress(); }); }

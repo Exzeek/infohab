@@ -36,13 +36,21 @@ const Q=new URLSearchParams(location.search),K=Q.get("k")||"5";
 
 /* ---------- гра: G = {s: 10|12, n, m: масив s×s символів, r: правила, q: питання персонажів [[текст,[3 варіанти],правильний]]} ---------- */
 let G=null,mode="edit",friend=null,tool="#",hist=[],P=null;
-function fromTpl(id){const t=TPL[id];return{s:t.s||10,n:t.n,m:t.m.join("").split(""),r:Object.assign({},DEF,t.r),q:JSON.parse(JSON.stringify(t.q||[]))}}
+function fromTpl(id){const t=TPL[id];return{s:t.s||10,n:t.n,m:t.m.join("").split(""),r:Object.assign({},DEF,t.r),q:JSON.parse(JSON.stringify(t.q||[])),d:{}}}
 const QDEF=["Питання від персонажа?",["Варіант 1","Варіант 2","Варіант 3"],0];
 function normQ(a){return(Array.isArray(a)?a:[]).slice(0,3).map(x=>{x=Array.isArray(x)?x:[];const o=(Array.isArray(x[1])?x[1]:[]).slice(0,3);while(o.length<3)o.push("");return[clean(x[0],80),o.map(v=>clean(v,40)),[0,1,2].includes(x[2])?x[2]:0]})}
 function norm(o){const raw=String(o&&o.m||""),sz=o&&(o.s===12||(!o.s&&raw.length===144))?12:10;const m=raw.replace(/[^#Hck D^ETQF.]/g,".").padEnd(sz*sz,".").slice(0,sz*sz).replace(/ /g,".").split("");const r=Object.assign({},DEF);
  RULES.forEach(R=>{const v=o&&o.r&&o.r[R.id];if(R.opts.some(x=>x[0]===v))r[R.id]=v});if(o&&o.r&&[1,3,5].includes(o.r.lives))r.lives=o.r.lives;if(o&&o.r&&THEMES[o.r.th])r.th=o.r.th;
- return{s:sz,n:clean(o&&o.n)||"Моя гра",m,r,q:normQ(o&&o.q)}}
-const code=g=>b64e(g.s===10&&!g.m.includes("Q")&&!g.m.includes("T")&&g.r.quiz===DEF.quiz&&g.r.win!=="quiz"?{v:1,n:g.n,m:g.m.join(""),r:g.r}:{v:2,s:g.s,n:g.n,m:g.m.join(""),r:g.r,q:g.q.slice(0,count(g,"Q"))});
+ return{s:sz,n:clean(o&&o.n)||"Моя гра",m,r,q:normQ(o&&o.q),d:normD(o&&o.d)}}
+const codeObj=g=>g.s===10&&!g.m.includes("Q")&&!g.m.includes("T")&&g.r.quiz===DEF.quiz&&g.r.win!=="quiz"?{v:1,n:g.n,m:g.m.join(""),r:g.r}:{v:2,s:g.s,n:g.n,m:g.m.join(""),r:g.r,q:g.q.slice(0,count(g,"Q"))};
+/* code — «відбиток» гри для перевірки «пройдено» (без карток задуму); scode — посилання для друзів і тестувальників (з картками) */
+const code=g=>b64e(codeObj(g));
+const scode=g=>{const o=codeObj(g),d=dOut(g);if(d)o.d=d;return b64e(o)};
+/* картки «Мета · Ресурс · Рішення»: d = {символ об'єкта: [мета, ресурс, рішення]} */
+const MRR="ckD^ETQF";
+function normD(o){const d={};if(o&&typeof o==="object")for(const ch of MRR){const a=o[ch];if(Array.isArray(a))d[ch]=[0,1,2].map(i=>clean(a[i],40))}return d}
+function dOut(g){const o={};let n=0;for(const ch of MRR){const a=g.d&&g.d[ch];if(a&&a.some(Boolean)&&g.m.includes(ch)){o[ch]=a;n++}}return n?o:null}
+const draftOf=g=>({s:g.s,n:g.n,m:g.m.join(""),r:g.r,q:g.q,d:g.d||{}});
 const count=(g,ch)=>g.m.reduce((s,x)=>s+(x===ch),0);
 const genre=g=>g.r.win==="all"?"🪙 Збирач":g.r.win==="finall"?"🧭🪙 Лабіринт-збирач":g.r.win==="quiz"?"🧙 Квест-вікторина":"🧭 Лабіринт";
 /* розмір поля: N — поточний; G.s змінює сітку й 3D */
@@ -87,7 +95,7 @@ function drawGrid(){const g=$("#grid");if(!g.children.length){g.innerHTML=Array.
  [...g.children].forEach((b,i)=>{let ch=view[i];let e=EM[ch]||"";
   if(mode==="play"&&P){if(ch==="H")e="";if(P.h===i)e="🙂";if(P.en.some(z=>z.i===i))e="👾"}
   b.textContent=e;b.classList.toggle("w",ch==="#");b.setAttribute("aria-label",`клітинка ${i%N+1}, ${((i/N)|0)+1}: ${mode==="play"&&P&&P.h===i?"герой":NAME[ch]||"порожньо"}`)});
- g.classList.toggle("play",mode==="play")}
+ g.classList.toggle("play",mode==="play");paintMk()}
 function put(i,t){if(mode!=="edit"||friend)return false;const was=G.m[i];if(was===t)return false;
  if(t!=="."&&t!=="#"&&LIM[t]&&count(G,t)>=LIM[t]){if(LIM[t]===1){G.m=G.m.map(x=>x===t?".":x)}else{toast(`Не більше ${LIM[t]} — «${NAME[t]}»`);return false}}
  G.m[i]=t;return true}
@@ -109,21 +117,21 @@ function drawRules(){$("#rules").innerHTML=RULES.map(R=>`<div class="rule"><span
  <select data-r="${R.id}" aria-label="Коли ${R.when}, то">${R.opts.map(([v,t])=>`<option value="${v}"${String(G.r[R.id])===String(v)?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")}
 $("#rules").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const R=RULES.find(x=>x.id===s.dataset.r);const o=R.opts.find(x=>String(x[0])===s.value);if(o){G.r[R.id]=o[0];changed()}});
 function syncUI(){setN(G.s);drawQs();$("#gName").value=G.n==="Моя гра"?"":G.n;$("#th").value=G.r.th;$("#lives").value=G.r.lives;drawRules()}
-function changed(){if(!friend){ls.set("hra-draft",{s:G.s,n:G.n,m:G.m.join(""),r:G.r,q:G.q})}setN(G.s);drawGrid();drawCheck();build3d();if(mode==="edit")hud();if($("#qs").dataset.n!=String(count(G,"Q")))drawQs()}
+function changed(){if(!friend){ls.set("hra-draft",draftOf(G))}setN(G.s);drawGrid();drawCheck();drawMrr();drawRep();build3d();if(mode==="edit")hud();if($("#qs").dataset.n!=String(count(G,"Q")))drawQs()}
 /* редактор питань персонажів 🧙 (у порядку на полі: зліва направо, згори донизу) */
 function drawQs(){const n=count(G,"Q");$("#pQ").hidden=!n||!!friend;$("#qs").dataset.n=n;while(G.q.length<n)G.q.push(JSON.parse(JSON.stringify(QDEF)));
  $("#qs").innerHTML=G.q.slice(0,n).map((x,k)=>`<fieldset class="qq" data-k="${k}"><legend>🧙 Персонаж ${k+1}</legend><input class="t" data-f="q" maxlength="80" value="${esc(x[0]===QDEF[0]?"":x[0])}" placeholder="Питання, напр.: Що таке пікcель?" aria-label="Питання персонажа ${k+1}">
   ${x[1].map((v,j)=>`<label class="qo"><input type="radio" name="qok${k}" value="${j}"${x[2]===j?" checked":""} aria-label="Правильна відповідь ${j+1}"><input class="t" data-f="o${j}" maxlength="40" value="${esc(QDEF[1].includes(v)?"":v)}" placeholder="Варіант ${j+1}"></label>`).join("")}</fieldset>`).join("")+(n?'<small style="color:var(--mut)">Познач кружечком правильну відповідь. Роби варіанти приблизно однакової довжини.</small>':"")}
 $("#qs").addEventListener("input",e=>{const f=e.target.closest(".qq");if(!f)return;const x=G.q[+f.dataset.k],d=e.target.dataset.f;
  if(e.target.type==="radio")x[2]=+e.target.value;else if(d==="q")x[0]=clean(e.target.value,80)||QDEF[0];else if(d)x[1][+d[1]]=clean(e.target.value,40);
- ls.set("hra-draft",{s:G.s,n:G.n,m:G.m.join(""),r:G.r,q:G.q});drawCheck()});
+ ls.set("hra-draft",draftOf(G));drawCheck()});
 $("#qs").addEventListener("change",e=>{if(e.target.type==="radio"){const f=e.target.closest(".qq");G.q[+f.dataset.k][2]=+e.target.value;changed()}});
 $("#sz").onchange=()=>{const s=+$("#sz").value;if(s===G.s)return;snap();const m=[];for(let y=0;y<s;y++)for(let x=0;x<s;x++)m.push(x<G.s&&y<G.s?G.m[y*G.s+x]:".");G.s=s;G.m=m;changed()};
 function drawCheck(){const C=check(G);$("#chk").innerHTML=C.I.map(([ok,p,t])=>`<li class="${ok?"ok":""}"><i aria-hidden="true">${ok?"✅":"⬜"}</i><span>${t}</span><b>${ok?"+":""}${p}</b></li>`).join("");
  $("#gr").textContent=C.g;$("#warn").innerHTML=C.W.map(esc).join("<br>");$("#genre").textContent=genre(G);
  const c=ch=>count(G,ch);$("#cnt").textContent=`🪙 ${c("c")} · 👾 ${c("E")} · 🔑 ${c("k")} · 🚪 ${c("D")} · 🧱 ${c("#")}`;
- const ok=passed(G);$("#bLink").disabled=!ok||!!friend;$("#bGal").disabled=!ok||!!friend;$("#shNote").textContent=friend?"Це гра друга. Натисни «🛠 Ремікс», щоб зробити свою версію.":ok?"Гру пройдено ✅ — можна ділитися! Будь-яка зміна поля чи правил — і треба пройти знову.":"Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.";
- if(!ok)$("#link").hidden=true;
+ const ok=passed(G);$("#bLink").disabled=!ok||!!friend;$("#bTest").disabled=!ok||!!friend;$("#bGal").disabled=!ok||!!friend;$("#shNote").textContent=friend?"Це гра друга. Натисни «🛠 Ремікс», щоб зробити свою версію.":ok?"Гру пройдено ✅ — можна ділитися! Будь-яка зміна поля чи правил — і треба пройти знову.":"Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.";
+ if(!ok){$("#link").hidden=true;$("#tlink").hidden=true}
  const st={h:c("H")===1&&(c("F")>0||c("c")>=3),o:c("^")+c("E")+c("D")+c("#")>0,r:RULES.some(x=>G.r[x.id]!==DEF[x.id]),p:ok,s:!!ls.get("hra-shared-"+code(G),0)};
  $$("#steps li").forEach(li=>li.classList.toggle("ok",!!st[li.dataset.s]));
  window.GL&&GL.ping&&GL.ping()}
@@ -133,23 +141,23 @@ function start(){const C=check(G);if(count(G,"H")!==1){toast("Постав ге�
  if(G.r.win!=="all"&&count(G,"F")!==1){toast("Постав фініш 🏁 або обери правило «зібрав усі 🪙»");return}
  if((G.r.win==="all"||G.r.win==="finall")&&count(G,"c")<1){toast("Постав монети 🪙");return}
  if(G.r.win==="quiz"&&count(G,"Q")<1){toast("Постав персонажа 🧙 з питанням");return}
- const m=G.m.slice(),h=m.indexOf("H");m[h]=".";const en=[];m.forEach((c,i)=>{if(c==="E"){en.push({i,s:i,d:1,p:i});m[i]="."}});
- P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,ans:0,qt:count(G,"Q"),ask:null,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0};mode="play";
+ trStart();const m=G.m.slice(),h=m.indexOf("H");m[h]=".";const en=[];m.forEach((c,i)=>{if(c==="E"){en.push({i,s:i,d:1,p:i});m[i]="."}});
+ P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,ans:0,qt:count(G,"Q"),ask:null,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0};mode="play";if(TR)TR.v[h]=Math.min(35,TR.v[h]+1);
  $("#bPlay").textContent="↻ Заново";$("#bStop").hidden=!!friend;$("#pad").hidden=false;$("#camB").hidden=true;camT=0;
  drawGrid();build3d();hud();msg(`<h3>${esc(G.n)}</h3><p>${genre(G)} · ❤️ ${G.r.lives}${G.r.time?` · ⏱ ${G.r.time} с`:""}<br>${G.r.win==="all"?"Збери всі монети 🪙":G.r.win==="finall"?"Збери всі монети 🪙 і дійди до фінішу 🏁":G.r.win==="quiz"?"Відповідай персонажам 🧙 і дійди до фінішу 🏁":"Дійди до фінішу 🏁"}</p><button class="btn go" id="goB" type="button">▶ Старт</button>`);
  $("#goB").onclick=run;$("#goB").focus()}
-function run(){if(!P||P.end)return;$("#ov").hidden=true;P.run=true;P.t0=performance.now();P.last=0;$("#cv").focus&&$("#vw").focus()}
+function run(){if(!P||P.end)return;$("#ov").hidden=true;P.run=true;P.t0=performance.now();P.last=0;if(TR){TR.lm=P.t0;TR.a++}$("#cv").focus&&$("#vw").focus()}
 function stop(){mode="edit";P=null;$("#bPlay").textContent="▶ Пройти гру";$("#bStop").hidden=true;$("#pad").hidden=true;$("#camB").hidden=false;$("#ov").hidden=true;drawGrid();build3d();hud()}
 const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
 function step(dx,dy){if(!P||!P.run||P.end||P.ask)return;const now=performance.now();if(now-P.last<110)return;P.last=now;
- const x=P.h%N,y=(P.h/N)|0,nx=x+dx,ny=y+dy;P.dir=Math.atan2(dx,dy);if(nx<0||ny<0||nx>=N||ny>=N){fx("bump");return}
- const j=IDX(nx,ny),c=P.m[j];if(c==="#"){fx("bump");return}
+ const x=P.h%N,y=(P.h/N)|0,nx=x+dx,ny=y+dy;P.dir=Math.atan2(dx,dy);if(nx<0||ny<0||nx>=N||ny>=N){fx("bump");trB();return}
+ const j=IDX(nx,ny),c=P.m[j];if(c==="#"){fx("bump");trB();return}
  if(c==="Q")return ask(j);
- if(c==="D"){if(P.keys>0){P.keys--;P.m[j]=".";fx("door",j);sfx(520,.12)}else{toast("Потрібен ключ 🔑");fx("bump");return}}
- P.prev=P.h;P.h=j;
+ if(c==="D"){if(P.keys>0){P.keys--;P.m[j]=".";fx("door",j);sfx(520,.12)}else{toast("Потрібен ключ 🔑");fx("bump");trB();return}}
+ P.prev=P.h;P.h=j;trM();
  if(c==="c"){P.m[j]=".";P.coins++;P.score+=G.r.coin;fx("coin",j);sfx(880,.08);if(G.r.win==="all"&&P.coins>=P.tot)return win()}
  if(c==="k"){P.m[j]=".";P.keys++;fx("key",j);sfx(660,.1)}
- if(c==="T"){const o=tOther(P.m,j);if(o>=0&&!P.en.some(z=>z.i===o)){P.h=o;P.tp=1;sfx(1200,.15);fx("tp")}}
+ if(c==="T"){const o=tOther(P.m,j);if(o>=0&&!P.en.some(z=>z.i===o)){P.h=o;P.tp=1;trM();sfx(1200,.15);fx("tp")}}
  if(c==="^")hurt(G.r.spike,"шипи 🔺");
  if(!P.end&&c==="F"){if(G.r.win==="fin")return win();if(G.r.win==="finall"){if(P.coins>=P.tot)return win();toast(`Спершу збери всі монети: ${P.coins} з ${P.tot}`)}
   if(G.r.win==="quiz"){if(P.ans>=P.qt)return win();toast(`Спершу відповідай усім персонажам 🧙: ${P.ans} з ${P.qt}`)}}
@@ -158,11 +166,11 @@ function step(dx,dy){if(!P||!P.run||P.end||P.ask)return;const now=performance.no
 function ask(j){const k=qIdx(G,j),x=G.q[k]||QDEF;P.ask={j,k,at:performance.now()};const ord=[0,1,2].sort(()=>Math.random()-.5);sfx(600,.1);
  msg(`<h3>🧙 ${esc(x[0])}</h3><div class="row" style="justify-content:center">${ord.map(o=>`<button class="btn" type="button" data-a="${o}">${esc(x[1][o]||"—")}</button>`).join("")}</div>`);
  $$("#ovB [data-a]").forEach(b=>b.onclick=()=>answer(+b.dataset.a));const f=$("#ovB [data-a]");f&&f.focus()}
-function answer(o){if(!P||!P.ask)return;const {j,k,at}=P.ask,x=G.q[k]||QDEF;P.ask=null;$("#ov").hidden=true;P.t0+=performance.now()-at;
+function answer(o){if(!P||!P.ask)return;const {j,k,at}=P.ask,x=G.q[k]||QDEF;P.ask=null;$("#ov").hidden=true;P.t0+=performance.now()-at;if(TR)TR.lm=performance.now();
  if(o===x[2]){P.m[j]=".";P.ans++;P.score+=10;fx("coin",j);sfx(990,.12);toast("✅ Правильно! +10");hud();drawGrid();return}
- if(G.r.quiz==="retry"){P.fails++;sfx(180,.2);toast("❌ Ні, подумай і спробуй ще");return}
+ if(G.r.quiz==="retry"){P.fails++;trF("Q");sfx(180,.2);toast("❌ Ні, подумай і спробуй ще");return}
  hurt(G.r.quiz,"неправильна відповідь 🧙")}
-function hurt(kind,why){if(!P||P.end)return;const now=performance.now();if(now<P.inv)return;sfx(180,.2);fx("hurt");P.fails++;
+function hurt(kind,why){if(!P||P.end)return;const now=performance.now();if(now<P.inv)return;sfx(180,.2);fx("hurt");P.fails++;trF(/шип/.test(why)?"^":/ворог/.test(why)?"E":"Q");
  if(kind==="over")return lose("Тебе зупинили "+why);
  if(kind==="start"){P.h=P.s;P.inv=now+900;toast("Назад на старт!")}
  else{P.lives--;P.inv=now+1200;if(P.lives<=0)return lose("Скінчилися життя ❤️")}
@@ -185,9 +193,10 @@ function hud(){const h=$("#hud");if(!P){h.innerHTML=mode==="edit"&&!friend?`<spa
  const left=G.r.time?Math.max(0,Math.ceil(G.r.time-(P.run?(performance.now()-P.t0)/1000:0))):null;
  h.innerHTML=`<span>❤️ ${P.lives}</span>${P.tot?`<span>🪙 ${P.coins}/${P.tot}</span>`:""}${P.keys?`<span>🔑 ${P.keys}</span>`:""}${P.qt?`<span>🧙 ${P.ans}/${P.qt}</span>`:""}<span>⭐ ${P.score}</span>${left!=null?`<span>⏱ ${left}</span>`:""}`}
 function msg(html){$("#ovB").innerHTML=html;$("#ov").hidden=false}
-function win(){P.end="win";P.run=false;sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
+function win(){P.end="win";P.run=false;trEnd(1);sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
  let extra="";
- if(friend){window.XP&&XP.bump("hra:play",15,60,"hra");extra=`<p>Гра «${esc(G.n)}» пройдена! +15 XP</p><button class="btn go" id="rmx" type="button">🛠 Ремікс: зробити свою версію</button> `}
+ if(friend&&TR){extra=`<p>Гру «${esc(G.n)}» пройдено. Тепер напиши автору звіт: що було важко чи незрозуміло.</p><button class="btn go" id="trR" type="button">📝 Звіт автору</button> `}
+ else if(friend){window.XP&&XP.bump("hra:play",15,60,"hra");extra=`<p>Гра «${esc(G.n)}» пройдена! +15 XP</p><button class="btn go" id="rmx" type="button">🛠 Ремікс: зробити свою версію</button> `}
  else{const c=code(G),L=ls.get("hra-pass",[]),first=!L.includes(c);if(first){ls.set("hra-pass",[c].concat(L).slice(0,30));const C=check(G);
    if(window.XP){XP.bump("hra:own",30,90,"hra");XP.gain("hra:best",5*C.g,"hra",{hra:C.g>=10})}
    saveMine();report()}
@@ -195,9 +204,9 @@ function win(){P.end="win";P.run=false;sfx(990,.25);fx("win");const t=Math.round
  msg(`<h3>🏆 Перемога!</h3><p>⭐ ${P.score} · ⏱ ${t} с · ❤️ ${P.lives}</p>${extra}<button class="btn" id="agB" type="button">↻ Ще раз</button> <button class="btn" id="edB" type="button">${friend?"Закрити":"🛠 До редактора"}</button>`);
  $("#agB").onclick=start;$("#edB").onclick=()=>{if(friend){$("#ov").hidden=true}else stop()};
  if($("#shB"))$("#shB").onclick=()=>{stop();shareLink();$("#pSh").scrollIntoView({behavior:"smooth",block:"center"})};
- if($("#rmx"))$("#rmx").onclick=remix}
-function lose(why){P.end="lose";P.run=false;hud();drawGrid();msg(`<h3>😵 ${esc(why)}</h3><p>Спробуй ще раз${friend?"":" — або зміни гру, якщо вона виходить надто складною"}.</p><button class="btn go" id="agB" type="button">↻ Ще раз</button> <button class="btn" id="edB" type="button">${friend?"Закрити":"🛠 До редактора"}</button>`);
- $("#agB").onclick=start;$("#edB").onclick=()=>{if(friend){$("#ov").hidden=true}else stop()};$("#agB").focus()}
+ if($("#rmx"))$("#rmx").onclick=remix;if($("#trR"))$("#trR").onclick=trForm}
+function lose(why){if(/^Час/.test(why))trF("t");P.end="lose";P.run=false;trEnd(0);hud();drawGrid();msg(`<h3>😵 ${esc(why)}</h3><p>Спробуй ще раз${friend?"":" — або зміни гру, якщо вона виходить надто складною"}.</p><button class="btn go" id="agB" type="button">↻ Ще раз</button> ${TR?`<button class="btn" id="trR" type="button">📝 Завершити тест і написати звіт</button>`:`<button class="btn" id="edB" type="button">${friend?"Закрити":"🛠 До редактора"}</button>`}`);
+ $("#agB").onclick=start;if($("#edB"))$("#edB").onclick=()=>{if(friend){$("#ov").hidden=true}else stop()};if($("#trR"))$("#trR").onclick=trForm;$("#agB").focus()}
 addEventListener("keydown",e=>{if(mode!=="play"||!P)return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"))return;
  const k={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"}[e.code]||{ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r"}[e.key];
  if(k){e.preventDefault();if(!P.run&&!P.end)run();step(...DIRS[k])}else if((e.key==="Enter"||e.key===" ")&&!P.run&&!P.end&&!$("#ov").hidden&&t&&t.id!=="goB"){e.preventDefault();run()}});
@@ -213,12 +222,12 @@ let toastT=0;function toast(t){let el=$("#hraT");if(!el){el=document.createEleme
 let AC=null;function sfx(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 /* ---------- поділитися, ремікс, мої ігри, Пульт ---------- */
-function shareLink(){if(!passed(G))return;const u=location.origin+"/hramaisternia/#g="+code(G);$("#link").value=u;$("#link").hidden=false;$("#link").select();
+function shareLink(){if(!passed(G))return;const u=location.origin+"/hramaisternia/#g="+scode(G);$("#link").value=u;$("#link").hidden=false;$("#link").select();
  try{navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>toast("Посилання скопійовано 📋"),()=>{})}catch(e){}ls.set("hra-shared-"+code(G),1);drawCheck()}
 $("#bLink").onclick=shareLink;
-$("#bGal").onclick=()=>{if(!passed(G)||!window.GAL)return;const img=snapshot();GAL.open({env:"game",envName:"ГраМайстерня 3D",title:G.n==="Моя гра"?"":G.n,img,data:{c:code(G)},note:"Гра відкриється в галереї, і її зможуть пройти інші.",onSent(){ls.set("hra-shared-"+code(G),1);drawCheck()}})};
-function remix(){const g=JSON.parse(JSON.stringify(G));friend=null;$("#fr").hidden=true;document.body.classList.remove("fm");["#pRu","#pCh","#pSh","#steps"].forEach(s=>$(s).hidden=false);g.n=(g.n+" (ремікс)").slice(0,30);G=g;history.replaceState(null,"",location.pathname+location.search.replace(/([?&])view=[^&]*&?/,"$1").replace(/[?&]$/,""));stop();syncUI();changed();toast("Тепер це твоя версія — зміни її й пройди сам")}
-function saveMine(){const L=ls.get("hra-mine",[]).filter(x=>x.c!==code(G));L.unshift({n:G.n,c:code(G),at:Date.now()});ls.set("hra-mine",L.slice(0,12));drawMine()}
+$("#bGal").onclick=()=>{if(!passed(G)||!window.GAL)return;const img=snapshot();GAL.open({env:"game",envName:"ГраМайстерня 3D",title:G.n==="Моя гра"?"":G.n,img,data:{c:scode(G)},note:"Гра відкриється в галереї, і її зможуть пройти інші.",onSent(){ls.set("hra-shared-"+code(G),1);drawCheck()}})};
+function remix(){const g=JSON.parse(JSON.stringify(G));friend=null;TR=null;MK=null;$("#pTr").hidden=true;$("#fr").hidden=true;document.body.classList.remove("fm");["#pRu","#pCh","#pSh","#steps"].forEach(s=>$(s).hidden=false);g.n=(g.n+" (ремікс)").slice(0,30);G=g;history.replaceState(null,"",location.pathname+location.search.replace(/([?&])view=[^&]*&?/,"$1").replace(/[?&]$/,""));stop();syncUI();changed();toast("Тепер це твоя версія — зміни її й пройди сам")}
+function saveMine(){const k=code(G),L=ls.get("hra-mine",[]).filter(x=>(x.k||x.c)!==k);L.unshift({n:G.n,k,c:scode(G),at:Date.now()});ls.set("hra-mine",L.slice(0,12));drawMine()}
 function drawMine(){const L=ls.get("hra-mine",[]);$("#pMine").hidden=!L.length||!!friend;$("#mine").innerHTML=L.map((x,i)=>`<button type="button" class="btn" data-m="${i}">🎮 ${esc(x.n)} <small style="color:var(--mut)">· ${new Date(x.at).toLocaleDateString("uk-UA")}</small></button>`).join("")}
 $("#mine").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const x=ls.get("hra-mine",[])[+b.dataset.m];if(!x)return;try{snap();G=norm(b64d(x.c));stop();syncUI();changed()}catch(err){toast("Не вдалося відкрити")}};
 function report(){if(friend)return;try{if(window.LIVE&&LIVE.report&&passed(G)){const C=check(G);LIVE.report({gm:code(G),gt:G.n,gg:C.g})}}catch(e){}window.GL&&GL.ping&&GL.ping()}
@@ -319,18 +328,139 @@ function snapshot(){if(R3){R3.r.render(R3.sc,R3.cam);try{return $("#cv").toDataU
 /* ---------- старт сторінки ---------- */
 async function boot(){drawTools();try{if(window.top!==window)document.body.classList.add("emb")}catch(e){document.body.classList.add("emb")}
  const ok3=init3d();if(!ok3){$("#vw").classList.add("no3d");$("#vw").insertAdjacentHTML("afterbegin",'<p class="no3m">3D на цьому пристрої недоступне — гра йде на 2D-полі редактора. Керування те саме: стрілки, WASD або кнопки.</p>');$("#camB").hidden=true}
- const hm=location.hash.match(/[#&]g=([A-Za-z0-9_-]+)/),vw=Q.get("view");
- if(hm){try{G=norm(b64d(hm[1]));friend={src:"link"}}catch(e){toast("Посилання на гру пошкоджене")}}
+ const hm=location.hash.match(/[#&]g=([A-Za-z0-9_-]+)/),vw=Q.get("view"),hr=location.hash.match(/[#&]r=([A-Za-z0-9_-]+)/);let repOpen=null;
+ if(hm){try{G=norm(b64d(hm[1]));friend={src:"link"};if(/[#&]t=1\b/.test(location.hash)){friend.test=true;trNew()}}catch(e){toast("Посилання на гру пошкоджене")}}
+ else if(hr){const r=repSave(hr[1]);if(!r)toast("Посилання на звіт пошкоджене");else{repOpen=hr[1];const rg=norm(b64d(r.g)),d=ls.get("hra-draft",null),dg=d?norm(d):null;
+   if(dg&&(code(dg)===code(rg)||dg.n===rg.n))G=dg;else{if(dg&&dg.m.some(x=>x!==".")){const L=ls.get("hra-mine",[]);L.unshift({n:(dg.n+" · чернетка").slice(0,40),k:code(dg),c:scode(dg),at:Date.now()});ls.set("hra-mine",L.slice(0,12))}G=rg}}
+  history.replaceState(null,"",location.pathname+location.search)}
  else if(vw){friend={src:"gal"};G=fromTpl("empty");await galLoad(vw)}
  if(!G){const d=ls.get("hra-draft",null);G=d?norm(d):fromTpl("maze")}
  syncUI();changed(true);drawMine();hud();
  if(friend){$("#fr").hidden=false;$("#fr").innerHTML=`<h2>🎮 ${esc(G.n)}</h2><p>${genre(G)} · гра від друга. Пройди її, а потім зроби свою версію.</p><div class="row"><button class="btn" id="frP" type="button">▶ Грати</button><button class="btn" id="frR" type="button">🛠 Ремікс</button></div>`;
-  $("#frP").onclick=start;$("#frR").onclick=remix;document.body.classList.add("fm");$("#pRu").hidden=$("#pCh").hidden=$("#pSh").hidden=true;$("#steps").hidden=true;start()}
+  $("#frP").onclick=start;$("#frR").onclick=remix;document.body.classList.add("fm");$("#pRu").hidden=$("#pCh").hidden=$("#pSh").hidden=true;$("#steps").hidden=true;if(TR)trFrame();start()}
+ if(repOpen){repSel=repOpen;$("#repL").dataset.s="";drawRep();setTimeout(()=>$("#pRep").scrollIntoView({behavior:"smooth",block:"start"}),300);toast("Звіт тестувальника відкрито 📬")}
  if(ok3)requestAnimationFrame(loop);
  const gi=()=>{if(window.GL){glInit()}else setTimeout(gi,300)};if(!friend)gi()}
 async function galLoad(id){const okL=await new Promise(r=>{let n=0;const t=setInterval(()=>{if(window.LIVE){clearInterval(t);r(true)}else if(++n>80){clearInterval(t);r(false)}},100)});
  try{if(!okL)throw 0;const q=id.startsWith("q:"),k=q?id.slice(2):id;const rec=await LIVE.api(q?"gal/q/"+k:"gal/d/"+k);const d=JSON.parse(rec.data);G=norm(b64d(d.c));
   if(!q){const meta=await LIVE.api("gal/p/"+k).catch(()=>null);if(meta&&meta.t)G.n=clean(meta.t)||G.n}}catch(e){toast("Гру з галереї не знайдено 😢")}}
+
+/* ---------- 🎯 Картки «Мета · Ресурс · Рішення» ----------
+   Для кожного типу об'єкта на полі автор пише: навіщо він у грі, що гравець отримує чи втрачає, що гравець має вирішити.
+   Картки їдуть разом із посиланням для друга й тестувальника, але не впливають на «пройдено» й чек-лист. */
+const MRRX={c:["показати шлях","бали ⭐","звернути чи йти прямо"],k:["змусити шукати","ключ 🔑","куди піти спершу"],D:["закрити короткий шлях","ключ 🔑","де шукати ключ"],
+ "^":["покарати за поспіх","життя ❤️","обійти чи ризикнути"],E:["додати напругу","життя ❤️ і час","бігти зараз чи чекати"],T:["здивувати гравця","кроки й час","заходити чи ні"],
+ Q:["перевірити знання","бали ⭐ або життя","яку відповідь обрати"],F:["дати мету","перемога 🏆","яким шляхом іти"]};
+const MRRL=[["🎯","Мета","Навіщо цей об'єкт у грі?"],["💎","Ресурс","Що гравець отримує або втрачає?"],["🤔","Рішення","Що гравець має вирішити поруч із ним?"]];
+const mrrOn=()=>[...MRR].filter(ch=>G.m.includes(ch));
+function drawMrr(){const on=mrrOn(),p=$("#pMrr");if(!p)return;p.hidden=!!friend||!on.length;if(p.hidden)return;G.d=G.d||{};
+ const key=on.join("");if($("#mrr").dataset.k!==key){$("#mrr").dataset.k=key;
+  $("#mrr").innerHTML=on.map(ch=>{const a=G.d[ch]||["","",""],x=MRRX[ch];return`<fieldset class="mr" data-ch="${esc(ch)}"><legend>${EM[ch]} ${NAME[ch]}</legend>${MRRL.map(([ic,t,hint],i)=>`<label class="mrl"><span><b>${ic} ${t}</b> <small>${hint}</small></span><input class="t" data-i="${i}" maxlength="40" value="${esc(a[i]||"")}" placeholder="напр.: ${esc(x[i])}" aria-label="${NAME[ch]}: ${t}. ${hint}"></label>`).join("")}</fieldset>`}).join("")}
+ const tot=on.length*3,done=on.reduce((s,ch)=>s+((G.d[ch]||[]).filter(Boolean).length),0);$("#mrrN").textContent=`Заповнено ${done} з ${tot}`;$("#mrrN").classList.toggle("ok",done===tot);
+ if(done===tot&&window.XP)XP.bump("hra:mrr",10,10,"hra")}
+$("#mrr").addEventListener("input",e=>{const f=e.target.closest(".mr");if(!f)return;const ch=f.dataset.ch;G.d=G.d||{};const a=G.d[ch]=G.d[ch]||["","",""];a[+e.target.dataset.i]=clean(e.target.value,40);ls.set("hra-draft",draftOf(G));
+ const on=mrrOn(),tot=on.length*3,done=on.reduce((s,c)=>s+((G.d[c]||[]).filter(Boolean).length),0);$("#mrrN").textContent=`Заповнено ${done} з ${tot}`;$("#mrrN").classList.toggle("ok",done===tot);if(done===tot&&window.XP)XP.bump("hra:mrr",10,10,"hra")});
+
+/* ---------- 🕵️ Тестувальник ----------
+   Автор дає посилання #g=…&t=1. Тестувальник грає «наосліп», гра записує: де він падав (💥), де стояв понад 5 с (⏸),
+   де бився об стіни чи двері або ходив по колу (🌀), скільки спроб і часу. Потім тестувальник позначає найважче місце (📍),
+   пише одне речення й оцінює, чи відчув задум автора. Звіт — це посилання #r=…: автор відкриває його й бачить карту.
+   Нічого не пишемо в базу: звіт їде посиланням, як і сама гра. */
+let TR=null,MK=null;
+const hsh=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)};
+const cellName=i=>`клітинка ${i%N+1}, ${((i/N)|0)+1}`;
+const FK={"^":"шипи 🔺",E:"ворог 👾",Q:"відповідь 🧙",t:"час вийшов ⏱"};
+function trNew(){TR={a:0,w:0,s:0,f:[],st:[],b:{},v:new Array(NN()).fill(0),lm:0,h:-1,pick:false,n:"",c:"",cr:{},sent:""}}
+function trStart(){if(TR&&P&&P.run&&!P.end&&P.t0)TR.s+=(performance.now()-P.t0)/1000}
+function trIdle(cell){const now=performance.now();if(TR.lm&&now-TR.lm>=5000&&TR.st.length<20)TR.st.push([cell,Math.round((now-TR.lm)/1000)]);TR.lm=now}
+function trM(){if(!TR||!P)return;trIdle(P.prev);TR.v[P.h]=Math.min(35,TR.v[P.h]+1)}
+function trB(){if(!TR||!P)return;trIdle(P.h);TR.b[P.h]=(TR.b[P.h]||0)+1}
+function trF(k){if(!TR||!P)return;if(TR.f.length<40)TR.f.push([P.h,k])}
+function trEnd(w){if(!TR||!P||P.trd)return;P.trd=1;if(P.t0)TR.s+=Math.max(0,(performance.now()-P.t0)/1000);if(w)TR.w=1}
+function trStuck(v,b,start){const S=[];for(let i=0;i<v.length;i++)if((b[i]||0)>=3||(v[i]>=5&&i!==start))S.push(i);return S.slice(0,12)}
+const vEnc=v=>v.map(x=>Math.min(35,x).toString(36)).join(""),vDec=t=>String(t||"").split("").map(c=>parseInt(c,36)||0);
+function trObj(){return{v:1,g:scode(G),n:TR.n,w:TR.w,a:TR.a,s:Math.round(TR.s),f:TR.f,st:TR.st,sk:trStuck(TR.v,TR.b,G.m.indexOf("H")),h:TR.h,c:TR.c,cr:TR.cr,vis:vEnc(TR.v)}}
+/* мітки на полі редактора: 💥 падіння, ⏸ зупинка, 🌀 застряг, 📍 найважче; колір — як часто гравець там був */
+function repMarks(r){const M={},add=(i,e)=>{if(i<0||i>=NN())return;(M[i]=M[i]||{e:{},h:0}).e[e]=(M[i].e[e]||0)+1};
+ (r.f||[]).forEach(([i])=>add(i,"💥"));(r.st||[]).forEach(([i])=>add(i,"⏸"));(r.sk||[]).forEach(i=>add(i,"🌀"));if(r.h>=0)add(r.h,"📍");
+ const v=vDec(r.vis),mx=Math.max(1,...v);v.forEach((x,i)=>{if(x&&i<NN()){(M[i]=M[i]||{e:{},h:0}).h=x/mx}});return M}
+function paintMk(){const g=$("#grid");if(!g)return;const on=MK&&mode!=="play";g.classList.toggle("mk",!!on);
+ [...g.children].forEach((b,i)=>{const m=on&&MK[i];if(!m){b.removeAttribute("data-mk");b.style.removeProperty("--h");b.classList.remove("hard");return}
+  const e=Object.entries(m.e),t=e.filter(([k])=>k!=="📍").slice(0,2).map(([k,n])=>k+(n>1?n:"")).join("");if(t)b.setAttribute("data-mk",t);else b.removeAttribute("data-mk");
+  b.style.setProperty("--h",(m.h*.55).toFixed(2));b.classList.toggle("hard",!!m.e["📍"]);
+  const words={"💥":"падіння","⏸":"зупинка","🌀":"застряг","📍":"найважче місце"};b.setAttribute("aria-label",b.getAttribute("aria-label")+(e.length?". Звіт: "+e.map(([k,n])=>words[k]+(n>1?" ×"+n:"")).join(", "):""))})}
+function fmtT(s){s=Math.round(s||0);return s<60?s+" с":Math.floor(s/60)+" хв "+(s%60)+" с"}
+function repLine(r){const fk={};(r.f||[]).forEach(([,k])=>fk[k]=(fk[k]||0)+1);
+ return[["🏁",r.w?`Пройшов(-ла) гру${r.a>1?` з ${r.a}-ї спроби`:" з першої спроби"}`:`Не дійшов(-ла) до мети за ${r.a} спроб${r.a===1?"у":r.a<5?"и":""}`],["⏱","Час гри: "+fmtT(r.s)],
+  ["💥",`Падінь: ${(r.f||[]).length}`+(Object.keys(fk).length?" ("+Object.entries(fk).map(([k,n])=>FK[k]+" — "+n).join(", ")+")":"")],
+  ["⏸",`Зупинок понад 5 секунд: ${(r.st||[]).length}`],["🌀",`Місць, де застряг(-ла): ${(r.sk||[]).length}`]]}
+/* тестувальник: рамка зверху і форма звіту */
+function trFrame(){$("#fr").hidden=false;$("#fr").innerHTML=`<h2>🕵️ Тест гри «${esc(G.n)}»</h2><p>Ти тестувальник. Грай як звичайний гравець і не питай автора: хороша гра пояснює себе сама. Гра запам'ятає, де ти падав(-ла), зупинявся(-лася) чи застряг(-ла). Потім ти напишеш автору короткий звіт.</p><div class="row"><button class="btn" id="frP" type="button">▶ Грати</button><button class="btn" id="trE" type="button">📝 Завершити тест</button></div>`;
+ $("#frP").onclick=start;$("#trE").onclick=trForm}
+function trForm(){if(!TR)return;if(!TR.a){toast("Спершу зіграй хоча б раз 🙂");return}if(P&&P.run&&!P.end){trEnd(0);P.run=false}
+ stop();TR.pick=true;MK=repMarks(trObj());drawGrid();const p=$("#pTr");p.hidden=false;const r=trObj(),cards=dOut(G);
+ p.innerHTML=`<h2>📝 Звіт для автора гри</h2><ul class="rl">${repLine(r).map(([i,t])=>`<li><span aria-hidden="true">${i}</span>${esc(t)}</li>`).join("")}</ul>
+ <p class="lg">На полі — твоя гра: 💥 падіння · ⏸ зупинка · 🌀 застряг · колір — де ти ходив(-ла) найчастіше.</p>
+ <ol class="trq"><li><b>Де було найважче?</b> Натисни цю клітинку на полі.<div class="pick" id="trH" aria-live="polite">${TR.h>=0?"📍 "+cellName(TR.h):"Ще не обрано"}</div></li>
+ <li><label for="trC"><b>Що було незрозуміло або нудно?</b> Напиши одне речення — автор його прочитає.</label><textarea class="t" id="trC" maxlength="140" rows="2" placeholder="напр.: Я не зрозумів, де ключ, і довго ходив по колу">${esc(TR.c)}</textarea></li>
+ ${cards?`<li><b>Чи відчув(-ла) ти задум автора?</b>${Object.entries(cards).map(([ch,a])=>`<fieldset class="cr" data-ch="${esc(ch)}"><legend>${EM[ch]} ${NAME[ch]}</legend><p>${a[0]?`Автор хотів: «${esc(a[0])}».`:""} ${a[2]?`Ти мав(-ла) вирішити: «${esc(a[2])}».`:""}</p><div class="seg">${["Так","Частково","Ні"].map((t,j)=>`<label><input type="radio" name="cr${esc(ch)}" value="${j}"${TR.cr[ch]===j?" checked":""}><span>${["✅","🟡","❌"][j]} ${t}</span></label>`).join("")}</div></fieldset>`).join("")}</li>`:""}
+ <li><label for="trN"><b>Твоє ім'я</b> (можна не писати)</label><input class="t" id="trN" maxlength="20" value="${esc(TR.n)}" placeholder="напр.: Оля"></li></ol>
+ <div class="row"><button class="btn go" id="trGo" type="button">📨 Створити звіт</button><button class="btn" id="trAg" type="button">↻ Пограти ще</button></div>
+ <p class="msg" id="trW" role="status" aria-live="polite"></p><div class="share" id="trOut" hidden><input class="t" id="trL" readonly aria-label="Посилання на звіт"><button class="btn" id="trCp" type="button">📋 Скопіювати</button></div>`;
+ $("#trC").oninput=e=>TR.c=e.target.value.slice(0,140);$("#trN").oninput=e=>TR.n=e.target.value.slice(0,20);
+ p.querySelectorAll(".cr").forEach(f=>f.onchange=e=>{TR.cr[f.dataset.ch]=+e.target.value});
+ $("#trAg").onclick=()=>{TR.pick=false;MK=null;p.hidden=true;start()};$("#trGo").onclick=trMake;
+ $("#trCp").onclick=()=>{$("#trL").select();try{navigator.clipboard.writeText($("#trL").value).then(()=>toast("Скопійовано 📋"),()=>{})}catch(e){}};
+ p.scrollIntoView({behavior:"smooth",block:"start"})}
+function trMsg(t,ok){const w=$("#trW");w.textContent=t;w.className="msg "+(ok?"ok":"bad")}
+function trMake(){const c=clean(TR.c,140),cards=dOut(G);TR.n=clean(TR.n,20);
+ if(TR.h<0)return trMsg("Познач на полі клітинку, де було найважче.");
+ if(String(TR.c).trim().length<8)return trMsg("Напиши хоча б одне речення: що було незрозуміло чи нудно.");
+ if(!c)return trMsg("Перепиши речення без грубих слів — автор має його прочитати.");
+ if(cards&&Object.keys(cards).some(ch=>![0,1,2].includes(TR.cr[ch])))return trMsg("Оціни кожен задум автора: так, частково чи ні.");
+ TR.c=c;const u=location.origin+"/hramaisternia/#r="+b64e(trObj());$("#trL").value=u;$("#trOut").hidden=false;$("#trL").select();
+ try{navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>{},()=>{})}catch(e){}
+ if(TR.sent!==u){TR.sent=u;window.XP&&XP.bump("hra:test",20,80,"hra")}
+ trMsg("✅ Звіт готовий. Надішли це посилання автору гри — у чат класу або вчителю. Відкривши його, автор побачить карту твоєї гри.",1)}
+$("#grid").addEventListener("click",e=>{if(!TR||!TR.pick)return;const b=e.target.closest(".cell");if(!b)return;e.stopImmediatePropagation();TR.h=+b.dataset.i;MK=repMarks(trObj());drawGrid();const h=$("#trH");if(h)h.textContent="📍 "+cellName(TR.h)},true);
+
+/* автор: звіти тестувальників — список, карта на полі, підсумок і «Моє рішення» */
+const REPS="hra-reps";
+function repSave(rc){let r;try{r=b64d(rc)}catch(e){return null}if(!r||!r.g)return null;let g;try{g=norm(b64d(r.g))}catch(e){return null}
+ const L=ls.get(REPS,[]).filter(x=>x.r!==rc);L.unshift({r:rc,k:hsh(code(g)),n:g.n,at:Date.now()});ls.set(REPS,L.slice(0,20));return r}
+let repSel=null;
+function repTips(r){const T=[],cnt={};(r.f||[]).forEach(([i])=>cnt[i]=(cnt[i]||0)+1);const hot=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ if(hot&&hot[1]>=3)T.push(`Тут гравець падав ${hot[1]} рази (${cellName(+hot[0])}). Можна прибрати одну перешкоду або поставити перед нею підказку — монету чи стіну.`);
+ if((r.st||[]).length>=2)T.push("Гравець кілька разів зупинявся — мабуть, не розумів, куди йти. Монети, що ведуть шляхом, підкажуть напрям.");
+ if((r.sk||[]).length)T.push("Гравець бився об стіни чи двері або ходив по колу. Перевір, чи видно, де ключ і куди веде шлях.");
+ if(!r.w)T.push("Тестувальник не дійшов до мети. Можливо, гра надто складна: додай життів ❤️ або прибери одного ворога.");
+ if(r.w&&r.a===1&&!(r.f||[]).length)T.push("Гру пройдено з першої спроби без жодного падіння. Можна додати складності: ворога, шипи або двері з ключем.");
+ Object.entries(r.cr||{}).forEach(([ch,v])=>{if(v===2)T.push(`Тестувальник не відчув задум для «${NAME[ch]||ch}». Подумай, як показати його в самій грі.`)});
+ T.push("Інше — моє власне рішення.");return T}
+function drawRep(){const p=$("#pRep");if(!p)return;const all=ls.get(REPS,[]),k=hsh(code(G)),mine=all.filter(x=>x.k===k||x.n===G.n);
+ p.hidden=!!friend||(!passed(G)&&!mine.length);if(p.hidden)return;
+ const sig=mine.map(x=>x.r).join("|")+"#"+(repSel||"");if($("#repL").dataset.s===sig)return;$("#repL").dataset.s=sig;
+ $("#repL").innerHTML=mine.length?mine.map(x=>{let r={};try{r=b64d(x.r)}catch(e){}return`<button type="button" class="btn${x.r===repSel?" sel":""}" data-r="${esc(x.r)}" aria-pressed="${x.r===repSel}">🕵️ ${esc(r.n||"Тестувальник")} · ${r.w?"✅ пройшов(-ла)":"❌ не пройшов(-ла)"} <small>· ${new Date(x.at).toLocaleDateString("uk-UA")}${x.k!==k?" · інша версія гри":""}</small></button>`}).join(""):`<p class="mut">Звітів ще немає.</p>`;
+ drawRepOne()}
+function drawRepOne(){const box=$("#repV");if(!repSel){box.hidden=true;MK=null;paintMk();return}let r;try{r=b64d(repSel)}catch(e){repSel=null;return}
+ let g=null;try{g=norm(b64d(r.g))}catch(e){}const other=g&&code(g)!==code(G);MK=repMarks(r);paintMk();box.hidden=false;const dk="hra-dec-"+hsh(repSel),dec=ls.get(dk,{p:-1,t:""}),tips=repTips(r);
+ box.innerHTML=`<h3>🗺 Що показав тест${r.n?" — "+esc(r.n):""}</h3>${other?`<p class="note">Звіт зроблено для іншої версії гри — поле могло змінитися.</p>`:""}
+ <ul class="rl">${repLine(r).map(([i,t])=>`<li><span aria-hidden="true">${i}</span>${esc(t)}</li>`).join("")}${r.h>=0?`<li><span aria-hidden="true">📍</span>Найважче місце: ${cellName(r.h)}</li>`:""}</ul>
+ <p class="lg">На полі: 💥 падіння · ⏸ зупинка · 🌀 застряг · 📍 найважче · колір — де гравець ходив найчастіше.</p>
+ ${r.c?`<blockquote class="q">💬 «${esc(r.c)}»</blockquote>`:""}
+ ${Object.keys(r.cr||{}).length?`<ul class="rl">${Object.entries(r.cr).map(([ch,v])=>`<li><span aria-hidden="true">${EM[ch]||"•"}</span>${esc(NAME[ch]||ch)}: задум ${["відчув(-ла) ✅","відчув(-ла) частково 🟡","не відчув(-ла) ❌"][v]||"—"}</li>`).join("")}</ul>`:""}
+ <fieldset class="tips"><legend><b>Що підказують дані?</b> Обери, що зміниш першим.</legend>${tips.map((t,i)=>`<label><input type="radio" name="tip" value="${i}"${dec.p===i?" checked":""}><span>${esc(t)}</span></label>`).join("")}</fieldset>
+ <label for="decT"><b>✍️ Моє рішення:</b> що саме я зміню в грі і чому</label><textarea class="t" id="decT" rows="2" maxlength="160" placeholder="напр.: Приберу шип біля дверей, бо там падали тричі">${esc(dec.t)}</textarea>
+ <div class="row"><button class="btn go" id="decS" type="button">💾 Зберегти рішення</button><button class="btn" id="repX" type="button">Сховати звіт</button></div><p class="msg" id="decW" role="status" aria-live="polite"></p>`;
+ $("#decS").onclick=()=>{const pi=+((box.querySelector("input[name=tip]:checked")||{}).value??-1),t=clean($("#decT").value,160),w=$("#decW");
+  if(pi<0){w.textContent="Обери, що підказують дані.";w.className="msg bad";return}if($("#decT").value.trim().length<10||!t){w.textContent="Напиши своє рішення одним реченням: що зміниш і чому.";w.className="msg bad";return}
+  ls.set(dk,{p:pi,t});window.XP&&XP.bump("hra:fix",15,45,"hra");w.textContent="✅ Збережено. Зміни гру, пройди її знову й дай новому тестувальнику.";w.className="msg ok"};
+ $("#repX").onclick=()=>{repSel=null;$("#repL").dataset.s="";drawRep()}}
+$("#repL").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;repSel=repSel===b.dataset.r?null:b.dataset.r;$("#repL").dataset.s="";drawRep();if(repSel)$("#pEd").scrollIntoView({behavior:"smooth",block:"start"})};
+$("#repGo").onclick=()=>{const v=$("#repIn").value.trim(),m=v.match(/[#&]?r=([A-Za-z0-9_-]+)/)||v.match(/^([A-Za-z0-9_-]{20,})$/);if(!m||!repSave(m[1])){toast("Це не схоже на посилання звіту");return}$("#repIn").value="";repSel=m[1];$("#repL").dataset.s="";drawRep();toast("Звіт додано 📬")};
+function testLink(){if(!passed(G))return;const u=location.origin+"/hramaisternia/#g="+scode(G)+"&t=1";$("#tlink").value=u;$("#tlink").hidden=false;$("#tlink").select();
+ try{navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>toast("Посилання для тестувальника скопійовано 🕵️"),()=>{})}catch(e){}ls.set("hra-shared-"+code(G),1);drawCheck();drawRep()}
+$("#bTest").onclick=testLink;
 window.HRA={answer:o=>answer(o),get G(){return G},get P(){return P},get mode(){return mode},code:()=>code(G),check:()=>check(G),start,run,stop,step,load(c){G=norm(b64d(c));friend=null;stop();syncUI();changed()},put(i,t){snap();const r=put(i,t);if(r)changed();return r},screenOf:()=>R3&&R3.r,remix};
 boot();
 

@@ -41,6 +41,17 @@ ol.lg li span{font-weight:800;border-radius:8px;padding:1px 8px;margin-left:4px;
 .r-hit{background:var(--hit-bg);color:var(--hit)}.r-under,.r-miss{background:var(--mis-bg);color:var(--mis)}.r-over{background:var(--ov-bg);color:var(--ov)}
 .note{color:var(--muted);font-size:14px;margin:6px 0 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ch .cht{margin:0 0 8px}.ch .chs{margin:6px 0 8px;font-weight:800;color:var(--muted)}
+.chf input{width:84px;min-height:44px;font:700 16px var(--f-mono);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 8px}
+.ch label.grow{display:grid;gap:4px;flex:1;font-weight:700;margin-top:8px}.ch label.grow input,.ch textarea{width:100%;min-height:44px;font:700 15px var(--f-body);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:6px 10px;box-sizing:border-box}
+.chu{width:100%;min-height:44px;margin-top:8px;font:600 14px var(--f-mono);border:2px solid var(--acc);border-radius:10px;background:var(--surface);color:var(--ink);padding:6px 10px;box-sizing:border-box}
+.chq{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}.chq legend{padding:0 4px}
+.chq label{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:600}.chq input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.replist{display:grid;gap:6px;margin-bottom:8px}.replist button{text-align:left;min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 12px;font:700 15px var(--f-body);cursor:pointer}
+.replist button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}
+.rl{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}.lgd{font-size:15px;margin:0 0 8px}.lgd button{min-height:40px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:4px 10px;font:800 14px var(--f-body);cursor:pointer;margin-left:4px}
+.dh{color:var(--hit);font-weight:900}.du{color:var(--mis);font-weight:900}.do{color:var(--ov);font-weight:900}
+.q{margin:0 0 8px;padding:8px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 10px 10px 0;font-weight:700}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/hm-modes.js" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
@@ -77,13 +88,20 @@ const SETS={
    {t:"Використай обидві умови: <b>недоліт</b> і <b>переліт</b>.",ok:()=>FSIM.has(D.prog,c=>c.op==="if"&&c.c==="under")&&FSIM.has(D.prog,c=>c.op==="if"&&c.c==="over")},
    {t:"Програма сама влучила в кошик на <b>новому місці</b>.",ok:()=>Object.values(D.log.auto||{}).some(a=>a.length>=1)},
    {t:"Автоприціл працює: <b>та сама програма</b> влучила в 3 різних місцях кошика.",ok:()=>Object.values(D.log.auto||{}).some(a=>a.length>=3)},
-   {t:"Після влучання програма <b>зупиняється</b>: влучання — останній постріл запуску.",hint:"якщо влучив → ⏹ зупинити програму",ok:()=>!!D.log.stopHit}]}
+   {t:"Після влучання програма <b>зупиняється</b>: влучання — останній постріл запуску.",hint:"якщо влучив → ⏹ зупинити програму",ok:()=>!!D.log.stopHit}]},
+ f4:{name:"Виклик однокласнику: тестувальник",cls:6,lvl:4,norm:20,ops:["set","chg","shot","rep","if","stop"],tgt:"chal",story:"Придумай виклик для однокласника: де стоїть кошик, скільки пострілів можна за запуск і під яким кутом. Спершу розв'яжи його сам, тоді дай посилання тестувальнику. Його звіт покаже, куди падав м'ячик і що було найважче.",
+  prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:10},{op:"shot"}],
+  tasks:[{t:"Задай <b>свій виклик</b>: відстань до кошика, ліміт пострілів і правило кута.",ok:()=>!!D.log.chSet},
+   {t:"Розв'яжи свій виклик <b>сам</b>: влучи, не перевищивши ліміту пострілів.",hint:"Так ти доводиш, що виклик можна пройти",ok:()=>!!D.ch&&D.log.chOk===chCode(D.ch)},
+   {t:"Пройди виклик однокласника <b>як тестувальник</b> і створи звіт.",hint:"Попроси в однокласника його посилання для тестувальника",ok:()=>!!D.log.tested},
+   {t:"Відкрий <b>звіт тестувальника</b> про свій виклик і подивись на карту падінь м'ячика.",ok:()=>!!D.log.repSeen},
+   {t:"Запиши <b>«Моє рішення»</b>: що зміниш у виклику і чому.",ok:()=>!!D.log.dec}]}
 };
 
 /* ---------- сцена ---------- */
 const cv=()=>$("#cv");
 function col(n,d){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}
-function tx(){const s=SETS[KIT.set];return s.tgt==="pick"?TG[D.tgt||"near"]:s.tgt==="rnd"?RND[(D.runs||0)%RND.length]:s.tgt}
+function tx(){const s=SETS[KIT.set];return s.tgt==="chal"?chX(VIEW?VIEW.ch:TST?TST.ch:D.ch):s.tgt==="pick"?TG[D.tgt||"near"]:s.tgt==="rnd"?RND[(D.runs||0)%RND.length]:s.tgt}
 function draw(ball,a){const c=cv();if(!c)return;const g=c.getContext("2d"),W=FSIM.W,G=FSIM.G,X=tx(),acc=col("--acc","#2f9e4f"),ink=col("--ink","#18202f"),mut=col("--muted","#5b6578"),line=col("--line","#dfe4ee"),bg=col("--bg","#f4f6fb");
  g.clearRect(0,0,W,420);g.fillStyle=bg;g.fillRect(0,0,W,420);
  /* лінійка: кожні 5 м */
@@ -93,6 +111,7 @@ function draw(ball,a){const c=cv();if(!c)return;const g=c.getContext("2d"),W=FSI
  /* сліди останніх пострілів */
  trails.forEach((t,i)=>{g.strokeStyle=i===trails.length-1?acc:mut;g.globalAlpha=i===trails.length-1?.9:.35;g.setLineDash([4,6]);g.lineWidth=2;g.beginPath();t.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke()});
  g.setLineDash([]);g.globalAlpha=1;
+ if(VIEW)drawPts(g,G);
  /* кошик */
  const bw=FSIM.BW,bh=FSIM.BH;g.fillStyle=color_mix(acc);g.fillRect(X-bw/2,G-bh,bw,bh);g.fillStyle=acc;g.fillRect(X-bw/2-3,G-bh,6,bh);g.fillRect(X+bw/2-3,G-bh,6,bh);g.fillRect(X-bw/2,G-4,bw,4);
  g.fillStyle=ink;g.font="800 14px Nunito, sans-serif";g.fillText("🧺 "+num(((X-FSIM.CX)/FSIM.SC).toFixed(1))+" м",X,G-bh-10);
@@ -108,7 +127,7 @@ function fire(a,p,s){return new Promise(ok=>{const X=tx(),r=FSIM.shot(a,p,X),P=r
  const fin=()=>{draw(P[P.length-1],a);logShot(s,a,p,r);ok(r)};
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){fin();return}
  let i=0;const step=()=>{i+=fast?8:2;if(i>=P.length)return fin();const t=trails[trails.length-1];trails[trails.length-1]=P.slice(0,i);draw(P[i],a);trails[trails.length-1]=t;requestAnimationFrame(step)};step()})}
-function logShot(s,a,p,r){const li=document.createElement("li");const lbl=r.res==="hit"?"влучив 🎯":RES[r.res]+" "+num(r.d)+" м";
+function logShot(s,a,p,r){if(shotBuf)shotBuf.push([r.x,r.res[0]]);const li=document.createElement("li");const lbl=r.res==="hit"?"влучив 🎯":RES[r.res]+" "+num(r.d)+" м";
  li.innerHTML=`кут ${a}°, сила ${p} → <span class="r-${r.res}">${lbl}</span>`;$("#lg").append(li);li.scrollIntoView({block:"nearest"});
  cv().setAttribute("aria-label","Постріл "+s.shots+": "+lbl);hud(s)}
 
@@ -130,7 +149,7 @@ function rowHTML(c,path){const P=path.join("."),vsel=`<select data-f="v" aria-la
 function renderProg(){$("#pg").innerHTML=D.prog.length?D.prog.map((c,i)=>rowHTML(c,[i])).join(""):'<li class="empty">Програма порожня. Додай команди кнопками нижче.</li>';
  $("#pal").innerHTML=ops().map(o=>`<button type="button" data-add="${o}">${OPS[o]}</button>`).join("");
  const S=SETS[KIT.set];$("#tgtW").hidden=S.tgt!=="pick";if(S.tgt==="pick")$("#tgt").value=D.tgt||"near";
- $("#note").textContent=S.tgt==="rnd"?"Кошик переїжджає після кожного запуску. Зараз він на "+num(((tx()-FSIM.CX)/FSIM.SC).toFixed(1))+" м.":"Кут — від 5° до 85°, сила — від 1 до 30. Початок: кут 45°, сила 10.";
+ $("#note").textContent=S.tgt==="chal"?"Кут — від 5° до 85°, сила — від 1 до 30. Кошик стоїть там, де його поставив автор виклику.":S.tgt==="rnd"?"Кошик переїжджає після кожного запуску. Зараз він на "+num(((tx()-FSIM.CX)/FSIM.SC).toFixed(1))+" м.":"Кут — від 5° до 85°, сила — від 1 до 30. Початок: кут 45°, сила 10.";
  draw(null)}
 function save(){KIT.store(D);KIT.touch()}
 function edit(e){if(busy||KIT.frozen())return;const el=e.target,cm=el.closest(".cm");if(!cm)return;const path=cm.dataset.p.split(".").map(Number),[L,i]=at(path);
@@ -141,7 +160,8 @@ function edit(e){if(busy||KIT.frozen())return;const el=e.target,cm=el.closest(".
 function msg(t,k){const m=$("#msg");m.className="fz-msg "+(k||"inf");m.innerHTML=t}
 
 async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здано. Щоб стріляти знову, почни набір заново.","inf");return}
- busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];
+ if(VIEW){VIEW=null;drawRepBox()}
+ busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];shotBuf=[];
  document.querySelectorAll(".cm.run").forEach(x=>x.classList.remove("run"));
  let s;try{s=await FSIM.run(D.prog,fire,(st)=>hud(st))}catch(e){busy=false;$("#go").disabled=false;msg("⚠ Програма зламалася: "+esc(e.message||e),"bad");return}
  D.runs=(D.runs||0)+1;const L=D.log;L.shots+=s.shots;
@@ -152,12 +172,113 @@ async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здан�
  if(S.tgt==="rnd"&&s.hits&&FSIM.has(D.prog,c=>c.op==="if",true)){const h=FSIM.hash(D.prog);L.auto=L.auto||{};const a=L.auto[h]||(L.auto[h]=[]);if(!a.includes(X))a.push(X);
   const ks=Object.keys(L.auto);if(ks.length>8)delete L.auto[ks[0]];
   if(s.stopped&&s.seq[s.seq.length-1]==="hit")L.stopHit=1}
+ let chMsg=null;if(S.tgt==="chal")chMsg=chRun(s);
  save();KIT.refresh();busy=false;$("#go").disabled=false;
  const w=s.warn?" ⚠ "+esc(s.warn)+".":"";
  if(!s.shots)msg("У програмі немає жодного пострілу. Додай 🚀 постріл."+w,"bad");
+ else if(chMsg)msg(chMsg[0]+w,chMsg[1]);
  else if(s.hits)msg(`🎯 Влучань: ${s.hits} з ${s.shots}.${S.tgt==="rnd"?" Кошик переїде на нове місце.":""}${w}`,"ok");
  else{const last=s.seq[s.seq.length-1];msg(`Влучань немає (${s.shots} пострілів). Останній — ${RES[last]}: ${last==="under"?"додай сили або зміни кут":"зменш силу"}.${w}`,"bad")}
- if(S.tgt==="rnd")renderProg()}
+ if(S.tgt==="rnd")renderProg();if(S.tgt==="chal")drawCh()}
+
+/* ---------- 🕵️ Виклик однокласнику (набір f4) ----------
+   Автор ставить кошик (відстань), ліміт пострілів за запуск і правило кута, сам розв'язує виклик і дає посилання #c=…
+   Тестувальник розв'язує його своєю програмою; гра записує, куди падав м'ячик у кожному запуску. Звіт — посилання #cr=…:
+   автор бачить на полі всі точки падіння (зелені — влучив, червоні — недоліт, помаранчеві — переліт) і що було найважче.
+   У базу нічого не пишемо: виклик і звіт їдуть посиланням. */
+let TST=null,VIEW=null,shotBuf=null,repSel=null;
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
+const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв","fuck","shit","bitch"];
+const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,"");return!t||BAD.some(w=>l.includes(w))?"":t};
+const KR={any:"будь-який кут",le30:"кут не більше 30°",ge60:"кут не менше 60°"};
+const angOk=(k,a)=>k==="le30"?a<=30:k==="ge60"?a>=60:true;
+function chNorm(o){o=o||{};let m=Math.round((+o.m||18)*2)/2;m=Math.max(8,Math.min(34,m));const l=Math.max(1,Math.min(10,Math.round(+o.l||3)));return{m,l,k:KR[o.k]?o.k:"any",n:clean(o.n,30)}}
+const chCode=ch=>b64e({v:1,m:ch.m,l:ch.l,k:ch.k,n:ch.n});
+const chX=ch=>FSIM.CX+(ch?ch.m:18)*FSIM.SC;
+const chText=ch=>`кошик на <b>${num(ch.m)} м</b>, не більше <b>${ch.l}</b> ${ch.l===1?"пострілу":"пострілів"} за запуск, ${KR[ch.k]}`;
+const hsh=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)};
+function chInit(){D.ch=chNorm(D.ch);const m=location.hash.match(/[#&]c=([A-Za-z0-9_-]+)/),r=location.hash.match(/[#&]cr=([A-Za-z0-9_-]+)/);TST=null;
+ if(m){try{const ch=chNorm(b64d(m[1]));const c=chCode(ch);if(!D.tst||D.tst.c!==c)D.tst={c,ch,runs:[],w:0,n:"",t:"",h:-1};TST=D.tst;TST.ch=ch;save()}catch(e){msg("Посилання на виклик пошкоджене.","bad")}}
+ else if(r){const ok=repSave(r[1]);history.replaceState(null,"",location.pathname+location.search);if(ok){repSel=r[1];D.log.repSeen=1;save()}else msg("Посилання на звіт пошкоджене.","bad")}
+ drawCh();drawRepBox();if(repSel)setTimeout(()=>{showView();$("#repBox").scrollIntoView({behavior:"smooth",block:"start"})},200)}
+/* що сталося за запуск: перевірка виклику й запис для тестувальника */
+function chRun(s){const act=TST?TST.ch:D.ch,hitOk=s.seq.some((r,i)=>r==="hit"&&angOk(act.k,s.angles[i])),fit=s.shots<=act.l,ok=hitOk&&fit;
+ if(TST){if(TST.runs.length<12)TST.runs.push({s:(shotBuf||[]).slice(0,10),ok:ok?1:0});if(ok)TST.w=1;save()}
+ else if(ok){D.log.chOk=chCode(D.ch)}
+ if(!s.shots)return null;
+ if(ok)return[TST?"🎯 Виклик розв'язано! Тепер напиши автору звіт: що було найважче.":"🎯 Свій виклик розв'язано — тепер можна дати посилання тестувальнику.","ok"];
+ if(!fit)return[`Пострілів за запуск: ${s.shots}, а виклик дозволяє не більше ${act.l}. Зроби програму коротшою або розумнішою.`,"bad"];
+ if(s.hits&&!hitOk)return[`Влучання є, але не за правилом: потрібен ${KR[act.k]}.`,"bad"];
+ return null}
+function drawCh(){const b=$("#chBox");if(!b||KIT.set!=="f4")return;b.hidden=false;
+ if(TST){const n=TST.runs.length,shots=TST.runs.reduce((a,r)=>a+r.s.length,0);
+  b.innerHTML=`<h3>🕵️ Ти тестувальник виклику${TST.ch.n?" «"+esc(TST.ch.n)+"»":""}</h3><p class="cht">Умова: ${chText(TST.ch)}. Склади програму й запускай. Не питай автора: хороший виклик зрозумілий сам. Гра запам'ятовує, куди падав м'ячик.</p>
+  <p class="chs">Запусків: <b>${n}</b> · пострілів: <b>${shots}</b> · ${TST.w?"✅ розв'язано":"ще не розв'язано"}</p>
+  <div class="fz-row"><button type="button" class="${TST.w?"pri":""}" id="tsE"${n?"":" disabled"}>📝 Завершити тест і написати звіт</button><button type="button" id="tsX">Вийти з тесту</button></div><div id="tsF"></div>`;
+  $("#tsE").onclick=tsForm;$("#tsX").onclick=()=>{TST=null;history.replaceState(null,"",location.pathname+location.search);drawCh();renderProg()};return}
+ const ch=D.ch,solved=D.log.chOk===chCode(ch);
+ b.innerHTML=`<h3>🎯 Мій виклик для однокласника</h3>
+ <div class="fz-row chf"><label>Кошик, м <input id="chM" type="number" min="8" max="34" step="0.5" value="${ch.m}" inputmode="decimal"></label>
+  <label>Пострілів за запуск <select id="chL">${[1,2,3,4,5,6,8,10].map(v=>`<option${v===ch.l?" selected":""}>${v}</option>`).join("")}</select></label>
+  <label>Кут <select id="chK">${Object.entries(KR).map(([k,t])=>`<option value="${k}"${k===ch.k?" selected":""}>${t}</option>`).join("")}</select></label></div>
+ <div class="fz-row"><label class="grow">Назва <input id="chN" maxlength="30" value="${esc(ch.n)}" placeholder="напр.: Висока дуга"></label></div>
+ <p class="chs" aria-live="polite">${solved?"✅ Ти розв'язав(-ла) цей виклик — можна давати посилання.":"Спершу розв'яжи виклик сам: так ти доведеш, що його можна пройти."}</p>
+ <div class="fz-row"><button type="button" class="pri" id="chT"${solved?"":" disabled"}>🕵️ Посилання для тестувальника</button></div>
+ <input id="chU" class="chu" readonly hidden aria-label="Посилання для тестувальника">`;
+ const upd=()=>{D.ch=chNorm({m:$("#chM").value,l:$("#chL").value,k:$("#chK").value,n:$("#chN").value});D.log.chSet=1;save();draw(null);
+  const ok=D.log.chOk===chCode(D.ch);$("#chT").disabled=!ok;b.querySelector(".chs").textContent=ok?"✅ Ти розв'язав(-ла) цей виклик — можна давати посилання.":"Спершу розв'яжи виклик сам: так ти доведеш, що його можна пройти.";$("#chU").hidden=true};
+ ["#chM","#chL","#chK"].forEach(x=>$(x).onchange=upd);$("#chN").oninput=upd;
+ $("#chT").onclick=()=>{const u=location.origin+location.pathname+"?set=f4#c="+chCode(D.ch);$("#chU").value=u;$("#chU").hidden=false;$("#chU").select();try{navigator.clipboard.writeText(u).then(()=>KIT.toast("Посилання скопійовано 🕵️"),()=>{})}catch(e){}}}
+const HARD=["вгадати силу","вгадати кут","вкластися в ліміт пострілів","скласти повторення чи умову"];
+function tsForm(){const f=$("#tsF");f.innerHTML=`<fieldset class="chq"><legend><b>Що було найважче?</b></legend>${HARD.map((t,i)=>`<label><input type="radio" name="tsH" value="${i}"${TST.h===i?" checked":""}><span>${t}</span></label>`).join("")}</fieldset>
+ <label class="grow"><b>Що було незрозуміло або нудно?</b> Одне речення.<textarea id="tsT" maxlength="140" rows="2" placeholder="напр.: Не зрозумів, що треба влучити саме під високим кутом">${esc(TST.t)}</textarea></label>
+ <label class="grow">Твоє ім'я (можна не писати)<input id="tsN" maxlength="20" value="${esc(TST.n)}" placeholder="напр.: Оля"></label>
+ <div class="fz-row"><button type="button" class="pri" id="tsGo">📨 Створити звіт</button></div><div id="tsW" class="fz-msg" role="status" aria-live="polite"></div><input id="tsU" class="chu" readonly hidden aria-label="Посилання на звіт">`;
+ f.onchange=e=>{if(e.target.name==="tsH")TST.h=+e.target.value};$("#tsT").oninput=e=>TST.t=e.target.value.slice(0,140);$("#tsN").oninput=e=>TST.n=e.target.value.slice(0,20);
+ $("#tsGo").onclick=()=>{const w=$("#tsW"),say=(t,k)=>{w.className="fz-msg "+k;w.textContent=t},c=clean(TST.t,140);
+  if(TST.h<0)return say("Обери, що було найважче.","bad");if(String(TST.t).trim().length<8)return say("Напиши хоча б одне речення: що було незрозуміло чи нудно.","bad");if(!c)return say("Перепиши речення без грубих слів — автор має його прочитати.","bad");
+  TST.t=c;TST.n=clean(TST.n,20);const o={v:1,c:TST.c,n:TST.n,w:TST.w,h:TST.h,t:c,r:TST.runs.map(r=>[r.ok,r.s])};const u=location.origin+location.pathname+"?set=f4#cr="+b64e(o);
+  $("#tsU").value=u;$("#tsU").hidden=false;$("#tsU").select();try{navigator.clipboard.writeText(u).then(()=>{},()=>{})}catch(e){}D.log.tested=1;save();KIT.refresh();
+  say("✅ Звіт готовий. Надішли це посилання автору виклику — у чат класу або вчителю. Відкривши його, автор побачить, куди падав м'ячик.","ok")};
+ f.scrollIntoView({behavior:"smooth",block:"nearest"})}
+/* автор: звіти */
+function repSave(rc){let r;try{r=b64d(rc)}catch(e){return null}if(!r||!r.c||!Array.isArray(r.r))return null;const L=KIT.ls.get("fz-reps",[]).filter(x=>x.r!==rc);L.unshift({r:rc,at:Date.now()});KIT.ls.set("fz-reps",L.slice(0,20));return r}
+function repOf(rc){try{const r=b64d(rc);r.ch=chNorm(b64d(r.c));return r}catch(e){return null}}
+function repStats(r){const all=[];r.r.forEach(([ok,ss],i)=>(ss||[]).forEach(([x,res])=>all.push({x:+x||0,res:String(res||"u")[0],run:i})));
+ const first=r.r.findIndex(([ok])=>ok),X=chX(r.ch),miss=all.filter(p=>p.res!=="h").map(p=>Math.max(0,Math.abs(p.x-X)-FSIM.BW/2)/FSIM.SC);
+ return{all,runs:r.r.length,first,u:all.filter(p=>p.res==="u").length,o:all.filter(p=>p.res==="o").length,h:all.filter(p=>p.res==="h").length,near:miss.length?Math.min(...miss):null}}
+function showView(){const r=repSel&&repOf(repSel);VIEW=r?{ch:r.ch,pts:repStats(r).all}:null;draw(null);
+ if(r){const st=repStats(r);cv().setAttribute("aria-label",`Карта звіту: ${st.all.length} падінь м'ячика. Влучань ${st.h}, недольотів ${st.u}, перельотів ${st.o}.`)}}
+function drawPts(g,G){const bins={};VIEW.pts.forEach(p=>{const x=Math.max(8,Math.min(FSIM.W-8,p.x)),k=Math.round(x/10);const n=bins[k]=(bins[k]||0)+1;
+  const y=G-8-(n-1)*13,c=p.res==="h"?col("--hit","#276b2b"):p.res==="o"?col("--ov","#b45309"):col("--mis","#b3261e");
+  g.fillStyle=c;g.strokeStyle=col("--surface","#fff");g.lineWidth=2;g.beginPath();
+  if(p.res==="h"){g.arc(x,y,6,0,7)}else if(p.res==="u"){g.moveTo(x-6,y-5);g.lineTo(x+6,y-5);g.lineTo(x,y+6);g.closePath()}else{g.rect(x-5,y-5,10,10)}g.fill();g.stroke()})}
+function repTips(r,st){const T=[];
+ if(!r.w)T.push("Тестувальник не розв'язав виклик. Можна дозволити на 1–2 постріли більше або прибрати правило кута.");
+ if(r.w&&st.first===0)T.push("Виклик розв'язано з першого запуску. Можна ускладнити: менше пострілів або правило кута.");
+ if(st.runs>=5)T.push(`Тестувальник запускав програму ${st.runs} разів. Подумай, чи це ще цікаво, чи вже нудно.`);
+ if(st.u>st.o*2&&st.u>=3)T.push("Майже всі промахи — недоліт. Тестувальнику бракувало сили: можна підказати в назві, що кошик далеко.");
+ if(st.o>st.u*2&&st.o>=3)T.push("Майже всі промахи — переліт. Можна поставити кошик далі або дати підказку в назві виклику.");
+ if(r.h===2)T.push("Найважче було вкластися в ліміт пострілів. Перевір, чи твій ліміт чесний.");
+ if(r.h===3)T.push("Тестувальнику було важко скласти повторення чи умову. Можна дати в назві підказку, яку команду спробувати.");
+ T.push("Інше — моє власне рішення.");return T}
+function drawRepBox(){const b=$("#repBox");if(!b)return;const L=KIT.ls.get("fz-reps",[]);b.hidden=KIT.set!=="f4"||!!TST||!L.length;if(b.hidden)return;
+ const r=repSel&&repOf(repSel),st=r&&repStats(r),dk=r&&"fz-dec-"+hsh(repSel),dec=r?KIT.ls.get(dk,{p:-1,t:""}):null,tips=r?repTips(r,st):[];
+ b.innerHTML=`<h3>📬 Звіти тестувальників</h3><div class="replist">${L.map(x=>{const q=repOf(x.r);if(!q)return"";return`<button type="button" data-r="${esc(x.r)}" aria-pressed="${x.r===repSel}">🕵️ ${esc(q.n||"Тестувальник")} · ${q.w?"✅ розв'язав(-ла)":"❌ не розв'язав(-ла)"} · ${num(q.ch.m)} м</button>`}).join("")}</div>
+ ${r?`<div class="repv"><p class="cht">Виклик: ${chText(r.ch)}.</p>
+ <ul class="rl"><li>🔁 Запусків: <b>${st.runs}</b>, пострілів: <b>${st.all.length}</b></li><li>🏁 ${r.w?`Розв'язав(-ла) на ${st.first+1}-му запуску`:"Не розв'язав(-ла)"}</li>
+ <li>🎯 Влучань: ${st.h} · 🔻 недольотів: ${st.u} · 🔶 перельотів: ${st.o}</li>${st.near!=null?`<li>📏 Найближчий промах: ${num(st.near.toFixed(1))} м від кошика</li>`:""}<li>🤔 Найважче: ${HARD[r.h]||"—"}</li></ul>
+ <p class="lgd"><span class="dh">●</span> влучив · <span class="du">▼</span> недоліт · <span class="do">■</span> переліт — так м'ячик падав у тестувальника. ${VIEW?"Карта — на полі вгорі.":`<button type="button" id="rpM">🗺 Показати карту на полі</button>`}</p>
+ ${r.t?`<blockquote class="q">💬 «${esc(r.t)}»</blockquote>`:""}
+ <fieldset class="chq"><legend><b>Що підказують дані?</b> Обери, що зміниш першим.</legend>${tips.map((t,i)=>`<label><input type="radio" name="dcP" value="${i}"${dec.p===i?" checked":""}><span>${esc(t)}</span></label>`).join("")}</fieldset>
+ <label class="grow"><b>✍️ Моє рішення:</b> що саме зміню у виклику і чому<textarea id="dcT" maxlength="160" rows="2" placeholder="напр.: Дам 4 постріли замість 2, бо тестувальник щоразу не вкладався">${esc(dec.t)}</textarea></label>
+ <div class="fz-row"><button type="button" class="pri" id="dcS">💾 Зберегти рішення</button></div><div id="dcW" class="fz-msg" role="status" aria-live="polite"></div></div>`:`<p class="note">Обери звіт, щоб побачити карту.</p>`}`;
+ b.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{repSel=repSel===x.dataset.r?null:x.dataset.r;if(repSel){D.log.repSeen=1;save();KIT.refresh()}drawRepBox();showView();if(repSel)cv().scrollIntoView({behavior:"smooth",block:"center"})});
+ if($("#rpM"))$("#rpM").onclick=()=>{showView();drawRepBox();cv().scrollIntoView({behavior:"smooth",block:"center"})};
+ if($("#dcS"))$("#dcS").onclick=()=>{const w=$("#dcW"),say=(t,k)=>{w.className="fz-msg "+k;w.textContent=t},pi=b.querySelector("input[name=dcP]:checked"),t=clean($("#dcT").value,160);
+  if(!pi)return say("Обери, що підказують дані.","bad");if($("#dcT").value.trim().length<10||!t)return say("Напиши своє рішення одним реченням: що зміниш і чому.","bad");
+  KIT.ls.set(dk,{p:+pi.value,t});D.log.dec=1;save();KIT.refresh();say("✅ Збережено. Зміни виклик, розв'яжи його знову й дай новому тестувальнику.","ok")}}
 
 KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",sub:"катапульта: змінні, повторення, умови",cls:5,sets:SETS,onSet(k,fresh){
  if(!$("#cv"))$("#app").innerHTML=`<div class="fz">
@@ -165,10 +286,14 @@ KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",su
   <div class="fz-row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="fast" aria-pressed="false">⏩ Швидко</button>
    <label id="tgtW">Кошик <select id="tgt"><option value="near">близький · 14 м</option><option value="mid">середній · 22,5 м</option><option value="far">далекий · 32 м</option></select></label></div>
   <div id="msg" class="fz-msg" role="status" aria-live="polite"></div>
+  <div class="box ch" id="chBox" hidden></div>
   <div class="fz-cols"><div class="box"><h3>Програма катапульти</h3><ol class="pg" id="pg"></ol><div class="fz-pal" id="pal"></div><p class="note" id="note"></p></div>
-   <div class="box"><h3>Журнал пострілів</h3><ol class="lg" id="lg"></ol></div></div></div>`;
+   <div class="box"><h3>Журнал пострілів</h3><ol class="lg" id="lg"></ol></div></div>
+  <div class="box ch" id="repBox" hidden></div></div>`;
  const d=!fresh&&KIT.load(null);D=d||{prog:SETS[k].prog(),tgt:"near",runs:0,log:{shots:0,hit:{}}};D.log=D.log||{shots:0,hit:{}};D.log.hit=D.log.hit||{};if(!d)KIT.store(D);
- trails=[];$("#lg").innerHTML="";$("#msg").className="fz-msg";$("#msg").textContent="";hud({a:45,p:10});renderProg();
+ trails=[];$("#lg").innerHTML="";$("#msg").className="fz-msg";$("#msg").textContent="";VIEW=null;
+ if(k==="f4")chInit();else{TST=null;$("#chBox").hidden=$("#repBox").hidden=true}
+ hud({a:45,p:10});renderProg();
  $("#go").onclick=run;$("#fast").onclick=e=>{fast=!fast;e.currentTarget.setAttribute("aria-pressed",fast)};
  $("#tgt").onchange=e=>{D.tgt=e.target.value;save();renderProg()};
  $("#pal").onclick=e=>{const b=e.target.closest("[data-add]");if(!b||busy||KIT.frozen())return;D.prog.push(mk(b.dataset.add));save();renderProg()};

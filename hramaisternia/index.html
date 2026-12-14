@@ -62,6 +62,30 @@ input.t{flex:1}
 #glFab{top:auto!important;bottom:16px;left:auto!important;right:16px}
 .qq{border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 8px;display:grid;gap:6px}.qq legend{font-weight:800;padding:0 4px}.qo{display:flex;gap:6px;align-items:center}.qo input[type=radio]{width:20px;height:20px;accent-color:var(--ok);flex:none}
 .mine{display:grid;gap:4px;font-size:14px}.mine button{text-align:left}
+.sub{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.mr{border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 8px;display:grid;gap:6px}.mr legend{font-weight:800;padding:0 4px}
+.mrl{display:grid;gap:2px}.mrl span{font-size:14px}.mrl small{color:var(--mut)}.mrl input{width:100%}
+.cnt{margin:4px 0 0;font-weight:800;color:var(--mut)}.cnt.ok{color:var(--ok)}
+.tr h2,.repv h3{font:800 15px Unbounded,sans-serif;margin:0 0 8px}
+.rl{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px;font-size:15px}.rl li{display:flex;gap:6px}.rl li span{flex:none;width:22px}
+.lg{font-size:13px;color:var(--mut);margin:0 0 8px}
+.trq{margin:0 0 10px;padding-left:20px;display:grid;gap:10px}.trq textarea,.repv textarea{width:100%;font:700 15px Nunito,sans-serif;resize:vertical;margin-top:4px}.trq input.t{width:100%;margin-top:4px}
+.pick{margin-top:4px;font-weight:800;color:var(--acc)}
+.cr{border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0 0}.cr legend{font-weight:800;padding:0 4px}.cr p{margin:0 0 6px;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{position:relative}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;font-weight:800;cursor:pointer;background:var(--bg);color:var(--ink)}
+.seg input:checked+span{border-color:var(--acc);background:var(--acc);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--acc2);outline-offset:2px}
+.msg{font-weight:800;margin:8px 0 0;font-size:15px}.msg:empty{display:none}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.tr .share{display:flex;gap:8px;margin-top:8px}.tr .share input{flex:1}
+.repv{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.note{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;margin:0 0 8px}
+.q{margin:0 0 8px;padding:8px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 10px 10px 0;font-weight:700}
+.tips{border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 8px;display:grid;gap:6px}.tips legend{padding:0 4px;font-size:14px}
+.tips label{display:flex;gap:8px;align-items:flex-start;font-size:14px;min-height:32px}.tips input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
+.mine .btn.sel{border-color:var(--acc)}.mut{color:var(--mut);margin:0;font-size:14px}
+.cell{position:relative}.grid.mk .cell{box-shadow:inset 0 0 0 99px rgba(232,89,12,var(--h,0))}
+.grid.mk .cell[data-mk]::after{content:attr(data-mk);position:absolute;right:0;top:0;font-size:10px;line-height:1;background:var(--s);border-radius:4px;padding:1px;pointer-events:none}
+.grid.mk .cell.hard{outline:3px solid var(--bad);outline-offset:-3px;z-index:1}
+.grid.mk .cell.hard::before{content:"📍";position:absolute;left:0;bottom:0;font-size:11px;line-height:1}
 @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}.vw{aspect-ratio:1/1;max-height:62vh}}
 @media (max-width:420px){.tool{font-size:9px}.tool span{font-size:19px}.wrap{padding:8px 10px 40px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -74,6 +98,7 @@ input.t{flex:1}
 <div class="wrap">
 <section class="ed" id="ed">
  <div class="fr" id="fr" hidden></div>
+ <div class="pan tr" id="pTr" hidden></div>
  <div class="pan" id="pEd">
   <h2><span class="edt">🛠 1. Поле</span><span class="frt">🗺 Поле гри</span></h2>
   <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🧭 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="quiz">🧙 Квест-вікторина (12×12)</option><option value="empty">⬜ Порожнє поле</option></select></div>
@@ -84,11 +109,19 @@ input.t{flex:1}
  <div class="pan" id="pRu"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div>
   <div class="row" style="margin-top:6px"><label class="w" for="lives" style="font-size:14px">❤️ Життів на старті</label><select id="lives"><option>1</option><option selected>3</option><option>5</option></select><span class="tag" id="genre"></span></div></div>
  <div class="pan" id="pQ" hidden><h2>🧙 Питання персонажів</h2><div id="qs"></div></div>
+ <div class="pan" id="pMrr" hidden><h2>🎯 Задум: мета · ресурс · рішення</h2>
+  <p class="sub">Так гейм-дизайнери перевіряють, чи кожна річ у грі має сенс. Для кожного об'єкта на полі напиши три коротких відповіді. Тестувальник скаже, чи відчув він твій задум.</p>
+  <div id="mrr"></div><p class="cnt" id="mrrN" aria-live="polite"></p></div>
  <div class="pan" id="pCh"><h2>✅ 3. Перевірка гри</h2><ul class="chk" id="chk"></ul><div class="score"><b id="gr">0</b><span>з 12 — оцінка за чек-листом</span></div><div class="warn" id="warn"></div></div>
  <div class="pan" id="pSh"><h2>🚀 4. Поділитися</h2>
   <p class="w" id="shNote" style="margin:0 0 8px;font-size:14px;color:var(--mut)">Спершу пройди свою гру до перемоги — так кожна гра на сайті точно проходиться.</p>
-  <div class="share"><div class="row"><button class="btn go" id="bLink" type="button" disabled>🔗 Посилання для друга</button><button class="btn" id="bGal" type="button" disabled>🖼 У галерею</button></div><input class="t" id="link" readonly hidden aria-label="Посилання на гру"></div>
+  <div class="share"><div class="row"><button class="btn go" id="bLink" type="button" disabled>🔗 Посилання для друга</button><button class="btn" id="bGal" type="button" disabled>🖼 У галерею</button></div><input class="t" id="link" readonly hidden aria-label="Посилання на гру">
+  <div class="row"><button class="btn" id="bTest" type="button" disabled>🕵️ Посилання для тестувальника</button></div><small class="sub">Тестувальник пройде гру, а ти отримаєш звіт-посилання з картою: де він падав, зупинявся чи застряг.</small><input class="t" id="tlink" readonly hidden aria-label="Посилання для тестувальника"></div>
  </div>
+ <div class="pan" id="pRep" hidden><h2>📬 5. Звіти тестувальників</h2>
+  <p class="sub">Відкрий посилання-звіт від тестувальника або встав його сюди.</p>
+  <div class="row"><input class="t" id="repIn" placeholder="Встав посилання звіту" aria-label="Посилання звіту тестувальника"><button class="btn" id="repGo" type="button">📬 Відкрити</button></div>
+  <div class="mine" id="repL" style="margin-top:8px"></div><div class="repv" id="repV" hidden></div></div>
  <div class="pan" id="pMine" hidden><h2>💾 Мої ігри на цьому пристрої</h2><div class="mine" id="mine"></div></div>
 </section>
 <section class="stage">
@@ -102,6 +135,6 @@ input.t{flex:1}
  <ol class="steps" id="steps" style="margin-top:10px"><li data-s="h">Постав героя 🙂 і мету: фініш 🏁 або монети 🪙</li><li data-s="o">Додай перешкоди: стіни 🧱, шипи 🔺, ворогів 👾, двері 🚪 з ключем 🔑, телепорти 🌀, персонажів 🧙 з питаннями</li><li data-s="r">Налаштуй правила «КОЛИ — ТО»</li><li data-s="p">Пройди свою гру до перемоги</li><li data-s="s">Дай посилання другові або надішли в галерею</li></ol>
 </section>
 </div>
-<script type="module" src="hra.js?v=9"></script>
+<script type="module" src="hra.js?v=10"></script>
 <script src="/site/nav.js" defer></script>
 </body></html>

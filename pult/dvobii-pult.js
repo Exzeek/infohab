@@ -9,6 +9,15 @@ c.innerHTML='<div class="row" style="justify-content:space-between"><b>🥊 Ін
  '<label>Раунди <select id="dvR"><option value="2">до 2 перемог</option><option value="1">один раунд</option></select></label></div>'+
  '<div class="row" style="margin-top:8px"><button type="button" class="p" id="dvGo">▶ Відкрити на дошці</button><button type="button" id="dvFan">📣 Учням: вболівати</button><span class="mut" id="dvH" style="font-size:14px"></span></div>';
 live.insertBefore(c,live.children[1]||null);
+/* до 15 грудня 9:15 картка показує відлік, а кнопки чекають */
+if(window.dvOpen&&!dvOpen()){
+ var go=document.getElementById("dvGo"),fan=document.getElementById("dvFan");go.disabled=fan.disabled=true;
+ var w=document.createElement("div");w.className="row";w.id="dvSoon";w.style.cssText="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap";
+ w.innerHTML='<b>🔒 Відкриється 15 грудня о 9:15.</b><span class="mut">До старту:</span><span id="dvTm" role="timer" style="display:flex;gap:6px"></span>';
+ c.appendChild(w);
+ var st=document.createElement("style");st.textContent="#dvTm .dvt{border:2px solid currentColor;border-radius:10px;padding:2px 8px;font-weight:800}#dvTm .dvt b{font:800 18px ui-monospace,monospace;margin-right:3px}#dvTm .dvt small{opacity:.8}";document.head.appendChild(st);
+ dvCountdown(document.getElementById("dvTm"),function(){go.disabled=fan.disabled=false;w.remove()});
+}
 var URL_FAN="/infodvobii/vbolivai/";
 document.getElementById("dvGo").onclick=function(){
  if(typeof CODE==="undefined"||!CODE){document.getElementById("dvH").textContent="Спершу почніть урок.";return}

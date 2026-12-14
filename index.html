@@ -70,6 +70,22 @@ header .brand{flex:1 1 100%}
 .kls a:hover{border-color:var(--accent)}.kls a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .kls a.kall{margin-left:auto;background:none;border:none;min-width:0;font-size:15px;color:var(--accent)}
 @media (max-width:520px){.kls a.kall{margin-left:0}}
+
+/* анонс: Інфо-двобій */
+.dvan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center;margin:18px 0 22px;padding:16px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink)}
+.dvan .dvv{display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#11141b}
+.dvan video{width:100%;height:100%;object-fit:cover;display:block}
+.dvan .dvk{margin:0 0 4px;font:900 15px Nunito,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dvan h2{margin:0 0 8px;font:800 clamp(1.3rem,3vw,1.9rem)/1.2 Unbounded,sans-serif;color:var(--ink)}
+.dvan p{margin:0 0 12px;font:700 16px/1.45 Nunito,sans-serif;color:var(--ink)}
+.dvan .dvs{font:900 17px Nunito,sans-serif;color:var(--ink)}
+.dvan .dvtm{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.dvan .dvt{min-width:64px;text-align:center;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:4px 8px 2px;box-shadow:0 3px 0 var(--ink)}
+.dvan .dvt b{display:block;font:800 clamp(1.4rem,4vw,1.9rem)/1.1 "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+.dvan .dvt small{font:800 13px Nunito,sans-serif;color:var(--muted)}
+.dvan .dvgo{display:inline-block;margin-top:4px;padding:12px 22px;border-radius:14px;background:#ffb020;color:#2a1a00;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:900 18px Nunito,sans-serif;text-decoration:none}
+.dvan .dvgo[hidden]{display:none}
+@media (max-width:760px){.dvan{grid-template-columns:1fr;gap:12px;padding:12px;margin:12px 0 18px}.dvan p{font-size:15px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><style id="ds-ctext">*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}}:root[data-theme="dark"] *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}</style><!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…"><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
 <title>Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…">
@@ -298,6 +314,18 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     </div>
     <a class="hvid" id="hvid" href="/seredovyshcha/multstudiia/" aria-label="Відкрити МультСтудію 3D"><video muted loop playsinline preload="none" poster="/media/demo/hero.jpg" data-src="/media/demo/hero.mp4" aria-hidden="true"></video><span class="hcap" id="hcap"><b>🎬 МультСтудія 3D</b> — кілька сцен, діалоги героїв — зніми свій мультик</span><span class="hgo">Спробувати →</span></a>
   </header>
+  <section class="dvan" id="dvan" aria-labelledby="dvanH">
+    <a class="dvv" href="/infodvobii/" tabindex="-1" aria-hidden="true"><video muted loop playsinline autoplay preload="metadata" poster="/media/demo/infodvobii.jpg" src="/media/demo/infodvobii.mp4"></video></a>
+    <div>
+      <p class="dvk">🥊 Новинка для 5–6 класу</p>
+      <h2 id="dvanH">Інфо-двобій — 3D-файтинг з інформатики</h2>
+      <p>Двоє учнів біля дошки б'ються відповідями: правильна відповідь — удар, серія — комбо, помилка — пропущений удар. Клас вболіває з телефонів, переможець отримує XP. З телефона можна битися з ботом.</p>
+      <div class="dvs" id="dvanS">Старт 15 грудня о 9:15. До старту:<div class="dvtm" id="dvanT" role="timer"></div></div>
+      <a class="dvgo" id="dvanGo" href="/infodvobii/" hidden>🥊 Грати в Інфо-двобій →</a>
+    </div>
+  </section>
+  <script src="/infodvobii/start.js?v=1"></script><script>;(function(){if(!window.dvOpen)return;var v=document.querySelector("#dvan video");if(v&&(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))){v.removeAttribute("autoplay");v.pause();v.controls=true;v.parentNode.removeAttribute("href")}
+var s=document.getElementById("dvanS"),g=document.getElementById("dvanGo"),open=function(){s.hidden=true;g.hidden=false};if(dvOpen())open();else dvCountdown(document.getElementById("dvanT"),open)})();</script>
 
   <div class="doors">
   <div class="codebox" role="search">

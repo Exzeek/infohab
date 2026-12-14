@@ -57,7 +57,7 @@ function initSetup() {
   });
   $("#pidS").addEventListener("change", e => { if (e.target.value) { cfg.topic = e.target.value; syncSetup() } });
   $("#thB").onclick = () => { const d = !isDark(); document.documentElement.dataset.theme = d ? "dark" : "light"; try { localStorage.setItem("dv-theme", d ? "dark" : "light") } catch (e) { } theme3d() };
-  $("#goB").onclick = () => { if (!topicById(cfg.topic)) { $("#goH").textContent = "Спершу оберіть тему"; return } startMatch() };
+  $("#goB").onclick = () => { if (window.dvOpen && !dvOpen()) return; if (!topicById(cfg.topic)) { $("#goH").textContent = "Спершу оберіть тему"; return } startMatch() };
   try { const n = JSON.parse(localStorage.getItem("dv-names") || "[]"); if (n[0]) $("#n1").value = n[0]; if (n[1]) $("#n2").value = n[1] } catch (e) { }
   fetch("/infodvobii/pidruchnyk.json").then(r => r.json()).then(j => {
     PID = j; const g = { "5": [], "6": [] };

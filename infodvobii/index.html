@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#2f5bea">
 <meta property="og:title" content="Інфо-двобій — 3D-файтинг з інформатики"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
-<script>(function(){try{var t=localStorage.getItem("dv-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem("dv-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})()</script><script src="/infodvobii/start.js?v=1"></script><script>if(!dvOpen())document.documentElement.classList.add("soon");addEventListener("DOMContentLoaded",function(){if(!document.documentElement.classList.contains("soon"))return;var v=document.querySelector("#soon video");if(matchMedia("(prefers-reduced-motion: reduce)").matches&&v){v.removeAttribute("autoplay");v.controls=true}dvCountdown(document.getElementById("snT"),function(){document.documentElement.classList.remove("soon");if(v)v.pause()})})</script>
 <style>
 :root{--bg:#f4f6fb;--surface:#fff;--surface-2:#e9edf5;--ink:#18202f;--muted:#5b6578;--line:#dfe4ee;--accent:#2f5bea;
  --ok:#276b2b;--ok-bg:#e3f3e4;--bad:#b3261e;--bad-bg:#fbe7e5;--warn:#b45309;--send:#ffb020;--send-ink:#2a1a00;
@@ -195,6 +195,20 @@ body.fight #game{display:grid}body.fight #setup{display:none}
 @media (max-width:640px){.res{grid-template-columns:1fr}}
 .ld{position:absolute;inset:0;display:grid;place-items:center;font:800 18px var(--f-body);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- до старту ---------- */
+#soon{display:none}
+html.soon #soon{display:grid;position:fixed;inset:0;z-index:40;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:var(--bg)}
+html.soon #setup,html.soon #game{visibility:hidden}
+.snc{width:min(720px,100%);background:var(--surface);border:2px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:20px 20px 22px;text-align:center}
+.snc h2{font:800 clamp(1.3rem,4.4vw,2rem)/1.2 var(--f-display);margin:4px 0 6px;color:var(--ink)}
+.snc p{margin:0 0 12px;color:var(--muted);font-weight:700}
+.snc video{width:100%;aspect-ratio:16/9;border-radius:16px;border:2px solid var(--line);background:#11141b;display:block;margin:6px 0 14px}
+.dvtm{display:flex;justify-content:center;gap:10px;margin:6px 0 14px}
+.dvt{min-width:72px;background:var(--surface-2);border:2px solid var(--ink);border-radius:14px;padding:6px 8px 4px;box-shadow:0 3px 0 var(--ink)}
+.dvt b{display:block;font:800 clamp(1.5rem,6vw,2.3rem)/1.1 var(--f-mono);color:var(--ink)}
+.dvt small{font-weight:800;color:var(--muted)}
+.snw{font:800 1.05rem var(--f-body);color:var(--ink);margin-bottom:12px}
 </style>
 <script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
 <script src="/infodvobii/temy.js?v=1"></script>
@@ -202,6 +216,13 @@ body.fight #game{display:grid}body.fight #setup{display:none}
 <script src="/site/live.js" defer></script>
 <script src="/site/xp.js" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<section id="soon" aria-labelledby="snH"><div class="snc">
+ <h2 id="snH">🥊 Інфо-двобій відкривається <span style="white-space:nowrap">15 грудня о 9:15</span></h2>
+ <p>3D-файтинг для 5–6 класу: двоє гравців біля дошки відповідають на питання з інформатики, і кожна правильна відповідь — удар.</p>
+ <video src="/media/demo/infodvobii.mp4" poster="/media/demo/infodvobii.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Анонс: як виглядає Інфо-двобій"></video>
+ <div class="snw">До старту:</div><div class="dvtm" id="snT" role="timer"></div>
+ <a class="btn ghost" href="/">← На головну</a>
+</div></section>
 <main id="setup">
  <div class="stop"><a href="/infobytva/">← Ігри для дошки</a><span class="seg"><button type="button" id="thB" title="Світла чи темна тема" aria-label="Перемкнути тему">🌗</button></span></div>
  <h1>🥊 Інфо-<span>дво</span><b>бій</b></h1>

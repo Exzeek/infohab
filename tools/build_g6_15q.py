@@ -325,4 +325,5 @@ CSS = (
  "@media (prefers-reduced-motion:reduce){.sc-nd,.rd-w::after{transition:none}.cb,.cb.ty i,.lp-mk.pop,.lp-pr-l li.fly,.bd-th.bad{animation:none}.bd-card{transition:none}}"
 )
 
-build_page(NEW, L, TITLE, "6 клас · ШІ-детективи: справа про бота в масці (квест)", TYPES, CSS, ART)
+if __name__ == "__main__":
+    build_page(NEW, L, TITLE, "6 клас · ШІ-детективи: справа про бота в масці (квест)", TYPES, CSS, ART)

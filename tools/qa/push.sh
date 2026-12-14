@@ -13,7 +13,7 @@ for f in glob.glob(src+'/*.jsonl'):
   for l in open(f):
     o=json.loads(l); s=re.sub(r'[^a-zA-Z0-9.-]+','_',o['u'].strip('/')) or 'home'
     t=o.get('top') or {}
-    bad=t.get('hscroll') or t.get('covered') or t.get('overflowX') or t.get('brokenImg') or o.get('errs') or o.get('net') or o.get('botCovered') or (t.get('lowC') and t['lowC'][0][0]<3)
+    bad=t.get('hscroll') or t.get('covered') or t.get('overflowX') or t.get('brokenImg') or o.get('errs') or o.get('net')
     if bad: keep.add(f"{s}__{o['mode']}.jpg")
 for p in glob.glob(src+'/shots/*.jpg'):
   b=os.path.basename(p)

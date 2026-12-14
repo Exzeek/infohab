@@ -1,0 +1,77 @@
+[
+ {
+  "u": "/",
+  "mode": "m375l",
+  "tag": "",
+  "eval": {
+   "v": [
+    "urokinfo-d26e91264d"
+   ],
+   "keys": 84,
+   "empty": []
+  },
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/seredovyshcha/",
+  "mode": "m375l",
+  "tag": "",
+  "eval": {
+   "keys": 84,
+   "empty": []
+  },
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/perevirka/",
+  "mode": "d1280l",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/seredovyshcha/bdzhilka/?set=k3",
+  "mode": "m375l",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/a/XMGwWYR2Lix4xXy9hwB5aj/",
+  "mode": "m375l",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/a/1ezp2MoThUgCGzbrSCNRPf/",
+  "mode": "m375l",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/6-klas/rozdil-1/tema-1/",
+  "mode": "m375d",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "u": "/seredovyshcha/multstudiia/?set=m2",
+  "mode": "m375l",
+  "tag": "",
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+]

@@ -63,7 +63,7 @@ function submit(){
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
 const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
  kibershchyt:["/fortetsia/","🏰 Захисти Кібер-фортецю від атак"],poshta:["/fortetsia/","🎣 Переможи боса-фішера в Кібер-фортеці"],klaviatura:["/rybalka/","🎣 Потренуй пальці в Рибалці"],
- myshka:["/seredovyshcha/klaviatura/","⌨️ Далі — клавіатурний тренажер"],merezha:["/seredovyshcha/internet/","🌐 Збудуй Wi‑Fi без мертвих зон у ІнтернетЛабі 3D"],internet:["/seredovyshcha/merezha/","🖧 Далі — МережаЛаб"],
+ myshka:["/seredovyshcha/klaviatura/","⌨️ Далі — клавіатурний тренажер"],merezha:["/seredovyshcha/internet/","🌐 Збудуй Wi‑Fi без мертвих зон у ІнтернетЛабі 3D"],internet:["/seredovyshcha/merezha/","🔌 Далі — МережаЛаб"],
  tablytsi:["/ferma/","🌱 Дані теплиці — на Цифровій фермі"],rozum:["/ferma/","🌱 Розумна теплиця: датчики й правила на Цифровій фермі"],sortuvannia:["/kosmos/","🚀 Алгоритми в дії — Космодиспетчер"],
  providnyk:["/seredovyshcha/git/","🌿 Далі — Git: версії файлів"],pk:["/seredovyshcha/zalizo/","🔧 Збери комп'ютер у ЗалізоЛабі"],zalizo:["/seredovyshcha/pk/","🖥️ Далі — ПК-тренажер"],
  dokument:["/seredovyshcha/tablytsi/","📊 Далі — таблиці"],prezentatsiia:["/seredovyshcha/dyzain/","🎨 Прокачай дизайн слайдів"],dyzain:["/seredovyshcha/vektor/","✒️ Далі — векторна графіка"],vektor:["/seredovyshcha/multstudiia/","🎬 Оживи векторних героїв у МультСтудії"]};

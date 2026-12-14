@@ -59,7 +59,7 @@ const LV={
  letters:{name:"Літери",t:"Натискай клавішу, яка світиться",kind:"kb",seq:["а","о","і","м","л","т","к","н","р","с","в","п"],letters:1},
  words:{name:"Слова",t:"Надрукуй слова. Між словами — пробіл",kind:"kb",seq:["мама тато кіт","сонце небо ліс","школа клас урок"]},
  caps:{name:"Великі літери",t:"Велику літеру друкуй із затиснутою клавішею Shift",kind:"kb",seq:["Тимко","Київ","Олена","Дніпро"]},
- fix:{name:"Стирання",t:"У рядку є зайві літери. Стирай клавішею Backspace ⌫ і надрукуй правильно: «комп'ютер»",kind:"fix",bad:"компп'ютерр",good:"комп'ютер"},
+ fix:{name:"Стирання",t:"У рядку є зайві літери. Стирай клавішею Backspace і надрукуй правильно: «комп'ютер»",kind:"fix",bad:"компп'ютерр",good:"комп'ютер"},
  sentence:{name:"Речення",t:"Надрукуй речення з розділовими знаками",kind:"kb",seq:["Я люблю інформатику.","Сьогодні гарна погода, правда?","Робот Біт допомагає учням!"]},
  speed:{name:"Швидкість",t:"Надрукуй речення без помилок швидше, ніж за 60 секунд",kind:"kb",seq:["Кожен день я вчуся друкувати швидше й без помилок."],speed:60}
 };
@@ -92,7 +92,7 @@ function mouse(k,a){const s=stage(a);const W=()=>s.clientWidth,H=()=>s.clientHei
  if(k==="scroll"){const sc=document.createElement("div");sc.className="scroller";let h="";for(let i=1;i<=40;i++)h+=`<p>${i}. Тимко гортає сторінку все нижче й нижче…</p>`;h+=`<p style="text-align:center"><span class="star" role="button" aria-label="Зірочка">⭐</span><br>Ось вона! Клацни по зірочці.</p>`;sc.innerHTML=h;s.append(sc);
    sc.addEventListener("scroll",KIT.touch,{once:true});sc.querySelector(".star").onclick=()=>win()}
 }
-function kbHTML(){return`<div class="kb" id="kb">${ROWS.map(r=>`<div class="r">${[...r].map(c=>`<span data-c="${c}">${c.toUpperCase()}</span>`).join("")}</div>`).join("")}<div class="r"><span class="mid" data-c="shift">Shift</span><span class="wide" data-c=" ">пробіл</span><span class="mid" data-c="bs">⌫</span></div></div>`}
+function kbHTML(){return`<div class="kb" id="kb">${ROWS.map(r=>`<div class="r">${[...r].map(c=>`<span data-c="${c}">${c.toUpperCase()}</span>`).join("")}</div>`).join("")}<div class="r"><span class="mid" data-c="shift">Shift</span><span class="wide" data-c=" ">пробіл</span><span class="mid" data-c="bs" aria-label="Backspace">←</span></div></div>`}
 function hi(ch){document.querySelectorAll("#kb .hi").forEach(e=>e.classList.remove("hi"));if(ch==null)return;const low=ch.toLowerCase();const e=document.querySelector(`#kb [data-c="${CSS.escape(low)}"]`);if(e)e.classList.add("hi");if(ch!==low&&ch.toUpperCase()===ch)document.querySelector('#kb [data-c="shift"]').classList.add("hi")}
 function keyChar(e){let k=e.key;if(k.length!==1)return null;if(/[ʼ’`]/.test(k))k="'";if(/[a-z]/i.test(k)&&MAP[e.code]){$("#lay").textContent="Перемкни розкладку на УКР (Alt+Shift або Win+Пробіл)";let c=MAP[e.code];return e.shiftKey?c.toUpperCase():c}
   if(/[а-яіїєґ']/i.test(k))$("#lay").textContent="";return k}
@@ -110,7 +110,7 @@ function kb(k,a){const L=LV[k];let item=0,pos=0,errs=0,t0=0;
  mobileInput(onKey);paint();
 }
 function fix(k,a){const L=LV[k];let val=L.bad;
- a.innerHTML=`<div class="typ"><div class="target" id="tg"></div><div class="stats">Клавіші: ← → щоб пересувати курсор, ⌫ — стерти, букви — вставити</div><div class="lay" id="lay"></div></div>${kbHTML()}`;
+ a.innerHTML=`<div class="typ"><div class="target" id="tg"></div><div class="stats">Клавіші: ← → щоб пересувати курсор, Backspace — стерти, букви — вставити</div><div class="lay" id="lay"></div></div>${kbHTML()}`;
  let caret=val.length;const tg=$("#tg");
  function paint(){tg.innerHTML=[...val].map((c,i)=>(i===caret?'<span class="c">|</span>':"")+KIT.esc(c)).join("")+(caret===val.length?'<span class="c">|</span>':"");hi(null)}
  function onKey(e){KIT.touch();if(e.key==="ArrowLeft"){caret=Math.max(0,caret-1);e.preventDefault()}else if(e.key==="ArrowRight"){caret=Math.min(val.length,caret+1);e.preventDefault()}

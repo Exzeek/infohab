@@ -183,7 +183,7 @@ KIT.start({id:"hralab",title:"ГраМайстерня: гра кодом",sub:"
     <li><code>player.onCollide("coin", (c) =&gt; { destroy(c) })</code> — дотик до об'єкта з тегом</li>
     <li><code>scene("lose", () =&gt; { … })</code>, <code>go("lose")</code> — сцени; <code>loop(2, () =&gt; …)</code> — раз на 2 с; <code>rand(a, b)</code> — випадкове число</li></ul></details></div>
   <div class="box"><h3>Гра</h3><div class="stage" id="stage"><div class="ph">Натисни «▶ Запустити», і гра з'явиться тут.</div></div>
-   <div class="pad" aria-label="Кнопки керування для телефона"><button type="button" data-k="left" aria-label="Ліворуч">◀</button><button type="button" data-k="space" aria-label="Стрибок">⤒</button><button type="button" data-k="right" aria-label="Праворуч">▶</button></div>
+   <div class="pad" aria-label="Кнопки керування для телефона"><button type="button" data-k="left" aria-label="Ліворуч">◀</button><button type="button" data-k="space" aria-label="Стрибок">↥</button><button type="button" data-k="right" aria-label="Праворуч">▶</button></div>
    <p class="note">Гра працює в окремому віконці без доступу до сайту. Бібліотека KAPLAY (MIT).</p></div></div>`;
  const d=!fresh&&KIT.load(null);D=d||{code:SETS[k].start,log:{}};D.log=D.log||{};if(!d)KIT.store(D);
  if(frame){frame.remove();frame=null}$("#stage .ph").hidden=false;$("#errs").innerHTML="";view=null;editor();

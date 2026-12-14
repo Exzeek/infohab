@@ -63,7 +63,7 @@
 </div>
 <div class="zw arch" id="archV" hidden style="grid-template-columns:1fr">
  <div class="boardw"><svg id="asvg" viewBox="0 0 760 330" role="img" aria-label="Архітектура фон Неймана"></svg></div>
- <div class="ctl"><button type="button" id="aLoad">💾 Завантажити програму в RAM</button><button type="button" id="aStep">▶ Крок</button><button type="button" class="g" id="aRun">⏩ До кінця</button><button type="button" class="g" id="aPow">⏻ Вимкнути й увімкнути</button></div>
+ <div class="ctl"><button type="button" id="aLoad">💾 Завантажити програму в RAM</button><button type="button" id="aStep">▶ Крок</button><button type="button" class="g" id="aRun">⏩ До кінця</button><button type="button" class="g" id="aPow">🔌 Вимкнути й увімкнути</button></div>
  <div class="archg">
   <div class="regs"><div class="stg"><span id="s0">1. Вибірка</span><span id="s1">2. Декодування</span><span id="s2">3. Виконання</span></div>
    <div class="r"><span id="rPC">PC = 0</span><span id="rIR">IR = —</span><span id="rACC">ACC = 0</span></div>
@@ -189,7 +189,7 @@ function svcDraw(){const el=$("#svc");if(!SETS[KIT.set].servis){el.hidden=true;r
 /* ---------- POST ---------- */
 function out(lines){$("#scr").innerHTML=lines.map(([t,c])=>`<div${c?` class="${c}"`:""}>${E(t)}</div>`).join("")}
 function post(){const L=[["urokinfo BIOS v2.1 · самотестування (POST)…","d"]],c=cpu(),P=psu();let ok=true,why="";
- if(!P){out([["⏻ … нічого не відбувається. Немає блока живлення — плата не отримує струму.","e"]]);return{ok:false,why:"psu"}}
+ if(!P){out([["🔌 … нічого не відбувається. Немає блока живлення — плата не отримує струму.","e"]]);return{ok:false,why:"psu"}}
  if(P.w<watts()){L.push(["⚡ Вентилятори смикнулися й ПК вимкнувся: блоку живлення ("+P.w+" Вт) не вистачає на ~"+watts()+" Вт.","e"]);out(L);return{ok:false,why:"power"}}
  if(!c){L.push(["(тиша) Процесор не знайдено — плата не може почати роботу.","e"]);out(L);return{ok:false,why:"cpu"}}
  L.push(["✓ Процесор: "+c.n+" ("+c.cores+" ядер)","g"]);
@@ -239,7 +239,7 @@ function step(){const A=R.arch;if(!A.loaded){KIT.toast("Спершу заван�
  return true}
 $("#aStep").onclick=()=>{KIT.touch();if(step())save()};
 $("#aRun").onclick=()=>{KIT.touch();let n=0;while(!R.arch.halted&&n<40&&step())n++;save()};
-$("#aPow").onclick=()=>{const A=R.arch;KIT.touch();const had=A.loaded;A.loaded=false;A.mem=Array(16).fill(0);A.pc=0;A.ir=null;A.acc=0;A.stage=0;A.halted=false;A.hl=null;if(had)A.pw=1;alog("⏻ Живлення вимкнено → RAM очистилась: оперативна пам'ять енергозалежна. Програма лишилась лише на накопичувачі.");save()};
+$("#aPow").onclick=()=>{const A=R.arch;KIT.touch();const had=A.loaded;A.loaded=false;A.mem=Array(16).fill(0);A.pc=0;A.ir=null;A.acc=0;A.stage=0;A.halted=false;A.hl=null;if(had)A.pw=1;alog("🔌 Живлення вимкнено → RAM очистилась: оперативна пам'ять енергозалежна. Програма лишилась лише на накопичувачі.");save()};
 document.querySelectorAll("input[name=q]").forEach(x=>x.onchange=()=>{R.arch.quiz=x.value;KIT.touch();if(x.value!=="2")KIT.toast("Подумай: на цьому етапі ще нічого не рахується");save()});
 function save(){KIT.store(R);if(KIT.set==="arch")adraw();else draw();KIT.refresh()}
 /* ---------- набори ---------- */

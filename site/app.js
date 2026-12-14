@@ -129,3 +129,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 /* сигналізація поломок: технічні помилки → автору (site/err.js) */
 (function(){if(window.__ihErr||document.getElementById("errJs"))return;var s=document.createElement("script");s.id="errJs";s.src="/site/err.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();
+/* 📱 бічні кнопки (🏠 ⛶ 🔆 🔊 💬) на вузькому екрані поза середовищами закривали кнопки уроку й ігор:
+   ховаємо їх за одну маленьку ручку «⋮» знизу зліва; дотик — розгорнути, ще дотик або 6 с — згорнути */
+(function(){if(window.__uDock)return;window.__uDock=1;
+var mq=window.matchMedia&&matchMedia("(max-width:700px)"),open=false,tm=0,h=null;
+function tabs(){return[].slice.call(document.body?document.body.children:[]).filter(function(e){return e.id!=="uDock"&&e.style&&e.style.position==="fixed"&&e.style.left==="0px"&&e.offsetWidth>0&&e.offsetWidth<=40||e.__uDk})}
+function lay(){var t=tabs();if(!h)return;var sp=document.getElementById("uSpeak"),base=sp&&sp.offsetWidth?66:14;h.style.bottom="calc("+base+"px + env(safe-area-inset-bottom,0px))";if(!t.length){h.style.display="none";return}h.style.display="";
+ t.forEach(function(e,i){if(!e.__uDk){e.__uDk=1;e.__uDd=e.style.display||""}e.style.top="auto";e.style.bottom="calc("+(base+50+i*44)+"px + env(safe-area-inset-bottom,0px))";e.style.display=open?e.__uDd:"none"});
+ h.setAttribute("aria-expanded",open?"true":"false");h.textContent=open?"✕":"⋮"}
+function tog(){open=!open;lay();clearTimeout(tm);if(open)tm=setTimeout(function(){open=false;lay()},6000)}
+function go(){if(!mq||!mq.matches||document.querySelector(".k-top")||!document.body)return;
+ h=document.createElement("button");h.id="uDock";h.type="button";h.setAttribute("aria-label","Додаткові кнопки: на головну, повний екран, проектор, озвучення, повідомити про помилку");
+ h.style.cssText="position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;width:26px;height:42px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffe6;color:#1b1e28;font:800 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002;opacity:.8";
+ h.onclick=tog;document.body.appendChild(h);
+ var st=document.createElement("style");st.textContent="@media print{#uDock{display:none!important}}@media (max-width:700px){#uSpeak{font-size:0!important;width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;left:8px!important}#uSpeak::before{content:\"🔊\";font-size:20px;line-height:1}#uSpeak[aria-pressed=true]::before{content:\"👆\"}}";document.head.appendChild(st);
+ var n=0,iv=setInterval(function(){lay();if(++n>12)clearInterval(iv)},600);lay()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,500)});else setTimeout(go,500)})();

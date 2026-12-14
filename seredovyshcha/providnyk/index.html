@@ -135,7 +135,7 @@ function move(items,folder,copy){KIT.touch();items=items.filter(n=>n!==folder&&!
   if(!items.length)return;
   items.forEach(n=>{if(copy){const c=clone(n);c.name=uniq(folder,n.name);folder.ch.push(c)}else{const p=parentOf(n);if(p===folder)return;p.ch.splice(p.ch.indexOf(n),1);n.name=uniq(folder,n.name);if(folder===bin())n.from=pathOf(p).join("/");folder.ch.push(n)}});
   sel=new Set();render();save()}
-function rename(){const n=[...sel][0];if(!n)return;const e=[...$("#files").children].find(x=>x.classList.contains("sel"));if(!e)return;const span=e.querySelector(".nm");
+function rename(){const n=[...sel][0];if(!n)return;const e=[...$("#files").children].find(x=>x.classList.contains("sel"));if(!e)return;const span=e.querySelector(".nm");if(!span)return;
   const inp=document.createElement("input");inp.value=dname(n);span.replaceWith(inp);inp.focus();inp.select();
   const done=ok=>{if(!ok){render();return}let v=inp.value.trim().replace(/[\\/:*?"<>|]/g,"");if(!v){render();return}
     if(!n.ch&&!showExt){const x=/(\.[a-z0-9]+)$/i.exec(n.name);if(x)v+=x[1]}

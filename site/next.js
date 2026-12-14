@@ -33,7 +33,9 @@ function css(){if(document.getElementById("unxCss"))return;var st=document.creat
 ".unq .unf .unp{background:var(--class,var(--accent,#3b5bdb));color:#fff;border-color:transparent}";
 document.head.appendChild(st)}
 
-function el(t,a,k){var e=document.createElement(t);for(var x in a||{})if(x==="text")e.textContent=a[x];else e.setAttribute(x,a[x]);(k||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function el(t,a,k){var e=document.createElement(t);for(var x in a||{})if(x==="text")e.textContent=a[x];else e.setAttribute(x,a[x]);(k||[]).forEach(function(c){if(c)e.appendChild(c)});if(a&&a["class"]==="unp")setTimeout(function(){ink(e)},0);return e}
+/* білий текст на світлому кольорі класу погано читається: тоді текст темний */
+function ink(e){try{var m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);if(!m||(m[3]!=null&&+m[3]<.5))return;var L=m.slice(0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});L=.2126*L[0]+.7152*L[1]+.0722*L[2];if(1.05/(L+.05)<4.5)e.style.color="#10141c"}catch(x){}}
 
 function show(s){
   css();var low=s.g!=null?s.g<=9:s.e>2,G=s.g;

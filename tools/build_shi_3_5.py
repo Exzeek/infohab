@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Серія квестів «ШІ-детективи» для 3–5 класів: три справи, по одній на урок.
+"""Серія квестів «ШІ-детективи» для 3–5 класів: чотири справи, по одній на урок.
   Справа 1 — реклама, що перебільшує можливості ШІ;
   Справа 2 — хто відповідає за рішення, ухвалене з порадою ШІ;
-  Справа 3 — чому треба знати, що з тобою говорить ШІ.
+  Справа 3 — чому треба знати, що з тобою говорить ШІ;
+  Справа 4 — робот учиться на прикладах: однакові приклади дають хибне правило.
 Основа — квест G6-15Q (tools/build_g6_15q.py): ті самі типи етапів (scale · chat · board · redact),
 графіка й сейф; тексти свої, простіші, для 8–11 років. Код кожної справи — 3 цифри.
 Запуск: python3 tools/build_shi_3_5.py
@@ -60,6 +61,11 @@ def check(Lsn):
         if t == "toggle": assert sum(1 for r in s["rows"] if r["need"]) == s["digit"]
         if t == "sort": assert sum(1 for x in s["items"] if x[1] == 1) == s["digit"]
         if t == "input": assert len(s["qs"]) == s["digit"]
+        if t == "conveyor":
+            assert sum(1 for x in s["items"] if (0 if x[0] == "car" else 1) != x[2]) == s["digit"]
+            assert all((x[1] == "red") == (x[0] == "car") for x in s["album"]), "в альбомі всі машинки червоні, м'ячі — ні"
+        if t == "train":
+            assert len(s["test"]) == s["digit"] and len(s["pool"]) >= s["min"]
     return code
 
 
@@ -72,7 +78,7 @@ def safe(code, how):
 
 def base(n, title, hero, story):
     return {"id": "SHI35-%d" % n, "grade": 4, "mod": "stages", "pageTitle": "ШІ-детективи. " + title,
-            "eyebrow": "Інформатика · 3–5 клас · ШІ-детективи · справа %d з 3" % n,
+            "eyebrow": "Інформатика · 3–5 клас · ШІ-детективи · справа %d з 4" % n,
             "title": "ШІ-детективи. " + title, "section": 0, "topic": n, "pages": "", "hero": hero,
             "story": story, "norm": {"ex": 12, "mission": 15}}
 
@@ -362,7 +368,161 @@ L3.update({
  "gamify": {"energy0": 40, "brief": {"ex:4": ["idcard", "Адреса, школа, пароль — це твої секрети. Ботам і незнайомцям їх не пишуть."]}},
 })
 
-PAGES = [("Nurhr1eRb8PfBbPsmJJLE8", L1), ("URzsVwLiCKMkFo43hbXzYU", L2), ("zMmSmnYJzKN3TdD3vqXN2M", L3)]
+# =====================================================================
+# Справа 4. Робот, що плутає іграшки (навчальні приклади ШІ)
+# Механіка: робот-сортувальник учиться на прикладах; у прикладах усі машинки червоні,
+# тож він вивчив хибне правило «червоне — це машинка». Учні ловлять помилки, знаходять
+# причину в альбомі прикладів, самі дописують і підписують приклади й перенавчають робота.
+# =====================================================================
+L4 = base(4, "Справа 4: робот, що плутає іграшки", "🧸",
+          "<b>Квест ШІ-детективів.</b> Перед святами на складі іграшок працює робот-сортувальник «Шустрик»: машинки — в одну коробку, м'ячі — в іншу. "
+          "Але сьогодні червоний м'яч поїхав до машинок, а синя машинка — до м'ячів! Бульбик 🐞 знає: робот учився на прикладах. Що з ними не так? Розкрий 3 справи й відчини сейф. Спершу — розминка, вправи й картки.")
+L4.update({
+ "warmIntro": "Розминка зі справ 1–3. На оцінку не впливає.",
+ "cardsWhy": "Кожна справа спирається на картки: навчальні приклади, ознака, хибне правило, різноманітні приклади, перевірка, відповідальність. Хто знає картки — той розкриє справу!",
+ "warm": [
+  {"type": "choice", "q": "ШІ вчиться…", "o": ["на прикладах, які йому дали", "сам, без жодних прикладів", "лише вночі, коли всі сплять", "тільки від інших роботів"], "a": 0, "from": "Справа 1"},
+  {"type": "choice", "q": "Що робить ШІ-детектив з відповіддю ШІ?", "o": ["Перевіряє її", "Вірить одразу", "Забуває її", "Ховає в шафу"], "a": 0, "from": "Справа 2"},
+  {"type": "input", "q": "Програма, що листується з людиною в чаті, — чат-… (одне слово)", "a": ["бот"], "from": "Справа 3"}],
+ "ex": [
+  {"type": "input", "lv": 1, "q": "Іграшки з підписами, на яких учиться робот, — навчальні … (одне слово)", "a": ["приклади", "дані"], "hw": ["п…", "Робот учиться на …"]},
+  {"type": "chips", "lv": 1, "q": "Машинка чи м'яч? Дивись на форму, а не на колір.", "cats": ["Машинка", "М'яч"],
+   "rows": [["Синє, кругле, котиться", 1], ["Червоне, з колесами й кабіною", 0], ["Жовте, з колесами й фарами", 0], ["Червоне, кругле, стрибає", 1], ["Зелене, з колесами й кузовом", 0], ["Жовте, кругле, з візерунком", 1]]},
+  {"type": "choice", "lv": 1, "q": "Робот-садівник учився лише на фото червоних яблук. Про зелене яблуко він скаже…", "o": ["«Це не яблуко»", "«Це червоне яблуко»", "«Це найкраще яблуко»", "«Це яблуко-рекордсмен»"], "a": 0},
+  {"type": "match", "lv": 2, "q": "З'єднай слово з поясненням.", "pairs": [["Приклад", "Іграшка з підписом «Машинка» чи «М'яч»"], ["Ознака", "Те, на що дивиться робот: колір, форма"], ["Навчання", "Робот шукає правило в прикладах"], ["Перевірка", "Даємо роботу іграшки, яких він не бачив"]]},
+  {"type": "chips", "lv": 2, "q": "Гарний альбом прикладів чи поганий?", "cats": ["Гарний", "Поганий"],
+   "rows": [["Машинки різних кольорів і розмірів", 0], ["Усі машинки червоні, усі м'ячі сині", 1], ["Червоні машинки й червоні м'ячі разом", 0], ["Лише дві іграшки на весь альбом", 1], ["Підпис «М'яч» під машинкою", 1], ["М'ячі різних кольорів, з візерунками й без", 0]]},
+  {"type": "order", "lv": 2, "q": "Як навчити робота-сортувальника? Розстав кроки.", "items": ["Зібрати різні приклади іграшок", "Підписати кожен приклад", "Навчити робота на прикладах", "Перевірити робота на нових іграшках", "Виправити приклади, якщо робот помиляється"]},
+  {"type": "errors", "lv": 3, "q": "Альбом прикладів робота. Знайди 3 приклади з неправильним підписом (торкнися рядків).", "head": ["Приклад → підпис"],
+   "rows": [["Синя машинка → Машинка", 0], ["Червоний м'яч → Машинка", 1], ["Зелений м'яч → М'яч", 0], ["Жовта машинка → М'яч", 1], ["Червона машинка → Машинка", 0], ["Синій м'яч → Машинка", 1]]},
+  {"type": "choice", "lv": 3, "q": "Чому робота перевіряють на нових іграшках, а не на старих прикладах?", "o": ["Старі приклади він уже бачив", "Нові іграшки гарніші за старі", "Старі приклади вже загубилися", "Так робот швидше заряджається"], "a": 0},
+  {"type": "input", "lv": 3, "q": "Щоб робот не дивився на колір, додай машинки … кольорів (одне слово)", "a": ["різних", "інших", "усіх", "всіх", "різнокольорових"], "hw": ["р…"]}],
+ "cards": [["Навчальні приклади", "Іграшки з підписами, на яких учиться робот: «це машинка», «це м'яч»."],
+           ["Ознака", "Те, на що дивиться робот, коли вирішує: колір, форма, розмір."],
+           ["Хибне правило", "Якщо всі машинки в прикладах червоні, робот вирішить: «червоне — це машинка»."],
+           ["Різноманітні приклади", "Різні кольори, розміри й форми — тоді робот шукає справжню ознаку."],
+           ["Перевірка", "Робота перевіряють на нових іграшках, яких він ще не бачив."],
+           ["Відповідальність", "Приклади збирають і підписують люди. Помилка в прикладах — помилка людей."]],
+ "mission": {
+  "tab": "🕵️ Розслідування", "icon": "🕵️", "format": "квест ШІ-детективів: 3 справи → 3 цифри → сейф",
+  "title": "Справа 4: робот, що плутає іграшки",
+  "intro": "На складі іграшок робот <b>«Шустрик»</b> розкладає подарунки: машинки — в одну коробку, м'ячі — в іншу. Але сьогодні він усе плутає! "
+           "Бульбик 🐞 підозрює <b>Маскобота</b>: хтось підмінив приклади, на яких учився робот. Розкрий 3 справи; за кожну — <b>цифра коду</b>." + INTRO_TEAM,
+  "codeLen": 3, "caseNo": "3–5·4", "caseTab": "Ш4", "agency": "ШІ-Розшук", "banner": "maskban",
+  "stages": [
+   {"type": "conveyor", "art": "sorter", "icon": "📦", "title": "Стрічка сортування", "tag": "помилки робота", "digit": 3,
+    "hints": ["Дивись на форму іграшки: з колесами — машинка, кругле — м'яч. Колір нічого не каже.",
+              "Порівняй форму іграшки з написом на коробці. Які іграшки поїхали не туди? Якого вони кольору?",
+              "Приклад: «червоний м'яч → коробка «Машинки»» — м'яч серед машинок → це помилка."],
+    "how": "📁 Брифінг. Шустрик розкладає іграшки по коробках «Машинки» і «М'ячі». Стеж за стрічкою: для кожної іграшки виріши, правильно робот її поклав чи помилився. Потім загляни в альбом прикладів, на яких він учився, — там схована причина.",
+    "robot": "Шустрик", "bins": ["Машинки", "М'ячі"],
+    "items": [["car", "red", 0], ["car", "blue", 1], ["ball", "red", 0], ["ball", "green", 1], ["car", "yellow", 1], ["ball", "blue", 1]],
+    "album": [["car", "red"], ["ball", "blue"], ["car", "red"], ["ball", "green"], ["car", "red"], ["ball", "blue"], ["car", "red"], ["ball", "green"]],
+    "verdict": {"q": "Чому Шустрик плутає іграшки?", "o": ["У прикладах усі машинки червоні", "У Шустрика сіли батарейки вночі", "Іграшки сьогодні дуже важкі на вагу", "Шустрику не подобається жовтий колір"], "a": 0,
+                "e": "Шустрик бачив лише червоні машинки й вирішив: «червоне — це машинка». Він дивиться на колір, а не на форму."},
+    "reward": "Цифра коду: 3 — стільки помилок зробив Шустрик"},
+   {"type": "train", "art": "sorter", "icon": "🧠", "title": "Новий альбом прикладів", "tag": "навчання на прикладах", "digit": 5,
+    "hints": ["Поки всі машинки в альбомі червоні, робот думає: «червоне — це машинка».",
+              "Додай машинки інших кольорів і червоний м'яч — тоді колір перестане підказувати, і робот гляне на форму.",
+              "Приклад: «синя машинка → Машинка» і «червоний м'яч → М'яч»."],
+    "how": "📁 Брифінг. Альбом підмінив Маскобот! Допиши нові приклади: обери іграшку внизу, потім підпиши її — «Машинка» чи «М'яч». Коли додаси щонайменше 4 приклади, натисни «Навчити Шустрика» — і він спробує розкласти 5 нових іграшок.",
+    "robot": "Шустрик", "robotDat": "Шустрика", "bins": ["Машинки", "М'ячі"], "labels": ["Машинка", "М'яч"], "min": 4,
+    "album": [["car", "red"], ["ball", "blue"], ["car", "red"], ["ball", "green"], ["car", "red"], ["ball", "blue"], ["car", "red"], ["ball", "green"]],
+    "pool": [["ball", "yellow"], ["car", "blue"], ["ball", "red"], ["car", "green"], ["ball", "blue"], ["car", "yellow"], ["car", "red"], ["ball", "green"]],
+    "test": [["car", "green"], ["ball", "yellow"], ["ball", "red"], ["car", "blue"], ["car", "yellow"]],
+    "reward": "Цифра коду: 5 — п'ять нових іграшок розкладено без помилок"},
+   {"type": "config", "art": "sorter", "icon": "📋", "title": "Правила тренера роботів", "tag": "добрі приклади", "digit": 3,
+    "hints": ["Згадай альбом із самими червоними машинками.",
+              "Робот повторює те, що бачив у прикладах. Перевіряють його на тому, чого він не бачив.",
+              "Приклад: «Приклади для навчання мають бути… різних кольорів і різних форм»."],
+    "how": "📁 Брифінг. Маскобота спіймано! Склад просить ШІ-детективів написати правила для тих, хто навчає роботів. Обери в кожному рядку правильне продовження.",
+    "win": "📄 Правила тренера роботів-сортувальників",
+    "fields": [{"label": "Приклади для навчання мають бути…", "opts": ["різних кольорів і різних форм", "лише одного улюбленого кольору", "якнайяскравіші та найдорожчі", "тільки ті, що вже лежать на складі"], "a": 0, "why": "інакше робот знайде хибну ознаку"},
+               {"label": "Коли робот помиляється, шукай причину…", "opts": ["у прикладах, на яких він учився", "у кольорі коробки, куди він кладе", "у тому, що робот просто лінивий", "у погоді за вікном складу"], "a": 0, "why": "робот робить те, чого його навчили"},
+               {"label": "Після навчання робота…", "opts": ["перевіряють на нових іграшках", "вмикають і більше не дивляться", "хвалять і дають йому відпочити", "перевіряють лише на старих прикладах"], "a": 0, "why": "старі приклади він уже бачив"}],
+    "button": "Повісити правила на складі", "okText": "Правила готові: тепер роботів навчатимуть на різних прикладах!",
+    "reward": "Цифра коду: 3 — три правила тренера"},
+   safe("353", SAFE_HOW)],
+  "finale": {"learned": ["Робот-сортувальник учиться на прикладах і шукає в них правило.",
+                         "Якщо приклади однакові (усі машинки червоні), робот вивчить хибне правило.",
+                         "Різні приклади й перевірка на нових іграшках роблять робота точнішим."],
+             "reflect": "Як тобі було, коли Шустрик нарешті розклав усе правильно?", "title": "🔓 Сейф відчинено! Маскобота викрито",
+             "text": "Альбом із самими червоними машинками підсунув Маскобот. Тепер у Шустрика різні приклади, і він дивиться на форму, а не на колір. Усі подарунки поїхали у свої коробки! 🎁"}},
+ "gamify": {"energy0": 40, "brief": {"ex:4": ["shield", "Правило тренера: різні приклади → правильне правило → перевірка на нових іграшках."]}},
+})
+
+# Нові типи етапів для справи 4: «conveyor» (ловимо помилки робота й дивимось у його приклади)
+# і «train» (учні самі дописують і підписують приклади, перенавчають робота й перевіряють).
+TYPES4 = r'''
+ conveyor(S,i,body,fb){ const B=S.bins, P=S.items; let k=0, first=0;
+  const stage=A.el("div",{class:"cv"}), prog=A.el("p",{class:"cv-prog"}), log=A.el("div",{class:"tr-row",role:"list","aria-label":"Перевірені іграшки"}), logW=A.el("div",{class:"tr-alb",hidden:""},A.el("b",{},"🧾 Твої позначки: ✓ — у своїй коробці, ✗ — помилка робота"),log), tools=A.el("div",{style:"display:grid;gap:10px"});
+  body.append(A.el("p",{class:"how"},"Дивись на іграшку й напис на коробці. Правильно чи помилка?"),prog,logW,stage,tools);
+  function show(){ stage.innerHTML=""; if(k>=P.length){ album(); return; }
+    const it=P[k], truth=it[0]==="car"?0:1, wrong=truth!==it[2]; let tried=false; prog.textContent="Іграшка "+(k+1)+" з "+P.length;
+    const yn=A.el("div",{class:"cv-yn"});
+    stage.append(A.el("div",{class:"cv-card"},A.el("div",{class:"cv-toy"},toyEl(it[0],it[1]),A.el("b",{},toyName(it[0],it[1]))),A.el("div",{class:"cv-to"},A.el("span",{class:"muted"},S.robot+" кладе в коробку:"),A.el("b",{class:"cv-box"},"📦 "+B[it[2]]))),yn);
+    [["✓ Правильно",false],["✗ Помилка",true]].forEach(([t,v])=>{ const b=A.el("button",{class:"opt",type:"button"},t);
+      b.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start();
+        if(v===wrong){ if(!tried) first++; b.classList.add("ok"); yn.querySelectorAll("button").forEach(x=>x.disabled=true); logW.hidden=false; log.append(toyMini(it[0],it[1],B[it[2]],wrong?"bad":"ok"));
+          fb.className="fb ok"; fb.textContent="✓ "+(wrong?"Так, помилка: "+toyName(it[0],it[1])+" — не з коробки «"+B[it[2]]+"».":"Так, "+toyName(it[0],it[1])+" у своїй коробці.");
+          A.floatAt(b,"✓"); k++; setTimeout(show,A.reduced?200:900); }
+        else { tried=true; b.classList.add("bad"); b.disabled=true; miss(i,b,"Не так. Порівняй форму іграшки з написом на коробці.",fb); } });
+      yn.append(b); }); }
+  function album(){ prog.textContent="Усі іграшки перевірено. Помилок робота: "+P.filter(it=>(it[0]==="car"?0:1)!==it[2]).length;
+    stage.append(A.el("div",{class:"tr-alb"},A.el("b",{},"📒 Альбом прикладів, на яких учився "+S.robot),A.el("div",{class:"tr-row",role:"list"},...S.album.map(t=>toyMini(t[0],t[1],B[t[0]==="car"?0:1])))));
+    qask(i,tools,S.verdict,fb,()=>finish(i,Math.max(0.3,first/P.length-0.15*Math.max(0,items[i].err-(P.length-first))))); }
+  show(); },
+
+ train(S,i,body,fb){ const B=S.bins, LB=S.labels||S.bins, tv=s=>s==="car"?0:1; const data=S.album.map(t=>({s:t[0],c:t[1]})); let sel=null, added=0, tries=0;
+  const albRow=A.el("div",{class:"tr-row",role:"list"}), pool=A.el("div",{class:"tr-pool"}), cnt=A.el("div",{class:"muted"}), res=A.el("div",{class:"tr-res"});
+  const labs=A.el("div",{class:"cv-yn"}), btn=A.el("button",{class:"btn",type:"button"},"🧠 Навчити "+(S.robotDat||S.robot));
+  const drawAlb=()=>{ albRow.innerHTML=""; data.forEach(d=>albRow.append(toyMini(d.s,d.c,LB[tv(d.s)],d.n?"new":""))); cnt.textContent="Нових прикладів: "+added+" (треба щонайменше "+S.min+")"; };
+  S.pool.forEach(t=>{ const b=A.el("button",{class:"tr-pick",type:"button","aria-pressed":"false","aria-label":toyName(t[0],t[1])},toyEl(t[0],t[1]),A.el("small",{},toyName(t[0],t[1])));
+    b.addEventListener("click",()=>{ if(items[i].done) return; sel={t,b}; pool.querySelectorAll(".tr-pick").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); fb.className="fb"; fb.textContent="Тепер підпиши: «"+LB[0]+"» чи «"+LB[1]+"»?"; });
+    pool.append(b); });
+  LB.forEach((name,v)=>{ const b=A.el("button",{class:"opt",type:"button"},"Підписати: "+name);
+    b.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); if(!sel){ fb.className="fb bad"; fb.textContent="Спершу обери іграшку внизу."; return; }
+      if(tv(sel.t[0])!==v){ miss(i,b,"Не той підпис. Дивись на форму, а не на колір: "+toyName(sel.t[0],sel.t[1])+".",fb); return; }
+      data.push({s:sel.t[0],c:sel.t[1],n:1}); added++; sel.b.disabled=true; sel.b.setAttribute("aria-pressed","false"); sel.b.classList.add("used"); sel=null; drawAlb();
+      fb.className="fb ok"; fb.textContent="✓ Приклад додано в альбом."; A.floatAt(b,"+1"); });
+    labs.append(b); });
+  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); res.innerHTML="";
+    if(added<S.min){ fb.className="fb bad"; fb.textContent="Додай ще приклади: треба щонайменше "+S.min+", зараз "+added+"."; return; }
+    const by={}; data.forEach(d=>{ (by[d.c]=by[d.c]||[0,0])[tv(d.s)]++; }); let okC=0; Object.values(by).forEach(n=>okC+=Math.max(n[0],n[1]));
+    const all=[0,0]; data.forEach(d=>all[tv(d.s)]++); const byColor=okC===data.length;
+    const guess=t=>byColor?(by[t[1]]?(by[t[1]][0]>=by[t[1]][1]?0:1):(all[0]>=all[1]?0:1)):tv(t[0]);
+    const out=S.test.map(t=>({t,g:guess(t),ok:guess(t)===tv(t[0])})), bad=out.filter(o=>!o.ok).length;
+    res.append(A.el("p",{class:"q"},S.robot+" дивиться на: "+(byColor?"🎨 колір":"🔷 форму")),A.el("p",{class:"cv-prog"},"Перевірка на "+S.test.length+" нових іграшках:"),A.el("div",{class:"tr-row",role:"list"},...out.map(o=>toyMini(o.t[0],o.t[1],B[o.g],o.ok?"ok":"bad"))));
+    if(!bad){ fb.className="fb ok"; fb.textContent="✓ "+S.robot+" дивиться на форму й розклав усі "+S.test.length+" нових іграшок правильно!"; btn.disabled=true; labs.querySelectorAll("button").forEach(x=>x.disabled=true); pool.querySelectorAll("button").forEach(x=>x.disabled=true); finish(i,tries===0?1:Math.max(0.3,1-0.25*tries)); }
+    else { tries++; miss(i,btn,"Помилок: "+bad+" з "+S.test.length+". "+S.robot+" досі дивиться на колір: в альбомі кожен колір — лише машинки або лише м'ячі. Додай машинку й м'яч одного кольору.",fb); } });
+  drawAlb();
+  body.append(A.el("div",{class:"tr-alb"},A.el("b",{},"📒 Альбом прикладів"),cnt,albRow),A.el("p",{class:"how"},"1) Обери іграшку. 2) Підпиши її. 3) Навчи робота."),pool,labs,btn,res); },
+'''
+
+ART4 = r'''
+function toyCol(c){ return {red:["#e03131","червона","червоний"],blue:["#1c7ed6","синя","синій"],green:["#2f9e44","зелена","зелений"],yellow:["#f2b705","жовта","жовтий"]}[c]; }
+function toyName(s,c){ const k=toyCol(c); return s==="car"?k[1]+" машинка":k[2]+" м'яч"; }
+function toySvg(s,c){ const f=toyCol(c)[0];
+  return s==="car"?'<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 31V22q0-4 4-4h6l6-9h18l6 9h6q4 0 4 4v9z" fill="'+f+'" stroke="#212529" stroke-opacity=".4" stroke-width="1.5"/><path d="M27 12h12l4 6H23z" fill="#e7f5ff"/><circle cx="20" cy="32" r="6" fill="#495057" stroke="#dee2e6" stroke-width="2"/><circle cx="46" cy="32" r="6" fill="#495057" stroke="#dee2e6" stroke-width="2"/></svg>'
+   :'<svg viewBox="0 0 64 44" aria-hidden="true"><circle cx="32" cy="22" r="18" fill="'+f+'" stroke="#212529" stroke-opacity=".4" stroke-width="1.5"/><path d="M15 17q17 13 34 0" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".85"/><path d="M27 5q-7 17 0 34" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".6"/></svg>'; }
+function toyEl(s,c){ const sp=document.createElement("span"); sp.className="toy"; sp.innerHTML=toySvg(s,c); return sp; }
+function toyMini(s,c,box,mark){ const d=A.el("div",{class:"tr-mini"+(mark?" "+mark:""),role:"listitem"},toyEl(s,c),A.el("small",{},toyName(s,c)),box?A.el("small",{class:"tr-box"},(mark==="ok"?"✓ ":mark==="bad"?"✗ ":"")+box):""); return d; }
+ART.sorter='<svg viewBox="0 0 160 110" class="ar" role="img" aria-label="Робот-сортувальник Шустрик біля стрічки з іграшками"><rect class="s o" x="10" y="8" width="140" height="94" rx="7"/><rect x="16" y="74" width="128" height="10" rx="5" fill="#868e96"/><circle cx="24" cy="79" r="3" fill="#dee2e6"/><circle cx="80" cy="79" r="3" fill="#dee2e6"/><circle cx="136" cy="79" r="3" fill="#dee2e6"/><g transform="translate(58 18)"><path d="M22 0v-7" stroke="#868e96" stroke-width="2"/><circle cx="22" cy="-8" r="3.5" fill="#ffd43b"/><rect width="44" height="32" rx="8" class="c"/><circle cx="14" cy="15" r="5.5" fill="#fff"/><circle cx="30" cy="15" r="5.5" fill="#fff"/><circle cx="15" cy="16" r="2.5" fill="#212529"/><circle cx="31" cy="16" r="2.5" fill="#212529"/><rect x="13" y="32" width="18" height="18" rx="3" class="c" opacity=".75"/><path d="M13 38l-14 8M31 38l14 8" stroke="#868e96" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(18 52) scale(.5)"><path d="M8 31V22q0-4 4-4h6l6-9h18l6 9h6q4 0 4 4v9z" fill="#e03131"/><circle cx="20" cy="32" r="6" fill="#495057"/><circle cx="46" cy="32" r="6" fill="#495057"/></g><g transform="translate(108 52) scale(.5)"><circle cx="32" cy="22" r="18" fill="#1c7ed6"/><path d="M15 17q17 13 34 0" fill="none" stroke="#fff" stroke-width="3"/></g><text x="80" y="98" text-anchor="middle" class="t" style="font-size:9px">Шустрик</text></svg>';
+'''
+
+CSS4 = (".toy{display:inline-block;line-height:0}.toy svg{display:block;width:100%;height:auto}"
+        ".cv,.tr-alb,.tr-row,.tr-pool,.tr-res,.cv-card{min-width:0;max-width:100%;box-sizing:border-box}.cv-prog{margin:0;font-weight:800}.cv-toy{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}.cv{display:grid;gap:10px}.cv-card{display:grid;grid-template-columns:minmax(90px,140px) 1fr;gap:12px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2)}"
+        ".cv-to{display:grid;gap:4px}.cv-box{font-size:20px}.cv-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}"
+        ".tr-alb{display:grid;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:14px}"
+        ".tr-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}"
+        ".tr-mini{min-width:0;overflow-wrap:anywhere;display:grid;justify-items:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:center;font-size:12px;line-height:1.2;color:var(--ink)}"
+        ".tr-mini .toy{width:46px}.tr-mini.ok{border:2px solid var(--ok);background:var(--ok-bg)}.tr-mini.bad{border:2px solid var(--bad);background:var(--bad-bg)}.tr-mini.new{border:2px solid var(--accent)}.tr-box{font-weight:800}"
+        ".tr-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}"
+        ".tr-pick{min-width:0;overflow-wrap:anywhere;display:grid;justify-items:center;gap:2px;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}"
+        ".tr-pick .toy{width:52px}.tr-pick[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}.tr-pick.used{opacity:.35}"
+        ".tr-res{display:grid;gap:8px}")
+
+PAGES = [("Nurhr1eRb8PfBbPsmJJLE8", L1), ("URzsVwLiCKMkFo43hbXzYU", L2), ("zMmSmnYJzKN3TdD3vqXN2M", L3), ("XMGwWYR2Lix4xXy9hwB5aj", L4)]
 
 # Підказки після хибної відповіді (замість голого «Не так.»).
 QHINTS = {
@@ -371,6 +531,7 @@ QHINTS = {
     ("URzsVwLiCKMkFo43hbXzYU", "final"): "ШІ лише підказав. Хто вирішив пекти й не перевірив?",
     ("zMmSmnYJzKN3TdD3vqXN2M", "verdict"): "Згадай шаблонні відповіді й миттєвий підрахунок.",
     ("zMmSmnYJzKN3TdD3vqXN2M", "trap"): "Пароль — лише твій. Кому варто розповісти про таке прохання?",
+    ("XMGwWYR2Lix4xXy9hwB5aj", "verdict"): "Подивись на кольори машинок в альбомі прикладів.",
 }
 for _id, _L in PAGES:
     for _st in _L["mission"]["stages"]:
@@ -387,8 +548,10 @@ CSS_FIX = (".sc-zb{gap:4px}.sc-zb .btn.sc-z{font-size:clamp(11px,3.1vw,15px);pad
 if __name__ == "__main__":
     for new, Lsn in PAGES:
         code = check(Lsn)
+        four = Lsn is L4
         build_page(new, Lsn, Lsn["pageTitle"] + " — інформатика 3–5 клас",
-                   "3–5 клас · " + Lsn["pageTitle"] + " (квест)", TYPES, G.CSS + CSS_FIX, G.ART)
+                   "3–5 клас · " + Lsn["pageTitle"] + " (квест)", TYPES + (TYPES4 if four else ""),
+                   G.CSS + CSS_FIX + (CSS4 if four else ""), G.ART + (ART4 if four else ""))
         p = os.path.join(ROOT, "a", new, "index.html")
         h = open(p, encoding="utf-8").read()
         assert h.count(EYEBROW_OLD) == 1

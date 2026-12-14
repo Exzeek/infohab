@@ -210,7 +210,7 @@ ex:[
 cards:[["Посилання","Адреса комірки у формулі: B2."],["Відносне","B2 — при копіюванні змінюється на зсув рядка/стовпця."],["Абсолютне","$B$2 — не змінюється при копіюванні."],["Мішане","$B2 фіксує стовпець; B$2 фіксує рядок."],["F4","Перемикає B2 → $B$2 → B$2 → $B2."],["Правило $","Копіюєш вниз — $ перед числом; вбік — перед літерою."],["Константа в комірці","Ціну квитка тримай в одній комірці й посилайся через $."],["IF + $","=IF(F2>$F$8;\"Дорожчий\";\"Дешевший\")."],["#####","Стовпець завузький — розширити."],["#ДІЛ/0!","Ділення на 0 або порожню комірку."],["#ІМ'Я?","Неправильна назва функції."],["#ЗНАЧ!","Неправильний тип даних (текст замість числа)."]],
 mission:{tab:"Каса",icon:"🎟️",format:"детектив + лабораторія-таблиця: розслідування в касі",title:"Розслідування в касі ліги",intro:"Спершу знайди, <b>чому формули зламалися</b>, потім напиши правильні — вони мають <b>пережити копіювання</b>.",
  stages:[
-  {type:"choose",icon:"🕵️",title:"Справа: чому зламалося після копіювання?",caseLabel:"Улика",cases:[
+  {type:"choose",icon:"🕵️",title:"Справа: чому зламалося після копіювання?",caseLabel:"Доказ",cases:[
     {q:"У C2 =B2*F1 (ціна в F1). Скопіювали вниз — у C3 нуль. Що в C3?",o:["=B3*F2 — F2 порожня","=B3*F1 — усе правильно","=B2*F1 — не змінилося","#ІМ'Я? у формулі"],a:0},
     {q:"Як виправити C2, щоб копіювання працювало?",o:["=B2*$F$1","=$B$2*F1","=B2*F$2","=B$2*$F1"],a:0},
     {q:"У D2 =B2/B6, де B6 — сума. У D3 з'явилося #ДІЛ/0!. Чому?",o:["B7 порожня, треба $B$6","Квитків продано нуль","Неправильний формат дати в комірці","Стовпець завузький"],a:0}]},
@@ -669,7 +669,7 @@ function drawRank(docs){ const tb=$("#rankBody"); tb.innerHTML=""; const rows=do
   rows.forEach((r,i)=>tb.append(el("tr",{},el("td",{},String(i+1)),el("td",{},String(r.nick||"?")),el("td",{},String(r.xp|0)),el("td",{},String(r.m|0)+"%")))); }
 (async()=>{ try{ if(!window.claude||!claude.use) throw 0; const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]); if(!db||!user) throw 0; DB=db; ME=await user.id();
   db.collection("board").onSnapshot(s=>drawRank(s.docs),()=>{ $("#rankBody").innerHTML='<tr><td colspan="4" class="muted">Рейтинг зараз недоступний.</td></tr>'; }); }
-  catch(e){ $("#rankBody").innerHTML='<tr><td colspan="4" class="muted">Рейтинг працює, коли сторінку відкрито з увійденим акаунтом.</td></tr>'; $("#saveRank").disabled=true; } })();
+  catch(e){ $("#rankBody").innerHTML='<tr><td colspan="4" class="muted">Рейтинг працює, коли сторінку відкрито коли ви ввійшли в акаунт.</td></tr>'; $("#saveRank").disabled=true; } })();
 $("#saveRank").addEventListener("click",async()=>{ const nick=$("#nick").value.trim().slice(0,16); if(!nick){ $("#rankMsg").textContent="Введи нікнейм."; return; }
   if(!DB||!ME){ $("#rankMsg").textContent="Рейтинг недоступний."; return; }
   try{ await DB.collection("board").doc(ME).set({nick,xp:S.xp,m:Math.round((S.m.score||0)*100),at:new Date().toISOString()}); $("#rankMsg").textContent="Збережено! ⭐"; }catch(e){ $("#rankMsg").textContent="Не вдалося зберегти. Спробуй пізніше."; } });

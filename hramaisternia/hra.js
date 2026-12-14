@@ -231,7 +231,7 @@ function init3d(){try{const cv=$("#cv"),r=new THREE.WebGLRenderer({canvas:cv,ant
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xffffff,0x445566,1.4));const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(6,12,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sc.add(sun);
-  R3={r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);return true}catch(e){return false}}
+  R3={r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);window.__R3=R3;window.__T=THREE;window.__MD=MD;return true}catch(e){return false}}
 const W2=(i)=>[(i%N)-(N-1)/2,((i/N)|0)-(N-1)/2];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
 /* готові 3D-моделі (Kenney і Quaternius, CC0 — автори на /avtory-hrafiky/). Поки модель вантажиться або якщо не завантажилась — малюємо власну фігуру. */

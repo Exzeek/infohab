@@ -55,7 +55,7 @@
     ],
     "min": [
      -0.87,
-     0.06,
+     0.08,
      -1.87
     ],
     "max": [
@@ -74,14 +74,14 @@
      0.5
     ],
     "min": [
-     -0.92,
+     -0.94,
      0,
-     0.21
+     0.24
     ],
     "max": [
      -0.02,
      1.34,
-     0.83
+     0.86
     ]
    },
    "74": {
@@ -104,7 +104,7 @@
      2.87
     ]
    },
-   "md": "coin,tree_oak,tree_pine,slime_green,tree_fat,bush_large,rock_large,bush,flower_red,mushroom_red,stump,log,mini_male_a,mini_female_c,blob_alien,space-rock_crystalsLargeA,space-hangar_roundGlass,space-machine_generator,space-satelliteDish_large,space-craterLarge,space-rock_largeA,space-meteor_detailed,space-rocket_fuelA,space-rocks_smallA,space-rocket_baseA,space-rocket_finsA,space-rocket_topA,column,obelisk,column_broken,fence,rock_tall,campfire,tent",
+   "md": "coin,slime_green,tree_pine,tree_oak,bush,tree_fat,rock_large,mushroom_red,bush_large,flower_red,log,stump,mini_male_a,mini_female_c,space-rock_crystalsLargeA,blob_alien,space-satelliteDish_large,space-machine_generator,space-hangar_roundGlass,space-rock_largeA,space-craterLarge,space-rocks_smallA,space-meteor_detailed,space-rocket_fuelA,space-rocket_topA,space-rocket_finsA,space-rocket_baseA,column_broken,column,obelisk,rock_tall,campfire,tent,fence",
    "mdnull": ""
   }
  },
@@ -206,13 +206,13 @@
     ],
     "min": [
      -0.87,
-     0.06,
-     -1.86
+     0.01,
+     -1.85
     ],
     "max": [
      -0.13,
-     0.63,
-     -1.15
+     0.6,
+     -1.14
     ]
    },
    "54": {
@@ -225,14 +225,14 @@
      0.5
     ],
     "min": [
-     -0.94,
+     -0.91,
      0,
-     0.24
+     0.18
     ],
     "max": [
      -0.02,
      1.34,
-     0.86
+     0.8
     ]
    },
    "74": {
@@ -246,16 +246,16 @@
     ],
     "min": [
      -0.87,
-     0,
-     2.15
+     0.05,
+     2.14
     ],
     "max": [
      -0.13,
-     0.59,
-     2.86
+     0.62,
+     2.85
     ]
    },
-   "md": "coin,slime_green,tree_pine,tree_oak,bush_large,bush,rock_large,tree_fat,mushroom_red,flower_red,log,stump,mini_male_a,mini_female_c,space-rock_crystalsLargeA,space-satelliteDish_large,blob_alien,space-hangar_roundGlass,space-machine_generator,space-rocket_fuelA,space-rock_largeA,space-rocket_baseA,space-meteor_detailed,space-craterLarge,space-rocks_smallA,space-rocket_topA,space-rocket_finsA,column,column_broken,rock_tall,obelisk,campfire,tent,fence",
+   "md": "coin,tree_pine,slime_green,tree_oak,tree_fat,bush,bush_large,rock_large,mushroom_red,stump,flower_red,log,mini_male_a,mini_female_c,space-rock_crystalsLargeA,space-hangar_roundGlass,blob_alien,space-satelliteDish_large,space-rock_largeA,space-machine_generator,space-craterLarge,space-rocks_smallA,space-rocket_baseA,space-meteor_detailed,space-rocket_finsA,space-rocket_topA,space-rocket_fuelA,column,rock_tall,obelisk,column_broken,campfire,tent,fence",
    "mdnull": ""
   }
  },
@@ -357,13 +357,13 @@
     ],
     "min": [
      -0.87,
-     0.05,
-     -1.87
+     0,
+     -1.84
     ],
     "max": [
      -0.13,
-     0.65,
-     -1.15
+     0.59,
+     -1.13
     ]
    },
    "54": {
@@ -397,16 +397,16 @@
     ],
     "min": [
      -0.87,
-     0.07,
-     2.13
+     0,
+     2.16
     ],
     "max": [
      -0.13,
-     0.63,
-     2.85
+     0.59,
+     2.87
     ]
    },
-   "md": "slime_green,tree_pine,coin,tree_oak,tree_fat,bush_large,mushroom_red,rock_large,bush,flower_red,log,stump,mini_male_a,mini_female_c,space-satelliteDish_large,space-machine_generator,space-rock_crystalsLargeA,space-rock_largeA,space-hangar_roundGlass,blob_alien,space-rocket_finsA,space-rocks_smallA,space-rocket_fuelA,space-rocket_baseA,space-craterLarge,space-meteor_detailed,space-rocket_topA,column,rock_tall,obelisk,column_broken,tent,fence,campfire",
+   "md": "tree_oak,coin,slime_green,tree_pine,tree_fat,bush_large,rock_large,mushroom_red,bush,flower_red,stump,log,mini_male_a,mini_female_c,space-rock_crystalsLargeA,blob_alien,space-satelliteDish_large,space-machine_generator,space-hangar_roundGlass,space-rock_largeA,space-craterLarge,space-rocket_finsA,space-meteor_detailed,space-rocket_fuelA,space-rocks_smallA,space-rocket_baseA,space-rocket_topA,column,column_broken,obelisk,rock_tall,campfire,tent,fence",
    "mdnull": ""
   }
  },
@@ -509,11 +509,11 @@
     "min": [
      -0.87,
      0.04,
-     -1.86
+     -1.87
     ],
     "max": [
      -0.13,
-     0.61,
+     0.63,
      -1.15
     ]
    },
@@ -527,14 +527,14 @@
      0.5
     ],
     "min": [
-     -0.93,
+     -0.94,
      0,
-     0.16
+     0.15
     ],
     "max": [
      -0.02,
      1.34,
-     0.79
+     0.78
     ]
    },
    "74": {
@@ -548,16 +548,16 @@
     ],
     "min": [
      -0.87,
-     0.02,
-     2.14
+     0.01,
+     2.15
     ],
     "max": [
      -0.13,
      0.6,
-     2.85
+     2.86
     ]
    },
-   "md": "coin,slime_green,tree_oak,tree_pine,tree_fat,bush_large,stump,rock_large,mushroom_red,bush,flower_red,log,mini_female_c,mini_male_a,blob_alien,space-rock_crystalsLargeA,space-satelliteDish_large,space-hangar_roundGlass,space-machine_generator,space-rock_largeA,space-craterLarge,space-rocks_smallA,space-rocket_fuelA,space-rocket_finsA,space-rocket_baseA,space-meteor_detailed,space-rocket_topA,column,column_broken,rock_tall,obelisk,campfire,tent,fence",
+   "md": "tree_oak,tree_pine,slime_green,coin,bush_large,bush,mushroom_red,rock_large,tree_fat,flower_red,stump,log,mini_male_a,mini_female_c,blob_alien,space-satelliteDish_large,space-machine_generator,space-craterLarge,space-hangar_roundGlass,space-rock_crystalsLargeA,space-rocks_smallA,space-rock_largeA,space-meteor_detailed,space-rocket_baseA,space-rocket_fuelA,space-rocket_finsA,space-rocket_topA,campfire,column,obelisk,rock_tall,tent,column_broken,fence",
    "mdnull": ""
   }
  },

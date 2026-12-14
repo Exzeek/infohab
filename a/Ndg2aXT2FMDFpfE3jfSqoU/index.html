@@ -785,7 +785,7 @@ function drawRank(docs){const tb=$("#rankBody");tb.innerHTML="";
   try{ if(!window.claude||!claude.use)throw 0;
     const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]); if(!db||!user)throw 0; DB=db; ME=await user.id();
     db.collection("rating").onSnapshot(s=>drawRank(s.docs),()=>{$("#rankBody").innerHTML='<tr><td colspan="5" class="muted">Рейтинг зараз недоступний.</td></tr>'});
-  }catch(e){$("#rankBody").innerHTML='<tr><td colspan="5" class="muted">Рейтинг працює, коли сторінку відкрито з увійденим акаунтом.</td></tr>';$("#saveRank").disabled=true}
+  }catch(e){$("#rankBody").innerHTML='<tr><td colspan="5" class="muted">Рейтинг працює, коли сторінку відкрито коли ви ввійшли в акаунт.</td></tr>';$("#saveRank").disabled=true}
 })();
 $("#saveRank").addEventListener("click",async()=>{
   const nick=$("#nick").value.trim().slice(0,16); if(!nick){$("#rankMsg").textContent="Введи нікнейм.";return}

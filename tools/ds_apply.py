@@ -17,7 +17,7 @@ CTEXT_OLD = ('@media (prefers-color-scheme:dark){:root:not([data-theme="light"])
 # у темній темі колір класу світлішає (60% кольору + 40% білого), щоб текст мав контраст ≥4,5:1 на темному тлі
 CTEXT_DARK = ('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}}'
               ':root[data-theme="dark"] *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}')
-CTEXT_CSS = ('<style id="ds-ctext">*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}' + CTEXT_DARK + '</style>')
+CTEXT_CSS = ('<style id="ds-ctext">*{--c-btn:color-mix(in srgb,var(--c) 76%,#000)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-btn:var(--c);--c-on:#12141b}}:root[data-theme="dark"] *{--c-btn:var(--c);--c-on:#12141b}*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}' + CTEXT_DARK + '</style>')
 
 
 def in_dark(s, pos):

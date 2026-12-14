@@ -51,7 +51,7 @@
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const ICON={folder:"📁",png:"🖼",jpg:"🖼",gif:"🖼",mp3:"🎵",wav:"🎵",mp4:"🎬",txt:"📄",docx:"📘",pptx:"📙",xlsx:"📗",pdf:"📕",tmp:"🧩",sb3:"🐱",zip:"🗜",exe:"⚙️"};
+const ICON={folder:"📁",png:"🖼️",jpg:"🖼️",gif:"🖼️",mp3:"🎵",wav:"🎵",mp4:"🎬",txt:"📄",docx:"📘",pptx:"📙",xlsx:"📗",pdf:"📕",tmp:"🧩",sb3:"🐱",zip:"🗜",exe:"⚙️"};
 let fs,cwd,sel=new Set(),clip=null,showExt=false,list=false,uid=1,flags={};
 const SIZES={png:"340 КБ",jpg:"1,2 МБ",mp3:"3,4 МБ",txt:"2 КБ",docx:"24 КБ",pptx:"1,8 МБ",xlsx:"18 КБ",pdf:"240 КБ",tmp:"1 КБ",sb3:"560 КБ",mp4:"24 МБ",zip:"5 МБ",gif:"80 КБ"};
 function N(name,ch){const n={id:uid++,name};if(ch)n.ch=ch;return n}
@@ -152,7 +152,7 @@ $("#bPaste").onclick=()=>{if(!clip)return;move(clip.items,cwd,!clip.cut);if(clip
 $("#bRest").onclick=()=>{[...sel].forEach(n=>{const to=byPath(n.from||"Робочий стіл")||byPath("Робочий стіл");move([n],to,false)});KIT.toast("Відновлено")};
 $("#bEmpty").onclick=()=>{if(!bin().ch.length){KIT.toast("Кошик уже порожній");return}if(!confirm("Очистити кошик? Файли зникнуть назавжди."))return;bin().ch=[];flags.emptied=true;render();save()};
 $("#cExt").onchange=e=>{showExt=e.target.checked;if(showExt)flags.ext=true;render();save()};
-$("#bView").onclick=()=>{list=!list;$("#bView").textContent=list?"▦ Значки":"☰ Таблиця";render()};
+$("#bView").onclick=()=>{list=!list;$("#bView").textContent=list?"🔲 Значки":"☰ Таблиця";render()};
 $("#q").oninput=()=>render();
 document.addEventListener("keydown",e=>{const k=e.key,c=e.ctrlKey||e.metaKey;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest(".k-side"))return;
   if(k==="F2"){e.preventDefault();rename()}else if(k==="Delete"){e.preventDefault();$("#bDel").click()}else if(c&&/^[xч]$/i.test(k)){e.preventDefault();$("#bCut").click()}else if(c&&/^[cс]$/i.test(k)){e.preventDefault();$("#bCopy").click()}else if(c&&/^[vм]$/i.test(k)){e.preventDefault();$("#bPaste").click()}

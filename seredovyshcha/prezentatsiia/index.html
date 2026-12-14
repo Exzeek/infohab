@@ -65,6 +65,7 @@
 .tr-fade{animation:t-fade .7s}.tr-push{animation:t-push .6s}.tr-zoom{animation:t-zoom .6s}
 @media (prefers-reduced-motion:reduce){.an-fade,.an-fly,.an-zoom,.tr-fade,.tr-push,.tr-zoom{animation:none}}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.thumbs{flex-direction:row;overflow-x:auto}.th{min-width:110px}.notes{grid-column:1}}
+@media (max-width:700px){.pl{gap:6px;padding:6px;min-height:0;height:auto}.fbar{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.fbar::-webkit-scrollbar{display:none}.fbar input.fname{min-width:0;width:34vw}.fbar .ext{display:none}.fbar button{flex:none}.fbar button .t{display:none}.tb{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px;border-radius:12px;scrollbar-width:thin}.tb>*{flex:none}.tb label{white-space:nowrap}.tb button,.tb select{padding:6px 9px}.tb .sep{display:none}.thumbs{gap:6px}.th{min-width:92px}.props{padding:6px;gap:6px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7668076cc8af.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="pl">
@@ -72,11 +73,11 @@
   <span>📙</span><input class="fname" id="fName" value="Презентація1" aria-label="Назва файлу"><span class="ext">.pptx</span>
   <button id="bUndo" title="Скасувати (Ctrl+Z)">↶</button><button id="bRedo" title="Повторити (Ctrl+Y)">↷</button>
   <span class="sp"></span>
-  <button id="bNew" title="Нова порожня презентація">🗋 Нова</button><button id="bOpen" title="Відкрити .pptx з комп'ютера">📂 Відкрити</button><button id="bSave" class="pri" title="Зберегти як .pptx (Ctrl+S)">💾 Зберегти .pptx</button>
+  <button id="bNew" title="Нова порожня презентація" aria-label="Нова">📄<span class="t"> Нова</span></button><button id="bOpen" title="Відкрити .pptx з комп'ютера" aria-label="Відкрити">📂<span class="t"> Відкрити</span></button><button id="bSave" class="pri" title="Зберегти як .pptx (Ctrl+S)" aria-label="Зберегти .pptx">💾<span class="t"> Зберегти</span></button>
  </div>
  <div class="tb">
   <select id="tLay" aria-label="Макет нового слайда"><option value="title">Титульний</option><option value="tt" selected>Заголовок і текст</option><option value="two">Два об'єкти</option><option value="only">Лише заголовок</option><option value="blank">Порожній</option></select>
-  <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд">⧉</button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
+  <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд" aria-label="Дублювати слайд"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg></button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
   <button id="iText">🔤 Текст</button><button id="iPic">🖼️ Зображення</button><button id="iImgF" title="Вставити фото з комп'ютера">📁 Фото</button><button id="iShape">⬛ Фігура</button><button id="iChart">📊 Діаграма</button><button id="iMedia">🎵 Звук/відео</button><span class="sep"></span>
   <label>Тема <select id="tTheme"><option value="light">Біла</option><option value="dark">Нічна</option><option value="eco">Еко</option><option value="sky">Небо</option></select></label>
   <label>Перехід <select id="tTr"><option value="none">Немає</option><option value="fade">Згасання</option><option value="push">Зсув</option><option value="zoom">Наближення</option><option value="wipe">Витирання</option><option value="split">Розділення</option><option value="cover">Наплив</option></select></label>
@@ -130,7 +131,7 @@ function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:
  if(e.type==="media")return `<div class="el media${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}color:${ink};font-size:calc(22 * 100cqw / 960)"><span style="font-size:1.6em">${e.m.ic}</span>${esc(e.m.name)} <small>${e.m.len}${e.m.auto?" · авто":""}${e.m.loop?" · повтор":""}</small>${edit?'<i class="grip"></i>':""}</div>`;return""}
 function slideHTML(s,edit){return s.els.map(e=>elHTML(e,edit)).join("")}
 function draw(){const s=P.slides[cur];$("#tTheme").value=P.theme;
- $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>✦</i>":""}</div>`).join("");
+ $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>★</i>":""}</div>`).join("");
  const sl=$("#slide");sl.style.background=bg(s);sl.innerHTML=s?slideHTML(s,true):"";
  if(s){$("#tTr").value=s.tr;$("#notes").value=s.notes}
  sl.querySelectorAll(".el.text.sel").forEach(d=>{d.contentEditable="true"});

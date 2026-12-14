@@ -519,7 +519,7 @@ const POSES={stand:"🧍 Стоїть",step:"🚶 Крок",up:"🙌 Руки в
 function drawPoses(){const a=D.actors[sel];$("#poses").innerHTML=Object.entries(POSES).map(([k,v])=>`<button class="tb" data-p="${k}" aria-pressed="${a&&(a.pose||"stand")===k}">${v}</button>`).join("");
  $$("#poses [data-p]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a)return;a.pose=x.dataset.p;a.y=a.pose==="jump"?1:0;touch();liveEdit();drawPoses();save()})}
 function liveEdit(){const a=D.actors[sel];if(!a)return;const o=ACTORS.get(a.id);Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":a.pose,y:a.y||0})}
-function drawPad(){const B=[["","⬆️","up"],["⟲","",""],["","",""]];const P=[["↺","rl"],["⬆️","u"],["↻","rr"],["⬅️","l"],["＋","big"],["➡️","r"],["－","small"],["⬇️","d"],["🔄","turn"]];
+function drawPad(){const B=[["","⬆️","up"],["↺","",""],["","",""]];const P=[["↺","rl"],["⬆️","u"],["↻","rr"],["⬅️","l"],["＋","big"],["➡️","r"],["－","small"],["⬇️","d"],["🔄","turn"]];
  $("#pad").innerHTML=P.map(([t,k])=>`<button data-m="${k}" aria-label="${k}">${t}</button>`).join("");
  $$("#pad [data-m]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Додай героя ＋");return}touch();const m=x.dataset.m,st=.5;
   if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl")a.rot+=Math.PI/4;if(m==="rr")a.rot-=Math.PI/4;if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
@@ -581,7 +581,7 @@ function setOnion(v){GHOST.opacity=v/100;for(const[,o]of ACTORS)if(o.G)o.G.root.
 $("#onOp").oninput=e=>{touch();D.onion=+e.target.value;$("#onOpV").textContent=D.onion+"%";setOnion(D.onion);L.onionOp=1;if(!$("#onion").checked){$("#onion").checked=true;L.onionUsed=1}save();chk()};
 /* ---------- копія кадру ---------- */
 function copyFrame(){if(curFrame<0||!D.frames[curFrame]){KIT.toast("Спершу вибери кадр на плівці");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
- const i=curFrame+1;D.frames.splice(i,0,JSON.parse(JSON.stringify(D.frames[curFrame])));THUMBS.splice(i,0,THUMBS[curFrame]||null);L.copyFrame=1;pickedFrame=true;showFrame(i,false);sfx("ding");save();chk();hud();KIT.toast("⧉ Кадр скопійовано — герой «затримається» на місці")}
+ const i=curFrame+1;D.frames.splice(i,0,JSON.parse(JSON.stringify(D.frames[curFrame])));THUMBS.splice(i,0,THUMBS[curFrame]||null);L.copyFrame=1;pickedFrame=true;showFrame(i,false);sfx("ding");save();chk();hud();KIT.toast("📑 Кадр скопійовано — герой «затримається» на місці")}
 $("#bCopyF").onclick=copyFrame;
 /* ---------- скасувати / повернути (Ctrl+Z / Ctrl+Y) ---------- */
 const UNDO=[],REDO=[];let histLast=null,histT=0,histMute=0;

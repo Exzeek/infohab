@@ -1,4 +1,6 @@
 name: Повна перевірка сайту (тимчасово, видалити)
+permissions:
+  contents: write
 on:
   push:
     branches: ['qa-tmp/povna-perevirka']
@@ -19,9 +21,9 @@ jobs:
       - run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - run: mkdir -p qa-out && node tools/qa/pages.js . > qa-out/pages.json
       - run: node tools/qa/full.js http://localhost:8765 qa-out ${{ matrix.shard }} 18
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'main-${{ matrix.shard }}', path: qa-out/, retention-days: 7}
+      - if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: bash tools/qa/push.sh qa-out main-${{ matrix.shard }}
   branches:
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -52,15 +54,15 @@ jobs:
             const pick=all.filter(p=>{const f=(p.u.endsWith("/")?p.u+"index.html":p.u).slice(1);return ch.includes(f)||(shared&&(p.kind==="env"||p.kind==="set"))||/^\/tema\/shi\/$/.test(p.u)});
             fs.mkdirSync("../out",{recursive:true});fs.writeFileSync("../out/pages.json",JSON.stringify(pick));console.log(pick.length,"pages");'
       - run: cd qa && NODE_PATH=$PWD/node_modules node tools/qa/full.js http://localhost:8765 ../out ${{ matrix.shard }} 4 ../out/pages.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'br-${{ strategy.job-index }}', path: out/, retention-days: 7}
+      - if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: bash qa/tools/qa/push.sh out br-${{ strategy.job-index }}
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: mkdir -p qa-out && python3 tools/qa/live.py qa-out/live.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: live, path: qa-out/, retention-days: 7}
+      - if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: bash tools/qa/push.sh qa-out live

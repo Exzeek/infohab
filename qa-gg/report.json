@@ -21,6 +21,20 @@
   "loaded": 35
  },
  {
+  "name": "put-light",
+  "putr": {
+   "mode": "edit",
+   "len": 100,
+   "free": 35,
+   "res": [
+    "E34:true",
+    "Q54:true",
+    "E74:true"
+   ],
+   "cnt": 4
+  }
+ },
+ {
   "name": "14a-hra-predmety-light",
   "ok": true,
   "err": [],
@@ -82,6 +96,20 @@
   "err": [],
   "net": [],
   "loaded": 35
+ },
+ {
+  "name": "put-dark",
+  "putr": {
+   "mode": "edit",
+   "len": 100,
+   "free": 35,
+   "res": [
+    "E34:true",
+    "Q54:true",
+    "E74:true"
+   ],
+   "cnt": 4
+  }
  },
  {
   "name": "14a-hra-predmety-dark",
@@ -147,6 +175,20 @@
   "loaded": 35
  },
  {
+  "name": "put-pk-light",
+  "putr": {
+   "mode": "edit",
+   "len": 100,
+   "free": 35,
+   "res": [
+    "E34:true",
+    "Q54:true",
+    "E74:true"
+   ],
+   "cnt": 4
+  }
+ },
+ {
   "name": "14a-hra-predmety-pk-light",
   "ok": true,
   "err": [],
@@ -208,6 +250,20 @@
   "err": [],
   "net": [],
   "loaded": 35
+ },
+ {
+  "name": "put-pk-dark",
+  "putr": {
+   "mode": "edit",
+   "len": 100,
+   "free": 35,
+   "res": [
+    "E34:true",
+    "Q54:true",
+    "E74:true"
+   ],
+   "cnt": 4
+  }
  },
  {
   "name": "14a-hra-predmety-pk-dark",

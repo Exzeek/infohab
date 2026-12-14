@@ -236,18 +236,18 @@ const W2=(i)=>[(i%N)-(N-1)/2,((i/N)|0)-(N-1)/2];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
 /* готові 3D-моделі (Kenney і Quaternius, CC0 — автори на /avtory-hrafiky/). Поки модель вантажиться або якщо не завантажилась — малюємо власну фігуру. */
 const MD={},MDP={},MDX={hero:["mini_male_a",.95],npc:["mini_female_c",.95],coin:["coin",.5],en:["slime_green",.62],enK:["blob_alien",.7]};
-const DEC={les:[["tree_pine",2.4],["tree_oak",2],["tree_fat",1.6],["bush_large",.8],["bush",.6],["mushroom_red",.45],["rock_large",.9],["flower_red",.35],["stump",.4],["log",.35]],
- zamok:[["column",2],["column_broken",1.2],["obelisk",2.4],["rock_tall",1.4],["rock_large",.9],["campfire",.45],["tent",1.2],["fence",.6],["bush",.6]],
- kosmos:[["space-rock_crystalsLargeA",1.2],["space-satelliteDish_large",2],["space-hangar_roundGlass",1.5],["space-machine_generator",1.3],["space-rock_largeA",1],["space-craterLarge",.35],["space-rocks_smallA",.4],["space-meteor_detailed",.8],["rocket",3]]};
+const DEC={les:[["tree_pine",2.4],["tree_oak",2],["tree_fat",1.6],["bush_large",1.1,1],["bush",.8,1],["mushroom_red",.45],["rock_large",1.3,1],["flower_red",.35],["stump",.6,1],["log",1,1]],
+ zamok:[["column",2],["column_broken",1.2],["obelisk",2.4],["rock_tall",1.4],["rock_large",1.3,1],["campfire",.9,1],["tent",1.4,1],["fence",1.2,1],["bush",.8,1]],
+ kosmos:[["space-rock_crystalsLargeA",1.6,1],["space-satelliteDish_large",2],["space-hangar_roundGlass",2,1],["space-machine_generator",1.3],["space-rock_largeA",1.4,1],["space-craterLarge",1.8,1],["space-rocks_smallA",1,1],["space-meteor_detailed",1,1],["rocket",3]]};
 const GND={les:0x7fb069,zamok:0x9a948a,kosmos:0x2a2f57};
 const RMo=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let gl=null;
 function need(names){if(!R3)return;const miss=names.filter(n=>!(n in MD)&&!MDP[n]&&n!=="rocket");if(names.includes("rocket"))["space-rocket_baseA","space-rocket_fuelA","space-rocket_finsA","space-rocket_topA"].forEach(n=>{if(!(n in MD)&&!MDP[n])miss.push(n)});if(!miss.length)return;
  if(!gl){gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder)}
  Promise.allSettled(miss.map(n=>(MDP[n]=gl.loadAsync("/site/3d/"+n+".glb").then(x=>{MD[n]=x},()=>{MD[n]=null})))).then(()=>{miss.forEach(n=>delete MDP[n]);build3d()})}
-function fit(o,h){const b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);const k=h/(sz.y||1);o.scale.setScalar(k);o.position.set(-c.x*k,-b.min.y*k,-c.z*k);
- o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.userData.sh=1}});const w=new THREE.Group();w.add(o);return w}
-function inst(n,h,anim){const x=MD[n];if(!x)return null;const o=anim?cloneSkinned(x.scene):x.scene.clone(true),w=fit(o,h);
+function fit(o,h,byW){const b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);const k=h/((byW?Math.max(sz.x,sz.z):sz.y)||1);o.scale.setScalar(k);o.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.userData.sh=1;(Array.isArray(m.material)?m.material:[m.material]).forEach(t=>{if(t&&'metalness' in t&&!t.userData.fx){t.metalness=Math.min(t.metalness,.05);t.roughness=Math.max(t.roughness,.6);t.userData.fx=1}})}});const w=new THREE.Group();w.add(o);return w}
+function inst(n,h,anim,byW){const x=MD[n];if(!x)return null;const o=anim?cloneSkinned(x.scene):x.scene.clone(true),w=fit(o,h,byW);
  if(anim&&x.animations.length){const mx=new THREE.AnimationMixer(o),A={};x.animations.forEach(c=>{const k=c.name.split("|").pop().toLowerCase();A[k]=mx.clipAction(c)});const a=A[anim]||A.idle||A.static;if(a)a.play();mx.update(Math.random()*2);w.userData.mx=mx;w.userData.A=A;w.userData.cur=a;R3.mx.push(mx)}
  return w}
 function rocket(){const g=new THREE.Group();let y=0;for(const n of ["space-rocket_baseA","space-rocket_fuelA","space-rocket_finsA","space-rocket_topA"]){const x=MD[n];if(!x)return null;const o=x.scene.clone(true);o.position.y=y;const b=new THREE.Box3().setFromObject(o);y=b.max.y;g.add(o)}return fit(g,3)}
@@ -260,7 +260,7 @@ function mkM(ch){const T=G.r.th;
 function decor(w){const T=G.r.th in DEC?G.r.th:"les",L=DEC[T];need(L.map(x=>x[0]));
  const gnd=new THREE.Mesh(new THREE.CircleGeometry(N*1.7,48),M(GND[T],{roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.42;gnd.receiveShadow=true;w.add(gnd);
  const r=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};const cnt=Math.round(N*2.4);
- for(let i=0;i<cnt;i++){const [n,h]=L[i%L.length],o=n==="rocket"?(MD["space-rocket_baseA"]?rocket():null):inst(n,h*(.85+r(i,2)*.3));if(!o)continue;
+ for(let i=0;i<cnt;i++){const [n,h,bw]=L[i%L.length],o=n==="rocket"?(MD["space-rocket_baseA"]?rocket():null):inst(n,h*(.85+r(i,2)*.3),null,bw);if(!o)continue;
   const a=i/cnt*Math.PI*2+r(i,1)*.2,R=N/2+1.1+r(i,3)*(N*.32);o.position.set(Math.cos(a)*R,-.4,Math.sin(a)*R);o.rotation.y=r(i,4)*6.28;w.add(o)}}
 function mk(ch,th){const g=new THREE.Group();
  {const gm=mkM(ch);if(gm)return gm}

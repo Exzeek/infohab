@@ -51,7 +51,7 @@
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const ICON={folder:"📁",png:"🖼",jpg:"🖼",gif:"🖼",mp3:"🎵",wav:"🎵",mp4:"🎬",txt:"📄",docx:"📘",pptx:"📙",xlsx:"📗",pdf:"📕",tmp:"🧩",sb3:"🐱",zip:"🗜",exe:"⚙️"};
+const ICON={folder:"📁",png:"🖼️",jpg:"🖼️",gif:"🖼️",mp3:"🎵",wav:"🎵",mp4:"🎬",txt:"📄",docx:"📘",pptx:"📙",xlsx:"📗",pdf:"📕",tmp:"🧩",sb3:"🐱",zip:"🗜",exe:"⚙️"};
 let fs,cwd,sel=new Set(),clip=null,showExt=false,list=false,uid=1,flags={};
 const SIZES={png:"340 КБ",jpg:"1,2 МБ",mp3:"3,4 МБ",txt:"2 КБ",docx:"24 КБ",pptx:"1,8 МБ",xlsx:"18 КБ",pdf:"240 КБ",tmp:"1 КБ",sb3:"560 КБ",mp4:"24 МБ",zip:"5 МБ",gif:"80 КБ"};
 function N(name,ch){const n={id:uid++,name};if(ch)n.ch=ch;return n}

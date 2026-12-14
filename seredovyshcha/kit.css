@@ -118,4 +118,8 @@ html.k-embed.k-full .k-side:not(.min){max-height:none}
  .k-top .k-timer{font-size:13px;padding:4px 8px}
  .k-top .k-tour{min-width:36px;min-height:34px;font-size:15px}
  .k-side.min .k-setline,.k-side.min .k-camp{display:none!important}
+ /* кнопка «Прочитати» — маленький кружечок, щоб не закривала робоче поле */
+ #uSpeak{font-size:0!important;width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;left:8px!important}
+ #uSpeak::before{content:"🔊";font-size:20px;line-height:1}
+ #uSpeak[aria-pressed=true]::before{content:"👆"}
 }

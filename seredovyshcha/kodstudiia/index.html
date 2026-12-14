@@ -214,7 +214,7 @@ function code(){return view?view.state.doc.toString():ta.value}
 function saveCode(){D.code=code();KIT.store(D);KIT.touch()}
 function stop(){runId++;if(frame){frame.remove();frame=null}const ph=$("#stage .ph");if(ph)ph.hidden=false}
 function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";$("#facts").innerHTML="";
- if(frame)frame.remove();frame=document.createElement("iframe");frame.title={p5:"Малюнок",aframe:"3D-сцена",tone:"Нотна стрічка й звук"}[mode];frame.setAttribute("sandbox","allow-scripts");
+ if(frame)frame.remove();frame=document.createElement("iframe");frame.title={p5:"Малюнок",aframe:"3D-сцена",tone:"Нотна стрічка й звук"}[mode];frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("allow","accelerometer; gyroscope; xr-spatial-tracking");
  if(mode==="tone")frame.setAttribute("allow","autoplay");
  const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);
  const id=runId;setTimeout(()=>{if(id===runId&&!$("#errs").children.length)$("#errs").innerHTML=`<li class="ok">✓ ${{p5:"Малюнок працює. Порухай мишею над полотном або клікни по ньому.",aframe:"Сцена готова. Тягни мишею або пальцем, щоб роззирнутися; клавіші W A S D — іти.",tone:"Грає! Кольорові смужки — твої ноти: вище — вища нота, довше — довша."}[mode]}</li>`},1600)}

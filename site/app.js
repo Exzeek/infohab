@@ -145,3 +145,10 @@ function go(){if(!mq||!mq.matches||document.querySelector(".k-top")||!document.b
  var st=document.createElement("style");st.textContent="@media print{#uDock{display:none!important}}@media (max-width:700px){#uSpeak{font-size:0!important;width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;left:8px!important}#uSpeak::before{content:\"🔊\";font-size:20px;line-height:1}#uSpeak[aria-pressed=true]::before{content:\"👆\"}}";document.head.appendChild(st);
  var n=0,iv=setInterval(function(){lay();if(++n>12)clearInterval(iv)},600);lay()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,500)});else setTimeout(go,500)})();
+/* 🔊 «Прочитати» у середовищах не висить поверх робочої області: кнопка стає в смугу «Завдання» (або в шапку) */
+(function(){if(window.__uSpk)return;window.__uSpk=1;
+var st=document.createElement("style");st.textContent=".k-side h2 #uSpeak,.k-top #uSpeak{position:static!important;width:34px!important;height:30px!important;padding:0!important;border-radius:10px!important;font-size:0!important;flex:none;margin:0 8px 0 0;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle}.k-side h2 #uSpeak::before,.k-top #uSpeak::before{content:\"🔊\";font-size:16px;line-height:1}.k-side h2 #uSpeak[aria-pressed=true]::before,.k-top #uSpeak[aria-pressed=true]::before{content:\"👆\"}";
+function mv(){var s=document.getElementById("uSpeak");if(!s)return false;if(s.__uMv)return true;var h=document.querySelector(".k-side h2 > span"),t=document.querySelector(".k-top");if(!h&&!t)return true;
+ if(!st.parentNode)document.head.appendChild(st);s.__uMv=1;if(h)h.insertBefore(s,h.firstChild);else t.appendChild(s);return true}
+function go(){var n=0,iv=setInterval(function(){if(mv()||++n>20)clearInterval(iv)},300);mv()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();

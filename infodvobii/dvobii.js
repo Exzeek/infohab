@@ -11,6 +11,24 @@ const SKIN = { m: "mini_male_a", f: "mini_female_c" };
 const TEAM = [{ n: "Біт", c: 0x2f5bea, l: 0x7d9bff }, { n: "Байт", c: 0xe0661b, l: 0xf59152 }];
 const BOT = [{ n: "легкий", acc: .6, t: [5.2, 7.6] }, { n: "звичайний", acc: .75, t: [4, 6] }, { n: "сильний", acc: .88, t: [3, 4.6] }];
 const ROUND_T = 75, HP = 100, CHEER_STEP = 12;
+/* Вежа: власні охоронці поверхів (усі — герої Інфо-хабу) і бос семестру */
+const GUARD = [
+  { n: "Піксель", ic: "🟩", c: 0x2f9e4f }, { n: "Курсор", ic: "🖱️", c: 0x0ea5e9 }, { n: "Кеш", ic: "🗂️", c: 0x8b5cf6 },
+  { n: "Буфер", ic: "📋", c: 0xeab308 }, { n: "Драйвер", ic: "⚙️", c: 0x64748b }, { n: "Фаєрвол", ic: "🧱", c: 0xdc2626 },
+  { n: "Протокол", ic: "📡", c: 0x0891b2 }, { n: "Компілятор", ic: "🧮", c: 0xa21caf }, { n: "Сервер", ic: "🗄️", c: 0x334155 },
+  { n: "Кластер", ic: "🛰️", c: 0x1d4ed8 }];
+const BOSS = { n: "Семестрон", ic: "👾", c: 0xffb020, boss: true };
+/* прийоми охоронців: складність росте новими прийомами, а не лише цифрами */
+const MOVE = {
+  shield: { n: "🛡️ Щит", d: "Після своєї правильної відповіді охоронець ставить щит — твій наступний удар б'є вдвічі слабше. Пробивай щит серією." },
+  steal: { n: "🌀 Перехоплення", d: "Влучання охоронця збиває твоє комбо. Відповідай швидше за нього." },
+  boss: { n: "👾 Дві фази", d: "Перша фаза — щит. Коли в боса лишиться половина здоров'я, він питатиме теми, де ти найчастіше помилявся." }
+};
+const VZ_SETS = [
+  { id: "top10", n: "10 тем Інфо-двобою", ids: ["klav", "fajly", "bezpeka", "prystroi", "odynytsi", "alhorytmy", "b-g07181c", "b-g8f7050", "b-g3cb957", "b-g6dc500"] },
+  { id: "5-1", n: "5 клас · І семестр", k: "5", h: 1 }, { id: "5-2", n: "5 клас · ІІ семестр", k: "5", h: 2 },
+  { id: "6-1", n: "6 клас · І семестр", k: "6", h: 1 }, { id: "6-2", n: "6 клас · ІІ семестр", k: "6", h: 2 },
+  { id: "own", n: "Свій набір", own: true }];
 const KEYS_P = [["1", "2", "3", "4"], ["7", "8", "9", "0"]];
 let PID = null;
 
@@ -20,13 +38,16 @@ const day = () => new Date().toISOString().slice(0, 10);
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches };
 
 /* ================= налаштування ================= */
-const cfg = { mode: "2", sk: ["m", "f"], lv: 1, rw: 2, topic: "klav", live: null };
+const cfg = { mode: "2", sk: ["m", "f"], lv: 1, rw: 2, topic: "klav", live: null, vs: "top10", own: [] };
+const solo = () => cfg.mode !== "2", vzm = () => cfg.mode === "vz";
+const rwN = () => vzm() ? 1 : cfg.rw;
 (function hash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("t")) cfg.topic = h.get("t");
   if (/^\d{5}$/.test(h.get("c") || "")) cfg.live = h.get("c");
   if (h.get("r") === "1") cfg.rw = 1;
   if (h.get("m") === "bot") cfg.mode = "bot";
+  else if (h.get("m") === "vz") cfg.mode = "vz";
   else if (!h.get("c") && matchMedia("(max-width:700px)").matches) cfg.mode = "bot";
 })();
 function press(sel, test) { $$(sel).forEach(b => b.setAttribute("aria-pressed", test(b) ? "true" : "false")) }
@@ -40,8 +61,10 @@ function syncSetup() {
   $("#pl2t").textContent = bot ? "Помаранчевий кут · Маскобот 🤖" : "Помаранчевий кут · Байт";
   $("#n2").hidden = bot; $("#sk2").hidden = bot; $("#lvB").hidden = !bot;
   const s = $("#pidS"); if (s.querySelector(`option[value="${cfg.topic}"]`)) s.value = cfg.topic; else s.value = "";
+  document.body.classList.toggle("vzm", vzm()); if (vzm()) vzRender();
   const t = topicById(cfg.topic); $("#goH").textContent = t ? `Тема: ${t.ic || "📚"} ${t.n} · ${t.qs.length} питань` : "Оберіть тему";
 }
+let PID_FAIL = false;
 function topicById(id) { return TEMY.find(t => t.id === id) || (PID && PID.temy.find(t => t.id === id)) || null }
 function initSetup() {
   $("#temy").innerHTML = TEMY.map(t => `<button type="button" class="tm" data-t="${t.id}" aria-pressed="false"><i aria-hidden="true">${t.ic}</i><b>${esc(t.n)}</b><small>${esc(t.d || "")} · ${t.qs.length}</small></button>`).join("");
@@ -52,6 +75,7 @@ function initSetup() {
     else if (b.dataset.lv) cfg.lv = +b.dataset.lv;
     else if (b.dataset.rw) cfg.rw = +b.dataset.rw;
     else if (b.dataset.t) cfg.topic = b.dataset.t;
+    else if (b.dataset.vs) { if (b.disabled) return; cfg.vs = b.dataset.vs }
     else return;
     syncSetup();
   });
@@ -64,7 +88,12 @@ function initSetup() {
     j.temy.forEach(t => (g[String(t.k).slice(0, 1)] || g["5"]).push(t));
     $("#pidS").insertAdjacentHTML("beforeend", Object.keys(g).filter(k => g[k].length).map(k => `<optgroup label="${k} клас">${g[k].map(t => `<option value="${t.id}">${esc(t.n)} (${t.qs.length})</option>`).join("")}</optgroup>`).join(""));
     syncSetup();
-  }).catch(() => { $("#pidS").disabled = true });
+  }).catch(() => { $("#pidS").disabled = true; PID_FAIL = true; syncSetup() });
+  $("#vzGo").onclick = () => { if (window.dvOpen && !dvOpen()) return; const T = vzTopics(); if (T.length < 3) { $("#vzN").textContent = "Оберіть щонайменше 3 теми"; return } vzStart(Math.min(vzProg().f, T.length)) };
+  $("#vzRs").onclick = () => { const pr = vzProg(); pr.f = 0; pr.tries = {}; pr.miss = {}; vzSave(); vzRender() };
+  $("#vzP").addEventListener("change", e => { const c = e.target; if (!c.matches("input")) return; const id = c.value; cfg.own = cfg.own.filter(x => x !== id); if (c.checked) { if (cfg.own.length >= 10) { c.checked = false; return } cfg.own.push(id) } try { localStorage.setItem("dv-vz-own", JSON.stringify(cfg.own)) } catch (e) { } vzRender() });
+  $("#n1").addEventListener("input", () => { if (vzm()) vzRender() });
+  try { const o = JSON.parse(localStorage.getItem("dv-vz-own") || "[]"); if (Array.isArray(o)) cfg.own = o.slice(0, 10); const v = localStorage.getItem("dv-vz-set"); if (VZ_SETS.some(x => x.id === v)) cfg.vs = v } catch (e) { }
   if (cfg.live) liveSetup();
   syncSetup();
 }
@@ -77,10 +106,10 @@ function prep(q) {
       : q.t === "abc" ? shuf([...new Set((q.a.toLowerCase().split("")).concat((q.x || []).map(s => s.toLowerCase())))]).slice(0, 12)
         : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
     if (q.t === "keys") { const need = canon(q.a); need.forEach(k => { if (!pad.includes(k)) pad[pad.length - 1 - need.indexOf(k)] = k }) }
-    return { q: q.q, t: q.t, a: q.a, alt: q.alt || [], pad, ans: q.a };
+    return { q: q.q, t: q.t, a: q.a, alt: q.alt || [], pad, ans: q.a, tid: q.tid };
   }
   const o = shuf(q.o.map((x, i) => ({ x, ok: i === 0 })));
-  return { q: q.q, o, ans: q.o[0] };
+  return { q: q.q, o, ans: q.o[0], tid: q.tid };
 }
 function nextQ(p) {
   const P = S.p[p];
@@ -93,16 +122,17 @@ function nextQ(p) {
 const S = { on: false, st: "idle", p: [], round: 0, wins: [0, 0], t: ROUND_T, paused: false, bank: [], id: "", ev: [], gt: 0, slow: 1, stopT: 0, liveSt: {}, cheerUsed: [0, 0], fx: [] };
 const PAN = [$("#pa"), $("#pb")];
 function pl(i) { return { hp: HP, cmb: 0, best: 0, ok: 0, bad: 0, dmg: 0, lock: 0, sup: false, q: null, queue: [], inp: [], tot: { ok: 0, bad: 0, dmg: 0, best: 0 } } }
-function name(i) { return i === 1 && cfg.mode === "bot" ? "Маскобот" : (($(i ? "#n2" : "#n1").value || "").trim() || (i ? "Гравець 2" : "Гравець 1")) }
+function name(i) { return i === 1 && vzm() && S.vz ? S.vz.g.n : i === 1 && cfg.mode === "bot" ? "Маскобот" : (($(i ? "#n2" : "#n1").value || "").trim() || (i ? "Гравець 2" : "Гравець 1")) }
 
 function startMatch() {
-  const t = topicById(cfg.topic);
+  const t = vzm() && S.vz ? S.vz.topic : topicById(cfg.topic);
   S.bank = t.qs.slice(); S.topic = t;
   S.names = [name(0), name(1)];
   try { localStorage.setItem("dv-names", JSON.stringify([$("#n1").value.trim(), $("#n2").value.trim()])) } catch (e) { }
   S.p = [pl(0), pl(1)]; S.wins = [0, 0]; S.round = 0; S.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
   S.cheerUsed = [0, 0];
-  document.body.classList.add("fight"); document.body.classList.toggle("bot", cfg.mode === "bot");
+  document.body.classList.add("fight"); document.body.classList.toggle("bot", solo());
+  if (vzm() && S.vz) { $("#h1 .nm em").textContent = S.vz.boss ? "Бос" : `Поверх ${S.vz.fl + 1}`; $(".botbar").firstChild.textContent = `${S.vz.g.ic} ${S.vz.g.n} думає ` } else { $("#h1 .nm em").textContent = "Байт"; $(".botbar").firstChild.textContent = "🤖 Маскобот думає " }
   $("#end").classList.remove("on");
   $$(".hp").forEach((h, i) => { h.querySelector(".nm span").textContent = S.names[i] });
   PAN.forEach((p, i) => { p.querySelector(".ph b").textContent = S.names[i] });
@@ -113,14 +143,19 @@ function startMatch() {
   startRound();
 }
 function startRound() {
-  S.round++; S.t = ROUND_T; S.st = "intro"; S.ev = [];
+  S.round++; S.t = vzm() && S.vz ? 60 : ROUND_T; S.st = "intro"; S.ev = [];
   S.p.forEach(P => { P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = HP; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
   S.p.forEach((P, i) => { P.sup = P.sup && S.live; nextQ(i) });
   F.forEach(f => f && revive(f));
   hud(); pips(); screen3d();
   lockAll(true);
-  banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
-  later(1.35, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (cfg.mode === "bot") botNext() });
+  let lead = 1.35;
+  if (vzm() && S.vz) {
+    const V = S.vz; banner(V.boss ? "👾 БОС" : `Поверх ${V.fl + 1}`, `${V.g.ic} ${V.g.n} · ${S.topic.n}`, V.boss ? "s" : "", 1.8); lead = 1.85;
+    if (V.mv) { const m = MOVE[V.mv]; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, 3)); lead = 4.1 }
+    if (V.ease) later(.2, () => tip(`${esc(V.g.n)} втомився після попередньої спроби — думатиме трохи повільніше.`, 1.6));
+  } else banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
+  later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext() });
   liveSync(true);
 }
 function lockAll(on) { PAN.forEach((p, i) => { p.classList.toggle("lock", on || S.p[i].lock > 0) }) }
@@ -129,11 +164,15 @@ function lockAll(on) { PAN.forEach((p, i) => { p.classList.toggle("lock", on || 
 function answer(p, ok, typed, picked) {
   const P = S.p[p], O = S.p[1 - p];
   if (S.st !== "fight" || P.lock > 0 || S.paused) return;
+  const V = vzm() && S.vz;
   if (ok) {
     P.cmb++; P.ok++; P.best = Math.max(P.best, P.cmb);
     const sup = P.sup || P.cmb % 5 === 0;
     let dmg = 10 + Math.min(8, 2 * (P.cmb - 1)) + (typed ? 4 : 0);
     if (sup) dmg = Math.round(dmg * 1.6);
+    if (V && p === 0 && O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .8 : .5))); flag("🛡️ Щит!") }
+    if (V && p === 1 && (V.mv === "shield" || (V.mv === "boss" && !V.ph2))) P.shield = true;
+    if (V && p === 1 && V.mv === "steal" && O.cmb >= 2) { O.cmb = 0; flag("🌀 Комбо перехоплено", 1) }
     P.sup = false; P.dmg += dmg;
     attack(p, dmg, sup, P.cmb);
     keysGlow(P.q.ans, p);
@@ -143,6 +182,7 @@ function answer(p, ok, typed, picked) {
     later(P.lock, () => { P.lock = 0; if (S.st === "fight") { nextQ(p); lockAll(false) } });
   } else {
     P.bad++; P.cmb = 0;
+    if (V && p === 0) { const k = P.q.tid || S.topic.id; V.miss[k] = (V.miss[k] || 0) + 1 }
     const dmg = 6; O.dmg += dmg;
     attack(1 - p, dmg, false, 0, true);
     fb(p, "bad", `<svg class="ic" aria-hidden="true"><use href="#mbot"/></svg><span>Майже… Правильно: <b class="${/^(Ctrl|Alt|Shift|Win)/.test(P.q.ans) ? "mono" : ""}">${esc(P.q.ans)}</b></span>`, 1.6);
@@ -193,7 +233,7 @@ function typed(p, k) {
 }
 function onBtn(b) {
   const pan = b.closest(".pan"); if (!pan) return; const p = +pan.dataset.p;
-  if (p === 1 && cfg.mode === "bot") return;
+  if (p === 1 && solo()) return;
   const P = S.p[p]; if (!P || P.lock > 0 || S.st !== "fight") return;
   b.classList.add("dn"); setTimeout(() => b.classList.remove("dn"), 120);
   if (b.dataset.i != null) { const o = P.q.o[+b.dataset.i]; b.classList.add(o.ok ? "ok" : "no"); if (!o.ok) { const r = [...pan.querySelectorAll(".o")][P.q.o.findIndex(x => x.ok)]; r && r.classList.add("ok") } answer(p, o.ok, false) }
@@ -210,17 +250,18 @@ addEventListener("keydown", e => {
 });
 
 /* ---------- Маскобот ---------- */
+const botL = () => vzm() && S.vz ? S.vz.bot : BOT[cfg.lv];
 function botNext() {
-  if (cfg.mode !== "bot" || S.st !== "fight") return;
-  const L = BOT[cfg.lv], d = L.t[0] + Math.random() * (L.t[1] - L.t[0]);
+  if (!solo() || S.st !== "fight") return;
+  const L = botL(), d = L.t[0] + Math.random() * (L.t[1] - L.t[0]);
   S.bot = { t0: S.gt, d, q: S.p[1].q };
-  const bq = PAN[1].querySelector(".botc .q"); bq.textContent = `Маскобот думає: «${S.p[1].q.q}»`;
+  const bq = PAN[1].querySelector(".botc .q"); bq.textContent = `${S.names[1]} думає: «${S.p[1].q.q}»`;
   later(d, () => {
-    if (S.st !== "fight" || cfg.mode !== "bot") return;
+    if (S.st !== "fight" || !solo()) return;
     if (S.p[1].lock > 0) { later(.4, botNext); return }
-    const ok = Math.random() < BOT[cfg.lv].acc;
+    const ok = Math.random() < botL().acc;
     answer(1, ok, !!S.p[1].q.t);
-    bq.textContent = ok ? "Маскобот влучив!" : "Маскобот схибив!";
+    bq.textContent = ok ? `${S.names[1]} влучив!` : `${S.names[1]} схибив!`;
     later(ok ? .5 : 1.7, botNext);
   });
 }
@@ -238,7 +279,7 @@ function hud() {
   const t = $("#tmr"); t.textContent = Math.max(0, Math.ceil(S.t)); t.classList.toggle("low", S.t <= 10);
 }
 function pips() {
-  const n = cfg.rw === 1 ? 1 : 2;
+  const n = rwN() === 1 ? 1 : 2;
   $("#pips").innerHTML = `<span>${S.names[0].split(" ")[0]}</span>${Array.from({ length: n }, (_, i) => `<i class="${i < S.wins[0] ? "a" : ""}"></i>`).join("")}<b>Раунд ${S.round}</b>${Array.from({ length: n }, (_, i) => `<i class="${i < S.wins[1] ? "b" : ""}"></i>`).join("")}<span>${S.names[1].split(" ")[0]}</span>`;
 }
 function banner(t, sub, cls, dur, stay) {
@@ -265,7 +306,7 @@ function endRound(w, ko) {
   const t = ko ? "НОКАУТ!" : w < 0 ? "НІЧИЯ" : "ЧАС ВИЙШОВ";
   banner(t, w >= 0 ? `Раунд за ${S.names[w]}` : "Однаково здоров'я — раунд нікому", ko ? "ko" : "", 2.2);
   pips(); liveSync(true);
-  const need = cfg.rw === 1 ? 1 : 2, maxR = cfg.rw === 1 ? 1 : 3;
+  const need = rwN() === 1 ? 1 : 2, maxR = rwN() === 1 ? 1 : 3;
   setTimeout(() => {
     if (!S.on) return;
     if (S.wins[0] >= need || S.wins[1] >= need || S.round >= maxR) endMatch();
@@ -277,6 +318,7 @@ function endMatch() {
   S.p.forEach(P => { P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.tot.best = Math.max(P.tot.best, P.best); P.ok = P.bad = P.dmg = 0 });
   let w = S.wins[0] > S.wins[1] ? 0 : S.wins[1] > S.wins[0] ? 1 : (S.p[0].tot.dmg > S.p[1].tot.dmg ? 0 : S.p[1].tot.dmg > S.p[0].tot.dmg ? 1 : -1);
   S.winner = w; liveSync(true);
+  if (vzm() && S.vz) { vzEnd(w); return }
   const bot = cfg.mode === "bot";
   let xpNote = "";
   if (bot && w === 0 && window.XP) { const r = XP.gain("dvobii:bot:" + S.topic.id + ":" + day(), 20, "dvobii"); xpNote = r ? "+20 XP зараховано" : "XP за перемогу в цій темі сьогодні вже є" }
@@ -405,7 +447,7 @@ function screen3d() {
   const t1 = "ІНФО-", t2 = "ДВОБІЙ", w1 = x.measureText(t1).width, w2 = x.measureText(t2).width, sx = W / 2 - (w1 + w2) / 2;
   x.textAlign = "left"; x.fillStyle = "#7d9bff"; x.fillText(t1, sx, 210); x.fillStyle = "#f59152"; x.fillText(t2, sx + w1, 210);
   x.textAlign = "center"; x.fillStyle = "#e8ecf4"; x.font = '800 58px Nunito, sans-serif'; x.fillText(`${S.topic.ic || "📚"} ${S.topic.n}`.slice(0, 42), W / 2, 370);
-  x.font = '800 84px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#ffb020"; x.fillText(`РАУНД ${S.round || 1}`, W / 2, 520);
+  x.font = '800 84px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#ffb020"; x.fillText(vzm() && S.vz ? (S.vz.boss ? "БОС СЕМЕСТРУ" : `ПОВЕРХ ${S.vz.fl + 1} / ${S.vz.T.length}`) : `РАУНД ${S.round || 1}`, W / 2, 520);
   x.font = '800 72px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#7d9bff"; x.fillText(String(S.wins[0]), W / 2 - 160, 650); x.fillStyle = "#9aa4b6"; x.fillText(":", W / 2, 650); x.fillStyle = "#f59152"; x.fillText(String(S.wins[1]), W / 2 + 160, 650);
   SCR.t.needsUpdate = true;
 }
@@ -473,11 +515,12 @@ function fitTo(o, h) {
   const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()), k = h / sz.y; o.scale.multiplyScalar(k); o.position.y -= b.min.y * k; return sz.y * k;
 }
 function makeFighter(i) {
-  const n = SKIN[cfg.sk[i]] || SKIN.m, x = MODELS[n]; const g = new THREE.Group(); let f;
+  const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
+  const n = SKIN[sk] || SKIN.m, x = MODELS[n]; const g = new THREE.Group(); let f;
   if (x) {
     const o = cloneSkinned(x.scene), mats = [];
     o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material = m.material.clone(); m.material.metalness = 0; m.material.roughness = Math.max(.55, m.material.roughness); m.material.emissive = new THREE.Color(0); mats.push(m.material); m.frustumCulled = false } });
-    const h = fitTo(o, 1.75); g.add(o);
+    const h = fitTo(o, i === 1 && vzm() && S.vz && S.vz.boss ? 2.15 : 1.75); g.add(o);
     const mx = new THREE.AnimationMixer(o), A = {}; x.animations.forEach(c => A[c.name.split("|").pop().toLowerCase()] = mx.clipAction(c));
     f = { g, o, mx, A, mats, h, head: o.getObjectByName("head") };
   } else {
@@ -494,7 +537,8 @@ function makeFighter(i) {
   return f;
 }
 function accessory(f, i) {
-  const acc = new THREE.Group(), col = TEAM[i].c, M = new THREE.MeshStandardMaterial({ color: col, roughness: .4 }), D = new THREE.MeshStandardMaterial({ color: 0x18202f, roughness: .5 });
+  const G = i === 1 && vzm() && S.vz ? S.vz.g : null;
+  const acc = new THREE.Group(), col = G ? G.c : TEAM[i].c, M = new THREE.MeshStandardMaterial({ color: col, roughness: .4 }), D = new THREE.MeshStandardMaterial({ color: 0x18202f, roughness: .5 });
   if (i === 0) { // навушники
     const band = new THREE.Mesh(new THREE.TorusGeometry(.33, .045, 10, 32, Math.PI), M); band.rotation.y = Math.PI / 2; acc.add(band);
     [-1, 1].forEach(s => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .12, 20), M); cup.rotation.x = Math.PI / 2; cup.rotation.z = Math.PI / 2; cup.position.set(0, 0, 0); cup.position.x = 0; cup.position.z = 0; cup.position.set(s * .34, 0, 0); cup.rotation.set(0, 0, Math.PI / 2); acc.add(cup) });
@@ -502,6 +546,11 @@ function accessory(f, i) {
     const hb = new THREE.Mesh(new THREE.TorusGeometry(.34, .04, 10, 40), M); hb.rotation.x = Math.PI / 2; hb.position.y = -.12; acc.add(hb);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .34, 8), D); st.position.y = .32; acc.add(st);
     const bl = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xffb020, emissiveIntensity: .6 })); bl.position.y = .52; acc.add(bl);
+    if (G && G.boss) { // корона з п'яти зубців
+      const gold = new THREE.MeshStandardMaterial({ color: 0xffb020, roughness: .3, metalness: .3, emissive: 0x6b4a00, emissiveIntensity: .4 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .1, 24, 1, true), gold); base.position.y = .02; acc.add(base);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, t = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 8), gold); t.position.set(Math.cos(a) * .3, .15, Math.sin(a) * .3); acc.add(t) }
+    }
   }
   acc.traverse(m => { if (m.isMesh) m.castShadow = true });
   f.acc = acc; SC.add(acc);
@@ -519,7 +568,8 @@ function accTick(f) {
 function setSkins() {
   if (!R || !SC) return;
   for (let i = 0; i < 2; i++) {
-    const want = (MODELS[SKIN[cfg.sk[i]]] ? SKIN[cfg.sk[i]] : "box") + i;
+    const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
+    const want = (MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
     if (F[i] && F[i].key === want) continue;
     if (F[i]) { SC.remove(F[i].g); SC.remove(F[i].acc) }
     F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g);
@@ -549,6 +599,7 @@ function attack(p, dmg, sup, cmb, counter) {
 function impact(p, dmg, sup, counter) {
   const O = S.p[1 - p]; if (S.st !== "fight" && S.st !== "intro") return;
   O.hp = Math.max(0, O.hp - dmg); hud(); sfx("hit");
+  if (vzm() && S.vz && S.vz.boss && !S.vz.ph2 && p === 0 && O.hp > 0 && O.hp <= HP / 2) vzPhase2();
   const v = F[1 - p];
   if (v) {
     v.kb = { t: 0, amp: sup ? .7 : .32 }; v.flash = 1;
@@ -580,7 +631,7 @@ function loop() {
   if (S.st === "fight" && !S.paused) {
     S.t -= dt; if (S.t <= 0) { S.t = 0; hud(); const d = S.p[0].hp - S.p[1].hp; endRound(d > 0 ? 0 : d < 0 ? 1 : -1, false) }
     else if ((S.t | 0) !== (S._lt | 0)) { S._lt = S.t; hud() }
-    if (S.bot && cfg.mode === "bot") { const k = Math.min(1, (S.gt - S.bot.t0) / S.bot.d); $$(".botc u i,.botbar u i").forEach(e => e.style.width = (k * 100) + "%") }
+    if (S.bot && solo()) { const k = Math.min(1, (S.gt - S.bot.t0) / S.bot.d); $$(".botc u i,.botbar u i").forEach(e => e.style.width = (k * 100) + "%") }
   }
   if (R === false) { flatTick(); return }
   if (!R) return;
@@ -643,8 +694,106 @@ function liveSync(force) {
   LIVE.api(`s/${S.live}/meta/dv`, "PUT", dv).catch(() => { });
 }
 
+/* ================= Вежа: одиночне сходження поверх за поверхом ================= */
+let VZ_ALL = null;
+const hsh = s => { let h = 5381; for (const c of s) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36) };
+function vzSet() { return VZ_SETS.find(x => x.id === cfg.vs) || VZ_SETS[0] }
+function vzTopics() {
+  const st = vzSet();
+  if (st.ids) return st.ids.map(topicById).filter(Boolean);
+  if (st.own) return cfg.own.map(topicById).filter(Boolean);
+  if (!PID) return [];
+  const all = PID.temy.filter(t => String(t.k).slice(0, 1) === st.k), half = Math.ceil(all.length / 2);
+  return (st.h === 1 ? all.slice(0, half) : all.slice(half)).slice(0, 10);
+}
+function vzPlayer() { return ($("#n1").value || "").trim() || "Гравець" }
+function vzKey() { const st = vzSet(); return st.id + (st.own ? ":" + cfg.own.join(",") : "") + "|" + vzPlayer().toLowerCase() }
+function vzLoad() { if (!VZ_ALL) { try { VZ_ALL = JSON.parse(localStorage.getItem("dv-vezha") || "{}") || {} } catch (e) { VZ_ALL = {} } } return VZ_ALL }
+function vzProg() { const A = vzLoad(), k = vzKey(); if (!A[k] || typeof A[k] !== "object") A[k] = { f: 0, tries: {}, miss: {} }; const p = A[k]; p.tries = p.tries || {}; p.miss = p.miss || {}; p.f = +p.f || 0; return p }
+function vzSave() { try { localStorage.setItem("dv-vezha", JSON.stringify(vzLoad())) } catch (e) { } }
+function vzFloor(T, i) {
+  const N = T.length;
+  if (i >= N) return { g: BOSS, mv: "boss", boss: true, sk: "m" };
+  const f = N > 1 ? i / (N - 1) : 0, gi = N > 1 ? Math.round(i * (GUARD.length - 1) / (N - 1)) : 0;
+  return { g: GUARD[gi], mv: f < .34 ? null : f < .67 ? "shield" : "steal", f, sk: gi % 2 ? "f" : "m" };
+}
+function vzRender() {
+  const sb = $("#vzS");
+  sb.innerHTML = VZ_SETS.map(x => { const off = !x.ids && !x.own && !PID; return `<button type="button" data-vs="${x.id}" aria-pressed="${x.id === cfg.vs}"${off ? " disabled" : ""}>${esc(x.n)}</button>` }).join("");
+  const pk = $("#vzP"), st = vzSet();
+  pk.hidden = !st.own;
+  if (st.own) {
+    const all = TEMY.concat(PID ? PID.temy : []), key = all.map(t => t.id).join();
+    if (pk.dataset.k === key) pk.querySelectorAll("input").forEach(c => c.checked = cfg.own.includes(c.value));
+    else pk.dataset.k = key, pk.innerHTML = all.map(t => `<label><input type="checkbox" value="${t.id}"${cfg.own.includes(t.id) ? " checked" : ""}><span>${t.ic || "📚"} ${esc(t.n)}${t.k && t.k.length === 1 ? ` <small class="mut">· ${t.k} кл.</small>` : ""}</span></label>`).join("");
+  }
+  const T = vzTopics(), pr = vzProg(), go = $("#vzGo"), note = $("#vzN");
+  const loading = !PID && !PID_FAIL && (!st.ids || st.ids.some(id => !topicById(id)));
+  const rows = [];
+  for (let i = T.length; i >= 0; i--) {
+    const F = vzFloor(T, i), cls = i < pr.f ? "ok" : i === Math.min(pr.f, T.length) && pr.f <= T.length ? "nx" : i > pr.f ? "lk" : "ok";
+    const sub = F.boss ? `Питання з усіх ${T.length} тем · дві фази` : `${T[i].ic || "📚"} ${T[i].n}${F.mv ? " · " + MOVE[F.mv].n : ""}`;
+    const tries = pr.tries[i] ? ` · спроб: ${pr.tries[i]}` : "";
+    rows.push(`<li class="${cls}${F.boss ? " bs" : ""}"><span class="fn">${F.boss ? "👑" : i + 1}</span><span class="gi" aria-hidden="true">${F.g.ic}</span><span class="gt"><b>${esc(F.g.n)}</b><small>${esc(sub + tries)}</small></span><span class="gs">${cls === "ok" ? "✓ пройдено" : cls === "nx" ? "▶ далі" : "🔒"}</span></li>`);
+  }
+  $("#vzT").innerHTML = T.length ? rows.join("") : `<li><span class="fn">—</span><span class="gi">🗼</span><span class="gt"><b>${loading ? "Завантажуємо теми…" : "Оберіть теми"}</b><small>${st.own ? "Позначте від 3 до 10 тем — кожна стане поверхом" : "Теми з підручника не завантажились"}</small></span><span class="gs"></span></li>`;
+  go.disabled = loading || T.length < 3;
+  const nx = Math.min(pr.f, T.length), F = vzFloor(T, nx);
+  go.textContent = T.length < 3 ? "⬆ Потрібно щонайменше 3 теми" : nx < T.length ? `⬆ Поверх ${nx + 1}: ${F.g.n}` : pr.f > T.length ? "👾 Ще раз на Семестрона" : "👾 На боса: Семестрон";
+  note.textContent = !T.length ? "" : pr.f > T.length ? `🏆 ${vzPlayer()}: вежу підкорено! Можна ще раз на боса або почати спочатку.` : `${vzPlayer()}: пройдено ${Math.min(pr.f, T.length)} з ${T.length} поверхів${st.own ? ` · обрано тем: ${cfg.own.length} з 10` : ""}`;
+  $("#vzRs").hidden = !pr.f;
+}
+function vzStart(i) {
+  const T = vzTopics(); if (T.length < 3) return;
+  const pr = vzProg(), F = vzFloor(T, i), ease = Math.min(3, +pr.tries[i] || 0), k = 1 + .12 * ease;
+  let topic, bot;
+  if (F.boss) {
+    topic = { id: "vz-boss", n: "Бос: усі теми", ic: "👾", qs: shuf(T.flatMap(t => shuf(t.qs).slice(0, 6).map(q => Object.assign({}, q, { tid: t.id })))) };
+    bot = { acc: .82, t: [3.8 * k, 5.4 * k] };
+  } else { topic = T[i]; bot = { acc: .55 + .3 * F.f, t: [(6.2 - 2.2 * F.f) * k, (8.6 - 3 * F.f) * k] } }
+  S.vz = { T, fl: i, boss: !!F.boss, g: F.g, mv: F.mv, sk: F.sk, topic, bot, ease, ph2: false, miss: Object.assign({}, pr.miss) };
+  try { localStorage.setItem("dv-vz-set", cfg.vs) } catch (e) { }
+  startMatch();
+}
+function vzPhase2() {
+  const V = S.vz; V.ph2 = true; S.p[1].shield = false;
+  const ids = new Set(V.T.map(t => t.id));
+  const weak = Object.entries(V.miss).filter(([id, n]) => n > 0 && ids.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => topicById(id)).filter(Boolean);
+  let txt;
+  if (weak.length) { S.bank = shuf(weak.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = `Семестрон питає теми, де ти найчастіше помилявся: <b>${weak.map(t => esc(t.n)).join(", ")}</b>` }
+  else { S.bank = shuf(V.T.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = "Помилок майже не було, тож Семестрон бере питання з усіх тем упереміш." }
+  S.p.forEach(P => P.queue = []);
+  banner("👾 ДРУГА ФАЗА", "", "s", 1.4); later(1.2, () => tip(txt, 3.4));
+}
+function vzEnd(w) {
+  const V = S.vz, pr = vzProg(), won = w === 0, P = S.p[0], T = V.T;
+  pr.miss = V.miss;
+  let xp = "";
+  if (won) {
+    if (V.fl >= pr.f) pr.f = V.fl + 1; delete pr.tries[V.fl];
+    if (window.XP) { const amt = V.boss ? 40 : 10, r = XP.gain(`dvobii:vz:${hsh(vzKey())}:${V.boss ? "boss" : V.fl}:${day()}`, amt, "dvobii"); xp = r ? `⭐ +${amt} XP зараховано` : "XP за цей поверх сьогодні вже є" }
+  } else pr.tries[V.fl] = (+pr.tries[V.fl] || 0) + 1;
+  vzSave();
+  const nx = V.fl + 1, NF = nx <= T.length ? vzFloor(T, nx) : null;
+  const h = won && V.boss ? `🏆 Вежу підкорено!<span>${T.length} поверхів і Семестрон переможені · ${esc(S.names[0])}</span>`
+    : won ? `✅ Поверх ${V.fl + 1} пройдено!<span>${V.g.ic} ${esc(V.g.n)} · ${esc(S.topic.n)}</span>`
+      : `${V.g.ic} ${esc(V.g.n)} цього разу сильніший<span>Прогрес збережено — поверх можна пройти ще раз</span>`;
+  const btn = won && !V.boss ? `<button type="button" class="btn big" id="vzNx">${NF.boss ? "👾 На боса: Семестрон" : `⬆ Поверх ${nx + 1}: ${esc(NF.g.n)}`}</button>`
+    : !won ? `<button type="button" class="btn big" id="vzAg">🔁 Ще раз</button>` : "";
+  $("#endc").innerHTML = `<h2>${h}</h2><div class="vzE">
+    ${won ? "" : `<p class="big">Наступна спроба: ${esc(V.g.n)} думатиме трохи повільніше.</p>`}
+    <dl><dt>Правильно</dt><dd>✓ ${P.tot.ok}</dd><dt>Помилки</dt><dd>✗ ${P.tot.bad}</dd><dt>Найдовше комбо</dt><dd>🔥 ${P.tot.best}</dd><dt>Удари</dt><dd>${P.tot.dmg} шкоди</dd></dl>
+    ${xp ? `<span class="xpb">${esc(xp)}</span>` : ""}
+    ${won && !V.boss ? `<p>Пройдено ${pr.f} з ${T.length + 1} поверхів</p>` : ""}</div>
+   <div class="endb">${btn}<button type="button" class="btn ghost big" id="vzBk">🗼 До вежі</button></div>`;
+  setTimeout(() => { $("#end").classList.add("on"); const b = $("#vzNx") || $("#vzAg") || $("#vzBk"); b && b.focus({ preventScroll: true }) }, 1200);
+  $("#endc").onclick = e => { const id = e.target.closest("button") && e.target.closest("button").id; if (id === "vzNx") vzStart(nx); if (id === "vzAg") vzStart(V.fl); if (id === "vzBk") { quit(); syncSetup() } };
+}
+function tip(html, dur) { const e = document.createElement("div"); e.className = "tq"; e.innerHTML = html; $("#fx").appendChild(e); setTimeout(() => e.remove(), dur * 1000) }
+function flag(t) { const e = document.createElement("div"); e.className = "shd"; e.textContent = t; $("#fx").appendChild(e); setTimeout(() => e.remove(), 900) }
+
 /* ---------- старт ---------- */
 initSetup();
-if (cfg.mode === "bot") document.body.classList.add("bot-pref");
+if (solo()) document.body.classList.add("bot-pref");
 (function botbar() { const b = document.createElement("div"); b.className = "botbar"; b.innerHTML = '🤖 Маскобот думає <u><i></i></u>'; $("#stage").appendChild(b) })();
-window.__dv = { S, cfg, answer, F: () => F };
+window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg };

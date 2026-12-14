@@ -196,6 +196,45 @@ body.fight #game{display:grid}body.fight #setup{display:none}
 .ld{position:absolute;inset:0;display:grid;place-items:center;font:800 18px var(--f-body);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
 
+
+/* ---------- вежа ---------- */
+.vzOn{display:none}body.vzm .vzOn{display:block}body.vzm .vzOff,body.vzm #pl2,body.vzm .rwH,body.vzm .rwS{display:none}
+body.vzm .sg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.vzl{margin:0 0 10px;color:var(--muted);font-weight:700}
+.vzS{margin-bottom:10px}.vzS button[disabled]{opacity:.45;cursor:default}
+.vzP{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:10px;max-height:260px;overflow:auto;padding:2px}
+.vzP label{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;cursor:pointer;background:var(--surface)}
+.vzP label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.vzP input{width:20px;height:20px;accent-color:var(--accent)}
+.vzW{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}
+.vzT{list-style:none;margin:0;padding:10px 12px 14px;display:grid;gap:6px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--send) 18%,var(--surface-2)),var(--surface-2) 40%);border:2px solid var(--line);position:relative}
+.vzT li{display:grid;grid-template-columns:2.4em 2em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:46px;padding:6px 10px;border-radius:12px;background:var(--surface);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.vzT li .fn{font:800 15px var(--f-display);color:var(--muted);text-align:center}
+.vzT li .gi{font-size:22px;text-align:center}
+.vzT li .gt{min-width:0}.vzT li .gt b{display:block;font:800 15px var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vzT li .gt small{display:block;font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vzT li .gs{font:800 13px var(--f-body);border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.vzT li.ok .gs{background:var(--ok-bg);color:var(--ok)}
+.vzT li.nx{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 3px 0 var(--line)}.vzT li.nx .gs{background:var(--accent);color:#fff}
+:root[data-theme=dark] .vzT li.nx .gs{color:#11141b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vzT li.nx .gs{color:#11141b}}
+.vzT li.lk{opacity:.62}
+.vzT li.bs{border-color:var(--send-ink);background:color-mix(in srgb,var(--send) 22%,var(--surface));box-shadow:0 3px 0 var(--send-ink)}
+.vzT li.bs .fn{color:var(--send-ink)}
+:root[data-theme=dark] .vzT li.bs .fn,:root[data-theme=dark] .vzT li.bs .gt b{color:var(--ink)}
+.vzR{display:grid;gap:10px;align-content:start}
+.vzN{margin:0;font-weight:800;color:var(--ink)}
+.vzI{margin:0;padding-left:18px;color:var(--muted);font-size:15px;display:grid;gap:4px}.vzI b{color:var(--ink)}
+.lnk{justify-self:start;border:0;background:none;color:var(--muted);font:800 14px var(--f-body);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:44px}
+.tq{position:absolute;left:50%;top:64%;transform:translateX(-50%);max-width:min(92%,720px);text-align:center;font:800 clamp(15px,1.5vw,24px)/1.3 var(--f-body);background:var(--surface);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:.5em .9em;box-shadow:0 5px 0 var(--ink);animation:fbIn .3s ease-out}
+.tq b{color:var(--p2)}
+.shd{position:absolute;right:6%;top:30%;font:800 clamp(16px,1.8vw,30px) var(--f-display);color:var(--ink);background:var(--surface);border:3px solid var(--ink);border-radius:999px;padding:.15em .6em;animation:cmb .9s cubic-bezier(.3,1.5,.5,1) forwards}
+.vzE{display:grid;gap:10px;justify-items:center;text-align:center}
+.vzE .big{font:800 clamp(18px,2vw,28px) var(--f-body);color:var(--ink);margin:0}
+.vzE p{margin:0;color:var(--muted);font-weight:700;font-size:clamp(15px,1.3vw,20px)}
+.vzE .xpb{background:var(--send);color:var(--send-ink);border-radius:999px;padding:4px 14px;font:800 clamp(15px,1.3vw,20px) var(--f-body)}
+.vzE dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:0;font-size:clamp(15px,1.3vw,20px)}.vzE dt{color:var(--muted);font-weight:700;text-align:right}.vzE dd{margin:0;font-weight:800;text-align:left;color:var(--ink)}
+@media (max-width:980px){.vzW{grid-template-columns:minmax(0,1fr)}body.vzm .sg{grid-template-columns:minmax(0,1fr)}}
 /* ---------- до старту ---------- */
 #soon{display:none}
 html.soon #soon{display:grid;position:fixed;inset:0;z-index:40;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:var(--bg)}
@@ -226,31 +265,40 @@ html.soon #setup,html.soon #game{visibility:hidden}
 <main id="setup">
  <div class="stop"><a href="/infobytva/">← Ігри для дошки</a><span class="seg"><button type="button" id="thB" title="Світла чи темна тема" aria-label="Перемкнути тему">🌗</button></span></div>
  <h1>🥊 Інфо-<span>дво</span><b>бій</b></h1>
- <p class="lead">3D-файтинг на інтерактивну дошку: двоє учнів, кожен на своїй половині. Правильна відповідь — удар по суперникові, кілька поспіль — комбо, помилка — пропущений удар. Хто перший виграє два раунди, той чемпіон.</p>
+ <p class="lead">3D-файтинг на інтерактивну дошку: двоє учнів, кожен на своїй половині. Правильна відповідь — удар по суперникові, кілька поспіль — комбо, помилка — пропущений удар. Хто перший виграє два раунди, той чемпіон. А в режимі <b>«🗼 Вежа»</b> учень сам піднімається поверх за поверхом: кожен поверх — нова тема, нагорі бос семестру.</p>
  <div class="sg">
   <section class="card" aria-labelledby="h2a"><h2 id="h2a">Хто б'ється?</h2>
-   <div class="seg" style="margin-bottom:10px" role="group" aria-label="Режим"><button type="button" data-mode="2" aria-pressed="true">👥 Двоє біля дошки</button><button type="button" data-mode="bot" aria-pressed="false">🤖 Проти Маскобота</button></div>
+   <div class="seg" style="margin-bottom:10px" role="group" aria-label="Режим"><button type="button" data-mode="2" aria-pressed="true">👥 Двоє біля дошки</button><button type="button" data-mode="bot" aria-pressed="false">🤖 Проти Маскобота</button><button type="button" data-mode="vz" aria-pressed="false">🗼 Вежа · сам</button></div>
    <div class="pls">
     <div class="pl"><b>Синій кут · Біт</b><input id="n1" maxlength="16" placeholder="Ім'я гравця" autocomplete="off" aria-label="Ім'я гравця синього кута"><div class="seg" role="group" aria-label="Вигляд бійця синього кута"><button type="button" data-sk="0" data-v="m" aria-pressed="true">Хлопець</button><button type="button" data-sk="0" data-v="f" aria-pressed="false">Дівчина</button></div></div>
     <div class="pl two" id="pl2"><b id="pl2t">Помаранчевий кут · Байт</b><input id="n2" maxlength="16" placeholder="Ім'я гравця" autocomplete="off" aria-label="Ім'я гравця помаранчевого кута"><div class="seg" role="group" aria-label="Вигляд бійця помаранчевого кута" id="sk2"><button type="button" data-sk="1" data-v="m" aria-pressed="false">Хлопець</button><button type="button" data-sk="1" data-v="f" aria-pressed="true">Дівчина</button></div>
      <div class="seg" id="lvB" role="group" aria-label="Сила Маскобота" hidden><button type="button" data-lv="0" aria-pressed="false">Легкий</button><button type="button" data-lv="1" aria-pressed="true">Звичайний</button><button type="button" data-lv="2" aria-pressed="false">Сильний</button></div></div>
    </div>
-   <h2 style="margin-top:14px">Скільки раундів</h2>
-   <div class="seg" role="group" aria-label="Раунди"><button type="button" data-rw="2" aria-pressed="true">До 2 перемог</button><button type="button" data-rw="1" aria-pressed="false">Один раунд</button></div>
-   <ol class="how">
+   <h2 style="margin-top:14px" class="rwH">Скільки раундів</h2>
+   <div class="seg rwS" role="group" aria-label="Раунди"><button type="button" data-rw="2" aria-pressed="true">До 2 перемог</button><button type="button" data-rw="1" aria-pressed="false">Один раунд</button></div>
+   <ol class="how vzOff">
     <li>Кожен відповідає на свої питання на своїй половині — тиснути можна одночасно.</li>
     <li>Правильно — удар. 3 поспіль — комбо, 5 поспіль — супер-удар.</li>
     <li>Помилка — суперник б'є у відповідь, а гра показує правильну відповідь.</li>
     <li>На клавіатурі: гравець зліва — 1 2 3 4, справа — 7 8 9 0.</li>
    </ol>
   </section>
-  <section class="card" aria-labelledby="h2b"><h2 id="h2b">Тема раундів</h2>
+  <section class="card vzOff" aria-labelledby="h2b"><h2 id="h2b">Тема раундів</h2>
    <div class="temy" id="temy" role="group" aria-label="Тема"></div>
    <div class="pid"><label for="pidS"><b>📚 Або тема з підручника:</b></label><select id="pidS"><option value="">— оберіть —</option></select></div>
    <div class="livei" id="livei" hidden></div>
   </section>
+  <section class="card vzOn" id="vzC" aria-labelledby="h2v"><h2 id="h2v">🗼 Вежа: поверх за поверхом</h2>
+   <p class="vzl">Кожен поверх стереже свій охоронець зі своєю темою. Перемагаєш — піднімаєшся вище, а на вершині чекає бос <b>Семестрон</b> з питаннями з усіх тем.</p>
+   <div class="seg vzS" id="vzS" role="group" aria-label="Набір тем вежі"></div>
+   <div class="vzP" id="vzP" hidden></div>
+   <div class="vzW"><ol class="vzT" id="vzT" reversed aria-label="Поверхи вежі"></ol>
+    <div class="vzR"><button type="button" class="btn big" id="vzGo">⬆ На поверх 1</button><p class="vzN" id="vzN"></p>
+     <ul class="vzI"><li><b>Один раунд</b> на поверх, приблизно хвилина.</li><li><b>Поразка не забирає прогрес.</b> Поверх можна пройти ще раз, і охоронець щоразу думатиме трохи повільніше.</li><li><b>+10 XP</b> за кожен поверх, <b>+40 XP</b> за боса (раз на день).</li></ul>
+     <button type="button" class="lnk" id="vzRs">↺ Почати цю вежу з першого поверху</button></div></div>
+  </section>
  </div>
- <div class="go"><button type="button" class="btn big" id="goB">🥊 До бою!</button><span class="mut" id="goH"></span></div>
+<div class="go vzOff"><button type="button" class="btn big" id="goB">🥊 До бою!</button><span class="mut" id="goH"></span></div>
 </main>
 
 <div id="game" aria-label="Інфо-двобій">
@@ -282,5 +330,5 @@ html.soon #setup,html.soon #game{visibility:hidden}
  <symbol id="mbot" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="38" rx="12" fill="#9aa4b6" stroke="#18202f" stroke-width="2"/><rect x="8" y="24" width="48" height="12" rx="6" fill="#18202f"/><circle cx="22" cy="30" r="4" fill="#fff"/><circle cx="42" cy="30" r="4" fill="#fff"/><path d="M24 43q8 5 16 0" fill="none" stroke="#18202f" stroke-width="3" stroke-linecap="round"/><path d="M32 14V6" stroke="#18202f" stroke-width="2"/><circle cx="32" cy="5" r="3" fill="#ffb020" stroke="#18202f" stroke-width="2"/></symbol>
  <symbol id="bulb" viewBox="0 0 64 64"><circle cx="32" cy="36" r="22" fill="#e03131" stroke="#18202f" stroke-width="2"/><path d="M32 14v44" stroke="#18202f" stroke-width="2"/><circle cx="23" cy="30" r="4" fill="#18202f"/><circle cx="41" cy="30" r="4" fill="#18202f"/><circle cx="24" cy="46" r="4" fill="#18202f"/><circle cx="40" cy="46" r="4" fill="#18202f"/><circle cx="32" cy="14" r="10" fill="#18202f"/><circle cx="28" cy="12" r="2.5" fill="#fff"/><circle cx="36" cy="12" r="2.5" fill="#fff"/></symbol>
 </svg>
-<script type="module" src="/infodvobii/dvobii.js?v=1"></script>
+<script type="module" src="/infodvobii/dvobii.js?v=2"></script>
 </body></html>

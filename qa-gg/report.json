@@ -27,7 +27,6 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -42,7 +41,6 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -50,7 +48,6 @@
   "name": "09-slovnychok-light",
   "ok": true,
   "err": [
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
@@ -107,6 +104,16 @@
   "err": []
  },
  {
+  "name": "04b-kosmos-programa-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04c-kosmos-peremoga-light",
+  "ok": true,
+  "err": []
+ },
+ {
   "name": "06-fortetsia-bos-light",
   "ok": true,
   "err": []
@@ -154,7 +161,6 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -169,7 +175,6 @@
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED"
   ]
  },
@@ -177,7 +182,6 @@
   "name": "09-slovnychok-dark",
   "ok": true,
   "err": [
-   "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
    "Failed to load resource: net::ERR_FAILED",
@@ -234,6 +238,16 @@
   "err": []
  },
  {
+  "name": "04b-kosmos-programa-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04c-kosmos-peremoga-dark",
+  "ok": true,
+  "err": []
+ },
+ {
   "name": "06-fortetsia-bos-dark",
   "ok": true,
   "err": []
@@ -250,6 +264,274 @@
  },
  {
   "name": "05b-hra-peredbach-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "01-pult-rozpodil-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "02a-pult-golos-do-pk-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02b-pult-golos-pislia-pk-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02c-uchen-golos-pk-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02d-uchen-rezultat-pk-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "09-slovnychok-pk-light",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "07a-internet-sait-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07d-internet-knopky-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03a-internet-rozsliduvannia-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07b-poshta-lyst-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07c-poshta-vidpovid-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03c-kvest6133-ekran-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03b-kvest6133-final-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04-kosmos-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "08-kosmos-vyklyk-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04b-kosmos-programa-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04c-kosmos-peremoga-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "06-fortetsia-bos-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "10-fortetsia-vidrodzhennia-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05a-hra-zminni-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05b-hra-peredbach-pk-light",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "01-pult-rozpodil-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "02a-pult-golos-do-pk-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02b-pult-golos-pislia-pk-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02c-uchen-golos-pk-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "02d-uchen-rezultat-pk-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "09-slovnychok-pk-dark",
+  "ok": true,
+  "err": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "name": "07a-internet-sait-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07d-internet-knopky-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03a-internet-rozsliduvannia-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07b-poshta-lyst-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "07c-poshta-vidpovid-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03c-kvest6133-ekran-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "03b-kvest6133-final-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04-kosmos-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "08-kosmos-vyklyk-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04b-kosmos-programa-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "04c-kosmos-peremoga-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "06-fortetsia-bos-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "10-fortetsia-vidrodzhennia-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05a-hra-zminni-pk-dark",
+  "ok": true,
+  "err": []
+ },
+ {
+  "name": "05b-hra-peredbach-pk-dark",
   "ok": true,
   "err": []
  }

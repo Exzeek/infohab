@@ -6,18 +6,18 @@
   "errs": []
  },
  {
-  "u": "/perevirka/",
-  "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
   "u": "/maisternia/",
   "mode": "d1280l",
   "tag": "",
   "errs": []
  },
  {
+  "u": "/maisternia/",
+  "mode": "m375l",
+  "tag": "",
+  "errs": []
+ },
+ {
   "u": "/seredovyshcha/",
   "mode": "d1280l",
   "tag": "",
@@ -30,194 +30,88 @@
   "errs": []
  },
  {
-  "u": "/chytannia/",
+  "u": "/seredovyshcha/bdzhilka/?set=k3",
   "mode": "m375l",
   "tag": "",
   "errs": []
  },
  {
-  "u": "/kody/",
-  "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/klas/",
-  "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/ktp/5/",
-  "mode": "m375d",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/ktp/5/",
+  "u": "/seredovyshcha/bdzhilka/?set=k3",
   "mode": "d1280l",
   "tag": "",
   "errs": []
  },
  {
-  "u": "/6-klas/rozdil-1/tema-1/",
+  "u": "/seredovyshcha/bdzhilka/?set=k3",
+  "mode": "m375d",
+  "tag": "pressed",
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/multstudiia/?set=m2",
   "mode": "m375l",
   "tag": "",
-  "els": [
-   {
-    "t": "▶ Відкрити урок для учнів",
-    "color": "rgb(255, 255, 255)",
-    "bg": "color(srgb 0.140078 0.470902 0.235451)",
-    "op": "1",
-    "fs": "15px",
-    "fw": "800",
-    "r": [
-     27,
-     555,
-     223,
-     43
-    ]
-   },
-   {
-    "t": "🧩 Увесь пакет у Конструктор",
-    "color": "rgb(255, 255, 255)",
-    "bg": "color(srgb 0.140078 0.470902 0.235451)",
-    "op": "1",
-    "fs": "15px",
-    "fw": "800",
-    "r": [
-     29,
-     1207,
-     245,
-     43
-    ]
-   }
-  ],
   "errs": []
  },
  {
-  "u": "/6-klas/rozdil-1/tema-1/",
-  "mode": "m375d",
-  "tag": "",
-  "els": [
-   {
-    "t": "▶ Відкрити урок для учнів",
-    "color": "rgb(18, 20, 27)",
-    "bg": "rgb(92, 199, 122)",
-    "op": "1",
-    "fs": "15px",
-    "fw": "800",
-    "r": [
-     27,
-     555,
-     223,
-     43
-    ]
-   },
-   {
-    "t": "🧩 Увесь пакет у Конструктор",
-    "color": "rgb(18, 20, 27)",
-    "bg": "rgb(92, 199, 122)",
-    "op": "1",
-    "fs": "15px",
-    "fw": "800",
-    "r": [
-     29,
-     1207,
-     245,
-     43
-    ]
-   }
-  ],
-  "errs": []
- },
- {
-  "u": "/10-11-klas/rozdil-1/",
+  "u": "/seredovyshcha/multstudiia/?set=m2",
   "mode": "d1280d",
   "tag": "",
-  "els": [
-   {
-    "t": "Р1",
-    "color": "rgb(18, 20, 27)",
-    "bg": "rgb(177, 151, 252)",
-    "op": "1",
-    "fs": "14px",
-    "fw": "700",
-    "r": [
-     149,
-     425,
-     17,
-     19
-    ]
-   }
-  ],
   "errs": []
  },
  {
-  "u": "/10-11-klas/rozdil-1/",
-  "mode": "d1280l",
+  "u": "/seredovyshcha/maliuvalka/?set=r1",
+  "mode": "m375l",
   "tag": "",
-  "els": [
-   {
-    "t": "Р1",
-    "color": "rgb(255, 255, 255)",
-    "bg": "color(srgb 0.283137 0.181804 0.584157)",
-    "op": "1",
-    "fs": "14px",
-    "fw": "700",
-    "r": [
-     149,
-     425,
-     17,
-     19
-    ]
-   }
-  ],
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/roboarena/?set=a4",
+  "mode": "m375l",
+  "tag": "",
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/internet/?set=i3",
+  "mode": "d1280d",
+  "tag": "",
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/internet/?set=i7",
+  "mode": "m375l",
+  "tag": "",
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/kodstudiia/",
+  "mode": "m375l",
+  "tag": "",
+  "errs": [
+   "click text=Запустити: locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator('text="
+  ]
+ },
+ {
+  "u": "/seredovyshcha/kodstudiia/?set=a1",
+  "mode": "m375l",
+  "tag": "",
+  "errs": []
+ },
+ {
+  "u": "/seredovyshcha/kaviarnia/",
+  "mode": "m375l",
+  "tag": "",
   "errs": []
  },
  {
   "u": "/a/6Y1an4szqVVtwZXv39sRtr/",
-  "mode": "m375d",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/a/N8nWk6s9qJxtMWec8NqHsV/",
   "mode": "m375l",
   "tag": "",
   "errs": []
  },
  {
-  "u": "/a/AEHKxTbVVW7wurqmuayKJL/",
+  "u": "/a/12KHdEtH8MmaYzqGG2QhgG/",
   "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/a/FNLEwNmRbSeUJm1royK4ND/",
-  "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/seredovyshcha/providnyk/",
-  "mode": "d1280l",
-  "tag": "",
-  "eval": [
-   true,
-   false
-  ],
-  "errs": []
- },
- {
-  "u": "/",
-  "mode": "m375l",
-  "tag": "",
-  "errs": []
- },
- {
-  "u": "/",
-  "mode": "m375d",
   "tag": "",
   "errs": []
  }

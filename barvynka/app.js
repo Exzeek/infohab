@@ -1,0 +1,502 @@
+/* Барвинка · інтерфейс: аркуш із шарами, жести планшета, інструменти, бібліотека, роботи, таймлапс. */
+(function(){
+"use strict";
+const C=window.BVCore,BP=window.BVPages,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const W=1440,H=1080,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+/* ---------- шари ---------- */
+const wrap=$("#wrap"),stage=$("#stage"),cv={};
+["cPaint","cStroke","cHint","cLine","cStick"].forEach(id=>{const c=$("#"+id);c.width=W;c.height=H;cv[id]=c});
+stage.style.width=W+"px";stage.style.height=H+"px";
+const xP=cv.cPaint.getContext("2d",{willReadFrequently:true}),xS=cv.cStroke.getContext("2d"),xH=cv.cHint.getContext("2d"),
+      xL=cv.cLine.getContext("2d",{willReadFrequently:true}),xK=cv.cStick.getContext("2d");
+const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+const maskC=mk(W,H),xM=maskC.getContext("2d");
+
+/* ---------- налаштування ---------- */
+const S=Object.assign({tool:"fill",paint:"flat",brush:"marker",color:"#e03131",sizes:{brush:26,line:8,eraser:44},clip:true,sym:"0",pressure:true,penOnly:false,gap:2,eraseWhat:"paint",cat:"all",lv:0,recent:[]},
+  (()=>{try{return JSON.parse(localStorage.getItem("bv-set")||"{}")}catch(e){return{}}})());
+const saveSet=()=>{try{localStorage.setItem("bv-set",JSON.stringify(S))}catch(e){}};
+try{const t=localStorage.getItem("bv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+const PAL=[["#e03131","червоний"],["#ff6b6b","світло-червоний"],["#ffa8a8","рожевий"],["#d6336c","малиновий"],["#f06595","яскраво-рожевий"],["#faa2c1","ніжно-рожевий"],["#ae3ec9","бузковий"],["#cc5de8","світло-бузковий"],
+ ["#7048e8","фіолетовий"],["#9775fa","лавандовий"],["#4263eb","синій"],["#1c7ed6","блакитно-синій"],["#4dabf7","блакитний"],["#a5d8ff","небесний"],["#0c8599","бірюзовий"],["#66d9e8","м'ятно-блакитний"],
+ ["#2b8a3e","темно-зелений"],["#40c057","зелений"],["#8ce99a","світло-зелений"],["#94d82d","салатовий"],["#f59f00","гарбузовий"],["#fcc419","жовтий"],["#ffec99","лимонний"],["#f76707","помаранчевий"],
+ ["#ff922b","мандариновий"],["#ffc078","персиковий"],["#8d5524","коричневий"],["#b07040","горіховий"],["#e0ac69","пісочний"],["#f1c27d","бежевий"],["#ffe0bd","тілесний"],["#5c3d2e","шоколадний"],
+ ["#343a40","графітовий"],["#868e96","сірий"],["#ced4da","світло-сірий"],["#ffffff","білий"],["#1b1e28","чорний"],["#c9a227","золотий"],["#adb5bd","срібний"],["#e8d5b7","кремовий"]];
+const CNAME=Object.fromEntries(PAL);
+const TOOLS=[["fill","🪣","Заливка"],["brush","🖌️","Пензель"],["line","✒️","Контур"],["eraser","🧽","Гумка"],["picker","💧","Піпетка"],["sticker","⭐","Наліпки"],["hand","✋","Рука"]];
+const BRUSHES=[["marker","Фломастер",1],["pencil","Олівець",.95],["water","Акварель",.9],["chalk","Пастель",1],["glitter","Блискітки",1],["rainbow","Веселка",1],["spray","Розпилювач",1]];
+const SYMS=[["0","Вимк"],["m","↔"],["4","4"],["6","6✦"],["8","8✦"]];
+
+/* ---------- стан аркуша ---------- */
+let A=null,page=null,filled=new Set(),pix=null,stickers=[],sel=-1,celebrated=false,workId=null;
+let undo=[],redo=[],undoBytes=0;const MAXB=140e6;
+let frames=[];
+const imgCache=new Map();
+
+/* ---------- персонажі-помічники ---------- */
+const FACE={bub:'<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#3d2b1f" d="M9 13c2-8 20-8 22 0z"/><rect fill="#3d2b1f" x="6" y="12" width="28" height="3" rx="1.5"/><circle cx="20" cy="17" r="6" fill="#222"/><circle cx="17.5" cy="16.5" r="1.6" fill="#fff"/><circle cx="22.5" cy="16.5" r="1.6" fill="#fff"/><ellipse cx="20" cy="28" rx="11" ry="10" fill="#e03131" stroke="#18202f" stroke-width="1.2"/><path d="M20 19v19" stroke="#222" stroke-width="1.6"/><circle cx="15" cy="25" r="2.2" fill="#222"/><circle cx="25" cy="25" r="2.2" fill="#222"/><circle cx="15.5" cy="32" r="1.8" fill="#222"/><circle cx="24.5" cy="32" r="1.8" fill="#222"/></svg>',
+ mask:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v6" stroke="#5b6578" stroke-width="2"/><circle cx="20" cy="4" r="2.6" fill="#f06595"/><rect x="5" y="10" width="30" height="23" rx="6" fill="#5b6578"/><rect x="8" y="13" width="24" height="17" rx="4" fill="#a5d8ff"/><path d="M6 17.5h28v7H6z" fill="#18202f"/><circle cx="14" cy="21" r="2.4" fill="#fff"/><circle cx="26" cy="21" r="2.4" fill="#fff"/><path d="M15 27q5 3 10-1" stroke="#18202f" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="15" y="33" width="10" height="4" fill="#5b6578"/></svg>'};
+let sayT=0;
+function say(t,kind,ms){const s=$("#say");$("#sayFace").innerHTML=kind==="bad"||kind==="tip"?FACE.mask:FACE.bub;$("#sayT").textContent=t;
+  s.className="say on"+(kind==="ok"?" ok":kind==="bad"?" bad":"");clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove("on"),(ms||3200)*(RM?.7:1))}
+
+/* ---------- вигляд: зум і зсув ---------- */
+const view={s:1,tx:0,ty:0,fit:1};
+function applyView(){stage.style.transform="translate("+view.tx+"px,"+view.ty+"px) scale("+view.s+")";$("#zv").textContent=Math.round(view.s/view.fit*100)+"%";placeBar()}
+function fitView(){const r=wrap.getBoundingClientRect();if(!r.width)return;const pad=r.width<700?10:28;
+  view.fit=Math.min((r.width-pad*2)/W,(r.height-pad*2-46)/H);view.s=view.fit;view.tx=(r.width-W*view.s)/2;view.ty=(r.height-H*view.s)/2+14;applyView()}
+function zoomAt(f,cx,cy){const r=wrap.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}
+  const ns=Math.max(view.fit*.5,Math.min(view.fit*10,view.s*f));const wx=(cx-view.tx)/view.s,wy=(cy-view.ty)/view.s;
+  view.s=ns;view.tx=cx-wx*ns;view.ty=cy-wy*ns;applyView()}
+function toWorld(cx,cy){const r=wrap.getBoundingClientRect();return{x:(cx-r.left-view.tx)/view.s,y:(cy-r.top-view.ty)/view.s}}
+addEventListener("resize",()=>{clearTimeout(fitView.t);fitView.t=setTimeout(fitView,120)});
+
+/* ---------- лінії та аналіз ---------- */
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+const svgURL=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+function drawContain(ctx,img,w,h,margin){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.min(w/iw,h/ih)*(margin||1);ctx.drawImage(img,(w-iw*s)/2,(h-ih*s)/2,iw*s,ih*s)}
+function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;const t=mk(w,h),x=t.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,w,h);
+  drawContain(x,img,w,h,mode==="photo"?1:.97);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
+function setLines(alpha){const im=xL.createImageData(W,H),d=im.data;for(let i=0,k=0;i<alpha.length;i++,k+=4){d[k]=20;d[k+1]=22;d[k+2]=30;d[k+3]=alpha[i]}xL.putImageData(im,0,0)}
+function lineAlpha(){const d=xL.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,k=3;i<a.length;i++,k+=4)a[i]=d[k];return a}
+function reanalyze(){A=C.analyze(lineAlpha(),W,H,{gap:S.gap});maskKey=""}
+let reT=0;function reanalyzeSoon(){clearTimeout(reT);reT=setTimeout(()=>{reanalyze();updProg()},350)}
+
+/* ---------- бібліотека ---------- */
+let ITEMS=[],EXTRA=[];
+function pixSvg(d){const R=d.rows.length,Cn=d.rows[0].length,cs=Math.min(760/Cn,560/R),ox=(800-cs*Cn)/2,oy=(600-cs*R)/2,keys=Object.keys(d.col);let s="";
+  for(let r=0;r<R;r++)for(let c=0;c<Cn;c++){const ch=d.rows[r][c];s+='<rect x="'+(ox+c*cs)+'" y="'+(oy+r*cs)+'" width="'+cs+'" height="'+cs+'" fill="#fff" stroke="#000" stroke-width="2"/>';
+    if(ch!==".")s+='<text x="'+(ox+c*cs+cs/2)+'" y="'+(oy+r*cs+cs*.68)+'" font-size="'+(cs*.5)+'" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#5b6578">'+(keys.indexOf(ch)+1)+'</text>'}
+  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">'+s+'</svg>'}
+function buildItems(){ITEMS=[];
+  BP.P.forEach(p=>ITEMS.push({spec:{k:"svg",id:p.id},t:p.t,cat:p.cat,lv:p.lv,thumb:svgURL(p.svg())}));
+  [1,2,3].forEach(lv=>[1,2,3,4].forEach(sd=>{const seed=sd*10+lv;ITEMS.push({spec:{k:"mandala",seed,lv},t:"Мандала "+["","легка","середня","складна"][lv]+" "+sd,cat:"mandala",lv,thumb:null})}));
+  Object.keys(BP.PX).forEach(id=>{const d=BP.PX[id];ITEMS.push({spec:{k:"px",id},t:d.t+" за кодом",cat:"pixel",lv:d.rows.length>11?2:1,thumb:null})});
+  [1,2,3].forEach(sd=>ITEMS.push({spec:{k:"vy",seed:sd},t:"Вишиванка №"+sd,cat:"pixel",lv:3,thumb:null}));
+  EXTRA.forEach(e=>ITEMS.push(e))}
+function thumbOf(it){if(it.thumb)return it.thumb;const s=it.spec;
+  it.thumb=s.k==="mandala"?svgURL(BP.mandala(s.seed,s.lv)):s.k==="px"?svgURL(pixSvg(BP.PX[s.id])):s.k==="vy"?svgURL(pixSvg(BP.vyshyvanka(s.seed))):"";return it.thumb}
+const LV=["Усі","🟢 Легкі","🟡 Середні","🔴 Складні"];
+function renderLib(){
+  $("#cats").innerHTML=BP.CATS.map(c=>'<button class="chip" data-cat="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+c[1]+'</button>').join("");
+  $("#lvls").innerHTML=LV.map((l,i)=>'<button class="chip" data-lv="'+i+'" aria-pressed="'+(S.lv===i)+'">'+l+'</button>').join("");
+  if(S.cat==="mine"){renderMineThumbs();return}
+  const list=ITEMS.filter(it=>(S.cat==="all"||it.cat===S.cat)&&(!S.lv||it.lv===S.lv));
+  $("#thumbs").innerHTML=list.length?list.map((it,i)=>'<button class="th" data-it="'+ITEMS.indexOf(it)+'" aria-current="'+(page&&JSON.stringify(page)===JSON.stringify(it.spec))+'"><img loading="lazy" alt="" src="'+thumbOf(it)+'"><span>'+esc(it.t)+'</span><b class="lv" aria-hidden="true">'+["","🟢","🟡","🔴"][it.lv||1]+'</b></button>').join(""):'<p class="note">Тут поки порожньо. Обери іншу тему.</p>'}
+async function renderMineThumbs(){const ws=await idbAll("works");ws.sort((a,b)=>b.date-a.date);
+  $("#thumbs").innerHTML=ws.length?ws.map(w=>'<button class="th" data-work="'+w.id+'"><img alt="" src="'+(w.thumbURL||"")+'"><span>'+esc(w.title||"Моя робота")+'</span></button>').join(""):'<p class="note">Тут з\'являться твої збережені роботи. Натисни «💾 Зберегти», коли розфарбуєш.</p>';
+  ws.forEach(w=>{const im=$('[data-work="'+w.id+'"] img');if(im&&w.thumb)im.src=URL.createObjectURL(w.thumb)})}
+fetch("storinky/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.pages)return;
+  EXTRA=j.pages.filter(p=>p.file).map(p=>({spec:{k:"url",url:"storinky/"+p.file},t:p.t||"Розмальовка",cat:p.cat||"heroes",lv:p.lv||2,thumb:"storinky/"+(p.thumb||p.file)}));
+  if(EXTRA.length){buildItems();renderLib()}}).catch(()=>{});
+
+/* ---------- відкриття сторінки ---------- */
+function clearAll(){xP.clearRect(0,0,W,H);xS.clearRect(0,0,W,H);xH.clearRect(0,0,W,H);xL.clearRect(0,0,W,H);
+  stickers=[];sel=-1;renderStickers();filled=new Set();pix=null;celebrated=false;undo=[];redo=[];undoBytes=0;frames=[];updUndo();$("#legend").hidden=true}
+async function openPage(spec,opt){opt=opt||{};say("Готую аркуш…","info",1200);await new Promise(r=>setTimeout(r,30));
+  clearAll();page=spec;workId=opt.workId||null;
+  try{
+    if(spec.k==="svg"){const p=BP.P.find(x=>x.id===spec.id)||BP.P[0];setLines(imageToAlpha(await loadImg(svgURL(p.svg())),"lines"))}
+    else if(spec.k==="mandala")setLines(imageToAlpha(await loadImg(svgURL(BP.mandala(spec.seed,spec.lv))),"lines"));
+    else if(spec.k==="url")setLines(imageToAlpha(await loadImg(spec.url),"lines"));
+    else if(spec.k==="img"&&spec.line){const im=await loadImg(typeof spec.line==="string"?spec.line:URL.createObjectURL(spec.line));xL.drawImage(im,0,0,W,H)}
+    else if(spec.k==="alpha")setLines(spec.alpha);
+    else if(spec.k==="px"||spec.k==="vy"){buildPixel(spec.k==="px"?BP.PX[spec.id]:BP.vyshyvanka(spec.seed));}
+  }catch(e){say("Не вдалося відкрити цю картинку. Спробуй іншу.","bad");}
+  if(!pix)reanalyze();
+  if(opt.paint){const im=await loadImg(URL.createObjectURL(opt.paint));xP.drawImage(im,0,0,W,H)}
+  if(opt.stickers){stickers=opt.stickers;await Promise.all(stickers.map(s=>stImg(s.src)));renderStickers()}
+  if(opt.filled)filled=new Set(opt.filled);
+  if(pix&&opt.pixDone){pix.done=new Set(opt.pixDone);drawHints()}
+  const blank=spec.k==="blank";
+  if(blank&&(S.tool==="fill"))setTool("brush");else if(!blank&&!opt.keepTool&&(S.tool==="line"||S.tool==="hand"))setTool("fill");
+  updProg();fitView();renderLib();snapFrame();
+  const it=ITEMS.find(i=>JSON.stringify(i.spec)===JSON.stringify(spec));
+  if(!opt.quiet)say(pix?"Кожне число — свій колір. Обери колір у підказці вгорі й торкайся клітинок із цим числом.":blank?"Чистий аркуш! Малюй пензлем або обери «✒️ Контур», щоб створити свою розмальовку.":"«"+(it?it.t:"Розмальовка")+"». Торкнись ділянки — і вона заллється фарбою.","info",4200);
+  autosave()}
+
+/* ---------- піксель-код ---------- */
+function buildPixel(d){const R=d.rows.length,Cn=d.rows[0].length,cs=Math.floor(Math.min((W-140)/Cn,(H-140)/R)),ox=Math.round((W-cs*Cn)/2),oy=Math.round((H-cs*R)/2);
+  const keys=Object.keys(d.col);xL.clearRect(0,0,W,H);xL.strokeStyle="#14161e";xL.lineWidth=4;xL.lineCap="square";xL.beginPath();
+  for(let r=0;r<=R;r++){xL.moveTo(ox,oy+r*cs);xL.lineTo(ox+Cn*cs,oy+r*cs)}for(let c=0;c<=Cn;c++){xL.moveTo(ox+c*cs,oy);xL.lineTo(ox+c*cs,oy+R*cs)}xL.stroke();
+  reanalyze();const cells=[],byLabel={};
+  for(let r=0;r<R;r++)for(let c=0;c<Cn;c++){const ch=d.rows[r][c],x=ox+c*cs,y=oy+r*cs,l=A.label[Math.round(y+cs/2)*W+Math.round(x+cs/2)];
+    const cell={l,x,y,cs,ci:ch==="."?-1:keys.indexOf(ch)};cells.push(cell);if(cell.ci>=0)byLabel[l]=cell}
+  pix={cells,byLabel,keys,legend:keys.map(k=>({hex:d.col[k][0],name:d.col[k][1]})),done:new Set(),total:cells.filter(c=>c.ci>=0).length,t:d.t};
+  drawHints();renderLegend()}
+function drawHints(){if(!pix)return;xH.clearRect(0,0,W,H);xH.textAlign="center";xH.textBaseline="middle";
+  for(const c of pix.cells){if(c.ci<0||pix.done.has(c.l))continue;xH.font="800 "+Math.round(c.cs*.46)+"px Nunito,system-ui,sans-serif";xH.fillStyle="#5b6578";xH.fillText(String(c.ci+1),c.x+c.cs/2,c.y+c.cs/2+1)}}
+function renderLegend(){const L=$("#legend");if(!pix){L.hidden=true;return}L.hidden=false;
+  L.innerHTML=pix.legend.map((g,i)=>'<button data-leg="'+i+'" aria-pressed="'+(S.color.toLowerCase()===g.hex)+'" aria-label="Число '+(i+1)+' — '+g.name+'"><i style="background:'+g.hex+';color:'+(lum(g.hex)>140?"#18202f":"#fff")+'">'+(i+1)+'</i>'+g.name+'</button>').join("")}
+function lum(h){const c=C.hex2rgb(h);return c[0]*.299+c[1]*.587+c[2]*.114}
+function pixCheck(l){const cell=pix.byLabel[l];if(!cell)return;const want=pix.legend[cell.ci].hex,ok=S.color.toLowerCase()===want;
+  if(ok)pix.done.add(l);else{pix.done.delete(l);if(!pixCheck.warned||Date.now()-pixCheck.warned>5000){pixCheck.warned=Date.now();say("Ця клітинка з числом "+(cell.ci+1)+" — тут потрібен "+pix.legend[cell.ci].name+" колір.","tip")}}}
+
+/* ---------- прогрес і нагорода ---------- */
+function updProg(){const P=$("#prog");let a=0,b=0;
+  if(pix){a=pix.done.size;b=pix.total}else if(A&&A.countable.length>1){b=A.countable.length;const set=new Set(A.countable);filled.forEach(l=>{if(set.has(l))a++})}
+  if(!b){P.hidden=true;return}P.hidden=false;$("#progT").textContent=(pix?"Клітинок ":"Розфарбовано ")+a+" з "+b;$("#progB").style.width=Math.round(a/b*100)+"%";
+  if(a>=b&&!celebrated){celebrated=true;celebrate()}}
+function celebrate(){const st=document.createElement("div");st.className="stamp";st.textContent=pix?"КОД РОЗГАДАНО!":"ГОТОВО!";wrap.appendChild(st);setTimeout(()=>st.remove(),2200);
+  if(!RM){const cf=document.createElement("div");cf.className="conf";const cols=["#e03131","#fcc419","#40c057","#4dabf7","#9775fa","#f06595"];
+    for(let i=0;i<60;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=cols[i%6];s.style.animationDelay=Math.random()*.6+"s";cf.appendChild(s)}
+    document.body.appendChild(cf);setTimeout(()=>cf.remove(),2800)}
+  say(pix?"Ти розшифрував малюнок! Так комп'ютер і зберігає картинки — кожна клітинка-піксель має свій номер кольору.":"Яка гарна робота! Збережи її в «Мої роботи» або завантаж картинкою.","ok",6000)}
+
+/* ---------- історія (скасувати / повторити) ---------- */
+function crop(full,x,y,w,h){const out=new ImageData(w,h),s=full.data,d=out.data;for(let r=0;r<h;r++){const so=((y+r)*W+x)*4;d.set(s.subarray(so,so+w*4),r*w*4)}return out}
+function clampBox(b){const x=Math.max(0,Math.floor(b.x0)),y=Math.max(0,Math.floor(b.y0)),x1=Math.min(W,Math.ceil(b.x1)),y1=Math.min(H,Math.ceil(b.y1));return x1>x&&y1>y?{x,y,w:x1-x,h:y1-y}:null}
+function meta(){return{filled:[...filled],done:pix?[...pix.done]:null}}
+function pushUndo(e){e.m0=e.m0||meta();e.m1=meta();undo.push(e);redo=[];undoBytes+=e.bytes||0;
+  while(undoBytes>MAXB&&undo.length>1){const o=undo.shift();undoBytes-=o.bytes||0}updUndo();snapFrame();autosave()}
+function setMeta(m){filled=new Set(m.filled);if(pix&&m.done){pix.done=new Set(m.done);drawHints()}updProg()}
+function applyEntry(e,back){if(e.L==="stick"){stickers=JSON.parse(back?e.b:e.a);sel=-1;renderStickers();setMeta(back?e.m0:e.m1);return}
+  const ctx=e.L==="line"?xL:xP;ctx.putImageData(back?e.b:e.a,e.x,e.y);if(e.L==="line")reanalyzeSoon();setMeta(back?e.m0:e.m1)}
+function doUndo(){finishAnim();if(!undo.length){say("Більше немає що скасовувати.","tip",1800);return}const e=undo.pop();applyEntry(e,true);redo.push(e);updUndo();frames.pop();autosave()}
+function doRedo(){finishAnim();if(!redo.length)return;const e=redo.pop();applyEntry(e,false);undo.push(e);updUndo();snapFrame();autosave()}
+function updUndo(){$("#bUndo").disabled=!undo.length;$("#bRedo").disabled=!redo.length}
+
+/* ---------- заливка ---------- */
+let anim=null;
+function finishAnim(){if(anim){anim.finish();anim=null}}
+function symPoints(x,y){const m=S.sym,cx=W/2,cy=H/2,out=[[x,y]];if(m==="0")return out;
+  if(m==="m"){out.push([W-x,y]);return out}
+  const n=+m,dx=x-cx,dy=y-cy,mirror=m!=="4";
+  if(m==="4"){out.push([W-x,y],[x,H-y],[W-x,H-y]);return out}
+  for(let k=1;k<n;k++){const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);out.push([cx+dx*c-dy*s,cy+dx*s+dy*c])}
+  if(mirror){const L=out.length;for(let k=0;k<L;k++)out.push([W-out[k][0],out[k][1]])}return out}
+function doFill(x,y){if(!A)return;finishAnim();const ids=[...new Set(symPoints(x,y).map(p=>{const px=Math.round(p[0]),py=Math.round(p[1]);return px>=0&&py>=0&&px<W&&py<H?A.label[py*W+px]:0}).filter(Boolean))];
+  if(!ids.length)return;let box={x0:W,y0:H,x1:0,y1:0};ids.forEach(id=>{const r=A.regions[id];box.x0=Math.min(box.x0,r.x0);box.y0=Math.min(box.y0,r.y0);box.x1=Math.max(box.x1,r.x1+1);box.y1=Math.max(box.y1,r.y1+1)});
+  const b=clampBox(box);if(!b)return;const m0=meta();const before=xP.getImageData(b.x,b.y,b.w,b.h);
+  const buf=new ImageData(b.w,b.h),seed=(Math.random()*1e9)|0;ids.forEach(id=>C.fillRegion(A,id,buf.data,b.x,b.y,b.w,b.h,S.paint,S.color,seed));
+  const tmp=mk(b.w,b.h);tmp.getContext("2d").putImageData(buf,0,0);
+  ids.forEach(id=>{filled.add(id);if(pix)pixCheck(id)});if(pix)drawHints();
+  const done=()=>{const after=xP.getImageData(b.x,b.y,b.w,b.h);pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:after,bytes:b.w*b.h*8,m0});updProg()};
+  const big=Math.hypot(b.w,b.h);
+  if(RM||big<60){xP.drawImage(tmp,b.x,b.y);done();return}
+  const t0=performance.now(),D=Math.min(420,180+big*.25),maxR=Math.max(Math.hypot(x-b.x,y-b.y),Math.hypot(x-b.x-b.w,y-b.y),Math.hypot(x-b.x,y-b.y-b.h),Math.hypot(x-b.x-b.w,y-b.y-b.h));
+  let stop=false;const step=()=>{if(stop)return;const k=Math.min(1,(performance.now()-t0)/D),r=maxR*(1-Math.pow(1-k,3));
+    xP.save();xP.beginPath();xP.arc(x,y,Math.max(1,r),0,Math.PI*2);xP.clip();xP.drawImage(tmp,b.x,b.y);xP.restore();
+    if(k<1)requestAnimationFrame(step);else{anim=null;done()}};
+  anim={finish(){stop=true;xP.drawImage(tmp,b.x,b.y);done()}};requestAnimationFrame(step)}
+
+/* ---------- пензлі ---------- */
+let st=null,maskKey="";
+function rgba(h,a){const c=C.hex2rgb(h);return"rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"}
+function makeMask(ids){const key=ids.slice().sort().join(",");if(key===maskKey)return;maskKey=key;const im=xM.createImageData(W,H);C.regionMask(A,ids,im.data);xM.putImageData(im,0,0)}
+function brushWidth(e){const base=S.tool==="line"?S.sizes.line:S.tool==="eraser"?S.sizes.eraser:S.sizes.brush;
+  if(S.pressure&&e&&e.pointerType==="pen"&&e.pressure>0)return Math.max(1.5,base*(.3+1.25*e.pressure));return base}
+function waterStamp(w,col){const s=Math.max(4,Math.ceil(w)),c=mk(s*2,s*2),x=c.getContext("2d"),g=x.createRadialGradient(s,s,0,s,s,s);
+  g.addColorStop(0,rgba(col,.16));g.addColorStop(.7,rgba(col,.1));g.addColorStop(1,rgba(col,0));x.fillStyle=g;x.fillRect(0,0,s*2,s*2);return c}
+function seg(ctx,kind,x0,y0,x1,y1,w,col,R,s){const len=Math.hypot(x1-x0,y1-y0);
+  if(kind==="marker"||kind==="line"||kind==="glitter"||kind==="rainbow"||kind==="eraser"){
+    ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=w;
+    ctx.strokeStyle=kind==="rainbow"?"hsl("+(s.hue%360)+",85%,58%)":kind==="eraser"?"#000":col;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1+.01,y1);ctx.stroke();
+    if(kind==="rainbow")s.hue+=len*.35;
+    if(kind==="glitter"){const n=Math.ceil(len*w/90)+1;for(let i=0;i<n;i++){const t=R(),x=x0+(x1-x0)*t+(R()-.5)*w*.8,y=y0+(y1-y0)*t+(R()-.5)*w*.8;
+      ctx.fillStyle=R()<.5?"#fff":rgba(C.rgb2hex(...C.mix(C.hex2rgb(col),[255,255,255],.55)),1);const r=1+R()*2.2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
+    return}
+  const gapPx=kind==="water"?Math.max(1,w*.12):kind==="pencil"?1:Math.max(1,w*.22);const n=Math.max(1,Math.ceil(len/gapPx));
+  for(let i=1;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;
+    if(kind==="water"){if(!s.stamp||s.stampW!==Math.round(w)){s.stamp=waterStamp(w,col);s.stampW=Math.round(w)}ctx.drawImage(s.stamp,x-s.stamp.width/2,y-s.stamp.height/2)}
+    else if(kind==="pencil"){const r=Math.max(1.5,w*.38);ctx.fillStyle=col;for(let k=0;k<6;k++){ctx.globalAlpha=.25+R()*.45;ctx.fillRect(x+(R()-.5)*r*2,y+(R()-.5)*r*2,1.8,1.8)}ctx.globalAlpha=1}
+    else if(kind==="chalk"){ctx.fillStyle=col;const m=Math.ceil(w*.9);for(let k=0;k<m;k++){const a=R()*6.283,d=Math.sqrt(R())*w*.5;ctx.globalAlpha=.55+R()*.45;ctx.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,2.2,2.2)}ctx.globalAlpha=1}
+    else if(kind==="spray"){ctx.fillStyle=col;const m=Math.ceil(w*.5);for(let k=0;k<m;k++){const a=R()*6.283,d=Math.sqrt(R())*w;ctx.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,1.6,1.6)}}}}
+function strokeStart(p,e){finishAnim();const tool=S.tool,kind=tool==="brush"?S.brush:tool==="line"?"line":"eraser";
+  st={tool,kind,last:[p],pts:[[p.x,p.y]],R:C.rng((Math.random()*1e9)|0),hue:C.rgb2hsl(...C.hex2rgb(S.color))[0],box:{x0:p.x,y0:p.y,x1:p.x,y1:p.y},t0:performance.now(),m0:meta(),mask:false,len:0};
+  if(tool==="eraser"||tool==="line"){const ctx=tool==="line"||S.eraseWhat==="line"?xL:xP;st.ctx=ctx;st.full=ctx.getImageData(0,0,W,H)}
+  if(tool==="brush"&&S.clip&&A&&A.count>1){const ids=[...new Set(symPoints(p.x,p.y).map(q=>{const x=Math.round(q[0]),y=Math.round(q[1]);return x>=0&&y>=0&&x<W&&y<H?A.label[y*W+x]:0}).filter(Boolean))];
+    if(ids.length){makeMask(ids);st.mask=true;st.ids=ids}}
+  if(tool==="brush"){cv.cStroke.style.opacity=(BRUSHES.find(b=>b[0]===S.brush)||[0,0,1])[2]}
+  strokeTo(p,e,true)}
+function strokeTo(p,e,first){if(!st)return;const w=brushWidth(e),last=st.last[0];
+  const a=first?[p.x,p.y]:[last.x,last.y];st.len+=Math.hypot(p.x-a[0],p.y-a[1]);
+  const A0=symPoints(a[0],a[1]),A1=symPoints(p.x,p.y);
+  let ctx,eraseOp=false;
+  if(st.tool==="brush")ctx=xS;else{ctx=st.ctx;eraseOp=st.tool==="eraser"}
+  ctx.save();if(eraseOp)ctx.globalCompositeOperation="destination-out";
+  const pad=w*1.3+6;
+  for(let k=0;k<A1.length;k++){const q0=A0[k],q1=A1[k];
+    seg(ctx,st.tool==="line"?"line":st.tool==="eraser"?"eraser":st.kind,q0[0],q0[1],q1[0],q1[1],w,st.tool==="line"?"#14161e":S.color,st.R,st);
+    const bx0=Math.min(q0[0],q1[0])-pad,by0=Math.min(q0[1],q1[1])-pad,bx1=Math.max(q0[0],q1[0])+pad,by1=Math.max(q0[1],q1[1])+pad;
+    st.box.x0=Math.min(st.box.x0,bx0);st.box.y0=Math.min(st.box.y0,by0);st.box.x1=Math.max(st.box.x1,bx1);st.box.y1=Math.max(st.box.y1,by1);
+    if(st.mask){const b=clampBox({x0:bx0,y0:by0,x1:bx1,y1:by1});if(b){xS.save();xS.globalCompositeOperation="destination-in";xS.drawImage(maskC,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xS.restore()}}}
+  ctx.restore();st.last=[p];st.pts.push([Math.round(p.x),Math.round(p.y)])}
+function strokeCancel(){if(!st)return;if(st.full)st.ctx.putImageData(st.full,0,0);xS.clearRect(0,0,W,H);st=null}
+function strokeEnd(){if(!st)return;const s=st;st=null;const b=clampBox(s.box);
+  if(!b){xS.clearRect(0,0,W,H);return}
+  if(s.tool==="brush"){const before=xP.getImageData(b.x,b.y,b.w,b.h);xP.save();xP.globalAlpha=+cv.cStroke.style.opacity||1;xP.drawImage(cv.cStroke,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xP.restore();
+    xS.clearRect(0,0,W,H);if(s.ids)s.ids.forEach(id=>filled.add(id));else if(A){const l=A.label[Math.round(s.pts[0][1])*W+Math.round(s.pts[0][0])];if(l)filled.add(l)}
+    pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:xP.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0:s.m0});updProg();return}
+  const L=s.ctx===xL?"line":"paint";pushUndo({L,x:b.x,y:b.y,b:crop(s.full,b.x,b.y,b.w,b.h),a:s.ctx.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0:s.m0});
+  if(L==="line"){reanalyzeSoon();if(pix){pix=null;$("#legend").hidden=true;xH.clearRect(0,0,W,H)}}}
+
+/* ---------- піпетка ---------- */
+function pick(x,y){const d=xP.getImageData(Math.round(x),Math.round(y),1,1).data;const hex=d[3]<20?"#ffffff":C.rgb2hex(d[0],d[1],d[2]);setColor(hex);say("Взяла колір з малюнка.","info",1500);setTool(pick.back||"fill")}
+
+/* ---------- наліпки ---------- */
+function stImg(src){if(imgCache.has(src))return imgCache.get(src);const p=loadImg(src).then(i=>{imgCache.set(src,i);return i});imgCache.set(src,p);return p}
+function renderStickers(){xK.clearRect(0,0,W,H);for(const s of stickers){const im=imgCache.get(s.src);if(!im||im instanceof Promise){stImg(s.src).then(renderStickers);continue}
+    xK.save();xK.translate(s.x,s.y);xK.rotate(s.r);xK.scale(s.s*(s.f?-1:1),s.s);xK.drawImage(im,-s.w/2,-s.h/2,s.w,s.h);xK.restore()}placeBar()}
+function hitSticker(x,y){for(let i=stickers.length-1;i>=0;i--){const s=stickers[i],dx=x-s.x,dy=y-s.y,c=Math.cos(-s.r),sn=Math.sin(-s.r),lx=(dx*c-dy*sn)/s.s,ly=(dx*sn+dy*c)/s.s;
+  if(Math.abs(lx)<=s.w/2&&Math.abs(ly)<=s.h/2)return i}return-1}
+function placeBar(){const bar=$("#sbar"),box=$("#selBox");if(sel<0||!stickers[sel]||S.tool!=="sticker"){bar.hidden=true;box.hidden=true;return}
+  const s=stickers[sel],R=Math.hypot(s.w,s.h)/2*s.s;box.hidden=false;Object.assign(box.style,{left:(s.x-R)+"px",top:(s.y-R)+"px",width:R*2+"px",height:R*2+"px",borderRadius:"50%",borderWidth:Math.max(2,3/view.s)+"px"});
+  bar.hidden=false;const wr=wrap.getBoundingClientRect(),bw=bar.offsetWidth||340,sx=view.tx+s.x*view.s,sy=view.ty+(s.y-R)*view.s-56;
+  bar.style.left=Math.max(6,Math.min(wr.width-bw-6,sx-bw/2))+"px";bar.style.top=Math.max(6,Math.min(wr.height-60,sy<6?view.ty+(s.y+R)*view.s+10:sy))+"px"}
+async function addSticker(src,name){const im=await stImg(src);const iw=im.naturalWidth||200,ih=im.naturalHeight||200,k=Math.min(1,320/Math.max(iw,ih));
+  const r=wrap.getBoundingClientRect(),c=toWorld(r.left+r.width/2,r.top+r.height/2);const b0=JSON.stringify(stickers),m0=meta();
+  stickers.push({src,name,x:Math.max(80,Math.min(W-80,c.x+(Math.random()-.5)*80)),y:Math.max(80,Math.min(H-80,c.y+(Math.random()-.5)*80)),w:iw*k,h:ih*k,s:1,r:0,f:false});sel=stickers.length-1;renderStickers();
+  pushUndo({L:"stick",b:b0,a:JSON.stringify(stickers),m0});say("Тягни наліпку пальцем. Двома пальцями — більше, менше й поворот.","info",3000)}
+let stDrag=null;
+$("#sbar").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b||sel<0)return;const s=stickers[sel],b0=JSON.stringify(stickers),m0=meta(),k=b.dataset.s;
+  if(k==="ok"){sel=-1;placeBar();return}
+  if(k==="up")s.s=Math.min(6,s.s*1.15);if(k==="dn")s.s=Math.max(.15,s.s/1.15);if(k==="rl")s.r-=Math.PI/12;if(k==="rr")s.r+=Math.PI/12;if(k==="fl")s.f=!s.f;
+  if(k==="top"){stickers.push(stickers.splice(sel,1)[0]);sel=stickers.length-1}if(k==="del"){stickers.splice(sel,1);sel=-1}
+  renderStickers();pushUndo({L:"stick",b:b0,a:JSON.stringify(stickers),m0})});
+
+/* ---------- жести ---------- */
+const ptrs=new Map();let gest=null,primary=null,space=false,blockUntilUp=false;
+const cur=$("#cursor");
+function showCursor(e){if(e.pointerType==="touch"||!["brush","eraser","line"].includes(S.tool)){cur.style.display="none";return}
+  const r=wrap.getBoundingClientRect(),w=brushWidth(e)*view.s;Object.assign(cur.style,{display:"block",width:w+"px",height:w+"px",left:(e.clientX-r.left-w/2)+"px",top:(e.clientY-r.top-w/2)+"px"})}
+function gInfo(){const p=[...ptrs.values()],a=p[0],b=p[1];return{mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),an:Math.atan2(b.y-a.y,b.x-a.x)}}
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.prog,.helper"))return;
+  if(e.pointerType==="mouse"&&e.button===2)return;wrap.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType,t:performance.now()});
+  if(ptrs.size===1){blockUntilUp=false;
+    const touchPan=S.penOnly&&e.pointerType==="touch";
+    if(S.tool==="hand"||touchPan||space||e.button===1){gest={kind:"pan",x:e.clientX,y:e.clientY};wrap.classList.add("pan");return}
+    primary={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false};const p=toWorld(e.clientX,e.clientY);
+    if(["brush","eraser","line"].includes(S.tool))strokeStart(p,e);
+    else if(S.tool==="sticker"){const i=hitSticker(p.x,p.y);sel=i;placeBar();if(i>=0){const s=stickers[i];stDrag={i,dx:p.x-s.x,dy:p.y-s.y,b0:JSON.stringify(stickers),m0:meta(),moved:false}}}
+    return}
+  if(ptrs.size===2){const now=performance.now();
+    if(st){if(now-st.t0<380||st.len<40)strokeCancel();else strokeEnd()}
+    if(stDrag){if(stDrag.moved)pushUndo({L:"stick",b:stDrag.b0,a:JSON.stringify(stickers),m0:stDrag.m0});stDrag=null}
+    primary=null;const g=gInfo(),sk=S.tool==="sticker"&&sel>=0?stickers[sel]:null;
+    gest={kind:"pinch",g0:g,s0:view.s,tx0:view.tx,ty0:view.ty,t0:now,tap:true,three:false,sk:sk?{s:sk.s,r:sk.r,b0:JSON.stringify(stickers),m0:meta()}:null};return}
+  if(ptrs.size>=3&&gest)gest.three=true});
+wrap.addEventListener("pointermove",e=>{showCursor(e);const P=ptrs.get(e.pointerId);if(!P)return;
+  if(gest&&gest.kind==="pan"){view.tx+=e.clientX-gest.x;view.ty+=e.clientY-gest.y;gest.x=e.clientX;gest.y=e.clientY;applyView();P.x=e.clientX;P.y=e.clientY;return}
+  P.x=e.clientX;P.y=e.clientY;
+  if(gest&&gest.kind==="pinch"&&ptrs.size>=2){const g=gInfo(),g0=gest.g0;if(Math.abs(g.d-g0.d)>12||Math.hypot(g.mx-g0.mx,g.my-g0.my)>12)gest.tap=false;
+    if(gest.sk){const s=stickers[sel];if(s){s.s=Math.max(.15,Math.min(6,gest.sk.s*g.d/g0.d));s.r=gest.sk.r+(g.an-g0.an);renderStickers()}return}
+    const r=wrap.getBoundingClientRect(),ns=Math.max(view.fit*.5,Math.min(view.fit*10,gest.s0*g.d/g0.d)),wx=(g0.mx-r.left-gest.tx0)/gest.s0,wy=(g0.my-r.top-gest.ty0)/gest.s0;
+    view.s=ns;view.tx=g.mx-r.left-wx*ns;view.ty=g.my-r.top-wy*ns;applyView();return}
+  if(!primary||primary.id!==e.pointerId||blockUntilUp)return;
+  if(Math.hypot(e.clientX-primary.x0,e.clientY-primary.y0)>10)primary.moved=true;
+  if(st){const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of(list.length?list:[e]))strokeTo(toWorld(ev.clientX,ev.clientY),ev)}
+  else if(stDrag){const p=toWorld(e.clientX,e.clientY),s=stickers[stDrag.i];s.x=p.x-stDrag.dx;s.y=p.y-stDrag.dy;stDrag.moved=true;renderStickers()}});
+function up(e){const P=ptrs.get(e.pointerId);if(!P)return;ptrs.delete(e.pointerId);
+  if(gest){if(gest.kind==="pan"){if(!ptrs.size){gest=null;wrap.classList.remove("pan")}return}
+    if(ptrs.size<2){const g=gest;gest=null;blockUntilUp=ptrs.size>0;
+      if(g.sk){pushUndo({L:"stick",b:g.sk.b0,a:JSON.stringify(stickers),m0:g.sk.m0});return}
+      if(g.tap&&performance.now()-g.t0<320&&e.type!=="pointercancel"){g.three?doRedo():doUndo()}}return}
+  if(!primary||primary.id!==e.pointerId)return;const pr=primary;primary=null;
+  if(e.type==="pointercancel"){strokeCancel();return}
+  if(st){strokeEnd();return}
+  if(stDrag){if(stDrag.moved)pushUndo({L:"stick",b:stDrag.b0,a:JSON.stringify(stickers),m0:stDrag.m0});stDrag=null;return}
+  if(pr.moved)return;const p=toWorld(e.clientX,e.clientY);if(p.x<0||p.y<0||p.x>=W||p.y>=H)return;
+  if(S.tool==="fill")doFill(p.x,p.y);else if(S.tool==="picker")pick(p.x,p.y)}
+wrap.addEventListener("pointerup",up);wrap.addEventListener("pointercancel",up);
+wrap.addEventListener("pointerleave",()=>{cur.style.display="none"});
+wrap.addEventListener("contextmenu",e=>e.preventDefault());
+wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();
+  if(e.ctrlKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);
+  else{view.tx-=e.deltaX;view.ty-=e.deltaY;applyView()}},{passive:false});
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(k===" "){space=true;wrap.classList.add("pan");e.preventDefault();return}
+  const map={f:"fill",b:"brush",l:"line",e:"eraser",i:"picker",s:"sticker",h:"hand"};if(map[k])setTool(map[k]);
+  if(k==="+"||k==="=")zoomAt(1.25);if(k==="-")zoomAt(.8);if(k==="0")fitView();if(k==="escape"&&$("#dlg").classList.contains("on"))closeDlg()});
+addEventListener("keyup",e=>{if(e.key===" "){space=false;wrap.classList.remove("pan")}});
+
+/* ---------- панель інструментів ---------- */
+function setTool(t){if(t==="picker"&&S.tool!=="picker")pick.back=S.tool;S.tool=t;if(t!=="sticker"){sel=-1}saveSet();renderTools();placeBar()}
+function setColor(h){S.color=h.toLowerCase();S.recent=[S.color,...S.recent.filter(c=>c!==S.color)].slice(0,8);saveSet();renderTools();if(pix)renderLegend()}
+function paintPreview(c,key){const w=c.width,h=c.height,x=c.getContext("2d"),im=x.createImageData(w,h),info={x0:0,y0:0,x1:w-1,y1:h-1,maxD:h/2,cx:w/2,cy:h/2},f=C.PAINTS[key].fn(C.hex2rgb(S.color),{seed:7,info});
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const d=Math.min(X,y,w-1-X,h-1-y),col=f(X*2.2,y*2.2,d*2.2),k=(y*w+X)*4;im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=255}x.putImageData(im,0,0)}
+function brushPreview(c,key){const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);const R=C.rng(5),s={hue:C.rgb2hsl(...C.hex2rgb(S.color))[0]};
+  const pts=[];for(let i=0;i<=24;i++)pts.push([6+i*(c.width-12)/24,c.height/2+Math.sin(i/24*Math.PI*2)*c.height*.22]);
+  x.save();x.globalAlpha=(BRUSHES.find(b=>b[0]===key)||[0,0,1])[2];for(let i=1;i<pts.length;i++)seg(x,key,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],key==="spray"?7:key==="water"?12:10,S.color,R,s);x.restore()}
+function renderTools(){const T=S.tool,el=$("#tools");let h='<div class="sec"><h2>Інструменти</h2><div class="grid3">'+TOOLS.map(t=>'<button class="tool" data-tool="'+t[0]+'" aria-pressed="'+(T===t[0])+'"><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>').join("")+'</div></div>';
+  if(T==="fill")h+='<div class="sec"><h2>Фарба для заливки</h2><div class="paints">'+C.PAINT_ORDER.map(k=>'<button class="paint" data-paint="'+k+'" aria-pressed="'+(S.paint===k)+'"><canvas width="84" height="30" data-pp="'+k+'"></canvas>'+C.PAINTS[k].name+'</button>').join("")+'</div></div>';
+  if(T==="brush")h+='<div class="sec"><h2>Пензель</h2><div class="paints">'+BRUSHES.map(b=>'<button class="paint" data-brush="'+b[0]+'" aria-pressed="'+(S.brush===b[0])+'"><canvas width="84" height="30" data-bp="'+b[0]+'"></canvas>'+b[1]+'</button>').join("")+'</div></div>';
+  if(["brush","eraser","line"].includes(T)){const key=T==="line"?"line":T==="eraser"?"eraser":"brush",v=S.sizes[key];
+    h+='<div class="sec"><h2>Товщина</h2><div class="size"><input type="range" min="'+(T==="line"?3:4)+'" max="'+(T==="line"?30:120)+'" value="'+v+'" id="sz" aria-label="Товщина"><i aria-hidden="true"><b id="szDot" style="width:'+Math.min(40,v)+'px;height:'+Math.min(40,v)+'px"></b></i></div></div>'}
+  if(T==="eraser")h+='<div class="sec"><h2>Що стирати</h2><div class="opts"><div class="seg"><button data-ew="paint" aria-pressed="'+(S.eraseWhat==="paint")+'">Фарбу</button><button data-ew="line" aria-pressed="'+(S.eraseWhat==="line")+'">Контури</button></div></div></div>';
+  if(T==="line")h+='<p class="note">Малюй замкнені контури — потім розфарбуй їх заливкою. Так створюють свої розмальовки й персонажів.</p>';
+  if(T==="picker")h+='<p class="note">Торкнись малюнка — візьму звідти колір.</p>';
+  if(T==="hand")h+='<p class="note">Тягни аркуш одним пальцем. Двома пальцями — збільшити чи зменшити.</p>';
+  if(T==="sticker"){h+='<div class="sec"><h2>Наліпки й герої</h2><div class="stk">'+BP.ST.map(s=>'<button data-stk="'+s.id+'" aria-label="'+s.t+'"><img alt="" src="'+svgURL(s.svg)+'"></button>').join("")+'</div><h2>Мої персонажі</h2><div class="stk" id="myStk"><p class="note" style="grid-column:1/-1">Тут з\'являться твої герої. Намалюй і розфарбуй, а тоді натисни «🧑‍🎨 У Мої персонажі».</p></div></div>';setTimeout(renderMyStk)}
+  if(!["sticker","hand","eraser"].includes(T)){
+    h+='<div class="sec"><h2>Колір</h2><div class="cur"><span class="now" style="background:'+S.color+'" aria-hidden="true"></span><span>'+(CNAME[S.color]||"свій колір")+'</span><label>🎯 Свій<input type="color" id="cpick" value="'+S.color+'"></label></div>'+
+      '<div class="shades" aria-label="Відтінки">'+[.6,.35,0,-.25,-.45].map(k=>{const c=C.hex2rgb(S.color),m=k>0?C.mix(c,[255,255,255],k):C.mix(c,[0,0,0],-k),hx=C.rgb2hex(...m);return'<button class="sw" data-col="'+hx+'" style="background:'+hx+'" aria-label="Відтінок" aria-pressed="'+(hx===S.color)+'"></button>'}).join("")+'</div>'+
+      (S.recent.length>1?'<h2>Нещодавні</h2><div class="pal">'+S.recent.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(c===S.color)+'"></button>').join("")+'</div>':"")+
+      '<h2>Палітра</h2><div class="pal">'+PAL.map(p=>'<button class="sw" data-col="'+p[0]+'" style="background:'+p[0]+'" aria-label="'+p[1]+'" aria-pressed="'+(p[0]===S.color)+'"></button>').join("")+'</div></div>'}
+  if(["fill","brush"].includes(T)){h+='<div class="sec"><h2>Чари</h2><div class="opts">'+
+    (T==="brush"?'<label class="tg"><input type="checkbox" id="oClip" '+(S.clip?"checked":"")+'> Не виходити за лінії</label><label class="tg"><input type="checkbox" id="oPress" '+(S.pressure?"checked":"")+'> Сила натиску стилуса</label>':"")+
+    '<div><div class="note" style="margin:0 0 4px">Симетрія (дзеркало)</div><div class="seg">'+SYMS.map(s=>'<button data-sym="'+s[0]+'" aria-pressed="'+(S.sym===s[0])+'">'+s[1]+'</button>').join("")+'</div></div>'+
+    (T==="fill"?'<div><div class="note" style="margin:0 0 4px">Закривати щілини в лініях</div><div class="seg">'+[0,1,2,3].map(g=>'<button data-gap="'+g+'" aria-pressed="'+(S.gap===g)+'">'+["Ні","Трохи","Так","Сильно"][g]+'</button>').join("")+'</div></div>':"")+'</div></div>'}
+  h+='<div class="sec"><h2>Робота</h2><div class="opts"><label class="tg"><input type="checkbox" id="oPen" '+(S.penOnly?"checked":"")+'> Малювати лише стилусом (палець рухає аркуш)</label></div>'+
+    '<div class="bottombar"><button class="b main" data-act="save">💾 Зберегти</button><button class="b" data-act="png">⬇️ PNG</button><button class="b" data-act="print">🖨️ Друк</button><button class="b" data-act="time">🎬 Таймлапс</button><button class="b" data-act="hero">🧑‍🎨 У Мої персонажі</button><button class="b" data-act="restart">🗑️ Почати знову</button></div></div>';
+  el.innerHTML=h;
+  $$("[data-pp]").forEach(c=>paintPreview(c,c.dataset.pp));$$("[data-bp]").forEach(c=>brushPreview(c,c.dataset.bp));
+  const sz=$("#sz");if(sz)sz.oninput=()=>{const key=S.tool==="line"?"line":S.tool==="eraser"?"eraser":"brush";S.sizes[key]=+sz.value;const d=$("#szDot");d.style.width=d.style.height=Math.min(40,+sz.value)+"px";saveSet()};
+  const cp=$("#cpick");if(cp)cp.onchange=()=>setColor(cp.value);
+  const bind=(id,k,f)=>{const x=$("#"+id);if(x)x.onchange=()=>{S[k]=x.checked;saveSet();f&&f()}};
+  bind("oClip","clip");bind("oPress","pressure");bind("oPen","penOnly",()=>say(S.penOnly?"Тепер малює лише стилус, а пальцем можна рухати аркуш.":"Малювати можна і пальцем, і стилусом.","info"))}
+$("#tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tool){setTool(d.tool);return}if(d.paint){S.paint=d.paint;saveSet();renderTools();return}if(d.brush){S.brush=d.brush;saveSet();renderTools();return}
+  if(d.col){setColor(d.col);return}if(d.sym){S.sym=d.sym;saveSet();renderTools();if(S.sym!=="0")say("Симетрія: малюнок і заливка повторяться дзеркально від центру аркуша.","info");return}
+  if(d.gap){S.gap=+d.gap;saveSet();renderTools();if(!pix){reanalyze();updProg()}say(S.gap?"Заливка не протікатиме крізь маленькі щілини.":"Заливка йде точно по лініях.","info");return}
+  if(d.ew){S.eraseWhat=d.ew;saveSet();renderTools();return}
+  if(d.stk){const s=BP.ST.find(x=>x.id===d.stk);addSticker(svgURL(s.svg),s.t);return}
+  if(d.my){idbGet("assets",+d.my).then(a=>a&&addSticker(URL.createObjectURL(a.png),a.name));return}
+  if(d.act)act(d.act)});
+$("#legend").addEventListener("click",e=>{const b=e.target.closest("[data-leg]");if(!b)return;setColor(pix.legend[+b.dataset.leg].hex);if(S.tool!=="fill"&&S.tool!=="brush")setTool("fill")});
+async function renderMyStk(){const box=$("#myStk");if(!box)return;const as=await idbAll("assets");if(!as.length)return;
+  box.innerHTML=as.map(a=>'<button data-my="'+a.id+'" aria-label="'+esc(a.name)+'"><img alt=""></button>').join("");as.forEach(a=>{const im=box.querySelector('[data-my="'+a.id+'"] img');if(im)im.src=URL.createObjectURL(a.png)})}
+
+/* ---------- експорт ---------- */
+function composite(o){o=o||{};const c=mk(o.w||W,o.h||H),x=c.getContext("2d"),k=(o.w||W)/W;x.scale(k,k);
+  if(!o.transparent){x.fillStyle="#fff";x.fillRect(0,0,W,H)}
+  if(o.transparent&&A&&A.bg&&!o.keepBg){const t=mk(W,H),tx=t.getContext("2d");tx.drawImage(cv.cPaint,0,0);const im=tx.getImageData(0,0,W,H),lab=A.label;for(let i=0;i<lab.length;i++)if(lab[i]===A.bg)im.data[i*4+3]=0;tx.putImageData(im,0,0);x.drawImage(t,0,0)}
+  else x.drawImage(cv.cPaint,0,0);
+  if(!o.lineOnly&&pix&&o.hints)x.drawImage(cv.cHint,0,0);x.drawImage(cv.cLine,0,0);if(!o.noStick)x.drawImage(cv.cStick,0,0);return c}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t||"image/png",q));
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function titleNow(){const it=ITEMS.find(i=>JSON.stringify(i.spec)===JSON.stringify(page));return it?it.t:page&&page.k==="blank"?"Мій малюнок":"Моя розмальовка"}
+function printImg(url){const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";document.body.appendChild(f);
+  const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><title>Барвинка</title><style>@page{size:landscape;margin:10mm}body{margin:0}img{width:100%;height:auto}</style></head><body><img src="'+url+'"></body></html>');d.close();
+  const im=d.querySelector("img");const go=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)};im.complete?go():im.onload=go}
+async function act(a){
+  if(a==="png"){const b=await toBlob(composite());download(b,"barvynka-"+Date.now()+".png");say("Картинку збережено на пристрій.","ok");return}
+  if(a==="print"){openDlg('<h3 id="dlgH">🖨️ Що друкуємо?</h3><p>Можна надрукувати готовий малюнок або чисту розмальовку, щоб розфарбувати олівцями на папері.</p><div class="acts"><button class="b main" data-p="color">🎨 Мій кольоровий малюнок</button><button class="b" data-p="lines">✏️ Лише контури</button><button class="b" data-x>Закрити</button></div>');return}
+  if(a==="save"){await saveWork();return}
+  if(a==="time"){openTimelapse();return}
+  if(a==="hero"){await saveHero();return}
+  if(a==="restart"){openDlg('<h3 id="dlgH">🗑️ Почати знову?</h3><p>Усі фарби й наліпки з цього аркуша зникнуть. Лінії розмальовки залишаться.</p><div class="acts"><button class="b main" data-restart>Так, почати знову</button><button class="b" data-x>Ні, залишити</button></div>');return}}
+async function saveWork(){const th=composite({w:320,h:240});const thumb=await toBlob(th,"image/jpeg",.82),paint=await toBlob(cv.cPaint),
+  custom=!["svg","mandala","px","vy","url"].includes(page.k),line=custom?await toBlob(cv.cLine):null;
+  const rec={title:titleNow(),date:Date.now(),spec:custom?{k:"img"}:page,paint,line,thumb,stickers:JSON.parse(JSON.stringify(stickers)),filled:[...filled],pixDone:pix?[...pix.done]:null};
+  if(workId)rec.id=workId;workId=await idbPut("works",rec);say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");if(S.cat==="mine")renderLib()}
+async function saveHero(){let c=composite({transparent:true});const x=c.getContext("2d"),d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){say("Аркуш порожній. Спершу намалюй або розфарбуй героя.","tip");return}
+  x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W-1,x1+8);y1=Math.min(H-1,y1+8);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);
+  const png=await toBlob(t);openDlg('<h3 id="dlgH">🧑‍🎨 Новий персонаж</h3><p>Ось твій герой без фону. Він з\'явиться в наліпках, і його можна буде ставити в інші сцени.</p><img class="prev" style="object-fit:contain;aspect-ratio:auto;max-height:46dvh" alt="Твій персонаж" id="heroPrev"><p><label>Ім\'я героя: <input id="heroName" maxlength="30" value="'+esc(titleNow())+'" style="font:800 18px var(--f-body);padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);width:min(320px,100%)"></label></p><div class="acts"><button class="b main" data-hero>💾 Зберегти героя</button><button class="b" data-herodl>⬇️ PNG без фону</button><button class="b" data-x>Скасувати</button></div>');
+  $("#heroPrev").src=URL.createObjectURL(png);saveHero.png=png}
+
+/* ---------- діалоги ---------- */
+function openDlg(h){$("#dlgBox").innerHTML=h;$("#dlg").classList.add("on");const f=$("#dlgBox button,#dlgBox input");f&&f.focus()}
+function closeDlg(){$("#dlg").classList.remove("on");$("#dlgBox").innerHTML="";stopReplay()}
+$("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();return}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("x" in d){closeDlg();return}
+  if(d.p){const c=d.p==="lines"?(()=>{const t=mk(W,H),x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(cv.cLine,0,0);if(pix)x.drawImage(cv.cHint,0,0);return t})():composite();printImg(c.toDataURL("image/png"));closeDlg();return}
+  if("restart" in d){const keep=page;await openPage(keep,{quiet:true,keepTool:true});closeDlg();say("Аркуш знову чистий. Починаймо!","info");return}
+  if("hero" in d){const name=($("#heroName").value||"Мій герой").trim();await idbPut("assets",{name,png:saveHero.png,date:Date.now()});closeDlg();say("«"+name+"» тепер у наліпках → «Мої персонажі».","ok");if(S.tool==="sticker")renderTools();return}
+  if("herodl" in d){download(saveHero.png,"personazh-"+Date.now()+".png");return}
+  if(d.open){const w=await idbGet("works",+d.open);closeDlg();if(w)openWork(w);return}
+  if(d.del){if(b.dataset.sure){await idbDel("works",+d.del);openMine()}else{b.dataset.sure=1;b.textContent="❓";b.setAttribute("aria-label","Точно видалити? Натисни ще раз");say("Натисни 🗑 ще раз, щоб видалити роботу.","tip")}return}
+  if("replay" in d){startReplay();return}if("video" in d){recordVideo(b);return}
+  if("photogo" in d){photoGo();return}if(d.pm){photoState.mode=d.pm;$$("[data-pm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pm===d.pm));photoPreview();return}
+  if("photopick" in d){$("#fileIn").click();return}});
+async function openWork(w){const spec=w.spec&&w.spec.k!=="img"?w.spec:{k:"img",line:w.line};await openPage(spec,{workId:w.id,paint:w.paint,stickers:w.stickers,filled:w.filled,pixDone:w.pixDone,quiet:true,keepTool:true});say("Відкрила «"+(w.title||"Моя робота")+"». Продовжуй!","info")}
+async function openMine(){const ws=await idbAll("works");ws.sort((a,b)=>b.date-a.date);
+  openDlg('<h3 id="dlgH">🖼️ Мої роботи</h3>'+(ws.length?'<div class="gal">'+ws.map(w=>'<div class="th" style="cursor:default"><button class="b" data-open="'+w.id+'" style="padding:0;border:0;box-shadow:none;display:block;background:#fff;width:100%"><img alt="" data-wt="'+w.id+'"></button><span>'+esc(w.title||"Моя робота")+'<br>'+new Date(w.date).toLocaleDateString("uk-UA")+'</span><button class="b ic del" data-del="'+w.id+'" aria-label="Видалити роботу">🗑️</button></div>').join("")+'</div>':'<p class="empty">Поки що немає збережених робіт. Розфарбуй щось і натисни «💾 Зберегти».</p>')+'<div class="acts"><button class="b" data-x>Закрити</button></div>');
+  ws.forEach(w=>{const im=$('[data-wt="'+w.id+'"]');if(im&&w.thumb)im.src=URL.createObjectURL(w.thumb)})}
+
+/* ---------- з фото / своя картинка ---------- */
+const photoState={img:null,mode:"photo",detail:5};
+function openPhoto(mode){photoState.mode=mode;photoState.img=null;
+  openDlg('<h3 id="dlgH">'+(mode==="photo"?"📷 Розмальовка з фото":"🖼️ Своя картинка")+'</h3><p>'+(mode==="photo"?"Обери фото — Барвинка знайде контури й зробить з нього розмальовку.":"Обери готову розмальовку (чорні лінії на білому) — і розфарбовуй її тут.")+'</p>'+
+  '<div class="seg" style="margin-bottom:8px"><button data-pm="photo" aria-pressed="'+(mode==="photo")+'">Фото → контури</button><button data-pm="lines" aria-pressed="'+(mode!=="photo")+'">Це вже розмальовка</button></div>'+
+  '<canvas class="prev" id="phPrev" width="480" height="360"></canvas><div id="phDet" '+(mode==="photo"?"":"hidden")+'><p><label>Деталі: <input type="range" min="1" max="10" value="'+photoState.detail+'" id="phD" style="width:min(320px,70%);accent-color:var(--c)"></label></p></div>'+
+  '<div class="acts"><button class="b" data-photopick>📂 Обрати картинку</button><button class="b main" data-photogo disabled id="phGo">🎨 Розфарбувати</button><button class="b" data-x>Скасувати</button></div>');
+  const pc=$("#phPrev").getContext("2d");pc.fillStyle="#fff";pc.fillRect(0,0,480,360);pc.fillStyle="#5b6578";pc.font="700 18px Nunito,sans-serif";pc.textAlign="center";pc.fillText("Тут з'явиться попередній перегляд",240,185);
+  $("#phD").oninput=e=>{photoState.detail=+e.target.value;photoPreview()};setTimeout(()=>$("#fileIn").click(),60)}
+function photoPreview(){if(!photoState.img||!$("#phPrev"))return;$("#phDet").hidden=photoState.mode!=="photo";const a=imageToAlpha(photoState.img,photoState.mode,photoState.detail,480,360),c=$("#phPrev").getContext("2d"),im=c.createImageData(480,360);
+  for(let i=0;i<a.length;i++){const v=255-a[i];im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}c.putImageData(im,0,0);$("#phGo").disabled=false}
+$("#fileIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{photoState.img=await loadImg(URL.createObjectURL(f));if(!$("#phPrev"))openPhoto("lines");photoPreview()}catch(err){say("Цей файл не вдалося відкрити як картинку.","bad")}});
+async function photoGo(){const img=photoState.img;closeDlg();say("Перетворюю картинку на розмальовку…","info",2000);await new Promise(r=>setTimeout(r,40));
+  const alpha=imageToAlpha(img,photoState.mode,photoState.detail);await openPage({k:"alpha",alpha},{quiet:true});page={k:"img"};say("Готово! Тепер розфарбовуй. Якщо ліній забагато — спробуй менше деталей.","ok")}
+
+/* ---------- таймлапс ---------- */
+let snapT=0;
+function snapFrame(){clearTimeout(snapT);snapT=setTimeout(async()=>{const b=await toBlob(composite({w:480,h:360}),"image/jpeg",.78);if(!b)return;frames.push(b);if(frames.length>480)frames=frames.filter((_,i)=>i%2===0||i===frames.length-1)},60)}
+let replay=null;
+function openTimelapse(){if(frames.length<2){say("Таймлапс з'явиться, коли ти зробиш кілька кроків малюнка.","tip");return}
+  const canRec=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+  openDlg('<h3 id="dlgH">🎬 Як народжувався малюнок</h3><canvas class="prev" id="tl" width="960" height="720" aria-label="Відео-таймлапс малюнка"></canvas><p class="note" style="margin:8px 0 0">Кроків: '+frames.length+'</p><div class="acts"><button class="b" data-replay>▶️ Ще раз</button>'+(canRec?'<button class="b main" data-video>⬇️ Зберегти відео</button>':"")+'<button class="b" data-x>Закрити</button></div>');startReplay()}
+function stopReplay(){if(replay){replay.stop=true;replay=null}}
+async function startReplay(onFrame){stopReplay();const c=$("#tl");if(!c)return;const x=c.getContext("2d"),my={stop:false};replay=my;const bms=[];
+  for(const f of frames)bms.push(await createImageBitmap(f));const dt=Math.max(60,Math.min(260,5200/bms.length));
+  return new Promise(res=>{let i=0;const tick=()=>{if(my.stop){res();return}const k=Math.min(i,bms.length-1);x.drawImage(bms[k],0,0,960,720);
+    x.fillStyle="rgba(255,255,255,.85)";x.fillRect(16,666,170,38);x.fillStyle="#18202f";x.font="800 20px Nunito,sans-serif";x.fillText("🌸 Барвинка",28,692);onFrame&&onFrame();
+    i++;if(i<bms.length+Math.round(1600/dt))setTimeout(tick,dt);else res()};tick()})}
+async function recordVideo(btn){const c=$("#tl");const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  if(!type){say("Цей браузер не вміє записувати відео. Збережи PNG.","tip");return}
+  btn.disabled=true;btn.textContent="⏺ Записую…";const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(r=>rec.onstop=r);rec.start(200);await startReplay();rec.stop();await done;download(new Blob(chunks,{type:type.split(";")[0]}),"barvynka-timelapse."+(type.includes("mp4")?"mp4":"webm"));btn.disabled=false;btn.textContent="⬇️ Зберегти відео";say("Відео збережено!","ok")}
+
+/* ---------- сховище (IndexedDB) ---------- */
+let dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise((ok,no)=>{const r=indexedDB.open("barvynka",1);r.onupgradeneeded=()=>{const d=r.result;["works","assets"].forEach(n=>d.objectStoreNames.contains(n)||d.createObjectStore(n,{keyPath:"id",autoIncrement:true}));d.objectStoreNames.contains("state")||d.createObjectStore("state")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return dbp}
+const tx=(st,mode,fn)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),s=t.objectStore(st),q=fn(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})).catch(()=>null);
+const idbPut=(st,v)=>tx(st,"readwrite",s=>s.put(v));
+const idbGet=(st,k)=>tx(st,"readonly",s=>s.get(k));
+const idbDel=(st,k)=>tx(st,"readwrite",s=>s.delete(k));
+const idbAll=st=>tx(st,"readonly",s=>s.getAll()).then(v=>v||[]);
+let saveT=0;
+function autosave(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!page)return;try{
+  const custom=!["svg","mandala","px","vy","url","blank"].includes(page.k);
+  const rec={spec:custom?{k:"img"}:page,paint:await toBlob(cv.cPaint),line:custom?await toBlob(cv.cLine):null,stickers,filled:[...filled],pixDone:pix?[...pix.done]:null,workId,date:Date.now()};
+  await tx("state","readwrite",s=>s.put(rec,"cur"))}catch(e){}},2500)}
+async function restore(){const r=await tx("state","readonly",s=>s.get("cur"));
+  if(r&&r.spec){const spec=r.spec.k==="img"?{k:"img",line:r.line}:r.spec;if(spec.k!=="img"||spec.line){await openPage(spec,{paint:r.paint,stickers:r.stickers,filled:r.filled,pixDone:r.pixDone,workId:r.workId,quiet:true,keepTool:true});say("Продовжуємо з того місця, де ти зупинився.","info");return}}
+  await openPage({k:"svg",id:"bulbyk"})}
+
+/* ---------- шапка ---------- */
+function setMode(m){$("#mColor").setAttribute("aria-pressed",m==="color");$("#mBlank").setAttribute("aria-pressed",m==="blank");$("#mMine").setAttribute("aria-pressed",m==="mine")}
+function libOpen(on){const l=$("#lib");l.classList.toggle("shut",!on);$("#bLib").setAttribute("aria-expanded",on);setTimeout(fitView,230)}
+const narrow=()=>innerWidth<=1000;
+$("#bLib").onclick=()=>libOpen($("#lib").classList.contains("shut"));
+$("#mColor").onclick=()=>{setMode("color");libOpen(true);if(page&&page.k==="blank")openPage({k:"svg",id:"bulbyk"})};
+$("#mBlank").onclick=()=>{setMode("blank");openPage({k:"blank"});if(narrow())libOpen(false)};
+$("#mMine").onclick=()=>{openMine()};
+$("#bUndo").onclick=doUndo;$("#bRedo").onclick=doRedo;$("#bZi").onclick=()=>zoomAt(1.25);$("#bZo").onclick=()=>zoomAt(.8);$("#bFit").onclick=fitView;
+$("#bTheme").onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme=dark?"light":"dark";try{localStorage.setItem("bv-theme",document.documentElement.dataset.theme)}catch(e){}};
+$("#bHelp").onclick=()=>openDlg('<h3 id="dlgH">❔ Як користуватися Барвинкою</h3><ul class="help">'+
+  '<li><b>🪣 Заливка</b> — торкнись ділянки, і вона заллється обраною фарбою. Лінії завжди лишаються зверху.</li>'+
+  '<li><b>Фарби</b>: акварель розтікається, олівець лягає штрихами, об\'ємна робить опуклість, метал блищить, а горошок, смужки й зірочки — це візерунки.</li>'+
+  '<li><b>🖌️ Пензель</b> з галочкою «Не виходити за лінії» малює лише в тій ділянці, з якої почав.</li>'+
+  '<li><b>Два пальці</b> — збільшити, зменшити й посунути аркуш. <b>Тап двома пальцями</b> — скасувати, <b>трьома</b> — повторити.</li>'+
+  '<li><b>Стилус</b>: сильніше натиснеш — товща лінія. Галочка «Лише стилусом» дозволяє спирати долоню на екран.</li>'+
+  '<li><b>Симетрія</b> повторює кожен рух дзеркально — так легко малювати мандали й метеликів.</li>'+
+  '<li><b>✒️ Контур</b> на чистому аркуші — створи свою розмальовку чи героя. <b>🧑‍🎨 У Мої персонажі</b> зберігає героя без фону, і його можна ставити як наліпку в інші сцени.</li>'+
+  '<li><b>Піксель-код</b>: кожне число — це колір. Так комп\'ютер зберігає картинки: кожна клітинка-піксель має свій номер кольору.</li>'+
+  '<li>На комп\'ютері: F заливка, B пензель, L контур, E гумка, I піпетка, S наліпки, пробіл — рухати аркуш, Ctrl+Z — скасувати.</li></ul><div class="acts"><button class="b main" data-x>Зрозуміло</button></div>');
+
+$("#lib").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.cat){S.cat=d.cat;saveSet();renderLib();return}if(d.lv!=null){S.lv=+d.lv;saveSet();renderLib();return}
+  if(d.it!=null){setMode("color");openPage(ITEMS[+d.it].spec);if(narrow())libOpen(false);return}
+  if(d.work){idbGet("works",+d.work).then(w=>{if(w){openWork(w);if(narrow())libOpen(false)}});return}
+  if(b.id==="bPhoto"){openPhoto("photo");return}if(b.id==="bFile"){openPhoto("lines");return}
+  if(b.id==="bOwn"){setMode("blank");openPage({k:"blank"},{quiet:true}).then(()=>{setTool("line");say("Малюй замкнені контури своєї розмальовки, а тоді розфарбуй заливкою.","info",4500)});if(narrow())libOpen(false);return}
+  if(b.id==="bMandala"){const lv=S.lv||2;setMode("color");openPage({k:"mandala",seed:(Math.random()*90000|0)+100,lv});if(narrow())libOpen(false)}});
+
+/* ---------- старт ---------- */
+buildItems();renderTools();renderLib();
+if(narrow())libOpen(false);
+requestAnimationFrame(()=>{fitView();restore()});
+window.Barvynka={version:1,composite,openPage,addSticker,assets:()=>idbAll("assets")};
+})();

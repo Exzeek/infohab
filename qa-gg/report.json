@@ -21,6 +21,13 @@
   "loaded": 35
  },
  {
+  "name": "14a-hra-predmety-light",
+  "ok": true,
+  "err": [],
+  "net": [],
+  "loaded": 35
+ },
+ {
   "name": "14-hra-gra-light",
   "ok": true,
   "err": [],
@@ -71,6 +78,13 @@
  },
  {
   "name": "13-hra-zamok-dark",
+  "ok": true,
+  "err": [],
+  "net": [],
+  "loaded": 35
+ },
+ {
+  "name": "14a-hra-predmety-dark",
   "ok": true,
   "err": [],
   "net": [],
@@ -133,6 +147,13 @@
   "loaded": 35
  },
  {
+  "name": "14a-hra-predmety-pk-light",
+  "ok": true,
+  "err": [],
+  "net": [],
+  "loaded": 35
+ },
+ {
   "name": "14-hra-gra-pk-light",
   "ok": true,
   "err": [],
@@ -183,6 +204,13 @@
  },
  {
   "name": "13-hra-zamok-pk-dark",
+  "ok": true,
+  "err": [],
+  "net": [],
+  "loaded": 35
+ },
+ {
+  "name": "14a-hra-predmety-pk-dark",
   "ok": true,
   "err": [],
   "net": [],

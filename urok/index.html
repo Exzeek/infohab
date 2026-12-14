@@ -42,7 +42,7 @@ ol.st{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tot{font-weight:800;color:var(--mut);font-size:14px}
 @media (max-width:900px){.scr{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body>
+.backt{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--cc,#c2255c);color:#fff;font-weight:800;box-shadow:0 6px 18px #0003}.backt .bt-t{font:800 20px var(--f-mono,ui-monospace,monospace)}.backt .btn{margin-left:auto;background:#fff;color:#1b1e28;border:0}@media (max-width:520px){.backt .btn{margin-left:0;width:100%}}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body>
 <main class="stu" id="stu"><p class="err">Завантаження уроку…</p></main>
 <main class="scr" id="scr"></main>
 <script src="/site/qrcode.js"></script>
@@ -66,17 +66,21 @@ else fetch("/site/catalog.json").then(r=>r.json()).then(cat=>{const BY={};cat.fo
 /* ---------- учень ---------- */
 function student(){document.body.classList.remove("t");const done=ls.get(key,{}),vis=S.map((s,i)=>[s,i]).filter(([s])=>s.w!=="t");
  const n=vis.filter(([s,i])=>done[i]).length;
- $("#stu").innerHTML=`<div class="eb">${D.k?CN[D.k]+" · ":""}урок від учителя</div><h1>${esc(D.n||"Урок")}</h1>
+ $("#stu").innerHTML=(FROMT?`<div class="backt" role="region" aria-label="Повернення до вчителя"><span>👀 Так урок бачать учні</span><span class="bt-t" id="btT">${fmt(left)}</span><button class="btn pri" type="button" id="backT">← Повернутися до екрана вчителя</button></div>`:"")+`<div class="eb">${D.k?CN[D.k]+" · ":""}урок від учителя</div><h1>${esc(D.n||"Урок")}</h1>
  <div class="pg"><div class="bar"><i style="width:${vis.length?100*n/vis.length:0}%"></i></div>${n} з ${vis.length}</div>
  <ol class="st">${vis.map(([s,i],j)=>`<li class="s${done[i]?" done":""}" style="${s.k!=null?"--cc:"+CC[s.k]:""}"><span class="n"><span>${j+1}</span></span><div><b>${s.own?"":TI[s.y]+" "}${esc(s.ti)}</b>${s.l?`<small>${esc(s.l)}</small>`:""}<small>${s.m?s.m+" хв":""}${s.c?` · <span class="cd">код ${s.c}</span>`:""}</small></div>${(s.own&&!s.u)||s.gone?`<button class="mk" data-i="${i}">${done[i]?"Зроблено":"Готово"}</button>`:`<a class="go" href="${esc(safeU(s.u))}" target="_blank" rel="noopener" data-i="${i}">${done[i]?"Ще раз":"Відкрити"}</a>`}</li>`).join("")}</ol>
  <div class="tools"><button class="btn" id="tv">🖥️ Режим учителя</button><a class="btn" href="/konstruktor/${location.hash.replace(/&v=t/,"")}">✏️ Змінити урок</a></div>`;
  $("#stu").onclick=e=>{const a=e.target.closest("[data-i]");if(a){const d=ls.get(key,{});d[a.dataset.i]=1;ls.set(key,d);setTimeout(student,a.tagName==="A"?400:0)}};
- $("#tv").onclick=()=>{location.hash=location.hash.replace(/&v=t/,"")+"&v=t";location.reload()};
+ $("#tv").onclick=toTeacher;if(FROMT)$("#backT").onclick=toTeacher;
  try{const u=location.pathname+location.hash,h=ls.get("ui-hist",[]).filter(x=>x.u!==u);h.unshift({u,t:"Урок: "+(D.n||"без назви"),ts:Date.now()});ls.set("ui-hist",h.slice(0,40))}catch(e){}}
 /* ---------- екран учителя ---------- */
 let cur=0,left=0,run=false,tI=null;
 const fmt=s=>{const a=Math.abs(s);return(s<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")};
-function screen(){document.body.classList.add("t");cur=Math.min(ls.get(key+"-cur",0),S.length-1);left=(S[cur].m||5)*60;draw()}
+function screen(){document.body.classList.add("t");cur=Math.min(ls.get(key+"-cur",0),S.length-1);left=(S[cur].m||5)*60;SCR=1;draw()}
+/* «Вигляд учня» ↔ екран учителя без перезавантаження: таймер іде далі, етап не губиться */
+let SCR=0,FROMT=0;
+function toStudent(){FROMT=1;history.replaceState(null,"",location.pathname+location.hash.replace(/&v=t/,""));student();scrollTo(0,0)}
+function toTeacher(){FROMT=0;history.replaceState(null,"",location.pathname+location.hash.replace(/&v=t/,"")+"&v=t");$("#stu").innerHTML="";if(SCR){document.body.classList.add("t");draw()}else screen();scrollTo(0,0)}
 function draw(){const s=S[cur],cc=s.k!=null?CC[s.k]:(CC[D.k]||"#c2255c"),tot=S.reduce((a,x)=>a+(+x.m||0),0);
  const su=location.origin+location.pathname+location.hash.replace(/&v=t/,"");
  $("#scr").style.setProperty("--cc",cc);
@@ -91,10 +95,10 @@ function draw(){const s=S[cur],cc=s.k!=null?CC[s.k]:(CC[D.k]||"#c2255c"),tot=S.r
  tick0();$("#pv").onclick=()=>go(cur-1);$("#nx").onclick=()=>cur<S.length-1?go(cur+1):(stop(),alert("Урок завершено! 🎉"));
  $("#pl").onclick=()=>{run?stop():start();$("#pl").textContent=run?"⏸ Пауза":"▶ Старт"};$("#rs").onclick=()=>{left=(s.m||5)*60;tick0()};
  $("#fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
- $("#sv").onclick=()=>{stop();location.hash=location.hash.replace(/&v=t/,"");location.reload()};
+ $("#sv").onclick=toStudent;
  document.querySelectorAll(".side li").forEach(li=>li.onclick=()=>go(+li.dataset.c))}
 function go(i){if(i<0||i>=S.length)return;cur=i;ls.set(key+"-cur",i);left=(S[i].m||5)*60;const r=run;stop();draw();if(r){start();$("#pl").textContent="⏸ Пауза"}}
-function tick0(){const t=$("#tmr");if(!t)return;t.textContent=fmt(left);t.classList.toggle("low",left<=60&&left>0);t.classList.toggle("out",left<=0)}
+function tick0(){const b=$("#btT");if(b)b.textContent=fmt(left);const t=$("#tmr");if(!t)return;t.textContent=fmt(left);t.classList.toggle("low",left<=60&&left>0);t.classList.toggle("out",left<=0)}
 function start(){if(run)return;run=true;tI=setInterval(()=>{left--;tick0()},1000)}
 function stop(){run=false;clearInterval(tI)}
 addEventListener("keydown",e=>{if(!document.body.classList.contains("t")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown")go(cur+1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(cur-1);if(e.key===" "){e.preventDefault();$("#pl").click()}});

@@ -1,8 +1,9 @@
 /* Інфо-двобій — 3D-файтинг з інформатики для інтерактивної дошки.
-   Бійці — Kenney Mini Characters (CC0), арена — велетенська клавіатура (власна модель з примітивів).
+   Бійці — Kenney Mini Characters (CC0), охоронці «Вежі» — власні моделі (ohoronci.js), арена — велетенська клавіатура (власна модель з примітивів).
    Правильна відповідь = удар, серія = комбо, помилка = контрудар суперника. */
 import * as THREE from "three";
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
+import { makeGuard } from "./ohoronci.js?v=1";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,11 +14,11 @@ const BOT = [{ n: "легкий", acc: .6, t: [5.2, 7.6] }, { n: "звичайн
 const ROUND_T = 75, HP = 100, CHEER_STEP = 12;
 /* Вежа: власні охоронці поверхів (усі — герої Інфо-хабу) і бос семестру */
 const GUARD = [
-  { n: "Піксель", ic: "🟩", c: 0x2f9e4f }, { n: "Курсор", ic: "🖱️", c: 0x0ea5e9 }, { n: "Кеш", ic: "🗂️", c: 0x8b5cf6 },
-  { n: "Буфер", ic: "📋", c: 0xeab308 }, { n: "Драйвер", ic: "⚙️", c: 0x64748b }, { n: "Фаєрвол", ic: "🧱", c: 0xdc2626 },
-  { n: "Протокол", ic: "📡", c: 0x0891b2 }, { n: "Компілятор", ic: "🧮", c: 0xa21caf }, { n: "Сервер", ic: "🗄️", c: 0x334155 },
-  { n: "Кластер", ic: "🛰️", c: 0x1d4ed8 }];
-const BOSS = { n: "Семестрон", ic: "👾", c: 0xffb020, boss: true };
+  { k: "piksel", n: "Піксель", ic: "🟩", c: 0x2f9e4f }, { k: "kursor", n: "Курсор", ic: "🖱️", c: 0x0ea5e9 }, { k: "kesh", n: "Кеш", ic: "🗂️", c: 0x8b5cf6 },
+  { k: "bufer", n: "Буфер", ic: "📋", c: 0xeab308 }, { k: "drajver", n: "Драйвер", ic: "⚙️", c: 0x64748b }, { k: "faiervol", n: "Фаєрвол", ic: "🧱", c: 0xdc2626 },
+  { k: "protokol", n: "Протокол", ic: "📡", c: 0x0891b2 }, { k: "kompiliator", n: "Компілятор", ic: "🧮", c: 0xa21caf }, { k: "server", n: "Сервер", ic: "🗄️", c: 0x334155 },
+  { k: "klaster", n: "Кластер", ic: "🛰️", c: 0x1d4ed8 }];
+const BOSS = { k: "semestron", n: "Семестрон", ic: "👾", c: 0xffb020, boss: true };
 /* прийоми охоронців: складність росте новими прийомами, а не лише цифрами */
 const MOVE = {
   shield: { n: "🛡️ Щит", d: "Після своєї правильної відповіді охоронець ставить щит — твій наступний удар б'є вдвічі слабше. Пробивай щит серією." },
@@ -566,7 +567,13 @@ function fitTo(o, h) {
 function makeFighter(i) {
   const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
   const n = SKIN[sk] || SKIN.m, x = MODELS[n]; const g = new THREE.Group(); let f;
-  if (x) {
+  const GD = i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? S.vz.g : null;
+  if (GD) { // власна модель охоронця «Вежі»
+    const o = makeGuard(GD.k), sc = (GD.boss ? 2.15 : 1.75) / o.h; o.root.scale.setScalar(sc); g.add(o.root);
+    o.root.traverse(m => { if (m.isMesh) m.frustumCulled = false });
+    const mx = new THREE.AnimationMixer(o.root), A = {}; o.clips.forEach(c => A[c.name] = mx.clipAction(c));
+    f = { g, o: o.root, mx, A, mats: o.mats, h: o.h * sc, head: o.head, own: true };
+  } else if (x) {
     const o = cloneSkinned(x.scene), mats = [];
     o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material = m.material.clone(); m.material.metalness = 0; m.material.roughness = Math.max(.55, m.material.roughness); m.material.emissive = new THREE.Color(0); mats.push(m.material); m.frustumCulled = false } });
     const h = fitTo(o, i === 1 && vzm() && S.vz && S.vz.boss ? 2.15 : 1.75); g.add(o);
@@ -578,7 +585,7 @@ function makeFighter(i) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, .45), mat); b.position.y = .75; const hd = new THREE.Mesh(new THREE.BoxGeometry(.6, .55, .55), mh); hd.position.y = 1.45;
     [b, hd].forEach(m => { m.castShadow = true; g.add(m) }); f = { g, mats: [mat, mh], h: 1.75, A: {}, head: hd };
   }
-  accessory(f, i);
+  if (!f.own) accessory(f, i);
   f.home = i ? 1.9 : -1.9; f.dir = i ? -1 : 1; f.i = i;
   g.position.set(f.home, SC.userData.kbTop, .55); g.rotation.y = i ? -Math.PI / 2 : Math.PI / 2;
   f.kb = { t: 9 }; f.ln = { t: 9 }; f.flash = 0;
@@ -618,9 +625,9 @@ function setSkins() {
   if (!R || !SC) return;
   for (let i = 0; i < 2; i++) {
     const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
-    const want = (MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
+    const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
     if (F[i] && F[i].key === want) continue;
-    if (F[i]) { SC.remove(F[i].g); SC.remove(F[i].acc) }
+    if (F[i]) { SC.remove(F[i].g); if (F[i].acc) SC.remove(F[i].acc) }
     F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g);
   }
 }

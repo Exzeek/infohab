@@ -1,0 +1,25 @@
+name: Живий сайт після викладання (тимчасово, видалити)
+permissions:
+  contents: write
+on:
+  push:
+    branches: ['qa-tmp/zhyvyi']
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: mkdir -p qa-out/zh && python3 tools/qa/live.py qa-out/zh/live.json | tail -40
+      - run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
+      - run: node tools/qa/shots.js https://urokinfo.com.ua qa-out/zh tools/qa/zh.json || true
+      - name: push
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          W=$(mktemp -d); cp -r qa-out/zh $W/zh
+          cd $W
+          for i in 1 2 3 4 5; do rm -rf repo; git clone -q --depth 1 --branch qa-tmp/povna-out "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+            rm -rf repo/zh; cp -r zh repo/; cd repo; git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+            git add -A && git commit -qm "qa zh [skip ci]" && git push -q && exit 0; cd ..; sleep 5; done

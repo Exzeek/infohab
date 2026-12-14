@@ -1,0 +1,22 @@
+name: Тимчасові скриншоти 3D-предметів (видалити)
+on:
+  push:
+    branches: ['qa-tmp/gamegene-**']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    if: "!contains(github.event.head_commit.message, 'QA: скриншоти')"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: rm -rf qa-gg && node tools/qa-gg/shots3d.js http://localhost:8765 qa-gg || true
+      - name: Зберегти скриншоти в гілку
+        run: |
+          git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"
+          git add -f qa-gg && git commit -m "QA: скриншоти" && git push

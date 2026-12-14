@@ -284,7 +284,7 @@ function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",n
  .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
 if(P&&P.code)resume(0);hwOpen();
 </script>
-<script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=1" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/site/nav.js" defer>
+<script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=2" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
 setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q").then(q=>{const n=Object.keys(q||{}).length;if(n){const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
 </script>

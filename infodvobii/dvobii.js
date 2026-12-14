@@ -89,7 +89,7 @@ function initSetup() {
     $("#pidS").insertAdjacentHTML("beforeend", Object.keys(g).filter(k => g[k].length).map(k => `<optgroup label="${k} клас">${g[k].map(t => `<option value="${t.id}">${esc(t.n)} (${t.qs.length})</option>`).join("")}</optgroup>`).join(""));
     syncSetup();
   }).catch(() => { $("#pidS").disabled = true; PID_FAIL = true; syncSetup() });
-  $("#vzGo").onclick = () => { if (window.dvOpen && !dvOpen()) return; const T = vzTopics(); if (T.length < 3) { $("#vzN").textContent = "Оберіть щонайменше 3 теми"; return } vzStart(Math.min(vzProg().f, T.length)) };
+  $("#vzGo").onclick = () => { if (window.dvOpen && !dvOpen() || window.vzOpen && !vzOpen()) return; const T = vzTopics(); if (T.length < 3) { $("#vzN").textContent = "Оберіть щонайменше 3 теми"; return } vzStart(Math.min(vzProg().f, T.length)) };
   $("#vzRs").onclick = () => { const pr = vzProg(); pr.f = 0; pr.tries = {}; pr.miss = {}; vzSave(); vzRender() };
   $("#vzP").addEventListener("change", e => { const c = e.target; if (!c.matches("input")) return; const id = c.value; cfg.own = cfg.own.filter(x => x !== id); if (c.checked) { if (cfg.own.length >= 10) { c.checked = false; return } cfg.own.push(id) } try { localStorage.setItem("dv-vz-own", JSON.stringify(cfg.own)) } catch (e) { } vzRender() });
   $("#n1").addEventListener("input", () => { if (vzm()) vzRender() });
@@ -139,12 +139,13 @@ function startMatch() {
   $("#tl").textContent = `${t.ic || "📚"} ${t.n}`;
   $$(".cheer").forEach(c => c.hidden = !S.live);
   S.on = true; init3d(); theme3d(); setSkins(); layout();
+  music(vzm() && S.vz ? (S.vz.boss ? "boss" : "vezha") : "arena");
   if (document.documentElement.requestFullscreen && matchMedia("(pointer:coarse)").matches && innerWidth > 900) document.documentElement.requestFullscreen().catch(() => { });
   startRound();
 }
 function startRound() {
   S.round++; S.t = vzm() && S.vz ? 60 : ROUND_T; S.st = "intro"; S.ev = [];
-  S.p.forEach(P => { P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = HP; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
+  S.p.forEach(P => { P.hurt = 0; P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = HP; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
   S.p.forEach((P, i) => { P.sup = P.sup && S.live; nextQ(i) });
   F.forEach(f => f && revive(f));
   hud(); pips(); screen3d();
@@ -152,6 +153,7 @@ function startRound() {
   let lead = 1.35;
   if (vzm() && S.vz) {
     const V = S.vz; banner(V.boss ? "👾 БОС" : `Поверх ${V.fl + 1}`, `${V.g.ic} ${V.g.n} · ${S.topic.n}`, V.boss ? "s" : "", 1.8); lead = 1.85;
+    later(.35, () => say(spk(1), "intro", 1, true));
     if (V.mv) { const m = MOVE[V.mv]; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, 3)); lead = 4.1 }
     if (V.ease) later(.2, () => tip(`${esc(V.g.n)} втомився після попередньої спроби — думатиме трохи повільніше.`, 1.6));
   } else banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
@@ -303,6 +305,8 @@ function endRound(w, ko) {
   if (L) { play(L, "die", { once: true, hold: true }); L.dead = true }
   if (W) setTimeout(() => play(W, "emote-yes", { once: true, ts: .9 }), 700);
   sfx(ko ? "ko" : "bell");
+  if (w === 0 && vzm() && S.vz) setTimeout(() => say(spk(1), "ko", 1, true), 500);
+  else if (w >= 0 && !vzm()) { const who = spk(w); setTimeout(() => say(who, VO && VO.heroes[who] && VO.heroes[who].win ? "win" : "hit1", w, true), 900) }
   const t = ko ? "НОКАУТ!" : w < 0 ? "НІЧИЯ" : "ЧАС ВИЙШОВ";
   banner(t, w >= 0 ? `Раунд за ${S.names[w]}` : "Однаково здоров'я — раунд нікому", ko ? "ko" : "", 2.2);
   pips(); liveSync(true);
@@ -318,7 +322,10 @@ function endMatch() {
   S.p.forEach(P => { P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.tot.best = Math.max(P.tot.best, P.best); P.ok = P.bad = P.dmg = 0 });
   let w = S.wins[0] > S.wins[1] ? 0 : S.wins[1] > S.wins[0] ? 1 : (S.p[0].tot.dmg > S.p[1].tot.dmg ? 0 : S.p[1].tot.dmg > S.p[0].tot.dmg ? 1 : -1);
   S.winner = w; liveSync(true);
+  const human = w === 0 || (w === 1 && !solo());
+  music(human ? "peremoha" : "");
   if (vzm() && S.vz) { vzEnd(w); return }
+  const vic = human ? vicPhrase() : null; vicVoice(vic);
   const bot = cfg.mode === "bot";
   let xpNote = "";
   if (bot && w === 0 && window.XP) { const r = XP.gain("dvobii:bot:" + S.topic.id + ":" + day(), 20, "dvobii"); xpNote = r ? "+20 XP зараховано" : "XP за перемогу в цій темі сьогодні вже є" }
@@ -331,13 +338,13 @@ function endMatch() {
      ${bot && i === 0 && xpNote ? `<div class="xpq"><p>⭐ ${esc(xpNote)}</p></div>` : ""}</div>`;
   };
   $("#endc").innerHTML = `<h2>${w < 0 ? "🤝 Нічия!" : `🏆 Чемпіон двобою — ${esc(S.names[w])}!`}<span>${esc(S.topic.ic || "📚")} ${esc(S.topic.n)} · раунди ${S.wins[0]} : ${S.wins[1]}</span></h2>
-   <div class="res">${card(0)}${card(1)}</div>
+   ${vicHtml(vic)}<div class="res">${card(0)}${card(1)}</div>
    <div class="endb"><button type="button" class="btn big" id="agB">🔁 Реванш</button><button type="button" class="btn ghost big" id="bkB">🎯 Інша тема</button></div>`;
   setTimeout(() => { $("#end").classList.add("on"); $("#agB").focus({ preventScroll: true }) }, 1200);
   $("#endc").onclick = e => { if (e.target.id === "agB") startMatch(); if (e.target.id === "bkB") quit() };
 }
-function quit() { S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
-function pause(on) { if (!S.on || S.st === "end") return; S.paused = on; $("#pause").classList.toggle("on", on); if (on) $("#rsB").focus() }
+function quit() { music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
+function pause(on) { if (!S.on || S.st === "end") return; S.paused = on; if (AC) on ? AC.suspend().catch(() => { }) : AC.resume().catch(() => { }); $("#pause").classList.toggle("on", on); if (on) $("#rsB").focus() }
 $("#psB").onclick = () => pause(true); $("#rsB").onclick = () => pause(false); $("#qtB").onclick = quit;
 $("#fsB").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }) };
 
@@ -355,7 +362,49 @@ function sfx(k) {
   g.gain.setValueAtTime(P[2], t); g.gain.exponentialRampToValueAtTime(.001, t + P[3]); o.start(t); o.stop(t + P[3] + .02);
   if (k === "hit" || k === "sup") { const n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .12, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2; n.buffer = b; const ng = AC.createGain(); ng.gain.value = k === "sup" ? .35 : .2; n.connect(ng); ng.connect(AC.destination); n.start(t) }
 }
-(function () { const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊"; b.title = "Звук"; b.setAttribute("aria-label", "Звук увімкнено"); b.onclick = () => { MUTE = !MUTE; b.textContent = MUTE ? "🔇" : "🔊"; b.setAttribute("aria-label", MUTE ? "Звук вимкнено" : "Звук увімкнено") }; $(".tools").prepend(b) })();
+(function () { const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊"; b.title = "Звук"; b.setAttribute("aria-label", "Звук увімкнено"); b.onclick = () => { MUTE = !MUTE; b.textContent = MUTE ? "🔇" : "🔊"; b.setAttribute("aria-label", MUTE ? "Звук вимкнено" : "Звук увімкнено"); if (MUTE) { const k = MUS.k; music(""); MUS.want = k; if (VSRC) try { VSRC.stop() } catch (e) { } } else if (S.on && MUS.want && MUS.want !== "peremoha") music(MUS.want) }; $(".tools").prepend(b) })();
+
+/* ---------- музика й голоси (свої мелодії й безкоштовна озвучка, файли в /infodvobii/muz/ і /infodvobii/zvuk/) ---------- */
+const VO = window.DV_VO || null, VG = ["piksel", "kursor", "kesh", "bufer", "drajver", "faiervol", "protokol", "kompiliator", "server", "klaster"];
+const BUF = {}, MUS = { k: "", want: "", src: null, g: null, tok: 0 };
+let VSRC = null, VOT = -1e9, LASTV = -1;
+function ac() { if (MUTE) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)() } catch (e) { return null } if (AC.state === "suspended" && !S.paused) AC.resume().catch(() => { }); return AC }
+function load(u) { if (!BUF[u]) BUF[u] = fetch(u).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).catch(() => null); return BUF[u] }
+function music(k) {
+  MUS.want = k; if (MUS.k === k && MUS.src) return;
+  if (MUS.src) { try { MUS.src.stop() } catch (e) { } MUS.src = null }
+  MUS.k = k; const tok = ++MUS.tok; if (!k) return;
+  const A = ac(); if (!A) return;
+  load(`/infodvobii/muz/${k}.mp3`).then(b => {
+    if (!b || tok !== MUS.tok || MUTE) return;
+    const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.loop = k !== "peremoha"; g.gain.value = VSRC ? .1 : .3;
+    s.connect(g); g.connect(A.destination); s.start(); MUS.src = s; MUS.g = g; s.onended = () => { if (MUS.src === s) MUS.src = null };
+  });
+}
+function duck(on) { if (MUS.g && AC) MUS.g.gain.setTargetAtTime(on ? .1 : .3, AC.currentTime, .08) }
+function voice(u) {
+  const A = ac(); if (!A) return;
+  load(u).then(b => { if (!b || MUTE) return; if (VSRC) try { VSRC.stop() } catch (e) { } const s = A.createBufferSource(); s.buffer = b; s.connect(A.destination); VSRC = s; duck(true); s.onended = () => { if (VSRC === s) { VSRC = null; duck(false) } }; s.start() });
+}
+/* хто говорить за кут p: синій — Біт; помаранчевий — охоронець вежі, Маскобот або Байт */
+function spk(p) { return p === 0 ? "bit" : vzm() && S.vz ? (S.vz.boss ? "semestron" : VG[GUARD.indexOf(S.vz.g)]) : cfg.mode === "bot" ? "bot" : "bajt" }
+function say(who, key, side, force) {
+  if (!VO || !who) return; const L = VO.heroes[who] || VO.guard[who], txt = L && L[key]; if (!txt) return;
+  const now = performance.now(); if (!force && now - VOT < 3200) return; VOT = now;
+  const e = document.createElement("div"); e.className = "say " + (side ? "r" : "l"); e.textContent = `«${txt}»`; $("#fx").appendChild(e); setTimeout(() => e.remove(), 2300);
+  if (!MUTE) voice(`/infodvobii/zvuk/${who}-${key}.mp3`);
+}
+function hitLine(p, sup, cmb) {
+  if (S.st !== "fight" || S.p[1 - p].hp <= 0) return;
+  const who = spk(p), G = VO && VO.guard[who];
+  if (G) { if (sup || Math.random() < .45) say(who, "hit", p); return }
+  if (sup) say(who, "super", p, true); else if (cmb === 3 || cmb === 5) say(who, VO && VO.heroes[who] && VO.heroes[who].combo ? "combo" : "hit1", p); else if (Math.random() < .4) say(who, Math.random() < .5 ? "hit1" : "hit2", p);
+}
+function hurtLine(q) { const P = S.p[q]; if (P.hp > 0 && P.hp <= 35 && !P.hurt) { P.hurt = 1; say(spk(q), "hurt", q) } }
+/* у звичайному двобої — лише фрази без вежі й боса */
+function vicPhrase() { if (!VO || !VO.vic.length) return null; const ok = VO.vic.map((v, i) => i).filter(i => vzm() || !/веж|бос|поверх/i.test(VO.vic[i][0])), c = ok.filter(i => i !== LASTV), i = (c.length ? c : ok)[Math.floor(Math.random() * (c.length ? c : ok).length)]; if (i === undefined) return null; LASTV = i; return { i, t: VO.vic[i][0], p: VO.vic[i][1] } }
+function vicHtml(v) { return v ? `<p class="vic">«${esc(v.t)}»<small>у стилі ${esc(v.p)}</small></p>` : "" }
+function vicVoice(v) { if (v && !MUTE) setTimeout(() => S.st === "end" && voice(`/infodvobii/zvuk/diktor-v${String(v.i + 1).padStart(2, "0")}.mp3`), 1900) }
 
 /* ================= 3D ================= */
 let R = null, SC, CAM, F = [null, null], KEYS = [], SCR, FL = [], RING = [], BURST, CLOCK = new THREE.Clock(), shake = 0, hitstop = 0, LDR = null, MODELS = {};
@@ -594,7 +643,7 @@ function attack(p, dmg, sup, cmb, counter) {
   if (a) { d = play(a, clip, { once: true, ts: sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: sup ? 1.25 : 1.0 } }
   if (sup && !RM) { S.slow = .35; later(.55, () => S.slow = 1); banner("⚡ СУПЕР-УДАР!", S.names[p], "s", 1.1); sfx("sup") }
   if (cmb >= 3 && !sup) comboTag(p, cmb);
-  later(Math.min(.24, d * .5), () => impact(p, dmg, sup, counter));
+  later(Math.min(.24, d * .5), () => { impact(p, dmg, sup, counter); hitLine(p, sup, cmb) });
 }
 function impact(p, dmg, sup, counter) {
   const O = S.p[1 - p]; if (S.st !== "fight" && S.st !== "intro") return;
@@ -608,7 +657,7 @@ function impact(p, dmg, sup, counter) {
   }
   dmgNum(v, (counter ? "контрудар −" : "−") + dmg, sup ? "s" : counter ? "c" : "");
   shake = Math.max(shake, sup ? .28 : .1); hitstop = RM ? 0 : sup ? .12 : .06;
-  liveSync(); checkKO();
+  liveSync(); checkKO(); if (S.st === "fight") hurtLine(1 - p);
 }
 
 /* --- розмір і камера --- */
@@ -742,7 +791,11 @@ function vzRender() {
   go.textContent = T.length < 3 ? "⬆ Потрібно щонайменше 3 теми" : nx < T.length ? `⬆ Поверх ${nx + 1}: ${F.g.n}` : pr.f > T.length ? "👾 Ще раз на Семестрона" : "👾 На боса: Семестрон";
   note.textContent = !T.length ? "" : pr.f > T.length ? `🏆 ${vzPlayer()}: вежу підкорено! Можна ще раз на боса або почати спочатку.` : `${vzPlayer()}: пройдено ${Math.min(pr.f, T.length)} з ${T.length} поверхів${st.own ? ` · обрано тем: ${cfg.own.length} з 10` : ""}`;
   $("#vzRs").hidden = !pr.f;
+  const lock = !!(window.vzOpen && !vzOpen());
+  $("#vzLk").hidden = !lock;
+  if (lock) { go.disabled = true; go.textContent = "🔒 Відкриття 15 грудня о 20:00"; if (!vzLkT) vzLkT = dvCountdown($("#vzLkT"), () => { vzLkT = null; vzRender() }, window.VZ_START) }
 }
+let vzLkT = null;
 function vzStart(i) {
   const T = vzTopics(); if (T.length < 3) return;
   const pr = vzProg(), F = vzFloor(T, i), ease = Math.min(3, +pr.tries[i] || 0), k = 1 + .12 * ease;
@@ -763,7 +816,7 @@ function vzPhase2() {
   if (weak.length) { S.bank = shuf(weak.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = `Семестрон питає теми, де ти найчастіше помилявся: <b>${weak.map(t => esc(t.n)).join(", ")}</b>` }
   else { S.bank = shuf(V.T.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = "Помилок майже не було, тож Семестрон бере питання з усіх тем упереміш." }
   S.p.forEach(P => P.queue = []);
-  banner("👾 ДРУГА ФАЗА", "", "s", 1.4); later(1.2, () => tip(txt, 3.4));
+  banner("👾 ДРУГА ФАЗА", "", "s", 1.4); say("semestron", "faza2", 1, true); later(1.2, () => tip(txt, 3.4));
 }
 function vzEnd(w) {
   const V = S.vz, pr = vzProg(), won = w === 0, P = S.p[0], T = V.T;
@@ -774,13 +827,13 @@ function vzEnd(w) {
     if (window.XP) { const amt = V.boss ? 40 : 10, r = XP.gain(`dvobii:vz:${hsh(vzKey())}:${V.boss ? "boss" : V.fl}:${day()}`, amt, "dvobii"); xp = r ? `⭐ +${amt} XP зараховано` : "XP за цей поверх сьогодні вже є" }
   } else pr.tries[V.fl] = (+pr.tries[V.fl] || 0) + 1;
   vzSave();
-  const nx = V.fl + 1, NF = nx <= T.length ? vzFloor(T, nx) : null;
+  const nx = V.fl + 1, NF = nx <= T.length ? vzFloor(T, nx) : null, vic = won ? vicPhrase() : null; vicVoice(vic);
   const h = won && V.boss ? `🏆 Вежу підкорено!<span>${T.length} поверхів і Семестрон переможені · ${esc(S.names[0])}</span>`
     : won ? `✅ Поверх ${V.fl + 1} пройдено!<span>${V.g.ic} ${esc(V.g.n)} · ${esc(S.topic.n)}</span>`
       : `${V.g.ic} ${esc(V.g.n)} цього разу сильніший<span>Прогрес збережено — поверх можна пройти ще раз</span>`;
   const btn = won && !V.boss ? `<button type="button" class="btn big" id="vzNx">${NF.boss ? "👾 На боса: Семестрон" : `⬆ Поверх ${nx + 1}: ${esc(NF.g.n)}`}</button>`
     : !won ? `<button type="button" class="btn big" id="vzAg">🔁 Ще раз</button>` : "";
-  $("#endc").innerHTML = `<h2>${h}</h2><div class="vzE">
+  $("#endc").innerHTML = `<h2>${h}</h2>${vicHtml(vic)}<div class="vzE">
     ${won ? "" : `<p class="big">Наступна спроба: ${esc(V.g.n)} думатиме трохи повільніше.</p>`}
     <dl><dt>Правильно</dt><dd>✓ ${P.tot.ok}</dd><dt>Помилки</dt><dd>✗ ${P.tot.bad}</dd><dt>Найдовше комбо</dt><dd>🔥 ${P.tot.best}</dd><dt>Удари</dt><dd>${P.tot.dmg} шкоди</dd></dl>
     ${xp ? `<span class="xpb">${esc(xp)}</span>` : ""}

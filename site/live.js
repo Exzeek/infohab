@@ -41,7 +41,7 @@ function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.
 var META=null,TI=-1;
 function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.top.LIVE)return}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
-  if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null};d.ti=TI}else d.ti=-1;
+  if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null,gp:extra.gp==null?null:extra.gp};d.ti=TI}else d.ti=-1;
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
   d.ts={".sv":"timestamp"};
   token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}else if(!e.status){last="";if(!send.w){send.w=1;addEventListener("online",function(){send.w=0;send(true)},{once:true})}}});
@@ -166,6 +166,8 @@ addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target
   if(formOn()){if(me()){var o=parseRow(rowOf(a.href));if(o){report(o);setTimeout(function(){send(true)},50)}}return}
   e.preventDefault();e.stopImmediatePropagation();intercept(a.href)});
 var wo0=window.open;window.open=function(u){try{if(String(u||"").indexOf(FKEY)>-1){if(formOn()){if(me()){var o=parseRow(rowOf(u));if(o){report(o);setTimeout(function(){send(true)},900)}}}else{intercept(u);return null}}}catch(x){}return wo0.apply(this,arguments)};
+/* 🛡 справжній результат і код перевірки (site/proof.js) */
+(function(){if(window.IHPROOF||document.getElementById("ihpJs")||!/^\/(a|kontrolna|seredovyshcha|kosmos|fortetsia|ferma|rybalka|hramaisternia)\//.test(location.pathname))return;var s=document.createElement("script");s.id="ihpJs";s.src="/site/proof.js";s.defer=true;(document.head||document.documentElement).appendChild(s)})();
 window.LIVE={join:join,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send};
 if(me()){
   var go=function(){badge();watchTask(true);send(true);hookLesson();setInterval(function(){if(!document.hidden)send()},30000);setInterval(function(){if(!document.hidden)watchTask()},8000)};

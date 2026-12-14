@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перевірка оцінки учня — urokinfo</title><meta name="description" content="Як учителю перевірити, що оцінку на екрані учня не змінили: код перевірки, оновлення сторінки й Пульт.">
+<link rel="canonical" href="https://urokinfo.com.ua/perevirka/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2255c;--ok:#1f6b2a;--okbg:#d3f9d8;--bad:#8a1c1c;--badbg:#ffe3e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a3a9b8;--line:#2c3040;--acc:#f06595;--ok:#b2f2bb;--okbg:#173d22;--bad:#ffc9c9;--badbg:#4a1717}}
+:root[data-theme=dark]{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a3a9b8;--line:#2c3040;--acc:#f06595;--ok:#b2f2bb;--okbg:#173d22;--bad:#ffc9c9;--badbg:#4a1717}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 40px}h1{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;margin:0 0 8px}
+h2{font:800 19px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);font-size:18px}a{color:var(--acc)}
+.box{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+label{display:block;font-weight:800;margin:10px 0 4px}input{width:100%;font:700 18px Nunito,system-ui,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input#c{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase}
+.hint{color:var(--mut);font-size:15px;margin:2px 0 0}
+button{margin-top:14px;border:0;border-radius:12px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;background:#2b8a3e;color:#fff;cursor:pointer;width:100%}
+#out{margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;line-height:1.45}#out.ok{background:var(--okbg);color:var(--ok)}#out.bad{background:var(--badbg);color:var(--bad)}#out .big{font:900 28px/1.2 Unbounded,sans-serif;display:block}
+ol li{margin:6px 0}kbd{font:700 15px ui-monospace,Menlo,monospace;background:var(--s);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
+<h1>🛡 Перевірка оцінки учня</h1>
+<p class="lead">На екрані результату під оцінкою є код перевірки з 4 знаків. Він рахується з оцінки, уроку й імені учня, тому число, змінене в панелі розробника, з кодом не збігається.</p>
+<form class="box" id="f" autocomplete="off">
+<label for="u">Урок</label><input id="u" placeholder="Код уроку, напр. 6132, або посилання" required>
+<p class="hint">Код уроку є в адресі (urokinfo.com.ua/6132) або на сторінці уроку.</p>
+<label for="n">Ім'я учня</label><input id="n" placeholder="Як у рядку «для: …» на екрані учня" maxlength="40">
+<p class="hint">Великі літери, крапки й пробіли не важать.</p>
+<label for="c">Код перевірки</label><input id="c" placeholder="7KQP" maxlength="6" required>
+<button>Перевірити</button>
+<div id="out" role="status" hidden></div>
+</form>
+<h2>Три способи перевірити</h2>
+<ol>
+<li><b>Оновіть сторінку</b> на пристрої учня (<kbd>F5</kbd> або потягнути вниз на телефоні). Картка «🛡 Справжній результат» залишиться зі справжньою оцінкою й кодом, а змінене вручну число зникне.</li>
+<li><b>Пульт.</b> Якщо учні увійшли в урок за кодом, оцінка йде в Пульт під час роботи. Під оцінкою учня в Пульті є той самий код 🛡 — він має збігатися з кодом на екрані учня.</li>
+<li><b>Ця сторінка.</b> Для знімка екрана чи учня без Пульта: впишіть урок, ім'я й код — сторінка скаже, якій оцінці він відповідає.</li>
+</ol>
+<p class="hint">Якщо учень змінив оцінку на екрані, сайт повертає справжню і пише «⚠ оцінку на екрані змінювали вручну». Повністю захистити програму в браузері неможливо, тому головне джерело правди — Пульт.</p>
+</main>
+<script src="/site/proof.js"></script>
+<script>(function(){var C=null;function codes(){return C?Promise.resolve(C):fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;return j})}
+function path(v){v=String(v||"").trim();var m=v.match(/^\d{3,5}$/)?[0,v]:null,p=null;
+  if(!m){try{var u=new URL(/^https?:/.test(v)?v:"https://"+v.replace(/^\/+/,""),location.origin);if(/(^|\.)urokinfo\.com\.ua$|^localhost$|^127\./.test(u.hostname)||u.origin===location.origin){p=u.pathname;m=p.match(/^\/(\d{3,5})\/?$/)}}catch(e){}
+    if(!p&&/^\/[a-z]/.test(v))p=v.split(/[?#]/)[0]}
+  if(m)return codes().then(function(j){var x=j[m[1]];if(!x)throw new Error("Урок з кодом "+m[1]+" не знайдено.");return x});
+  return p?Promise.resolve(p):Promise.reject(new Error("Впишіть код уроку (цифри) або посилання на урок."))}
+var f=document.getElementById("f"),o=document.getElementById("out");
+try{var q=new URLSearchParams(location.search);["u","n","c"].forEach(function(k){if(q.get(k))document.getElementById(k).value=q.get(k)});if(q.get("u")&&q.get("n")&&q.get("c"))addEventListener("load",function(){f.requestSubmit?f.requestSubmit():f.onsubmit(new Event("submit"))})}catch(e){}
+f.onsubmit=function(e){e.preventDefault();o.hidden=false;o.className="";o.textContent="Перевіряю…";
+  path(f.u.value).then(function(p){var c=f.c.value.trim(),n=f.n.value.trim(),g=IHPROOF.check(p,n,c);
+    if(g){o.className="ok";o.innerHTML='<span class="big">✅ Оцінка '+g+' з 12</span>Код справжній для цього уроку й імені. Якщо на екрані учня інше число — його змінили вручну.'}
+    else{o.className="bad";o.innerHTML='<span class="big">❌ Код не збігається</span>Перевірте урок і ім\'я — точно як у рядку «для: …». Якщо все так, то код або оцінку на екрані змінили.'}})
+  .catch(function(er){o.className="bad";o.textContent=er.message||"Не вдалося перевірити."})};})();</script>
+<script src="/site/nav.js" defer></script></body></html>

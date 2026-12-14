@@ -104,9 +104,13 @@ with sync_playwright() as p:
     import smoke_envs
     smoke_envs.run(b, BASE, problems)
 
+    # захист оцінки: підміна в DOM/localStorage видна, результат і код переживають F5, Пульт і /perevirka/
+    import smoke_proof
+    smoke_proof.run(b, BASE, problems, os.environ.get("PROOF_SHOTS"))
+
     b.close()
 
-print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів, домашнє з терміном, доробки МультСтудії й РобоАрени")
+print(f"Перевірено: {len(pages)} сторінок, {len(lessons)} уроків, {len(envs)} середовищ ({nsets} наборів), {len(codes)} кодів, домашнє з терміном, доробки МультСтудії й РобоАрени, захист оцінки")
 if problems:
     print(f"\n❌ Проблем: {len(problems)}")
     for x in problems:

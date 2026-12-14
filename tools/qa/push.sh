@@ -17,7 +17,8 @@ for f in glob.glob(src+'/*.jsonl'):
     if bad: keep.add(f"{s}__{o['mode']}.jpg")
 for p in glob.glob(src+'/shots/*.jpg'):
   b=os.path.basename(p)
-  if b in keep or '__' in b[:-4].split('__',1)[1]:
+  suf=b[:-4].split('__')[2:] if b.count('__')>=2 else []
+  if b in keep or (suf and suf[0] in ('rez','pislia') and '__m375l__' in b):
     r=subprocess.run(['convert',p,'-resize','420x>','-quality','45',dst+'/shots/'+b]) if shutil.which('convert') else None
     if not r or r.returncode: shutil.copy(p,dst+'/shots/'+b)
 PY

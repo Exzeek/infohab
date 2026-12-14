@@ -46,7 +46,7 @@ for(const sc of ['light','dark']){const S=vp.t+'-'+sc;
   const c=p.locator('#chal');if(await c.count()){await c.evaluate(e=>e.click());await wait(500);}await shot(p,'08-kosmos-vyklyk'+S);
   await p.locator('#pal .blk').first().evaluate(e=>{const o={bubbles:true,clientX:0,clientY:0,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));e.click()});await wait(500);
   const nm=p.locator('#scr .num[data-id]');if(await nm.count()){await nm.first().evaluate(e=>{e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});await wait(300);await p.locator('.pop button').filter({hasText:/^7$/}).first().evaluate(e=>e.click()).catch(()=>{});await wait(300)}
-  await shot(p,'04b-kosmos-programa'+S);await p.locator('#go').evaluate(e=>e.click());await wait(9000);await shot(p,'04c-kosmos-peremoga'+S);await p.context().close()});
+  await shot(p,'04b-kosmos-programa'+S);await p.evaluate(()=>window.__kos&&window.__kos.fast());await p.locator('#go').evaluate(e=>e.click());try{await p.waitForSelector('#ov:not([hidden])',{timeout:25000});}catch(e){}await wait(1500);await shot(p,'04c-kosmos-peremoga'+S);await p.context().close()});
  // 6+10. Кібер-фортеця: бос із телеграфом, відродження
  await step('fortetsia'+S,async()=>{const p=await page(br,sc,()=>{localStorage.setItem('fort-cur',JSON.stringify({6:8}));localStorage.setItem('fort-k','6')});await p.goto(B+'/fortetsia/?all=1&k=6');await wait(5000);
   await p.locator('#ov button[data-a=go]').click().catch(()=>{});await wait(3500);await shot(p,'06-fortetsia-bos'+S);

@@ -101,3 +101,21 @@ html.k-embed.k-full .k-side:not(.min){max-height:none}
 .k-tour{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-width:40px;min-height:40px;font:800 17px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}.k-tour:active{transform:translateY(2px);box-shadow:none}.k-tour:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* SEO-блок усередині .k-main: не стискає середовище; у вбудованому уроці (?embed=1) не показуємо */
 .k-main>.envt{margin:28px auto 24px}html.k-embed .envt{display:none!important}
+
+/* 📱 телефон: шапка середовища в один рядок (гортається вбік), згорнута панель завдань — один рядок,
+   щоб робоче поле було видно одразу (14.12: у ДокументЛабі шапка й панелі займали весь екран) */
+@media (max-width:700px){
+ .k-top{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px;padding:5px 8px;overscroll-behavior-x:contain}
+ .k-top::-webkit-scrollbar{display:none}
+ .k-top>*{flex:none}.k-top .sp{flex:1 0 0}
+ .k-top .home{font-size:0;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+ .k-top .home::before{content:"←";font-size:18px;font-weight:800;line-height:1}
+ .k-top .k-h1{font-size:15px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .k-top label.sub{display:inline-flex!important;font-size:0}
+ .k-top label.sub select{font-size:13px;max-width:44vw;padding:6px}
+ .k-top .k-allsets{font-size:0!important;padding:0!important;width:36px;height:34px;display:inline-flex;align-items:center;justify-content:center}
+ .k-top .k-allsets::before{content:"📚";font-size:17px;line-height:1}
+ .k-top .k-timer{font-size:13px;padding:4px 8px}
+ .k-top .k-tour{min-width:36px;min-height:34px;font-size:15px}
+ .k-side.min .k-setline,.k-side.min .k-camp{display:none!important}
+}

@@ -152,7 +152,7 @@ $("#bPaste").onclick=()=>{if(!clip)return;move(clip.items,cwd,!clip.cut);if(clip
 $("#bRest").onclick=()=>{[...sel].forEach(n=>{const to=byPath(n.from||"Робочий стіл")||byPath("Робочий стіл");move([n],to,false)});KIT.toast("Відновлено")};
 $("#bEmpty").onclick=()=>{if(!bin().ch.length){KIT.toast("Кошик уже порожній");return}if(!confirm("Очистити кошик? Файли зникнуть назавжди."))return;bin().ch=[];flags.emptied=true;render();save()};
 $("#cExt").onchange=e=>{showExt=e.target.checked;if(showExt)flags.ext=true;render();save()};
-$("#bView").onclick=()=>{list=!list;$("#bView").textContent=list?"▦ Значки":"☰ Таблиця";render()};
+$("#bView").onclick=()=>{list=!list;$("#bView").textContent=list?"🔲 Значки":"☰ Таблиця";render()};
 $("#q").oninput=()=>render();
 document.addEventListener("keydown",e=>{const k=e.key,c=e.ctrlKey||e.metaKey;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest(".k-side"))return;
   if(k==="F2"){e.preventDefault();rename()}else if(k==="Delete"){e.preventDefault();$("#bDel").click()}else if(c&&/^[xч]$/i.test(k)){e.preventDefault();$("#bCut").click()}else if(c&&/^[cс]$/i.test(k)){e.preventDefault();$("#bCopy").click()}else if(c&&/^[vм]$/i.test(k)){e.preventDefault();$("#bPaste").click()}

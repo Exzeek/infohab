@@ -72,11 +72,11 @@
   <span>📙</span><input class="fname" id="fName" value="Презентація1" aria-label="Назва файлу"><span class="ext">.pptx</span>
   <button id="bUndo" title="Скасувати (Ctrl+Z)">↶</button><button id="bRedo" title="Повторити (Ctrl+Y)">↷</button>
   <span class="sp"></span>
-  <button id="bNew" title="Нова порожня презентація">🗋 Нова</button><button id="bOpen" title="Відкрити .pptx з комп'ютера">📂 Відкрити</button><button id="bSave" class="pri" title="Зберегти як .pptx (Ctrl+S)">💾 Зберегти .pptx</button>
+  <button id="bNew" title="Нова порожня презентація">📄 Нова</button><button id="bOpen" title="Відкрити .pptx з комп'ютера">📂 Відкрити</button><button id="bSave" class="pri" title="Зберегти як .pptx (Ctrl+S)">💾 Зберегти .pptx</button>
  </div>
  <div class="tb">
   <select id="tLay" aria-label="Макет нового слайда"><option value="title">Титульний</option><option value="tt" selected>Заголовок і текст</option><option value="two">Два об'єкти</option><option value="only">Лише заголовок</option><option value="blank">Порожній</option></select>
-  <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд">⧉</button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
+  <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд" aria-label="Дублювати слайд"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg></button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
   <button id="iText">🔤 Текст</button><button id="iPic">🖼️ Зображення</button><button id="iImgF" title="Вставити фото з комп'ютера">📁 Фото</button><button id="iShape">⬛ Фігура</button><button id="iChart">📊 Діаграма</button><button id="iMedia">🎵 Звук/відео</button><span class="sep"></span>
   <label>Тема <select id="tTheme"><option value="light">Біла</option><option value="dark">Нічна</option><option value="eco">Еко</option><option value="sky">Небо</option></select></label>
   <label>Перехід <select id="tTr"><option value="none">Немає</option><option value="fade">Згасання</option><option value="push">Зсув</option><option value="zoom">Наближення</option><option value="wipe">Витирання</option><option value="split">Розділення</option><option value="cover">Наплив</option></select></label>
@@ -130,7 +130,7 @@ function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:
  if(e.type==="media")return `<div class="el media${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}color:${ink};font-size:calc(22 * 100cqw / 960)"><span style="font-size:1.6em">${e.m.ic}</span>${esc(e.m.name)} <small>${e.m.len}${e.m.auto?" · авто":""}${e.m.loop?" · повтор":""}</small>${edit?'<i class="grip"></i>':""}</div>`;return""}
 function slideHTML(s,edit){return s.els.map(e=>elHTML(e,edit)).join("")}
 function draw(){const s=P.slides[cur];$("#tTheme").value=P.theme;
- $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>✦</i>":""}</div>`).join("");
+ $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>★</i>":""}</div>`).join("");
  const sl=$("#slide");sl.style.background=bg(s);sl.innerHTML=s?slideHTML(s,true):"";
  if(s){$("#tTr").value=s.tr;$("#notes").value=s.notes}
  sl.querySelectorAll(".el.text.sel").forEach(d=>{d.contentEditable="true"});

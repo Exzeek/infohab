@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XP за Інфо-двобій</title>
+<meta name="description" content="Забери очки досвіду за бій в Інфо-двобої на дошці: відскануй QR-код з фінального екрана.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://urokinfo.com.ua/infodvobii/xp/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#18202f;--muted:#5b6578;--line:#dfe4ee;--ok:#276b2b;--ok-bg:#e3f3e4;--warn:#b45309;--send:#ffb020;--send-ink:#2a1a00;--accent:#2f5bea}
+@media (prefers-color-scheme:dark){:root{--bg:#11141b;--surface:#1a1f2a;--ink:#e8ecf4;--muted:#9aa4b6;--line:#2b3242;--ok:#7fd283;--ok-bg:#1f3522;--warn:#f2b46b;--accent:#7d9bff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 30px;display:grid;gap:14px;text-align:center}
+h1{font:800 clamp(22px,6.5vw,30px)/1.2 Unbounded,sans-serif;margin:6px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 0 var(--line)}
+.big{font:800 clamp(44px,15vw,72px) Unbounded,sans-serif;color:var(--send-ink);background:var(--send);border-radius:18px;padding:8px 0;margin:8px 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--muted);font-size:16px}
+a{color:var(--accent);font-weight:800}
+</style>
+<script src="/site/xp.js" defer></script>
+</head><body><main>
+<h1>🥊 XP за Інфо-двобій</h1>
+<div class="card" id="box" aria-live="polite"><p>Перевіряємо…</p></div>
+<p class="mut">XP рахуються на цьому телефоні. Якщо ти на живому уроці, учитель побачить їх у Пульті.</p>
+<p><a href="/infodvobii/">До Інфо-двобою</a></p>
+</main>
+<script>
+(function(){
+var box=document.getElementById("box");
+function go(){
+ var h=new URLSearchParams(location.hash.slice(1)),id=h.get("d")||"",r=h.get("r");
+ var ts=parseInt(id.split("-")[0],36);
+ if(!/^[a-z0-9]{6,12}-[a-z0-9]{2,6}$/.test(id)||!(r==="w"||r==="l")){box.innerHTML='<p class="warn">Цей код не схожий на код з Інфо-двобою. Відскануй QR з фінального екрана гри.</p>';return}
+ if(!ts||Date.now()-ts>864e5||ts-Date.now()>6e5){box.innerHTML='<p class="warn">Цей бій був понад добу тому — XP за нього вже не нараховуються.</p>';return}
+ var seen={};try{seen=JSON.parse(localStorage.getItem("dv-xp")||"{}")}catch(e){}
+ if(seen[id]){box.innerHTML='<p class="ok">✓ XP за цей бій уже на цьому телефоні.</p>';return}
+ var amt=r==="w"?30:10;
+ var got=window.XP?XP.bump("dvobii",amt,90,"dvobii"):0;
+ seen[id]=1;Object.keys(seen).forEach(function(k){var t=parseInt(k.split("-")[0],36);if(Date.now()-t>2*864e5)delete seen[k]});
+ try{localStorage.setItem("dv-xp",JSON.stringify(seen))}catch(e){}
+ box.innerHTML=(r==="w"?'<p><b>🏆 Перемога!</b></p>':'<p><b>💪 Гарний бій!</b> Наступного разу — перемога.</p>')+
+  (got===0&&window.XP?'<p class="warn">За двобої сьогодні вже зібрано максимум — 90 XP. Повертайся завтра!</p>':'<div class="big">+'+(window.XP?got:amt)+' XP</div>'+(window.XP&&got<amt?'<p class="mut">Більше сьогодні не можна: денний максимум за двобої — 90 XP.</p>':''));
+}
+if(document.readyState==="complete")go();else addEventListener("load",go);
+})();
+</script>
+</body></html>

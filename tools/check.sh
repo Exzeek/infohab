@@ -6,6 +6,7 @@ cd /home/claude/infohab
 bash tools/rebuild.sh >/tmp/rebuild.log 2>&1 || { tail -20 /tmp/rebuild.log; echo "❌ rebuild.sh впав"; exit 1; }
 node --check site/live.js && node --check site/app.js && node --check site/nav.js && node --check site/gx.js && node --check site/xp.js
 python3 tools/gx_build.py --check || { echo "❌ site/gx.js застарів: python3 tools/gx_build.py"; exit 1; }
+cp infodvobii/dvobii.js /tmp/dvobii.mjs && node --check /tmp/dvobii.mjs && node --check pult/dvobii-pult.js && node --check infodvobii/temy.js
 PORT=$((8800 + RANDOM % 100))
 python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!
 trap "kill $SRV 2>/dev/null" EXIT

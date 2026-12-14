@@ -1,5 +1,7 @@
 set -e
 python3 /home/claude/infohab/tools/build_ib.py >/dev/null; python3 /home/claude/infohab/tools/build_ib_game.py >/dev/null
+# Інфо-двобій: перевірка рівних варіантів у власних темах + теми з підручника з банку Інфо-битви
+python3 /home/claude/infohab/tools/build_dvobii.py >/dev/null
 cd /home/claude/infohab
 node -e '
 const fs=require("fs");const h=fs.readFileSync("index.html","utf8");

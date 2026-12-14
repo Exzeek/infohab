@@ -253,7 +253,7 @@ function inst(n,h,anim,byW){const x=MD[n];if(!x)return null;const o=anim?cloneSk
 function rocket(){const g=new THREE.Group();let y=0;for(const n of ["space-rocket_baseA","space-rocket_fuelA","space-rocket_finsA","space-rocket_topA"]){const x=MD[n];if(!x)return null;const o=x.scene.clone(true);o.position.y=y;const b=new THREE.Box3().setFromObject(o);y=b.max.y;g.add(o)}return fit(g,3)}
 function mkM(ch){const T=G.r.th;
  if(ch==="c"){const m=inst(MDX.coin[0],MDX.coin[1]);if(!m)return null;const g=new THREE.Group();m.position.y=.18;g.add(m);g.userData.spin=1;return g}
- if(ch==="E"){const e=T==="kosmos"?MDX.enK:MDX.en,m=inst(e[0],e[1],"walk");if(!m)return null;const g=new THREE.Group(),b=new THREE.Group();b.position.y=.45;m.position.y-=.45;b.add(m);g.add(b);g.userData.bob=1;return g}
+ if(ch==="E"){const e=T==="kosmos"?MDX.enK:MDX.en,m=inst(e[0],e[1],"walk");if(!m)return null;if(T!=="kosmos")m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.offsetHSL(0,.12,.2)}});const g=new THREE.Group(),b=new THREE.Group();b.position.y=.45;m.position.y-=.45;b.add(m);g.add(b);g.userData.bob=1;return g}
  if(ch==="H"){const m=inst(MDX.hero[0],MDX.hero[1],"idle");if(!m)return null;const g=new THREE.Group();g.add(m);g.userData.ch=m;return g}
  if(ch==="Q"){const m=inst(MDX.npc[0],MDX.npc[1],"idle");if(!m)return null;const g=new THREE.Group();g.add(m);const bub=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),M(0xffffff,{emissive:0x666666}));bub.position.set(.34,1.2,0);const q=new THREE.Mesh(new THREE.BoxGeometry(.05,.13,.02),M(0x5f3dc4));q.position.set(.34,1.22,.13);g.add(bub,q);return g}
  return null}

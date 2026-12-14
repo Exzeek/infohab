@@ -3,6 +3,7 @@
    Scratch (ремікс чужої гри), Roblox Studio (кнопка «Пройти» прямо в редакторі), Code.org Game Lab (гра за посиланням).
    Логіка гри — на сітці й не залежить від 3D: без WebGL гра йде на 2D-полі. */
 import * as THREE from "three";
+import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let N=10;const IDX=(x,y)=>y*N+x,NN=()=>N*N;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -233,7 +234,36 @@ function init3d(){try{const cv=$("#cv"),r=new THREE.WebGLRenderer({canvas:cv,ant
   R3={r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);return true}catch(e){return false}}
 const W2=(i)=>[(i%N)-(N-1)/2,((i/N)|0)-(N-1)/2];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
+/* готові 3D-моделі (Kenney і Quaternius, CC0 — автори на /avtory-hrafiky/). Поки модель вантажиться або якщо не завантажилась — малюємо власну фігуру. */
+const MD={},MDP={},MDX={hero:["mini_male_a",.95],npc:["mini_female_c",.95],coin:["coin",.5],en:["slime_green",.62],enK:["blob_alien",.7]};
+const DEC={les:[["tree_pine",2.4],["tree_oak",2],["tree_fat",1.6],["bush_large",.8],["bush",.6],["mushroom_red",.45],["rock_large",.9],["flower_red",.35],["stump",.4],["log",.35]],
+ zamok:[["column",2],["column_broken",1.2],["obelisk",2.4],["rock_tall",1.4],["rock_large",.9],["campfire",.45],["tent",1.2],["fence",.6],["bush",.6]],
+ kosmos:[["space-rock_crystalsLargeA",1.2],["space-satelliteDish_large",2],["space-hangar_roundGlass",1.5],["space-machine_generator",1.3],["space-rock_largeA",1],["space-craterLarge",.35],["space-rocks_smallA",.4],["space-meteor_detailed",.8],["rocket",3]]};
+const GND={les:0x7fb069,zamok:0x9a948a,kosmos:0x2a2f57};
+const RMo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gl=null;
+function need(names){if(!R3)return;const miss=names.filter(n=>!(n in MD)&&!MDP[n]&&n!=="rocket");if(names.includes("rocket"))["space-rocket_baseA","space-rocket_fuelA","space-rocket_finsA","space-rocket_topA"].forEach(n=>{if(!(n in MD)&&!MDP[n])miss.push(n)});if(!miss.length)return;
+ if(!gl){gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder)}
+ Promise.allSettled(miss.map(n=>(MDP[n]=gl.loadAsync("/site/3d/"+n+".glb").then(x=>{MD[n]=x},()=>{MD[n]=null})))).then(()=>{miss.forEach(n=>delete MDP[n]);build3d()})}
+function fit(o,h){const b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);const k=h/(sz.y||1);o.scale.setScalar(k);o.position.set(-c.x*k,-b.min.y*k,-c.z*k);
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.userData.sh=1}});const w=new THREE.Group();w.add(o);return w}
+function inst(n,h,anim){const x=MD[n];if(!x)return null;const o=anim?cloneSkinned(x.scene):x.scene.clone(true),w=fit(o,h);
+ if(anim&&x.animations.length){const mx=new THREE.AnimationMixer(o),A={};x.animations.forEach(c=>{const k=c.name.split("|").pop().toLowerCase();A[k]=mx.clipAction(c)});const a=A[anim]||A.idle||A.static;if(a)a.play();mx.update(Math.random()*2);w.userData.mx=mx;w.userData.A=A;w.userData.cur=a;R3.mx.push(mx)}
+ return w}
+function rocket(){const g=new THREE.Group();let y=0;for(const n of ["space-rocket_baseA","space-rocket_fuelA","space-rocket_finsA","space-rocket_topA"]){const x=MD[n];if(!x)return null;const o=x.scene.clone(true);o.position.y=y;const b=new THREE.Box3().setFromObject(o);y=b.max.y;g.add(o)}return fit(g,3)}
+function mkM(ch){const T=G.r.th;
+ if(ch==="c"){const m=inst(MDX.coin[0],MDX.coin[1]);if(!m)return null;const g=new THREE.Group();m.position.y=.18;g.add(m);g.userData.spin=1;return g}
+ if(ch==="E"){const e=T==="kosmos"?MDX.enK:MDX.en,m=inst(e[0],e[1],"walk");if(!m)return null;const g=new THREE.Group(),b=new THREE.Group();b.position.y=.45;m.position.y-=.45;b.add(m);g.add(b);g.userData.bob=1;return g}
+ if(ch==="H"){const m=inst(MDX.hero[0],MDX.hero[1],"idle");if(!m)return null;const g=new THREE.Group();g.add(m);g.userData.ch=m;return g}
+ if(ch==="Q"){const m=inst(MDX.npc[0],MDX.npc[1],"idle");if(!m)return null;const g=new THREE.Group();g.add(m);const bub=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),M(0xffffff,{emissive:0x666666}));bub.position.set(.34,1.2,0);const q=new THREE.Mesh(new THREE.BoxGeometry(.05,.13,.02),M(0x5f3dc4));q.position.set(.34,1.22,.13);g.add(bub,q);return g}
+ return null}
+function decor(w){const T=G.r.th in DEC?G.r.th:"les",L=DEC[T];need(L.map(x=>x[0]));
+ const gnd=new THREE.Mesh(new THREE.CircleGeometry(N*1.7,48),M(GND[T],{roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.42;gnd.receiveShadow=true;w.add(gnd);
+ const r=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};const cnt=Math.round(N*2.4);
+ for(let i=0;i<cnt;i++){const [n,h]=L[i%L.length],o=n==="rocket"?(MD["space-rocket_baseA"]?rocket():null):inst(n,h*(.85+r(i,2)*.3));if(!o)continue;
+  const a=i/cnt*Math.PI*2+r(i,1)*.2,R=N/2+1.1+r(i,3)*(N*.32);o.position.set(Math.cos(a)*R,-.4,Math.sin(a)*R);o.rotation.y=r(i,4)*6.28;w.add(o)}}
 function mk(ch,th){const g=new THREE.Group();
+ {const gm=mkM(ch);if(gm)return gm}
  if(ch==="#"){const b=new THREE.Mesh(new THREE.BoxGeometry(1,.62,1),M(th.wall));b.position.y=.31;b.castShadow=b.receiveShadow=true;const t=new THREE.Mesh(new THREE.BoxGeometry(1.02,.1,1.02),M(th.top));t.position.y=.66;g.add(b,t)}
  else if(ch==="c"){const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.08,24),M(0xffc31a,{metalness:.6,roughness:.3,emissive:0x664400}));m.rotation.x=Math.PI/2;m.position.y=.5;m.castShadow=true;g.add(m);g.userData.spin=1}
  else if(ch==="k"){const r=new THREE.Mesh(new THREE.TorusGeometry(.16,.06,10,20),M(0xffd43b,{metalness:.7,roughness:.3}));r.position.set(-.18,.55,0);const s=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.08),M(0xffd43b,{metalness:.7,roughness:.3}));s.position.set(.12,.55,0);const t=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.08),M(0xffd43b));t.position.set(.26,.48,0);g.add(r,s,t);g.userData.spin=1}
@@ -248,8 +278,8 @@ function mk(ch,th){const g=new THREE.Group();
  else if(ch==="H"){const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.32,6,14),M(0xff922b));b.position.y=.45;b.castShadow=true;const h=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),M(0xffd8a8));h.position.y=.88;h.castShadow=true;g.add(b,h);
   [-.08,.08].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M(0x111111));e.position.set(x,.92,.17);g.add(e)});const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.18,14),M(0x4263eb));cap.position.y=1.06;g.add(cap)}
  return g}
-function clear(g){while(g.children.length){const c=g.children.pop();c.traverse&&c.traverse(o=>{o.geometry&&o.geometry.dispose()})}}
-function build3d(){if(!R3)return;const th=THEMES[G.r.th]||THEMES.les,w=R3.world;clear(w);R3.dyn={};R3.en=[];R3.hero=null;R3.sc.background=new THREE.Color(th.sky);
+function clear(g){while(g.children.length){const c=g.children.pop();c.traverse&&c.traverse(o=>{o.geometry&&!o.userData.sh&&o.geometry.dispose()})}}
+function build3d(){if(!R3)return;const th=THEMES[G.r.th]||THEMES.les,w=R3.world;clear(w);R3.dyn={};R3.en=[];R3.hero=null;R3.mx=[];need([MDX.hero[0],MDX.npc[0],MDX.coin[0],G.r.th==="kosmos"?MDX.enK[0]:MDX.en[0]]);decor(w);R3.sc.background=new THREE.Color(th.sky);
  for(let i=0;i<NN();i++){const [x,z]=W2(i),t=new THREE.Mesh(new THREE.BoxGeometry(1,.1,1),M(((i%N)+((i/N)|0))%2?th.f1:th.f2));t.position.set(x,-.05,z);t.receiveShadow=true;w.add(t)}
  const base=new THREE.Mesh(new THREE.BoxGeometry(N+.6,.3,N+.6),M(th.wall));base.position.y=-.25;w.add(base);
  const view=P?P.m:G.m;
@@ -265,6 +295,8 @@ let lastT=0;
 function loop(t){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;R3.t+=dt;resize();
  camA+=(camT-camA)*(1-Math.exp(-dt*6));const asp=R3.cam.aspect,dist=(asp<.85?17.5:asp<1.15?15:13.2)*N/10;
  R3.cam.position.set(Math.sin(camA)*dist*.62,dist*.92,Math.cos(camA)*dist*.62);R3.cam.lookAt(0,-.3,0);
+ if(R3.mx&&!RMo)R3.mx.forEach(m=>m.update(dt));
+ if(P&&R3.hero&&R3.hero.userData.ch){const c=R3.hero.userData.ch,A=c.userData.A,want=A&&(P.run&&!P.end?A.walk:A.idle);if(want&&want!==c.userData.cur){want.reset().fadeIn(.15).play();c.userData.cur&&c.userData.cur.fadeOut(.15);c.userData.cur=want}}
  Object.values(R3.dyn).forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*2.2;if(o.userData.flag)o.userData.flag.rotation.y=Math.sin(R3.t*3)*.25});
  if(P&&R3.hero){const [x,z]=W2(P.h);tmp.set(x,0,z);if(P.tp){R3.hero.position.copy(tmp);P.tp=0}R3.hero.position.lerp(tmp,1-Math.exp(-dt*18));R3.hero.rotation.y+=(P.dir-R3.hero.rotation.y)*(1-Math.exp(-dt*14));
   const b=R3.hero.userData.bump||0;R3.hero.position.y=b>0?Math.sin(b/.15*Math.PI)*.15:Math.abs(Math.sin(R3.t*8))*.03*(P.run?1:0);if(b>0)R3.hero.userData.bump=b-dt;

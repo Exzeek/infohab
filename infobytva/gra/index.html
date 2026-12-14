@@ -229,8 +229,8 @@ function render(){tools();scores();({setup,board,q:question,bet,betq,final}[G.ph
 
 function setup(){
   main.innerHTML=`<div class="setup"><div class="box">
-   <h1>Інфо-битва 3.0: 8 клас</h1>
-   <p>У базі <b>90 питань</b>: щоразу гра бере 30 з них, тож після «Нової гри» добірка інша. 6 категорій: 4 — ключові теми 7 класу, 2 — те, що вже пройшли у 8-му. Нові типи: <b>«Правда чи фейк»</b> і <b>«Розстав по порядку»</b>. Команди ходять по черзі: хто обрав клітинку — той і відповідає, натискаючи варіант просто на екрані. Помилилися — інші команди можуть <b>перехопити</b> питання за ½ балів.</p>
+   <h1>Інфо-битва</h1>
+   <p><b>${CATS.length} тем × 5 питань</b>: ${CATS.map(c=>esc(c.n)).join(" · ")}. Команди ходять по черзі: хто обрав клітинку — той і відповідає, натискаючи варіант просто на екрані. Помилилися — інші команди можуть <b>перехопити</b> питання за ½ балів.</p>
    <div class="legend">${Object.values(SPEC).map(s=>`<span><b>${s.ic}</b> ${s.nm}</span>`).join("")}<span><b>⚖️</b> Правда чи фейк</span><span><b>🔢</b> Розстав по порядку</span><span><b>½</b> Підказка 50/50 — раз на гру</span><span><b>🔥</b> 3 правильні поспіль = +100</span><span><b>🎰</b> Фінал зі ставками</span></div>
    <div><div class="hint" style="margin-bottom:8px">Скільки команд?</div><div class="teamsel">${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${G.n===k}">${k} команди</button>`).join("")}</div></div>
    <div class="names">${G.names.slice(0,G.n).map((nm,i)=>`<input id="tn${i}" value="${esc(nm)}" maxlength="18" aria-label="Назва команди ${i+1}" style="border-color:var(--t${i})">`).join("")}</div>

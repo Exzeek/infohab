@@ -12,6 +12,9 @@ body=body.replace('const PIC={','const PIC=window.IB_PIC||{',1)
 body=body.replace('<div class="brand">Інфо-битва 3.0 · 8 клас<small>Теми 7 класу + пройдене у 8-му · правда/фейк, порядок, перехоплення</small></div>',
   '<div class="brand"><span id="ibT">Інфо-битва</span><small id="ibS"></small></div>')
 body=body.replace('🏆 Переможці Інфо-битви 3.0','🏆 Переможці Інфо-битви')
+body=body.replace('<h1>Інфо-битва 3.0: 8 клас</h1>\n   <p>У базі <b>90 питань</b>: щоразу гра бере 30 з них, тож після «Нової гри» добірка інша. 6 категорій: 4 — ключові теми 7 класу, 2 — те, що вже пройшли у 8-му. Нові типи: <b>«Правда чи фейк»</b> і <b>«Розстав по порядку»</b>. Команди',
+  '<h1>Інфо-битва</h1>\n   <p><b>${CATS.length} тем × 5 питань</b>: ${CATS.map(c=>esc(c.n)).join(" · ")}. Команди',1)
+assert '<h1>Інфо-битва</h1>' in body
 a=body.index('<script>\nconst SH=');body=body[:a]+'<script>\nfunction IB_RUN(){\nconst SH='+body[a+len('<script>\nconst SH='):]
 z=body.rindex('render();\n</script>');body=body[:z]+'render();\n}\n</script>\n<script src="/infobytva/gra/loader.js"></script>'+body[z+len('render();\n</script>'):]
 head='''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

@@ -405,7 +405,7 @@ function hurtLine(q) { const P = S.p[q]; if (P.hp > 0 && P.hp <= 35 && !P.hurt) 
 /* у звичайному двобої — лише фрази без вежі й боса */
 function vicPhrase() { if (!VO || !VO.vic.length) return null; const ok = VO.vic.map((v, i) => i).filter(i => vzm() || !/веж|бос|поверх/i.test(VO.vic[i][0])), c = ok.filter(i => i !== LASTV), i = (c.length ? c : ok)[Math.floor(Math.random() * (c.length ? c : ok).length)]; if (i === undefined) return null; LASTV = i; return { i, t: VO.vic[i][0], p: VO.vic[i][1] } }
 function vicHtml(v) { return v ? `<p class="vic">«${esc(v.t)}»<small>у стилі ${esc(v.p)}</small></p>` : "" }
-function vicVoice(v) { if (v && !MUTE) setTimeout(() => S.st === "end" && voice(`/infodvobii/zvuk/diktor-v${String(v.i + 1).padStart(2, "0")}.mp3`), 1900) }
+function vicVoice(v) { if (v && !MUTE) setTimeout(() => S.st === "end" && voice(`/infodvobii/zvuk/diktor-v${String(v.i + 1).padStart(2, "0")}.mp3?k=1`), 1900) }
 
 /* ================= 3D ================= */
 let R = null, SC, CAM, F = [null, null], KEYS = [], SCR, FL = [], RING = [], BURST, CLOCK = new THREE.Clock(), shake = 0, hitstop = 0, LDR = null, MODELS = {};

@@ -393,7 +393,7 @@ function say(who, key, side, force) {
   if (!VO || !who) return; const L = VO.heroes[who] || VO.guard[who], txt = L && L[key]; if (!txt) return;
   const now = performance.now(); if (!force && now - VOT < 3200) return; VOT = now;
   const e = document.createElement("div"); e.className = "say " + (side ? "r" : "l"); e.textContent = `«${txt}»`; $("#fx").appendChild(e); setTimeout(() => e.remove(), 2300);
-  if (!MUTE) voice(`/infodvobii/zvuk/${who}-${key}.mp3`);
+  if (!MUTE) voice(`/infodvobii/zvuk/${who}-${key}.mp3?k=1`);
 }
 function hitLine(p, sup, cmb) {
   if (S.st !== "fight" || S.p[1 - p].hp <= 0) return;

@@ -337,7 +337,9 @@ var s=document.getElementById("dvanS"),g=document.getElementById("dvanGo"),open=
     </div>
   </section>
   <script>;(function(){if(!window.vzOpen)return;var v=document.querySelector("#vzan video");if(v&&(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))){v.removeAttribute("autoplay");v.pause();v.controls=true;v.parentNode.removeAttribute("href")}
-var s=document.getElementById("vzanS"),g=document.getElementById("vzanGo"),open=function(){s.hidden=true;g.hidden=false};if(vzOpen())open();else dvCountdown(document.getElementById("vzanT"),open,VZ_START)})();</script>
+/* після старту «Вежі» на головній лишається одне відео — анонс «Вежі»: блок Інфо-двобою і ролик у шапці прибираються */
+var solo=function(){["dvan","hvid"].forEach(function(id){var e=document.getElementById(id);if(!e)return;var x=e.querySelector("video");if(x){x.pause();x.removeAttribute("src")}e.remove()})};
+var s=document.getElementById("vzanS"),g=document.getElementById("vzanGo"),open=function(){s.hidden=true;g.hidden=false;solo()};if(vzOpen())open();else dvCountdown(document.getElementById("vzanT"),open,VZ_START)})();</script>
 
   <div class="doors">
   <div class="codebox" role="search">

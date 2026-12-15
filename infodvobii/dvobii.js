@@ -365,7 +365,7 @@ function sfx(k) {
 }
 (function () { const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊"; b.title = "Звук"; b.setAttribute("aria-label", "Звук увімкнено"); b.onclick = () => { MUTE = !MUTE; b.textContent = MUTE ? "🔇" : "🔊"; b.setAttribute("aria-label", MUTE ? "Звук вимкнено" : "Звук увімкнено"); if (MUTE) { const k = MUS.k; music(""); MUS.want = k; if (VSRC) try { VSRC.stop() } catch (e) { } } else if (S.on && MUS.want && MUS.want !== "peremoha") music(MUS.want) }; $(".tools").prepend(b) })();
 
-/* ---------- музика й голоси (свої мелодії й безкоштовна озвучка, файли в /infodvobii/muz/ і /infodvobii/zvuk/) ---------- */
+/* ---------- музика й голоси (мелодії Suno для арени, Вежі й перемоги, свій бос; безкоштовна озвучка; файли в /infodvobii/muz/ і /infodvobii/zvuk/) ---------- */
 const VO = window.DV_VO || null, VG = ["piksel", "kursor", "kesh", "bufer", "drajver", "faiervol", "protokol", "kompiliator", "server", "klaster"];
 const BUF = {}, MUS = { k: "", want: "", src: null, g: null, tok: 0 };
 let VSRC = null, VOT = -1e9, LASTV = -1;
@@ -376,7 +376,7 @@ function music(k) {
   if (MUS.src) { try { MUS.src.stop() } catch (e) { } MUS.src = null }
   MUS.k = k; const tok = ++MUS.tok; if (!k) return;
   const A = ac(); if (!A) return;
-  load(`/infodvobii/muz/${k}.mp3`).then(b => {
+  load(`/infodvobii/muz/${k}.mp3?v=2`).then(b => {
     if (!b || tok !== MUS.tok || MUTE) return;
     const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.loop = k !== "peremoha"; g.gain.value = VSRC ? .1 : .3;
     s.connect(g); g.connect(A.destination); s.start(); MUS.src = s; MUS.g = g; s.onended = () => { if (MUS.src === s) MUS.src = null };

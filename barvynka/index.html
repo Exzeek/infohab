@@ -134,7 +134,7 @@ header.top::-webkit-scrollbar{display:none}
 .space{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px}
 .space .side{display:grid;gap:8px;align-content:start}
 .space .pal{padding:0;grid-template-columns:repeat(5,1fr)}
-.spPlW{display:grid;gap:6px}#spPl button{flex:1 1 45%;font-size:13px}.spOffL{gap:8px}#spOff,#spRX,#spRY,#spTh{flex:1;min-width:0;accent-color:#7048e8}.spTurn{display:grid;gap:6px;margin-top:4px}.spTL{min-width:8.4em;white-space:nowrap}
+.spPlW{display:grid;gap:6px}#spPl button{flex:1 1 45%;font-size:13px}.spOffL{gap:8px}#spOff,#spRX,#spRY,#spTh,#spSz,#h3RX,#h3RY{flex:1;min-width:0;accent-color:#7048e8}.spTurn{display:grid;gap:6px;margin-top:4px}.spTL{min-width:8.4em;white-space:nowrap}
 .space .b.warn{background:#ffe3e3;color:#a61e4d;border-color:#ff8787;white-space:normal;line-height:1.2}
 #spSh button{flex:1 1 30%;font-size:13px}
 #sp3{width:100%;height:min(62dvh,560px);border-radius:16px;background:radial-gradient(circle at 50% 35%,#2b2f55,#11131f);touch-action:none;cursor:crosshair;overflow:hidden}
@@ -195,6 +195,18 @@ header.top::-webkit-scrollbar{display:none}
 }
 @media (max-width:560px){.logo b{font-size:16px}.logo svg{width:34px;height:34px}.modes button{padding:6px 8px;font-size:14px}.zoom output{display:none}}
 body.embed .home{display:none}
+
+/* режим завдань (?set=…): панель «Завдання» з kit.js праворуч або знизу */
+html.bv-task body{display:flex;flex-direction:column}
+html.bv-task .k-wrap{flex:1;min-height:0}
+html.bv-task .work.k-main{overflow:hidden;min-height:0}
+html.bv-task .k-top{padding:4px 10px;gap:8px;min-height:0}
+html.bv-task .k-top .home,html.bv-task .k-top .k-h1,html.bv-task .k-top>span.sub{display:none}
+html.bv-task .k-side{width:290px}
+html.bv-task .k-tasks b{color:var(--ink)}
+@media (max-width:1180px){html.bv-task .k-wrap{flex-direction:column}
+ html.bv-task .k-side{width:auto;border-left:0;border-top:1px solid var(--line)}
+ html.bv-task .k-side:not(.min){max-height:38dvh;overflow-y:auto}}
 </style>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <header class="top">
@@ -250,6 +262,7 @@ body.embed .home{display:none}
 <input type="file" id="fileIn" accept="image/*" hidden>
 <script src="core.js"></script>
 <script src="storinky.js"></script>
+<script src="zavdannia.js"></script>
 <script src="app.js"></script>
 <script src="/site/xp.js" defer></script>
 <script src="/site/gallery.js" defer></script>

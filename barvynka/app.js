@@ -35,7 +35,8 @@ const PAL=[["#e03131","червоний"],["#ff6b6b","світло-червон�
  ["#ff922b","мандариновий"],["#ffc078","персиковий"],["#8d5524","коричневий"],["#b07040","горіховий"],["#e0ac69","пісочний"],["#f1c27d","бежевий"],["#ffe0bd","тілесний"],["#5c3d2e","шоколадний"],
  ["#343a40","графітовий"],["#868e96","сірий"],["#ced4da","світло-сірий"],["#ffffff","білий"],["#1b1e28","чорний"],["#c9a227","золотий"],["#adb5bd","срібний"],["#e8d5b7","кремовий"]];
 const CNAME=Object.fromEntries(PAL);
-const TOOLS=[["fill","🪣","Заливка","F"],["brush","🖌️","Пензель","B"],["line","✒️","Контур","L"],["eraser","🧽","Гумка","E"],["picker","💧","Піпетка","I"],["sticker","⭐","Наліпки","S"],["hand","✋","Рука","H"]];
+const BUCKET="<svg viewBox=\"0 0 24 24\" style=\"width:1.25em;height:1.25em;vertical-align:-.25em\" aria-hidden=\"true\"><path d=\"M4.5 10.5l6-6 7.5 7.5-6 6a2.1 2.1 0 0 1-3 0l-4.5-4.5a2.1 2.1 0 0 1 0-3z\" fill=\"#ffd43b\" stroke=\"#5b3cc4\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M4 11h14\" stroke=\"#5b3cc4\" stroke-width=\"1.6\"/><path d=\"M19.5 14c1.6 2.1 2.2 3.2 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1 .6-2.1 2.2-4.2z\" fill=\"#4dabf7\"/></svg>";
+const TOOLS=[["fill",BUCKET,"Заливка","F"],["brush","🖌️","Пензель","B"],["line","✒️","Контур","L"],["eraser","🧽","Гумка","E"],["picker","💧","Піпетка","I"],["sticker","⭐","Наліпки","S"],["hand","✋","Рука","H"]];
 const BRUSHES=[["marker","Фломастер",1],["pencil","Олівець",.95],["water","Акварель",.9],["chalk","Пастель",1],["glitter","Блискітки",1],["rainbow","Веселка",1],["spray","Розпилювач",1],["smudge","Палець",1]];
 const SYMS=[["0","Вимк"],["m","↔"],["4","4"],["6","6✦"],["8","8✦"],["12","12✦"],["16","16✦"]];
 
@@ -636,7 +637,7 @@ $("#bUndo").onclick=doUndo;$("#bRedo").onclick=doRedo;$("#bZi").onclick=()=>zoom
 $("#bTheme").onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme=dark?"light":"dark";try{localStorage.setItem("bv-theme",document.documentElement.dataset.theme)}catch(e){}};
 $("#bHelp").onclick=()=>openDlg('<h3 id="dlgH">❔ Як користуватися Барвинкою</h3><ul class="help">'+
-  '<li><b>🪣 Заливка</b> — торкнись ділянки, і вона заллється обраною фарбою. Лінії завжди лишаються зверху.</li>'+
+  '<li><b>'+BUCKET+' Заливка</b> — торкнись ділянки, і вона заллється обраною фарбою. Лінії завжди лишаються зверху.</li>'+
   '<li><b>Фарби</b>: акварель розтікається, олівець лягає штрихами, об\'ємна робить опуклість, метал блищить, а горошок, смужки й зірочки — це візерунки.</li>'+
   '<li><b>🖌️ Пензель</b> з галочкою «Не виходити за лінії» малює лише в тій ділянці, з якої почав.</li>'+
   '<li><b>Два пальці</b> — збільшити, зменшити й посунути аркуш. <b>Тап двома пальцями</b> — скасувати, <b>трьома</b> — повторити.</li>'+
@@ -775,13 +776,17 @@ async function animVideo(btn){const c=$("#anC");const types=["video/mp4;codecs=a
   await new Promise(r=>setTimeout(r,4000));rec.stop();await done;download(new Blob(ch,{type:type.split(";")[0]}),"geroi-ruh."+(type.includes("mp4")?"mp4":"webm"));btn.disabled=false;btn.textContent="⏺ Зберегти відео";say("Відео з героєм збережено!","ok")}
 
 /* ---------- простір 3D: малюємо об'ємними лініями ---------- */
+const PLI={front:"<svg viewBox=\"0 0 20 20\" style=\"width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:4px\" aria-hidden=\"true\"><path d=\"M4 3h12v14H4z\" fill=\"currentColor\" fill-opacity=\".25\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>",floor:"<svg viewBox=\"0 0 20 20\" style=\"width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:4px\" aria-hidden=\"true\"><path d=\"M6 6h12l-4 8H2z\" fill=\"currentColor\" fill-opacity=\".25\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>",wall:"<svg viewBox=\"0 0 20 20\" style=\"width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:4px\" aria-hidden=\"true\"><path d=\"M7 2l6 3v13l-6-3z\" fill=\"currentColor\" fill-opacity=\".25\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>"};
 let sp=null;
 async function openSpace(){setMode("space");
   openDlg('<h3 id="dlgH">🧊 Простір 3D</h3><div class="space"><div id="sp3" role="img" aria-label="Тривимірний простір для малювання"></div><div class="side">'+
-    '<div class="seg"><button data-sm="draw" aria-pressed="true">✏️ Лінія</button><button data-sm="shape" aria-pressed="false">🧱 Фігура</button><button data-sm="turn" aria-pressed="false">🔄 Крутити</button></div>'+
-    '<div class="seg"><button data-sm="paint" aria-pressed="false">🪣 Фарба</button><button data-sm="erase" aria-pressed="false">🧽 Гумка</button></div>'+
+    '<div class="seg"><button data-sm="draw" aria-pressed="true">✏️ Лінія</button><button data-sm="shape" aria-pressed="false">🧱 Фігура</button></div>'+
+    '<div class="seg"><button data-sm="paint" aria-pressed="false">'+BUCKET+' Фарба</button><button data-sm="erase" aria-pressed="false">🧽 Гумка</button></div>'+
+    '<div class="spTurn"><div class="note" style="margin:0">Повернути сцену</div>'+
+    '<label class="tg spOffL"><span class="spTL">↕ Вгору · вниз</span><input type="range" id="spRX" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вгору чи вниз"></label>'+
+    '<label class="tg spOffL"><span class="spTL">↔ Вліво · вправо</span><input type="range" id="spRY" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вліво чи вправо"></label></div>'+
     '<div class="seg" id="spSh" style="display:none">'+[["sphere","⚪ Куля"],["box","🟦 Кубик"],["cone","🔺 Конус"],["cyl","🥫 Циліндр"],["torus","🍩 Бублик"]].map((x,i)=>'<button data-sh="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
-    '<div id="spPlW" class="spPlW"><div class="note" style="margin:0">Де малювати</div><div class="seg" id="spPl">'+[["front","▭ Перед"],["floor","⬜ Підлога"],["wall","▯ Збоку"],["surf","🔵 На фігурі"]].map((x,i)=>'<button data-pl="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
+    '<div id="spPlW" class="spPlW"><div class="note" style="margin:0">Де малювати</div><div class="seg" id="spPl">'+[["front",PLI.front+"Перед"],["floor",PLI.floor+"Підлога"],["wall",PLI.wall+"Збоку"],["surf","🔵 На фігурі"]].map((x,i)=>'<button data-pl="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
     '<label class="tg spOffL" id="spOffL">Ближче · далі <input type="range" id="spOff" min="-0.8" max="0.8" step="0.05" value="0" aria-label="Посунути площину ближче чи далі"></label>'+
     '<button class="b" data-sa="look">🎯 Глянути прямо</button></div>'+
     '<div class="note" style="margin:0">Колір</div><div class="pal">'+["#e03131","#f59f00","#fcc419","#40c057","#4dabf7","#7048e8","#f06595","#ffffff","#8d5524","#1b1e28"].map((c,i)=>'<button class="sw" data-sc="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(i===4)+'"></button>').join("")+'</div>'+
@@ -846,7 +851,7 @@ async function openSpace(){setMode("space");
     im.onerror=()=>{say("Цю картинку не вдалося відкрити. Спробуй PNG чи JPG.","tip");res(false)};im.src=src});
   me.addModel=async(buf,name)=>{try{const L=await loadGLTF(),gl=await new Promise((ok,no)=>new L.GLTFLoader().parse(buf,"",ok,no));const o=gl.scene||gl.scenes[0];fit(o,1);const grp=new T.Group();grp.add(o);grp.userData={model:1,col:"#ffffff",name:name||"Модель"};place(grp);grp.rotation.set(0,0,0);addO(grp);added(grp);return true}
     catch(e){say("Цю 3D-модель не вдалося відкрити. Потрібен файл .glb.","tip");return false}};
-  box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);me.tr=null;if(me.mode==="turn"){drag=[e.clientX,e.clientY];me.drag=true;return}
+  box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);me.tr=null;
     if(me.mode==="paint"||me.mode==="erase"){const o=pick(e);if(!o){say(me.mode==="paint"?"Торкнись деталі, яку хочеш перефарбувати.":"Торкнись деталі, яку хочеш прибрати.","tip");return}
       if(me.mode==="paint"){const ms=mats(o);if(!ms.length){say("Картинку чи модель з файлу фарба не перефарбовує.","tip");return}rec({t:"paint",o,prev:ms.map(m=>[m,m.color.getHex()]),pc:o.userData.col,nc:me.col});ms.forEach(m=>m.color.set(me.col));o.userData.col=me.col;sfx("pop")}
       else{delO(o);rec({t:"del",o});sfx("undo")}return}
@@ -859,13 +864,18 @@ async function openSpace(){setMode("space");
   box.addEventListener("wheel",e=>{e.preventDefault();cam.position.z=Math.max(1,Math.min(6,cam.position.z*(e.deltaY>0?1.08:.93)))},{passive:false});
   const fl=$("#spFl");if(fl)fl.onchange=()=>{floor.visible=fl.checked;grid.visible=!fl.checked};
   const off=$("#spOff");if(off)off.oninput=()=>{me.off=+off.value;helper()};
+  const sRX=$("#spRX"),sRY=$("#spRY"),D=Math.PI/180;
+  if(sRX)sRX.oninput=()=>{me.tr=null;me.rx=+sRX.value*D;const rt=$("#spRot");if(rt)rt.checked=false};
+  if(sRY)sRY.oninput=()=>{me.tr=null;me.ry=+sRY.value*D;const rt=$("#spRot");if(rt)rt.checked=false};
+  const wrapDeg=v=>{v=(v/D)%360;if(v>180)v-=360;if(v<-180)v+=360;return Math.round(v)};
+  me.syncTurn=()=>{const a=document.activeElement;if(sRX&&a!==sRX){const v=wrapDeg(me.rx);if(+sRX.value!==v)sRX.value=v}if(sRY&&a!==sRY){const v=wrapDeg(me.ry);if(+sRY.value!==v)sRY.value=v}};
   const fi=$("#spFile");if(fi)fi.onchange=async()=>{const f=fi.files&&fi.files[0];fi.value="";if(!f)return;if(f.size>25e6){say("Файл завеликий. Візьми менший за 25 МБ.","tip");return}
     const nm=f.name.replace(/\.[^.]+$/,"");if(/\.(glb|gltf)$/i.test(f.name)){if(/\.gltf$/i.test(f.name)){say("Потрібен один файл .glb (у .gltf текстури лежать окремо).","tip");return}if(await me.addModel(await f.arrayBuffer(),nm))say("Модель на місці. «🔄 Крутити» дасть роздивитися її.","ok",2600)}
     else{const u=URL.createObjectURL(f);if(await me.addImage(u,nm))say("Картинка на місці. На ній можна малювати: «Де малювати» → «🔵 На фігурі».","ok",3200);setTimeout(()=>URL.revokeObjectURL(u),4000)}};
   me.setPl=k=>{me.pl=k;me.off=0;if(off)off.value="0";$$("[data-pl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pl===k));helper();if(k!=="surf")look();else say("Тепер лінії й фігури ляжуть прямо на поверхню.","tip",2200)};
   me.helper=helper;me.look=look;helper();updH();
   const loop=()=>{if(me.stop)return;if(me.tr){me.rx+=(me.tr.rx-me.rx)*.16;me.ry+=(me.tr.ry-me.ry)*.16;if(Math.abs(me.tr.rx-me.rx)+Math.abs(me.tr.ry-me.ry)<.002){me.rx=me.tr.rx;me.ry=me.tr.ry;me.tr=null}}
-    else if(!me.drag&&$("#spRot")&&$("#spRot").checked)me.ry+=.008;g.rotation.set(me.rx,me.ry,0);hg.rotation.copy(g.rotation);{const w=box.clientWidth,h=box.clientHeight;if(w&&h&&(w!==me.bw||h!==me.bh)){me.bw=w;me.bh=h;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);sp.build=build;sp.shape=shape}
+    else if(!me.drag&&$("#spRot")&&$("#spRot").checked)me.ry+=.008;g.rotation.set(me.rx,me.ry,0);hg.rotation.copy(g.rotation);if(me.syncTurn)me.syncTurn();{const w=box.clientWidth,h=box.clientHeight;if(w&&h&&(w!==me.bw||h!==me.bh)){me.bw=w;me.bh=h;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);sp.build=build;sp.shape=shape}
 /* GLTFLoader із бібліотеки сайту: він чекає модуль «three», тож підставляємо ту саму адресу, звідки завантажено рушій */
 async function loadGLTF(){if(loadGLTF.m)return loadGLTF.m;await loadThree();const base=(window.SKR&&SKR.href)?SKR.href(""):"";
   const src=await (await fetch(base+"/site/vendor/three-gltf.js")).text(),tu=new URL(loadThree.u,location.href).href;

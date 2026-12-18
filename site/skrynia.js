@@ -41,6 +41,7 @@ function fit(img,max){var w=img.naturalWidth||img.width,h=img.naturalHeight||img
 function thumbOf(c){var k=Math.min(1,256/Math.max(c.width,c.height)),t=cvOf(c.width*k,c.height*k);t.getContext("2d").drawImage(c,0,0,t.width,t.height);return t.toDataURL("image/png")}
 /* підготовка файлу за видом: герой і предмет — PNG з прозорістю, обрізаний; фон — JPEG до 1920 px */
 function prepare(src,kind,clean){return loadImg(src).then(function(img){var c=fit(img,MAX[kind]||1024);
+ if(kind==="bg"){var f=cvOf(c.width,c.height),fx=f.getContext("2d");fx.fillStyle="#fff";fx.fillRect(0,0,f.width,f.height);fx.drawImage(c,0,0);c=f} /* прозоре в JPEG стало б чорним */
  if(kind!=="bg"){if(clean)clearWhite(c);var t=trim(c);if(!t)throw new Error("empty");c=t}
  return(kind==="bg"?blobOf(c,"image/jpeg",.86):blobOf(c,"image/png")).then(function(b){return{blob:b,w:c.width,h:c.height,thumb:thumbOf(c)}})})}
 var asked=0;function persist(){if(asked)return;asked=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
@@ -91,16 +92,17 @@ SKR.pick=function(o){o=o||{};var kinds=(o.kinds||Object.keys(KINDS)).filter(func
   d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});draw()},close:res})})};
 /* ---------- «Покласти в скриню» ---------- */
 SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filter(function(k){return KINDS[k]}),cur=o.kind&&KINDS[o.kind]?o.kind:kinds[0];return new Promise(function(res){
- loadImg(o.img).then(function(im){var src=im instanceof HTMLCanvasElement?im.toDataURL("image/png"):im.src;
+ var imgOf=function(k){return(o.imgs&&o.imgs[k])||o.img},srcOf=function(im){return im instanceof HTMLCanvasElement?im.toDataURL("image/png"):im.src};
+ loadImg(o.img).then(function(im){var src=srcOf(im);
   dlg("🎒 Покласти в скриню",'<img class="skr-prev" src="'+src+'" alt="Мій малюнок">'+(kinds.length>1?'<div class="skr-kinds">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'"><i>'+KINDS[k].e+"</i>"+KINDS[k].n+"</button>"}).join("")+"</div>":"")+
    '<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||"")+'" placeholder="Наприклад: Кіт Мурчик">'+
    (o.clean!==false?'<label class="skr-lab" id="skrCl"><input type="checkbox" id="skrC" checked> Прибрати білий фон навколо</label>':"")+
    '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудію 3D, Барвинку й на сторінці «Моя скриня». Усе зберігається лише в цьому браузері.</p>',
-   {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.style.display=cur==="bg"?"none":"";if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
+   {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.style.display=cur==="bg"?"none":"";if(o.imgs){var pv=d.querySelector(".skr-prev");loadImg(imgOf(cur)).then(function(m){if(pv)pv.src=srcOf(m)},function(){})}if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
     nm.oninput=function(){delete nm.dataset.auto};
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
     d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;var c=d.querySelector("#skrC");
-     SKR.put({kind:cur,name:nm.value,from:o.from,img:o.img,clean:cur!=="bg"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
+     SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),clean:cur!=="bg"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
 /* ---------- позначка «Зроблено на urokinfo.com.ua» ---------- */
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
 SKR.stamp=function(img,env){return loadImg(img).then(function(im){var w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);

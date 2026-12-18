@@ -2,7 +2,7 @@ name: Тимчасово — запис демо-роликів
 on:
   push:
     branches: [claude/novynky-karusel]
-    paths: [tools/demo_rec*.js, .github/workflows/demo-rec-tmp.yml]
+    paths: [.github/tmp/shot.js]
 permissions:
   contents: write
 jobs:
@@ -15,9 +15,9 @@ jobs:
         with: { node-version: 20 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: (python3 -m http.server 8880 >/dev/null 2>&1 &) && sleep 2
-      - run: node tools/demo_rec.js barvynka prostir3d fizlab hralab istoriialab kodstudiia 2>&1 | tee log.txt || true
+      - run: node .github/tmp/shot.js 2>&1 | tee log.txt || true
       - name: Покласти сирі записи в гілку
         run: |
-          mkdir -p demo-raw && cp raw/*.webm raw/*.png log.txt demo-raw/ 2>/dev/null || true
+          mkdir -p demo-raw && cp log.txt demo-raw/shots/ 2>/dev/null || true
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add demo-raw && git commit -m "demo-raw: сирі записи" && git push

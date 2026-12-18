@@ -135,7 +135,7 @@ function regionMask(A,ids,out){const set=new Uint8Array(A.count+1);for(const id 
 function toLineAlpha(rgba,W,H,mode,detail){const N=W*H,lum=new Float32Array(N);
   for(let i=0,k=0;i<N;i++,k+=4){const a=rgba[k+3]/255;lum[i]=(rgba[k]*.299+rgba[k+1]*.587+rgba[k+2]*.114)*a+255*(1-a)}
   const out=new Uint8Array(N);
-  if(mode!=="photo"){for(let i=0;i<N;i++){const v=255-lum[i];out[i]=v<60?0:v>170?255:Math.round((v-60)/110*255)}return out}
+  if(mode!=="photo"){for(let i=0;i<N;i++){const v=255-lum[i];out[i]=v<70?0:v>140?255:Math.round((v-70)/70*255)}return out}
   /* легке розмиття, щоб не ловити шум */
   const bl=new Float32Array(N),tmp=new Float32Array(N),R=2;
   for(let y=0;y<H;y++){let s=0;for(let x=-R;x<=R;x++)s+=lum[y*W+Math.min(W-1,Math.max(0,x))];
@@ -156,6 +156,73 @@ function toLineAlpha(rgba,W,H,mode,detail){const N=W*H,lum=new Float32Array(N);
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;const m=Math.max(out[i-1],out[i+1],out[i-W],out[i+W]);if(m>th[i])th[i]=Math.round(m*.9)}
   return th}
 
-const api={rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
+/* найглибша точка кожної ділянки: там ставимо число */
+function poles(A){const n=A.regions.length,best=new Int32Array(n).fill(-1),bd=new Uint8Array(n),L=A.label,D=A.dist;
+  for(let i=0;i<L.length;i++){const l=L[i];if(l&&D[i]>bd[l]){bd[l]=D[i];best[l]=i}}return{idx:best,d:bd}}
+/* сусідні ділянки (через спільну межу) */
+function neighbours(A){const n=A.regions.length,adj=Array.from({length:n},()=>new Set()),L=A.label,W=A.W,H=A.H,R=3;
+  for(let y=0;y<H;y+=1)for(let x=0;x<W-R;x+=1){const a=L[y*W+x],b=L[y*W+x+R];if(a&&b&&a!==b){adj[a].add(b);adj[b].add(a)}}
+  for(let y=0;y<H-R;y+=1)for(let x=0;x<W;x+=1){const a=L[y*W+x],b=L[(y+R)*W+x];if(a&&b&&a!==b){adj[a].add(b);adj[b].add(a)}}
+  return adj}
+/* «За номерами»: кожній ділянці свій номер кольору, сусіди різного кольору */
+const NUM_PAL=[["#4dabf7","блакитний"],["#fcc419","жовтий"],["#40c057","зелений"],["#ff6b6b","червоний"],["#9775fa","фіолетовий"],["#ff922b","помаранчевий"],["#f06595","рожевий"],["#8d5524","коричневий"],["#66d9e8","бірюзовий"],["#c0eb75","салатовий"]];
+function numberPlan(A,opt){opt=opt||{};const minD=opt.minD||9,P=poles(A),adj=neighbours(A),seed=opt.seed||1;
+  const ids=A.regions.map((r,i)=>i).filter(i=>i&&i!==A.bg&&P.d[i]>=minD).sort((a,b)=>A.regions[b].area-A.regions[a].area);
+  const col=new Int16Array(A.regions.length).fill(-1),use=new Array(NUM_PAL.length).fill(0);
+  if(A.bg&&P.d[A.bg]>=minD)col[A.bg]=-2;
+  for(const id of ids){const ban=new Set();adj[id].forEach(nb=>{if(col[nb]>=0)ban.add(col[nb])});
+    let best=-1,bs=1e9;for(let k=0;k<NUM_PAL.length;k++){if(ban.has(k))continue;const sc=use[k]*3+((k*7+id*13+seed)%5);if(sc<bs){bs=sc;best=k}}
+    if(best<0)best=(id+seed)%NUM_PAL.length;col[id]=best;use[best]++}
+  const usedK=[...new Set(ids.map(i=>col[i]))].sort((a,b)=>a-b),map={};usedK.forEach((k,i)=>map[k]=i);
+  const legend=usedK.map(k=>({hex:NUM_PAL[k][0],name:NUM_PAL[k][1]}));
+  const cells=ids.map(id=>{const i=P.idx[id];return{l:id,ci:map[col[id]],x:i%A.W,y:(i/A.W)|0,d:P.d[id]}});
+  return{legend,cells}}
+/* «Об'ємний герой»: маска → надута 3D-сітка (спереду й ззаду) */
+function inflate(mask,w,h,opt){opt=opt||{};const k=opt.k||.75,N=w*h,inside=new Uint8Array(N);for(let i=0;i<N;i++)inside[i]=mask[i]>127?1:0;
+  const d=new Float32Array(N).fill(1e9);for(let i=0;i<N;i++)if(!inside[i])d[i]=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!d[i])continue;let v=d[i];
+    if(x>0)v=Math.min(v,d[i-1]+1);if(y>0){v=Math.min(v,d[i-w]+1);if(x>0)v=Math.min(v,d[i-w-1]+1.414);if(x<w-1)v=Math.min(v,d[i-w+1]+1.414)}d[i]=x===0||y===0||x===w-1||y===h-1?Math.min(v,1):v}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!d[i])continue;let v=d[i];
+    if(x<w-1)v=Math.min(v,d[i+1]+1);if(y<h-1){v=Math.min(v,d[i+w]+1);if(x<w-1)v=Math.min(v,d[i+w+1]+1.414);if(x>0)v=Math.min(v,d[i+w-1]+1.414)}d[i]=v}
+  let R=0;for(let i=0;i<N;i++)if(d[i]>R)R=d[i];if(!R)return null;
+  /* вершини: клітинки всередині й поруч із ними (край — висота 0) */
+  const vid=new Int32Array(N).fill(-1),pos=[],uv=[],hh=[];let nv=0;const S=Math.max(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let near=inside[i];
+    if(!near)for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&inside[Y*w+X]){near=1;break}}
+    if(!near)continue;const dd=inside[i]?Math.min(d[i],R):0,z=Math.sqrt(Math.max(0,dd*(2*R-dd)))*k;
+    vid[i]=nv++;pos.push((x+.5-w/2)/S,-(y+.5-h/2)/S,z/S);uv.push((x+.5)/w,(y+.5)/h);hh.push(z/S)}
+  const front=[];for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const a=vid[y*w+x],b=vid[y*w+x+1],c=vid[(y+1)*w+x],e=vid[(y+1)*w+x+1];
+    const n=(a>=0)+(b>=0)+(c>=0)+(e>=0);if(n===4){front.push(a,c,b,b,c,e)}else if(n===3){const q=[a,b,e,c].filter(v=>v>=0);
+      /* порядок проти годинникової стрілки, як у квадрата a-c-e-b */
+      const ord=[a,c,e,b].filter(v=>v>=0);front.push(ord[0],ord[1],ord[2])}}
+  /* задня сторона: ті самі точки з -z, обернений порядок */
+  const P=new Float32Array(nv*6),U=new Float32Array(nv*4);
+  for(let v=0;v<nv;v++){P[v*3]=pos[v*3];P[v*3+1]=pos[v*3+1];P[v*3+2]=pos[v*3+2];P[(nv+v)*3]=pos[v*3];P[(nv+v)*3+1]=pos[v*3+1];P[(nv+v)*3+2]=-pos[v*3+2];
+    U[v*2]=uv[v*2];U[v*2+1]=uv[v*2+1];U[(nv+v)*2]=uv[v*2];U[(nv+v)*2+1]=uv[v*2+1]}
+  const I=new Uint32Array(front.length*2);for(let t=0;t<front.length;t+=3){I[t]=front[t];I[t+1]=front[t+1];I[t+2]=front[t+2];
+    const o=front.length+t;I[o]=front[t]+nv;I[o+1]=front[t+2]+nv;I[o+2]=front[t+1]+nv}
+  return{pos:P,uv:U,idx:I,verts:nv*2,tris:I.length/3,depth:R*k/S}}
+/* нормалі для сітки (потрібні для GLB) */
+function normals(P,I){const N=new Float32Array(P.length);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
+  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const o of[a,b,c]){N[o]+=nx;N[o+1]+=ny;N[o+2]+=nz}}
+  for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N}
+/* мінімальний запис GLB: одна сітка з текстурою PNG */
+function glb(m,png,name){const Nn=normals(m.pos,m.idx),parts=[],views=[];let off=0;
+  const push=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);views.push({buffer:0,byteOffset:off,byteLength:b.length,...(target?{target}:{})});parts.push(b);off+=b.length;const pad=(4-off%4)%4;if(pad){parts.push(new Uint8Array(pad));off+=pad}return views.length-1};
+  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<m.pos.length;i+=3)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],m.pos[i+j]);mx[j]=Math.max(mx[j],m.pos[i+j])}
+  const vp=push(m.pos,34962),vn=push(Nn,34962),vu=push(m.uv,34962),vi=push(m.idx,34963),vimg=push(png);
+  const n=m.pos.length/3,json={asset:{version:"2.0",generator:"Барвинка · urokinfo.com.ua"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:name||"Герой"}],
+    meshes:[{name:name||"Герой",primitives:[{attributes:{POSITION:0,NORMAL:1,TEXCOORD_0:2},indices:3,material:0}]}],
+    materials:[{name:"Фарба",pbrMetallicRoughness:{baseColorTexture:{index:0},metallicFactor:0,roughnessFactor:.65},alphaMode:"MASK",alphaCutoff:.5}],
+    textures:[{sampler:0,source:0}],samplers:[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}],images:[{bufferView:vimg,mimeType:"image/png"}],
+    accessors:[{bufferView:vp,componentType:5126,count:n,type:"VEC3",min:mn,max:mx},{bufferView:vn,componentType:5126,count:n,type:"VEC3"},{bufferView:vu,componentType:5126,count:n,type:"VEC2"},{bufferView:vi,componentType:5125,count:m.idx.length,type:"SCALAR"}],
+    bufferViews:views,buffers:[{byteLength:off}]};
+  let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;if(jp){const t=new Uint8Array(js.length+jp);t.set(js);t.fill(32,js.length);js=t}
+  const total=12+8+js.length+8+off,out=new Uint8Array(total),dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
+  let p=20+js.length;dv.setUint32(p,off,true);dv.setUint32(p+4,0x004E4942,true);p+=8;for(const b of parts){out.set(b,p);p+=b.length}return out}
+
+const api={poles,neighbours,numberPlan,NUM_PAL,inflate,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BVCore=api;
 })(typeof window!=="undefined"?window:globalThis);

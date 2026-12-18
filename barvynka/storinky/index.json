@@ -1,3 +1,214 @@
 {
-  "pages": []
+ "pages": [
+  {
+   "file": "khvostata/01.png",
+   "thumb": "khvostata/01-m.png",
+   "t": "Хвостата команда",
+   "cat": "team",
+   "lv": 3
+  },
+  {
+   "file": "khvostata/02.png",
+   "thumb": "khvostata/02-m.png",
+   "t": "Знайомся: Бублик",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/03.png",
+   "thumb": "khvostata/03-m.png",
+   "t": "Знайомся: Соня",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/04.png",
+   "thumb": "khvostata/04-m.png",
+   "t": "Знайомся: Тарас",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/05.png",
+   "thumb": "khvostata/05-m.png",
+   "t": "Знайомся: Лора",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/06.png",
+   "thumb": "khvostata/06-m.png",
+   "t": "Знайомся: Мишко",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/07.png",
+   "thumb": "khvostata/07-m.png",
+   "t": "Знайомся: Зірка",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/08.png",
+   "thumb": "khvostata/08-m.png",
+   "t": "Знайомся: Кузя",
+   "cat": "team",
+   "lv": 1
+  },
+  {
+   "file": "khvostata/09.png",
+   "thumb": "khvostata/09-m.png",
+   "t": "Бублик мчить на виклик!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/10.png",
+   "thumb": "khvostata/10-m.png",
+   "t": "Злізай, кошеня!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/11.png",
+   "thumb": "khvostata/11-m.png",
+   "t": "Соня поспішає до хворих",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/12.png",
+   "thumb": "khvostata/12-m.png",
+   "t": "Не плач, зайчику!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/13.png",
+   "thumb": "khvostata/13-m.png",
+   "t": "Тарас розчищає дорогу",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/14.png",
+   "thumb": "khvostata/14-m.png",
+   "t": "Будуємо разом!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/15.png",
+   "thumb": "khvostata/15-m.png",
+   "t": "Лора летить над хмарами",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/16.png",
+   "thumb": "khvostata/16-m.png",
+   "t": "Повітряні кульки",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/17.png",
+   "thumb": "khvostata/17-m.png",
+   "t": "Мишко на варті моря",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/18.png",
+   "thumb": "khvostata/18-m.png",
+   "t": "Каченята, сюди!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/19.png",
+   "thumb": "khvostata/19-m.png",
+   "t": "Зірка в засніжених горах",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/20.png",
+   "thumb": "khvostata/20-m.png",
+   "t": "Ліпимо сніговика",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/21.png",
+   "thumb": "khvostata/21-m.png",
+   "t": "Кузя запускає дрон",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/22.png",
+   "thumb": "khvostata/22-m.png",
+   "t": "Чиї це сліди?",
+   "cat": "team",
+   "lv": 3
+  },
+  {
+   "file": "khvostata/23.png",
+   "thumb": "khvostata/23-m.png",
+   "t": "Штаб Хвостатої команди",
+   "cat": "team",
+   "lv": 3
+  },
+  {
+   "file": "khvostata/24.png",
+   "thumb": "khvostata/24-m.png",
+   "t": "З Новим роком!",
+   "cat": "team",
+   "lv": 3
+  },
+  {
+   "file": "khvostata/25.png",
+   "thumb": "khvostata/25-m.png",
+   "t": "Свято команди!",
+   "cat": "team",
+   "lv": 3
+  },
+  {
+   "file": "khvostata/26.png",
+   "thumb": "khvostata/26-m.png",
+   "t": "Солодких снів!",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/27.png",
+   "thumb": "khvostata/27-m.png",
+   "t": "Садимо зелень",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/28.png",
+   "thumb": "khvostata/28-m.png",
+   "t": "Гра у м’яч",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/29.png",
+   "thumb": "khvostata/29-m.png",
+   "t": "Веселка після дощу",
+   "cat": "team",
+   "lv": 2
+  },
+  {
+   "file": "khvostata/30.png",
+   "thumb": "khvostata/30-m.png",
+   "t": "Знайди 7 кісточок",
+   "cat": "team",
+   "lv": 3
+  }
+ ]
 }

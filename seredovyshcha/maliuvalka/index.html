@@ -71,7 +71,8 @@ $("#bUndo").onclick=()=>{if(!U.length){KIT.toast("Немає що скасову
 $("#bRedo").onclick=()=>{if(!R.length)return;U.push(cx.getImageData(0,0,800,500));cx.putImageData(R.pop(),0,0);save()};
 $("#bNew").onclick=()=>{if(!confirm("Почати новий чистий аркуш?"))return;push();blank();L.newDone=1;save()};
 $("#bSave").onclick=()=>{const g=KIT.load(null)||{};const G=JSON.parse(localStorage.getItem("mv-gal")||"[]");G.unshift(cv.toDataURL("image/png"));try{localStorage.setItem("mv-gal",JSON.stringify(G.slice(0,6)))}catch(e){}
- L.saved++;save();const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="малюнок.png";KIT.toast("Малюнок збережено!");if(confirm("Малюнок збережено в Малювалці. Завантажити його ще й на комп'ютер?"))a.click()};
+ L.saved++;save();const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="малюнок.png";KIT.toast("Малюнок збережено!");if(confirm("Малюнок збережено в Малювалці. Завантажити його ще й на комп'ютер?"))a.click();
+ if(window.SKR&&SKR.next)SKR.next({env:"maliuvalka",text:"Малюнок збережено. Хочеш дати йому нове життя?",items:["film","game","space"],put(){$("#bSkr").click()}})};
 $("#bOpen").onclick=()=>{const G=JSON.parse(localStorage.getItem("mv-gal")||"[]");$("#dlgBox").innerHTML=`<h3>📂 Мої малюнки</h3>${G.length?`<div class="gal">${G.map((s,i)=>`<img src="${s}" data-g="${i}" alt="Малюнок ${i+1}">`).join("")}</div>`:"<p>Ще немає збережених малюнків.</p>"}<p><button class="btn ghost" id="dX">Закрити</button></p>`;$("#dlg").classList.add("on")};
 $("#dlg").onclick=e=>{if(e.target.id==="dlg"||e.target.id==="dX")$("#dlg").classList.remove("on");const g=e.target.dataset&&e.target.dataset.g;if(g!=null){const im=new Image();im.onload=()=>{push();cx.drawImage(im,0,0);L.opened=1;save()};im.src=JSON.parse(localStorage.getItem("mv-gal")||"[]")[+g];$("#dlg").classList.remove("on")}};
 /* ---------- малювання ---------- */
@@ -126,7 +127,7 @@ const PTS={roof:[340,160],wall:[350,350],win:[285,270],door:[400,340],sun:[660,1
 function px(k){const[x,y]=PTS[k],d=cx.getImageData(x,y,1,1).data;return[d[0],d[1],d[2]]}
 const isCol=(k,c)=>{const p=px(k),h=hex(c);return Math.abs(p[0]-h[0])+Math.abs(p[1]-h[1])+Math.abs(p[2]-h[2])<40};
 const notWhite=k=>{const p=px(k);return p[0]+p[1]+p[2]<720};
-$("#bSkr").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}SKR.putDialog({img:cv.toDataURL("image/png"),from:"maliuvalka",kinds:["hero","item","bg"]})};
+$("#bSkr").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}SKR.putDialog({img:cv.toDataURL("image/png"),from:"maliuvalka",kinds:["hero","item","bg"]}).then(id=>{if(id&&SKR.next)SKR.next({env:"maliuvalka",force:1,text:"Робота в скрині. Куди її візьмемо?",items:["film","game","space"]})})};
 $("#bShare").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}SKR.shareDialog({img:cv.toDataURL("image/png"),name:"Мій малюнок",env:"maliuvalka",url:location.origin+"/seredovyshcha/maliuvalka/"})};
 function save(){const s=KIT.load(null)||{};KIT.store({L,img:cv.toDataURL("image/png")});KIT.refresh()}
 function freshL(){return{brush:0,lines:0,shapes:{},fills:0,stamps:{},magic:{},texts:[],eraser:0,undo:0,saved:0,colors:{},leak:0,undoAfterLeak:0}}

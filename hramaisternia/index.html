@@ -104,7 +104,7 @@ input.t{flex:1}
   <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🧭 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="quiz">🧙 Квест-вікторина (12×12)</option><option value="empty">⬜ Порожнє поле</option></select></div>
   <div class="tools" id="tools" role="toolbar" aria-label="Об'єкти" style="margin-top:8px"></div>
   <div class="grid" id="grid" role="grid" aria-label="Поле гри"></div>
-  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="sz" aria-label="Розмір поля"><option value="10">10×10</option><option value="12">12×12</option></select><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button></span></div>
+  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="sz" aria-label="Розмір поля"><option value="10">10×10</option><option value="12">12×12</option></select><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button><button class="btn" id="myHero" type="button" title="Свій герой зі скрині">🎒 Мій герой</button></span></div>
  </div>
  <div class="pan" id="pRu"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div>
   <div class="row" style="margin-top:6px"><label class="w" for="lives" style="font-size:14px">❤️ Життів на старті</label><select id="lives"><option>1</option><option selected>3</option><option>5</option></select><span class="tag" id="genre"></span></div></div>
@@ -135,6 +135,7 @@ input.t{flex:1}
  <ol class="steps" id="steps" style="margin-top:10px"><li data-s="h">Постав героя 🙂 і мету: фініш 🏁 або монети 🪙</li><li data-s="o">Додай перешкоди: стіни 🧱, шипи 🔺, ворогів 👾, двері 🚪 з ключем 🔑, телепорти 🌀, персонажів 🧙 з питаннями</li><li data-s="r">Налаштуй правила «КОЛИ — ТО»</li><li data-s="p">Пройди свою гру до перемоги</li><li data-s="s">Дай посилання другові або надішли в галерею</li></ol>
 </section>
 </div>
-<script type="module" src="hra.js?v=10"></script>
+<script src="/site/skrynia.js" defer></script>
+<script type="module" src="hra.js?v=11"></script>
 <script src="/site/nav.js" defer></script>
 </body></html>

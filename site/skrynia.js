@@ -49,7 +49,7 @@ var SKR={KINDS:KINDS,ENVN:ENVN,
  ok:function(){return db().then(function(){return true},function(){return false})},
  put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return prepare(o.img,kind,o.clean).then(function(p){persist();
   var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};
-  return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}return r.id})})},
+  return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}try{bc()&&bc().postMessage({id:r.id,kind:r.kind,name:r.name,from:r.from,t:r.t})}catch(e){}return r.id})})},
  list:function(f){f=f||{};return tx("readonly",function(s){return s.getAll()}).then(function(a){a=(a||[]).map(strip);if(f.kind)a=a.filter(function(r){return(Array.isArray(f.kind)?f.kind:[f.kind]).indexOf(r.kind)>=0});return a.sort(function(x,y){return y.t-x.t})})},
  get:function(id){return tx("readonly",function(s){return s.get(id)})},
  del:function(id){return tx("readwrite",function(s){return s.delete(id)})},
@@ -139,6 +139,40 @@ SKR.importZip=function(file){return needZip().then(function(Z){return Z.unzip(fi
  return SKR.list().then(function(have){var key=function(r){return r.kind+"|"+r.name+"|"+r.t},seen={};have.forEach(function(r){seen[key(r)]=1});var n=0;
   return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
    return prepare(blob,it.kind,false).then(function(pp){n++;return tx("readwrite",function(s){return s.put({id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()})})},function(){})})},Promise.resolve()).then(function(){return n})})})};
+
+/* ---------- зв'язок між вкладками: робота з Барвинки одразу «прилітає» в МультСтудію ---------- */
+var BC=null;function bc(){if(BC===null){try{BC=new BroadcastChannel("urokinfo-skrynia")}catch(e){BC=false}}return BC}
+SKR.onNew=function(cb){var c=bc();if(c)c.addEventListener("message",function(e){if(e.data&&e.data.id)cb(e.data)})};
+/* пробна копія живе в підпапці — посилання будуємо від неї; на живому сайті BASE порожній */
+var BASE=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];SKR.href=function(h){return BASE+h};
+/* ---------- «Що далі?»: м'яка підказка після збереження, щоб робота жила далі ---------- */
+var NEXT={
+ film:{e:"🎬",t:"Зніми мультик",d:"МультСтудія 3D → «🎒 Зі скрині»",h:"/seredovyshcha/multstudiia/"},
+ game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},
+ box:{e:"🎒",t:"Моя скриня",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
+ space:{e:"🧊",t:"Зроби героя об'ємним",d:"Барвинка → «Простір 3D»",h:"/barvynka/#space"},
+ color:{e:"🖍️",t:"Розфарбуй ще одну",d:"Барвинка: розмальовки й свій герой",h:"/barvynka/"}};
+function nextCss(){if(document.getElementById("skrNxCss"))return;var s=document.createElement("style");s.id="skrNxCss";s.textContent=
+".skr-nx{position:fixed;right:16px;bottom:16px;z-index:2147483000;width:min(360px,calc(100vw - 24px));background:#fff;color:#1b1e28;border:3px solid #7048e8;border-radius:20px;box-shadow:0 18px 50px rgba(30,20,80,.3);padding:14px 14px 12px;font:16px/1.4 Nunito,system-ui,sans-serif;transform:translateY(20px);opacity:0;transition:.25s}"+
+".skr-nx.on{transform:none;opacity:1}.skr-nx h3{margin:0 34px 2px 0;font:800 19px/1.25 Unbounded,Nunito,sans-serif;color:#5b3cc4}.skr-nx p{margin:0 0 10px;color:#3d4254;font-size:15px}"+
+".skr-nx .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:10px;background:#f1effb;color:#1b1e28;font:800 18px Nunito,sans-serif;cursor:pointer}"+
+".skr-nx .o{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border:2px solid #e3e0f5;border-radius:14px;background:#faf9ff;color:#1b1e28;text-decoration:none;font:inherit;cursor:pointer;min-height:52px}"+
+".skr-nx .o:hover,.skr-nx .o:focus-visible{border-color:#7048e8;background:#f1edff}.skr-nx .o i{font-style:normal;font-size:26px;line-height:1}.skr-nx .o b{display:block;font-size:16px}.skr-nx .o small{display:block;color:#4f5668;font-size:13.5px}"+
+".skr-nx .o.go{background:#5b3cc4;border-color:#5b3cc4;color:#fff}.skr-nx .o.go small{color:#e5dbff}"+
+"@media (max-width:560px){.skr-nx{right:12px;left:12px;bottom:12px;width:auto}}"+
+"@media (prefers-color-scheme:dark){.skr-nx{background:#1b1e28;color:#eef0f5;border-color:#9775fa}.skr-nx h3{color:#b197fc}.skr-nx p{color:#c9cede}.skr-nx .x{background:#2c3040;color:#eef0f5}.skr-nx .o{background:#232736;border-color:#3a3f55;color:#eef0f5}.skr-nx .o small{color:#b4bac8}.skr-nx .o.go{background:#7048e8;border-color:#7048e8;color:#fff}}";
+document.head.appendChild(s)}
+/* o: {env, text, items:["film","game",...], put:fn (поклади в скриню), back:{t,fn} (повернутися), force} */
+SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&Date.now()-(+localStorage.getItem(key)||0)<6*60*1000)return;localStorage.setItem(key,Date.now())}catch(e){}
+ nextCss();var old=document.querySelector(".skr-nx");if(old)old.remove();var d=document.createElement("aside");d.className="skr-nx";d.setAttribute("role","dialog");d.setAttribute("aria-label","Що далі?");
+ var rows=[];if(o.back)rows.push('<button class="o go" data-n="back"><i>↩️</i><span><b>'+esc(o.back.t)+'</b><small>'+esc(o.back.d||"Твоя робота вже чекає там у скрині")+'</small></span></button>');
+ if(o.put)rows.push('<button class="o'+(o.back?"":" go")+'" data-n="put"><i>🎒</i><span><b>Поклади в скриню</b><small>Тоді візьмеш її в мультик чи гру</small></span></button>');
+ (o.items||["film","game","box"]).slice(0,3-Math.min(rows.length,1)).forEach(function(k){var n=NEXT[k];if(n)rows.push('<a class="o" href="'+SKR.href(n.h)+'"><i>'+n.e+'</i><span><b>'+n.t+'</b><small>'+n.d+'</small></span></a>')});
+ d.innerHTML='<button class="x" aria-label="Закрити">✕</button><h3>✨ Що далі?</h3><p>'+esc(o.text||"Твоя робота готова. Можна дати їй нове життя:")+'</p>'+rows.slice(0,3).join("");
+ document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});var t=setTimeout(close,40000);
+ function close(){clearTimeout(t);d.classList.remove("on");setTimeout(function(){d.remove()},300)}
+ d.addEventListener("pointerdown",function(){clearTimeout(t)});
+ d.querySelector(".x").onclick=close;var b=d.querySelector('[data-n="put"]');if(b)b.onclick=function(){close();o.put()};var k=d.querySelector('[data-n="back"]');if(k)k.onclick=function(){close();o.back.fn()}};
 SKR.toast=toast;SKR.esc=esc;
 window.SKR=SKR;
 (window.SKRQ||[]).forEach(function(f){try{f(SKR)}catch(e){}});window.SKRQ={push:function(f){try{f(SKR)}catch(e){}}};

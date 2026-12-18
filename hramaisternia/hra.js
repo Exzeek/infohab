@@ -271,7 +271,17 @@ function decor(w){const T=G.r.th in DEC?G.r.th:"les",L=DEC[T];need(L.map(x=>x[0]
  const r=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};const cnt=Math.round(N*2.4);
  for(let i=0;i<cnt;i++){const [n,h,bw]=L[i%L.length],o=n==="rocket"?(MD["space-rocket_baseA"]?rocket():null):inst(n,h*(.85+r(i,2)*.3),null,bw);if(!o)continue;
   const a=i/cnt*Math.PI*2+r(i,1)*.2,R=N/2+1.1+r(i,3)*(N*.32);o.position.set(Math.cos(a)*R,-.4,Math.sin(a)*R);o.rotation.y=r(i,4)*6.28;w.add(o)}}
+/* свій герой зі скрині учня: лише на цьому пристрої, у посилання на гру не йде */
+var MY={tex:null};function myLoad(u){if(!u){MY.tex=null;build3d();return}new THREE.TextureLoader().load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;MY.tex=t;build3d()})}
+try{const u=localStorage.getItem("hra-myhero");if(u)setTimeout(()=>myLoad(u),50)}catch(e){}
+function sq(src,n){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=n;const k=Math.min(n/i.width,n/i.height),w=i.width*k,h=i.height*k;c.getContext("2d").drawImage(i,(n-w)/2,n-h,w,h);res(c.toDataURL("image/png"))};i.onerror=()=>res(null);i.src=src})}
+if($("#myHero"))$("#myHero").onclick=async()=>{if(!window.SKR){toast("Скриня ще завантажується, спробуй за мить");return}
+ const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Мій герой для гри"});
+ if(!r){if(MY.tex&&confirm("Повернути звичайного героя гри?")){try{localStorage.removeItem("hra-myhero")}catch(e){}myLoad(null);toast("Повернули звичайного героя")}return}
+ const u=await SKR.url(r.id),d=u&&await sq(u,256);if(!d){toast("Не вдалося відкрити цей малюнок");return}
+ try{localStorage.setItem("hra-myhero",d)}catch(e){}myLoad(d);toast("✨ «"+String(r.name||"Мій герой").slice(0,20)+"» тепер герой твоєї гри (видно на цьому пристрої)")};
 function mk(ch,th){const g=new THREE.Group();
+ if(ch==="H"&&MY.tex){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:MY.tex,transparent:true,alphaTest:.05}));s.scale.set(1,1,1);s.position.y=.5;g.add(s);return g}
  {const gm=mkM(ch);if(gm)return gm}
  if(ch==="#"){const b=new THREE.Mesh(new THREE.BoxGeometry(1,.62,1),M(th.wall));b.position.y=.31;b.castShadow=b.receiveShadow=true;const t=new THREE.Mesh(new THREE.BoxGeometry(1.02,.1,1.02),M(th.top));t.position.y=.66;g.add(b,t)}
  else if(ch==="c"){const m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.08,24),M(0xffc31a,{metalness:.6,roughness:.3,emissive:0x664400}));m.rotation.x=Math.PI/2;m.position.y=.5;m.castShadow=true;g.add(m);g.userData.spin=1}

@@ -443,13 +443,13 @@ function printImg(url,or){const f=document.createElement("iframe");f.style.cssTe
   const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><title>Барвинка</title><style>@page{size:'+(or||"landscape")+';margin:10mm}body{margin:0}img{width:100%;height:auto;max-height:100vh;object-fit:contain}</style></head><body><img src="'+url+'"></body></html>');d.close();
   const im=d.querySelector("img");const go=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)};im.complete?go():im.onload=go}
 async function act(a){
-  if(a==="png"){const b=await toBlob(composite());download(b,"barvynka-"+Date.now()+".png");say("Картинку збережено на пристрій.","ok");return}
+  if(a==="png"){const b=await toBlob(composite());download(b,"barvynka-"+Date.now()+".png");say("Картинку збережено на пристрій.","ok");whatNext("Картинку збережено. Можна зробити з неї більше:",["space","film","box"]);return}
   if(a==="print"){openDlg('<h3 id="dlgH">🖨️ Що друкуємо?</h3><p>Можна надрукувати готовий малюнок або чисту розмальовку, щоб розфарбувати олівцями на папері.</p><div class="acts"><button class="b main" data-p="color">🎨 Мій кольоровий малюнок</button><button class="b" data-p="lines">✏️ Лише контури</button><button class="b" data-p="two">📄 Контури 2 на аркуш</button><button class="b" data-p="card">💌 Листівка «Вітаю!»</button><button class="b" data-p="puppet">✂️ Лялька-вирізанка</button><button class="b" data-x>Закрити</button></div>');return}
   if(a==="save"){await saveWork();return}
   if(a==="time"){openTimelapse();return}
   if(a==="hero"){await saveHero();return}
   if(a==="share"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}SKR.shareDialog({img:composite(),name:titleNow(),env:"barvynka",url:location.origin+"/barvynka/"});return}
-  if(a==="skr"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const h=heroCrop();if(!h){say("Аркуш порожній. Спершу намалюй щось.","tip");return}SKR.putDialog({img:composite(),name:titleNow(),from:"barvynka",kinds:["bg","hero","item"],kind:"bg",clean:false}).then(id=>{if(id&&S.tool==="sticker")renderTools()});return}
+  if(a==="skr"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const h=heroCrop();if(!h){say("Аркуш порожній. Спершу намалюй щось.","tip");return}SKR.putDialog({img:composite(),name:titleNow(),from:"barvynka",kinds:["bg","hero","item"],kind:"bg",clean:false}).then(id=>{if(id&&S.tool==="sticker")renderTools();if(id)whatNext("Робота в скрині. Куди її візьмемо?",["film","game","space"],1)});return}
   if(a==="nums"){numsToggle();return}
   if(a==="anim"){openAnim();return}
   if(a==="more"){$("#tools").classList.toggle("mini");renderTools();return}
@@ -460,7 +460,7 @@ async function act(a){
 async function saveWork(){const th=composite({w:320,h:240});const thumb=await toBlob(th,"image/jpeg",.82),paint=await toBlob(cv.cPaint),
   custom=!["svg","mandala","px","vy","url","pxd"].includes(page.k),line=custom?await toBlob(cv.cLine):null;
   const rec={title:titleNow(),date:Date.now(),spec:custom?{k:"img"}:page,paint,line,thumb,stickers:JSON.parse(JSON.stringify(stickers)),filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto)};
-  if(workId)rec.id=workId;workId=await idbPut("works",rec);say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");if(S.cat==="mine")renderLib();if(Barvynka.embed)Barvynka.sendArt()}
+  if(workId)rec.id=workId;workId=await idbPut("works",rec);say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");whatNext("Малюнок збережено. Хочеш дати йому нове життя?",["space","film","game"]);if(S.cat==="mine")renderLib();if(Barvynka.embed)Barvynka.sendArt()}
 function heroCrop(){const c=composite({transparent:true}),x=c.getContext("2d"),d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W-1,x1+8);y1=Math.min(H-1,y1+8);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
@@ -537,7 +537,7 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
   if(d.p){const c=d.p==="lines"?linesCanvas():d.p==="two"?printTwo():d.p==="card"?printCard():d.p==="puppet"?printPuppet():composite();if(!c){say("Аркуш порожній. Спершу розфарбуй героя.","tip");return}
     printImg(c.toDataURL("image/png"),d.p==="puppet"?"portrait":d.p==="lines"||d.p==="color"?(W<H?"portrait":"landscape"):"landscape");closeDlg();return}
   if("restart" in d){const keep=page;await openPage(keep,{quiet:true,keepTool:true});closeDlg();say("Аркуш знову чистий. Починаймо!","info");return}
-  if("hero" in d){const name=($("#heroName").value||"Мій герой").trim();await idbPut("assets",{name,png:saveHero.png,date:Date.now()});closeDlg();if(window.SKR)SKR.put({kind:"hero",name,from:"barvynka",img:saveHero.png}).catch(()=>{});say("«"+name+"» тепер у наліпках і в 🎒 скрині — його можна взяти в МультСтудію.","ok");if(S.tool==="sticker")renderTools();return}
+  if("hero" in d){const name=($("#heroName").value||"Мій герой").trim();await idbPut("assets",{name,png:saveHero.png,date:Date.now()});closeDlg();if(window.SKR)SKR.put({kind:"hero",name,from:"barvynka",img:saveHero.png}).catch(()=>{});say("«"+name+"» тепер у наліпках і в 🎒 скрині — його можна взяти в МультСтудію.","ok");whatNext("«"+name+"» уже в скрині. Що з ним зробимо?",["film","game","space"],1);if(S.tool==="sticker")renderTools();return}
   if("herodl" in d){download(saveHero.png,"personazh-"+Date.now()+".png");return}
   if("glb" in d){glb3D();return}if("m3" in d){save3D(b);return}
   if(d.open){const w=await idbGet("works",+d.open);closeDlg();if(w)openWork(w);return}
@@ -547,11 +547,13 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
   if("photopick" in d){$("#fileIn").click();return}
   if(d.am){anim2&&(anim2.mode=d.am);$$("[data-am]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.am===d.am));return}
   if("avid" in d){animVideo(b);return}if("afr" in d){animFrames();return}
-  if(d.sm&&sp){sp.mode=d.sm;$$("[data-sm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sm===d.sm));$("#sp3").style.cursor=d.sm==="turn"?"grab":"crosshair";return}
+  if(d.sm&&sp){sp.mode=d.sm;$$("[data-sm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sm===d.sm));$("#sp3").style.cursor=d.sm==="turn"?"grab":d.sm==="draw"||d.sm==="shape"?"crosshair":"pointer";$("#spSh").style.display=d.sm==="shape"?"":"none";return}
+  if(d.sh&&sp){sp.sh=d.sh;$$("[data-sh]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sh===d.sh));return}
   if(d.sc&&sp){sp.col=d.sc;$$("[data-sc]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sc===d.sc));return}
   if(d.st&&sp){sp.th=+d.st;$$("[data-st]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.st===d.st));return}
-  if(d.sa&&sp){if(d.sa==="undo"){const s0=sp.strokes.pop();if(s0)sp.g.remove(s0)}else if(d.sa==="clear"){sp.strokes.forEach(s0=>sp.g.remove(s0));sp.strokes=[]}else if(d.sa==="glb")spaceGLB();
-    else if(d.sa==="png"){sp.r.domElement.toBlob(bl=>download(bl,"prostir-"+Date.now()+".png"))}return}
+  if(d.sa&&sp){if(d.sa==="undo"){const s0=sp.strokes.pop();if(s0)sp.g.remove(s0)}else if(d.sa==="clear"){sp.strokes.forEach(s0=>sp.g.remove(s0));sp.strokes=[]}else if(d.sa==="glb"){if(sp.strokes.length){spaceGLB();whatNext("3D-модель збережено. Її можна поставити в гру чи мультик:",["game","film","box"])}else spaceGLB()}
+    else if(d.sa==="skr")spaceSkr();
+    else if(d.sa==="png"){const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}t.toBlob(bl=>download(bl,"prostir-"+Date.now()+".png"));whatNext("Картинку збережено. Поклади героя в скриню, і він оживе в мультику чи грі.",["film","game"])}return}
   if(d.mn){const m=d.mn;closeDlg();if(m==="color")$("#mColor").click();else if(m==="blank")$("#mBlank").click();else if(m==="mine")openMine();else if(m==="space")openSpace();else if(m==="fit")fitView();
     else if(m==="snd")$("#bSnd").click();else if(m==="mus")$("#bMus").click();else if(m==="badge")openBadges();else if(m==="theme")$("#bTheme").click();else if(m==="help")$("#bHelp").click();else if(m==="home")location.href="/";return}});
 async function openWork(w){const spec=w.spec&&w.spec.k!=="img"?w.spec:{k:"img",line:w.line};await openPage(spec,{workId:w.id,paint:w.paint,stickers:w.stickers,filled:w.filled,pixDone:w.pixDone,nums:w.nums,quiet:true,keepTool:true});say("Відкрила «"+(w.title||"Моя робота")+"». Продовжуй!","info")}
@@ -773,31 +775,58 @@ async function animVideo(btn){const c=$("#anC");const types=["video/mp4;codecs=a
 let sp=null;
 async function openSpace(){setMode("space");
   openDlg('<h3 id="dlgH">🧊 Простір 3D</h3><div class="space"><div id="sp3" role="img" aria-label="Тривимірний простір для малювання"></div><div class="side">'+
-    '<div class="seg"><button data-sm="draw" aria-pressed="true">✏️ Малювати</button><button data-sm="turn" aria-pressed="false">🔄 Крутити</button></div>'+
+    '<div class="seg"><button data-sm="draw" aria-pressed="true">✏️ Лінія</button><button data-sm="shape" aria-pressed="false">🧱 Фігура</button><button data-sm="turn" aria-pressed="false">🔄 Крутити</button></div>'+
+    '<div class="seg"><button data-sm="paint" aria-pressed="false">🪣 Фарба</button><button data-sm="erase" aria-pressed="false">🧽 Гумка</button></div>'+
+    '<div class="seg" id="spSh" style="display:none">'+[["sphere","⚪ Куля"],["box","🟦 Кубик"],["cone","🔺 Конус"],["cyl","🥫 Циліндр"],["torus","🍩 Бублик"]].map((x,i)=>'<button data-sh="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
     '<div class="note" style="margin:0">Колір</div><div class="pal">'+["#e03131","#f59f00","#fcc419","#40c057","#4dabf7","#7048e8","#f06595","#ffffff","#8d5524","#1b1e28"].map((c,i)=>'<button class="sw" data-sc="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(i===4)+'"></button>').join("")+'</div>'+
     '<div class="note" style="margin:0">Товщина</div><div class="seg"><button data-st="0.012">Тонка</button><button data-st="0.025" aria-pressed="true">Середня</button><button data-st="0.05">Товста</button></div>'+
-    '<label class="tg"><input type="checkbox" id="spMir"> ↔ Дзеркало</label>'+
-    '<div class="seg"><button data-sa="undo">↩️ Назад</button><button data-sa="clear">🗑️ Усе</button></div><button class="b main" data-sa="glb">⬇️ GLB для 3D-світів</button><button class="b" data-sa="png">⬇️ PNG</button><button class="b" data-x>Закрити</button>'+
-    '<p class="note" style="margin:0">Малюй пальцем чи мишею, а «Крутити» дасть глянути збоку й домалювати глибину.</p></div></div>');
+    '<label class="tg"><input type="checkbox" id="spMir"> ↔ Дзеркало</label><label class="tg"><input type="checkbox" id="spRot"> 🌀 Сам крутиться</label><label class="tg"><input type="checkbox" id="spFl"> 🏝️ Підлога</label>'+
+    '<div class="seg"><button data-sa="undo">↩️ Назад</button><button data-sa="clear">🗑️ Усе</button></div><button class="b main" data-sa="skr">🎒 У скриню</button><button class="b" data-sa="glb">⬇️ GLB для 3D-світів</button><button class="b" data-sa="png">⬇️ PNG</button><button class="b" data-x>Закрити</button>'+
+    '<p class="note" style="margin:0">Малюй лініями, став фігури, а «Крутити» дасть глянути збоку. «Фарба» перефарбовує деталь, «Гумка» її прибирає.</p></div></div>');
   $("#dlg").classList.add("wide");let T;try{T=await loadThree()}catch(e){$("#sp3").innerHTML='<p class="note" style="padding:20px;color:#fff">Простір 3D зараз недоступний: не вдалося завантажити 3D-рушій.</p>';return}
   const box=$("#sp3");if(!box)return;const W3=box.clientWidth||700,H3=box.clientHeight||480;
   const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,W3/H3,.01,50);cam.position.set(0,0,2.4);
   sc.add(new T.HemisphereLight(0xffffff,0x445577,1.5));const dl=new T.DirectionalLight(0xffffff,1.8);dl.position.set(1,2,2);sc.add(dl);
   const g=new T.Group();sc.add(g);const grid=new T.GridHelper(2,10,0x6f63c9,0x3b3f6a);grid.position.y=-.8;sc.add(grid);
-  sp={T,r,sc,cam,g,mode:"draw",col:"#4dabf7",th:.025,strokes:[],stop:false,ry:.0,rx:.0};const me=sp;let pts=null,drag=null,live=null;const ray=new T.Raycaster(),pl=new T.Plane();
+  const floor=new T.Mesh(new T.CircleGeometry(1.25,48),new T.MeshStandardMaterial({color:0x8fd18b,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.81;floor.visible=false;sc.add(floor);
+  sp={T,r,sc,cam,g,grid,floor,mode:"draw",sh:"sphere",col:"#4dabf7",th:.025,strokes:[],stop:false,ry:.0,rx:.0,drag:false};const me=sp;let pts=null,drag=null,live=null;const ray=new T.Raycaster(),pl=new T.Plane();
   const toP=e=>{const b=box.getBoundingClientRect(),nd=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(nd,cam);
     const n=new T.Vector3();cam.getWorldDirection(n);pl.setFromNormalAndCoplanarPoint(n,new T.Vector3(0,0,0));const v=new T.Vector3();if(!ray.ray.intersectPlane(pl,v))return null;return g.worldToLocal(v)};
   const tube=(arr,col,th)=>{const cur=new T.CatmullRomCurve3(arr),geo=new T.TubeGeometry(cur,Math.max(4,arr.length*3),th,8,false);const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,roughness:.45,metalness:.05}));
     const cap=new T.SphereGeometry(th,10,8);[arr[0],arr[arr.length-1]].forEach(p=>{const s=new T.Mesh(cap,m.material);s.position.copy(p);m.add(s)});return m};
   const build=(arr,col,th,mir)=>{const grp=new T.Group();grp.add(tube(arr,col,th));if(mir)grp.add(tube(arr.map(p=>new T.Vector3(-p.x,p.y,p.z)),col,th));grp.userData={arr:arr.map(p=>[p.x,p.y,p.z]),col,th,mir};return grp};
-  box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);if(me.mode==="turn"){drag=[e.clientX,e.clientY];return}const p=toP(e);if(p){pts=[p];}});
+  const GEO={sphere:s=>new T.SphereGeometry(s,24,16),box:s=>new T.BoxGeometry(s*1.6,s*1.6,s*1.6),cone:s=>new T.ConeGeometry(s,s*2,24),cyl:s=>new T.CylinderGeometry(s*.8,s*.8,s*1.8,24),torus:s=>new T.TorusGeometry(s*.8,s*.32,12,32)};
+  const shape=(sh,col,th,pos,mir)=>{const s=Math.max(.06,th*5),mat=new T.MeshStandardMaterial({color:col,roughness:.45,metalness:.05}),grp=new T.Group();
+    const one=p=>{const m=new T.Mesh((GEO[sh]||GEO.sphere)(s),mat);m.position.set(p[0],p[1],p[2]);grp.add(m)};one(pos);if(mir&&Math.abs(pos[0])>.01)one([-pos[0],pos[1],pos[2]]);
+    grp.userData={shape:sh,pos,col,th,mir};return grp};
+  const pick=e=>{const b=box.getBoundingClientRect(),nd=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(nd,cam);
+    const hit=ray.intersectObjects(g.children,true)[0];if(!hit)return null;let o=hit.object;while(o.parent&&o.parent!==g)o=o.parent;return o.parent===g?o:null};
+  const added=()=>{sfx("pop");if(me.strokes.length===3)award("space")};
+  box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);if(me.mode==="turn"){drag=[e.clientX,e.clientY];me.drag=true;return}
+    if(me.mode==="paint"||me.mode==="erase"){const o=pick(e);if(!o){say(me.mode==="paint"?"Торкнись деталі, яку хочеш перефарбувати.":"Торкнись деталі, яку хочеш прибрати.","tip");return}
+      if(me.mode==="paint"){o.traverse(m=>{if(m.isMesh)m.material.color.set(me.col)});o.userData.col=me.col;sfx("pop")}else{g.remove(o);me.strokes=me.strokes.filter(x=>x!==o);o.traverse(m=>m.geometry&&m.geometry.dispose())}return}
+    const p=toP(e);if(!p)return;if(me.mode==="shape"){const s=shape(me.sh,me.col,me.th,[p.x,p.y,p.z],$("#spMir")&&$("#spMir").checked);g.add(s);me.strokes.push(s);added();return}pts=[p]});
   box.addEventListener("pointermove",e=>{if(drag){me.ry+=(e.clientX-drag[0])*.01;me.rx=Math.max(-1.3,Math.min(1.3,me.rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];return}
     if(!pts)return;const p=toP(e);if(!p||p.distanceTo(pts[pts.length-1])<.012)return;pts.push(p);if(pts.length>=2){if(live){g.remove(live);live.traverse(o=>o.geometry&&o.geometry.dispose())}live=build(pts,me.col,me.th,$("#spMir")&&$("#spMir").checked);g.add(live)}});
-  const up=()=>{drag=null;if(pts&&live){me.strokes.push(live);sfx("pop");if(me.strokes.length===3)award("space")}else if(pts&&pts.length===1){const s=build([pts[0],pts[0].clone().add(new T.Vector3(.001,0,0))],me.col,me.th,$("#spMir")&&$("#spMir").checked);g.add(s);me.strokes.push(s)}pts=null;live=null};
+  const up=()=>{drag=null;me.drag=false;if(pts&&live){me.strokes.push(live);added()}else if(pts&&pts.length===1){const s=build([pts[0],pts[0].clone().add(new T.Vector3(.001,0,0))],me.col,me.th,$("#spMir")&&$("#spMir").checked);g.add(s);me.strokes.push(s)}pts=null;live=null};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
   box.addEventListener("wheel",e=>{e.preventDefault();cam.position.z=Math.max(1,Math.min(6,cam.position.z*(e.deltaY>0?1.08:.93)))},{passive:false});
-  const loop=()=>{if(me.stop)return;g.rotation.set(me.rx,me.ry,0);r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);sp.build=build}
+  const fl=$("#spFl");if(fl)fl.onchange=()=>{floor.visible=fl.checked;grid.visible=!fl.checked};
+  const loop=()=>{if(me.stop)return;if(!me.drag&&$("#spRot")&&$("#spRot").checked)me.ry+=.008;g.rotation.set(me.rx,me.ry,0);r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);sp.build=build;sp.shape=shape}
+/* знімок простору без сітки й підлоги, обрізаний по малюнку */
+function spaceShot(){if(!sp||!sp.strokes.length)return null;const gv=sp.grid.visible,fv=sp.floor.visible;sp.grid.visible=false;sp.floor.visible=false;sp.r.render(sp.sc,sp.cam);
+  const src=sp.r.domElement,c=mk(src.width,src.height);c.getContext("2d").drawImage(src,0,0);sp.grid.visible=gv;sp.floor.visible=fv;
+  const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(d[(y*c.width+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;x0=Math.max(0,x0-10);y0=Math.max(0,y0-10);x1=Math.min(c.width-1,x1+10);y1=Math.min(c.height-1,y1+10);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
+function spaceSkr(){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}
+  SKR.putDialog({img:t,name:"Мій 3D-герой",from:"barvynka",kinds:["hero","item"],kind:"hero",clean:false}).then(id=>{if(id)whatNext("Твій 3D-герой у скрині. Куди його візьмемо?",["film","game","box"],1)})}
+/* «Що далі?» — підказка, куди ще взяти свою роботу */
+const TO=new URLSearchParams(location.search).get("to");
+function whatNext(text,items,force){if(!window.SKR||!SKR.next||Barvynka.embed)return;const o={env:"barvynka",text,items,force};
+  if(TO==="multstudiia")o.back={t:"Повернутися в МультСтудію",d:"Героя вже видно в «🎒 Зі скрині»",fn(){if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close()}location.href=SKR.href("/seredovyshcha/multstudiia/")}};
+  SKR.next(o)}
 function stopSpace(){if(!sp)return;sp.stop=true;try{sp.r.dispose()}catch(e){}sp=null;$("#dlg").classList.remove("wide");setMode(page&&page.k==="blank"?"blank":"color")}
 async function spaceGLB(){if(!sp||!sp.strokes.length){say("Спершу намалюй щось у просторі.","tip");return}const cols=[...new Set(sp.strokes.map(s=>s.userData.col))],tc=mk(16*cols.length,16),tx2=tc.getContext("2d");
   cols.forEach((c,i)=>{tx2.fillStyle=c;tx2.fillRect(i*16,0,16,16)});const P=[],U=[],I=[];sp.g.updateMatrixWorld(true);
@@ -838,6 +867,7 @@ requestAnimationFrame(()=>{fitView();restore()});
 /* герої, збережені до появи скрині, переносимо в 🎒 скриню один раз */
 setTimeout(async()=>{try{if(!window.SKR||localStorage.getItem("barv-skr"))return;const as=await idbAll("assets");for(const a of as)await SKR.put({kind:"hero",name:a.name,from:"barvynka",img:a.png,t:a.date});localStorage.setItem("barv-skr","1")}catch(e){}},2500);
 window.Barvynka={version:3,photoPix,openAnim,openSpace,spaceGLB,printCard,printPuppet,printTwo,myMandala,startTrace,award,badges:()=>myB,dayItem,drawGuide,openBadges,openMenu,composite,openPage,addSticker,assets:()=>idbAll("assets"),heroCrop,heroMesh,heroMesh3,numsToggle,numsWand,numsWhere,setColor,act,state:()=>({W,H,hiOn,pix,A,view,page})};
+setTimeout(()=>{if(Barvynka.embed)return;if(location.hash==="#space")openSpace();else if(TO==="multstudiia")say("Намалюй героя й натисни «🎒 У скриню» на панелі. Він одразу з'явиться в МультСтудії.","tip",7000)},700);
 /* вбудовування в інші середовища: <iframe src="/barvynka/?embed=1">, обмін через postMessage (тільки свій сайт) */
 (function(){const emb=new URLSearchParams(location.search).has("embed")&&parent!==window;Barvynka.embed=emb;if(!emb)return;document.body.classList.add("embed");
   const send=(type,d)=>parent.postMessage(Object.assign({src:"barvynka",type},d||{}),location.origin);

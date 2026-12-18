@@ -479,10 +479,10 @@ function pickActor(){if(D.actors.length>=8){KIT.toast("На сцені вже 8 
  const kb=f=>Object.entries(KINDS).filter(([k,v])=>k!=="hero"&&!v.x===!f).map(([k,v])=>`<button data-k="${k}"><i>${v.e}</i>${v.n}</button>`).join("");
  dlg("Обери героя",`<div class="pick">${kb(0)}</div>
  <h3 style="margin:6px 0 0;font:800 15px var(--f-body)">🎄 Новорічне</h3><div class="pick">${kb(1)}<button data-xmas="1"><i>✨</i>Новорічна сцена одразу</button></div>
- <h3 style="margin:6px 0 0;font:800 15px var(--f-body)">🎨 Мої герої</h3><div class="pick">${own}<button data-new="1"><i>➕</i>Намалювати нового</button></div>`,b=>{
+ <h3 style="margin:6px 0 0;font:800 15px var(--f-body)">🎨 Мої герої</h3><div class="pick">${own}<button data-new="1"><i>➕</i>Намалювати нового</button><button data-barv="1"><i>🖍️</i>Намалювати в Барвинці</button></div>`,b=>{
   b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{addActor(x.dataset.k);closeDlg()});
   b.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>{addActor("hero",+x.dataset.h);closeDlg()});
-  b.querySelector("[data-new]").onclick=()=>{closeDlg();drawHero()};
+  b.querySelector("[data-new]").onclick=()=>{closeDlg();drawHero()};b.querySelector("[data-barv]").onclick=()=>{closeDlg();openBarv()};
   b.querySelector("[data-xmas]").onclick=()=>{closeDlg();xmasSet()}})}
 /* готова новорічна сцена: фон, музика й святкові герої */
 function xmasSet(){touch();if(D.bg!=="xroom")D.bg="winter";L.bgs[D.bg]=1;useBg(D.bg);D.music="xmas";["fir","snowman","santa"].forEach(k=>{if(D.actors.length<8)addActor(k)});hud();drawScenes();save();chk();KIT.toast("🎄 Новорічна сцена готова! Склади героям програму й натисни ▶")}
@@ -573,7 +573,18 @@ async function pickBg(){if(!window.SKR){KIT.toast("Скриня ще заван�
 /* герой або предмет зі скрині (намальований у Барвинці, Малювалці чи тут) */
 async function pickHero(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Герой або предмет зі скрині"});if(!r)return;
+ const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Герой або предмет зі скрині"});if(!r)return;heroFromRec(r)}
+/* Барвинка: малюємо героя там (зручніші пензлі, Простір 3D), а готовий повертається сюди через скриню */
+let barvAt=0;
+function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];
+ const w=window.open(base+"/barvynka/?to=multstudiia","_blank");if(!w){location.href=base+"/barvynka/?to=multstudiia";return}
+ KIT.toast("🖍️ Барвинка відкрилась у новій вкладці. Намалюй героя й натисни «🎒 У скриню» — він з'явиться тут.")}
+(window.SKRQ=window.SKRQ||[]).push(S=>{if(!S.onNew)return;S.onNew(r=>{if(!r||r.from==="multstudiia"||(r.kind!=="hero"&&r.kind!=="item"))return;
+ const nm=String(r.name||"Мій герой").slice(0,24);
+ if(Date.now()-barvAt>3600e3||(D.heroes||[]).length>=6){KIT.toast("🎒 У скрині новий герой «"+nm+"». Візьми його кнопкою «Зі скрині».");return}
+ dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в скрині. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
+  b.querySelector("#nhNo").onclick=()=>closeDlg();b.querySelector("#nhYes").onclick=async()=>{closeDlg();const full=await S.get(r.id);if(full)heroFromRec(full)}})})});
+async function heroFromRec(r){if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
  touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,16);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
  addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
 let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
@@ -639,9 +650,10 @@ function drawScenes(){const el=$("#scn");if(!el||!D)return;el.hidden=mode!=="dir
 /* малювання героя */
 function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#40c057","#15aabf","#4c6ef5","#ae3ec9","#f783ac","#8d5524","#ffffff"];
  const ed=editId!=null?heroOf(editId):null;if(!ed&&(D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- dlg(ed?"✏️ Перемалюй героя":"🎨 Намалюй свого героя",`<p class="note" style="margin:0">Малюй пальцем або мишкою. Фон прозорий — герой стане 3D-наліпкою на сцені!</p><label class="note">Ім'я героя <input type="text" id="hName" maxlength="16" value="${esc(ed?ed.name:"Мій герой "+((D.heroes||[]).length+1))}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><canvas id="drawCv" width="512" height="512"></canvas>
+ dlg(ed?"✏️ Перемалюй героя":"🎨 Намалюй свого героя",`<p class="note" style="margin:0">Малюй пальцем або мишкою. Фон прозорий — герой стане 3D-наліпкою на сцені! Хочеш більше пензлів чи об'ємного героя? <button class="tb" id="toBarv" style="margin-top:4px">🖍️ Намалювати в Барвинці</button></p><label class="note">Ім'я героя <input type="text" id="hName" maxlength="16" value="${esc(ed?ed.name:"Мій герой "+((D.heroes||[]).length+1))}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><canvas id="drawCv" width="512" height="512"></canvas>
  <div class="cols">${cols.map((c,i)=>`<button data-c="${c}" style="background:${c}" aria-pressed="${i===0}" aria-label="колір"></button>`).join("")}</div>
  <div class="row" style="justify-content:center"><label>Пензлик <input type="range" id="bw" min="4" max="40" value="14"></label><button class="tb" id="er">🧽 Гумка</button><button class="tb" id="clr">🗑 Очистити</button><button class="tb play" id="ok">✨ Оживити в 3D</button></div>`,b=>{
+  if($("#toBarv"))$("#toBarv").onclick=()=>{closeDlg();openBarv()};
   const c=$("#drawCv"),x=c.getContext("2d");let col=cols[0],er=false,last=null,drawn=0;x.lineCap=x.lineJoin="round";
   if(ed){const im=new Image();im.onload=()=>x.drawImage(im,0,0,512,512);im.src=ed.img}
   const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*512,(e.clientY-r.top)/r.height*512]};

@@ -20,7 +20,8 @@ function starPts(o,n,inner){const cx=o.x+o.w/2,cy=o.y+o.h/2,R=Math.min(o.w,o.h)/
 function paint(o,defs){let f=o.fill||"none";if(o.grad&&o.fill!=="none"){const g="g_"+o.id;defs.push(`<linearGradient id="${g}" x1="0" y1="0" x2="${o.grad.dir==="h"?1:0}" y2="${o.grad.dir==="h"?0:1}"><stop offset="0" stop-color="${o.fill}"/><stop offset="1" stop-color="${o.grad.to}"/></linearGradient>`);f=`url(#${g})`}
  let fl="";if(o.shadow||o.blur){const fid="f_"+o.id;defs.push(`<filter id="${fid}" x="-30%" y="-30%" width="160%" height="160%">${o.blur?`<feGaussianBlur stdDeviation="${o.blur}" result="b"/>`:""}${o.shadow?`<feDropShadow dx="4" dy="6" stdDeviation="5" flood-opacity=".35"/>`:""}</filter>`);fl=` filter="url(#${fid})"`}
  return` fill="${f}" stroke="${o.stroke||"none"}" stroke-width="${o.sw||0}" opacity="${o.op??1}"${fl}`}
-function rot(o){if(!o.rot)return"";const b=bb(o);return` transform="rotate(${o.rot} ${b.x+b.w/2} ${b.y+b.h/2})"`}
+/* поворот і ↔️ дзеркало навколо центру об'єкта */
+function rot(o){if(!o.rot&&!o.mir)return"";const b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2;return` transform="${o.rot?`rotate(${o.rot} ${cx} ${cy})`:""}${o.mir?` translate(${cx} ${cy}) scale(-1 1) translate(${-cx} ${-cy})`:""}"`}
 function svgO(o,defs,prev){if(o.hidden)return"";const id=` data-id="${o.id}"`,lk=prev&&o.link?' style="cursor:pointer" data-link="'+o.link+'"':"";
  switch(o.type){
   case"rect":return`<rect${id}${lk} x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${o.rx||0}"${paint(o,defs)}${rot(o)}/>`;
@@ -47,18 +48,18 @@ function ui(){const h=`<div class="ed">
  <div class="etb">${C.tools.map(t=>`<button data-tool="${t[0]}" title="${t[2]}">${t[1]} <span>${t[2]}</span></button>`).join("")}<span class="sep"></span>
   <button data-a="group" title="Згрупувати (2+ об'єкти)">📦 Групувати</button><button data-a="ungroup">Розгрупувати</button>
   <span class="sep"></span><span class="al">${[["l","⇤","ліворуч"],["c","⇔","по центру"],["r","⇥","праворуч"],["t","↥","вгору"],["m","⇕","посередині"],["b","↧","донизу"],["dh","↔","розподілити по горизонталі"],["dv","↕","розподілити по вертикалі"]].map(a=>`<button data-al="${a[0]}" title="Вирівняти: ${a[2]}">${a[1]}</button>`).join("")}</span>
-  <span class="sep"></span><button data-a="dup" title="Дублювати"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg> Копія</button><button data-a="del" title="Видалити">🗑</button><button data-a="undo" title="Скасувати">↩️</button>
+  <span class="sep"></span><button data-a="dup" title="Дублювати"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg> Копія</button><button data-a="del" title="Видалити">🗑</button><span class="sep"></span><button data-a="rl" title="Повернути на 15° проти годинникової (Ctrl+стрілка)" aria-label="Повернути ліворуч">⟲</button><button data-a="rr" title="Повернути на 15° за годинниковою" aria-label="Повернути праворуч">⟳</button><button data-a="mir" title="Дзеркально (зліва направо)">↔️ <span>Дзеркало</span></button><span class="sep"></span><button data-a="undo" title="Назад (Ctrl+Z)">↶ <span>Назад</span></button><button data-a="redo" title="Вперед (Ctrl+Y)">↷ <span>Вперед</span></button>
   <span class="sp"></span>${C.proto?`<button data-a="preview" class="pri">▶ Перегляд</button>`:""}${C.gallery?`<button data-a="gal">🖼 У галерею</button>`:""}<button data-a="png" class="pri">⬇ PNG</button></div>
  <div class="ebody"><div class="epages" id="ePages"></div><div class="ecan" id="eCan"></div><div class="eside"><div class="eprops" id="eProps"></div><div class="elayers"><h4>Шари</h4><ul id="eLayers"></ul></div></div></div></div>
  <div class="eprev" id="ePrev"><div id="ePrevBox"></div><button class="btn" data-a="closeprev">✕ Закрити перегляд</button></div>
  <div class="edlg" id="eDlg"><div id="eDlgBox"></div></div>`;
  C.mount.innerHTML=h;
  C.mount.addEventListener("click",onClick);C.mount.addEventListener("input",onInput);C.mount.addEventListener("change",onInput)}
-let hist=[];function snap(){hist.push(JSON.stringify(D));if(hist.length>40)hist.shift()}
+let hist=[],redo=[];function snap(){hist.push(JSON.stringify(D));if(hist.length>40)hist.shift();redo=[]}
 function commit(){onChange(D);draw()}
 function draw(){drawPages();drawCanvas();drawProps();drawLayers()}
 function drawPages(){$("#ePages").innerHTML=D.pages.map((p,i)=>`<div class="ep${i===pg?" cur":""}" data-pg="${i}"><div class="eth">${pageSVG(p)}</div><input value="${esc(p.name)}" data-pname="${i}" aria-label="Назва сторінки"></div>`).join("")+(C.addPage?`<button data-a="addpage">＋ ${C.pageWord||"Сторінка"}</button>`:"")}
-function drawCanvas(){const p=P(),ex=selO().map(o=>{const b=bb(o);return`<rect class="hl" x="${b.x-3}" y="${b.y-3}" width="${b.w+6}" height="${b.h+6}" fill="none" stroke="#1c7ed6" stroke-width="${p.w/300}" stroke-dasharray="${p.w/80} ${p.w/160}" pointer-events="none"/>`+(sel.length===1?`<rect class="hd" data-h="1" x="${b.x+b.w-p.w/70}" y="${b.y+b.h-p.w/70}" width="${p.w/35}" height="${p.w/35}" fill="#1c7ed6"/>`:"")+(o.link?`<text x="${b.x+b.w}" y="${b.y-6}" font-size="${p.w/30}" text-anchor="end" pointer-events="none">🔗</text>`:"")}).join("");
+function drawCanvas(){const p=P(),ex=selO().map(o=>{const b=bb(o);return`<rect class="hl" x="${b.x-3}" y="${b.y-3}" width="${b.w+6}" height="${b.h+6}" fill="none" stroke="#1c7ed6" stroke-width="${p.w/300}" stroke-dasharray="${p.w/80} ${p.w/160}" pointer-events="none"/>`+(sel.length===1?`<rect class="hd" data-h="1" x="${b.x+b.w-p.w/70}" y="${b.y+b.h-p.w/70}" width="${p.w/35}" height="${p.w/35}" fill="#1c7ed6"/><line x1="${b.x+b.w/2}" y1="${b.y-3}" x2="${b.x+b.w/2}" y2="${Math.max(b.y-p.w/16,p.w/50)}" stroke="#1c7ed6" stroke-width="${p.w/400}" pointer-events="none"/><circle class="rh" data-rh="1" cx="${b.x+b.w/2}" cy="${Math.max(b.y-p.w/16,p.w/50)}" r="${p.w/55}" fill="#fff" stroke="#1c7ed6" stroke-width="${p.w/300}"><title>Тягни, щоб повернути</title></circle>`:"")+(o.link?`<text x="${b.x+b.w}" y="${b.y-6}" font-size="${p.w/30}" text-anchor="end" pointer-events="none">🔗</text>`:"")}).join("");
  $("#eCan").innerHTML=pageSVG(p,false,ex);const s=$("#eCan svg");s.removeAttribute("width");s.removeAttribute("height");s.style.aspectRatio=p.w+"/"+p.h;s.style.width=`min(100%, calc(72vh * ${p.w} / ${p.h}))`}
 function drawLayers(){$("#eLayers").innerHTML=P().objs.slice().reverse().map(o=>`<li class="${sel.includes(o.id)?"cur":""}" data-ly="${o.id}"><span>${({rect:"⬛",ellipse:"⚪",line:"／",tri:"🔺",star:"⭐",poly:"🔷",text:"🔤",img:"🖼️",frame:"🖼️",group:"📦"})[o.type]} ${esc(o.name||lbl(o))}</span><button data-lo="up" title="Вище">↑</button><button data-lo="dn" title="Нижче">↓</button><button data-lo="hide" title="Сховати/показати">${o.hidden?"🙈":"👁"}</button></li>`).join("")||'<li class="mut">Порожньо</li>'}
 function lbl(o){return o.type==="text"?String(o.text).slice(0,16):({rect:"Прямокутник",ellipse:"Еліпс",line:"Лінія",tri:"Трикутник",star:"Зірка",poly:"Багатокутник",img:"Зображення",frame:"Рамка для фото",group:"Група"})[o.type]}
@@ -101,7 +102,10 @@ function onClick(e){const t=e.target;
  if(A==="ungroup"){const S=selO().filter(o=>o.type==="group");if(!S.length)return;snap();S.forEach(g=>{const i=P().objs.indexOf(g);P().objs.splice(i,1,...g.children)});sel=[];commit()}
  if(A==="dup"){const S=selO();if(!S.length)return;snap();const cp=JSON.parse(JSON.stringify(S));const re=o=>{o.id=nid();if(o.children)o.children.forEach(re)};cp.forEach(o=>{re(o);moveO(o,20,20)});P().objs.push(...cp);sel=cp.map(o=>o.id);commit()}
  if(A==="del"){if(!sel.length)return;snap();P().objs=P().objs.filter(o=>!sel.includes(o.id));sel=[];commit()}
- if(A==="undo"){if(!hist.length){C.toast("Немає що скасовувати");return}D=JSON.parse(hist.pop());ED.D=D;sel=[];commit()}
+ if(A==="undo"){if(!hist.length){C.toast("Немає що скасовувати");return}redo.push(JSON.stringify(D));D=JSON.parse(hist.pop());ED.D=D;keepSel();D.log.undo=(D.log.undo||0)+1;commit()}
+ if(A==="redo"){if(!redo.length){C.toast("Немає що повертати");return}hist.push(JSON.stringify(D));D=JSON.parse(redo.pop());ED.D=D;keepSel();commit()}
+ if(A==="rl"||A==="rr"||A==="mir"){const S=selO();if(!S.length){C.toast("Спершу клацни об'єкт на полотні");return}snap();C.touch();
+  S.forEach(o=>{if(A==="mir")o.mir=!o.mir;else o.rot=normRot((o.rot||0)+(A==="rr"?15:-15))});D.log[A==="mir"?"mirror":"rotate"]=(D.log[A==="mir"?"mirror":"rotate"]||0)+1;commit()}
  if(A==="addpage"){snap();const f=C.pageFormat||{w:P().w,h:P().h};D.pages.push({id:"p"+nid(),name:(C.pageWord||"Сторінка")+" "+(D.pages.length+1),w:f.w,h:f.h,bg:"#ffffff",objs:[],notes:""});pg=D.pages.length-1;sel=[];commit()}
  if(A==="png")exportPNG();
  if(A==="gal")galSend();
@@ -142,22 +146,44 @@ function align(k){const S=selO();if(!S.length)return;snap();C.touch();const p=P(
   L.forEach((o,i)=>{const b=bb(o);moveO(o,h?cur-b.x:0,h?0:cur-b.y);cur+=(h?b.w:b.h)+gap});D.log.dist=(D.log.dist||0)+1;return commit()}
  const B=S.map(bb),U=S.length===1?{x:0,y:0,w:p.w,h:p.h}:{x:Math.min(...B.map(b=>b.x)),y:Math.min(...B.map(b=>b.y)),w:Math.max(...B.map(b=>b.x+b.w))-Math.min(...B.map(b=>b.x)),h:Math.max(...B.map(b=>b.y+b.h))-Math.min(...B.map(b=>b.y))};
  S.forEach((o,i)=>{const b=B[i];const dx=k==="l"?U.x-b.x:k==="c"?U.x+U.w/2-(b.x+b.w/2):k==="r"?U.x+U.w-(b.x+b.w):0,dy=k==="t"?U.y-b.y:k==="m"?U.y+U.h/2-(b.y+b.h/2):k==="b"?U.y+U.h-(b.y+b.h):0;moveO(o,dx,dy)});D.log.align=(D.log.align||0)+1;commit()}
+/* ---------- поворот ---------- */
+function normRot(v){v=((v%360)+540)%360-180;return Math.round(v)}
+function keepSel(){sel=sel.filter(id=>P()&&P().objs.some(o=>o.id===id))}
+/* кружечок над рамкою: тягнеш — об'єкт крутиться навколо центру (з Shift — кроком 15°) */
+function rotDrag(e,svg){const o=selO()[0];if(!o)return;e.preventDefault();snap();C.touch();const r=svg.getBoundingClientRect(),p=P(),k=p.w/r.width,b=bb(o),cx=b.x+b.w/2,cy=b.y+b.h/2,
+ ang=m=>Math.atan2((m.clientY-r.top)*k-cy,(m.clientX-r.left)*k-cx)*180/Math.PI,a0=ang(e),r0=o.rot||0;let moved=false;
+ const mv=m=>{let v=r0+ang(m)-a0;if(m.shiftKey)v=Math.round(v/15)*15;o.rot=normRot(v);moved=true;drawCanvas()};
+ const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!moved)hist.pop();else{D.log.rotate=(D.log.rotate||0)+1;commit()}};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up)}
 /* ---------- перетягування ---------- */
 function canvasEvents(){const can=$("#eCan");
- can.addEventListener("pointerdown",e=>{const svg=can.querySelector("svg");if(!svg)return;const r=svg.getBoundingClientRect(),p=P(),k=p.w/r.width;
+ const PT=new Map();let pin=null;
+ can.addEventListener("pointerdown",e=>{PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){pinStart();return}if(PT.size>2)return;
+  const svg=can.querySelector("svg");if(!svg)return;const r=svg.getBoundingClientRect(),p=P(),k=p.w/r.width;
+  const rh=e.target.closest("[data-rh]");if(rh&&sel.length===1){rotDrag(e,svg);return}
   const h=e.target.closest("[data-h]"),hit=e.target.closest("[data-id]");
   if(!h){if(!hit){sel=[];draw();return}const T=top(hit.dataset.id);if(!T)return;if(e.shiftKey){sel=sel.includes(T.id)?sel.filter(x=>x!==T.id):sel.concat(T.id)}else if(!sel.includes(T.id))sel=[T.id];draw()}
   const S=selO();if(!S.length)return;e.preventDefault();snap();C.touch();const sx=e.clientX,sy=e.clientY,orig=JSON.stringify(S),b0=bb(S[0]);let moved=false;
   const mv=m=>{const dx=(m.clientX-sx)*k,dy=(m.clientY-sy)*k;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;const O=JSON.parse(orig);
    O.forEach((o,i)=>{if(h){const sxf=Math.max(.05,(b0.w+dx)/b0.w),syf=Math.max(.05,(b0.h+dy)/b0.h);scaleO(o,b0.x,b0.y,sxf,o.type==="text"?sxf:syf)}else moveO(o,Math.round(dx),Math.round(dy));Object.assign(S[i],o)});drawCanvas()};
-  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!moved)hist.pop();else{if(h)D.log.resize=(D.log.resize||0)+1;commit()}};
-  addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);drg=null;if(!moved)hist.pop();else{if(h)D.log.resize=(D.log.resize||0)+1;commit()}};
+  drg={mv,up,orig,S};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+ /* ✌️ щипок двома пальцями на планшеті: вибраний об'єкт більшає, меншає й крутиться */
+ let drg=null;
+ function pinStart(){const S=selO();if(S.length!==1)return;if(drg){removeEventListener("pointermove",drg.mv);removeEventListener("pointerup",drg.up);const O=JSON.parse(drg.orig);O.forEach((o,i)=>Object.assign(S[i],o));hist.pop();drg=null}
+  const[a,b]=[...PT.values()];snap();C.touch();pin={o:S[0],orig:JSON.stringify(S[0]),d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),b0:bb(S[0]),moved:false}}
+ can.addEventListener("pointermove",e=>{const q=PT.get(e.pointerId);if(!q)return;q.x=e.clientX;q.y=e.clientY;if(!pin||PT.size<2)return;e.preventDefault();const[a,b]=[...PT.values()],f=Math.max(.1,Math.hypot(a.x-b.x,a.y-b.y)/pin.d0),da=(Math.atan2(b.y-a.y,b.x-a.x)-pin.a0)*180/Math.PI;
+  const O=JSON.parse(pin.orig),B=pin.b0;scaleO(O,B.x+B.w/2,B.y+B.h/2,f,f);O.rot=normRot((O.rot||0)+Math.round(da));Object.assign(pin.o,O);pin.moved=true;drawCanvas()});
+ const ptEnd=e=>{PT.delete(e.pointerId);if(pin&&PT.size<2){if(pin.moved){D.log.pinch=(D.log.pinch||0)+1;commit()}else hist.pop();pin=null}};
+ can.addEventListener("pointerup",ptEnd);can.addEventListener("pointercancel",ptEnd);
  can.addEventListener("dblclick",e=>{const hit=e.target.closest("[data-id]");if(!hit)return;const o=find(hit.dataset.id);if(o&&o.type==="text"){sel=[top(o.id).id];draw();const ta=$('#eProps [data-k="text"]');if(ta){ta.focus();ta.select()}}
   if(o&&o.type==="frame")pickImg(o)})}
 addEventListener("keydown",e=>{if(!C||$("#ePrev").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
  if((e.key==="Delete"||e.key==="Backspace")&&sel.length){e.preventDefault();onClick({target:{closest:s=>s==="[data-a]"?{dataset:{a:"del"}}:null,matches:()=>false}})}
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d&&sel.length){e.preventDefault();const st=e.shiftKey?10:1;selO().forEach(o=>moveO(o,d[0]*st,d[1]*st));commit()}
- if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();onClick({target:{closest:s=>s==="[data-a]"?{dataset:{a:"undo"}}:null,matches:()=>false}})}});
+ const act=a=>onClick({target:{closest:s=>s==="[data-a]"?{dataset:{a}}:null,matches:()=>false}});
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==="z"||e.key==="я"||e.code==="KeyZ")){e.preventDefault();act("undo")}
+ if((e.ctrlKey||e.metaKey)&&(e.key==="y"||e.code==="KeyY"||e.shiftKey&&e.code==="KeyZ")){e.preventDefault();act("redo")}});
 /* ---------- перегляд прототипу ---------- */
 function preview(i){const p=D.pages[i];D.log.visited=D.log.visited||[];if(!D.log.visited.includes(p.id))D.log.visited.push(p.id);D.log.preview=(D.log.preview||0)+1;onChange(D);
  $("#ePrevBox").innerHTML=pageSVG(p,true);$("#ePrev").classList.add("on");$("#ePrevBox").onclick=e=>{const l=e.target.closest("[data-link]");if(l){const j=D.pages.findIndex(q=>q.id===l.dataset.link);if(j>=0)preview(j)}}}

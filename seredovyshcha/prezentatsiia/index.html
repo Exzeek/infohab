@@ -34,6 +34,7 @@
 /* слайд не вище за екран: панель властивостей («Анімація», «Порядок») під ним завжди видно */
 .stage>.slide.ed{max-width:max(320px,calc((100dvh - 250px)*16/9));margin:0 auto}.stage>.props{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px #0001}
 .el{position:absolute;box-sizing:border-box;line-height:1.2;overflow:hidden;font-family:var(--f-body)}
+.rhand{position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #1c7ed6;color:#1c7ed6;display:grid;place-items:center;font:800 15px/1 var(--f-body);cursor:grab;touch-action:none;box-shadow:0 2px 6px #0003;user-select:none}
 .ed .el{outline:1px dashed transparent;cursor:move}.ed .el:hover{outline-color:#8888}.ed .el.sel{outline:2px solid #1c7ed6}
 .el[contenteditable]{cursor:text;outline-offset:0}.ed .el.text.sel{box-shadow:inset 0 0 0 8px #1c7ed614;cursor:text}
 .el .grip{position:absolute;right:0;bottom:0;width:12px;height:12px;background:#1c7ed6;cursor:nwse-resize;display:none}.ed .el.sel .grip{display:block}
@@ -121,7 +122,7 @@ function chartSVG(c,ink,acc){const R=c.rows.filter(r=>r[0]!==""),mx=Math.max(1,.
   R.forEach((r,i)=>{const h=(+r[1]||0)/mx*170,x=60+bw*i;if(c.type!=="line")s+=`<rect x="${x+bw*.15}" y="${210-h}" width="${bw*.7}" height="${h}" fill="${C[i%6]}" rx="3"/>`;else s+=`<circle cx="${x+bw/2}" cy="${210-h}" r="5" fill="${acc}"/>`;
    s+=`<text x="${x+bw/2}" y="228" text-anchor="middle" font-size="12" fill="${ink}">${esc(r[0])}</text><text x="${x+bw/2}" y="${204-h}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${esc(r[1])}</text>`})}
  return s+"</svg>"}
-function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%;`;const ink=TH[P.theme].ink,acc=TH[P.theme].acc;
+function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%;`+(e.rot||e.mir?`transform:rotate(${e.rot||0}deg)${e.mir&&e.type!=="text"?" scaleX(-1)":""};`:"");const ink=TH[P.theme].ink,acc=TH[P.theme].acc;
  if(e.type==="text"){const lines=e.text.split("\n");const inner=e.list?`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:lines.map(esc).join("<br>");
    return `<div class="el text${e.ph?" ph":""}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}font-size:calc(${e.size} * 100cqw / 960);font-weight:${e.bold?800:500};text-align:${e.align};color:${col(e)};${e.ital?"font-style:italic;":""}${e.und?"text-decoration:underline;":""}${e.font?`font-family:'${esc(e.font)}',sans-serif;`:""}">${inner}${edit?'<i class="grip"></i>':""}</div>`}
  if(e.type==="pic")return `<div class="el pic${e.ph?" ph":""}${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}--s:${Math.min(e.w,e.h*1.7)*.8}"><span>${e.pic}</span>${edit?'<i class="grip"></i>':""}</div>`;
@@ -129,7 +130,9 @@ function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:
  if(e.type==="img")return `<div class="el img${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}"><img alt="${esc(e.alt||"")}" src="${e.src}">${edit?'<i class="grip"></i>':""}</div>`;
  if(e.type==="chart")return `<div class="el${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}">${chartSVG(e.chart,ink,acc)}${edit?'<i class="grip"></i>':""}</div>`;
  if(e.type==="media")return `<div class="el media${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}color:${ink};font-size:calc(22 * 100cqw / 960)"><span style="font-size:1.6em">${e.m.ic}</span>${esc(e.m.name)} <small>${e.m.len}${e.m.auto?" · авто":""}${e.m.loop?" · повтор":""}</small>${edit?'<i class="grip"></i>':""}</div>`;return""}
-function slideHTML(s,edit){return s.els.map(e=>elHTML(e,edit)).join("")}
+/* кружечок над вибраним об'єктом: тягни, щоб повернути */
+function slideHTML(s,edit){const e=edit&&sel&&s.els.find(x=>x.id===sel);return s.els.map(e=>elHTML(e,edit)).join("")+(e?`<div class="rhand" data-rh title="Тягни, щоб повернути" style="left:calc(${e.x+e.w/2}% - 13px);top:max(4px,calc(${e.y}% - 36px))">⟳</div>`:"")}
+function normRot(v){return Math.round(((v%360)+540)%360-180)}
 function draw(){const s=P.slides[cur];$("#tTheme").value=P.theme;
  $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>★</i>":""}</div>`).join("");
  const sl=$("#slide");sl.style.background=bg(s);sl.innerHTML=s?slideHTML(s,true):"";
@@ -146,6 +149,7 @@ function E(){return sel&&curS()?curS().els.find(e=>e.id===sel):null}
 /* ---------- властивості ---------- */
 function props(){const e=E(),p=$("#props");if(!e){p.innerHTML=`<span style="color:var(--muted)">Клацніть об'єкт на слайді, щоб змінити його. Текст редагується просто на слайді.</span>`;return}
  const anim=`<label>Анімація <select data-p="anim"><option value="none">немає</option><option value="fade">поява</option><option value="fly">виліт знизу</option><option value="zoom">збільшення</option></select></label><label>Порядок <input type="number" min="0" max="9" data-p="ao" value="${e.ao||0}"></label>`;
+ const tr=`<span class="rot"><button data-t="rl" title="Повернути на 15°" aria-label="Повернути ліворуч">⟲</button><button data-t="rr" title="Повернути на 15°" aria-label="Повернути праворуч">⟳</button><label>Поворот <input type="number" min="-180" max="180" step="5" data-p="rot" value="${e.rot||0}">°</label>${e.type!=="text"?`<button data-t="mir" title="Дзеркально">${e.mir?"↔️ Дзеркало ✓":"↔️ Дзеркало"}</button>`:""}</span>`;
  let h="";if(e.type==="text")h=`<label>Розмір <input type="number" min="8" max="96" data-p="size" value="${e.size}"></label><button data-t="bold">${e.bold?"<b>Ж ✓</b>":"Ж"}</button><button data-t="ital">${e.ital?"<i>К ✓</i>":"<i>К</i>"}</button><button data-t="und">${e.und?"<u>Ч ✓</u>":"<u>Ч</u>"}</button><button data-t="list">${e.list?"• список ✓":"• список"}</button>
    <label>Шрифт <select data-p="font"><option value="">як у темі</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Comic Sans MS</option><option>Courier New</option></select></label>
    <label>Вирівн. <select data-p="align"><option value="left">ліворуч</option><option value="center">центр</option><option value="right">праворуч</option></select></label>
@@ -155,17 +159,18 @@ function props(){const e=E(),p=$("#props");if(!e){p.innerHTML=`<span style="colo
  if(e.type==="img")h=`<label>Опис (alt) <input data-p="alt" value="${esc(e.alt||"")}" placeholder="що на фото" style="width:160px"></label>`;
  if(e.type==="chart")h=`<button data-t="rechart">Змінити дані діаграми</button>`;
  if(e.type==="media")h=`<label><input type="checkbox" data-c="auto" ${e.m.auto?"checked":""}> Автозапуск</label><label><input type="checkbox" data-c="loop" ${e.m.loop?"checked":""}> Повтор</label>`;
- p.innerHTML=h+anim+`<button data-t="front">На передній план</button><button data-t="del">🗑 Видалити об'єкт</button>`;
+ p.innerHTML=h+tr+anim+`<button data-t="front">На передній план</button><button data-t="del">🗑 Видалити об'єкт</button>`;
  p.querySelectorAll("[data-p]").forEach(i=>i.value=e[i.dataset.p]??i.value)}
 $("#props").addEventListener("input",ev=>{const e=E();if(!e)return;const i=ev.target;KIT.touch();
  if(i.dataset.p){const k=i.dataset.p;e[k]=i.type==="number"?+i.value:i.value}if(i.dataset.k){e[i.dataset.k]=i.value}if(i.dataset.c){e.m[i.dataset.c]=i.checked}redrawSoft()});
 $("#props").addEventListener("click",ev=>{const b=ev.target.closest("[data-t]");if(!b)return;const e=E(),t=b.dataset.t,s=curS();KIT.touch();
  if(t==="bold")e.bold=!e.bold;if(t==="ital")e.ital=!e.ital;if(t==="und")e.und=!e.und;if(t==="list")e.list=!e.list;if(t==="del"){s.els=s.els.filter(x=>x.id!==e.id);sel=null}
+ if(t==="rl"||t==="rr"){e.rot=normRot((e.rot||0)+(t==="rr"?15:-15));fst.rot=1}if(t==="mir"){e.mir=!e.mir;fst.mir=1}
  if(t==="front"){s.els=s.els.filter(x=>x.id!==e.id).concat([e])}if(t==="repic")return picDlg(e);if(t==="rechart")return chartDlg(e);draw()});
 function redrawSoft(){const s=curS();$("#slide").innerHTML=slideHTML(s,true);$("#slide").querySelectorAll(".el.text.sel").forEach(d=>d.contentEditable="true");
  const th=$("#thumbs").children[cur];if(th)th.querySelector(".slide").innerHTML=slideHTML(s,false);save()}
 /* ---------- редагування на слайді ---------- */
-$("#slide").addEventListener("pointerdown",ev=>{const d=ev.target.closest(".el");if(!d){sel=null;draw();return}
+$("#slide").addEventListener("pointerdown",ev=>{if(ev.target.closest("[data-rh]")){rotDrag(ev);return}const d=ev.target.closest(".el");if(!d){sel=null;draw();return}
  const e=curS().els.find(x=>x.id===d.dataset.id);if(sel!==e.id){sel=e.id;draw();return}
  if(d.isContentEditable&&!ev.target.classList.contains("grip")){const r=d.getBoundingClientRect(),ed=8;
    if(ev.clientX>r.left+ed&&ev.clientX<r.right-ed&&ev.clientY>r.top+ed&&ev.clientY<r.bottom-ed)return}
@@ -174,6 +179,9 @@ $("#slide").addEventListener("pointerdown",ev=>{const d=ev.target.closest(".el")
    if(rs){e.w=Math.max(5,Math.min(100-e.x,o.w+dx));e.h=Math.max(5,Math.min(100-e.y,o.h+dy))}else{e.x=Math.max(0,Math.min(100-e.w,o.x+dx));e.y=Math.max(0,Math.min(100-e.h,o.y+dy))}
    const el=$(`#slide [data-id="${e.id}"]`);Object.assign(el.style,{left:e.x+"%",top:e.y+"%",width:e.w+"%",height:e.h+"%"})};
  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);KIT.touch();redrawSoft()};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+function rotDrag(ev){const e=E();if(!e)return;ev.preventDefault();const R=$("#slide").getBoundingClientRect(),cx=R.left+(e.x+e.w/2)/100*R.width,cy=R.top+(e.y+e.h/2)/100*R.height,ang=m=>Math.atan2(m.clientY-cy,m.clientX-cx)*180/Math.PI,a0=ang(ev),r0=e.rot||0;
+ const el=$(`#slide [data-id="${e.id}"]`);const mv=m=>{let v=r0+ang(m)-a0;if(m.shiftKey)v=Math.round(v/15)*15;e.rot=normRot(v);if(el)el.style.transform=`rotate(${e.rot}deg)${e.mir&&e.type!=="text"?" scaleX(-1)":""}`};
+ const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);KIT.touch();fst.rot=1;redrawSoft();props()};addEventListener("pointermove",mv);addEventListener("pointerup",up)}
 $("#slide").addEventListener("input",ev=>{const d=ev.target.closest(".el.text");if(!d)return;const e=curS().els.find(x=>x.id===d.dataset.id);
  const t=e.list?[...d.querySelectorAll("li")].map(li=>li.textContent).join("\n"):d.innerText.replace(/\n$/,"");e.text=t;e.ph=0;d.classList.remove("ph");KIT.touch();
  clearTimeout(window._sv);window._sv=setTimeout(()=>{const th=$("#thumbs").children[cur];if(th)th.querySelector(".slide").innerHTML=slideHTML(curS(),false);save()},400)});

@@ -54,7 +54,7 @@ vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);document.add
 (function(){if(window.UE)return;var Q=[],sent={};
  function flush(){if(!(window.goatcounter&&goatcounter.count))return false;while(Q.length){var x=Q.shift();try{goatcounter.count({path:x.p,title:x.t,event:true})}catch(e){}}return true}
  window.UE=function(name,title,once){if(!/urokinfo\.com\.ua$/.test(location.hostname))return;var k=name+"|"+(title||"");if(once!==false&&sent[k])return;sent[k]=1;Q.push({p:name,t:title||name});if(!flush()){var n=0,iv=setInterval(function(){if(flush()||++n>40)clearInterval(iv)},500)}};
- var ne=0;function err(m,src){if(ne>=3)return;m=String(m||"").slice(0,90);if(!m||/Script error|ResizeObserver|extension|chrome-extension/i.test(m+src))return;ne++;UE("err"+location.pathname,m)}
+ var ne=0;function err(m,src){if(ne>=3)return;m=String(m||"").slice(0,90);if(!m||/Script error|ResizeObserver|extension|chrome-extension|Java object is gone|Java bridge method/i.test(m+src))return;ne++;UE("err"+location.pathname,m)}
  addEventListener("error",function(e){if(e&&e.message)err(e.message,e.filename||"")});
  addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r&&/db |auth |Failed to fetch|NetworkError|Load failed/i.test(String(r.message||r)))return;err("promise: "+(r&&r.message||r),"")});
  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".skipb,.skipb2,.kskip,#kSubmit,a[href*=\"entry.1997531456\"]");if(!t)return;

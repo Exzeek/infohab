@@ -14,7 +14,8 @@ if(!LIVE&&!TEST)return;
 window.__errLog=[];
 var sent=0,MAX=3,seen={};
 /* шум, на який учитель нічого не вдіє: розширення браузера, обірвана мережа в школі, сторонні скрипти */
-var NOISE=/^Script error\.?$|ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|Failed to fetch|NetworkError|Load failed|network error|The operation was aborted|AbortError|Network request failed|gc\.zgo\.at|goatcounter|googletagmanager|Non-Error promise rejection/i;
+/* «Java object is gone» / «Java bridge method»: власний скрипт вбудованого браузера Facebook (Android) кличе свій міст до застосунку, коли той уже закрився; наш код тут ні до чого, сторінку це не ламає */
+var NOISE=/^Script error\.?$|ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|Failed to fetch|NetworkError|Load failed|network error|The operation was aborted|AbortError|Network request failed|gc\.zgo\.at|goatcounter|googletagmanager|Non-Error promise rejection|Java object is gone|Java bridge method/i;
 function clip(s,n){
   return String(s==null?"":s)
     .replace(/(https?:)?\/\/[^\s)'"]+/g,function(u){try{var x=new URL(u,location.href);return x.origin===location.origin?x.pathname:x.host}catch(e){return "url"}})

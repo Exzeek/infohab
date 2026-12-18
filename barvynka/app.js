@@ -518,9 +518,16 @@ async function saveWork(){const th=composite({w:320,h:240});const thumb=await to
 function heroCrop(){const c=composite({transparent:true}),x=c.getContext("2d"),d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W-1,x1+8);y1=Math.min(H-1,y1+8);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
+function arenaFit(c){/* чи підійде герой для РобоАрени: прозорий фон, не ширший за зріст удвічі, не крихітний */
+  const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;
+  const a=(x,y)=>d[(y*w+x)*4+3]>200,corn=[a(0,0),a(w-1,0),a(0,h-1),a(w-1,h-1)].filter(Boolean).length;
+  if(corn>=3)return{ok:false,why:"фон не прозорий: малюй героя без фону, а фон залиш білим"};
+  if(w>h*1.8)return{ok:false,why:"герой занадто широкий: він має стояти, а не лежати"};
+  if(n<80)return{ok:false,why:"героя замало видно: намалюй його більшим"};
+  return{ok:true}}
 async function saveHero(){const t=heroCrop();if(!t){say("Аркуш порожній. Спершу намалюй або розфарбуй героя.","tip");return}
-  const png=await toBlob(t);openDlg('<h3 id="dlgH">🧑‍🎨 Новий персонаж</h3><p>Ось твій герой без фону. Він з\'явиться в наліпках і в 🎒 скрині, тож його можна взяти в МультСтудію 3D та інші середовища.</p><img class="prev" style="object-fit:contain;aspect-ratio:auto;max-height:46dvh" alt="Твій персонаж" id="heroPrev"><p><label>Ім\'я героя: <input id="heroName" maxlength="30" value="'+esc(titleNow())+'" style="font:800 18px var(--f-body);padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);width:min(320px,100%)"></label></p><div class="acts"><button class="b main" data-hero>💾 Зберегти героя</button><button class="b" data-herodl>⬇️ PNG без фону</button><button class="b" data-x>Скасувати</button></div>');
-  $("#heroPrev").src=URL.createObjectURL(png);saveHero.png=png}
+  const png=await toBlob(t);openDlg('<h3 id="dlgH">🧑‍🎨 Новий персонаж</h3><p>Ось твій герой без фону. Він з\'явиться в наліпках і в 🎒 скрині, тож його можна взяти в МультСтудію 3D та інші середовища.</p><img class="prev" style="object-fit:contain;aspect-ratio:auto;max-height:46dvh" alt="Твій персонаж" id="heroPrev"><p id="arFit" style="margin:6px 0;padding:8px 12px;border-radius:12px;font-weight:800;font-size:16px;line-height:1.35"></p><p><label>Ім\'я героя: <input id="heroName" maxlength="30" value="'+esc(titleNow())+'" style="font:800 18px var(--f-body);padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);width:min(320px,100%)"></label></p><div class="acts"><button class="b main" data-hero>💾 Зберегти героя</button><button class="b" data-herodl>⬇️ PNG без фону</button><button class="b" data-x>Скасувати</button></div>');
+  $("#heroPrev").src=URL.createObjectURL(png);saveHero.png=png;const f=arenaFit(t),fp=$("#arFit");if(fp){fp.style.background=f.ok?"#d3f9d8":"#fff3bf";fp.style.color="#1b1e28";fp.textContent=f.ok?"🤖 Підійде для РобоАрени: герой стане роботом.":"🤖 Для РобоАрени поки не підійде: "+f.why+"."}}
 
 /* ---------- 3D-герой: малюнок «надувається», як кулька ---------- */
 let v3=null;

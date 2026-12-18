@@ -185,23 +185,48 @@ function inflate(mask,w,h,opt){opt=opt||{};const k=opt.k||.75,N=w*h,inside=new U
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!d[i])continue;let v=d[i];
     if(x<w-1)v=Math.min(v,d[i+1]+1);if(y<h-1){v=Math.min(v,d[i+w]+1);if(x<w-1)v=Math.min(v,d[i+w+1]+1.414);if(x>0)v=Math.min(v,d[i+w-1]+1.414)}d[i]=v}
   let R=0;for(let i=0;i<N;i++)if(d[i]>R)R=d[i];if(!R)return null;
-  /* вершини: клітинки всередині й поруч із ними (край — висота 0) */
-  const vid=new Int32Array(N).fill(-1),pos=[],uv=[],hh=[];let nv=0;const S=Math.max(w,h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let near=inside[i];
-    if(!near)for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&inside[Y*w+X]){near=1;break}}
-    if(!near)continue;const dd=inside[i]?Math.min(d[i],R):0,z=Math.sqrt(Math.max(0,dd*(2*R-dd)))*k;
-    vid[i]=nv++;pos.push((x+.5-w/2)/S,-(y+.5-h/2)/S,z/S);uv.push((x+.5)/w,(y+.5)/h);hh.push(z/S)}
+  /* перед: вершини в клітинках героя; висота плавно росте від краю до середини */
+  const vid=new Int32Array(N).fill(-1),pos=[],uv=[],cell=[];let nv=0;const S=Math.max(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside[i])continue;const dd=Math.min(R,Math.max(.5,d[i]-.5)),z=Math.sqrt(dd*(2*R-dd))*k;
+    vid[i]=nv++;cell.push(i);pos.push((x+.5-w/2)/S,-(y+.5-h/2)/S,z/S);uv.push((x+.5)/w,(y+.5)/h)}
+  if(!nv)return null;
   const front=[];for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const a=vid[y*w+x],b=vid[y*w+x+1],c=vid[(y+1)*w+x],e=vid[(y+1)*w+x+1];
-    const n=(a>=0)+(b>=0)+(c>=0)+(e>=0);if(n===4){front.push(a,c,b,b,c,e)}else if(n===3){const q=[a,b,e,c].filter(v=>v>=0);
+    const n=(a>=0)+(b>=0)+(c>=0)+(e>=0);if(n===4){front.push(a,c,b,b,c,e)}else if(n===3){
       /* порядок проти годинникової стрілки, як у квадрата a-c-e-b */
       const ord=[a,c,e,b].filter(v=>v>=0);front.push(ord[0],ord[1],ord[2])}}
-  /* задня сторона: ті самі точки з -z, обернений порядок */
-  const P=new Float32Array(nv*6),U=new Float32Array(nv*4);
+  if(!front.length)return null;
+  /* край переду: ребра, що належать лише одному трикутнику */
+  const ec=new Map(),key=(p,q)=>p<q?p*nv+q:q*nv+p;for(let t=0;t<front.length;t+=3)for(let j=0;j<3;j++){const p=front[t+j],q=front[t+(j+1)%3],kk=key(p,q);ec.set(kk,(ec.get(kk)||0)+1)}
+  const edges=[],bnd=new Uint8Array(nv),bn=Array.from({length:nv},()=>[]);
+  for(let t=0;t<front.length;t+=3)for(let j=0;j<3;j++){const p=front[t+j],q=front[t+(j+1)%3];if(ec.get(key(p,q))!==1)continue;edges.push(p,q,front[t+(j+2)%3]);bnd[p]=bnd[q]=1;bn[p].push(q);bn[q].push(p)}
+  const nb=Array.from({length:nv},()=>[]);for(let t=0;t<front.length;t+=3)for(let j=0;j<3;j++){const p=front[t+j],q=front[t+(j+1)%3];if(nb[p].indexOf(q)<0)nb[p].push(q);if(nb[q].indexOf(p)<0)nb[q].push(p)}
+  /* край без «драбинки»: згладжуємо лінію краю (Таубін, щоб фігура не зменшувалась) */
+  if(opt.smooth!==false){const tx=new Float64Array(nv),ty=new Float64Array(nv);for(let it=0;it<12;it++){const lam=it%2?-.53:.5;
+      for(let v=0;v<nv;v++){tx[v]=pos[v*3];ty[v]=pos[v*3+1];if(!bnd[v]||!bn[v].length)continue;let sx=0,sy=0;for(const q of bn[v]){sx+=pos[q*3];sy+=pos[q*3+1]}tx[v]+=lam*(sx/bn[v].length-pos[v*3]);ty[v]+=lam*(sy/bn[v].length-pos[v*3+1])}
+      for(let v=0;v<nv;v++){pos[v*3]=tx[v];pos[v*3+1]=ty[v]}}
+    const zz=new Float64Array(nv);for(let it=0;it<3;it++){for(let v=0;v<nv;v++){zz[v]=pos[v*3+2];if(bnd[v])continue;let s=0;for(const q of nb[v])s+=pos[q*3+2];if(nb[v].length)zz[v]=.5*zz[v]+.5*s/nb[v].length}for(let v=0;v<nv;v++)pos[v*3+2]=zz[v]}}
+  /* бік фігури: окрема смужка кольором зсередини героя, а не чорним контуром */
+  const D=Math.max(2,Math.round(S/70)),fuv=new Float32Array(nv*2),ox=new Float64Array(nv),oy=new Float64Array(nv);
+  for(let v=0;v<nv;v++){if(!bnd[v])continue;let c=cell[v],cd=d[c];for(let st=0;st<D*3&&cd<D;st++){const cx=c%w,cy=(c/w)|0;let bc=c,bd=cd;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const o=Y*w+X;if(inside[o]&&d[o]>bd){bd=d[o];bc=o}}if(bc===c)break;c=bc;cd=bd}
+    fuv[v*2]=(c%w+.5)/w;fuv[v*2+1]=(((c/w)|0)+.5)/h}
+  for(let e=0;e<edges.length;e+=3){const p=edges[e],q=edges[e+1],r=edges[e+2];let nx=pos[q*3+1]-pos[p*3+1],ny=-(pos[q*3]-pos[p*3]);
+    const mx=(pos[p*3]+pos[q*3])/2-pos[r*3],my=(pos[p*3+1]+pos[q*3+1])/2-pos[r*3+1];if(nx*mx+ny*my<0){nx=-nx;ny=-ny}ox[p]+=nx;oy[p]+=ny;ox[q]+=nx;oy[q]+=ny}
+  const bl=[],bi=new Int32Array(nv).fill(-1);for(let v=0;v<nv;v++)if(bnd[v]){const l=Math.hypot(ox[v],oy[v])||1;ox[v]/=l;oy[v]/=l;bi[v]=bl.length;bl.push(v)}
+  /* збираємо: перед, спина (дзеркально по z), смужка боку (перед — середина — спина) */
+  const nB=bl.length,tot=nv*2+nB*3,P=new Float32Array(tot*3),U=new Float32Array(tot*2);
   for(let v=0;v<nv;v++){P[v*3]=pos[v*3];P[v*3+1]=pos[v*3+1];P[v*3+2]=pos[v*3+2];P[(nv+v)*3]=pos[v*3];P[(nv+v)*3+1]=pos[v*3+1];P[(nv+v)*3+2]=-pos[v*3+2];
     U[v*2]=uv[v*2];U[v*2+1]=uv[v*2+1];U[(nv+v)*2]=uv[v*2];U[(nv+v)*2+1]=uv[v*2+1]}
-  const I=new Uint32Array(front.length*2);for(let t=0;t<front.length;t+=3){I[t]=front[t];I[t+1]=front[t+1];I[t+2]=front[t+2];
-    const o=front.length+t;I[o]=front[t]+nv;I[o+1]=front[t+2]+nv;I[o+2]=front[t+1]+nv}
-  return{pos:P,uv:U,idx:I,verts:nv*2,tris:I.length/3,depth:R*k/S}}
+  const b0=nv*2;for(let j=0;j<nB;j++){const v=bl[j],z=pos[v*3+2],bulge=z*.55;for(let s2=0;s2<3;s2++){const o=b0+j*3+s2;
+      P[o*3]=pos[v*3]+(s2===1?ox[v]*bulge:0);P[o*3+1]=pos[v*3+1]+(s2===1?oy[v]*bulge:0);P[o*3+2]=s2===0?z:s2===1?0:-z;U[o*2]=fuv[v*2];U[o*2+1]=fuv[v*2+1]}}
+  const idx=[];for(let t=0;t<front.length;t+=3)idx.push(front[t],front[t+1],front[t+2]);for(let t=0;t<front.length;t+=3)idx.push(front[t]+nv,front[t+2]+nv,front[t+1]+nv);
+  for(let e=0;e<edges.length;e+=3){const p=edges[e],q=edges[e+1],A=b0+bi[p]*3,B=b0+bi[q]*3;
+    /* перевіряємо, що смужка дивиться назовні */
+    const ax=P[A*3],ay=P[A*3+1],az=P[A*3+2],ux=P[B*3]-ax,uy=P[B*3+1]-ay,uz=P[B*3+2]-az,vx=P[(B+1)*3]-ax,vy=P[(B+1)*3+1]-ay,vz=P[(B+1)*3+2]-az;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,flip=nx*(ox[p]+ox[q])+ny*(oy[p]+oy[q])<0;
+    for(const s2 of[0,1]){const a1=A+s2,b1=B+s2,a2=A+s2+1,b2=B+s2+1;if(!flip)idx.push(a1,b1,b2,a1,b2,a2);else idx.push(a1,b2,b1,a1,a2,b2)}}
+  const I=new Uint32Array(idx);
+  return{pos:P,uv:U,idx:I,verts:tot,tris:I.length/3,depth:R*k/S}}
 /* нормалі для сітки (потрібні для GLB) */
 function normals(P,I){const N=new Float32Array(P.length);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
   const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];

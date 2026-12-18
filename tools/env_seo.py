@@ -103,7 +103,15 @@ CSS = ('<style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880
        ':root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}'
        ':root:not([data-theme="light"]) .envt a{color:#7d9bff}}'
        ':root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}'
-       ':root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}</style>')
+       ':root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}'
+       # 18.12: блок згорнутий (видно лише назву), розгортається по кліку; текст лишається в сторінці для пошуковиків
+       '.envt{margin:16px auto 28px;padding:0;border-top-width:3px}.envt>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px}'
+       '.envt>details>summary::-webkit-details-marker{display:none}.envt>details>summary h1{font-size:1rem;margin:0;flex:1}'
+       '.envt .envt-m{font:700 13px Nunito,system-ui,sans-serif;color:#5b6578;white-space:nowrap}.envt .envt-m::after{content:" ▾";display:inline-block;transition:transform .2s}'
+       '.envt>details[open]>summary .envt-m::after{transform:rotate(180deg)}.envt>details[open]>summary{border-bottom:1px solid #dfe4ee}.envt .envt-b{padding:4px 18px 14px}'
+       '.envt>details>summary:focus-visible{outline:3px solid #2f5bea;outline-offset:2px;border-radius:12px}'
+       '@media (max-width:560px){.envt .envt-m{display:none}.envt>details>summary::after{content:"▾";color:#5b6578}}'
+       ':root[data-theme="dark"] .envt .envt-m{color:#9aa4b6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt .envt-m{color:#9aa4b6}}</style>')
 
 
 def index_data():
@@ -125,7 +133,8 @@ def block(slug, h1, what, how, d):
     sets = d.get("sets") or []
     li = "".join(f'<li><a href="{E(h)}">{E(n)}</a> <small>· {E(b)}</small></li>' for n, b, h in sets)
     cls = d.get("cls") or ""
-    parts = [f'<section class="envt" aria-labelledby="envt-h"><h1 id="envt-h">{E(h1)}</h1>',
+    parts = [f'<section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">{E(h1)}</h1>'
+             '<span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b">',
              f"<p>{E(what)}</p>"]
     if d.get("desc"): parts.append(f"<p><b>Що всередині:</b> {E(d['desc'])}.</p>")
     parts.append("<h2>Для вчителя</h2>")
@@ -134,7 +143,7 @@ def block(slug, h1, what, how, d):
     parts.append(f"<p><b>Як провести урок:</b> {E(how)} У <a href=\"/pult/\">Пульті</a> вчитель бачить прогрес кожного учня наживо, "
                  "а учні входять за коротким кодом із дошки.</p>")
     if li: parts.append(f"<h2>Набори завдань і коди</h2><ul>{li}</ul>")
-    parts.append('<p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></section>')
+    parts.append('<p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section>')
     return "<!--envseo-->" + CSS + "".join(parts) + "<!--/envseo-->"
 
 

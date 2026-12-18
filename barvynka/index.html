@@ -45,7 +45,7 @@ header.top::-webkit-scrollbar{display:none}
 .zoom output{min-width:54px;text-align:center;font:800 14px var(--f-mono);color:var(--muted)}
 /* ---------- робоча зона ---------- */
 .work{display:grid;grid-template-columns:auto minmax(0,1fr) 300px;min-height:0}
-.lib{width:268px;background:var(--surface);border-right:2px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .2s ease-out}
+.lib{width:268px;background:var(--surface);border-right:2px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .2s ease-out;overflow-y:auto;overscroll-behavior:contain}
 .lib.shut{width:0;overflow:hidden;border:0}
 .lib h2,.tools h2{font:800 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 12px 6px}
 .libtop{padding:10px 10px 4px;display:grid;gap:6px}.libx{display:none}
@@ -53,7 +53,7 @@ header.top::-webkit-scrollbar{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px}
 .chip{border:2px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:36px;font:700 14px var(--f-body);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--c-text);border-color:var(--c-text);color:var(--on-c)}
-.thumbs{flex:1;overflow:auto;padding:6px 10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
+.thumbs{flex:1;min-height:260px;overflow:auto;padding:6px 10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
 .th{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 4px 0;cursor:pointer;box-shadow:var(--sh);display:grid;gap:2px;text-align:center;position:relative}
 .th img,.th canvas{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;border-radius:8px;background:#fff}
 .th span{font:700 13px/1.2 var(--f-body);color:#18202f;padding:3px 2px 6px;min-height:34px;display:flex;align-items:center;justify-content:center}
@@ -179,7 +179,8 @@ header.top::-webkit-scrollbar{display:none}
 @keyframes pop{from{transform:translate(-50%,-50%) rotate(-9deg) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ---------- планшет у портреті й телефон ---------- */
-@media (max-width:1000px){
+/* телефон і планшет (сенсор до 1400px): бібліотека виїжджає збоку, полотно головне */
+@media (max-width:1000px),(pointer:coarse) and (max-width:1400px){
  .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  .lib{position:fixed;left:0;top:0;bottom:0;z-index:30;box-shadow:0 8px 24px #0005;width:min(320px,88vw)}
  .lib.shut{width:0}
@@ -192,9 +193,10 @@ header.top::-webkit-scrollbar{display:none}
  .pal{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
  .logo small{display:none}
 }
-@media (max-width:1000px) and (orientation:landscape) and (max-height:700px){
+@media (max-width:1000px) and (orientation:landscape) and (max-height:700px),(pointer:coarse) and (orientation:landscape) and (max-width:1400px){
  .work{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr)}.tools{max-height:none;border-top:0;border-left:2px solid var(--line)}.grid3{grid-template-columns:repeat(3,1fr)}
 }
+@media (pointer:coarse) and (orientation:portrait) and (min-width:700px) and (max-width:1100px){.tools{max-height:32dvh}}
 @media (max-width:560px){.logo b{font-size:16px}.logo svg{width:34px;height:34px}.modes button{padding:6px 8px;font-size:14px}.zoom output{display:none}}
 body.embed .home{display:none}
 
@@ -206,9 +208,14 @@ html.bv-task .k-top{padding:4px 10px;gap:8px;min-height:0}
 html.bv-task .k-top .home,html.bv-task .k-top .k-h1,html.bv-task .k-top>span.sub{display:none}
 html.bv-task .k-side{width:290px}
 html.bv-task .k-tasks b{color:var(--ink)}
-@media (max-width:1180px){html.bv-task .k-wrap{flex-direction:column}
+/* на планшеті й вузькому екрані «Завдання» — тонка смужка під аркушем, розгортається кнопкою */
+@media (max-width:1180px),(pointer:coarse) and (max-width:1400px){html.bv-task .k-wrap{flex-direction:column}
  html.bv-task .k-side{width:auto;border-left:0;border-top:1px solid var(--line)}
- html.bv-task .k-side:not(.min){max-height:38dvh;overflow-y:auto}}
+ html.bv-task .k-side:not(.min){max-height:38dvh;overflow-y:auto}
+ html.bv-task .k-side h2{cursor:pointer;padding:8px 14px}
+ html.bv-task .k-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;min-height:34px;color:var(--ink);font:700 14px var(--f-body);cursor:pointer}
+ html.bv-task .k-side.min{max-height:none}
+ html.bv-task .k-side.min>:not(h2):not(.k-prog){display:none}}
 </style>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <header class="top">

@@ -137,7 +137,12 @@ window.BVTask={sets:SETS,
     KIT.start({id:"barvynka",title:"Барвинка",sub:"Малюй і розфарбовуй",cls:2,sets:SETS,
       onSet(k,fresh){E=Object.assign(D0(),KIT.load(D0()));if(fresh){E=D0();KIT.store(E)}
         if(fresh){if(B())openStart(k);else startWanted=k}else if(!B())startWanted=null;
-        setTimeout(()=>{houseCheck();KIT.refresh()},400)}})},
+        setTimeout(()=>{houseCheck();KIT.refresh()},400)}});
+    /* планшет і вузьке вікно: «Завдання» згорнуті в смужку, щоб аркуш був на весь екран */
+    const sd=document.querySelector(".k-side"),tg=document.getElementById("kTog"),mm=q=>!!window.matchMedia&&matchMedia(q).matches;
+    if(sd&&tg&&!mm("(max-width:860px)")&&(innerWidth<=1180||(innerWidth<=1400&&mm("(pointer:coarse)")))){
+      sd.classList.add("min");tg.textContent="розгорнути ▴";
+      sd.querySelector("h2").addEventListener("click",e=>{if(!e.target.closest("button")&&!mm("(max-width:860px)"))tg.click()})}},
   state:()=>E};
 document.write('<script src="../seredovyshcha/kit.js"><\/script><script>BVTask.boot()<\/script>');
 })();

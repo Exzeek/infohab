@@ -285,7 +285,7 @@ function strokeTo(p,e,first){if(!st)return;const w=brushWidth(e),last=st.last[0]
     seg(ctx,st.tool==="line"?"line":st.tool==="eraser"?"eraser":st.kind,q0[0],q0[1],q1[0],q1[1],w,st.tool==="line"?"#14161e":S.color,st.R,st);
     const bx0=Math.min(q0[0],q1[0])-pad,by0=Math.min(q0[1],q1[1])-pad,bx1=Math.max(q0[0],q1[0])+pad,by1=Math.max(q0[1],q1[1])+pad;
     st.box.x0=Math.min(st.box.x0,bx0);st.box.y0=Math.min(st.box.y0,by0);st.box.x1=Math.max(st.box.x1,bx1);st.box.y1=Math.max(st.box.y1,by1);
-    if(st.mask){const b=clampBox({x0:bx0,y0:by0,x1:bx1,y1:by1});if(b){xS.save();xS.globalCompositeOperation="destination-in";xS.drawImage(maskC,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xS.restore()}}}
+    if(st.mask){const b=clampBox({x0:bx0,y0:by0,x1:bx1,y1:by1});if(b){xS.save();xS.beginPath();xS.rect(b.x,b.y,b.w,b.h);xS.clip();/* без clip Chrome стирає все поза шматком маски, і лишається лише останній відрізок */xS.globalCompositeOperation="destination-in";xS.drawImage(maskC,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xS.restore()}}}
   ctx.restore();st.last=[p];st.pts.push([Math.round(p.x),Math.round(p.y)])}
 function strokeCancel(){if(!st)return;if(st.full)st.ctx.putImageData(st.full,0,0);xS.clearRect(0,0,W,H);st=null}
 function strokeEnd(){if(!st)return;const s=st;st=null;EV("stroke",{tool:s.tool,kind:s.kind,color:S.color,sym:S.sym,len:s.len,what:s.ctx===xL?"line":"paint"});const b=clampBox(s.box);
@@ -348,7 +348,9 @@ function showCursor(e){if(e.pointerType==="touch"||!["brush","eraser","line"].in
   const r=wrap.getBoundingClientRect(),w=brushWidth(e)*view.s;Object.assign(cur.style,{display:"block",width:w+"px",height:w+"px",left:(e.clientX-r.left-w/2)+"px",top:(e.clientY-r.top-w/2)+"px"})}
 function gInfo(){const p=[...ptrs.values()],a=p[0],b=p[1];return{mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),an:Math.atan2(b.y-a.y,b.x-a.x)}}
 wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.prog,.helper"))return;
-  if(e.pointerType==="mouse"&&e.button===2)return;wrap.setPointerCapture(e.pointerId);
+  if(e.pointerType==="mouse"&&e.button===2)return;
+  if(e.pointerType==="touch"&&primary&&(ptrs.get(primary.id)||{}).type==="pen")return; /* долоня під час малювання стилусом не обриває лінію */
+  wrap.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType,t:performance.now()});
   if(ptrs.size===1){blockUntilUp=false;
     const touchPan=S.penOnly&&e.pointerType==="touch";
@@ -665,7 +667,7 @@ function libOpen(on){const l=$("#lib");l.classList.toggle("shut",!on);$("#bLib")
   /* на вузькому екрані бібліотека — шухляда поверх аркуша: темне тло й «✕» її закривають */
   let bg=$("#libBg");if(on&&narrow()){if(!bg){bg=document.createElement("div");bg.id="libBg";bg.setAttribute("aria-hidden","true");bg.onclick=()=>libOpen(false);l.before(bg)}}else if(bg)bg.remove();
   setTimeout(fitView,230)}
-const narrow=()=>innerWidth<=1000;
+const narrow=()=>innerWidth<=1000||(innerWidth<=1400&&!!window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 $("#bLib").onclick=()=>libOpen($("#lib").classList.contains("shut"));$("#bLibX").onclick=()=>libOpen(false);addEventListener("keydown",e=>{if(e.key==="Escape"&&narrow()&&!$("#lib").classList.contains("shut"))libOpen(false)});
 $("#mColor").onclick=()=>{setMode("color");libOpen(true);if(page&&page.k==="blank")openPage({k:"svg",id:"bulbyk"})};
 $("#mBlank").onclick=()=>{setMode("blank");openPage({k:"blank"});if(narrow())libOpen(false)};

@@ -557,7 +557,8 @@ $("#bCsv").onclick=csv;$("#bPrint").onclick=()=>window.print();
 function empty(){return!Object.keys(sh.raw).length}
 function resetSheet(){sh=new Sheet();sh.st={};sh.cw={};sh.mg=[];sh.bold={};chart=null;act={c:0,r:0};anc={...act};H.u=[];H.r=[];H.cur=snapOf()}
 $("#bNew").onclick=()=>{if(!empty()&&!confirm("Створити нову порожню книгу? Поточні дані зникнуть (спершу збережи .xlsx)."))return;resetSheet();$("#fName").value="Книга1";st.saved=false;st.savedName="";build();changed();g.focus();KIT.toast("Нова книга")};
-$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv");if(!f)return;
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv");if(!f)return;openXlsx(f)};
+async function openXlsx(f){
   if(/\.xls$/i.test(f.name)){KIT.toast("Старий формат .xls не підтримується — збережи його в Excel як .xlsx",4000);return}
   if(!empty()&&!confirm("Відкрити «"+f.name+"»? Поточна книга буде замінена."))return;
   try{resetSheet();
@@ -568,12 +569,14 @@ $("#bOpen").onclick=async()=>{const f=await OZIP.pick(".xlsx,application/vnd.ope
         if(cell.raw!=="")sh.set(ref,cell.raw);if(cell.st){const s={...cell.st};if(s.b){sh.bold[ref]=1;delete s.b}if(Object.keys(s).length)sh.st[ref]=s}});
       Object.entries(d.cw).forEach(([c,w])=>{if(+c<COLS)sh.cw[c]=w});sh.mg=d.mg.filter(m=>m.split(":").every(x=>{const p=parseRef(x);return p&&p.c<COLS&&p.r<ROWS}));chart=d.chart;
       if(skipped)KIT.toast("Частина даних за межами A1:Z100 не відкрита ("+skipped+" клітинок)",4500)}
-    $("#fName").value=f.name.replace(/\.(xlsx|csv)$/i,"");st.opened=true;build();H.cur=snapOf();changed();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}};
-async function saveX(){if(editing)commit();const name=OZIP.safeName($("#fName").value,"Книга1");$("#fName").value=name;
-  try{const cells={};const refs=new Set([...Object.keys(sh.raw),...Object.keys(sh.st),...Object.keys(sh.bold)]);
+    $("#fName").value=f.name.replace(/\.(xlsx|csv)$/i,"");st.opened=true;build();H.cur=snapOf();changed();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}}
+/* .xlsx як файл (для збереження і для 🎒 скрині) */
+function xlsxBlob(name){const cells={};const refs=new Set([...Object.keys(sh.raw),...Object.keys(sh.st),...Object.keys(sh.bold)]);
     refs.forEach(ref=>{const p=parseRef(ref);if(!p)return;const s={...(sh.st[ref]||{})};if(sh.bold[ref])s.b=1;cells[ref]={raw:sh.get(ref),val:sh.value(ref),st:Object.keys(s).length?s:null}});
     let chartData=null;if(chart){chartData={lab:(rangeVals(chart.lab)||[]).map(v=>fmt(v)),val:(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0)}}
-    const blob=XLSX.save({cells,cw:sh.cw,mg:sh.mg,chart,chartData,title:name});OZIP.download(blob,name+".xlsx");st.saved=true;st.savedName=name;persist();KIT.refresh();KIT.toast("Збережено: "+name+".xlsx — знайди файл у «Завантаженнях»",3500)}catch(e){console.error(e);alert("Не вдалося зберегти: "+e.message)}}
+    return XLSX.save({cells,cw:sh.cw,mg:sh.mg,chart,chartData,title:name})}
+async function saveX(){if(editing)commit();const name=OZIP.safeName($("#fName").value,"Книга1");$("#fName").value=name;
+  try{const blob=xlsxBlob(name);OZIP.download(blob,name+".xlsx");st.saved=true;st.savedName=name;persist();KIT.refresh();KIT.toast("Збережено: "+name+".xlsx — знайди файл у «Завантаженнях»",3500)}catch(e){console.error(e);alert("Не вдалося зберегти: "+e.message)}}
 $("#bSave").onclick=saveX;
 const fitName=()=>{$("#fName").style.width=Math.max(90,Math.min(320,$("#fName").value.length*9+24))+"px"};$("#fName").addEventListener("input",()=>{fitName();persist()});setInterval(fitName,1000);
 $("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
@@ -605,7 +608,9 @@ SETS.sem9={name:"🎓 Семестр: звіт кав'ярні «Байт» (9 �
  {t:"🔴 Звіт: <b>кругова діаграма</b> продажів за категоріями (G2:G4 і H2:H4).",ok:()=>chartIs("G2:G4","H2:H4","pie")},
  {t:"🟢 Зроби заголовки <b>A1:H1</b> напівжирними.",ok:()=>["A1","B1","C1","D1","E1","G1","H1"].every(r=>sh.bold[r])}]};}
 /* SEM END */
-KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця (як Excel)",cls:8,sets:SETS,onSet(k,fresh){
+KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця (як Excel)",cls:8,sets:SETS,
+ skrynia:{putFileLabel:"📗 цю таблицю",putFile:()=>{if(editing)commit();if(empty())return null;const name=OZIP.safeName($("#fName").value,"Книга1");return{kind:"doc",file:xlsxBlob(name),name,ext:".xlsx",open:"tablytsi"}},
+  take:{kinds:["doc"],ext:".xlsx",label:"Відкрити таблицю зі скрині",title:"🎒 Таблиця зі скрині",fn:r=>openXlsx(new File([r.blob],r.name+".xlsx",{type:r.mime||""}))}},onSet(k,fresh){
   const d=!fresh&&KIT.load(null);
   if(d){sh=new Sheet();sh.raw=d.raw||{};sh.bold=d.bold||{};sh.st=d.st||{};sh.cw=d.cw||{};sh.mg=d.mg||[];chart=d.chart||null;$("#fName").value=d.name||"Книга1";st=d.s?{...{saved:false,savedName:"",opened:false},...d.s}:{saved:false,savedName:"",opened:false}}
   else{load(k);$("#fName").value=k==="zhurnal"?"Книга1":(SETS[k].name.split(/[(:]/)[0].trim());st={saved:false,savedName:"",opened:false}}

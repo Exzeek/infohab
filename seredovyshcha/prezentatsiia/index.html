@@ -252,17 +252,20 @@ function rasterEl(e){return new Promise(res=>{const S=1600,wpx=Math.max(8,Math.r
   if(e.type==="media"){x.fillStyle="rgba(0,0,0,.07)";x.fillRect(0,0,wpx,hpx);const fs=Math.min(hpx*0.45,wpx/10);x.font=`700 ${fs}px sans-serif`;x.fillStyle=ink;x.textBaseline="middle";x.fillText(e.m.ic+" "+e.m.name+" ("+e.m.len+")",fs*0.4,hpx/2);return res(c.toDataURL("image/png"))}
   if(e.type==="chart"){const svg=chartSVG(e.chart,ink,acc).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');const im=new Image();im.onload=()=>{const k=Math.min(wpx/400,hpx/240),dw=400*k,dh=240*k;x.drawImage(im,(wpx-dw)/2,(hpx-dh)/2,dw,dh);res(c.toDataURL("image/png"))};im.onerror=()=>res(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);return}
   res(null)})}
+/* .pptx як файл (для збереження і для 🎒 скрині) */
+function pptxBlob(name){return PPTX.save(P,{themeOf:p=>({bg:TH[p.theme].bg}),colOf:e=>col(e),raster:rasterEl,title:name})}
 async function savePptx(){const name=OZIP.safeName($("#fName").value,"Презентація1");$("#fName").value=name;
-  try{KIT.toast("Готую файл…");const blob=await PPTX.save(P,{themeOf:p=>({bg:TH[p.theme].bg}),colOf:e=>col(e),raster:rasterEl,title:name});
+  try{KIT.toast("Готую файл…");const blob=await pptxBlob(name);
     OZIP.download(blob,name+".pptx");fst.saved=true;fst.savedName=name;save();KIT.toast("Збережено: "+name+".pptx — знайди файл у «Завантаженнях»",3500)}catch(err){console.error(err);alert("Не вдалося зберегти: "+err.message)}}
 $("#bSave").onclick=savePptx;
 $("#fName").addEventListener("input",()=>save());
 const hasContent=()=>P.slides.some(s=>s.els.some(e=>!e.ph));
 $("#bNew").onclick=()=>{if(hasContent()&&!confirm("Створити нову порожню презентацію? Поточна зникне (спершу збережи .pptx)."))return;uid=1;P={theme:"light",slides:[slide("title")]};cur=0;sel=null;$("#fName").value="Презентація1";fst={saved:false,savedName:"",opened:false};HIS.u=[];HIS.r=[];HIS.cur=null;KIT.touch();draw();KIT.toast("Нова презентація")};
-$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation");if(!f)return;
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation");if(!f)return;openPptx(f)};
+async function openPptx(f){
   if(/\.ppt$/i.test(f.name)){KIT.toast("Старий формат .ppt не підтримується — збережи його в PowerPoint як .pptx",4000);return}
   if(hasContent()&&!confirm("Відкрити «"+f.name+"»? Поточна презентація буде замінена."))return;
-  try{KIT.toast("Відкриваю…");const r=await PPTX.open(f);uid=r.uid+1;P={theme:r.theme,slides:r.slides};cur=0;sel=null;$("#fName").value=f.name.replace(/\.pptx$/i,"");fst.opened=true;KIT.touch();draw();KIT.toast("Відкрито: "+f.name+" ("+P.slides.length+" слайд.)")}catch(err){console.error(err);alert("Не вдалося відкрити файл: "+err.message)}};
+  try{KIT.toast("Відкриваю…");const r=await PPTX.open(f);uid=r.uid+1;P={theme:r.theme,slides:r.slides};cur=0;sel=null;$("#fName").value=f.name.replace(/\.pptx$/i,"");fst.opened=true;KIT.touch();draw();KIT.toast("Відкрито: "+f.name+" ("+P.slides.length+" слайд.)")}catch(err){console.error(err);alert("Не вдалося відкрити файл: "+err.message)}}
 /* ---------- стартові презентації ---------- */
 function T(o){return txtEl(o)}
 function base(){uid=1;const s1={id:id(),lay:"title",tr:"none",notes:"",els:[T({x:8,y:30,w:84,h:20,text:"Наша мікроферма",size:54,bold:true,align:"center"}),T({x:15,y:54,w:70,h:12,text:"6 клас · проєкт «Мікрозелень»",size:26,align:"center"})]};
@@ -360,7 +363,9 @@ SETS.sem6={name:"🎓 Семестр: мікроферма для батьків
  {t:LV[2]+" Напиши <b>нотатки доповідача</b> до першого й останнього слайдів.",ok:()=>P.slides.length>=2&&P.slides[0].notes.trim().length>=10&&P.slides[P.slides.length-1].notes.trim().length>=10},
  {t:LV[2]+" Переглянь <b>показ до кінця</b> і збережи файл з назвою «мікроферма».",ok:()=>!!P.shownEnd&&fst.saved&&/мікроферм/i.test(fst.savedName)}]};
 /* SEM END */
-KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"редактор презентацій (як PowerPoint)",cls:6,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);
+KIT.start({id:"prezentatsiia",title:"ПрезентаціяЛаб",sub:"редактор презентацій (як PowerPoint)",cls:6,sets:SETS,
+ skrynia:{putFileLabel:"📊 цю презентацію",putFile:async()=>{if(!hasContent())return null;const name=OZIP.safeName($("#fName").value,"Презентація1");KIT.toast("Готую файл…");return{kind:"doc",file:await pptxBlob(name),name,ext:".pptx",open:"prezentatsiia"}},
+  take:{kinds:["doc"],ext:".pptx",label:"Відкрити презентацію зі скрині",title:"🎒 Презентація зі скрині",fn:r=>openPptx(new File([r.blob],r.name+".pptx",{type:r.mime||""}))}},onSet(k,fresh){const d=!fresh&&KIT.load(null);
  HIS.u=[];HIS.r=[];HIS.cur=null;
  if(d){P=d;$("#fName").value=d.fname||"Презентація1";fst=d.fst||{saved:false,savedName:"",opened:false};delete P.fname;delete P.fst}else{$("#fName").value=SETS[k].start?"Наша мікроферма":"Презентація1";fst={saved:false,savedName:"",opened:false};const st=SETS[k].start;P=st?st():{theme:"light",slides:[]};if(!st){uid=1;P.slides=[slide("title")]}}
  uid=Math.max(uid,...P.slides.flatMap(s=>[s.id,...s.els.map(e=>e.id)]).map(x=>+String(x).slice(1)||0))+1;cur=0;sel=null;$("#lint").hidden=true;draw()}});

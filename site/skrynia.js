@@ -5,7 +5,9 @@
      frames — смужка кадрів зліва направо: SKR.put({kind:"frames",img:смужка,n:кадрів}) (МультСтудія: «Кадр за кадром»)
      SKR.list({kind}) → [запис без файлу]           SKR.get(id) → запис із файлом (blob)
      SKR.del(id) · SKR.rename(id,name) · SKR.url(id) → dataURL файлу
-     SKR.pick({kinds,title}) → запис|null           вікно «Взяти зі скрині»
+     звук, документ, гра — файли: SKR.put({kind:"sound"|"doc"|"game",file:Blob,name,from,ext:".webm",thumb?,open?}) (open — середовище, що відкриває)
+     SKR.putFileDialog({kind,file,name,from,ext,thumb,open}) — вікно з назвою; у меню 🎒 — skrynia.putFile:()=>{…} у KIT.start
+     SKR.pick({kinds,title,ext}) → запис|null       вікно «Взяти зі скрині» (ext — лише файли з цим розширенням)
      SKR.putDialog({img,name,kinds,from,clean})      вікно «Покласти в скриню» (вибір виду й назви)
      SKR.stamp(img,env) → Blob PNG з позначкою «Зроблено на urokinfo.com.ua»
      SKR.shareDialog({img|blob,name,env,url})       вікно «Поділитися» (меню телефона або завантаження)
@@ -13,7 +15,10 @@
      SKR.menu({env,title,put,take}) — вікно «Моя скриня» з кнопки 🎒 у шапці середовища */
 (function(){if(window.SKR)return;
 var DB="urokinfo-skrynia",ST="items";
-var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"}};
+var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1}};
+/* звідки відкривати файл зі скрині: середовище → адреса (#skr=id відкриває запис) */
+var OPEN={dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
+var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в скриню».",game:"У ГраМайстерні натисни «🎒 Гру в скриню»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
 var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
@@ -45,6 +50,13 @@ function thumbOf(c){var k=Math.min(1,256/Math.max(c.width,c.height)),t=cvOf(c.wi
 /* кадри: смужка без обрізання (рух героя всередині кадру лишається), мініатюра — останній кадр */
 function prepFrames(src,n,clean){return loadImg(src).then(function(img){var c=fit(img,MAX.frames);if(clean)clearWhite(c);n=Math.max(1,Math.min(24,n|0||1));var fw=c.width/n,f=cvOf(fw,c.height);f.getContext("2d").drawImage(c,(n-1)*fw,0,fw,c.height,0,0,f.width,f.height);
  return blobOf(c,"image/png").then(function(b){return{blob:b,w:c.width,h:c.height,thumb:thumbOf(f),n:n}})})}
+/* файл (звук, документ, гра): зберігаємо як є; мініатюра — своя картинка або значок із назвою */
+function iconThumb(kind,name,ext){var c=cvOf(256,192),x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,192);g.addColorStop(0,kind==="sound"?"#e5dbff":kind==="game"?"#d3f9d8":"#d0ebff");g.addColorStop(1,"#ffffff");x.fillStyle=g;x.fillRect(0,0,256,192);
+ x.font="72px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(KINDS[kind].e,128,80);x.fillStyle="#1b1e28";x.font="800 18px Nunito, sans-serif";var t=String(name||"").slice(0,22);x.fillText(t,128,150);if(ext){x.fillStyle="#5b3cc4";x.font="800 14px Nunito, sans-serif";x.fillText(ext.toUpperCase(),128,174)}return c.toDataURL("image/png")}
+function prepFile(o,kind){var f=o.file;if(!(f instanceof Blob))return Promise.reject(new Error("empty"));if(!f.size)return Promise.reject(new Error("empty"));if(f.size>MAXF)return Promise.reject(new Error("big"));
+ var ext=String(o.ext||(f.name&&(f.name.match(/\.[a-z0-9]{1,5}$/i)||[""])[0])||"").toLowerCase().slice(0,6);
+ var th=o.thumb?loadImg(o.thumb).then(function(im){return thumbOf(fit(im,512))},function(){return iconThumb(kind,o.name,ext)}):Promise.resolve(iconThumb(kind,o.name,ext));
+ return th.then(function(t){return{blob:f,w:0,h:0,thumb:t,ext:ext,mime:f.type||"",open:o.open||o.from||""}})}
 function prepare(src,kind,clean,n){if(kind==="frames")return prepFrames(src,n,clean);return loadImg(src).then(function(img){var c=fit(img,MAX[kind]||1024);
  if(kind==="bg"){var f=cvOf(c.width,c.height),fx=f.getContext("2d");fx.fillStyle="#fff";fx.fillRect(0,0,f.width,f.height);fx.drawImage(c,0,0);c=f} /* прозоре в JPEG стало б чорним */
  if(kind!=="bg"){if(clean)clearWhite(c);var t=trim(c);if(!t)throw new Error("empty");c=t}
@@ -53,8 +65,8 @@ var asked=0;function persist(){if(asked)return;asked=1;try{if(navigator.storage&
 function strip(r){var o={};for(var k in r)if(k!=="blob")o[k]=r[k];return o}
 var SKR={KINDS:KINDS,ENVN:ENVN,
  ok:function(){return db().then(function(){return true},function(){return false})},
- put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return prepare(o.img,kind,o.clean,o.n).then(function(p){persist();
-  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;
+ put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return(KINDS[kind].file?prepFile(o,kind):prepare(o.img,kind,o.clean,o.n)).then(function(p){persist();
+  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;if(KINDS[kind].file){r.ext=p.ext;r.mime=p.mime;r.open=p.open}
   return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}try{bc()&&bc().postMessage({id:r.id,kind:r.kind,name:r.name,from:r.from,t:r.t})}catch(e){}return r.id})})},
  list:function(f){f=f||{};return tx("readonly",function(s){return s.getAll()}).then(function(a){a=(a||[]).map(strip);if(f.kind)a=a.filter(function(r){return(Array.isArray(f.kind)?f.kind:[f.kind]).indexOf(r.kind)>=0});return a.sort(function(x,y){return y.t-x.t})})},
  get:function(id){return tx("readonly",function(s){return s.get(id)})},
@@ -78,6 +90,7 @@ function css(){if(document.getElementById("skrCss"))return;var s=document.create
 ".skr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.skr-note{color:#454b5c;font-size:14.5px;margin:8px 0 0}"+
 ".skr-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.skr-kinds button{border:2px solid #d9d4f5;background:#fff;color:#1b1e28;border-radius:14px;padding:10px 6px;font:800 15px Nunito,sans-serif;cursor:pointer}.skr-kinds button i{display:block;font-style:normal;font-size:28px}"+
 ".skr-kinds button[aria-pressed=true]{border-color:#5b3cc4;background:#efeafe}"+
+".skr-aud{display:block;width:100%;margin:4px 0 8px}.skr-ico{font-size:64px;text-align:center;margin:4px 0}"+
 ".skr-prev{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:12px;background:repeating-conic-gradient(#f3f1fb 0 25%,#fff 0 50%) 0 0/18px 18px}"+
 ".skr-name{width:100%;font:800 16px Nunito,sans-serif;padding:9px 12px;border:2px solid #d9d4f5;border-radius:12px;background:#fff;color:#1b1e28}"+
 ".skr-stat{font-weight:800;margin:0 0 6px;font-size:17px}.skr-warn{background:#fff4e0;border:2px solid #ffc078;border-radius:12px;padding:9px 12px;color:#5c3b00;font-weight:700;margin:6px 0}"+
@@ -91,10 +104,10 @@ function dlg(title,html,on){css();var d=document.createElement("dialog");d.class
  d.addEventListener("cancel",function(e){e.preventDefault();close(null)});d.addEventListener("click",function(e){if(e.target===d||e.target.hasAttribute("data-x"))close(null)});
  if(d.showModal)d.showModal();else d.setAttribute("open","");on&&on.open&&on.open(d,close);return d}
 /* ---------- «Взяти зі скрині» ---------- */
-SKR.pick=function(o){o=o||{};var kinds=(o.kinds||Object.keys(KINDS)).filter(function(k){return KINDS[k]});return new Promise(function(res){
+SKR.pick=function(o){o=o||{};var exf=o.ext?[].concat(o.ext):null;var kinds=(o.kinds||Object.keys(KINDS)).filter(function(k){return KINDS[k]});return new Promise(function(res){
  var cur=kinds[0];dlg(o.title||"🎒 Взяти зі скрині",(kinds.length>1?'<div class="skr-tabs" role="group">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'">'+KINDS[k].e+" "+KINDS[k].many+"</button>"}).join("")+"</div>":"")+'<div class="skr-grid" id="skrG"></div><p class="skr-note">Тут усе, що ти поклав у скриню в будь-якому середовищі сайту. <a href="/skrynia/" target="_blank" rel="noopener">Відкрити всю скриню</a></p>',
- {open:function(d,close){function draw(){var g=d.querySelector("#skrG");g.innerHTML="…";SKR.list({kind:cur}).then(function(a){
-   g.innerHTML=a.length?a.map(function(r){return'<button class="skr-it" data-id="'+r.id+'"><small>'+KINDS[r.kind].e+'</small><img src="'+r.thumb+'" alt=""><span>'+esc(r.name)+"</span></button>"}).join(""):'<div class="skr-empty">'+(cur==="frames"?"Тут поки порожньо. У Барвинці відкрий «🎞️ Оживи героя» або таймлапс і натисни «🎒 Кадри в скриню».":(cur==="poster"?"Тут поки порожньо. Зроби постер у ДизайнЛабі чи ФотоЛабі й натисни 🎒 угорі, а потім «Покласти в скриню».":"Тут поки порожньо. Намалюй "+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Барвинці й натисни «🎒 У скриню»."))+"</div>";
+ {open:function(d,close){function draw(){var g=d.querySelector("#skrG");g.innerHTML="…";SKR.list({kind:cur}).then(function(a){if(exf)a=a.filter(function(r){return!KINDS[r.kind].file||exf.indexOf(r.ext)>=0});
+   g.innerHTML=a.length?a.map(function(r){return'<button class="skr-it" data-id="'+r.id+'"><small>'+KINDS[r.kind].e+'</small><img src="'+r.thumb+'" alt=""><span>'+esc(r.name)+"</span></button>"}).join(""):'<div class="skr-empty">'+(EMPTYF[cur]?"Тут поки порожньо. "+EMPTYF[cur]:cur==="frames"?"Тут поки порожньо. У Барвинці відкрий «🎞️ Оживи героя» або таймлапс і натисни «🎒 Кадри в скриню».":(cur==="poster"?"Тут поки порожньо. Зроби постер у ДизайнЛабі чи ФотоЛабі й натисни 🎒 угорі, а потім «Покласти в скриню».":"Тут поки порожньо. Намалюй "+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Барвинці й натисни «🎒 У скриню»."))+"</div>";
    g.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){SKR.get(b.dataset.id).then(function(r){close(r)})}})},function(){g.innerHTML='<div class="skr-empty">Цей браузер не дає зберігати скриню (можливо, приватний режим).</div>'})}
   d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});draw()},close:res})})};
 /* ---------- «Покласти в скриню» ---------- */
@@ -110,6 +123,13 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
     d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;var c=d.querySelector("#skrC");
      SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),clean:cur!=="bg"&&cur!=="poster"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
+/* ---------- «Покласти в скриню» файл: звук, документ, гру ---------- */
+SKR.putFileDialog=function(o){o=o||{};var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc";return new Promise(function(res){
+ var prev=kind==="sound"&&o.file?'<audio class="skr-aud" controls src="'+URL.createObjectURL(o.file)+'"></audio>':o.thumb?'<img class="skr-prev" src="'+(o.thumb instanceof HTMLCanvasElement?o.thumb.toDataURL("image/png"):o.thumb)+'" alt="">':'<div class="skr-ico">'+KINDS[kind].e+'</div>';
+ dlg("🎒 Покласти в скриню: "+KINDS[kind].n.toLowerCase(),prev+'<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||("Мій "+KINDS[kind].n.toLowerCase()))+'">'+
+  '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію 3D":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом зі скринею.</p>',
+  {open:function(d,close){var nm=d.querySelector("#skrN");d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;
+    SKR.put({kind:kind,file:o.file,name:nm.value,from:o.from,ext:o.ext,thumb:o.thumb,open:o.open}).then(function(id){toast("🎒 «"+(nm.value||KINDS[kind].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="big"?"Файл завеликий для скрині (понад 12 МБ)":e&&e.message==="empty"?"Тут поки нічого зберігати 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})})};
 /* ---------- 🎒 меню скрині в будь-якому середовищі (кнопка в шапці kit.js) ----------
    SKR.menu({env, title, put:()=>canvas|null, putKinds, take:{kinds,title,fn(record)}}) */
 function nw(n){var a=n%10,b=n%100;return a===1&&b!==11?"робота":a>=2&&a<=4&&(b<12||b>14)?"роботи":"робіт"}
@@ -118,10 +138,10 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
  return new Promise(function(res){
  dlg("🎒 Моя скриня",'<div id="skrSt">…</div><div class="skr-menu">'+
   (o.take?'<button class="skr-b go" data-m="take">📥 '+esc(o.take.label||"Взяти зі скрині")+'</button>':"")+
-  (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в скриню те, що на екрані</button>':"")+
+  (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в скриню те, що на екрані</button>':"")+(o.putFile?'<button class="skr-b'+(o.take||o.put?"":" go")+'" data-m="putf">🎒 Покласти в скриню '+esc(o.putFileLabel||"цю роботу")+'</button>':"")+
   '<button class="skr-b" data-m="save">💾 Зберегти скриню на пристрій</button><button class="skr-b" data-m="load">📂 Відновити скриню з файлу</button>'+
   '<a class="skr-b" data-m="all" href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener" style="text-decoration:none">🗂 Відкрити всю скриню</a></div>'+
-  '<input type="file" id="skrF" accept=".zip,application/zip" hidden><p class="skr-note">Скриня спільна для всіх середовищ сайту: героїв, фони, предмети, кадри й постери можна брати з одного середовища в інше. Без акаунта й без інтернету, нічого нікуди не надсилається.</p>',
+  '<input type="file" id="skrF" accept=".zip,application/zip" hidden><p class="skr-note">Скриня спільна для всіх середовищ сайту: героїв, фони, предмети, кадри, постери, звуки, документи й ігри можна брати з одного середовища в інше. Без акаунта й без інтернету, нічого нікуди не надсилається.</p>',
  {open:function(d,close){var st=d.querySelector("#skrSt");
   function stat(){SKR.usage().then(function(u){var sv=SKR.saved(),days=sv?Math.floor((Date.now()-sv.t)/864e5):-1;
    st.innerHTML='<p class="skr-stat">У скрині '+u.n+" "+nw(u.n)+(u.n?" · "+mb(u.bytes):"")+"</p>"+(!u.n?'<p class="skr-note">Поки порожньо. Поклади сюди свого героя з Барвинки або роботу з цього середовища.</p>':sv?'<p class="skr-note">💾 На пристрій востаннє збережено '+(days<1?"сьогодні":days===1?"вчора":days+" дн. тому")+"."+(days>=7?" Час зберегти ще раз.":"")+"</p>":'<p class="skr-warn">⚠️ Скриня живе лише в цьому браузері. Збережи її файлом на пристрій, щоб не загубити роботи й перенести їх на інший комп\'ютер, планшет чи телефон.</p>')},
@@ -129,8 +149,9 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
   stat();
   d.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(e){var m=b.dataset.m;
    if(m==="all")return;
-   if(m==="take"){close("take");SKR.pick({kinds:o.take.kinds,title:o.take.title}).then(function(r){if(r&&o.take.fn)o.take.fn(r)});return}
+   if(m==="take"){close("take");SKR.pick({kinds:o.take.kinds,title:o.take.title,ext:o.take.ext}).then(function(r){if(r&&o.take.fn)o.take.fn(r)});return}
    if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в скрині. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
+   if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в скриню 🙂");return}f.from=f.from||env;SKR.putFileDialog(f)},function(){toast("Не вдалося підготувати файл")});return}
    if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Скриня порожня — нема що зберігати":SKR.lastHow==="share"?"💾 Скриню збережено ("+n+")":"💾 Файл скрині завантажено ("+n+"). Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
    if(m==="load"){d.querySelector("#skrF").click()}}});
   d.querySelector("#skrF").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importZip(f).then(function(n){toast(n?"📂 Повернуто в скриню: "+n+" "+nw(n):"Усі роботи з цього файлу вже є в скрині");stat()},function(){toast("Це не файл скрині urokinfo (потрібен .zip, збережений кнопкою «Зберегти скриню»)")})}},close:res})})};
@@ -165,7 +186,7 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
 function needZip(){return window.OZIP?Promise.resolve(window.OZIP):new Promise(function(res,rej){var s=document.createElement("script");s.src="/seredovyshcha/zip.js";s.onload=function(){res(window.OZIP)};s.onerror=rej;document.head.appendChild(s)})}
 SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[];if(!all.length)return 0;
  return Promise.all(all.map(function(r){return r.blob.arrayBuffer().then(function(b){return{r:r,b:new Uint8Array(b)}})})).then(function(F){
-  var files=[],man=[];F.forEach(function(f,i){var ext=/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n})});
+  var files=[],man=[];F.forEach(function(f,i){var ext=KINDS[f.r.kind].file?(f.r.ext||".bin"):/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n,ext:f.r.ext,mime:f.r.mime,open:f.r.open,thumb:KINDS[f.r.kind].file?f.r.thumb:undefined})});
   files.push({name:"skrynia.json",data:JSON.stringify({v:1,site:"urokinfo.com.ua",items:man},null,1)});
   var blob=Z.zip(files,"application/zip"),fname="моя-скриня-"+new Date().toISOString().slice(0,10)+".zip";
   return deliver(Z,blob,fname).then(function(how){try{localStorage.setItem("skr-saved",JSON.stringify({t:Date.now(),n:all.length}))}catch(e){}SKR.lastHow=how;return all.length})})})};
@@ -176,7 +197,7 @@ function deliver(Z,blob,fname){var touch=matchMedia("(pointer:coarse)").matches;
 SKR.saved=function(){try{return JSON.parse(localStorage.getItem("skr-saved")||"null")}catch(e){return null}};
 SKR.importZip=function(file){return needZip().then(function(Z){return Z.unzip(file)}).then(function(out){var m;try{m=JSON.parse(new TextDecoder().decode(out["skrynia.json"]))}catch(e){throw new Error("not-skrynia")}
  return SKR.list().then(function(have){var key=function(r){return r.kind+"|"+r.name+"|"+r.t},seen={};have.forEach(function(r){seen[key(r)]=1});var n=0;
-  return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
+  return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;if(KINDS[it.kind].file){var fb=new Blob([out[it.file]],{type:String(it.mime||"").slice(0,80)});return prepFile({file:fb,name:it.name,ext:it.ext,thumb:typeof it.thumb==="string"&&it.thumb.indexOf("data:image/")===0?it.thumb:null,open:OPEN[it.open]?it.open:""},it.kind).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:0,h:0,size:pp.blob.size,t:it.t||Date.now(),ext:pp.ext,mime:pp.mime,open:pp.open};return tx("readwrite",function(s){return s.put(rec)})},function(){})}var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
    return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})};
 
 /* ---------- зв'язок між вкладками: робота з Барвинки одразу «прилітає» в МультСтудію ---------- */
@@ -217,7 +238,9 @@ SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&D
  function close(){clearTimeout(t);d.classList.remove("on");setTimeout(function(){d.remove()},300)}
  d.addEventListener("pointerdown",function(){clearTimeout(t)});
  d.querySelector(".x").onclick=close;var b=d.querySelector('[data-n="put"]');if(b)b.onclick=function(){close();o.put()};var k=d.querySelector('[data-n="back"]');if(k)k.onclick=function(){close();o.back.fn()}};
-SKR.toast=toast;SKR.esc=esc;
+SKR.toast=toast;SKR.esc=esc;SKR.OPEN=OPEN;
+/* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Моя скриня») */
+SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
 window.SKR=SKR;
 (window.SKRQ||[]).forEach(function(f){try{f(SKR)}catch(e){}});window.SKRQ={push:function(f){try{f(SKR)}catch(e){}}};
 })();

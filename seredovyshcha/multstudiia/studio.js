@@ -8,12 +8,12 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- стан ---------- */
-const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
-const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
+const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},ufo:{e:"🛸",n:"НЛО"},alien:{e:"👽",n:"Прибулець"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
+const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},kosmosB:{e:"🪐",n:"Космос із Барвинки",img:"fony/kosmos.jpg"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
 /* свої фони учня зі 🎒 скрині: D.myBgs=[{id,name,img(JPEG dataURL)}] → BGS["my"+id] */
 function regMyBgs(){for(const k in BGS)if(k.startsWith("my"))delete BGS[k];((typeof D!=="undefined"&&D&&D.myBgs)||[]).forEach(b=>{BGS["my"+b.id]={e:"🖼️",n:b.name,img:b.img}})}
 const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
-const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
+const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},disco:{e:"🪩",n:"Диско 80-х"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
 const ACT={
  walk:{c:"mo",e:"➡️",n:"Іти",d:.9,num:1,st:1},
  back:{c:"mo",e:"⬅️",n:"Назад",d:.9,num:2,st:1},
@@ -143,6 +143,22 @@ function build(kind,ghost,hid){
   P.armR=new THREE.Group();P.armR.position.set(.6,1.25,-.25);P.armR.add(mesh(G.cone,p,[.35,.1,0],[.5,.7,.06],[0,0,-1.2]));body.add(P.armR);
   P.legL=mesh(G.sph,c,[-.3,.18,.1],[.22,.2,.28]);P.legR=mesh(G.sph,c,[.3,.18,.1],[.22,.2,.28]);body.add(P.legL,P.legR);
   const tail=new THREE.Group();tail.position.set(0,.5,-.55);tail.add(mesh(G.cone,c,[0,0,-.4],[.22,.9,.22],[-1.6,0,0]));body.add(tail);P.tail=tail;}
+ else if(kind==="ufo"){const w=mat("#f1f3f5",{roughness:.3,metalness:.35}),gl=mat("#74c0fc",{roughness:.1,metalness:.1,transparent:true,opacity:.82}),y=mat("#ffd43b",{emissive:"#fcc419",emissiveIntensity:1.1});
+  const g=new THREE.Group();g.position.y=1.25;body.add(g);P.saucer=g;
+  g.add(mesh(G.sph,w,[0,0,0],[1.15,.26,1.15]),mesh(G.tor,mat("#adb5bd",{roughness:.35,metalness:.4}),[0,0,0],[1.02,1.02,.9],[Math.PI/2,0,0]),mesh(G.sph,gl,[0,.22,0],[.55,.48,.55]));
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;g.add(mesh(G.sph,y,[Math.cos(a)*.92,-.04,Math.sin(a)*.92],.09))}
+  const head=new THREE.Group();head.position.set(0,1.55,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,mat("#69db7c"),[0,0,0],[.24,.22,.22]));eyes(head,.03,.18,.09,.06);
+  const beam=mesh(G.cone,mat("#fff3bf",{transparent:true,opacity:.28,emissive:"#ffe066",emissiveIntensity:.6,depthWrite:false}),[0,.55,0],[.6,1.1,.6]);body.add(beam);sh.scale.set(1.1,1.1,1);}
+ else if(kind==="alien"){const c=mat("#69db7c"),d=mat("#2f9e44"),s=mat("#7048e8",{roughness:.35});
+  body.add(mesh(G.cap,s,[0,.72,0],[.62,.62,.55]),mesh(G.sph,mat("#fcc419",{emissive:"#fab005",emissiveIntensity:.6}),[0,.82,.33],.09));
+  const head=new THREE.Group();head.position.set(0,1.62,0);body.add(head);P.head=head;
+  head.add(mesh(G.sph,c,[0,0,0],[.62,.52,.52]),mesh(G.smile,mat("#1b1e28"),[0,-.17,.47],[.13,.13,.13],[0,0,Math.PI]));
+  [-1,1].forEach(k=>{head.add(mesh(G.cyl,d,[k*.24,.55,0],[.03,.4,.03],[0,0,-k*.35]),mesh(G.sph,mat("#ffd43b",{emissive:"#fcc419",emissiveIntensity:.9}),[k*.33,.76,0],.09))});
+  eyes(head,.06,.4,.22,.15);cheeks(head,-.12,.44,.36,.08);
+  P.armL=new THREE.Group();P.armL.position.set(-.5,1.0,.05);P.armL.add(mesh(G.cap,c,[0,-.25,0],[.22,.44,.22]));body.add(P.armL);
+  P.armR=new THREE.Group();P.armR.position.set(.5,1.0,.05);P.armR.add(mesh(G.cap,c,[0,-.25,0],[.22,.44,.22]));body.add(P.armR);
+  P.legL=mesh(G.sph,d,[-.24,.14,.08],[.19,.15,.26]);P.legR=mesh(G.sph,d,[.24,.14,.08],[.19,.15,.26]);body.add(P.legL,P.legR);}
  else if(kind==="ball"){const g=new THREE.Group();g.position.y=.55;body.add(g);P.spinner=g;
   g.add(mesh(G.sph,mat("#ffffff",{roughness:.4}),[0,0,0],.55));const k=mat("#1b1e28",{roughness:.5});
   [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[.7,.7,0],[-.7,-.7,0],[.7,0,.7],[-.7,0,-.7],[0,.7,-.7],[0,-.7,.7]].forEach(v=>{const n=new THREE.Vector3(...v).normalize().multiplyScalar(.5);const m=mesh(G.sph,k,[n.x,n.y,n.z],[.16,.16,.08]);m.lookAt(n.clone().multiplyScalar(3));g.add(m)});
@@ -349,7 +365,7 @@ function apply(P,s,t){
  if(P.armL)P.armL.rotation.z=-aL;if(P.armR)P.armR.rotation.z=-aR;
  if(P.legL){P.legL.position.z=(P.legL.userData.z??(P.legL.userData.z=P.legL.position.z))+lg*.2;P.legR.position.z=(P.legR.userData.z??(P.legR.userData.z=P.legR.position.z))-lg*.2}
  if(P.tail)P.tail.rotation.y=Math.sin(t*3)*.35*(RM?0:1);
- if(P.spinner)P.spinner.rotation.x=s.spinX;
+ if(P.spinner)P.spinner.rotation.x=s.spinX;if(P.saucer){P.saucer.rotation.y=t*1.3;P.saucer.position.y=1.25+Math.sin(t*2.2)*.07*(RM?0:1)}
  if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;P.card.rotation.z=s.tilt*.6+(aR?-aR*.05:0)}
  if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k}
 }
@@ -444,7 +460,7 @@ const FX={none:["🙂","Звичайний"],mouse:["🐭","Мишка"],bear:["
 const UBUF={};
 function sndOf(id){return(D.sounds||[]).find(x=>x.id===id)}
 /* ---------- 🗣 голос Тетяни: готові фрази (безкоштовний синтез ukrainian-tts, файли в holos/) ---------- */
-const TV=/*TV*/[["pryvit","Привіт!",0.74],["pryvit-druzhe","Привіт, друже!",1.13],["yak-spravy","Як справи?",1.03],["chudovo","Чудово!",0.79],["ura","Ура!",0.62],["hodimo","Ходімо гратися!",1.27],["druzhyty","Давай дружити!",1.22],["diakuiu","Дякую!",0.86],["bud-laska","Будь ласка!",0.91],["vybach","Вибач!",0.82],["khto-tut","Ой, хто тут?",1.27],["oberezhno","Обережно!",0.94],["stii","Стій!",0.72],["dopomozhy","Допоможи мені!",1.18],["ia-dopomozhu","Я тобі допоможу!",1.34],["dyvys","Дивись, як я вмію!",1.7],["smishno","Ха-ха, як смішно!",1.32],["sumno","Мені сумно.",1.06],["ne-biisia","Не бійся!",0.98],["ia-tut","Я тут!",0.82],["vporalysia","Ми впоралися!",1.18],["poikhaly","Поїхали!",0.86],["shcho-tse","Що це таке?",1.06],["krasa","Яка краса!",1.06],["do-zustrichi","До зустрічі!",1.15],["buvai","Бувай!",0.77],["novyi-rik","З Новим роком!",1.18],["sviata","Веселих свят!",1.2],["superheroi","Я супергерой!",1.3],["tvii-druh","Я твій друг!",1.13],["sekret","Хочеш, скажу секрет?",1.9],["tsss","Тс-с, тихо!",1.03],["peremoha","Перемога!",0.86],["nastupnyi","А тепер — твоя черга!",1.78]]/*TV*/,TVB={},KFX={robot:"robot",dragon:"bear",santa:"bear",bird:"mouse",snowman:"bear"};
+const TV=/*TV*/[["pryvit","Привіт!",0.74],["pryvit-druzhe","Привіт, друже!",1.13],["yak-spravy","Як справи?",1.03],["chudovo","Чудово!",0.79],["ura","Ура!",0.62],["hodimo","Ходімо гратися!",1.27],["druzhyty","Давай дружити!",1.22],["diakuiu","Дякую!",0.86],["bud-laska","Будь ласка!",0.91],["vybach","Вибач!",0.82],["khto-tut","Ой, хто тут?",1.27],["oberezhno","Обережно!",0.94],["stii","Стій!",0.72],["dopomozhy","Допоможи мені!",1.18],["ia-dopomozhu","Я тобі допоможу!",1.34],["dyvys","Дивись, як я вмію!",1.7],["smishno","Ха-ха, як смішно!",1.32],["sumno","Мені сумно.",1.06],["ne-biisia","Не бійся!",0.98],["ia-tut","Я тут!",0.82],["vporalysia","Ми впоралися!",1.18],["poikhaly","Поїхали!",0.86],["shcho-tse","Що це таке?",1.06],["krasa","Яка краса!",1.06],["do-zustrichi","До зустрічі!",1.15],["buvai","Бувай!",0.77],["novyi-rik","З Новим роком!",1.18],["sviata","Веселих свят!",1.2],["superheroi","Я супергерой!",1.3],["tvii-druh","Я твій друг!",1.13],["sekret","Хочеш, скажу секрет?",1.9],["tsss","Тс-с, тихо!",1.03],["peremoha","Перемога!",0.86],["nastupnyi","А тепер — твоя черга!",1.78]]/*TV*/,TVB={},KFX={robot:"robot",ufo:"robot",alien:"mouse",dragon:"bear",santa:"bear",bird:"mouse",snowman:"bear"};
 function tvOf(k){return TV.find(q=>q[0]===k)}
 function tvBuf(k){if(TVB[k])return TVB[k];return TVB[k]=fetch("holos/"+k+".mp3").then(r=>r.arrayBuffer()).then(ab=>ac().decodeAudioData(ab)).catch(e=>{delete TVB[k];throw e})}
 function playTV(k,kind){if(!AC)return;tvBuf(k).then(b=>fxPlay(b,KFX[kind]||"none")).catch(()=>{})}
@@ -505,11 +521,16 @@ const SONGS={
  space:{bpm:96,sc:[0,3,5,7,10,12,15],mel:[0,2,4,6,4,2,3,1,0,2,4,5,6,4,2,0],bass:[0,5,3,4],w:"sine"},
  calm:{bpm:80,sc:[0,2,4,7,9,12,14],mel:[2,4,3,1,0,1,2,4,5,4,2,1,0,-1,0,0],bass:[0,3,4,3],w:"sine"},
  xmas:{bpm:126,root:196,bar:6,bell:1,sc:[0,2,3,5,7,8,10,12],mel:[2,-1,1,2,0,-1,2,-1,1,2,0,-1,4,-1,3,4,2,-1,4,-1,3,4,2,-1],bass:[0,0,4,0],w:"triangle"},
- epic:{bpm:132,sc:[0,2,3,5,7,8,10,12],mel:[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1],bass:[0,5,3,4],w:"square"}};
+ epic:{bpm:132,sc:[0,2,3,5,7,8,10,12],mel:[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1],bass:[0,5,3,4],w:"square"},
+ disco:{bpm:116,root:220,bar:8,disco:1,sc:[0,2,3,5,7,8,10,12],mel:[7,-1,7,6,-1,4,-1,6,7,-1,7,9,-1,7,-1,-1,7,-1,7,6,-1,4,-1,2,4,-1,3,2,-1,0,-1,-1],bass:[0,0,5,3],w:"square"}};
+/* Диско 80-х: власний біт — бочка на кожну долю, плеск на 2 і 4, «стрибаючий» бас октавами */
+function noiseHit(t,len,v,hp){const n=AC.createBufferSource(),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/len,2);n.buffer=b;const g=AC.createGain();g.gain.value=v;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;n.connect(f).connect(g).connect(musGain);n.start(t)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(musGain);o.start(t);o.stop(t+.3)}
 function musicStart(){musicStop();if(D.music==="none")return;ac();const S=SONGS[D.music]||SONGS.fun,root=S.root||(D.music==="space"?220:261.6),bar=S.bar||4,beat=60/S.bpm/2;let i=0,next=AC.currentTime+.06;
  const f=st=>root*Math.pow(2,(S.sc[((st%S.sc.length)+S.sc.length)%S.sc.length]+12*Math.floor(st/S.sc.length))/12);
  musT=setInterval(()=>{while(next<AC.currentTime+.25){const m=S.mel[i%S.mel.length];if(m>=0){note(f(m),next,beat*1.6,S.w,S.w==="square"?.06:.16);if(S.bell)note(f(m)*2,next,beat*2.4,"sine",.06)}
-  if(i%bar===0){note(f(S.bass[(i/bar|0)%S.bass.length])/2,next,beat*bar*.9,"triangle",.22)}if(i%2===1){const n=AC.createBufferSource(),b=AC.createBuffer(1,800,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<800;j++)d[j]=(Math.random()*2-1)*(1-j/800);n.buffer=b;const g=AC.createGain();g.gain.value=.05;n.connect(g).connect(musGain);n.start(next)}
+  if(S.disco){const bs=f(S.bass[(i/bar|0)%S.bass.length])/(i%2?2:4);note(bs,next,beat*.85,"sawtooth",.13);if(i%2===0)kick(next);if(i%4===2)noiseHit(next,5200,.16,900);if(i%2===1)noiseHit(next,900,.07,6000);if(i%8===3||i%8===6)[0,2,4].forEach(k=>note(f(S.bass[(i/bar|0)%S.bass.length]+k+7),next,beat*.5,"square",.025))}
+  else if(i%bar===0){note(f(S.bass[(i/bar|0)%S.bass.length])/2,next,beat*bar*.9,"triangle",.22)}if(i%2===1&&!S.disco){const n=AC.createBufferSource(),b=AC.createBuffer(1,800,AC.sampleRate),d=b.getChannelData(0);for(let j=0;j<800;j++)d[j]=(Math.random()*2-1)*(1-j/800);n.buffer=b;const g=AC.createGain();g.gain.value=.05;n.connect(g).connect(musGain);n.start(next)}
   i++;next+=beat}},60)}
 function musicStop(){clearInterval(musT);musT=null}
 

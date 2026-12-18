@@ -128,7 +128,11 @@ def index_data():
 
 def block(slug, h1, what, how, d):
     sets = d.get("sets") or []
-    li = "".join(f'<li><a href="{E(h)}">{E(n)}</a> <small>· {E(b)}</small></li>' for n, b, h in sets)
+    from urllib.parse import quote as _q
+    def cr(h, t, body):  # 📚 офіційне посилання «Поділитися в Google Classroom» (без входу й ключів)
+        return ('https://classroom.google.com/share?url=' + _q('https://urokinfo.com.ua' + h, safe='') + '&title=' + _q(t[:100], safe='')
+                + '&body=' + _q(body, safe='') + '&itemtype=assignment')
+    li = "".join(f'<li><a href="{E(h)}">{E(n)}</a> <small>· {E(b)}</small> <a class="cr" target="_blank" rel="noopener" href="{E(cr(h, n, "Відкрий посилання, впиши ім'я й першу літеру прізвища та виконай набір. " + b.split("·")[-1].strip()))}" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li>' for n, b, h in sets)
     cls = d.get("cls") or ""
     parts = [f'<section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">{E(h1)}</h1>'
              '<span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b">',
@@ -139,6 +143,8 @@ def block(slug, h1, what, how, d):
                  "Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p>")
     parts.append(f"<p><b>Як провести урок:</b> {E(how)} У <a href=\"/pult/\">Пульті</a> вчитель бачить прогрес кожного учня наживо, "
                  "а учні входять за коротким кодом із дошки.</p>")
+    parts.append(f'<p><a class="cr" target="_blank" rel="noopener" href="{E(cr("/" + slug + "/", h1, "Відкрий посилання й виконай завдання в середовищі."))}" style="display:inline-flex;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a> '
+                 '<small>Або обери окремий набір нижче.</small></p>')
     if li: parts.append(f"<h2>Набори завдань і коди</h2><ul>{li}</ul>")
     parts.append('<p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section>')
     return "<!--envseo-->" + CSS + "".join(parts) + "<!--/envseo-->"

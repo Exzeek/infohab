@@ -423,16 +423,19 @@ function loop(now) {
 
 /* ---------- 2D запасний вигляд ---------- */
 const C2 = { w: "#b5532c", s: "#adb5bd", v: "#1c7ed6", k: "#2f9e44", ".": "#56624a", H: "#20c997" };
+/* герой зі Скрині на танку гравця 1 у 2D-режимі */
+let hImg = null, hSrc = "";
+function hero2d() { const h = heroGet("tank-hero"); if (!h) return null; if (h !== hSrc) { hSrc = h; hImg = new Image(); hImg.onload = () => draw2d(); hImg.src = h } return hImg.complete && hImg.naturalWidth ? hImg : null }
 function draw2d() {
   if (V) return;
   const src = P ? P.t : G.m.map(r => [...r]), n = src.length, c = cv, w = c.clientWidth || 400, z = Math.floor(w / n), x = c.getContext("2d");
   if (c.width !== z * n) { c.width = c.height = z * n }
   x.fillStyle = C2["."]; x.fillRect(0, 0, c.width, c.height);
   x.textAlign = "center"; x.textBaseline = "middle"; x.font = Math.round(z * .75) + "px sans-serif";
-  for (let y = 0; y < n; y++)for (let i = 0; i < n; i++) { const ch = src[y][i]; if (ch !== "." && ch !== "k" && C2[ch]) { x.fillStyle = C2[ch]; x.fillRect(i * z, y * z, z, z) } if (!P && "H12E".includes(ch)) x.fillText(EMO[ch], i * z + z / 2, y * z + z / 2) }
+  for (let y = 0; y < n; y++)for (let i = 0; i < n; i++) { const ch = src[y][i]; if (ch !== "." && ch !== "k" && C2[ch]) { x.fillStyle = C2[ch]; x.fillRect(i * z, y * z, z, z) } if (!P && "H12E".includes(ch)) { const hi = ch === "1" && hero2d(); if (hi) x.drawImage(hi, i * z - z * .15, y * z - z * .15, z * 1.3, z * 1.3); else x.fillText(EMO[ch], i * z + z / 2, y * z + z / 2) } }
   if (P) {
     const [hx, hy] = P.base; x.fillText(P.over && !P.win ? "💥" : "💾", hx * z + z / 2, hy * z + z / 2);
-    for (const t of P.tanks) if (t.alive) { const col = "#" + TCOL[t.pid || t.type].toString(16).padStart(6, "0"); x.fillStyle = col; x.fillRect((t.x - HS) * z, (t.y - HS) * z, HS * 2 * z, HS * 2 * z); const [dx, dy] = DV[t.dir]; x.strokeStyle = "#212529"; x.lineWidth = z * .16; x.beginPath(); x.moveTo(t.x * z, t.y * z); x.lineTo((t.x + dx * .6) * z, (t.y + dy * .6) * z); x.stroke(); if (t.shield > 0) { x.strokeStyle = "#74c0fc"; x.lineWidth = 2; x.strokeRect((t.x - .5) * z, (t.y - .5) * z, z, z) } }
+    for (const t of P.tanks) if (t.alive) { const col = "#" + TCOL[t.pid || t.type].toString(16).padStart(6, "0"); x.fillStyle = col; x.fillRect((t.x - HS) * z, (t.y - HS) * z, HS * 2 * z, HS * 2 * z); const [dx, dy] = DV[t.dir]; x.strokeStyle = "#212529"; x.lineWidth = z * .16; x.beginPath(); x.moveTo(t.x * z, t.y * z); x.lineTo((t.x + dx * .6) * z, (t.y + dy * .6) * z); x.stroke(); if (t.pid === "p1") { const hi = hero2d(); if (hi) x.drawImage(hi, (t.x - .45) * z, (t.y - .45) * z, z * .9, z * .9) } if (t.shield > 0) { x.strokeStyle = "#74c0fc"; x.lineWidth = 2; x.strokeRect((t.x - .5) * z, (t.y - .5) * z, z, z) } }
     for (const b of P.bullets) { x.fillStyle = b.team ? "#ff8787" : "#ffe066"; x.beginPath(); x.arc(b.x * z, b.y * z, z * .12, 0, 7); x.fill() }
     for (const s of P.spawns) x.fillText("✨", s.x * z, s.y * z);
     if (P.bonus) x.fillText(BONUS[P.bonus.k][0], P.bonus.x * z, P.bonus.y * z);
@@ -448,7 +451,7 @@ function preview() {
   P = { n, t, base: find(G.m, "H")[0] || [n >> 1, n - 1], tanks: [], preview: true };
   build3d();
   /* у редакторі показуємо гравців і місця появи */
-  find(G.m, "1").concat(find(G.m, "2")).forEach(([x, y], i) => { const m = mkTank(i === 0 && find(G.m, "1").length ? TCOL.p1 : TCOL.p2); m.rotation.y = Math.PI; m.position.copy(tp(x + .5, y + .5)); W3.add(m) });
+  find(G.m, "1").concat(find(G.m, "2")).forEach(([x, y], i) => { const p1 = i === 0 && find(G.m, "1").length, m = mkTank(p1 ? TCOL.p1 : TCOL.p2); m.rotation.y = Math.PI; m.position.copy(tp(x + .5, y + .5)); if (p1) { const h = heroGet("tank-hero"); if (h) { const s = heroSprite(h, .8); s.position.y = 1.15; m.add(s) } } W3.add(m) });
   find(G.m, "E").forEach(([x, y]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .04, 20), new THREE.MeshStandardMaterial({ color: 0xfa5252, emissive: 0xe03131, emissiveIntensity: .6 })); m.position.copy(tp(x + .5, y + .5)).setY(.03); W3.add(m) });
   if (!find(G.m, "H")[0]) W3.remove(baseM);
   P = null; pvP = { n };

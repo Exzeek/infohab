@@ -48,7 +48,7 @@ header.top::-webkit-scrollbar{display:none}
 .lib{width:268px;background:var(--surface);border-right:2px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .2s ease-out}
 .lib.shut{width:0;overflow:hidden;border:0}
 .lib h2,.tools h2{font:800 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 12px 6px}
-.libtop{padding:10px 10px 4px;display:grid;gap:6px}
+.libtop{padding:10px 10px 4px;display:grid;gap:6px}.libx{display:none}
 .libtop .row{display:flex;gap:6px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px}
 .chip{border:2px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:36px;font:700 14px var(--f-body);cursor:pointer}
@@ -183,6 +183,8 @@ header.top::-webkit-scrollbar{display:none}
  .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  .lib{position:fixed;left:0;top:0;bottom:0;z-index:30;box-shadow:0 8px 24px #0005;width:min(320px,88vw)}
  .lib.shut{width:0}
+ .libx{display:flex;justify-content:center;background:var(--accent);color:#fff;border-color:transparent}
+ #libBg{position:fixed;inset:0;z-index:29;background:#0006}
  .tools{border-left:0;border-top:2px solid var(--line);max-height:42dvh;display:block}
  .tools .sec{display:inline-block;vertical-align:top}
  .grid3{grid-template-columns:repeat(7,minmax(64px,1fr))}
@@ -230,6 +232,7 @@ html.bv-task .k-tasks b{color:var(--ink)}
 <div class="work">
  <aside class="lib" id="lib" aria-label="Бібліотека розмальовок">
   <div class="libtop">
+   <button class="b libx" id="bLibX" aria-label="Згорнути бібліотеку">✕ Згорнути бібліотеку</button>
    <div class="row"><button class="b" id="bPhoto">📷 З фото</button><button class="b" id="bFile">🖼️ Своя картинка</button></div>
    <div class="row"><button class="b" id="bOwn">✒️ Створити свою</button><button class="b" id="bMandala">🔄 Нова мандала</button></div>
    <div class="row"><button class="b" id="bMyMandala">🌀 Своя мандала</button><button class="b" id="bTrace">🐞 Малюємо разом</button></div>

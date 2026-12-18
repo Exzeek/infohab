@@ -661,9 +661,12 @@ async function restore(){if(window.BVTask){try{if(await BVTask.start())return}ca
 
 /* ---------- шапка ---------- */
 function setMode(m){[["mColor","color"],["mBlank","blank"],["mMine","mine"],["mSpace","space"]].forEach(([id,k])=>$("#"+id).setAttribute("aria-pressed",m===k))}
-function libOpen(on){const l=$("#lib");l.classList.toggle("shut",!on);$("#bLib").setAttribute("aria-expanded",on);setTimeout(fitView,230)}
+function libOpen(on){const l=$("#lib");l.classList.toggle("shut",!on);$("#bLib").setAttribute("aria-expanded",on);
+  /* на вузькому екрані бібліотека — шухляда поверх аркуша: темне тло й «✕» її закривають */
+  let bg=$("#libBg");if(on&&narrow()){if(!bg){bg=document.createElement("div");bg.id="libBg";bg.setAttribute("aria-hidden","true");bg.onclick=()=>libOpen(false);l.before(bg)}}else if(bg)bg.remove();
+  setTimeout(fitView,230)}
 const narrow=()=>innerWidth<=1000;
-$("#bLib").onclick=()=>libOpen($("#lib").classList.contains("shut"));
+$("#bLib").onclick=()=>libOpen($("#lib").classList.contains("shut"));$("#bLibX").onclick=()=>libOpen(false);addEventListener("keydown",e=>{if(e.key==="Escape"&&narrow()&&!$("#lib").classList.contains("shut"))libOpen(false)});
 $("#mColor").onclick=()=>{setMode("color");libOpen(true);if(page&&page.k==="blank")openPage({k:"svg",id:"bulbyk"})};
 $("#mBlank").onclick=()=>{setMode("blank");openPage({k:"blank"});if(narrow())libOpen(false)};
 $("#mMine").onclick=()=>{openMine()};$("#mSpace").onclick=()=>{openSpace()};

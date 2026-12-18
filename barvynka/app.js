@@ -454,7 +454,7 @@ async function act(a){
 async function saveWork(){const th=composite({w:320,h:240});const thumb=await toBlob(th,"image/jpeg",.82),paint=await toBlob(cv.cPaint),
   custom=!["svg","mandala","px","vy","url","pxd"].includes(page.k),line=custom?await toBlob(cv.cLine):null;
   const rec={title:titleNow(),date:Date.now(),spec:custom?{k:"img"}:page,paint,line,thumb,stickers:JSON.parse(JSON.stringify(stickers)),filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto)};
-  if(workId)rec.id=workId;workId=await idbPut("works",rec);say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");if(S.cat==="mine")renderLib()}
+  if(workId)rec.id=workId;workId=await idbPut("works",rec);say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");if(S.cat==="mine")renderLib();if(Barvynka.embed)Barvynka.sendArt()}
 function heroCrop(){const c=composite({transparent:true}),x=c.getContext("2d"),d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W-1,x1+8);y1=Math.min(H-1,y1+8);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
@@ -830,4 +830,12 @@ if(narrow())libOpen(false);
 if(S.mus){const once=()=>{music(true);removeEventListener("pointerdown",once)};addEventListener("pointerdown",once)}
 requestAnimationFrame(()=>{fitView();restore()});
 window.Barvynka={version:3,photoPix,openAnim,openSpace,spaceGLB,printCard,printPuppet,printTwo,myMandala,startTrace,award,badges:()=>myB,dayItem,drawGuide,openBadges,openMenu,composite,openPage,addSticker,assets:()=>idbAll("assets"),heroCrop,heroMesh,heroMesh3,numsToggle,numsWand,numsWhere,setColor,act,state:()=>({W,H,hiOn,pix,A,view,page})};
+/* вбудовування в інші середовища: <iframe src="/barvynka/?embed=1">, обмін через postMessage (тільки свій сайт) */
+(function(){const emb=new URLSearchParams(location.search).has("embed")&&parent!==window;Barvynka.embed=emb;if(!emb)return;document.body.classList.add("embed");
+  const send=(type,d)=>parent.postMessage(Object.assign({src:"barvynka",type},d||{}),location.origin);
+  Barvynka.sendArt=kind=>{kind=kind||"art";const c=kind==="hero"?heroCrop():composite();if(!c){say("Аркуш порожній.","tip");return false}
+    send("art",{kind,title:titleNow(),png:c.toDataURL("image/png")});say(kind==="hero"?"Героя передано в середовище.":"Малюнок передано в середовище.","ok");return true};
+  addEventListener("message",e=>{const d=e.data;if(e.origin!==location.origin||!d||d.dst!=="barvynka")return;
+    if(d.type==="get")Barvynka.sendArt(d.kind);else if(d.type==="open"&&typeof d.url==="string"&&!/^(javascript|data:text)/i.test(d.url))openPage({k:"url",url:d.url})});
+  send("ready",{version:Barvynka.version})})();
 })();

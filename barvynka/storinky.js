@@ -123,6 +123,13 @@ P.push({id:"kompiuter",t:"Мій комп'ютер",cat:"info",lv:3,svg:()=>{let
  '<path d="M60 540 L80 440 H160 L180 540Z"/><path d="M120 440 Q100 360 60 340 Q110 340 124 400 Q130 330 170 300 Q150 370 128 440"/>'+
  '<rect x="680" y="250" width="70" height="90" rx="6"/><path d="M692 270 H738 M692 290 H738 M692 310 H724"/>',4.5)}});
 
+P.push({id:"budynochok",t:"Будиночок і м'ячик",cat:"nature",lv:1,svg:()=>wrap(
+  '<path d="M200 250 L340 140 L480 250 Z"/><rect x="220" y="250" width="240" height="200"/><rect x="250" y="290" width="70" height="60"/>'+
+  '<rect x="370" y="340" width="60" height="110"/><circle cx="418" cy="398" r="5"/><circle cx="660" cy="160" r="55"/>'+
+  '<path d="M660 82 V64 M660 238 V256 M582 160 H564 M738 160 H756 M605 105 L592 92 M715 215 L728 228 M715 105 L728 92 M605 215 L592 228"/>'+
+  '<path d="M'+(620+40*Math.cos(.09*Math.PI)).toFixed(1)+' '+(380+40*Math.sin(.09*Math.PI)).toFixed(1)+' A40 40 0 1 1 '+(620+40*Math.cos(1.91*Math.PI)).toFixed(1)+' '+(380+40*Math.sin(1.91*Math.PI)).toFixed(1)+'"/><path d="M598 362 q8 -10 20 -12" stroke-width="4"/><path d="M590 378 q2 -4 4 -6" stroke-width="4"/>'+
+  '<path d="M80 470 q10 -22 20 0 q10 -22 20 0 M520 470 q10 -22 20 0 q10 -22 20 0 q10 -22 20 0"/>'+
+  '<path d="M90 120 q0 -30 30 -30 q10 -24 40 -14 q24 -12 40 10 q26 4 20 34 Z"/>')});
 P.push({id:"sova",t:"Сова вночі",cat:"animals",lv:3,svg:()=>{let fe="";for(let r=0;r<3;r++)for(let c=-2+r%2*.5;c<=2;c++){const x=400+c*36,y=330+r*34;fe+='<path d="M'+f(x-18)+' '+y+' Q'+f(x)+' '+(y+26)+' '+f(x+18)+' '+y+'"/>'}
  return wrap('<path d="M690 60 A70 70 0 1 0 730 180 A56 56 0 1 1 690 60Z"/>'+star(120,90,26,11)+star(240,60,16,7)+star(560,130,20,9)+star(100,260,18,8)+
  '<path d="M0 470 Q200 440 400 452 T800 440"/><path d="M0 500 Q200 470 400 482 T800 472"/><path d="M640 450 Q700 420 760 380"/><path d="M660 448 q20 -40 60 -30 q-20 30 -60 30Z"/>'+

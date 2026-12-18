@@ -61,7 +61,7 @@ function submit(){
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
-const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
+const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],barvynka:["/seredovyshcha/multstudiia/","🎬 Оживи свого героя в МультСтудії 3D"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
  kibershchyt:["/fortetsia/","🏰 Захисти Кібер-фортецю від атак"],poshta:["/fortetsia/","🎣 Переможи боса-фішера в Кібер-фортеці"],klaviatura:["/rybalka/","🎣 Потренуй пальці в Рибалці"],
  myshka:["/seredovyshcha/klaviatura/","⌨️ Далі — клавіатурний тренажер"],merezha:["/seredovyshcha/internet/","🌐 Збудуй Wi‑Fi без мертвих зон у ІнтернетЛабі 3D"],internet:["/seredovyshcha/merezha/","🔌 Далі — МережаЛаб"],
  tablytsi:["/ferma/","🌱 Дані теплиці — на Цифровій фермі"],rozum:["/ferma/","🌱 Розумна теплиця: датчики й правила на Цифровій фермі"],sortuvannia:["/kosmos/","🚀 Алгоритми в дії — Космодиспетчер"],

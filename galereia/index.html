@@ -48,7 +48,7 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 <div class="bar"><select class="chip" id="fCls" aria-label="Клас"></select><span class="sp"></span><button class="chip" data-s="new" aria-pressed="true">🆕 Нові</button><button class="chip" data-s="top" aria-pressed="false">❤️ Улюблені</button></div>
 <div class="grid" id="grid"></div>
 <h2>Створи свою роботу</h2><p class="note" style="margin:0">У кожному з цих середовищ є кнопка «🖼 У галерею».</p>
-<div class="mk"><a href="/seredovyshcha/multstudiia/"><span>🎬</span><div>МультСтудія 3D<small>свій мультфільм</small></div></a><a href="/seredovyshcha/maliuvalka/"><span>🖍️</span><div>Малювалка<small>малюнки й листівки</small></div></a><a href="/seredovyshcha/fotolab/"><span>📸</span><div>ФотоЛаб<small>фото й піксель-арт</small></div></a><a href="/seredovyshcha/dyzain/"><span>🎨</span><div>ДизайнЛаб<small>плакати й візитки</small></div></a></div>
+<div class="mk"><a href="/seredovyshcha/multstudiia/"><span>🎬</span><div>МультСтудія 3D<small>свій мультфільм</small></div></a><a href="/barvynka/"><span>🖍️</span><div>Барвинка<small>розмальовки й малюнки</small></div></a><a href="/seredovyshcha/fotolab/"><span>📸</span><div>ФотоЛаб<small>фото й піксель-арт</small></div></a><a href="/seredovyshcha/dyzain/"><span>🎨</span><div>ДизайнЛаб<small>плакати й візитки</small></div></a></div>
 <section class="setup" id="vchytel" hidden><div id="setup"></div></section>
 </main>
 <div class="ov" id="ov" hidden><button class="x" id="ovX" aria-label="Закрити">✕</button><div class="vw" id="vw"></div></div>
@@ -58,7 +58,7 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const img=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(String(s||""))?s:"data:image/gif;base64,R0lGODlhAQABAAAAACw=";/* мініатюра від учня — лише справжня JPEG-картинка */
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/seredovyshcha/maliuvalka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"],game:["🎮","Гра","/hramaisternia/"]};
+const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/barvynka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"],game:["🎮","Гра","/hramaisternia/"]};
 let P={},LK={},Q={},UID=null,ADMIN=false,fEnv="all",fCls="all",sort="new";
 const num=c=>parseInt(c,10)||0,likes=id=>Object.keys(LK[id]||{}).length;
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c}

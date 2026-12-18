@@ -2,12 +2,14 @@
    аркуш видно одразу, а курсор під час друку не ховається під стрічку чи клавіатуру. На комп'ютері нічого не змінює. */
 (function(){
 if(window.__officeM)return;window.__officeM=1;
-var MQ=matchMedia("(max-width:700px)");
-var css="@media (max-width:700px){"+
+/* телефон, планшет і телефон у лежачому положенні (18.12: на планшеті й у лежачому телефоні стрічка розтягувалась на пів екрана) */
+var Q="(max-width:700px),(pointer:coarse) and (max-width:1100px),(max-height:500px)";
+var MQ=matchMedia(Q);
+var css="@media (max-width:700px){.fbar button .t{display:none}}@media "+Q+"{"+
  ".stick{box-shadow:0 3px 10px #0000001a}"+
  ".fbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:5px 8px}"+
  ".fbar>*{flex:none}.fbar .sp{flex:1 0 4px}.fbar input.fname{width:118px;font-size:14px;padding:4px 6px}"+
- ".fbar button{min-width:38px;height:36px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px}.fbar button .t{display:none}"+
+ ".fbar button{min-width:38px;height:36px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px}"+
  ".rtabs{padding:0 4px;scrollbar-width:none;align-items:stretch}.rtabs button{padding:7px 10px;font-size:13px}"+
  ".rib{flex-wrap:nowrap;overflow-x:auto;min-height:0;padding:6px 8px;gap:4px;scrollbar-width:none;overscroll-behavior-x:contain}"+
  ".rib .grp{flex:none;flex-wrap:nowrap;padding-right:6px}.rib .gl,.rib .grp>span[style*=flex-basis]{display:none}"+

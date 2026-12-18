@@ -20,3 +20,4 @@ const W = ms => new Promise(r => setTimeout(r, ms));
   }
   fs.writeFileSync('demo-raw/shots/zvit.json', JSON.stringify(rep, null, 1)); await b.close();
 })();
+// run 2

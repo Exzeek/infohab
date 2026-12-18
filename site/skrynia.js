@@ -96,7 +96,7 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
    '<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||"")+'" placeholder="Наприклад: Кіт Мурчик">'+
    (o.clean!==false?'<label class="skr-lab" id="skrCl"><input type="checkbox" id="skrC" checked> Прибрати білий фон навколо</label>':"")+
    '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудію 3D, Барвинку й на сторінці «Моя скриня». Усе зберігається лише в цьому браузері.</p>',
-   {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.hidden=cur==="bg";if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
+   {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.style.display=cur==="bg"?"none":"";if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
     nm.oninput=function(){delete nm.dataset.auto};
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
     d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;var c=d.querySelector("#skrC");

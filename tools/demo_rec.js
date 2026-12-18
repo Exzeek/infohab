@@ -113,6 +113,7 @@ const S = {
 };
 
 Object.assign(S, require('./demo_rec_2d.js')); // 17 середовищ без 3D: node tools/demo_rec.js dokument git …
+Object.assign(S, require('./demo_rec_novi.js')); // Барвинка, Простір 3D, катапульта, гра кодом, ІсторіяЛаб, КодСтудія
 
 (async () => {
   const only = process.argv.slice(2);

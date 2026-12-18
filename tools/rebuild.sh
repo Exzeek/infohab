@@ -41,6 +41,8 @@ python3 /home/claude/infohab/tools/seo_fix.py
 python3 /home/claude/infohab/tools/stats_apply.py
 # дизайн-система: --ok і --c-text (DESIGN.md)
 python3 /home/claude/infohab/tools/env_seo.py
+# семантичне ядро (18.12.2026): title/опис за запитами, тексти для повноекранних застосунків, сторінки авторів, /kvesty/
+python3 /home/claude/infohab/tools/seo_core.py
 python3 /home/claude/infohab/tools/ds_apply.py
 python3 /home/claude/infohab/tools/og_pages.py
 # дати в sitemap — після всіх кроків, що змінюють сторінки з sitemap (seo_fix, stats_apply), інакше вони щоразу «сьогодні»

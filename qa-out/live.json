@@ -1,0 +1,68 @@
+{
+ "V_expected": "urokinfo-c57b708a46",
+ "bad": [],
+ "checked": 102,
+ "V_live": "urokinfo-c57b708a46",
+ "swCache": {
+  "urokinfo-c57b708a46": {
+   "n": 101,
+   "empty": []
+  }
+ },
+ "dokument|tel": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 12,
+  "stick": 134,
+  "errors": []
+ },
+ "tablytsi|tel": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 13,
+  "stick": 182,
+  "errors": []
+ },
+ "fotolab|tel": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 6,
+  "stick": 0,
+  "errors": []
+ },
+ "barvynka|tel": {
+  "errors": [],
+  "title": "Барвинка — розмальовки й малювання для планшета"
+ },
+ "dokument|pk": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 12,
+  "stick": 290,
+  "errors": []
+ },
+ "tablytsi|pk": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 13,
+  "stick": 218,
+  "errors": []
+ },
+ "fotolab|pk": {
+  "envt": true,
+  "open": false,
+  "main": true,
+  "tasks": 6,
+  "stick": 0,
+  "errors": []
+ },
+ "barvynka|pk": {
+  "errors": [],
+  "title": "Барвинка — розмальовки й малювання для планшета"
+ }
+}

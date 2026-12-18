@@ -93,6 +93,7 @@ function css(){if(document.getElementById("skrCss"))return;var s=document.create
 ".skr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.skr-note{color:#454b5c;font-size:14.5px;margin:8px 0 0}"+
 ".skr-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.skr-kinds button{border:2px solid #d9d4f5;background:#fff;color:#1b1e28;border-radius:14px;padding:10px 6px;font:800 15px Nunito,sans-serif;cursor:pointer}.skr-kinds button i{display:block;font-style:normal;font-size:28px}"+
 ".skr-kinds button[aria-pressed=true]{border-color:#5b3cc4;background:#efeafe}"+
+".skr-soc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;font:700 14px Nunito,sans-serif}.skr-soc span{flex-basis:100%;color:inherit}.skr-soc a{border:2px solid #d9d4f5;border-radius:999px;padding:5px 12px;color:#5b3cc4;text-decoration:none;font-weight:800;background:#fff}.skr-soc a:hover{border-color:#5b3cc4}"+
 ".skr-aud{display:block;width:100%;margin:4px 0 8px}.skr-ico{font-size:64px;text-align:center;margin:4px 0}"+
 ".skr-prev{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:12px;background:repeating-conic-gradient(#f3f1fb 0 25%,#fff 0 50%) 0 0/18px 18px}"+
 ".skr-name{width:100%;font:800 16px Nunito,sans-serif;padding:9px 12px;border:2px solid #d9d4f5;border-radius:12px;background:#fff;color:#1b1e28}"+
@@ -174,13 +175,13 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
  var made=o.blob?Promise.resolve(o.blob):SKR.stamp(o.img,env);
  return made.then(function(blob){var fname=(name.replace(/[\\/:*?"<>|]+/g,"").slice(0,40)||"робота")+(/video/.test(blob.type)?(/mp4/.test(blob.type)?".mp4":".webm"):".png"),file=null;
   try{file=new File([blob],fname,{type:blob.type})}catch(e){}
-  var canFile=!!(file&&navigator.canShare&&navigator.canShare({files:[file]})),text=name+" — я зробив це на urokinfo.com.ua"+(ENVN[env]?" у середовищі «"+ENVN[env]+"»":"")+". Спробуй і ти: "+url;
+  var canFile=!!(file&&navigator.canShare&&navigator.canShare({files:[file]})),text=name+" — я зробив це на urokinfo.com.ua"+(ENVN[env]?" у середовищі «"+ENVN[env]+"»":"")+". Спробуй і ти: "+url+" #urokinfo";
   var prev=/image/.test(blob.type)?URL.createObjectURL(blob):"";
   return new Promise(function(res){dlg("📤 Поділитися",(prev?'<img class="skr-prev" src="'+prev+'" alt="Як виглядатиме допис">':"")+
    '<p class="skr-note"><b>Покажи друзям і рідним!</b> Знизу вже є позначка «Зроблено на urokinfo.com.ua», а в дописі буде посилання, щоб інші теж могли спробувати.</p>'+
-   '<p class="skr-note">👨‍👩‍👧 Facebook та Instagram — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. Не пиши в дописі своє прізвище, школу й клас.</p>'+
+   '<p class="skr-note">👨‍👩‍👧 TikTok, Instagram, Threads і Facebook — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. Не пиши в дописі своє прізвище, школу й клас.</p>'+
    '<div class="skr-row">'+(canFile?'<button class="skr-b go" id="skrSh">📤 Поділитися</button>':"")+'<button class="skr-b'+(canFile?"":" go")+'" id="skrDl">💾 Завантажити</button><button class="skr-b" id="skrCp">🔗 Копіювати посилання</button></div>'+
-   (canFile?"":'<p class="skr-note">На комп\'ютері: завантаж картинку, а потім додай її до допису разом із посиланням.</p>'),
+   (canFile?"":'<p class="skr-note">На комп\'ютері: завантаж '+(/video/.test(blob.type)?"відео":"картинку")+', а потім додай '+(/video/.test(blob.type)?"його":"її")+' до допису разом із посиланням.</p>')+SOCH,
    {open:function(d,close){var sh=d.querySelector("#skrSh");if(sh)sh.onclick=function(){navigator.share({files:[file],title:name,text:text}).then(function(){toast("📤 Надіслано!");close(1)},function(){})};
     d.querySelector("#skrDl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);toast("💾 Файл збережено")};
     d.querySelector("#skrCp").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){toast("🔗 Текст із посиланням скопійовано")},function(){prompt("Скопіюй текст:",text)})}},
@@ -241,7 +242,10 @@ SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&D
  function close(){clearTimeout(t);d.classList.remove("on");setTimeout(function(){d.remove()},300)}
  d.addEventListener("pointerdown",function(){clearTimeout(t)});
  d.querySelector(".x").onclick=close;var b=d.querySelector('[data-n="put"]');if(b)b.onclick=function(){close();o.put()};var k=d.querySelector('[data-n="back"]');if(k)k.onclick=function(){close();o.back.fn()}};
-SKR.toast=toast;SKR.esc=esc;SKR.OPEN=OPEN;
+/* urokinfo у соцмережах (у вікні «Поділитися»): відмітити сторінку чи подивитися роботи інших */
+var SOC=[["📸","Instagram","https://www.instagram.com/urokinfo/"],["🧵","Threads","https://www.threads.com/@urokinfo"],["📘","Facebook","https://www.facebook.com/urokinfo"]],
+ SOCH='<div class="skr-soc"><span>urokinfo у соцмережах — відміть нас <b>@urokinfo</b> і додай <b>#urokinfo</b>:</span>'+SOC.map(function(s){return'<a href="'+s[2]+'" target="_blank" rel="noopener">'+s[0]+" "+s[1]+"</a>"}).join("")+"</div>";
+SKR.SOC=SOC;SKR.toast=toast;SKR.esc=esc;SKR.OPEN=OPEN;
 /* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Моя скриня») */
 SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
 window.SKR=SKR;

@@ -127,7 +127,7 @@ function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour k-skr" id="kSkrB" title="Моя скриня: взяти, покласти, зберегти на пристрій" aria-label="Моя скриня">🎒</button><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour k-skr" id="kSkrB" title="Моя скриня: взяти, покласти, зберегти на пристрій" aria-label="Моя скриня">🎒</button><button type="button" class="k-tour k-skr" id="kShB" title="Поділитися роботою з позначкою urokinfo" aria-label="Поділитися">📤</button><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
@@ -156,7 +156,7 @@ function build(){
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
   $("#kTourB").onclick=()=>tour(false);
-  $("#kSkrB").onclick=skrMenu;skrHash();
+  $("#kSkrB").onclick=skrMenu;skrHash();$("#kShB").onclick=shareWork;
 }
 /* 🎒 Моя скриня (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження скрині на пристрій.
    Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
@@ -167,6 +167,9 @@ function edPut(){const E=window.ED;if(!E||!E.page||!E.pageSVG)return null;const 
 function putSource(){const cf=C.skrynia||{};if(cf.put)return cf.put;if(window.ED&&window.ED.pageSVG)return edPut;return autoCanvas()?autoCanvas:null}
 function safe(put){return put&&(()=>{const c=put();if(!c)return null;if(typeof c==="string")return c;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c})}
 function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&window.ED.pageSVG?["poster","bg","item","hero"]:null)}
+/* 📤 Поділитися: робота з екрана з позначкою «Зроблено на urokinfo.com.ua» і посиланнями urokinfo в соцмережах */
+function shareWork(){needSkr().then(()=>{const cf=C.skrynia||{};if(cf.share){cf.share();return}const put=safe(putSource()),img=put&&put();if(!img){toast("На екрані поки нема роботи, якою можна поділитися 🙂");return}
+  SKR.shareDialog({img,name:(cf.putName||C.title||"Моя робота"),env:C.id,url:location.origin+location.pathname})},()=>toast("Не вдалося відкрити «Поділитися» — онови сторінку"))}
 function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
   SKR.menu({env:C.id,title:C.title,put:cf.putFile&&!cf.put?null:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take,putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Скриня не відкрилась — онови сторінку"))}
 /* «▶ Відкрити» зі сторінки «Моя скриня»: адреса середовища з #skr=id → запис іде в take.fn середовища */

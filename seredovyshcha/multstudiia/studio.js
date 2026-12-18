@@ -713,7 +713,7 @@ async function skrUrl(r,max,type){const im=await new Promise((ok,no)=>{const i=n
  if(type==="sq"){c.width=c.height=max;const k=Math.min(max/w,max/h)*.96;x.drawImage(im,(max-w*k)/2,max-h*k-4,w*k,h*k);return c.toDataURL("image/png")}
  const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8)}
 async function pickBg(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
- const r=await SKR.pick({kinds:["bg"],title:"🎒 Свій фон зі скрині"});if(!r)return;D.myBgs=D.myBgs||[];
+ const r=await SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон або постер зі скрині"});if(!r)return;D.myBgs=D.myBgs||[];
  let b=D.myBgs.find(x=>x.skr===r.id);
  if(!b){if(D.myBgs.length>=3){const old=D.myBgs.find(x=>!bgUsed("my"+x.id));if(!old){KIT.toast("У мультику вже 3 свої фони — заміни один у сценах");return}D.myBgs=D.myBgs.filter(x=>x!==old)}
   b={id:D.nid++,name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await skrUrl(r,1024)};D.myBgs.push(b);regMyBgs()}

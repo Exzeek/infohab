@@ -58,6 +58,7 @@ function submit(){
    r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
    window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast,fix:all&&S.sub>1&&!Object.keys(S.skip||{}).length})}catch(e){}
   renderRes();refresh();celebrate(S.res);
+  setTimeout(offerNext,2500);
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
@@ -163,9 +164,20 @@ function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{c
 function autoCanvas(){let best=null,ba=0;document.querySelectorAll("#app canvas").forEach(c=>{const r=c.getBoundingClientRect(),a=r.width*r.height;if(a<30000||c.width*c.height<30000)return;let ok=false;try{ok=!!c.getContext("2d")}catch(e){}if(ok&&a>ba){best=c;ba=a}});return best}
 /* редактори на ed.js (ДизайнЛаб, ВекторЛаб): поточна сторінка як зображення */
 function edPut(){const E=window.ED;if(!E||!E.page||!E.pageSVG)return null;const p=E.page();if(!p||!p.objs||!p.objs.length)return null;return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(E.pageSVG(p))}
-function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{},ed=!!(window.ED&&window.ED.pageSVG);let put=cf.put||(ed?edPut:autoCanvas()?autoCanvas:null);
-  const safePut=put&&(()=>{const c=put();if(!c)return null;if(typeof c==="string")return c;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c});
-  SKR.menu({env:C.id,title:C.title,put:safePut,putKinds:cf.putKinds||(ed?["poster","bg","item","hero"]:null),putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+function putSource(){const cf=C.skrynia||{};if(cf.put)return cf.put;if(window.ED&&window.ED.pageSVG)return edPut;return autoCanvas()?autoCanvas:null}
+function safe(put){return put&&(()=>{const c=put();if(!c)return null;if(typeof c==="string")return c;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c})}
+function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&window.ED.pageSVG?["poster","bg","item","hero"]:null)}
+function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
+  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+/* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в скриню й візьми в інше середовище */
+const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
+function offerNext(){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;
+  needSkr().then(()=>{if(!SKR.next)return;const cf=C.skrynia||{};
+    SKR.next({env:C.id,text:"Гарна робота! Поклади її в скриню, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
+      put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}
+        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в скрині. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}})},()=>{})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,a");if(!b||b.closest(".skr-dlg,.skr-nx,.k-top"))return;
+  if(/PNG|Зберегти малюнок|Зберегти зображення/.test(b.textContent||""))setTimeout(offerNext,1500)},true);
 
 /* 🧭 Екскурсія середовищем (site/tour.js, Driver.js): один раз на всі середовища, після вибору набору */
 function tour(auto){if(document.documentElement.classList.contains("k-embed"))return;

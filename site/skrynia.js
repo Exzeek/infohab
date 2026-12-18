@@ -130,7 +130,7 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
   d.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(e){var m=b.dataset.m;
    if(m==="all")return;
    if(m==="take"){close("take");SKR.pick({kinds:o.take.kinds,title:o.take.title}).then(function(r){if(r&&o.take.fn)o.take.fn(r)});return}
-   if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.menu(o)});return}
+   if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в скрині. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
    if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Скриня порожня — нема що зберігати":SKR.lastHow==="share"?"💾 Скриню збережено ("+n+")":"💾 Файл скрині завантажено ("+n+"). Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
    if(m==="load"){d.querySelector("#skrF").click()}}});
   d.querySelector("#skrF").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importZip(f).then(function(n){toast(n?"📂 Повернуто в скриню: "+n+" "+nw(n):"Усі роботи з цього файлу вже є в скрині");stat()},function(){toast("Це не файл скрині urokinfo (потрібен .zip, збережений кнопкою «Зберегти скриню»)")})}},close:res})})};
@@ -191,7 +191,11 @@ var NEXT={
  game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},
  box:{e:"🎒",t:"Моя скриня",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
  space:{e:"🧊",t:"Зроби героя об'ємним",d:"Барвинка → «Простір 3D»",h:"/barvynka/#space"},
- color:{e:"🖍️",t:"Розфарбуй ще одну",d:"Барвинка: розмальовки й свій герой",h:"/barvynka/"}};
+ color:{e:"🖍️",t:"Розфарбуй ще одну",d:"Барвинка: розмальовки й свій герой",h:"/barvynka/"},
+ pilot:{e:"🚀",t:"Посади героя пілотом",d:"Космодиспетчер → «🧑‍🚀 Пілот»",h:"/kosmos/"},
+ scene:{e:"🎬",t:"Постав як фон у мультику",d:"МультСтудія 3D → «🌄 Фон» → «Свій фон зі скрині»",h:"/seredovyshcha/multstudiia/"}};
+/* куди найкраще взяти роботу кожного виду */
+SKR.goes={hero:["game","pilot","film"],item:["film","game","box"],bg:["scene","box"],poster:["scene","box"],frames:["frames","box"]};
 function nextCss(){if(document.getElementById("skrNxCss"))return;var s=document.createElement("style");s.id="skrNxCss";s.textContent=
 ".skr-nx{position:fixed;right:16px;bottom:16px;z-index:2147483000;width:min(360px,calc(100vw - 24px));background:#fff;color:#1b1e28;border:3px solid #7048e8;border-radius:20px;box-shadow:0 18px 50px rgba(30,20,80,.3);padding:14px 14px 12px;font:16px/1.4 Nunito,system-ui,sans-serif;transform:translateY(20px);opacity:0;transition:.25s}"+
 ".skr-nx.on{transform:none;opacity:1}.skr-nx h3{margin:0 34px 2px 0;font:800 19px/1.25 Unbounded,Nunito,sans-serif;color:#5b3cc4}.skr-nx p{margin:0 0 10px;color:#3d4254;font-size:15px}"+

@@ -204,6 +204,7 @@ html{touch-action:manipulation}
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 #unzoom{position:fixed;left:0;top:0;z-index:80;display:none;border:0;border-radius:999px;padding:12px 18px;min-height:48px;background:var(--accent);color:#fff;font:800 16px var(--f-body);box-shadow:0 6px 20px #0005;cursor:pointer;transform-origin:0 0}
 #unzoom.on{display:block}
+html.pzoom .stagewrap{touch-action:auto}
 
 /* режим завдань (?set=…): панель «Завдання» з kit.js праворуч або знизу */
 html.bv-task body{display:flex;flex-direction:column}

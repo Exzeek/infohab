@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Танкодром «Біт» — ГраМайстерня: збудуй поле бою і захисти базу-сервер</title>
+<meta name="description" content="3D-гра для уроків інформатики: збудуй свій рівень із цегли, броні, води й кущів, налаштуй правила «КОЛИ — ТО» і бонуси, захисти базу-сервер сам або удвох.">
+<link rel="canonical" href="https://urokinfo.com.ua/hramaisternia/tankodrom/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Танкодром «Біт» — зал ГраМайстерні"><meta property="og:description" content="Збудуй поле бою, налаштуй правила й бонуси, захисти базу-сервер і дай посилання другові."><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css"><link rel="stylesheet" href="../zal.css?v=1">
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="/site/xp.js" defer></script><script src="/site/hm-modes.js?v=2" defer></script>
+</head><body>
+<header class="top"><a class="bk" href="/hramaisternia/">← ГраМайстерня</a><h1>🛡 Танкодром «Біт»<small>Збудуй поле бою, налаштуй правила й захисти базу-сервер від хвилі ворожих танків.</small></h1></header>
+<div class="wrap">
+<section class="ed">
+ <div class="pan" id="frB" hidden><h2>🤝 Рівень друга: <span id="frN"></span></h2><p class="sub">Захисти його базу! Поле й правила зберігати не треба: вони прийшли з посилання.</p><div class="row" style="margin-top:8px"><button class="btn go" id="frGo" type="button">▶ У бій</button></div></div>
+ <div class="pan"><h2>🗺 1. Поле 15×15</h2>
+  <ol class="steps" id="steps"><li>Постав базу 💾, свій танк 🟡 і місця появи ворогів 🔴</li><li>Залиш ворогам дорогу до бази</li><li>Налаштуй правила і бонуси</li><li>Виграй бій сам(-а), тоді можна ділитися</li></ol>
+  <div class="row" style="margin-top:8px"><input class="t" id="gName" maxlength="30" placeholder="Назва рівня" aria-label="Назва рівня"><select id="tpl" aria-label="Готове поле"><option value="">📋 Готове поле…</option><option value="boi">Перший бій</option><option value="richka">Річка</option><option value="fortetsia">Фортеця</option><option value="labirynt">Лабіринт броні</option></select><button class="btn" id="bNew" type="button">🧽 Порожнє</button></div>
+  <div class="tools" id="tools" role="toolbar" aria-label="Що ставити" style="margin-top:8px"></div>
+  <div class="grid" id="grid" role="grid" aria-label="Поле бою"></div>
+  <p class="sub" style="margin-top:6px">Веди пальцем або мишкою, щоб малювати стіну. 🧱 цеглу пробиває снаряд, ⬛ броню лише гармата ⭐3, 🌊 воду не переїхати, 🌳 у кущах танк ховається.</p></div>
+ <div class="pan"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div></div>
+ <div class="pan"><h2>🎁 Бонуси-покращення</h2><p class="sub">Їх несе кожен N-й ворог (він блимає жовтим). Підбий його і під'їдь до кубика.</p>
+  <div class="legend"><span>⭐ гармата сильніша (до 3 рівня)</span><span>🛡 щит 10 с</span><span>⏸ вороги завмерли</span><span>🏰 база в броні</span><span>❤️ +1 життя</span><span>💥 усі вороги вибули</span></div></div>
+ <div class="pan"><h2>✅ 3. Перевірка</h2><ul class="chk" id="chk"></ul></div>
+ <div class="pan"><h2>🚀 4. Поділитися</h2><p class="sub" id="shNote"></p>
+  <div class="share"><button class="btn go" id="bLink" type="button" disabled>🔗 Посилання для друга</button><input class="t" id="link" readonly hidden aria-label="Посилання на рівень"></div></div>
+</section>
+<section class="stage">
+ <div class="vw" id="vw"><canvas id="cv" aria-label="3D-вигляд поля бою"></canvas>
+  <div class="hud" id="hud"></div>
+  <div class="cam" id="camB"><button type="button" data-r="-1" aria-label="Повернути камеру ліворуч">↺</button><button type="button" data-r="1" aria-label="Повернути камеру праворуч">↻</button></div>
+  <div class="pad f" id="pad" hidden><button type="button" data-d="u" aria-label="Вгору">⬆️</button><button type="button" data-d="l" aria-label="Ліворуч">⬅️</button><button type="button" data-d="d" aria-label="Вниз">⬇️</button><button type="button" data-d="r" aria-label="Праворуч">➡️</button><button type="button" class="fire" data-f aria-label="Постріл">🔥</button></div>
+  <div class="ov" id="ov" hidden></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button class="btn or" id="bPlay" type="button">▶ У бій</button><button class="btn" id="bStop" type="button" hidden>⏹ До редактора</button><span style="flex:1"></span><button class="btn" id="bHero" type="button">🎒 Мій танк</button><button class="btn" id="bSnd" type="button" aria-label="Звук">🔊</button></div>
+ <div class="legend"><span>🟡 <span class="key">WASD</span> рух, <span class="key">Пробіл</span> постріл</span><span>🔵 <span class="key">←↑↓→</span> рух, <span class="key">Enter</span> постріл</span><span>Сам(-а): стрілки й Enter теж для 🟡</span><span><span class="key">Esc</span> до редактора</span><span>🎒 героя зі Скрині можна посадити на свій танк</span></div>
+</section>
+</div>
+<script src="/site/skrynia.js" defer></script>
+<script type="module" src="tank.js?v=1"></script>
+<script src="/site/nav.js" defer></script>
+</body></html>

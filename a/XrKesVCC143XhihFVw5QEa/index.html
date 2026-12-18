@@ -151,10 +151,28 @@ a.sendgo{display:inline-block;text-align:center;background:var(--send);color:var
 .tool:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .card,.win,.win-body{min-width:0}.card{grid-template-columns:minmax(0,1fr)}.tblwrap{max-width:100%;overflow-x:auto}
-:root{--class:#2f9e4f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--class:#5cc77a}}:root[data-theme="dark"]{--class:#5cc77a}</style></head><body><div id="app"></div>
+:root{--class:#2f9e4f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--class:#5cc77a}}:root[data-theme="dark"]{--class:#5cc77a}
+/* PILOT-HL */
+.lvl,.pill,.stat small{font-size:14px}.eyebrow{font-size:13px}
+.hl{border:2px dashed var(--class);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--surface)}
+.hl-h{font-weight:800;color:var(--ink);font-size:16px}
+.hl-note{margin:0;color:var(--ink);font-size:15px;opacity:.85}
+.hl-r{display:grid;gap:2px;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.45;color:var(--ink);text-align:left}
+.hl-r.open{background:var(--surface-2);border-left:4px solid var(--class)}
+.hl-r.open b{font-size:14px;color:var(--ink)}
+.btn-r{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--class);background:transparent;cursor:pointer}
+.btn-r:disabled{border-color:var(--line);cursor:default;opacity:1;color:var(--ink)}
+.hl-res{margin-top:6px;font-size:16px;font-weight:700;color:var(--ink)}
+.fillbox{display:grid;gap:8px}.fillrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface-2);border-left:4px solid #ff8c1a;border-radius:10px;padding:8px 10px;font-weight:700;color:var(--ink)}
+.fillin{width:90px!important;max-width:90px;font:inherit;font-weight:800;text-align:center}
+.rub-row{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.rub-t{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+.rub-sum{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+#rubCard textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);color:var(--ink);width:100%;box-sizing:border-box}
+</style></head><body><div id="app"></div>
 <script>// title: Лічильник врожаю
 window.L={id:"G6-18",grade:6,mod:"stages",pageTitle:"Лічильник врожаю",title:"Змінні",section:4,topic:3,pages:"",hero:"🐞",
-story:"<b>Епізод 18. Лічильник врожаю.</b> Ферма «Класний Врожай» вже поливається циклами. Але скільки зібрали моркви? Скільки очок у гравця? Скільки води лишилося в баку? Бульбику потрібна пам'ять — <b>змінні</b>. Створи лічильники в майстерні та стеж, як вони змінюються.",
+story:"<b>Епізод 18. Лічильник врожаю.</b> Скільки моркви зібрано і скільки води лишилося в баку? Бульбику потрібна пам'ять — <b>змінні</b>. Створи лічильники й стеж, як вони змінюються.",
 norm:{ex:12,mission:12},
 warmIntro:"Пригадай цикли з минулого епізоду. На оцінку не впливає.",
 cardsWhy:"У майстерні ти задаватимеш змінним початкові значення й змінюватимеш їх у циклах. Картки підкажуть різницю між «задати» і «змінити на».",
@@ -163,41 +181,52 @@ warm:[
  {type:"choice",q:"Який цикл повторює без кінця?",o:["завжди","повторити 10","повторювати до","чекати 1"],a:0,from:"Р4 Т2"},
  {type:"choice",q:"Блок «торкається краю?» має форму…",o:["Шестикутника","Овалу","Прямокутника","Кола"],a:0,from:"Р4 Т1"}],
 ex:[
- {type:"choice",lv:1,q:"Що таке змінна в Scratch?",o:["Іменоване місце для значення","Новий спрайт на сцені","Фон сцени з картинкою","Звук у бібліотеці звуків Scratch"],a:0,
+ {type:"choice",lv:1,q:"Що таке змінна в Scratch?",o:["Іменоване місце для значення","Новий спрайт на сцені","Фон сцени з картинкою","Звук у бібліотеці звуків Scratch"],a:0,hl:["Що з переліченого може <b>пам'ятати число</b>, яке змінюється під час гри, наприклад очки?","Пригадай картку «Змінна»: що в ній зберігається?","Відкинь варіанти про вигляд і звук: спрайт, фон і звук — це не пам'ять для чисел."],
   v:[{},
-     {q:"Якого кольору блоки змінних у Scratch?",o:["Помаранчевого","Синього","Фіолетового","Темно-рожевого"],a:0},
-     {q:"Де створюють нову змінну?",o:["Змінні → Створити змінну","Вигляд → Костюми","Рух → Перемістити на 10 кроків","Звук → Записати"],a:0}]},
- {type:"match",lv:1,q:"З'єднай блок із дією.",pairs:[["задати морква значення 0","Почати рахунок з нуля"],["змінити морква на 1","Додати одну морквину"],["показати змінну морква","Вивести лічильник на сцену"],["змінити вода на −1","Відняти одну одиницю води"]],
+     {q:"Якого кольору блоки змінних у Scratch?",o:["Помаранчевого","Синього","Фіолетового","Темно-рожевого"],a:0,hl:["Пригадай, як виглядає блок «задати … значення» у твоєму проєкті.","Картка «Помаранчеві блоки».","Колір той самий, що в лічильника моркви в майстерні."]},
+     {q:"Де створюють нову змінну?",o:["Змінні → Створити змінну","Вигляд → Костюми","Рух → Перемістити на 10 кроків","Звук → Записати"],a:0,hl:["У якій категорії лежать усі помаранчеві блоки?","Картка «Створити змінну».","Костюми, рух і звук — про вигляд і дії спрайта, а не про пам'ять."]}]},
+ {type:"match",lv:1,q:"З'єднай блок із дією.",hl:["Почни з блоку, який ставить число <b>заново</b>. Яка дія з правого стовпчика про «почати»?","«задати» — записує нове число, «змінити на» — додає до того, що є, «показати/сховати» — про лічильник на сцені.","Від'ємне число в «змінити на» означає <b>відняти</b>: «змінити на −2» забирає 2."],pairs:[["задати морква значення 0","Почати рахунок з нуля"],["змінити морква на 1","Додати одну морквину"],["показати змінну морква","Вивести лічильник на сцену"],["змінити вода на −1","Відняти одну одиницю води"]],
   v:[{},
      {pairs:[["задати очки значення 10","Почати з 10 очок"],["змінити очки на 5","Додати 5 очок"],["сховати змінну очки","Прибрати лічильник зі сцени"],["змінити життя на −1","Втратити одне життя"]]}]},
- {type:"number",lv:1,q:"задати морква значення 0 → повторити 5 → змінити морква на 2. Яке значення змінної морква?",a:10,
+ {type:"number",lv:1,q:"задати морква значення 0 → повторити 5 → змінити морква на 2. Яке значення змінної морква?",a:10,hl:["З якого числа починає змінна і на скільки вона змінюється за <b>одне</b> повторення?","Правило: значення = початкове + крок × кількість повторень.","Схожий приклад: задати м 4 → повторити 3 → змінити м на 5. Рахуємо: 4 → 9 → 14 → 19. Зроби так само зі своїми числами."],
   v:[{},
      {q:"задати вода значення 20 → повторити 4 → змінити вода на −3. Яке значення змінної вода?",a:8},
      {q:"задати очки значення 5 → повторити 3 → змінити очки на 10. Яке значення змінної очки?",a:35}],
   steps:["Почни з початкового значення.","Додай (або відніми) крок стільки разів, скільки повторень."]},
- {type:"chips",lv:2,q:"«задати … значення» чи «змінити … на»?",cats:["задати","змінити на"],
+ {type:"chips",lv:2,q:"«задати … значення» чи «змінити … на»?",hl:["У кожному рядку спитай себе: число пишемо <b>заново</b> чи <b>додаємо</b> до того, що вже є?","«задати» — старе значення зникає. «змінити на» — до старого додають (або віднімають).","Приклад: «Почати урок з 0 оцінок» — це «задати». «Отримав ще одну оцінку» — це «змінити на 1»."],cats:["задати","змінити на"],
   rows:[["На старті гри: 0 очок",0],["Зібрав морквину: +1",1],["Новий рівень: вода знову 100",0],["Витратив воду: −5",1]],
   v:[{},
      {rows:[["Почати гру з 3 життями",0],["Втратив життя",1],["Скинути таймер-лічильник на 0",0],["Отримав бонус +10",1]]}]},
- {type:"order",lv:2,q:"Склади скрипт лічильника моркви.",items:["коли 🏁 натиснуто","задати морква значення 0","повторити 6","  змінити морква на 1","сказати (морква)"]},
- {type:"choice",lv:2,q:"Гравець зіграв двічі, а лічильник показує 16 замість 8. Що забули?",o:["Задати значення 0 на старті","Додати ще один цикл «завжди»","Змінити колір лічильника","Сховати змінну"],a:0,
+ {type:"order",lv:2,q:"Склади скрипт лічильника моркви.",hl:["Що має стояти першим, щоб скрипт узагалі запустився?","Порядок лічильника: старт → початкове значення → цикл → усередині циклу змінюємо → після циклу кажемо результат.","Блок із відступом лежить <b>усередині</b> циклу. «сказати» стоїть після циклу, інакше Бульбик говоритиме 6 разів."],items:["коли 🏁 натиснуто","задати морква значення 0","повторити 6","  змінити морква на 1","сказати (морква)"]},
+ {type:"choice",lv:2,q:"Гравець зіграв двічі, а лічильник показує 16 замість 8. Що забули?",hl:["Що стається зі значенням змінної, коли гру запускають <b>удруге</b>?","Пригадай картку «Початкове значення»: що треба зробити на старті гри?","Якщо гра рахує вдвічі більше, старе значення не прибрали. Який блок прибирає старе значення?"],o:["Задати значення 0 на старті","Додати ще один цикл «завжди»","Змінити колір лічильника","Сховати змінну"],a:0,
   v:[{},
-     {q:"Яка назва змінної найкраща?",o:["морква_зібрано","x","а1","моя_нова_змінна_1"],a:0},
-     {q:"Чим «для всіх спрайтів» відрізняється від «лише для цього спрайта»?",o:["Змінну бачать усі спрайти","Змінна стає лише числом","Змінна зникає зі сцени назавжди","Нічим"],a:0}]},
- {type:"input",lv:2,q:"Як називається категорія блоків Scratch, де створюють змінні? (одне слово)",a:["змінні"],hw:["зм…"],
+     {q:"Яка назва змінної найкраща?",hl:["Уяви, що відкрив чужий проєкт. З якої назви одразу зрозуміло, що рахує змінна?","Картка «Назва змінної»: назва має пояснювати зміст.","«x» чи «а1» нічого не кажуть, а занадто загальна назва плутає. Шукай назву, яка каже, <b>що саме</b> рахуємо."],o:["морква_зібрано","x","а1","моя_нова_змінна_1"],a:0},
+     {q:"Чим «для всіх спрайтів» відрізняється від «лише для цього спрайта»?",hl:["Подумай, <b>хто</b> може бачити й змінювати змінну.","Картки «Для всіх спрайтів» і «Лише для цього спрайта».","Слово «всіх» підказує, скільки спрайтів мають доступ до змінної."],o:["Змінну бачать усі спрайти","Змінна стає лише числом","Змінна зникає зі сцени назавжди","Нічим"],a:0}]},
+ {type:"input",lv:2,q:"Як називається категорія блоків Scratch, де створюють змінні? (одне слово)",a:["змінні"],hl:["Згадай помаранчеву категорію в Scratch. Як вона підписана?","Картка «Створити змінну»: категорія … → Створити змінну.","Назва категорії збігається з темою сьогоднішнього уроку."],hw:["зм…"],
   v:[{},
-     {q:"Яке значення має змінна після «задати бали значення 7» і «змінити бали на −2»? (число)",a:["5"]},
-     {q:"Яким блоком додати до змінної 1: «… бали на 1»? (одне слово)",a:["змінити"]}]},
- {type:"errors",lv:3,q:"Скрипт «Рахуємо врожай» має 3 помилки. Познач їх.",head:["Блок","Що задумали"],
+     {q:"Яке значення має змінна після «задати бали значення 7» і «змінити бали на −2»? (число)",hl:["З якого числа почали і що зробив другий блок?","«змінити на» з мінусом — віднімає.","Схожий приклад: задати 10, змінити на −3 → 7. Порахуй своє."],a:["5"]},
+     {q:"Яким блоком додати до змінної 1: «… бали на 1»? (одне слово)",hl:["Який із двох блоків змінних <b>додає</b>, а не пише заново?","Картка «змінити … на»: додає число до значення.","Блок починається з того самого слова, що й «… морква на 1» у скрипті лічильника."],a:["змінити"]}]},
+ {type:"errors",lv:3,q:"Скрипт «Рахуємо врожай» має 3 помилки. Познач їх.",hl:["Перевір кожен рядок: чи робить блок те, що задумали в правому стовпчику?","Пригадай різницю «задати»/«змінити на» і як <b>показати значення</b> змінної (картка «Овальний блок змінної»).","Підказки до трьох помилок: додавати — це «змінити на 1»; витрачати — від'ємне число; сказати кількість — овальний блок змінної, а не слово в лапках."],head:["Блок","Що задумали"],
   rows:[["коли 🏁 натиснуто","Старт",0],["задати морква значення 0","Почати з нуля",0],["повторити 8 → задати морква значення 1","Додавати по морквині",1],["змінити вода на 5","Витрачати воду",1],["сказати «морква»","Показати кількість моркви",1],["показати змінну морква","Лічильник на сцені",0]],
   hw:["додавати — «змінити на 1»","витрачати — мінус","овальний блок змінної, не текст"]},
- {type:"number",lv:3,q:"задати очки значення 0 → повторити 4 → (змінити очки на 3 → змінити очки на −1). Скільки очок?",a:8,
+ {type:"number",lv:3,q:"задати очки значення 0 → повторити 4 → (змінити очки на 3 → змінити очки на −1). Скільки очок?",a:8,hl:["Скільки разів виконається тіло циклу і що відбувається з очками за <b>одне</b> коло?","Обидва «змінити» стоять в одному циклі: за одне коло очки змінюються на 3 + (−1).","Схожий приклад: задати б 0 → повторити 2 → (змінити б на 5 → змінити б на −2). Одне коло: +3, два кола: 6. Порахуй так само своє."],
   v:[{},
-     {q:"задати x значення 1 → повторити 3 → задати x значення (x × 2). Яке значення x?",a:8}],
-  steps:["Виконай тіло циклу на папері для кожного повторення.","Записуй значення змінної після кожного кроку."]},
- {type:"choice",lv:2,trend:true,q:"Розширення Scratch Face Sensing (2025) дає овальний блок-значення. Який?",o:["Нахил обличчя","Колір очей","Вік гравця","Ім'я гравця з акаунта"],a:0}
+     {q:"задати x значення 1 → повторити 3 → задати x значення (x × 2). Яке значення x?",a:8,hl:["Що робить блок «задати x значення (x × 2)» з числом?","Кожне повторення x <b>подвоюється</b>.","Схожий приклад: x = 3, повторити 2 → 6 → 12. Почни з 1 і подвоюй 3 рази."]}],
+  steps:["Виконай тіло циклу на папері для кожного повторення.","Записуй значення змінної після кожного кроку."]}
 ],
 cards:[["Змінна","Іменоване місце в пам'яті, де зберігається значення (число чи текст)."],["Створити змінну","Категорія Змінні → Створити змінну → назва."],["Помаранчеві блоки","Колір категорії Змінні в Scratch."],["задати … значення","Записує нове значення (старе зникає)."],["змінити … на","Додає число до значення; від'ємне — віднімає."],["Овальний блок змінної","Значення змінної, яке вставляють в інші блоки."],["показати / сховати змінну","Лічильник на сцені з'являється чи зникає."],["Лічильник","Змінна + «змінити на 1» у циклі."],["Початкове значення","На старті гри задай 0, інакше рахунок продовжиться."],["Для всіх спрайтів","Змінну бачать і змінюють усі спрайти."],["Лише для цього спрайта","Змінна належить одному спрайту."],["Назва змінної","Зрозуміла: «морква_зібрано», а не «x»."],["Змінна в циклі","Значення = початкове + крок × кількість повторень."]],
+recall:[
+ {type:"input",lv:1,q:"Допиши назву блоку: «______ морква значення 0» — щоб рахунок почався з нуля. (одне слово)",a:["задати"]},
+ {type:"number",lv:2,q:"задати бали значення 10 → повторити 3 → змінити бали на −2. Скільки балів наприкінці?",a:4},
+ {type:"fill",lv:3,q:"Збери лічильник життів: на старті кілька життів, у кожному колі гравець втрачає одне, а наприкінці життів 0. Впиши свої числа.",
+  parts:["задати життя значення","повторити","змінити життя на"],ph:["?","?","?"],
+  chk:v=>v[0]>0&&v[2]===-1&&v[0]+v[1]*v[2]===0,
+  why:v=>v.some(isNaN)?"Впиши числа в усі три віконця.":(v[2]!==-1?"Гравець втрачає одне життя за коло: яким має бути крок?":(v[0]<=0?"На старті має бути хоча б одне життя.":"Перевір: "+v[0]+" + "+v[1]+" × ("+v[2]+") = "+(v[0]+v[1]*v[2])+", а має бути 0."))}],
+rubric:{title:"Моя місія: самооцінка",crit:[
+ "На старті лічильник отримує правильне початкове значення (блок «задати»).",
+ "У циклі змінна змінюється на потрібний крок: плюс, коли додаємо, мінус, коли витрачаємо.",
+ "Перед запуском я передбачив значення і перевірив його на моніторі змінної.",
+ "З назв моїх змінних зрозуміло, що вони рахують."]},
 mission:{tab:"Майстерня лічильників",icon:"🧮",format:"середовище-конструктор Scratch + монітор змінних",title:"Лічильник врожаю",
  intro:"Збери скрипти зі змінними. Спершу <b>передбач</b>, що покаже монітор змінної, потім натисни <b>▶ Запустити</b>.",
  stages:[
@@ -502,7 +531,7 @@ root.append(
       el("div",{class:"card flat"},el("h2",{},"Розминка: пригадай"),el("p",{class:"how"},L.warmIntro||"Три короткі питання з минулих уроків. На оцінку не впливають, але дають XP. Спробуй відповісти без підглядання!")),
       el("div",{id:"warmList",class:"panel",style:"margin-top:0"})),
     el("section",{class:"panel",id:"p-ex",hidden:true},
-      el("p",{class:"muted",style:"margin:0"},"🟢 базовий · 🟡 середній · 🔴 складний. З першої спроби — 1 бал, з другої — 0,5. Після 2 помилок вправа вже не знижує оцінку — спокійно доведи її до кінця. Застряг? Натисни «💡 Слова-підказки»."),
+      el("p",{class:"muted",style:"margin:0"},"🟢 базовий · 🟡 середній · 🔴 складний. З першої спроби — 1 бал, з другої — 0,5. Після 2 помилок вправа вже не знижує оцінку — спокійно доведи її до кінця. Застряг? Після спроби відкривай 🪜 драбинку підказок, по одній сходинці. Готової відповіді вона не дає."),
       el("div",{id:"exList",class:"panel",style:"margin-top:0"})),
     el("section",{class:"panel",id:"p-mission",hidden:true},
       el("div",{class:"card flat"},el("h2",{},L.mission.icon+" "+L.mission.title),el("p",{class:"how",html:L.mission.intro}),el("div",{class:"progress","aria-hidden":"true"},el("i",{id:"mBar",style:"width:0%"})),el("div",{class:"muted",id:"mStat"})),
@@ -521,6 +550,8 @@ root.append(
       el("div",{class:"why-prog"},el("div",{class:"progress","aria-hidden":"true"},el("i",{id:"fcBar",style:"width:0%"})),el("b",{id:"fcStat","aria-live":"polite"},"Відкрито 0 з "+L.cards.length)),
       el("div",{class:"flash",id:"flash"}),NEXT("ex","Далі: Вправи →")),
     el("section",{class:"panel",id:"p-res",hidden:true},
+      /* PILOT-HL */ L.recall?el("div",{class:"card flat"},el("h2",{},"🧠 Вихідний квиток: пригадай без карток"),el("p",{class:"how"},"Три завдання від легкого до складного. На оцінку не впливають, дають XP. Спершу згадай сам, картки не відкривай."),el("div",{id:"rcList",class:"panel",style:"margin-top:0"})):null,
+      L.rubric?el("div",{class:"card flat",id:"rubCard"}):null,
       el("div",{class:"card"},
         el("h2",{},"Мій результат"),
         el("div",{class:"stats"},
@@ -608,24 +639,49 @@ function buildTask(ex0, st, onDone, opts){
     ex.rows.forEach((r,ri)=>{ const tr=el("tr",{tabindex:"0"},...r.slice(0,-1).map(c=>el("td",{},c))); const tg=()=>{picked.has(ri)?picked.delete(ri):picked.add(ri);tr.classList.toggle("pick");}; tr.addEventListener("click",tg); tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg();}}); tb.append(tr); });
     body.append(el("div",{class:"tblwrap"},el("table",{class:"err"},el("thead",{},el("tr",{},...ex.head.map(h=>el("th",{},h)))),tb)));
     get=()=>ex.rows.every((r,ri)=>picked.has(ri)===!!r[r.length-1]); }
+  else if(ex.type==="fill"){ const ins=ex.parts.map((p,k)=>el("input",{type:"text",inputmode:"numeric",autocomplete:"off","aria-label":p,placeholder:(ex.ph&&ex.ph[k])||"?",class:"fillin"}));
+    const vals=()=>ins.map(x=>parseFloat(String(x.value).replace(",",".").replace("−","-")));
+    body.append(el("div",{class:"fillbox"},...ex.parts.map((p,k)=>el("label",{class:"fillrow"},el("span",{class:"blk-t"},p),ins[k]))));
+    ins.forEach(x=>x.addEventListener("keydown",e=>{ if(e.key==="Enter") btn.click(); })); get=()=>ex.chk(vals()); card._why=()=>ex.why(vals()); }
   card.append(body);
-  if(ex.hw){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
+  let hlBox=null; const RN=["Питання-наводка","Правило","Схожий приклад"];
+  function drawHL(){ if(!ex.hl||opts.warm) return; if(!hlBox){ hlBox=el("div",{class:"hl"}); card.append(hlBox); } hlBox.innerHTML="";
+    hlBox.append(el("div",{class:"hl-h"},"🪜 Драбинка підказок"));
+    if(!st.tries&&!st.done&&!(st.h>0)){ hlBox.append(el("p",{class:"hl-note"},"Спершу спробуй сам. Перша сходинка відкриється після першої спроби.")); return; }
+    const h=st.h||0;
+    ex.hl.forEach((txt,k)=>{ if(k<h){ hlBox.append(el("div",{class:"hl-r open"},el("b",{},(k+1)+" · "+RN[k]),el("span",{html:txt}))); }
+      else if(k===h&&!st.done){ const can=st.tries>=k+1; const b=el("button",{class:"hl-r btn-r",type:"button",disabled:!can},can?"Відкрити сходинку "+(k+1)+": "+RN[k]:"🔒 Сходинка "+(k+1)+" відкриється після ще однієї спроби");
+        b.addEventListener("click",()=>{ st.h=(st.h||0)+1; drawHL(); const o=hlBox.querySelector(".hl-r.open:last-of-type"); fb.className="fb info"; fb.textContent="Що тобі підказала ця сходинка? Подумай і спробуй ще раз."; if(o) o.focus&&o.scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"}); });
+        hlBox.append(b); } });
+    if(h) hlBox.append(el("p",{class:"hl-note"},"Відкрито сходинок: "+h+" з 3. Підказки не знижують бали.")); }
+  if(ex.hw&&!ex.hl){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
   btn.addEventListener("click",()=>{ if(st.done||S.frozen) return; start();
     if(get()){ st.done=true; st.pts=st.tries===0?1:(st.tries===1?0.5:0); const gain=opts.warm?5:(st.tries===0?10:5); S.xp+=gain;
       fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
-    else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} hurt(card); hud();
+    else { st.tries++; try{if(!opts.warm&&!opts.recall){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} hurt(card); hud();
       if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант цього завдання — спробуй!"})); card.replaceWith(nc); return; }
-      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
-  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
-  function showSteps(){ if(!ex.steps||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
+      fb.className="fb bad"; fb.textContent="Ще не так. "+(card._why?card._why():"Спробуй ще раз!")+(ex.hl&&!opts.warm?" Можна відкрити наступну сходинку 🪜.":(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":"")); drawHL(); showSteps(); skipIf(); } });
+  function skipIf(){ if(opts.recall||st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
+  function showSteps(){ if(!ex.steps||(ex.hl&&!opts.warm)||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
-  card.append(el("div",{class:"actions"},btn),fb);
-  if(opts.msg&&!st.done){ fb.className="fb bad"; fb.textContent=opts.msg+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); }
+  card.append(el("div",{class:"actions"},btn),fb); if(hlBox) card.append(hlBox);
+  if(opts.msg&&!st.done){ fb.className="fb bad"; fb.textContent=opts.msg+(ex.hl?" Відкриті сходинки 🪜 лишаються.":(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":"")); }
+  drawHL();
   if(st.done) showSteps(); else if(st.tries>=2) setTimeout(()=>{showSteps();skipIf()},0);
   return card;
 }
 function renderWarm(){ const box=$("#warmList"); box.innerHTML=""; L.warm.forEach((ex,i)=>{ const st=S.warm[i]||(S.warm[i]={tries:0,done:false,pts:0}); box.append(buildTask(ex,st,hud,{label:"Пригадай "+(i+1)+(ex.from?" · "+ex.from:""),seed:100+i,warm:true})); });
   box.append(NEXT("cards","Далі: Картки →")); }
+const LVR={1:"🟢 Пригадай",2:"🟡 Застосуй",3:"🔴 Збудуй"};
+function renderRecall(){ const box=$("#rcList"); if(!box||!L.recall) return; S.rc=S.rc||{}; box.innerHTML=""; L.recall.forEach((ex,i)=>{ const st=S.rc[i]||(S.rc[i]={tries:0,done:false,pts:0}); box.append(buildTask(Object.assign({},ex,{lv:null}),st,hud,{label:LVR[ex.lv]||("Пригадай "+(i+1)),seed:300+i,warm:true,recall:true})); }); }
+function renderRubric(){ const c=$("#rubCard"); if(!c||!L.rubric) return; const R=L.rubric, ch=S.rub||(S.rub={}), C3=[["w","🔧 Ще доробляю"],["y","✅ Є"],["p","🚀 Понад"]];
+  const sum=el("p",{class:"rub-sum","aria-live":"polite"}); const note=el("textarea",{rows:"2",maxlength:"200",placeholder:"Мій наступний крок або що я зробив понад норму (одне речення)","aria-label":"Мій наступний крок"});
+  const upd=()=>{ const v=Object.values(ch), n=k=>v.filter(x=>x===k).length; sum.textContent=v.length<R.crit.length?"Оціни всі "+R.crit.length+" пункти: обрано "+v.length+".":"✅ Є: "+(n("y")+n("p"))+" з "+R.crit.length+(n("p")?" · 🚀 понад: "+n("p"):"")+(n("w")?" · 🔧 доробити: "+n("w"):"")+(n("w")&&!note.value.trim()?". Запиши нижче свій наступний крок.":""); };
+  c.innerHTML=""; c.append(el("h2",{},"📋 "+R.title),el("p",{class:"how"},"Пройдися по кожному пункту чесно: це для тебе, на оцінку не впливає."));
+  R.crit.forEach((t,i)=>{ const row=el("div",{class:"rub-row"},el("p",{class:"rub-t"},t)); const cs=el("div",{class:"chips",role:"group","aria-label":"Пункт "+(i+1)});
+    C3.forEach(([k,lab])=>{ const b=el("button",{class:"chip",type:"button","aria-pressed":String(ch[i]===k)},lab); b.addEventListener("click",()=>{ ch[i]=k; cs.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); upd(); }); cs.append(b); });
+    row.append(cs); c.append(row); });
+  note.addEventListener("input",upd); c.append(note,sum); upd(); }
 function renderEx(){ const box=$("#exList"); box.innerHTML=""; L.ex.forEach((ex,i)=>{ const st=S.ex[i]||(S.ex[i]={tries:0,done:false,pts:0}); box.append(buildTask(ex,st,hud,{label:"Вправа "+(i+1),seed:7*(i+1)})); }); box.append(NEXT("mission","Далі: "+L.mission.tab+" →")); }
 const SEEN=new Set();
 function renderCards(){ const f=$("#flash"); L.cards.forEach(([t,d],i)=>{ const c=el("button",{class:"fc",type:"button","aria-expanded":"false"},el("span",{class:"t"},t),el("span",{class:"d",hidden:true},d),el("span",{class:"fc-hint"},"👆 Спершу пригадай, потім натисни"));
@@ -663,6 +719,7 @@ function renderRes(){ tick(); const r=S.frozen||compute();
   const pen=[]; if(r.errPen) pen.push("штраф за помилки −"+dec(r.errPen)); if(r.timePen) pen.push("штраф за час −"+r.timePen);
   const rp=$("#rPen"); rp.innerHTML=""; rp.append((pen.length?pen.join(" · "):"Штрафів немає")+" · спроба №"+S.attempt+" · оцінка = 60 % вправи + 40 % місія");
   if(r.tooFast) rp.append(el("div",{class:"warnline"},"⚠ занадто швидко"));
+  { const used=L.ex.map((e,i)=>S.ex[i]&&S.ex[i].h?"В"+(i+1)+" ("+S.ex[i].h+")":null).filter(Boolean); rp.append(el("div",{class:"hl-res"},used.length?"🪜 Підказки: "+used.join(", ")+". Наступного разу спробуй ці вправи без них.":"🪜 Жодної підказки, усе сам!")); }
   $("#finish").hidden=!!S.frozen; $("#again").hidden=!S.frozen; }
 $("#finish").addEventListener("click",()=>{ tick(); S.tEnd=Date.now(); if(!S.t0) S.t0=S.tEnd; S.frozen=compute(); renderRes(); hud(); $("#jMsg").textContent="Оцінку зафіксовано. Впиши прізвище, ім'я та клас і натисни «Надіслати вчителю»."; $("#jName").focus(); });
 $("#again").addEventListener("click",()=>{ try{ localStorage.setItem(KEY,S.attempt); }catch(e){} location.reload(); });
@@ -699,7 +756,7 @@ $("#saveRank").addEventListener("click",async()=>{ const nick=$("#nick").value.t
   try{ await DB.collection("board").doc(ME).set({nick,xp:S.xp,m:Math.round((S.m.score||0)*100),at:new Date().toISOString()}); $("#rankMsg").textContent="Збережено! ⭐"; }catch(e){ $("#rankMsg").textContent="Не вдалося зберегти. Спробуй пізніше."; } });
 
 /* ---------- старт ---------- */
-renderWarm(); renderEx(); renderCards(); showTab("warm"); hud();
+renderWarm(); renderEx(); renderCards(); renderRecall(); renderRubric(); showTab("warm"); hud();
 window.__LS={api:api,S:S,L:L,start:start,showTab:showTab}; if(window.MISSION) MISSION.init(api, L.mission);
 })();
 </script></body></html>

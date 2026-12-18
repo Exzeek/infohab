@@ -405,7 +405,7 @@ function renderTools(){const T=S.tool,el=$("#tools");let h='<div class="sec keep
     (T==="fill"&&page&&!["px","vy","blank","pxd"].includes(page.k)?'<button class="b'+(pix&&pix.auto?" main":"")+'" data-act="nums" aria-pressed="'+!!(pix&&pix.auto)+'">🔢 За номерами: '+(pix&&pix.auto?"увімкнено":"вимкнено")+'</button>':"")+
     (T==="fill"?'<div><div class="note" style="margin:0 0 4px">Закривати щілини в лініях</div><div class="seg">'+[0,1,2,3].map(g=>'<button data-gap="'+g+'" aria-pressed="'+(S.gap===g)+'">'+["Ні","Трохи","Так","Сильно"][g]+'</button>').join("")+'</div></div>':"")+'</div></div>'}
   h+='<div class="sec"><h2>Робота</h2><div class="opts"><label class="tg"><input type="checkbox" id="oPen" '+(S.penOnly?"checked":"")+'> Малювати лише стилусом (палець рухає аркуш)</label></div>'+
-    '<div class="bottombar"><button class="b main" data-act="save">💾 Зберегти</button><button class="b" data-act="png">⬇️ PNG</button><button class="b" data-act="print">🖨️ Друк</button><button class="b" data-act="time">🎬 Таймлапс</button><button class="b" data-act="hero">🧑‍🎨 У Мої персонажі</button><button class="b" data-act="d3">🧸 3D-герой</button><button class="b" data-act="anim">🎞️ Оживити</button><button class="b" data-act="gal">🖼 На виставку класу</button><button class="b" data-act="restart">🗑️ Почати знову</button></div></div>';
+    '<div class="bottombar"><button class="b main" data-act="save">💾 Зберегти</button><button class="b" data-act="png">⬇️ PNG</button><button class="b" data-act="print">🖨️ Друк</button><button class="b" data-act="time">🎬 Таймлапс</button><button class="b" data-act="hero">🧑‍🎨 У Мої персонажі</button><button class="b" data-act="d3">🧸 3D-герой</button><button class="b" data-act="anim">🎞️ Оживити</button><button class="b" data-act="share">📤 Поділитися</button><button class="b" data-act="skr">🎒 У скриню</button><button class="b" data-act="gal">🖼 На виставку класу</button><button class="b" data-act="restart">🗑️ Почати знову</button></div></div>';
   el.innerHTML=h;
   $$("[data-pp]").forEach(c=>paintPreview(c,c.dataset.pp));$$("[data-bp]").forEach(c=>brushPreview(c,c.dataset.bp));
   const sz=$("#sz");if(sz)sz.oninput=()=>{const key=S.tool==="line"?"line":S.tool==="eraser"?"eraser":"brush";S.sizes[key]=+sz.value;const d=$("#szDot");d.style.width=d.style.height=Math.min(40,+sz.value)+"px";saveSet()};
@@ -419,10 +419,14 @@ $("#tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   if(d.ew){S.eraseWhat=d.ew;saveSet();renderTools();return}
   if(d.stk){const s=BP.ST.find(x=>x.id===d.stk);addSticker(svgURL(s.svg),s.t);return}
   if(d.my){idbGet("assets",+d.my).then(a=>a&&addSticker(URL.createObjectURL(a.png),a.name));return}
+  if(d.skr){SKR.get(d.skr).then(r=>r&&SKR.url(r.id).then(u=>addSticker(u,r.name)));return}
   if(d.act)act(d.act)});
 $("#legend").addEventListener("click",e=>{if(e.target.closest("[data-where]")){numsWhere();return}if(e.target.closest("[data-wand]")){numsWand();return}const b=e.target.closest("[data-leg]");if(!b)return;setColor(pix.legend[+b.dataset.leg].hex);if(S.tool!=="fill"&&S.tool!=="brush")setTool("fill")});
-async function renderMyStk(){const box=$("#myStk");if(!box)return;const as=await idbAll("assets");if(!as.length)return;
-  box.innerHTML=as.map(a=>'<button data-my="'+a.id+'" aria-label="'+esc(a.name)+'"><img alt=""></button>').join("");as.forEach(a=>{const im=box.querySelector('[data-my="'+a.id+'"] img');if(im)im.src=URL.createObjectURL(a.png)})}
+async function renderMyStk(){const box=$("#myStk");if(!box)return;const as=await idbAll("assets");
+  /* герої й предмети зі скрині, зроблені в інших середовищах (свої з Барвинки вже є в as) */
+  let sk=[];try{if(window.SKR)sk=(await SKR.list({kind:["hero","item"]})).filter(r=>r.from!=="barvynka")}catch(e){}
+  if(!as.length&&!sk.length)return;
+  box.innerHTML=as.map(a=>'<button data-my="'+a.id+'" aria-label="'+esc(a.name)+'"><img alt=""></button>').join("")+sk.map(r=>'<button data-skr="'+r.id+'" aria-label="'+esc(r.name)+' зі скрині"><img alt="" src="'+r.thumb+'"></button>').join("");as.forEach(a=>{const im=box.querySelector('[data-my="'+a.id+'"] img');if(im)im.src=URL.createObjectURL(a.png)})}
 
 /* ---------- експорт ---------- */
 function composite(o){o=o||{};const c=mk(o.w||W,o.h||H),x=c.getContext("2d"),k=(o.w||W)/W;x.scale(k,k);
@@ -444,6 +448,8 @@ async function act(a){
   if(a==="save"){await saveWork();return}
   if(a==="time"){openTimelapse();return}
   if(a==="hero"){await saveHero();return}
+  if(a==="share"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}SKR.shareDialog({img:composite(),name:titleNow(),env:"barvynka",url:location.origin+"/barvynka/"});return}
+  if(a==="skr"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const h=heroCrop();if(!h){say("Аркуш порожній. Спершу намалюй щось.","tip");return}SKR.putDialog({img:composite(),name:titleNow(),from:"barvynka",kinds:["bg","hero","item"],kind:"bg",clean:false}).then(id=>{if(id&&S.tool==="sticker")renderTools()});return}
   if(a==="nums"){numsToggle();return}
   if(a==="anim"){openAnim();return}
   if(a==="more"){$("#tools").classList.toggle("mini");renderTools();return}
@@ -459,7 +465,7 @@ function heroCrop(){const c=composite({transparent:true}),x=c.getContext("2d"),d
   for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W-1,x1+8);y1=Math.min(H-1,y1+8);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
 async function saveHero(){const t=heroCrop();if(!t){say("Аркуш порожній. Спершу намалюй або розфарбуй героя.","tip");return}
-  const png=await toBlob(t);openDlg('<h3 id="dlgH">🧑‍🎨 Новий персонаж</h3><p>Ось твій герой без фону. Він з\'явиться в наліпках, і його можна буде ставити в інші сцени.</p><img class="prev" style="object-fit:contain;aspect-ratio:auto;max-height:46dvh" alt="Твій персонаж" id="heroPrev"><p><label>Ім\'я героя: <input id="heroName" maxlength="30" value="'+esc(titleNow())+'" style="font:800 18px var(--f-body);padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);width:min(320px,100%)"></label></p><div class="acts"><button class="b main" data-hero>💾 Зберегти героя</button><button class="b" data-herodl>⬇️ PNG без фону</button><button class="b" data-x>Скасувати</button></div>');
+  const png=await toBlob(t);openDlg('<h3 id="dlgH">🧑‍🎨 Новий персонаж</h3><p>Ось твій герой без фону. Він з\'явиться в наліпках і в 🎒 скрині, тож його можна взяти в МультСтудію 3D та інші середовища.</p><img class="prev" style="object-fit:contain;aspect-ratio:auto;max-height:46dvh" alt="Твій персонаж" id="heroPrev"><p><label>Ім\'я героя: <input id="heroName" maxlength="30" value="'+esc(titleNow())+'" style="font:800 18px var(--f-body);padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);width:min(320px,100%)"></label></p><div class="acts"><button class="b main" data-hero>💾 Зберегти героя</button><button class="b" data-herodl>⬇️ PNG без фону</button><button class="b" data-x>Скасувати</button></div>');
   $("#heroPrev").src=URL.createObjectURL(png);saveHero.png=png}
 
 /* ---------- 3D-герой: малюнок «надувається», як кулька ---------- */
@@ -531,7 +537,7 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
   if(d.p){const c=d.p==="lines"?linesCanvas():d.p==="two"?printTwo():d.p==="card"?printCard():d.p==="puppet"?printPuppet():composite();if(!c){say("Аркуш порожній. Спершу розфарбуй героя.","tip");return}
     printImg(c.toDataURL("image/png"),d.p==="puppet"?"portrait":d.p==="lines"||d.p==="color"?(W<H?"portrait":"landscape"):"landscape");closeDlg();return}
   if("restart" in d){const keep=page;await openPage(keep,{quiet:true,keepTool:true});closeDlg();say("Аркуш знову чистий. Починаймо!","info");return}
-  if("hero" in d){const name=($("#heroName").value||"Мій герой").trim();await idbPut("assets",{name,png:saveHero.png,date:Date.now()});closeDlg();say("«"+name+"» тепер у наліпках → «Мої персонажі».","ok");if(S.tool==="sticker")renderTools();return}
+  if("hero" in d){const name=($("#heroName").value||"Мій герой").trim();await idbPut("assets",{name,png:saveHero.png,date:Date.now()});closeDlg();if(window.SKR)SKR.put({kind:"hero",name,from:"barvynka",img:saveHero.png}).catch(()=>{});say("«"+name+"» тепер у наліпках і в 🎒 скрині — його можна взяти в МультСтудію.","ok");if(S.tool==="sticker")renderTools();return}
   if("herodl" in d){download(saveHero.png,"personazh-"+Date.now()+".png");return}
   if("glb" in d){glb3D();return}if("m3" in d){save3D(b);return}
   if(d.open){const w=await idbGet("works",+d.open);closeDlg();if(w)openWork(w);return}
@@ -829,6 +835,8 @@ buildItems();if(innerWidth<=640)$("#tools").classList.add("mini");renderTools();
 if(narrow())libOpen(false);
 if(S.mus){const once=()=>{music(true);removeEventListener("pointerdown",once)};addEventListener("pointerdown",once)}
 requestAnimationFrame(()=>{fitView();restore()});
+/* герої, збережені до появи скрині, переносимо в 🎒 скриню один раз */
+setTimeout(async()=>{try{if(!window.SKR||localStorage.getItem("barv-skr"))return;const as=await idbAll("assets");for(const a of as)await SKR.put({kind:"hero",name:a.name,from:"barvynka",img:a.png,t:a.date});localStorage.setItem("barv-skr","1")}catch(e){}},2500);
 window.Barvynka={version:3,photoPix,openAnim,openSpace,spaceGLB,printCard,printPuppet,printTwo,myMandala,startTrace,award,badges:()=>myB,dayItem,drawGuide,openBadges,openMenu,composite,openPage,addSticker,assets:()=>idbAll("assets"),heroCrop,heroMesh,heroMesh3,numsToggle,numsWand,numsWhere,setColor,act,state:()=>({W,H,hiOn,pix,A,view,page})};
 /* вбудовування в інші середовища: <iframe src="/barvynka/?embed=1">, обмін через postMessage (тільки свій сайт) */
 (function(){const emb=new URLSearchParams(location.search).has("embed")&&parent!==window;Barvynka.embed=emb;if(!emb)return;document.body.classList.add("embed");

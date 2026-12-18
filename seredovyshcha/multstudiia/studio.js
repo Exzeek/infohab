@@ -10,6 +10,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- стан ---------- */
 const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
 const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
+/* свої фони учня зі 🎒 скрині: D.myBgs=[{id,name,img(JPEG dataURL)}] → BGS["my"+id] */
+function regMyBgs(){for(const k in BGS)if(k.startsWith("my"))delete BGS[k];((typeof D!=="undefined"&&D&&D.myBgs)||[]).forEach(b=>{BGS["my"+b.id]={e:"🖼️",n:b.name,img:b.img}})}
 const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
 const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
 const ACT={
@@ -213,6 +215,7 @@ function cloud(x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.
 let shownBg=null;function useBg(k){k=BGS[k]?k:"stage";if(k!==shownBg){shownBg=k;setBg(k)}}
 function useCam(k,cut){const c=CAMS[k];if(c){camT.p.set(...c.p);camT.l.set(...c.l);if(cut){camera.position.copy(camT.p);camL.copy(camT.l)}}}
 function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];const g=bgGroup=new THREE.Group();scene.add(g);scene.fog=null;
+ if(BGS[k]&&BGS[k].img){const C=setBg.tex||(setBg.tex={}),src=BGS[k].img;if(C[k]&&C[k].src===src){scene.background=C[k].t;return}scene.background=skyTex("#e9ecef","#ced4da");new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;C[k]={src,t};if(shownBg===k)scene.background=t});return}
  if(k==="stage"){scene.background=skyTex("#2b1a4a","#7b2f5a");g.add(ground(6.4,"#b07a4f"));
   const cur=mat("#c92a2a",{roughness:.85});for(let i=0;i<14;i++){const a=-1.25+i*.19;g.add(mesh(G.cyl,cur,[Math.sin(a)*8.5,4,-Math.cos(a)*8.5+1],[.45,9,.45]))}
   g.add(mesh(G.box,mat("#ffd43b",{metalness:.4,roughness:.35}),[0,8.2,-6.5],[18,.6,.6]));
@@ -553,7 +556,26 @@ let dlgOff=null;function dlg(t,html,init,off){if(dlgOff){const f=dlgOff;dlgOff=n
 function closeDlg(){const d=$("#dlg");if(d.open)d.close()}
 $("#dlgX").onclick=closeDlg;$("#dlg").addEventListener("close",()=>{if(dlgOff){const f=dlgOff;dlgOff=null;f()}const v=$("#dlgB video");if(v)v.pause()});
 function choose(title,M,cur,cb){dlg(title,`<div class="pick">${Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}</button>`).join("")}</div>`,b=>b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{cb(x.dataset.k);closeDlg()}))}
-$("#bBg").onclick=()=>choose("Фон сцени",BGS,D.bg,k=>{touch();D.bg=k;L.bgs[k]=1;useBg(k);perFrame("bg",k,BGS[k].e+" "+BGS[k].n);hud();drawScenes();save();chk()});
+function applyBg(k){touch();D.bg=k;L.bgs[k]=1;useBg(k);perFrame("bg",k,BGS[k].e+" "+BGS[k].n);hud();drawScenes();save();chk()}
+$("#bBg").onclick=()=>{choose("Фон сцени",BGS,D.bg,applyBg);const p=$("#dlgB .pick");if(p){const b=document.createElement("button");b.innerHTML="<i>🎒</i>Свій фон зі скрині";b.onclick=()=>{closeDlg();pickBg()};p.appendChild(b)}};
+/* фон зі скрині: зменшуємо до 1280 px JPEG, щоб проєкт уміщався в пам'ять браузера */
+function bgUsed(k){return D.bg===k||(D.scenes||[]).some(c=>c.bg===k)||(D.frames||[]).some(f=>f.bg===k)}
+async function skrUrl(r,max,type){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(r.blob)});
+ const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas"),x=c.getContext("2d");
+ if(type==="sq"){c.width=c.height=max;const k=Math.min(max/w,max/h)*.96;x.drawImage(im,(max-w*k)/2,max-h*k-4,w*k,h*k);return c.toDataURL("image/png")}
+ const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+async function pickBg(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
+ const r=await SKR.pick({kinds:["bg"],title:"🎒 Свій фон зі скрині"});if(!r)return;D.myBgs=D.myBgs||[];
+ let b=D.myBgs.find(x=>x.skr===r.id);
+ if(!b){if(D.myBgs.length>=3){const old=D.myBgs.find(x=>!bgUsed("my"+x.id));if(!old){KIT.toast("У мультику вже 3 свої фони — заміни один у сценах");return}D.myBgs=D.myBgs.filter(x=>x!==old)}
+  b={id:D.nid++,name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await skrUrl(r,1280)};D.myBgs.push(b);regMyBgs()}
+ shownBg=null;applyBg("my"+b.id);KIT.toast("🖼️ Фон «"+b.name+"» на сцені!")}
+/* герой або предмет зі скрині (намальований у Барвинці, Малювалці чи тут) */
+async function pickHero(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
+ if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
+ const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Герой або предмет зі скрині"});if(!r)return;
+ touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,16);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
+ addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
 let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
 $("#bCam").onclick=()=>choose("Ракурс камери",CAMS,D.cam,k=>{touch();D.cam=k;L.cams[k]=1;useCam(k);perFrame("cam",k,CAMS[k].e+" "+CAMS[k].n);save();chk()});
 $("#bMus").onclick=()=>choose("Музика для мультика",MUS,D.music,k=>{touch();D.music=k;hud();save();chk();if(k!=="none"){ac();musicStart();setTimeout(musicStop,3200)}});
@@ -630,8 +652,9 @@ function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#
   $("#ok").onclick=()=>{const d=x.getImageData(0,0,512,512).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<300){KIT.toast("Намалюй трохи більше — герой ще зовсім маленький 🙂");return}
    touch();const s2=document.createElement("canvas");s2.width=s2.height=384;s2.getContext("2d").drawImage(c,0,0,384,384);const img=s2.toDataURL("image/png"),nm=($("#hName").value||"").trim().slice(0,16)||"Мій герой";L.heroMade=1;L.heroes=Math.max(L.heroes||0,(D.heroes||[]).length+(ed?0:1));
    if(ed){ed.img=img;ed.name=nm;paintHero(heroTex(ed.id),img);closeDlg();drawActors();save();chk();KIT.toast("✨ Героя перемальовано!");return}
-   D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img});addActor("hero",id);closeDlg();save();chk();KIT.toast("✨ "+nm+" ожив!")}})}
-$("#bHero").onclick=()=>drawHero();if($("#bSnd"))$("#bSnd").onclick=()=>soundDlg(null,null,false);
+   D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img});addActor("hero",id);closeDlg();save();chk();KIT.toast("✨ "+nm+" ожив і чекає в 🎒 скрині!");
+   if(window.SKR)SKR.put({kind:"hero",name:nm,from:"multstudiia",img}).then(sid=>{const h=heroOf(id);if(h&&h.id===id){h.skr=sid;save()}}).catch(()=>{})}})}
+$("#bHero").onclick=()=>drawHero();if($("#bSkr"))$("#bSkr").onclick=()=>pickHero();if($("#bSnd"))$("#bSnd").onclick=()=>soundDlg(null,null,false);
 
 /* ---------- запис відео ---------- */
 function recMime(){const c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||""}
@@ -662,8 +685,8 @@ async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,
  L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,scenes:mode==="dir"?scList().length:1,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
  const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
  dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a>${navigator.canShare?'<button class="tb" id="sh">📤 Надіслати батькам</button>':""}</div>
- <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p>`,b=>{
-  if($("#sh"))$("#sh").onclick=async()=>{const f=new File([blob],fn,{type});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:D.title||"Мій мультик",text:"Мій мультик з МультСтудії urokinfo.com.ua 🎬"});else KIT.toast("Збережи файл і надішли його з галереї")}catch(e){}}});
+ <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p><p class="note" style="margin:0">👨‍👩‍👧 Facebook та Instagram — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. У кінці мультику вже є напис urokinfo.com.ua.</p>`,b=>{
+  if($("#sh"))$("#sh").onclick=async()=>{const f=new File([blob],fn,{type});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:D.title||"Мій мультик",text:"Мій мультик з МультСтудії urokinfo.com.ua 🎬 Спробуй і ти: "+location.origin+"/seredovyshcha/multstudiia/"});else KIT.toast("Збережи файл і надішли його з галереї")}catch(e){}}});
  sfx("tada");try{window.confetti&&confetti()}catch(e){}}
 
 /* ---------- набори завдань ---------- */
@@ -756,7 +779,7 @@ const XBG=["winter","xroom"];
 /* ---------- старт ---------- */
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();setup(k==="m4"?"fr":"dir")}
 function setup(m0,keep){
- THUMBS.length=0;for(const[id,o]of ACTORS){scene.remove(o.P.root);scene.remove(o.G.root)}ACTORS.clear();for(const k in HTEX)delete HTEX[k];if(!D.heroes)D.heroes=[];if(!D.sounds)D.sounds=[];if(D.hero&&!D.heroes.length){const id=D.nid++;D.heroes.push({id,name:"Мій герой",img:D.hero});D.actors.forEach(a=>{if(a.kind==="hero"&&!a.hero)a.hero=id})}D.hero=null;
+ THUMBS.length=0;for(const[id,o]of ACTORS){scene.remove(o.P.root);scene.remove(o.G.root)}ACTORS.clear();for(const k in HTEX)delete HTEX[k];if(!D.heroes)D.heroes=[];if(!D.sounds)D.sounds=[];if(D.hero&&!D.heroes.length){const id=D.nid++;D.heroes.push({id,name:"Мій герой",img:D.hero});D.actors.forEach(a=>{if(a.kind==="hero"&&!a.hero)a.hero=id})}D.hero=null;regMyBgs();
  if(D.scenes)scLink();shownBg=null;(D.frames||[]).forEach(f=>{if(!f.bg)f.bg=D.bg;if(!f.cam)f.cam=D.cam});useBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);
  sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;$("#onOp").value=D.onion||28;$("#onOpV").textContent=(D.onion||28)+"%";hud();if(!keep){UNDO.length=REDO.length=0;histLast=histSer();undoBtns()}}
 drawPal();drawPad();

@@ -28,12 +28,12 @@ canvas{width:min(100%,calc((100dvh - 200px)*1.6));align-self:center;height:auto;
 @media (min-width:761px){.pal{justify-content:center}.pal button{width:34px;height:34px}}
 @media (min-width:761px) and (max-height:760px){.tools button,.opts button{min-height:44px;padding:3px 4px;font-size:13px}.tools button span,.opts button span{font-size:20px}.tools,.opts{gap:4px}.top button{padding:4px 10px;font-size:14px}}
 @media (max-width:760px){canvas{width:100%}.mv{grid-template-columns:1fr}.tools,.opts{flex-direction:row;flex-wrap:wrap}.tools button,.opts button{min-width:62px}}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/gallery.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7f38c0dd5229.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/gallery.js" defer></script><script src="/site/skrynia.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7f38c0dd5229.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="mv">
  <div class="tools" id="tools" aria-label="Інструменти"></div>
  <div class="mid">
-  <div class="top"><button id="bUndo">↩️ Скасувати</button><button id="bRedo">↪️ Повторити</button><button id="bNew">📄 Новий</button><button id="bOpen">📂 Відкрити</button><button id="bSave">💾 Зберегти</button></div>
+  <div class="top"><button id="bUndo">↩️ Скасувати</button><button id="bRedo">↪️ Повторити</button><button id="bNew">📄 Новий</button><button id="bOpen">📂 Відкрити</button><button id="bSave">💾 Зберегти</button><button id="bSkr">🎒 У скриню</button><button id="bShare">📤 Поділитися</button></div>
   <canvas id="cv" width="800" height="500" aria-label="Аркуш для малювання"></canvas>
   <div class="pal" id="pal" aria-label="Кольори"></div>
  </div>
@@ -126,6 +126,8 @@ const PTS={roof:[340,160],wall:[350,350],win:[285,270],door:[400,340],sun:[660,1
 function px(k){const[x,y]=PTS[k],d=cx.getImageData(x,y,1,1).data;return[d[0],d[1],d[2]]}
 const isCol=(k,c)=>{const p=px(k),h=hex(c);return Math.abs(p[0]-h[0])+Math.abs(p[1]-h[1])+Math.abs(p[2]-h[2])<40};
 const notWhite=k=>{const p=px(k);return p[0]+p[1]+p[2]<720};
+$("#bSkr").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}SKR.putDialog({img:cv.toDataURL("image/png"),from:"maliuvalka",kinds:["hero","item","bg"]})};
+$("#bShare").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}SKR.shareDialog({img:cv.toDataURL("image/png"),name:"Мій малюнок",env:"maliuvalka",url:location.origin+"/seredovyshcha/maliuvalka/"})};
 function save(){const s=KIT.load(null)||{};KIT.store({L,img:cv.toDataURL("image/png")});KIT.refresh()}
 function freshL(){return{brush:0,lines:0,shapes:{},fills:0,stamps:{},magic:{},texts:[],eraser:0,undo:0,saved:0,colors:{},leak:0,undoAfterLeak:0}}
 const SETS={

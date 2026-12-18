@@ -552,9 +552,13 @@ function heroMesh(t){const M=220,k=Math.min(1,M/Math.max(t.width,t.height)),w=Ma
   tx.drawImage(t,-bx0*sx,-by0*sy);const m=C.inflate(mask,mw,mh,{k:.7});return m?{m,tex}:null}
 function heroMesh3(t){const M=220,k=Math.min(1,M/Math.max(t.width,t.height)),w=Math.max(8,Math.round(t.width*k)),h=Math.max(8,Math.round(t.height*k)),c=mk(w,h),x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(t,0,0,w,h);const d=x.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>127?255:0;return C.inflate(m,w,h,{k:.7})}
+/* фарба виходить трохи за край фігури: інакше шов між передом і спиною стає прозорою щілиною */
+function bleedTex(t){const W0=t.width,H0=t.height,b=mk(W0,H0),x=b.getContext("2d",{willReadFrequently:true}),n=Math.max(4,Math.ceil(Math.max(W0,H0)/220*2)+2);x.drawImage(t,0,0);x.globalCompositeOperation="destination-over";
+  for(let r=1;r<=n;r++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])x.drawImage(t,dx*r,dy*r);
+  const im=x.getImageData(0,0,W0,H0),d=im.data;for(let i=3;i<d.length;i+=4)if(d[i])d[i]=255;x.putImageData(im,0,0);return b}
 function stop3D(){if(!v3)return;v3.stop=true;try{v3.r.dispose();v3.tex.dispose();v3.geo.dispose()}catch(e){}v3=null}
 async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm?hm.tex:src,m=hm?hm.m:heroMesh3(src);if(!m){say("Не вийшло зробити 3D. Спробуй розфарбувати героя щільніше.","bad");return}
-  const png=t.toBlob?await toBlob(t):null;open3D.cur={t,m,png,name};
+  const png=t.toBlob?await toBlob(t):null,tb=bleedTex(t);open3D.cur={t,tb,m,png,name};
   openDlg('<h3 id="dlgH">🧸 '+esc(name)+' у 3D</h3><div id="g3" role="img" aria-label="Об\'ємний герой, якого можна крутити" style="width:100%;height:min(52dvh,440px);touch-action:none;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff,#dfe7f3);cursor:grab"></div>'+
     '<div class="spTurn" id="h3Turn"><label class="tg spOffL"><span class="spTL">↕ Вгору · вниз</span><input type="range" id="h3RX" min="-180" max="180" step="1" value="0" aria-label="Повернути героя вгору чи вниз"></label><label class="tg spOffL"><span class="spTL">↔ Вліво · вправо</span><input type="range" id="h3RY" min="-180" max="180" step="1" value="-29" aria-label="Повернути героя вліво чи вправо"></label></div><p class="note">Крути героя пальцем чи повзунками, збільшуй двома пальцями. Файл GLB відкривається в 3D-середовищах, Blender і на телефоні в AR.</p><div class="acts"><button class="b main" data-glb>⬇️ GLB для 3D-світів</button>'+(savedId?'':'<button class="b" data-m3>💾 У Мої 3D-герої</button>')+'<button class="b" data-x>Закрити</button></div>');
   let T;try{T=await loadThree()}catch(e){$("#g3").innerHTML='<p class="note" style="padding:20px">3D-перегляд зараз недоступний, але GLB можна завантажити.</p>';return}
@@ -563,7 +567,7 @@ async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,W3/H3,.01,50);cam.position.set(0,0,2.1);
   sc.add(new T.HemisphereLight(0xffffff,0xb8c4d8,1.6));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(1.2,1.6,2.2);sc.add(dl);const dl2=new T.DirectionalLight(0xffeedd,.6);dl2.position.set(-1.5,-.5,-1.5);sc.add(dl2);
   const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(m.pos,3));geo.setAttribute("uv",new T.BufferAttribute(m.uv,2));geo.setIndex(new T.BufferAttribute(m.idx,1));geo.computeVertexNormals();
-  const tex=new T.CanvasTexture(t);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const tex=new T.CanvasTexture(tb);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:0,alphaTest:.1,side:T.DoubleSide}));const g=new T.Group();g.add(mesh);sc.add(g);
   v3={r,tex,geo,stop:false};const me=v3;let rx=0,ry=-.5,drag=null,last=performance.now(),idle=0;const pts=new Map();
   box.addEventListener("pointerdown",e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];idle=0});
@@ -577,7 +581,7 @@ async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm
   box.addEventListener("pointerdown",()=>{held=false});
   const loop=now=>{if(me.stop)return;const dt=Math.min(.05,(now-last)/1000);last=now;idle+=dt;if(!pts.size&&!held&&idle>1.2&&!RM)ry+=dt*.6;g.rotation.set(rx,ry,0);
     const a=document.activeElement;if(hRX&&a!==hRX){const v=wrapD(rx);if(+hRX.value!==v)hRX.value=v}if(hRY&&a!==hRY){const v=wrapD(ry);if(+hRY.value!==v)hRY.value=v}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-async function glb3D(){const c=open3D.cur;if(!c)return;const png=c.png||await toBlob(c.t);const bytes=C.glb(c.m,new Uint8Array(await png.arrayBuffer()),c.name);
+async function glb3D(){const c=open3D.cur;if(!c)return;const png=await toBlob(c.tb||c.t);const bytes=C.glb(c.m,new Uint8Array(await png.arrayBuffer()),c.name);
   download(new Blob([bytes],{type:"model/gltf-binary"}),"geroi-3d-"+Date.now()+".glb");say("3D-героя завантажено. Його можна поставити в сцену чи гру.","ok")}
 async function save3D(b){const c=open3D.cur;if(!c)return;EV("3d");const png=c.png||await toBlob(c.t),th=mk(240,240),x=th.getContext("2d"),k=Math.min(220/c.t.width,220/c.t.height);
   x.fillStyle="#eef3fa";x.fillRect(0,0,240,240);x.drawImage(c.t,(240-c.t.width*k)/2,(240-c.t.height*k)/2,c.t.width*k,c.t.height*k);

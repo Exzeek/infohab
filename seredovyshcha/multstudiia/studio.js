@@ -1059,7 +1059,14 @@ function setup(m0,keep){
  sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;$("#onOp").value=D.onion||28;$("#onOpV").textContent=(D.onion||28)+"%";hud();if(!keep){UNDO.length=REDO.length=0;histLast=histSer();undoBtns()}}
 drawPal();drawPad();
 const VIEW=new URLSearchParams(location.search).get("view");
-if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)},
+ /* 🎬 мультик у скриню: увесь проєкт (сцени, герої, фони, звуки) файлом .json; зі скрині — відкрити знову */
+ skrynia:{putFileLabel:"🎬 цей мультик",putFile:()=>{if(!D||!D.actors.length&&!(D.scenes||[]).some(c=>(c.actors||[]).length)){KIT.toast("Спершу додай героя на сцену");return null}stopPlay(false);scSync();
+   let th=null;try{const c=document.createElement("canvas");c.width=480;c.height=270;c.getContext("2d").drawImage(out,0,0,480,270);th=c.toDataURL("image/jpeg",.8)}catch(e){}
+   return{kind:"film",file:new Blob([JSON.stringify({v:1,env:"multstudiia",mode:mode==="fr"?"fr":"dir",D})],{type:"application/json"}),name:(D.title||"Мій мультик").slice(0,40),ext:".json",thumb:th,open:"multstudiia"}},
+  take:{kinds:["film"],ext:".json",label:"Відкрити мультик зі скрині",title:"🎬 Мультик зі скрині",fn:async r=>{let o;try{o=JSON.parse(await r.blob.text())}catch(e){}if(!o||!o.D||!Array.isArray(o.D.actors)){KIT.toast("Це не мультик з МультСтудії 😕");return}
+   if(D&&(D.actors.length||(D.scenes||[]).length>1)&&!confirm("Відкрити «"+String(r.name||"мультик").slice(0,30)+"»? Поточний мультик заміниться (↶ Скасувати поверне його)."))return;
+   stopPlay(false);hist();touch();D=Object.assign(freshD(),o.D);setup(o.mode==="fr"?"fr":"dir",1);save();chk();KIT.toast("🎬 «"+String(r.name||"Мультик").slice(0,24)+"» відкрито зі скрині")}}}});
 /* ---------- галерея: надіслати мультик ---------- */
 function galData(){scSync();const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;[C.actors,...(C.scenes||[]).map(x=>x.actors||[])].forEach(A=>A.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"})));return{v:1,mode,D:C}}
 function galGet(){if(!D.actors.length){KIT.toast("Спершу додай героя й зроби мультик");return null}

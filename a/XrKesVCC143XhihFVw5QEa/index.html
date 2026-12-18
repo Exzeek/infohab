@@ -665,7 +665,7 @@ function buildTask(ex0, st, onDone, opts){
   function showSteps(){ if(!ex.steps||(ex.hl&&!opts.warm)||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb); if(hlBox) card.append(hlBox);
-  if(opts.msg&&!st.done){ fb.className="fb bad"; fb.textContent=opts.msg+(ex.hl?" Відкриті сходинки 🪜 лишаються.":(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":"")); }
+  if(opts.msg&&!st.done){ fb.className="fb bad"; fb.textContent=opts.msg+(ex.hl?(st.h?" Відкриті сходинки 🪜 лишаються.":" Застряг? Відкрий першу сходинку 🪜."):(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":"")); }
   drawHL();
   if(st.done) showSteps(); else if(st.tries>=2) setTimeout(()=>{showSteps();skipIf()},0);
   return card;

@@ -395,7 +395,15 @@ wrap.addEventListener("contextmenu",e=>e.preventDefault());
 wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();
   if(e.ctrlKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);
   else{view.tx-=e.deltaX;view.ty-=e.deltaY;applyView()}},{passive:false});
-["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+/* щипок по сторінці не збільшує її; якщо сторінку все ж збільшено, щипок назад дозволено, а кнопка повертає весь екран */
+const vv=window.visualViewport,zoomed=()=>!!vv&&vv.scale>1.03;
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!zoomed())e.preventDefault()}));
+function unzoom(){const m=document.querySelector('meta[name=viewport]');if(m){const c=m.content;m.content=c.replace(/,?maximum-scale=[^,]*/,"")+",maximum-scale=1";setTimeout(()=>{m.content=c},400)}scrollTo(0,0);setTimeout(()=>{zoomCheck();fitView()},450)}
+function zoomCheck(){let b=$("#unzoom");if(!vv)return;
+  if(!zoomed()){if(b)b.classList.remove("on");return}
+  if(!b){b=document.createElement("button");b.id="unzoom";b.type="button";b.textContent="🔍 Повернути весь екран";b.onclick=unzoom;document.body.append(b)}
+  const k=1/vv.scale;b.style.transform="translate("+(vv.offsetLeft+12*k)+"px,"+(vv.offsetTop+12*k)+"px) scale("+k+")";b.classList.add("on")}
+if(vv){vv.addEventListener("resize",zoomCheck);vv.addEventListener("scroll",zoomCheck)}
 addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();
   if(sp&&sp.undo&&(e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();(k==="y"||e.shiftKey)?sp.redo():sp.undo();return}
   if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}
@@ -668,6 +676,8 @@ function libOpen(on){const l=$("#lib");l.classList.toggle("shut",!on);$("#bLib")
   let bg=$("#libBg");if(on&&narrow()){if(!bg){bg=document.createElement("div");bg.id="libBg";bg.setAttribute("aria-hidden","true");bg.onclick=()=>libOpen(false);l.before(bg)}}else if(bg)bg.remove();
   setTimeout(fitView,230)}
 const narrow=()=>innerWidth<=1000||(innerWidth<=1400&&!!window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+/* вікно стало ширшим чи вужчим (поворот, зум браузера): бібліотека сама повертається на місце */
+let wasNarrow=narrow();addEventListener("resize",()=>{const n=narrow();if(n===wasNarrow)return;wasNarrow=n;const shut=$("#lib").classList.contains("shut");if(!n&&shut)libOpen(true);else if(n&&!shut)libOpen(false)});
 $("#bLib").onclick=()=>libOpen($("#lib").classList.contains("shut"));$("#bLibX").onclick=()=>libOpen(false);addEventListener("keydown",e=>{if(e.key==="Escape"&&narrow()&&!$("#lib").classList.contains("shut"))libOpen(false)});
 $("#mColor").onclick=()=>{setMode("color");libOpen(true);if(page&&page.k==="blank")openPage({k:"svg",id:"bulbyk"})};
 $("#mBlank").onclick=()=>{setMode("blank");openPage({k:"blank"});if(narrow())libOpen(false)};

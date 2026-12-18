@@ -1,0 +1,228 @@
+/* Барвинка · рушій без DOM: області розмальовки, фарби, лінії з фото.
+   Працює і в браузері (window.BVCore), і в Node (module.exports) — для тестів. */
+(function(root){
+"use strict";
+
+/* ---------- випадковість із зерном і шум ---------- */
+function rng(seed){let s=(seed>>>0)||1;return function(){s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function hash2(x,y,seed){let h=(x*374761393+y*668265263+seed*1442695041)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967296}
+function noise(x,y,seed){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash2(xi,yi,seed),b=hash2(xi+1,yi,seed),c=hash2(xi,yi+1,seed),d=hash2(xi+1,yi+1,seed);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,seed){return noise(x,y,seed)*.6+noise(x*2.1,y*2.1,seed+7)*.28+noise(x*4.3,y*4.3,seed+13)*.12}
+
+/* ---------- кольори ---------- */
+function hex2rgb(h){h=String(h).replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16)||0;return[(n>>16)&255,(n>>8)&255,n&255]}
+function rgb2hex(r,g,b){return"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("")}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,v]}
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+  return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+const WHITE=[255,255,255],BLACK=[0,0,0];
+
+/* ---------- аналіз ліній: області для заливки ----------
+   alpha — прозорість шару ліній (0…255) розміру W×H.
+   gap — наскільки «закривати щілини» в лініях (0…4 пікселі).
+   Повертає label (номер області для кожного пікселя, разом із пікселями під лініями),
+   dist (відстань до лінії, 0…255) та опис областей. */
+function analyze(alpha,W,H,opt){
+  opt=opt||{};const gap=opt.gap==null?2:opt.gap,minArea=opt.minArea==null?Math.round(W*H/9000):opt.minArea,thr=opt.thr||110;
+  const N=W*H,wall=new Uint8Array(N);
+  for(let i=0;i<N;i++)wall[i]=alpha[i]>thr?1:0;
+  /* розширюємо лінії на gap пікселів, щоб заливка не протікала крізь щілини */
+  let block=wall;
+  if(gap>0){block=new Uint8Array(wall);let cur=wall;
+    for(let k=0;k<gap;k++){const nx=new Uint8Array(cur);
+      for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const i=o+x;if(cur[i])continue;
+        if((x>0&&cur[i-1])||(x<W-1&&cur[i+1])||(y>0&&cur[i-W])||(y<H-1&&cur[i+W]))nx[i]=1}}
+      cur=nx}block=cur}
+  /* зв'язні області (4-сусідство), скан-рядками */
+  const label=new Int32Array(N),stack=new Int32Array(N);let L=0;const area=[0];
+  for(let s=0;s<N;s++){if(block[s]||label[s])continue;L++;let sp=0,cnt=0;stack[sp++]=s;label[s]=L;
+    while(sp){const i=stack[--sp];cnt++;const x=i%W;
+      if(x>0){const j=i-1;if(!block[j]&&!label[j]){label[j]=L;stack[sp++]=j}}
+      if(x<W-1){const j=i+1;if(!block[j]&&!label[j]){label[j]=L;stack[sp++]=j}}
+      if(i>=W){const j=i-W;if(!block[j]&&!label[j]){label[j]=L;stack[sp++]=j}}
+      if(i<N-W){const j=i+W;if(!block[j]&&!label[j]){label[j]=L;stack[sp++]=j}}}
+    area.push(cnt)}
+  /* дрібні острівці (дірочки в цифрах, шум у фото) не стають окремими областями */
+  const keep=new Int32Array(L+1);let K=0;
+  for(let l=1;l<=L;l++)if(area[l]>=minArea)keep[l]=++K;
+  for(let i=0;i<N;i++)label[i]=label[i]?keep[label[i]]:0;
+  /* решта пікселів (лінії, щілини, острівці) отримує найближчу область — так під краєм лінії немає білої облямівки */
+  let qh=0,qt=0;const q=stack;
+  for(let i=0;i<N;i++)if(label[i])q[qt++]=i;
+  if(qt===0){label.fill(1);K=1}
+  else while(qh<qt){const i=q[qh++],l=label[i],x=i%W;
+    if(x>0&&!label[i-1]){label[i-1]=l;q[qt++]=i-1}
+    if(x<W-1&&!label[i+1]){label[i+1]=l;q[qt++]=i+1}
+    if(i>=W&&!label[i-W]){label[i-W]=l;q[qt++]=i-W}
+    if(i<N-W&&!label[i+W]){label[i+W]=l;q[qt++]=i+W}}
+  /* відстань до лінії (швидка двопрохідна оцінка), для об'єму й акварелі */
+  const dist=new Uint8Array(N);
+  for(let i=0;i<N;i++)dist[i]=wall[i]?0:255;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let d=dist[i];if(!d)continue;
+    if(x>0&&dist[i-1]+1<d)d=dist[i-1]+1;if(y>0&&dist[i-W]+1<d)d=dist[i-W]+1;
+    if(x>0&&y>0&&dist[i-W-1]+1<d)d=dist[i-W-1]+1;if(x<W-1&&y>0&&dist[i-W+1]+1<d)d=dist[i-W+1]+1;dist[i]=d}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let d=dist[i];if(!d)continue;
+    if(x<W-1&&dist[i+1]+1<d)d=dist[i+1]+1;if(y<H-1&&dist[i+W]+1<d)d=dist[i+W]+1;
+    if(x<W-1&&y<H-1&&dist[i+W+1]+1<d)d=dist[i+W+1]+1;if(x>0&&y<H-1&&dist[i+W-1]+1<d)d=dist[i+W-1]+1;dist[i]=d}
+  /* опис областей */
+  const R=[];for(let l=0;l<=K;l++)R.push({id:l,x0:W,y0:H,x1:-1,y1:-1,area:0,maxD:1,sx:0,sy:0,edge:false});
+  for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const i=o+x,r=R[label[i]];r.area++;r.sx+=x;r.sy+=y;
+    if(x<r.x0)r.x0=x;if(x>r.x1)r.x1=x;if(y<r.y0)r.y0=y;if(y>r.y1)r.y1=y;if(dist[i]>r.maxD&&dist[i]<255)r.maxD=dist[i];
+    if(x===0||y===0||x===W-1||y===H-1)r.edge=true}}
+  for(const r of R){if(r.area){r.cx=r.sx/r.area;r.cy=r.sy/r.area}delete r.sx;delete r.sy}
+  /* «Фон» — найбільша область, що торкається краю аркуша; у прогрес не рахується */
+  let bg=0,bgA=0;for(const r of R)if(r.id&&r.edge&&r.area>bgA){bg=r.id;bgA=r.area}
+  const countable=R.filter(r=>r.id&&r.id!==bg&&r.area>=Math.max(minArea*3,W*H/4000)).map(r=>r.id);
+  return{W,H,label,dist,regions:R,count:K,bg,countable}}
+
+/* ---------- фарби ----------
+   paintFn повертає колір пікселя [r,g,b] для області; info — опис області.
+   Кожна фарба працює однаково для заливки й (де можна) для пензля. */
+const PAINTS={
+  flat:{name:"Звичайна",fn:(c)=>()=>c},
+  water:{name:"Акварель",fn:(c,o)=>{const s=o.seed;return(x,y,d)=>{
+    const n=fbm(x/90,y/90,s),g=hash2(x>>1,y>>1,s+3)*.06,edge=Math.max(0,1-d/14);
+    const k=Math.min(1,.42+n*.42+edge*.32+g);let col=mix(WHITE,c,k);if(edge>0)col=mix(col,mix(c,BLACK,.25),edge*.35);return col}}},
+  pencil:{name:"Олівець",fn:(c,o)=>{const s=o.seed,ang=.7+((s%7)/7)*.6,ca=Math.cos(ang),sa=Math.sin(ang);return(x,y,d)=>{
+    const t=x*ca+y*sa,h=Math.sin(t*.9+noise(x/30,y/30,s)*6)*.5+.5,g=hash2(x,y,s);
+    const k=Math.min(1,.38+h*.42+(g>.82?-.2:0)+Math.min(.2,d<4?.2:0));return mix(WHITE,c,k)}}},
+  chalk:{name:"Пастель",fn:(c,o)=>{const s=o.seed;return(x,y,d)=>{
+    const g=hash2(x,y,s),b=noise(x/6,y/6,s+5),k=g<.12+b*.18?.25:.82+b*.18;return mix(WHITE,c,Math.min(1,k))}}},
+  volume:{name:"Об'ємна",fn:(c,o)=>{const r=o.info,md=Math.max(6,Math.min(r.maxD,90)),diag=Math.max(40,Math.hypot(r.x1-r.x0,r.y1-r.y0));
+    return(x,y,d)=>{const t=Math.min(1,(d>200?md:d)/md),sh=Math.sqrt(t),lx=((r.cx-x)+(r.cy-y))/diag;
+      let col=mix(mix(c,BLACK,.45),c,Math.min(1,sh*1.15));const hl=Math.max(0,sh-.55)*Math.max(0,.4+lx)*1.4;return mix(col,WHITE,Math.min(.7,hl))}}},
+  metal:{name:"Метал",fn:(c,o)=>{const s=o.seed;return(x,y)=>{
+    const b=Math.sin((x*.45+y)*.018+noise(x/120,y/120,s)*3),k=.5+.5*b;
+    let col=k<.5?mix(mix(c,BLACK,.5),c,k*2):mix(c,WHITE,(k-.5)*1.1);if(b>.93)col=mix(col,WHITE,.6);return col}}},
+  glitter:{name:"Блискітки",fn:(c,o)=>{const s=o.seed,dark=mix(c,BLACK,.18);return(x,y)=>{
+    const cx=x>>2,cy=y>>2,h=hash2(cx,cy,s);if(h>.965)return mix(c,WHITE,.85);if(h>.93)return mix(c,WHITE,.45);
+    return mix(dark,c,noise(x/14,y/14,s))}}},
+  rainbow:{name:"Веселка",fn:(c,o)=>{const r=o.info,w=Math.max(30,r.x1-r.x0+r.y1-r.y0),h0=rgb2hsl(c[0],c[1],c[2])[0];
+    return(x,y)=>hsl2rgb(h0+((x-r.x0)+(y-r.y0))/w*330,.85,.6)}},
+  grad:{name:"Градієнт",fn:(c,o)=>{const r=o.info,h=Math.max(20,r.y1-r.y0),top=mix(c,WHITE,.55),bot=mix(c,BLACK,.15);
+    return(x,y)=>mix(top,bot,(y-r.y0)/h)}},
+  dots:{name:"Горошок",fn:(c)=>{const dot=mix(c,WHITE,.78);return(x,y)=>{const row=Math.floor(y/30),ox=row%2?15:0,
+    dx=((x+ox)%30)-15,dy=(y%30)-15;return dx*dx+dy*dy<64?dot:c}}},
+  stripes:{name:"Смужки",fn:(c)=>{const st=mix(c,WHITE,.7);return(x,y)=>((x+y)%34)<15?st:c}},
+  checks:{name:"Клітинка",fn:(c)=>{const b=mix(c,WHITE,.6);return(x,y)=>(((x/26)|0)+((y/26)|0))%2?b:c}},
+  stars:{name:"Зірочки",fn:(c)=>{const st=mix(c,WHITE,.85);return(x,y)=>{const row=Math.floor(y/44),ox=row%2?22:0,
+    dx=((x+ox)%44)-22,dy=(y%44)-22,r=Math.hypot(dx,dy);if(r>12)return c;const a=Math.atan2(dy,dx)+Math.PI/2,lim=6.5+5.5*Math.pow(Math.abs(Math.cos(a*2.5)),3);return r<lim?st:c}}}
+};
+const PAINT_ORDER=["flat","water","pencil","chalk","volume","metal","glitter","rainbow","grad","dots","stripes","checks","stars"];
+
+/* Заповнює область кольором у буфері RGBA (data розміру bw×bh з початком bx,by). */
+function fillRegion(A,id,data,bx,by,bw,bh,paint,hex,seed){
+  const r=A.regions[id];if(!r||!r.area)return 0;const P=PAINTS[paint]||PAINTS.flat;
+  const f=P.fn(hex2rgb(hex),{seed:seed||1,info:r});let n=0;const W=A.W,lab=A.label,dist=A.dist;
+  for(let y=Math.max(r.y0,by);y<=Math.min(r.y1,by+bh-1);y++){const o=y*W;
+    for(let x=Math.max(r.x0,bx);x<=Math.min(r.x1,bx+bw-1);x++){const i=o+x;if(lab[i]!==id)continue;
+      const c=f(x,y,dist[i]),k=((y-by)*bw+(x-bx))*4;data[k]=c[0];data[k+1]=c[1];data[k+2]=c[2];data[k+3]=255;n++}}
+  return n}
+
+/* Маска області (або кількох) — альфа 255 там, де можна малювати пензлем «не виходячи за лінії». */
+function regionMask(A,ids,out){const set=new Uint8Array(A.count+1);for(const id of ids)set[id]=1;const lab=A.label;
+  for(let i=0,k=3;i<lab.length;i++,k+=4){out[k-3]=0;out[k-2]=0;out[k-1]=0;out[k]=set[lab[i]]?255:0}return out}
+
+/* ---------- лінії з картинки ----------
+   mode "lines": картинка вже є розмальовкою (темні лінії на світлому) — беремо темне.
+   mode "photo": з фото знаходимо контури (оператор Собеля), detail 1…10. */
+function toLineAlpha(rgba,W,H,mode,detail){const N=W*H,lum=new Float32Array(N);
+  for(let i=0,k=0;i<N;i++,k+=4){const a=rgba[k+3]/255;lum[i]=(rgba[k]*.299+rgba[k+1]*.587+rgba[k+2]*.114)*a+255*(1-a)}
+  const out=new Uint8Array(N);
+  if(mode!=="photo"){for(let i=0;i<N;i++){const v=255-lum[i];out[i]=v<70?0:v>140?255:Math.round((v-70)/70*255)}return out}
+  /* легке розмиття, щоб не ловити шум */
+  const bl=new Float32Array(N),tmp=new Float32Array(N),R=2;
+  for(let y=0;y<H;y++){let s=0;for(let x=-R;x<=R;x++)s+=lum[y*W+Math.min(W-1,Math.max(0,x))];
+    for(let x=0;x<W;x++){tmp[y*W+x]=s/(2*R+1);s+=lum[y*W+Math.min(W-1,x+R+1)]-lum[y*W+Math.max(0,x-R)]}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-R;y<=R;y++)s+=tmp[Math.min(H-1,Math.max(0,y))*W+x];
+    for(let y=0;y<H;y++){bl[y*W+x]=s/(2*R+1);s+=tmp[Math.min(H-1,y+R+1)*W+x]-tmp[Math.max(0,y-R)*W+x]}}
+  const mag=new Float32Array(N);const hist=new Uint32Array(256);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
+    const gx=-bl[i-W-1]-2*bl[i-1]-bl[i+W-1]+bl[i-W+1]+2*bl[i+1]+bl[i+W+1];
+    const gy=-bl[i-W-1]-2*bl[i-W]-bl[i-W+1]+bl[i+W-1]+2*bl[i+W]+bl[i+W+1];
+    const m=Math.min(255,Math.hypot(gx,gy)/4);mag[i]=m;hist[m|0]++}
+  /* поріг за відсотком найсильніших контурів: більше деталей — нижчий поріг */
+  const want=N*(.035+.012*Math.max(1,Math.min(10,detail||5)));let acc=0,thr=255;
+  for(let v=255;v>0;v--){acc+=hist[v];if(acc>=want){thr=v;break}}thr=Math.max(10,thr);
+  for(let i=0;i<N;i++){const m=mag[i];out[i]=m>=thr?255:m>=thr*.7?Math.round((m-thr*.7)/(thr*.3)*255):0}
+  /* потовщуємо лінії до ~3 пікселів, щоб дитині було легко */
+  const th=new Uint8Array(out);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;const m=Math.max(out[i-1],out[i+1],out[i-W],out[i+W]);if(m>th[i])th[i]=Math.round(m*.9)}
+  return th}
+
+/* найглибша точка кожної ділянки: там ставимо число */
+function poles(A){const n=A.regions.length,best=new Int32Array(n).fill(-1),bd=new Uint8Array(n),L=A.label,D=A.dist;
+  for(let i=0;i<L.length;i++){const l=L[i];if(l&&D[i]>bd[l]){bd[l]=D[i];best[l]=i}}return{idx:best,d:bd}}
+/* сусідні ділянки (через спільну межу) */
+function neighbours(A){const n=A.regions.length,adj=Array.from({length:n},()=>new Set()),L=A.label,W=A.W,H=A.H,R=3;
+  for(let y=0;y<H;y+=1)for(let x=0;x<W-R;x+=1){const a=L[y*W+x],b=L[y*W+x+R];if(a&&b&&a!==b){adj[a].add(b);adj[b].add(a)}}
+  for(let y=0;y<H-R;y+=1)for(let x=0;x<W;x+=1){const a=L[y*W+x],b=L[(y+R)*W+x];if(a&&b&&a!==b){adj[a].add(b);adj[b].add(a)}}
+  return adj}
+/* «За номерами»: кожній ділянці свій номер кольору, сусіди різного кольору */
+const NUM_PAL=[["#4dabf7","блакитний"],["#fcc419","жовтий"],["#40c057","зелений"],["#ff6b6b","червоний"],["#9775fa","фіолетовий"],["#ff922b","помаранчевий"],["#f06595","рожевий"],["#8d5524","коричневий"],["#66d9e8","бірюзовий"],["#c0eb75","салатовий"]];
+function numberPlan(A,opt){opt=opt||{};const minD=opt.minD||9,P=poles(A),adj=neighbours(A),seed=opt.seed||1;
+  const ids=A.regions.map((r,i)=>i).filter(i=>i&&i!==A.bg&&P.d[i]>=minD).sort((a,b)=>A.regions[b].area-A.regions[a].area);
+  const col=new Int16Array(A.regions.length).fill(-1),use=new Array(NUM_PAL.length).fill(0);
+  if(A.bg&&P.d[A.bg]>=minD)col[A.bg]=-2;
+  for(const id of ids){const ban=new Set();adj[id].forEach(nb=>{if(col[nb]>=0)ban.add(col[nb])});
+    let best=-1,bs=1e9;for(let k=0;k<NUM_PAL.length;k++){if(ban.has(k))continue;const sc=use[k]*3+((k*7+id*13+seed)%5);if(sc<bs){bs=sc;best=k}}
+    if(best<0)best=(id+seed)%NUM_PAL.length;col[id]=best;use[best]++}
+  const usedK=[...new Set(ids.map(i=>col[i]))].sort((a,b)=>a-b),map={};usedK.forEach((k,i)=>map[k]=i);
+  const legend=usedK.map(k=>({hex:NUM_PAL[k][0],name:NUM_PAL[k][1]}));
+  const cells=ids.map(id=>{const i=P.idx[id];return{l:id,ci:map[col[id]],x:i%A.W,y:(i/A.W)|0,d:P.d[id]}});
+  return{legend,cells}}
+/* «Об'ємний герой»: маска → надута 3D-сітка (спереду й ззаду) */
+function inflate(mask,w,h,opt){opt=opt||{};const k=opt.k||.75,N=w*h,inside=new Uint8Array(N);for(let i=0;i<N;i++)inside[i]=mask[i]>127?1:0;
+  const d=new Float32Array(N).fill(1e9);for(let i=0;i<N;i++)if(!inside[i])d[i]=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!d[i])continue;let v=d[i];
+    if(x>0)v=Math.min(v,d[i-1]+1);if(y>0){v=Math.min(v,d[i-w]+1);if(x>0)v=Math.min(v,d[i-w-1]+1.414);if(x<w-1)v=Math.min(v,d[i-w+1]+1.414)}d[i]=x===0||y===0||x===w-1||y===h-1?Math.min(v,1):v}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!d[i])continue;let v=d[i];
+    if(x<w-1)v=Math.min(v,d[i+1]+1);if(y<h-1){v=Math.min(v,d[i+w]+1);if(x<w-1)v=Math.min(v,d[i+w+1]+1.414);if(x>0)v=Math.min(v,d[i+w-1]+1.414)}d[i]=v}
+  let R=0;for(let i=0;i<N;i++)if(d[i]>R)R=d[i];if(!R)return null;
+  /* вершини: клітинки всередині й поруч із ними (край — висота 0) */
+  const vid=new Int32Array(N).fill(-1),pos=[],uv=[],hh=[];let nv=0;const S=Math.max(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let near=inside[i];
+    if(!near)for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&inside[Y*w+X]){near=1;break}}
+    if(!near)continue;const dd=inside[i]?Math.min(d[i],R):0,z=Math.sqrt(Math.max(0,dd*(2*R-dd)))*k;
+    vid[i]=nv++;pos.push((x+.5-w/2)/S,-(y+.5-h/2)/S,z/S);uv.push((x+.5)/w,(y+.5)/h);hh.push(z/S)}
+  const front=[];for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const a=vid[y*w+x],b=vid[y*w+x+1],c=vid[(y+1)*w+x],e=vid[(y+1)*w+x+1];
+    const n=(a>=0)+(b>=0)+(c>=0)+(e>=0);if(n===4){front.push(a,c,b,b,c,e)}else if(n===3){const q=[a,b,e,c].filter(v=>v>=0);
+      /* порядок проти годинникової стрілки, як у квадрата a-c-e-b */
+      const ord=[a,c,e,b].filter(v=>v>=0);front.push(ord[0],ord[1],ord[2])}}
+  /* задня сторона: ті самі точки з -z, обернений порядок */
+  const P=new Float32Array(nv*6),U=new Float32Array(nv*4);
+  for(let v=0;v<nv;v++){P[v*3]=pos[v*3];P[v*3+1]=pos[v*3+1];P[v*3+2]=pos[v*3+2];P[(nv+v)*3]=pos[v*3];P[(nv+v)*3+1]=pos[v*3+1];P[(nv+v)*3+2]=-pos[v*3+2];
+    U[v*2]=uv[v*2];U[v*2+1]=uv[v*2+1];U[(nv+v)*2]=uv[v*2];U[(nv+v)*2+1]=uv[v*2+1]}
+  const I=new Uint32Array(front.length*2);for(let t=0;t<front.length;t+=3){I[t]=front[t];I[t+1]=front[t+1];I[t+2]=front[t+2];
+    const o=front.length+t;I[o]=front[t]+nv;I[o+1]=front[t+2]+nv;I[o+2]=front[t+1]+nv}
+  return{pos:P,uv:U,idx:I,verts:nv*2,tris:I.length/3,depth:R*k/S}}
+/* нормалі для сітки (потрібні для GLB) */
+function normals(P,I){const N=new Float32Array(P.length);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
+  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const o of[a,b,c]){N[o]+=nx;N[o+1]+=ny;N[o+2]+=nz}}
+  for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N}
+/* мінімальний запис GLB: одна сітка з текстурою PNG */
+function glb(m,png,name){const Nn=normals(m.pos,m.idx),parts=[],views=[];let off=0;
+  const push=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);views.push({buffer:0,byteOffset:off,byteLength:b.length,...(target?{target}:{})});parts.push(b);off+=b.length;const pad=(4-off%4)%4;if(pad){parts.push(new Uint8Array(pad));off+=pad}return views.length-1};
+  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<m.pos.length;i+=3)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],m.pos[i+j]);mx[j]=Math.max(mx[j],m.pos[i+j])}
+  const vp=push(m.pos,34962),vn=push(Nn,34962),vu=push(m.uv,34962),vi=push(m.idx,34963),vimg=push(png);
+  const n=m.pos.length/3,json={asset:{version:"2.0",generator:"Барвинка · urokinfo.com.ua"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:name||"Герой"}],
+    meshes:[{name:name||"Герой",primitives:[{attributes:{POSITION:0,NORMAL:1,TEXCOORD_0:2},indices:3,material:0}]}],
+    materials:[{name:"Фарба",pbrMetallicRoughness:{baseColorTexture:{index:0},metallicFactor:0,roughnessFactor:.65},alphaMode:"MASK",alphaCutoff:.5}],
+    textures:[{sampler:0,source:0}],samplers:[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}],images:[{bufferView:vimg,mimeType:"image/png"}],
+    accessors:[{bufferView:vp,componentType:5126,count:n,type:"VEC3",min:mn,max:mx},{bufferView:vn,componentType:5126,count:n,type:"VEC3"},{bufferView:vu,componentType:5126,count:n,type:"VEC2"},{bufferView:vi,componentType:5125,count:m.idx.length,type:"SCALAR"}],
+    bufferViews:views,buffers:[{byteLength:off}]};
+  let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;if(jp){const t=new Uint8Array(js.length+jp);t.set(js);t.fill(32,js.length);js=t}
+  const total=12+8+js.length+8+off,out=new Uint8Array(total),dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
+  let p=20+js.length;dv.setUint32(p,off,true);dv.setUint32(p+4,0x004E4942,true);p+=8;for(const b of parts){out.set(b,p);p+=b.length}return out}
+
+const api={poles,neighbours,numberPlan,NUM_PAL,inflate,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
+if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BVCore=api;
+})(typeof window!=="undefined"?window:globalThis);

@@ -95,7 +95,7 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
   dlg("🎒 Покласти в скриню",'<img class="skr-prev" src="'+src+'" alt="Мій малюнок">'+(kinds.length>1?'<div class="skr-kinds">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'"><i>'+KINDS[k].e+"</i>"+KINDS[k].n+"</button>"}).join("")+"</div>":"")+
    '<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||"")+'" placeholder="Наприклад: Кіт Мурчик">'+
    (o.clean!==false?'<label class="skr-lab" id="skrCl"><input type="checkbox" id="skrC" checked> Прибрати білий фон навколо</label>':"")+
-   '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудії, ГраМайстерні та інших середовищах. Усе зберігається лише в цьому браузері.</p>',
+   '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудію 3D, Барвинку й на сторінці «Моя скриня». Усе зберігається лише в цьому браузері.</p>',
    {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.hidden=cur==="bg";if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
     nm.oninput=function(){delete nm.dataset.auto};
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
@@ -104,13 +104,13 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
 /* ---------- позначка «Зроблено на urokinfo.com.ua» ---------- */
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
 SKR.stamp=function(img,env){return loadImg(img).then(function(im){var w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);
- var s=Math.max(.6,Math.min(w,h)/700),bh=Math.round(54*s),pad=Math.round(14*s),c=cvOf(w,h+bh),x=c.getContext("2d");
+ var s=Math.max(1,Math.min(w,h)/420),bh=Math.round(60*s),pad=Math.round(18*s),c=cvOf(w,h+bh),x=c.getContext("2d");
  x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,w,h);
- x.fillStyle="#5b3cc4";x.fillRect(0,h,w,bh);
- var fs=Math.round(20*s);x.font="800 "+fs+"px Nunito,system-ui,sans-serif";x.textBaseline="middle";x.fillStyle="#ffffff";
- var t1="🎒 Зроблено на urokinfo.com.ua",t2=ENVN[env]||env||"";x.fillText(t1,pad,h+bh/2);
- if(t2){x.font="700 "+Math.round(16*s)+"px Nunito,system-ui,sans-serif";var tw=x.measureText(t2).width,w1=0;x.font="800 "+fs+"px Nunito,system-ui,sans-serif";w1=x.measureText(t1).width;
-  if(pad+w1+tw+pad*3<w){x.font="700 "+Math.round(16*s)+"px Nunito,system-ui,sans-serif";x.fillStyle="#ffffff";x.globalAlpha=.25;rr(x,w-pad-tw-pad,h+bh/2-Math.round(15*s),tw+pad*2-pad,Math.round(30*s),Math.round(15*s));x.globalAlpha=1;x.fillText(t2,w-pad-tw-pad/2,h+bh/2)}}
+ x.fillStyle="#5b3cc4";x.fillRect(0,h,w,bh);x.textBaseline="middle";x.fillStyle="#ffffff";
+ var t1="🎒 Зроблено на urokinfo.com.ua",t2=ENVN[env]||"",f1=Math.round(24*s),f2=Math.round(19*s);
+ x.font="800 "+f1+"px Nunito,system-ui,sans-serif";var w1=x.measureText(t1).width;if(w1>w-pad*2){f1=Math.floor(f1*(w-pad*2)/w1);x.font="800 "+f1+"px Nunito,system-ui,sans-serif";w1=x.measureText(t1).width}
+ x.fillText(t1,pad,h+bh/2);
+ if(t2){x.font="700 "+f2+"px Nunito,system-ui,sans-serif";var tw=x.measureText(t2).width;if(pad*3+w1+tw<w){x.textAlign="right";x.fillStyle="#e5dbff";x.fillText(t2,w-pad,h+bh/2)}}
  return blobOf(c,"image/png")})};
 /* ---------- «Поділитися» ---------- */
 SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origin+location.pathname),name=(o.name||"Моя робота").trim();

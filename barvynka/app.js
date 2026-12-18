@@ -347,7 +347,7 @@ const cur=$("#cursor");
 function showCursor(e){if(e.pointerType==="touch"||!["brush","eraser","line"].includes(S.tool)){cur.style.display="none";return}
   const r=wrap.getBoundingClientRect(),w=brushWidth(e)*view.s;Object.assign(cur.style,{display:"block",width:w+"px",height:w+"px",left:(e.clientX-r.left-w/2)+"px",top:(e.clientY-r.top-w/2)+"px"})}
 function gInfo(){const p=[...ptrs.values()],a=p[0],b=p[1];return{mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),an:Math.atan2(b.y-a.y,b.x-a.x)}}
-wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.prog,.helper"))return;
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.prog,.helper"))return;if(e.pointerType==="touch"&&zoomed())return;
   if(e.pointerType==="mouse"&&e.button===2)return;
   if(e.pointerType==="touch"&&primary&&(ptrs.get(primary.id)||{}).type==="pen")return; /* долоня під час малювання стилусом не обриває лінію */
   wrap.setPointerCapture(e.pointerId);
@@ -395,15 +395,22 @@ wrap.addEventListener("contextmenu",e=>e.preventDefault());
 wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();
   if(e.ctrlKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);
   else{view.tx-=e.deltaX;view.ty-=e.deltaY;applyView()}},{passive:false});
-/* щипок по сторінці не збільшує її; якщо сторінку все ж збільшено, щипок назад дозволено, а кнопка повертає весь екран */
+/* Щипок двома пальцями збільшує лише аркуш, а не всю сторінку (iPad Safari ігнорує user-scalable=no, тому глушимо touchmove з двома пальцями).
+   Якщо сторінку все ж збільшено: щипок назад працює будь-де (аркуш тоді не перехоплює пальці), кнопка пробує повернути масштаб,
+   а якщо Safari не дав, зберігає роботу й перезавантажує сторінку. */
 const vv=window.visualViewport,zoomed=()=>!!vv&&vv.scale>1.03;
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!zoomed())e.preventDefault()}));
-function unzoom(){const m=document.querySelector('meta[name=viewport]');if(m){const c=m.content;m.content=c.replace(/,?maximum-scale=[^,]*/,"")+",maximum-scale=1";setTimeout(()=>{m.content=c},400)}scrollTo(0,0);setTimeout(()=>{zoomCheck();fitView()},450)}
-function zoomCheck(){let b=$("#unzoom");if(!vv)return;
-  if(!zoomed()){if(b)b.classList.remove("on");return}
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1&&!zoomed())e.preventDefault()},{passive:false});
+let unzTry=0;
+function unzoom(){const m=document.querySelector('meta[name=viewport]');
+  if(unzTry>=1&&zoomed()){const b=$("#unzoom");if(b)b.textContent="💾 Зберігаю й оновлюю…";autosave();setTimeout(()=>location.reload(),2900);return}
+  unzTry++;if(m){const c=m.content;m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";setTimeout(()=>{m.content=c},700)}
+  scrollTo(0,0);setTimeout(()=>{zoomCheck();fitView();const b=$("#unzoom");if(zoomed()&&b)b.textContent="🤏 Зведи два пальці або торкнись ще раз"},800)}
+function zoomCheck(){let b=$("#unzoom");if(!vv)return;const z=zoomed();document.documentElement.classList.toggle("pzoom",z);
+  if(!z){unzTry=0;if(b){b.classList.remove("on");b.textContent="🔍 Повернути весь екран"}return}
   if(!b){b=document.createElement("button");b.id="unzoom";b.type="button";b.textContent="🔍 Повернути весь екран";b.onclick=unzoom;document.body.append(b)}
   const k=1/vv.scale;b.style.transform="translate("+(vv.offsetLeft+12*k)+"px,"+(vv.offsetTop+12*k)+"px) scale("+k+")";b.classList.add("on")}
-if(vv){vv.addEventListener("resize",zoomCheck);vv.addEventListener("scroll",zoomCheck)}
+if(vv){vv.addEventListener("resize",zoomCheck);vv.addEventListener("scroll",zoomCheck);setTimeout(zoomCheck,600)}
 addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();
   if(sp&&sp.undo&&(e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();(k==="y"||e.shiftKey)?sp.redo():sp.undo();return}
   if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();doRedo();return}

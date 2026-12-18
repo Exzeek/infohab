@@ -549,7 +549,7 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
   if("photopick" in d){$("#fileIn").click();return}
   if(d.am){anim2&&(anim2.mode=d.am);$$("[data-am]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.am===d.am));return}
   if("avid" in d){animVideo(b);return}if("afr" in d){animFrames();return}
-  if(d.sm&&sp){sp.mode=d.sm;$$("[data-sm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sm===d.sm));$("#sp3").style.cursor=d.sm==="turn"?"grab":d.sm==="draw"||d.sm==="shape"?"crosshair":"pointer";$("#spSh").style.display=d.sm==="shape"?"":"none";const pw=$("#spPlW");if(pw)pw.style.display=d.sm==="draw"||d.sm==="shape"?"":"none";sp.helper&&sp.helper();return}
+  if(d.sm&&sp){sp.mode=d.sm;$$("[data-sm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sm===d.sm));$("#sp3").style.cursor=d.sm==="move"?"grab":d.sm==="draw"||d.sm==="shape"?"crosshair":"pointer";$("#spSh").style.display=d.sm==="shape"?"":"none";const pw=$("#spPlW");if(pw)pw.style.display=d.sm==="draw"||d.sm==="shape"?"":"none";sp.helper&&sp.helper();return}
   if(d.pl&&sp){sp.setPl(d.pl);return}
   if(d.sh&&sp){sp.sh=d.sh;$$("[data-sh]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sh===d.sh));return}
   if(d.sc&&sp){sp.col=d.sc;$$("[data-sc]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sc===d.sc));return}
@@ -782,20 +782,21 @@ async function openSpace(){setMode("space");
   openDlg('<h3 id="dlgH">🧊 Простір 3D</h3><div class="space"><div id="sp3" role="img" aria-label="Тривимірний простір для малювання"></div><div class="side">'+
     '<div class="seg"><button data-sm="draw" aria-pressed="true">✏️ Лінія</button><button data-sm="shape" aria-pressed="false">🧱 Фігура</button></div>'+
     '<div class="seg"><button data-sm="paint" aria-pressed="false">'+BUCKET+' Фарба</button><button data-sm="erase" aria-pressed="false">🧽 Гумка</button></div>'+
+    '<div class="seg"><button data-sm="move" aria-pressed="false">✋ Посунути</button></div>'+
     '<div class="spTurn"><div class="note" style="margin:0">Повернути сцену</div>'+
     '<label class="tg spOffL"><span class="spTL">↕ Вгору · вниз</span><input type="range" id="spRX" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вгору чи вниз"></label>'+
     '<label class="tg spOffL"><span class="spTL">↔ Вліво · вправо</span><input type="range" id="spRY" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вліво чи вправо"></label></div>'+
     '<div class="seg" id="spSh" style="display:none">'+[["sphere","⚪ Куля"],["box","🟦 Кубик"],["cone","🔺 Конус"],["cyl","🥫 Циліндр"],["torus","🍩 Бублик"]].map((x,i)=>'<button data-sh="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
-    '<div id="spPlW" class="spPlW"><div class="note" style="margin:0">Де малювати</div><div class="seg" id="spPl">'+[["front",PLI.front+"Перед"],["floor",PLI.floor+"Підлога"],["wall",PLI.wall+"Збоку"],["surf","🔵 На фігурі"]].map((x,i)=>'<button data-pl="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
+    '<div id="spPlW" class="spPlW"><div class="note" style="margin:0">Де малювати</div><div class="seg" id="spPl">'+[["front",PLI.front+"Перед"],["floor",PLI.floor+"Підлога"],["wall",PLI.wall+"Збоку"],["surf","🔵 На фігурі"],["grow","🌱 Від фігури"]].map((x,i)=>'<button data-pl="'+x[0]+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join("")+'</div>'+
     '<label class="tg spOffL" id="spOffL">Ближче · далі <input type="range" id="spOff" min="-0.8" max="0.8" step="0.05" value="0" aria-label="Посунути площину ближче чи далі"></label>'+
     '<button class="b" data-sa="look">🎯 Глянути прямо</button></div>'+
     '<div class="note" style="margin:0">Колір</div><div class="pal">'+["#e03131","#f59f00","#fcc419","#40c057","#4dabf7","#7048e8","#f06595","#ffffff","#8d5524","#1b1e28"].map((c,i)=>'<button class="sw" data-sc="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(i===4)+'"></button>').join("")+'</div>'+
-    '<div class="note" style="margin:0">Товщина</div><div class="seg"><button data-st="0.012">Тонка</button><button data-st="0.025" aria-pressed="true">Середня</button><button data-st="0.05">Товста</button></div>'+
+    '<div class="note" style="margin:0">Товщина лінії</div><label class="tg spOffL"><span style="font-size:13px">тонка</span><input type="range" id="spTh" min="0.005" max="0.12" step="0.005" value="0.025" aria-label="Товщина лінії"><span style="font-size:13px">товста</span></label>'+
     '<label class="tg"><input type="checkbox" id="spMir"> ↔ Дзеркало</label><label class="tg"><input type="checkbox" id="spRot"> 🌀 Сам крутиться</label><label class="tg"><input type="checkbox" id="spFl"> 🏝️ Підлога</label>'+
     '<div class="seg"><button data-sa="undo" id="spUndo" disabled aria-label="Скасувати (Ctrl+Z)">↶ Назад</button><button data-sa="redo" id="spRedo" disabled aria-label="Повернути (Ctrl+Y)">↷ Вперед</button></div><button class="b" data-sa="clear">🧹 Чистий аркуш</button>'+
     '<div class="seg"><button data-sa="file">📂 З комп\'ютера</button><button data-sa="fromskr">🎒 Зі скрині</button></div><input type="file" id="spFile" accept="image/*,.glb,.gltf" hidden>'+
     '<button class="b main" data-sa="skr">🎒 У скриню</button><button class="b" data-sa="glb">⬇️ GLB для 3D-світів</button><button class="b" data-sa="png">⬇️ PNG</button><button class="b" data-x>Закрити</button>'+
-    '<p class="note" style="margin:0">Обери, де малювати: лінія ляже на фіолетову сітку або прямо на фігуру. «Ближче · далі» посуває сітку, «🎯 Глянути прямо» повертає вид до неї. Картинку чи 3D-модель (GLB) можна взяти з комп\'ютера.</p></div></div>');
+    '<p class="note" style="margin:0">Обери, де малювати: лінія ляже на фіолетову сітку або прямо на фігуру. «Ближче · далі» посуває сітку, «🎯 Глянути прямо» повертає вид до неї. «🌱 Від фігури»: почни лінію на фігурі й веди в повітря, як волосся; вона рухається разом із фігурою («✋ Посунути»). Картинку чи 3D-модель (GLB) можна взяти з комп\'ютера.</p></div></div>');
   $("#dlg").classList.add("wide");let T;try{T=await loadThree()}catch(e){$("#sp3").innerHTML='<p class="note" style="padding:20px;color:#fff">Простір 3D зараз недоступний: не вдалося завантажити 3D-рушій.</p>';return}
   const box=$("#sp3");if(!box)return;const W3=box.clientWidth||700,H3=box.clientHeight||480;
   let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){box.innerHTML='<p class="note" style="padding:20px;color:#fff">Цей пристрій не показує 3D. Спробуй на іншому планшеті чи комп\'ютері.</p>';return}r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
@@ -807,14 +808,18 @@ async function openSpace(){setMode("space");
   const hg=new T.Group(),hi=new T.Group();hg.add(hi);sc.add(hg);
   hi.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({color:0x8c7bff,transparent:true,opacity:.1,side:T.DoubleSide,depthWrite:false})));
   const hgr=new T.GridHelper(2,10,0xb3a6ff,0xb3a6ff);hgr.material.transparent=true;hgr.material.opacity=.4;hgr.material.depthWrite=false;hgr.rotation.x=Math.PI/2;hi.add(hgr);
-  sp={T,r,sc,cam,g,grid,floor,hg,mode:"draw",sh:"sphere",col:"#4dabf7",th:.025,strokes:[],stop:false,ry:.0,rx:.0,drag:false,pl:"front",off:0,tr:null,hist:[],fut:[]};const me=sp;let pts=null,drag=null,live=null;const ray=new T.Raycaster(),pl=new T.Plane();
+  sp={T,r,sc,cam,g,grid,floor,hg,mode:"draw",sh:"sphere",col:"#4dabf7",th:.025,strokes:[],stop:false,ry:.0,rx:.0,drag:false,pl:"front",off:0,tr:null,hist:[],fut:[]};const me=sp;let pts=null,drag=null,live=null,mv=null;const ray=new T.Raycaster(),pl=new T.Plane();
   const NRM={front:[0,0,1],floor:[0,1,0],wall:[1,0,0]};
   const helper=()=>{hi.rotation.set(0,0,0);hi.position.set(0,0,0);if(me.pl==="floor"){hi.rotation.x=-Math.PI/2;hi.position.y=me.off}else if(me.pl==="wall"){hi.rotation.y=Math.PI/2;hi.position.x=me.off}else hi.position.z=me.off;
-    hg.visible=(me.mode==="draw"||me.mode==="shape")&&me.pl!=="surf";const ol=$("#spOffL");if(ol)ol.style.display=me.pl==="surf"?"none":""};
-  const look=()=>{const A={front:[0,0],floor:[Math.PI/2*.97,0],wall:[0,-Math.PI/2],surf:[me.rx,me.ry]}[me.pl];let ry=A[1];ry+=Math.round((me.ry-ry)/(Math.PI*2))*Math.PI*2;me.tr={rx:A[0],ry};const ro=$("#spRot");if(ro)ro.checked=false};
+    const fs=me.pl==="surf"||me.pl==="grow";hg.visible=(me.mode==="draw"||me.mode==="shape")&&!fs;const ol=$("#spOffL");if(ol)ol.style.display=fs?"none":""};
+  const look=()=>{const A={front:[0,0],floor:[Math.PI/2*.97,0],wall:[0,-Math.PI/2],surf:[me.rx,me.ry],grow:[me.rx,me.ry]}[me.pl];let ry=A[1];ry+=Math.round((me.ry-ry)/(Math.PI*2))*Math.PI*2;me.tr={rx:A[0],ry};const ro=$("#spRot");if(ro)ro.checked=false};
   const ndc=e=>{const b=box.getBoundingClientRect();return new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1)};
   /* точка під пальцем: на обраній площині або на поверхні фігури (з відступом назовні) */
   const toP=(e,lift)=>{ray.setFromCamera(ndc(e),cam);g.updateMatrixWorld(true);
+    if(me.pl==="grow"&&me.mode==="draw"){if(me.gp){const v=new T.Vector3();if(!ray.ray.intersectPlane(me.gp,v))return null;return g.worldToLocal(v)}
+      const hit=ray.intersectObjects(g.children,true).find(h=>h.face&&!h.object.userData.line);if(!hit)return null;let o=hit.object;while(o&&!me.strokes.includes(o))o=o.parent;if(!o)return null;
+      const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(ray.ray.direction)>0)n.negate();const w=hit.point.clone().addScaledVector(n,-me.th*.6);
+      me.host=o;me.gp=new T.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new T.Vector3()).negate(),hit.point);return g.worldToLocal(w)}
     if(me.pl==="surf"){const hit=ray.intersectObjects(g.children,true).find(h=>h.face&&!h.object.userData.line&&!(live&&isIn(h.object,live)));if(!hit)return null;
       const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(ray.ray.direction)>0)n.negate();return g.worldToLocal(hit.point.clone().addScaledVector(n,lift==null?me.th*1.1:lift))}
     const N=new T.Vector3(...NRM[me.pl]);pl.setFromNormalAndCoplanarPoint(N,N.clone().multiplyScalar(me.off)).applyMatrix4(g.matrixWorld);const v=new T.Vector3();if(!ray.ray.intersectPlane(pl,v))return null;const p=g.worldToLocal(v);return p.length()>3?null:p};
@@ -827,24 +832,24 @@ async function openSpace(){setMode("space");
   const shape=(sh,col,th,pos,mir)=>{const s=shSize(th),mat=new T.MeshStandardMaterial({color:col,roughness:.45,metalness:.05}),grp=new T.Group();
     const one=p=>{const m=new T.Mesh((GEO[sh]||GEO.sphere)(s),mat);m.position.set(p[0],p[1],p[2]);grp.add(m)};one(pos);if(mir&&Math.abs(pos[0])>.01)one([-pos[0],pos[1],pos[2]]);
     grp.userData={shape:sh,pos,col,th,mir};return grp};
-  const pick=e=>{ray.setFromCamera(ndc(e),cam);const hit=ray.intersectObjects(g.children,true)[0];if(!hit)return null;let o=hit.object;while(o.parent&&o.parent!==g)o=o.parent;return o.parent===g?o:null};
+  const pick=e=>{ray.setFromCamera(ndc(e),cam);const hit=ray.intersectObjects(g.children,true)[0];if(!hit)return null;let o=hit.object;while(o&&!me.strokes.includes(o))o=o.parent;return o||null};
   /* історія дій: назад і вперед */
   const updH=()=>{const u=$("#spUndo"),d=$("#spRedo");if(u)u.disabled=!me.hist.length;if(d)d.disabled=!me.fut.length};
-  const addO=o=>{g.add(o);if(!me.strokes.includes(o))me.strokes.push(o)},delO=o=>{g.remove(o);me.strokes=me.strokes.filter(x=>x!==o)};
-  const mats=o=>{const s=new Set();o.traverse(m=>{if(m.isMesh&&m.material&&!m.material.map)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x.color&&!x.map&&s.add(x))});return[...s]};
+  const addO=o=>{(o.userData.host||g).add(o);o.traverse(x=>{if((x===o||x.userData.ss)&&!me.strokes.includes(x))me.strokes.push(x)});o.userData.ss=1},delO=o=>{if(o.parent)o.parent.remove(o);me.strokes=me.strokes.filter(x=>!isIn(x,o))};
+  const own=(m,o)=>{while(m&&!me.strokes.includes(m))m=m.parent;return m===o};const mats=o=>{const s=new Set();o.traverse(m=>{if(m.isMesh&&own(m,o)&&m.material&&!m.material.map)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x.color&&!x.map&&s.add(x))});return[...s]};
   const rec=a=>{me.hist.push(a);if(me.hist.length>200)me.hist.shift();me.fut=[];updH()};
   const run=(a,back)=>{if(a.t==="add")back?delO(a.o):addO(a.o);else if(a.t==="del")back?addO(a.o):delO(a.o);
-    else if(a.t==="clear")a.list.forEach(o=>back?addO(o):delO(o));else if(a.t==="paint"){a.prev.forEach(([m,h])=>back?m.color.setHex(h):m.color.set(a.nc));a.o.userData.col=back?a.pc:a.nc}};
+    else if(a.t==="clear")(back?a.list.slice().reverse():a.list).forEach(o=>back?addO(o):delO(o));else if(a.t==="move")a.o.position.copy(back?a.a:a.b);else if(a.t==="paint"){a.prev.forEach(([m,h])=>back?m.color.setHex(h):m.color.set(a.nc));a.o.userData.col=back?a.pc:a.nc}};
   me.undo=()=>{const a=me.hist.pop();if(!a){say("Більше немає що скасовувати.","tip",1600);return}run(a,true);me.fut.push(a);sfx("undo");updH()};
   me.redo=()=>{const a=me.fut.pop();if(!a)return;run(a,false);me.hist.push(a);updH()};
   me.clear=btn=>{if(!me.strokes.length){say("Аркуш і так чистий.","tip",1600);return}
     if(btn&&!btn.dataset.sure){btn.dataset.sure="1";const t0=btn.textContent;btn.textContent="Стерти все? Натисни ще раз";btn.classList.add("warn");clearTimeout(btn._t);btn._t=setTimeout(()=>{delete btn.dataset.sure;btn.textContent=t0;btn.classList.remove("warn")},3500);return}
     if(btn){clearTimeout(btn._t);delete btn.dataset.sure;btn.textContent="🧹 Чистий аркуш";btn.classList.remove("warn")}
-    const list=me.strokes.slice();list.forEach(delO);rec({t:"clear",list});me.tr={rx:0,ry:0};say("Аркуш чистий. Передумав? Натисни «↶ Назад».","ok",2600)};
+    const list=me.strokes.filter(o=>!o.userData.host);list.forEach(delO);rec({t:"clear",list});me.tr={rx:0,ry:0};say("Аркуш чистий. Передумав? Натисни «↶ Назад».","ok",2600)};
   const added=o=>{rec({t:"add",o});sfx("pop");if(me.strokes.length===3)award("space")};
   /* свої файли: картинка стає площиною, GLB — моделлю */
   const fit=(o,size)=>{const b=new T.Box3().setFromObject(o),s=new T.Vector3(),c=new T.Vector3();b.getSize(s);o.scale.multiplyScalar(size/Math.max(s.x,s.y,s.z,1e-6));new T.Box3().setFromObject(o).getCenter(c);o.position.sub(c)};
-  const place=o=>{const N=NRM[me.pl==="surf"?"front":me.pl];o.position.set(N[0]*me.off,N[1]*me.off,N[2]*me.off);if(me.pl==="floor")o.rotation.x=-Math.PI/2;else if(me.pl==="wall")o.rotation.y=Math.PI/2};
+  const place=o=>{const N=NRM[NRM[me.pl]?me.pl:"front"];o.position.set(N[0]*me.off,N[1]*me.off,N[2]*me.off);if(me.pl==="floor")o.rotation.x=-Math.PI/2;else if(me.pl==="wall")o.rotation.y=Math.PI/2};
   me.addImage=(src,name)=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=mk(Math.max(2,Math.round(im.width*k)),Math.max(2,Math.round(im.height*k)));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const a=c.width/c.height,w=a>=1?1:a,h=a>=1?1/a:1;
       const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.04,side:T.DoubleSide}));const grp=new T.Group();grp.add(m);grp.userData={img:1,col:"#ffffff",name:name||"Картинка"};place(grp);addO(grp);added(grp);res(true)};
@@ -855,24 +860,25 @@ async function openSpace(){setMode("space");
     if(me.mode==="paint"||me.mode==="erase"){const o=pick(e);if(!o){say(me.mode==="paint"?"Торкнись деталі, яку хочеш перефарбувати.":"Торкнись деталі, яку хочеш прибрати.","tip");return}
       if(me.mode==="paint"){const ms=mats(o);if(!ms.length){say("Картинку чи модель з файлу фарба не перефарбовує.","tip");return}rec({t:"paint",o,prev:ms.map(m=>[m,m.color.getHex()]),pc:o.userData.col,nc:me.col});ms.forEach(m=>m.color.set(me.col));o.userData.col=me.col;sfx("pop")}
       else{delO(o);rec({t:"del",o});sfx("undo")}return}
+    if(me.mode==="move"){ray.setFromCamera(ndc(e),cam);g.updateMatrixWorld(true);const o=pick(e);if(!o){say("Торкнись деталі, яку хочеш посунути.","tip");return}const w=o.getWorldPosition(new T.Vector3()),P=new T.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new T.Vector3()).negate(),w),v=new T.Vector3();if(!ray.ray.intersectPlane(P,v))return;mv={o,P,w0:o.parent.worldToLocal(v.clone()),a:o.position.clone()};me.drag=true;return}
     if(me.mode==="shape"){const p=toP(e,shSize(me.th)*.9);if(!p){if(me.pl==="surf")say("Торкнись фігури: нова стане прямо на неї.","tip");return}const s=shape(me.sh,me.col,me.th,[p.x,p.y,p.z],$("#spMir")&&$("#spMir").checked);addO(s);added(s);return}
-    const p=toP(e);if(!p){if(me.pl!=="surf")return;pts=[];me.drag=true;return}pts=[p];me.drag=true});
-  box.addEventListener("pointermove",e=>{if(drag){me.ry+=(e.clientX-drag[0])*.01;me.rx=Math.max(-1.55,Math.min(1.55,me.rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];return}
-    if(!pts)return;const p=toP(e);if(!p||pts.length&&p.distanceTo(pts[pts.length-1])<.012)return;pts.push(p);if(pts.length>=2){if(live){g.remove(live);live.traverse(o=>o.geometry&&o.geometry.dispose())}live=build(pts,me.col,me.th,$("#spMir")&&$("#spMir").checked);g.add(live)}});
-  const up=()=>{drag=null;me.drag=false;if(pts&&live){me.strokes.push(live);added(live)}else if(pts&&pts.length===1){const s=build([pts[0],pts[0].clone().add(new T.Vector3(.001,0,0))],me.col,me.th,$("#spMir")&&$("#spMir").checked);addO(s);added(s)}else if(pts&&!pts.length)say(me.strokes.length?"Проведи лінію прямо по фігурі: вона ляже на поверхню.":"Спершу постав фігуру або перемкни «Де малювати» на «Перед».","tip");pts=null;live=null};
+    me.host=null;me.gp=null;const p=toP(e);if(!p){if(me.pl==="grow"){say("Почни лінію прямо на фігурі й веди її в повітря.","tip");return}if(me.pl!=="surf")return;pts=[];me.drag=true;return}pts=[p];me.drag=true});
+  box.addEventListener("pointermove",e=>{if(mv){ray.setFromCamera(ndc(e),cam);const v=new T.Vector3();if(ray.ray.intersectPlane(mv.P,v)){const l=mv.o.parent.worldToLocal(v);mv.o.position.copy(mv.a).add(l.sub(mv.w0))}return}if(drag){me.ry+=(e.clientX-drag[0])*.01;me.rx=Math.max(-1.55,Math.min(1.55,me.rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];return}
+    if(!pts)return;const p=toP(e);if(!p||pts.length&&p.distanceTo(pts[pts.length-1])<.012)return;pts.push(p);if(pts.length>=2){if(live){if(live.parent)live.parent.remove(live);live.traverse(o=>o.geometry&&o.geometry.dispose())}const gr=me.pl==="grow"&&me.host;live=build(gr?pts.map(q=>me.host.worldToLocal(g.localToWorld(q.clone()))):pts,me.col,me.th,!gr&&$("#spMir")&&$("#spMir").checked);if(gr)live.userData.host=me.host;(gr?me.host:g).add(live)}});
+  const up=()=>{drag=null;me.drag=false;if(mv){if(!mv.o.position.equals(mv.a)){rec({t:"move",o:mv.o,a:mv.a,b:mv.o.position.clone()});sfx("pop")}mv=null;return}me.gp=null;if(pts&&live){addO(live);added(live)}else if(pts&&pts.length===1){const s=build([pts[0],pts[0].clone().add(new T.Vector3(.001,0,0))],me.col,me.th,$("#spMir")&&$("#spMir").checked);addO(s);added(s)}else if(pts&&!pts.length)say(me.strokes.length?"Проведи лінію прямо по фігурі: вона ляже на поверхню.":"Спершу постав фігуру або перемкни «Де малювати» на «Перед».","tip");pts=null;live=null};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
   box.addEventListener("wheel",e=>{e.preventDefault();cam.position.z=Math.max(1,Math.min(6,cam.position.z*(e.deltaY>0?1.08:.93)))},{passive:false});
   const fl=$("#spFl");if(fl)fl.onchange=()=>{floor.visible=fl.checked;grid.visible=!fl.checked};
-  const off=$("#spOff");if(off)off.oninput=()=>{me.off=+off.value;helper()};
+  const off=$("#spOff");if(off)off.oninput=()=>{me.off=+off.value;helper()};const thS=$("#spTh");if(thS)thS.oninput=()=>{me.th=+thS.value};
   const sRX=$("#spRX"),sRY=$("#spRY"),D=Math.PI/180;
   if(sRX)sRX.oninput=()=>{me.tr=null;me.rx=+sRX.value*D;const rt=$("#spRot");if(rt)rt.checked=false};
   if(sRY)sRY.oninput=()=>{me.tr=null;me.ry=+sRY.value*D;const rt=$("#spRot");if(rt)rt.checked=false};
   const wrapDeg=v=>{v=(v/D)%360;if(v>180)v-=360;if(v<-180)v+=360;return Math.round(v)};
   me.syncTurn=()=>{const a=document.activeElement;if(sRX&&a!==sRX){const v=wrapDeg(me.rx);if(+sRX.value!==v)sRX.value=v}if(sRY&&a!==sRY){const v=wrapDeg(me.ry);if(+sRY.value!==v)sRY.value=v}};
   const fi=$("#spFile");if(fi)fi.onchange=async()=>{const f=fi.files&&fi.files[0];fi.value="";if(!f)return;if(f.size>25e6){say("Файл завеликий. Візьми менший за 25 МБ.","tip");return}
-    const nm=f.name.replace(/\.[^.]+$/,"");if(/\.(glb|gltf)$/i.test(f.name)){if(/\.gltf$/i.test(f.name)){say("Потрібен один файл .glb (у .gltf текстури лежать окремо).","tip");return}if(await me.addModel(await f.arrayBuffer(),nm))say("Модель на місці. «🔄 Крутити» дасть роздивитися її.","ok",2600)}
+    const nm=f.name.replace(/\.[^.]+$/,"");if(/\.(glb|gltf)$/i.test(f.name)){if(/\.gltf$/i.test(f.name)){say("Потрібен один файл .glb (у .gltf текстури лежать окремо).","tip");return}if(await me.addModel(await f.arrayBuffer(),nm))say("Модель на місці. Повзунки «Повернути сцену» дадуть роздивитися її.","ok",2600)}
     else{const u=URL.createObjectURL(f);if(await me.addImage(u,nm))say("Картинка на місці. На ній можна малювати: «Де малювати» → «🔵 На фігурі».","ok",3200);setTimeout(()=>URL.revokeObjectURL(u),4000)}};
-  me.setPl=k=>{me.pl=k;me.off=0;if(off)off.value="0";$$("[data-pl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pl===k));helper();if(k!=="surf")look();else say("Тепер лінії й фігури ляжуть прямо на поверхню.","tip",2200)};
+  me.setPl=k=>{me.pl=k;me.off=0;if(off)off.value="0";$$("[data-pl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pl===k));helper();if(k==="grow")say("Почни лінію на фігурі й веди в повітря: вона виросте з фігури й рухатиметься разом із нею.","tip",3200);else if(k!=="surf")look();else say("Тепер лінії й фігури ляжуть прямо на поверхню.","tip",2200)};
   me.helper=helper;me.look=look;helper();updH();
   const loop=()=>{if(me.stop)return;if(me.tr){me.rx+=(me.tr.rx-me.rx)*.16;me.ry+=(me.tr.ry-me.ry)*.16;if(Math.abs(me.tr.rx-me.rx)+Math.abs(me.tr.ry-me.ry)<.002){me.rx=me.tr.rx;me.ry=me.tr.ry;me.tr=null}}
     else if(!me.drag&&$("#spRot")&&$("#spRot").checked)me.ry+=.008;g.rotation.set(me.rx,me.ry,0);hg.rotation.copy(g.rotation);if(me.syncTurn)me.syncTurn();{const w=box.clientWidth,h=box.clientHeight;if(w&&h&&(w!==me.bw||h!==me.bh)){me.bw=w;me.bh=h;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);sp.build=build;sp.shape=shape}

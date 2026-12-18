@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ГраМайстерня 3D — створи свою 3D-гру: лабіринт чи збирач</title>
-<meta name="description" content="Конструктор 3D-ігор для учнів: намалюй поле 10×10 або 12×12, розстав героя, монети, ключі, двері, шипи, ворогів, телепорти й персонажів із питаннями, налаштуй…">
+<meta name="description" content="Конструктор 3D-ігор для учнів: намалюй поле від 10×10 до великої арени 20×20, розстав героя, монети, ключі, двері, шипи, ворогів, телепорти й персонажів із питаннями, налаштуй…">
 <link rel="canonical" href="https://urokinfo.com.ua/hramaisternia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ГраМайстерня 3D — створи свою гру"><meta property="og:description" content="Поле, об'єкти й правила «КОЛИ — ТО»: зроби гру, пройди сам і дай посилання другові."><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
@@ -28,6 +28,7 @@ input.t{flex:1}
 .tool span{font-size:22px;line-height:1.1}.tool[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}#bInsp[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.grid.insp .cell{cursor:help}
 .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:10px;background:var(--line);padding:2px;border-radius:10px;touch-action:none;user-select:none}
 .cell{aspect-ratio:1;border:0;border-radius:4px;background:var(--s);font-size:clamp(14px,3.6vw,22px);padding:0;cursor:pointer;display:grid;place-items:center;line-height:1}
+.grid[data-s="16"]{gap:1px;padding:1px}.grid[data-s="16"] .cell{font-size:clamp(10px,2.6vw,16px);border-radius:3px}.grid[data-s="20"]{gap:1px;padding:1px}.grid[data-s="20"] .cell{font-size:clamp(9px,2vw,13px);border-radius:2px}
 .cell.w{background:#8b5a2b}.cell.hl{box-shadow:inset 0 0 0 2px var(--acc2)}
 .grid.play .cell{cursor:default}
 .rules{display:grid;gap:6px}
@@ -101,10 +102,10 @@ input.t{flex:1}
  <div class="pan tr" id="pTr" hidden></div>
  <div class="pan" id="pEd">
   <h2><span class="edt">🛠 1. Поле</span><span class="frt">🗺 Поле гри</span></h2>
-  <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🧭 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="quiz">🧙 Квест-вікторина (12×12)</option><option value="empty">⬜ Порожнє поле</option></select></div>
+  <div class="row nmrow"><input class="t" id="gName" maxlength="30" placeholder="Назва гри" aria-label="Назва гри"><select id="tpl" aria-label="Почати з шаблону"><option value="">📄 Шаблон…</option><option value="maze">🧭 Лабіринт</option><option value="coll">🪙 Збирач</option><option value="quiz">🧙 Квест-вікторина (12×12)</option><option value="arena">🏟 Велика арена (16×16)</option><option value="empty">⬜ Порожнє поле</option></select></div>
   <div class="tools" id="tools" role="toolbar" aria-label="Об'єкти" style="margin-top:8px"></div>
   <div class="grid" id="grid" role="grid" aria-label="Поле гри"></div>
-  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="sz" aria-label="Розмір поля"><option value="10">10×10</option><option value="12">12×12</option></select><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button><button class="btn" id="myHero" type="button" title="Свій герой зі скрині">🎒 Мій герой</button></span></div>
+  <div class="row btrow" style="margin-top:8px;justify-content:space-between"><small class="mut" id="cnt" style="color:var(--mut)"></small><span class="row"><select id="sz" aria-label="Розмір поля"><option value="10">10×10</option><option value="12">12×12</option><option value="16">16×16 · арена</option><option value="20">20×20 · арена</option></select><select id="th" aria-label="Світ"></select><button class="btn" id="undo" type="button" title="Скасувати">↶</button><button class="btn" id="myHero" type="button" title="Свій герой зі скрині">🎒 Мій герой</button></span></div>
  </div>
  <div class="pan" id="pRu"><h2>⚙️ 2. Правила «КОЛИ — ТО»</h2><div class="rules" id="rules"></div>
   <div class="row" style="margin-top:6px"><label class="w" for="lives" style="font-size:14px">❤️ Життів на старті</label><select id="lives"><option>1</option><option selected>3</option><option>5</option></select><span class="tag" id="genre"></span></div></div>
@@ -136,6 +137,6 @@ input.t{flex:1}
 </section>
 </div>
 <script src="/site/skrynia.js" defer></script>
-<script type="module" src="hra.js?v=11"></script>
+<script type="module" src="hra.js?v=12"></script>
 <script src="/site/nav.js" defer></script>
 </body></html>

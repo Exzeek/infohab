@@ -1,11 +1,11 @@
-/* 🎮 ГраМайстерня 3D (v2): учень будує гру на полі 10×10 або 12×12 → налаштовує правила «КОЛИ — ТО» → проходить сам → ділиться.
+/* 🎮 ГраМайстерня 3D (v2): учень будує гру на полі 10×10, 12×12, 16×16 або 20×20 (велика арена) → налаштовує правила «КОЛИ — ТО» → проходить сам → ділиться.
    Ідеї світових аналогів: Bloxels (малюєш поле блоками-об'єктами), Kodu (правила WHEN → DO),
    Scratch (ремікс чужої гри), Roblox Studio (кнопка «Пройти» прямо в редакторі), Code.org Game Lab (гра за посиланням).
    Логіка гри — на сітці й не залежить від 3D: без WebGL гра йде на 2D-полі. */
 import * as THREE from "three";
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let N=10;const IDX=(x,y)=>y*N+x,NN=()=>N*N;
+let N=10;const SIZES=[10,12,16,20];const IDX=(x,y)=>y*N+x,NN=()=>N*N;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TOOLS=[["#","🧱","Стіна"],["H","🙂","Герой"],["c","🪙","Монета"],["k","🔑","Ключ"],["D","🚪","Двері"],["^","🔺","Шипи"],["E","👾","Ворог"],["T","🌀","Телепорт"],["Q","🧙","Персонаж"],["F","🏁","Фініш"],[".","🧽","Гумка"]];
 const EM={"#":"🧱",H:"🙂",c:"🪙",k:"🔑",D:"🚪","^":"🔺",E:"👾",T:"🌀",Q:"🧙",F:"🏁",".":""};
@@ -26,6 +26,7 @@ const TPL={
  coll:{n:"Збери всі монети",r:{win:"all",emove:"v",time:90},m:["..........",".c..c...c.","..##..##..",".c#.E..#c.","....H.....",".^......^.","..##..##..",".c#....#c.","......E...",".c..c...c."]},
  quiz:{n:"Квест у вежі знань",s:12,r:{win:"quiz",quiz:"life",th:"zamok"},m:["############","#H...#.....#","#.##.#.###.#","#.#..Q...#.#","#.#.####.#.#","#...#T...#.#","###.#.##.#.#","#.^.#.#..E.#","#.###.#.##.#","#.#T..#.Q..#","#.#####.##F#","############"],
   q:[["Скільки бітів в одному байті?",["8 бітів","2 біти","16 бітів"],0],["Яке поєднання клавіш скасовує дію?",["Ctrl + C","Ctrl + Z","Ctrl + V"],1]]},
+ arena:{n:"Велика арена",s:16,r:{win:"finall",emove:"h",th:"kosmos",lives:3},m:["################","#H..c...#..c..T#","#.####..#.####.#","#.#..c..#....#.#","#.#.###.####.#.#","#c..#E.......#c#","###.#.#####.##.#","#...#.#.c.#....#","#.###.#.#.####.#","#.c...#.#.E..^.#","#.#####.#####..#","#.#k..#.....#.c#","#.#.#.#####.####","#T..#..^..c.D..#","#####.######.F.#","################"]},
  empty:{n:"Моя гра",r:{},m:["..........","........F.","..........","..........","..........","..........","..........","..........",".H........",".........."]}};
 const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв","fuck","shit","bitch"];
 const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,"");return!t||BAD.some(w=>l.includes(w))?"":t};
@@ -34,12 +35,12 @@ const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const Q=new URLSearchParams(location.search),K=Q.get("k")||"5";
 
-/* ---------- гра: G = {s: 10|12, n, m: масив s×s символів, r: правила, q: питання персонажів [[текст,[3 варіанти],правильний]]} ---------- */
+/* ---------- гра: G = {s: 10|12|16|20, n, m: масив s×s символів, r: правила, q: питання персонажів [[текст,[3 варіанти],правильний]]} ---------- */
 let G=null,mode="edit",friend=null,tool="#",hist=[],P=null;
 function fromTpl(id){const t=TPL[id];return{s:t.s||10,n:t.n,m:t.m.join("").split(""),r:Object.assign({},DEF,t.r),q:JSON.parse(JSON.stringify(t.q||[])),d:{}}}
 const QDEF=["Питання від персонажа?",["Варіант 1","Варіант 2","Варіант 3"],0];
 function normQ(a){return(Array.isArray(a)?a:[]).slice(0,3).map(x=>{x=Array.isArray(x)?x:[];const o=(Array.isArray(x[1])?x[1]:[]).slice(0,3);while(o.length<3)o.push("");return[clean(x[0],80),o.map(v=>clean(v,40)),[0,1,2].includes(x[2])?x[2]:0]})}
-function norm(o){const raw=String(o&&o.m||""),sz=o&&(o.s===12||(!o.s&&raw.length===144))?12:10;const m=raw.replace(/[^#Hck D^ETQF.]/g,".").padEnd(sz*sz,".").slice(0,sz*sz).replace(/ /g,".").split("");const r=Object.assign({},DEF);
+function norm(o){const raw=String(o&&o.m||""),sz=o&&SIZES.includes(o.s)?o.s:(SIZES.find(k=>k*k===raw.length)||10);const m=raw.replace(/[^#Hck D^ETQF.]/g,".").padEnd(sz*sz,".").slice(0,sz*sz).replace(/ /g,".").split("");const r=Object.assign({},DEF);
  RULES.forEach(R=>{const v=o&&o.r&&o.r[R.id];if(R.opts.some(x=>x[0]===v))r[R.id]=v});if(o&&o.r&&[1,3,5].includes(o.r.lives))r.lives=o.r.lives;if(o&&o.r&&THEMES[o.r.th])r.th=o.r.th;
  return{s:sz,n:clean(o&&o.n)||"Моя гра",m,r,q:normQ(o&&o.q),d:normD(o&&o.d)}}
 const codeObj=g=>g.s===10&&!g.m.includes("Q")&&!g.m.includes("T")&&g.r.quiz===DEF.quiz&&g.r.win!=="quiz"?{v:1,n:g.n,m:g.m.join(""),r:g.r}:{v:2,s:g.s,n:g.n,m:g.m.join(""),r:g.r,q:g.q.slice(0,count(g,"Q"))};
@@ -54,7 +55,7 @@ const draftOf=g=>({s:g.s,n:g.n,m:g.m.join(""),r:g.r,q:g.q,d:g.d||{}});
 const count=(g,ch)=>g.m.reduce((s,x)=>s+(x===ch),0);
 const genre=g=>g.r.win==="all"?"🪙 Збирач":g.r.win==="finall"?"🧭🪙 Лабіринт-збирач":g.r.win==="quiz"?"🧙 Квест-вікторина":"🧭 Лабіринт";
 /* розмір поля: N — поточний; G.s змінює сітку й 3D */
-function setN(s){if(N===s&&$("#grid").children.length===s*s)return;N=s;$("#grid").innerHTML="";$("#grid").style.gridTemplateColumns=`repeat(${s},minmax(0,1fr))`;const z=$("#sz");if(z)z.value=s}
+function setN(s){if(N===s&&$("#grid").children.length===s*s)return;N=s;$("#grid").innerHTML="";$("#grid").style.gridTemplateColumns=`repeat(${s},minmax(0,1fr))`;$("#grid").dataset.s=s;const z=$("#sz");if(z)z.value=s}
 const qIdx=(g,i)=>g.m.slice(0,i).filter(x=>x==="Q").length;
 const tOther=(m,i)=>{const T=[];m.forEach((c,j)=>{if(c==="T")T.push(j)});return T.length===2?(T[0]===i?T[1]:T[0]):-1};
 
@@ -239,8 +240,8 @@ let R3=null,camA=0,camT=0;const tmp=new THREE.Vector3();
 function init3d(){try{const cv=$("#cv"),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xffffff,0x445566,1.4));const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(6,12,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sc.add(sun);
-  R3={r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);return true}catch(e){return false}}
+  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sc.add(sun);sc.add(sun.target);
+  R3={sun,r,sc,cam,world:new THREE.Group(),dyn:{},hero:null,en:[],fx:[],t:0};sc.add(R3.world);return true}catch(e){return false}}
 const W2=(i)=>[(i%N)-(N-1)/2,((i/N)|0)-(N-1)/2];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}));
 /* готові 3D-моделі (Kenney і Quaternius, CC0 — автори на /avtory-hrafiky/). Поки модель вантажиться або якщо не завантажилась — малюємо власну фігуру. */
@@ -299,7 +300,10 @@ function mk(ch,th){const g=new THREE.Group();
  return g}
 function clear(g){while(g.children.length){const c=g.children.pop();c.traverse&&c.traverse(o=>{o.geometry&&!o.userData.sh&&o.geometry.dispose()})}}
 function build3d(){if(!R3)return;const th=THEMES[G.r.th]||THEMES.les,w=R3.world;clear(w);R3.dyn={};R3.en=[];R3.hero=null;R3.mx=[];need([MDX.hero[0],MDX.npc[0],MDX.coin[0],G.r.th==="kosmos"?MDX.enK[0]:MDX.en[0]]);decor(w);R3.sc.background=new THREE.Color(th.sky);
- for(let i=0;i<NN();i++){const [x,z]=W2(i),t=new THREE.Mesh(new THREE.BoxGeometry(1,.1,1),M(((i%N)+((i/N)|0))%2?th.f1:th.f2));t.position.set(x,-.05,z);t.receiveShadow=true;w.add(t)}
+ {const S=R3.sun.shadow.camera,h=N/2+2;if(S.right!==h){Object.assign(S,{left:-h,right:h,top:h,bottom:-h,far:N*3+20});S.updateProjectionMatrix();R3.sun.shadow.mapSize.set(N>12?2048:1024,N>12?2048:1024);if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null}}}
+ /* плитки: одна форма й два матеріали на все поле — велика арена 20×20 не гальмує на шкільних ПК */
+ const tg=new THREE.BoxGeometry(1,.1,1),tm=[M(th.f2),M(th.f1)];
+ for(let i=0;i<NN();i++){const [x,z]=W2(i),t=new THREE.Mesh(tg,tm[((i%N)+((i/N)|0))%2]);t.position.set(x,-.05,z);t.receiveShadow=true;w.add(t)}
  const base=new THREE.Mesh(new THREE.BoxGeometry(N+.6,.3,N+.6),M(th.wall));base.position.y=-.25;w.add(base);
  const view=P?P.m:G.m;
  view.forEach((ch,i)=>{if(ch==="."||(P&&(ch==="H"||ch==="E")))return;const o=mk(ch,th),[x,z]=W2(i);o.position.set(x,0,z);
@@ -310,10 +314,14 @@ function fx(kind,i){if(!R3)return;if(i!=null&&R3.dyn[i]&&(kind==="coin"||kind===
  if(kind==="win"){for(let n=0;n<40;n++){const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02),M([0xff6b6b,0xffd43b,0x51cf66,0x4dabf7,0xcc5de8][n%5]));c.position.copy(R3.hero?R3.hero.position:new THREE.Vector3());c.position.y=1;c.userData.v=new THREE.Vector3((Math.random()-.5)*4,3+Math.random()*3,(Math.random()-.5)*4);R3.world.add(c);R3.fx.push({o:c,t:0,k:"conf"})}}
  if(kind==="bump"&&R3.hero)R3.hero.userData.bump=.15}
 function resize(){if(!R3)return;const cv=$("#cv"),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*R3.r.getPixelRatio())||cv.height!==Math.round(h*R3.r.getPixelRatio())){R3.r.setSize(w,h,false)}R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()}
-let lastT=0;
+let lastT=0;const camF={x:0,z:0};
 function loop(t){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;R3.t+=dt;resize();
- camA+=(camT-camA)*(1-Math.exp(-dt*6));const asp=R3.cam.aspect,dist=(asp<.85?17.5:asp<1.15?15:13.2)*N/10;
- R3.cam.position.set(Math.sin(camA)*dist*.62,dist*.92,Math.cos(camA)*dist*.62);R3.cam.lookAt(0,-.3,0);
+ camA+=(camT-camA)*(1-Math.exp(-dt*6));
+ /* велика арена (16×16, 20×20): під час гри камера ближче і йде за героєм, у редакторі видно все поле */
+ const fol=!!(P&&N>12&&R3.hero),asp=R3.cam.aspect,dist=(asp<.85?17.5:asp<1.15?15:13.2)*(fol?1.15:N/10);
+ if(fol){camF.x+=(R3.hero.position.x-camF.x)*(1-Math.exp(-dt*5));camF.z+=(R3.hero.position.z-camF.z)*(1-Math.exp(-dt*5))}else{camF.x+=(0-camF.x)*(1-Math.exp(-dt*5));camF.z+=(0-camF.z)*(1-Math.exp(-dt*5))}
+ R3.cam.position.set(camF.x+Math.sin(camA)*dist*.62,dist*.92,camF.z+Math.cos(camA)*dist*.62);R3.cam.lookAt(camF.x,-.3,camF.z);
+ R3.sun.position.set(camF.x+6,12,camF.z+5);R3.sun.target.position.set(camF.x,0,camF.z);
  if(R3.mx&&!RMo)R3.mx.forEach(m=>m.update(dt));
  if(P&&R3.hero&&R3.hero.userData.ch){const c=R3.hero.userData.ch,A=c.userData.A,want=A&&(P.run&&!P.end?A.walk:A.idle);if(want&&want!==c.userData.cur){want.reset().fadeIn(.15).play();c.userData.cur&&c.userData.cur.fadeOut(.15);c.userData.cur=want}}
  Object.values(R3.dyn).forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*2.2;if(o.userData.flag)o.userData.flag.rotation.y=Math.sin(R3.t*3)*.25});

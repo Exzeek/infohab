@@ -31,7 +31,7 @@ h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);
 .note{color:var(--mut);font-size:14.5px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <div class="hero"><div class="ic" aria-hidden="true">🎒</div><div><h1>Моя скриня</h1><p class="lead">Тут живуть твої герої, предмети й фони з усіх середовищ. Намалюй у Барвинці чи Малювалці, поклади в скриню, а тоді візьми в МультСтудію 3D і зніми мультик.</p></div></div>
-<div class="bar"><div class="tabs" role="group" aria-label="Що показати"><button data-k="" aria-pressed="true">Усе</button><button data-k="hero" aria-pressed="false">🧑‍🎨 Герої</button><button data-k="item" aria-pressed="false">🎁 Предмети</button><button data-k="bg" aria-pressed="false">🖼️ Фони</button></div><span class="use" id="use"></span></div>
+<div class="bar"><div class="tabs" role="group" aria-label="Що показати"><button data-k="" aria-pressed="true">Усе</button><button data-k="hero" aria-pressed="false">🧑‍🎨 Герої</button><button data-k="item" aria-pressed="false">🎁 Предмети</button><button data-k="bg" aria-pressed="false">🖼️ Фони</button><button data-k="frames" aria-pressed="false">🎞️ Кадри</button></div><span class="use" id="use"></span></div>
 <div class="grid" id="g" aria-live="polite"></div>
 <h2>Куди взяти свої роботи</h2>
 <div class="ways">
@@ -49,7 +49,7 @@ h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);
 function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" КБ":(n/1048576).toFixed(1)+" МБ"}
 function draw(){var g=$("#g");SKR.list(cur?{kind:cur}:{}).then(function(a){
  SKR.usage().then(function(u){$("#use").textContent=u.n?u.n+" "+(u.n%10===1&&u.n%100!==11?"робота":u.n%10>=2&&u.n%10<=4&&(u.n%100<10||u.n%100>=20)?"роботи":"робіт")+" · "+kb(u.bytes):""});
- if(!a.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(cur?"Тут поки порожньо.":"Скриня поки порожня.")+" Намалюй щось у Барвинці чи Малювалці й натисни «🎒 У скриню».</div>";return}
+ if(!a.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(cur==="frames"?"Тут поки порожньо. У Барвинці оживи героя й натисни «🎒 Кадри в скриню».":(cur?"Тут поки порожньо.":"Скриня поки порожня.")+" Намалюй щось у Барвинці чи Малювалці й натисни «🎒 У скриню».")+"</div>";return}
  g.innerHTML=a.map(function(r){return'<div class="it k-'+r.kind+'" data-id="'+r.id+'"><div class="pic"><img alt="'+SKR.esc(r.name)+'" src="'+r.thumb+'"></div><div class="tx"><b>'+K[r.kind].e+" "+SKR.esc(r.name)+'</b><small>'+K[r.kind].n+(SKR.ENVN[r.from]?" · "+SKR.ENVN[r.from]:"")+" · "+new Date(r.t).toLocaleDateString("uk-UA")+'</small></div><div class="act"><button data-a="sh" aria-label="Поділитися" title="Поділитися">📤</button><button data-a="dl" aria-label="Завантажити" title="Завантажити">💾</button><button data-a="rn" aria-label="Перейменувати" title="Перейменувати">✏️</button><button data-a="del" aria-label="Видалити" title="Видалити">🗑</button></div></div>'}).join("")
 },function(){g.innerHTML='<div class="empty" style="grid-column:1/-1">Цей браузер не дає зберігати скриню. Можливо, відкрито приватне вікно — відкрий сайт у звичайному.</div>'})}
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){cur=b.dataset.k;document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});

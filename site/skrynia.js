@@ -1,7 +1,8 @@
 /* 🎒 «Моя скриня» — спільне сховище робіт учня для всіх середовищ.
    Живе лише в браузері (IndexedDB «urokinfo-skrynia»), без акаунта й без інтернету. Нічого нікуди не надсилає.
    API (усе повертає Promise):
-     SKR.put({kind,name,from,img,origin}) → id      kind: hero | bg | item ; img: dataURL, Blob або canvas
+     SKR.put({kind,name,from,img,origin}) → id      kind: hero | bg | item | frames ; img: dataURL, Blob або canvas
+     frames — смужка кадрів зліва направо: SKR.put({kind:"frames",img:смужка,n:кадрів}) (МультСтудія: «Кадр за кадром»)
      SKR.list({kind}) → [запис без файлу]           SKR.get(id) → запис із файлом (blob)
      SKR.del(id) · SKR.rename(id,name) · SKR.url(id) → dataURL файлу
      SKR.pick({kinds,title}) → запис|null           вікно «Взяти зі скрині»
@@ -11,8 +12,8 @@
      SKR.exportZip() · SKR.importZip(file) · SKR.usage() */
 (function(){if(window.SKR)return;
 var DB="urokinfo-skrynia",ST="items";
-var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"}};
-var MAX={hero:1024,item:1024,bg:1920};
+var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"}};
+var MAX={hero:1024,item:1024,bg:1920,frames:4096};
 var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу"};
 var dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("no-idb"));return}
@@ -40,7 +41,10 @@ function trim(c){var w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,
 function fit(img,max){var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,max/Math.max(w,h)),c=cvOf(w*k,h*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c}
 function thumbOf(c){var k=Math.min(1,256/Math.max(c.width,c.height)),t=cvOf(c.width*k,c.height*k);t.getContext("2d").drawImage(c,0,0,t.width,t.height);return t.toDataURL("image/png")}
 /* підготовка файлу за видом: герой і предмет — PNG з прозорістю, обрізаний; фон — JPEG до 1920 px */
-function prepare(src,kind,clean){return loadImg(src).then(function(img){var c=fit(img,MAX[kind]||1024);
+/* кадри: смужка без обрізання (рух героя всередині кадру лишається), мініатюра — останній кадр */
+function prepFrames(src,n,clean){return loadImg(src).then(function(img){var c=fit(img,MAX.frames);if(clean)clearWhite(c);n=Math.max(1,Math.min(24,n|0||1));var fw=c.width/n,f=cvOf(fw,c.height);f.getContext("2d").drawImage(c,(n-1)*fw,0,fw,c.height,0,0,f.width,f.height);
+ return blobOf(c,"image/png").then(function(b){return{blob:b,w:c.width,h:c.height,thumb:thumbOf(f),n:n}})})}
+function prepare(src,kind,clean,n){if(kind==="frames")return prepFrames(src,n,clean);return loadImg(src).then(function(img){var c=fit(img,MAX[kind]||1024);
  if(kind==="bg"){var f=cvOf(c.width,c.height),fx=f.getContext("2d");fx.fillStyle="#fff";fx.fillRect(0,0,f.width,f.height);fx.drawImage(c,0,0);c=f} /* прозоре в JPEG стало б чорним */
  if(kind!=="bg"){if(clean)clearWhite(c);var t=trim(c);if(!t)throw new Error("empty");c=t}
  return(kind==="bg"?blobOf(c,"image/jpeg",.86):blobOf(c,"image/png")).then(function(b){return{blob:b,w:c.width,h:c.height,thumb:thumbOf(c)}})})}
@@ -48,8 +52,8 @@ var asked=0;function persist(){if(asked)return;asked=1;try{if(navigator.storage&
 function strip(r){var o={};for(var k in r)if(k!=="blob")o[k]=r[k];return o}
 var SKR={KINDS:KINDS,ENVN:ENVN,
  ok:function(){return db().then(function(){return true},function(){return false})},
- put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return prepare(o.img,kind,o.clean).then(function(p){persist();
-  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};
+ put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return prepare(o.img,kind,o.clean,o.n).then(function(p){persist();
+  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;
   return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}try{bc()&&bc().postMessage({id:r.id,kind:r.kind,name:r.name,from:r.from,t:r.t})}catch(e){}return r.id})})},
  list:function(f){f=f||{};return tx("readonly",function(s){return s.getAll()}).then(function(a){a=(a||[]).map(strip);if(f.kind)a=a.filter(function(r){return(Array.isArray(f.kind)?f.kind:[f.kind]).indexOf(r.kind)>=0});return a.sort(function(x,y){return y.t-x.t})})},
  get:function(id){return tx("readonly",function(s){return s.get(id)})},
@@ -87,7 +91,7 @@ function dlg(title,html,on){css();var d=document.createElement("dialog");d.class
 SKR.pick=function(o){o=o||{};var kinds=(o.kinds||Object.keys(KINDS)).filter(function(k){return KINDS[k]});return new Promise(function(res){
  var cur=kinds[0];dlg(o.title||"🎒 Взяти зі скрині",(kinds.length>1?'<div class="skr-tabs" role="group">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'">'+KINDS[k].e+" "+KINDS[k].many+"</button>"}).join("")+"</div>":"")+'<div class="skr-grid" id="skrG"></div><p class="skr-note">Тут усе, що ти поклав у скриню в будь-якому середовищі сайту. <a href="/skrynia/" target="_blank" rel="noopener">Відкрити всю скриню</a></p>',
  {open:function(d,close){function draw(){var g=d.querySelector("#skrG");g.innerHTML="…";SKR.list({kind:cur}).then(function(a){
-   g.innerHTML=a.length?a.map(function(r){return'<button class="skr-it" data-id="'+r.id+'"><small>'+KINDS[r.kind].e+'</small><img src="'+r.thumb+'" alt=""><span>'+esc(r.name)+"</span></button>"}).join(""):'<div class="skr-empty">Тут поки порожньо. Намалюй '+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Малювалці чи Барвинці й натисни «🎒 У скриню».</div>";
+   g.innerHTML=a.length?a.map(function(r){return'<button class="skr-it" data-id="'+r.id+'"><small>'+KINDS[r.kind].e+'</small><img src="'+r.thumb+'" alt=""><span>'+esc(r.name)+"</span></button>"}).join(""):'<div class="skr-empty">'+(cur==="frames"?"Тут поки порожньо. У Барвинці відкрий «🎞️ Оживи героя» або таймлапс і натисни «🎒 Кадри в скриню».":"Тут поки порожньо. Намалюй "+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Малювалці чи Барвинці й натисни «🎒 У скриню».")+"</div>";
    g.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){SKR.get(b.dataset.id).then(function(r){close(r)})}})},function(){g.innerHTML='<div class="skr-empty">Цей браузер не дає зберігати скриню (можливо, приватний режим).</div>'})}
   d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});draw()},close:res})})};
 /* ---------- «Покласти в скриню» ---------- */
@@ -134,13 +138,13 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
 function needZip(){return window.OZIP?Promise.resolve(window.OZIP):new Promise(function(res,rej){var s=document.createElement("script");s.src="/seredovyshcha/zip.js";s.onload=function(){res(window.OZIP)};s.onerror=rej;document.head.appendChild(s)})}
 SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[];if(!all.length)return 0;
  return Promise.all(all.map(function(r){return r.blob.arrayBuffer().then(function(b){return{r:r,b:new Uint8Array(b)}})})).then(function(F){
-  var files=[],man=[];F.forEach(function(f,i){var ext=/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h})});
+  var files=[],man=[];F.forEach(function(f,i){var ext=/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n})});
   files.push({name:"skrynia.json",data:JSON.stringify({v:1,site:"urokinfo.com.ua",items:man},null,1)});
   Z.download(Z.zip(files,"application/zip"),"моя-скриня-"+new Date().toISOString().slice(0,10)+".zip");return all.length})})};
 SKR.importZip=function(file){return needZip().then(function(Z){return Z.unzip(file)}).then(function(out){var m;try{m=JSON.parse(new TextDecoder().decode(out["skrynia.json"]))}catch(e){throw new Error("not-skrynia")}
  return SKR.list().then(function(have){var key=function(r){return r.kind+"|"+r.name+"|"+r.t},seen={};have.forEach(function(r){seen[key(r)]=1});var n=0;
   return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
-   return prepare(blob,it.kind,false).then(function(pp){n++;return tx("readwrite",function(s){return s.put({id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()})})},function(){})})},Promise.resolve()).then(function(){return n})})})};
+   return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})};
 
 /* ---------- зв'язок між вкладками: робота з Барвинки одразу «прилітає» в МультСтудію ---------- */
 var BC=null;function bc(){if(BC===null){try{BC=new BroadcastChannel("urokinfo-skrynia")}catch(e){BC=false}}return BC}
@@ -150,6 +154,7 @@ var BASE=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];
 /* ---------- «Що далі?»: м'яка підказка після збереження, щоб робота жила далі ---------- */
 var NEXT={
  film:{e:"🎬",t:"Зніми мультик",d:"МультСтудія 3D → «🎒 Зі скрині»",h:"/seredovyshcha/multstudiia/"},
+ frames:{e:"🎞️",t:"Зніми мультик із цих кадрів",d:"МультСтудія 3D → «Кадр за кадром» → «🎒 Кадри зі скрині»",h:"/seredovyshcha/multstudiia/#kadry"},
  game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},
  box:{e:"🎒",t:"Моя скриня",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
  space:{e:"🧊",t:"Зроби героя об'ємним",d:"Барвинка → «Простір 3D»",h:"/barvynka/#space"},

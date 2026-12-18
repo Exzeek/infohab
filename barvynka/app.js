@@ -585,7 +585,7 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
   if("photogo" in d){photoGo();return}if(d.pm){photoState.mode=d.pm;$$("[data-pm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pm===d.pm));photoPreview();return}
   if("photopick" in d){$("#fileIn").click();return}
   if(d.am){anim2&&(anim2.mode=d.am);$$("[data-am]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.am===d.am));return}
-  if("avid" in d){animVideo(b);return}if("afr" in d){animFrames();return}
+  if("avid" in d){animVideo(b);return}if("afr" in d){animFrames();return}if("askr" in d){animToSkr(b);return}if("tskr" in d){lapseToSkr(b);return}
   if(d.sm&&sp){sp.mode=d.sm;$$("[data-sm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sm===d.sm));$("#sp3").style.cursor=d.sm==="move"?"grab":d.sm==="draw"||d.sm==="shape"?"crosshair":"pointer";$("#spSh").style.display=d.sm==="shape"?"":"none";const pw=$("#spPlW");if(pw)pw.style.display=d.sm==="draw"||d.sm==="shape"?"":"none";sp.helper&&sp.helper();return}
   if(d.pl&&sp){sp.setPl(d.pl);return}
   if(d.sh&&sp){sp.sh=d.sh;$$("[data-sh]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sh===d.sh));return}
@@ -630,7 +630,7 @@ function snapFrame(){clearTimeout(snapT);snapT=setTimeout(async()=>{const b=awai
 let replay=null;
 function openTimelapse(){if(frames.length<2){say("Таймлапс з'явиться, коли ти зробиш кілька кроків малюнка.","tip");return}
   const canRec=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
-  openDlg('<h3 id="dlgH">🎬 Як народжувався малюнок</h3><canvas class="prev" id="tl" width="960" height="720" aria-label="Відео-таймлапс малюнка"></canvas><p class="note" style="margin:8px 0 0">Кроків: '+frames.length+'</p><div class="acts"><button class="b" data-replay>▶️ Ще раз</button>'+(canRec?'<button class="b main" data-video>⬇️ Зберегти відео</button>':"")+'<button class="b" data-x>Закрити</button></div>');startReplay()}
+  openDlg('<h3 id="dlgH">🎬 Як народжувався малюнок</h3><canvas class="prev" id="tl" width="960" height="720" aria-label="Відео-таймлапс малюнка"></canvas><p class="note" style="margin:8px 0 0">Кроків: '+frames.length+'. Кадри можна покласти в скриню, і в МультСтудії 3D малюнок з\'являтиметься на сцені крок за кроком.</p><div class="acts"><button class="b" data-replay>▶️ Ще раз</button><button class="b" data-tskr>🎒 Кадри в скриню</button>'+(canRec?'<button class="b main" data-video>⬇️ Зберегти відео</button>':"")+'<button class="b" data-x>Закрити</button></div>');startReplay()}
 function stopReplay(){if(replay){replay.stop=true;replay=null}}
 async function startReplay(onFrame){stopReplay();const c=$("#tl");if(!c)return;const x=c.getContext("2d"),my={stop:false};replay=my;const bms=[];
   for(const f of frames)bms.push(await createImageBitmap(f));const dt=Math.max(60,Math.min(260,5200/bms.length));
@@ -797,19 +797,29 @@ let anim2=null;
 function openAnim(){const h=heroCrop();if(!h){say("Аркуш порожній. Спершу розфарбуй героя.","tip");return}EV("anim");const hm=heroMesh(h),hero=hm?hm.tex:h;
   openDlg('<h3 id="dlgH">🎞️ Оживи героя</h3><div class="anim"><canvas id="anC" width="800" height="600" aria-label="Герой рухається"></canvas><div class="seg">'+
     [["jump","🦘 Стрибок"],["sway","🌿 Гойдання"],["dance","💃 Танець"],["spin","🌀 Оберт"]].map((m,i)=>'<button data-am="'+m[0]+'" aria-pressed="'+(i===0)+'">'+m[1]+'</button>').join("")+'</div>'+
-    '<p class="note" style="margin:0">Відео — для показу, кадри — щоб зібрати свій мультик у МультСтудії.</p><div class="acts"><button class="b main" data-avid>⏺ Зберегти відео</button><button class="b" data-afr>⬇️ Кадри для МультСтудії</button><button class="b" data-x>Закрити</button></div></div>');
+    '<p class="note" style="margin:0">Відео — для показу. Кадри поклади в скриню, а в МультСтудії 3D візьми їх кнопкою «🎒 Кадри зі скрині».</p><div class="acts"><button class="b main" data-askr>🎒 Кадри в скриню</button><button class="b" data-avid>⏺ Зберегти відео</button><button class="b" data-afr>⬇️ Кадри файлом</button><button class="b" data-x>Закрити</button></div></div>');
   anim2={hero,mode:"jump",t0:performance.now(),stop:false};const me=anim2;const c=$("#anC"),x=c.getContext("2d");
   const loop=now=>{if(me.stop||!$("#anC"))return;drawAnimFrame(x,me,((now-me.t0)/1000)%2/2);requestAnimationFrame(loop)};requestAnimationFrame(loop);award("anim")}
-function drawAnimFrame(x,a,t){const W2=800,H2=600,g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,"#dfe9ff");g.addColorStop(1,"#f6f6fb");x.fillStyle=g;x.fillRect(0,0,W2,H2);
-  x.fillStyle="#cfe8c6";x.fillRect(0,H2-90,W2,90);const h=a.hero,k=Math.min(420/h.width,420/h.height),w=h.width*k,hh=h.height*k,P=Math.PI*2;let dx=0,dy=0,rot=0,sx=1,sy=1;
+function drawAnimFrame(x,a,t,bare){const W2=800,H2=600;if(bare)x.clearRect(0,0,W2,H2);else{const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,"#dfe9ff");g.addColorStop(1,"#f6f6fb");x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  x.fillStyle="#cfe8c6";x.fillRect(0,H2-90,W2,90)}const h=a.hero,k=Math.min(420/h.width,420/h.height),w=h.width*k,hh=h.height*k,P=Math.PI*2;let dx=0,dy=0,rot=0,sx=1,sy=1;
   if(a.mode==="jump"){const j=Math.abs(Math.sin(t*P));dy=-j*110;const sq=Math.max(0,1-j*4);sy=1-sq*.14;sx=1+sq*.1}
   else if(a.mode==="sway"){rot=Math.sin(t*P)*.14;dx=Math.sin(t*P)*20}
   else if(a.mode==="dance"){rot=Math.sin(t*P*2)*.2;dy=-Math.abs(Math.sin(t*P*2))*40;dx=Math.sin(t*P)*60}
   else if(a.mode==="spin"){sx=Math.cos(t*P);dy=-Math.sin(t*Math.PI)*60}
-  const gy=H2-60;x.fillStyle="rgba(0,0,0,.12)";x.beginPath();x.ellipse(W2/2+dx,gy,w*.38*(1+dy/400),18,0,0,7);x.fill();
+  const gy=H2-60;if(!bare){x.fillStyle="rgba(0,0,0,.12)";x.beginPath();x.ellipse(W2/2+dx,gy,w*.38*(1+dy/400),18,0,0,7);x.fill()}
   x.save();x.translate(W2/2+dx,gy+dy);x.rotate(rot);x.scale(sx,sy);x.drawImage(h,-w/2,-hh,w,hh);x.restore()}
 async function animFrames(){const a=anim2;if(!a)return;const n=8,fw=400,fh=300,c=mk(fw*n,fh),x=c.getContext("2d"),f=mk(800,600),fx=f.getContext("2d");
   for(let i=0;i<n;i++){drawAnimFrame(fx,a,i/n);x.drawImage(f,i*fw,0,fw,fh)}download(await toBlob(c),"kadry-"+a.mode+"-"+Date.now()+".png");say("8 кадрів збережено однією смужкою. Їх можна поставити в МультСтудії кадр за кадром.","ok",4200)}
+/* кадри в скриню → МультСтудія 3D («Кадр за кадром» → «🎒 Кадри зі скрині»): смужка зліва направо, фон прозорий */
+const AMN={jump:"стрибає",sway:"гойдається",dance:"танцює",spin:"крутиться"};
+async function framesToSkr(btn,strip,n,name,clean){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}btn.disabled=true;
+  try{await SKR.put({kind:"frames",name,from:"barvynka",img:strip,n,clean});EV("frames",{n});say("🎒 "+n+" кадрів у скрині! У МультСтудії 3D: «Кадр за кадром» → «🎒 Кадри зі скрині».","ok",4600);whatNext("Кадри в скрині. Збери з них мультик!",["frames","box"],true)}
+  catch(e){say("Не вдалося покласти кадри: браузер не дав місця. Звільни скриню або збережи кадри файлом.","tip")}btn.disabled=false}
+async function animToSkr(btn){const a=anim2;if(!a)return;const n=8,fw=400,fh=300,c=mk(fw*n,fh),x=c.getContext("2d"),f=mk(800,600),fx=f.getContext("2d");
+  for(let i=0;i<n;i++){drawAnimFrame(fx,a,i/n,true);x.drawImage(f,i*fw,0,fw,fh)}await framesToSkr(btn,c,n,(titleNow()||"Мій герой").slice(0,24)+" "+(AMN[a.mode]||"рухається"),false)}
+async function lapseToSkr(btn){if(frames.length<2)return;const n=Math.min(12,frames.length),fw=320,fh=240,c=mk(fw*n,fh),x=c.getContext("2d");
+  for(let i=0;i<n;i++){const k=Math.round(i*(frames.length-1)/(n-1)),bm=await createImageBitmap(frames[k]);x.drawImage(bm,i*fw,0,fw,fh);bm.close&&bm.close()}
+  await framesToSkr(btn,c,n,(titleNow()||"Мій малюнок").slice(0,24)+" малюється",true)}
 async function animVideo(btn){const c=$("#anC");const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"],type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   if(!type||!c.captureStream){say("Цей браузер не вміє записувати відео. Збережи кадри.","tip");return}btn.disabled=true;btn.textContent="⏺ Записую…";
   const rec=new MediaRecorder(c.captureStream(30),{mimeType:type}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);const done=new Promise(r=>rec.onstop=r);rec.start(200);

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Склад-сервер — ГраМайстерня: розстав пакети даних за найменше кроків</title>
+<meta name="description" content="3D-головоломка для уроків інформатики: робот штовхає пакети даних у гнізда серверної. 8 рівнів, керування клавішами або програмою з повтором, свій рівень і посилання для друга.">
+<link rel="canonical" href="https://urokinfo.com.ua/hramaisternia/sklad/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Склад-сервер — головоломка ГраМайстерні"><meta property="og:description" content="Розстав пакети даних у гнізда за найменше кроків. Склади програму з повтором або свій рівень."><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="/site/fonts.css"><link rel="stylesheet" href="../zal.css?v=1">
+<script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
+<script src="/site/xp.js" defer></script><script src="/site/hm-modes.js?v=2" defer></script>
+</head><body>
+<header class="top"><a class="bk" href="/hramaisternia/">← ГраМайстерня</a><h1>🗄 Склад-сервер<small>Робот штовхає пакети даних у гнізда. Сплануй кроки або склади програму.</small></h1></header>
+<div class="wrap">
+<section class="ed">
+ <div class="tabs" role="tablist" aria-label="Режими"><button type="button" role="tab" data-t="lv" aria-selected="true">🎮 Рівні</button><button type="button" role="tab" data-t="pr" aria-selected="false">🧩 Програма</button><button type="button" role="tab" data-t="ed" aria-selected="false">🛠 Свій рівень</button></div>
+ <div id="tLv">
+  <div class="pan"><h2>🎮 Рівні</h2><div class="lv" id="lvs"></div>
+   <p class="sub" style="margin-top:10px">Пакет можна лише штовхати. Два пакети разом не зрушиш. ⭐⭐⭐ — якщо пройшов за найменше кроків.</p></div>
+ </div>
+ <div id="tPr" hidden>
+  <div class="pan"><h2>🧩 Програма для робота</h2>
+   <p class="sub">Склади команди й запусти. Однакові кроки поклади в 🔁 повтор: що коротша програма, то краще.</p>
+   <div class="prog" id="prog" aria-label="Програма" aria-live="polite"></div>
+   <p class="cnt" id="pN"></p>
+   <div class="cmds" id="cmds"><button type="button" data-c="u" aria-label="Вгору">⬆️</button><button type="button" data-c="d" aria-label="Вниз">⬇️</button><button type="button" data-c="l" aria-label="Ліворуч">⬅️</button><button type="button" data-c="r" aria-label="Праворуч">➡️</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="rpt" type="button">🔁 Повтор</button><select id="rpN" aria-label="Скільки разів повторити"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button class="btn" id="rpEnd" type="button">⏹ Кінець повтору</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="run" type="button">▶ Запустити</button><button class="btn" id="pDel" type="button">⌫ Стерти останню</button><button class="btn" id="pClr" type="button">🗑</button></div>
+   <p class="sub" style="margin-top:8px">Програма працює на рівні, відкритому праворуч. Якщо робот впреться в стійку, підкажемо, на якому кроці.</p></div>
+ </div>
+ <div id="tEd" hidden>
+  <div class="pan"><h2>🛠 1. Поле</h2>
+   <div class="row"><input class="t" id="gName" maxlength="30" placeholder="Назва рівня" aria-label="Назва рівня"><select id="sz" aria-label="Розмір поля"><option value="7">7×7</option><option value="8">8×8</option><option value="9">9×9</option><option value="10">10×10</option></select></div>
+   <div class="tools" id="tools" role="toolbar" aria-label="Об'єкти" style="margin-top:8px"></div>
+   <div class="grid" id="grid" role="grid" aria-label="Поле рівня"></div>
+   <div class="row" style="margin-top:8px"><button class="btn or" id="bTest" type="button">▶ Пройти свій рівень</button></div></div>
+  <div class="pan"><h2>✅ 2. Перевірка</h2><ul class="chk" id="chk"></ul></div>
+  <div class="pan"><h2>🚀 3. Поділитися</h2><p class="sub" id="shNote"></p>
+   <div class="share"><button class="btn go" id="bLink" type="button" disabled>🔗 Посилання для друга</button><input class="t" id="link" readonly hidden aria-label="Посилання на рівень"></div></div>
+ </div>
+</section>
+<section class="stage">
+ <div class="vw" id="vw"><canvas id="cv" aria-label="3D-вигляд складу"></canvas>
+  <div class="hud" id="hud"></div>
+  <div class="cam" id="camB"><button type="button" data-r="-1" aria-label="Повернути камеру ліворуч">↺</button><button type="button" data-r="1" aria-label="Повернути камеру праворуч">↻</button></div>
+  <div class="pad" id="pad" hidden><button type="button" data-d="u" aria-label="Вгору">⬆️</button><button type="button" data-d="l" aria-label="Ліворуч">⬅️</button><button type="button" data-d="d" aria-label="Вниз">⬇️</button><button type="button" data-d="r" aria-label="Праворуч">➡️</button></div>
+  <div class="ov" id="ov" hidden></div>
+ </div>
+ <div class="row" style="margin-top:10px"><b id="lvName"></b><span style="flex:1"></span><button class="btn" id="bUndo" type="button">↶ Крок назад</button><button class="btn" id="bRe" type="button">🔄 Заново</button><button class="btn" id="bHero" type="button">🎒 Мій робот</button><button class="btn" id="bSnd" type="button" aria-label="Звук">🔊</button></div>
+ <p class="sub" id="hint" style="margin-top:8px"></p>
+ <div class="legend"><span><span class="key">←↑↓→</span> або <span class="key">WASD</span> рух</span><span><span class="key">Z</span> крок назад</span><span><span class="key">R</span> заново</span><span>🎒 героя зі Скрині можна поставити замість робота</span></div>
+</section>
+</div>
+<script src="/site/skrynia.js" defer></script>
+<script type="module" src="sklad.js?v=1"></script>
+<script src="/site/nav.js" defer></script>
+</body></html>

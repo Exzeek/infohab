@@ -12,6 +12,8 @@ const wrap=$("#wrap"),stage=$("#stage"),cv={};
 stage.style.width=W+"px";stage.style.height=H+"px";
 /* чіткий шар ліній: оригінал у високій роздільності поверх робочих ліній */
 const cHi=document.createElement("canvas");cHi.id="cHi";cHi.hidden=true;cHi.setAttribute("aria-hidden","true");cv.cLine.after(cHi);const xHi=cHi.getContext("2d");let hiOn=false;
+/* векторний контур: браузер малює SVG у точній роздільності екрана за будь-якого зуму; multiply прибирає білий */
+const vHi=document.createElement("img");vHi.id="vHi";vHi.alt="";vHi.hidden=true;vHi.setAttribute("aria-hidden","true");vHi.draggable=false;vHi.style.cssText="position:absolute;pointer-events:none;mix-blend-mode:multiply;max-width:none;user-select:none";cHi.after(vHi);
 const xP=cv.cPaint.getContext("2d",{willReadFrequently:true}),xS=cv.cStroke.getContext("2d"),xH=cv.cHint.getContext("2d"),
       xL=cv.cLine.getContext("2d",{willReadFrequently:true}),xK=cv.cStick.getContext("2d"),xG=cv.cGuide.getContext("2d");
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -19,10 +21,13 @@ const maskC=mk(W,H),xM=maskC.getContext("2d");
 function setSheet(w,h){if(w===W&&h===H)return;W=w;H=h;["cPaint","cStroke","cHint","cLine","cStick","cGuide"].forEach(id=>{cv[id].width=W;cv[id].height=H});
   maskC.width=W;maskC.height=H;maskKey="";stage.style.width=W+"px";stage.style.height=H+"px";drawGuide()}
 function sheetFor(iw,ih){const a=iw/ih;return a<.9?[1200,Math.min(1760,Math.round(1200/a))]:[1440,1080]}
-function hiOff(){if(!hiOn)return;hiOn=false;cHi.hidden=true;cv.cLine.style.visibility=""}
+function hiOff(){if(!hiOn)return;hiOn=false;cHi.hidden=true;cHi.style.visibility="";vHi.hidden=true;cv.cLine.style.visibility=""}
 function buildHi(img,k,margin){const w=Math.round(W*k),h=Math.round(H*k);cHi.width=w;cHi.height=h;xHi.fillStyle="#fff";xHi.fillRect(0,0,w,h);drawContain(xHi,img,w,h,margin);
   const im=xHi.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=d[i]*.299+d[i+1]*.587+d[i+2]*.114;d[i+3]=v<60?255:v>235?0:Math.round((235-v)/175*255);d[i]=20;d[i+1]=22;d[i+2]=30}
-  xHi.putImageData(im,0,0);hiOn=true;cHi.hidden=false;cv.cLine.style.visibility="hidden"}
+  xHi.putImageData(im,0,0);hiOn=true;cHi.hidden=false;cv.cLine.style.visibility="hidden";
+  const vec=/^data:image\/svg/.test(img.src||"");vHi.hidden=!vec;cHi.style.visibility=vec?"hidden":"";
+  if(vec){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sc=Math.min(W/iw,H/ih)*(margin||1),tw=iw*sc,th=ih*sc;
+    Object.assign(vHi.style,{left:(W-tw)/2+"px",top:(H-th)/2+"px",width:tw+"px",height:th+"px"});vHi.src=img.src}}
 
 /* ---------- налаштування ---------- */
 const S=Object.assign({shape:"circle",tsize:72,tool:"fill",paint:"flat",brush:"marker",color:"#e03131",sizes:{brush:26,line:8,eraser:44},clip:true,sym:"0",pressure:true,penOnly:false,gap:2,eraseWhat:"paint",cat:"all",lv:0,recent:[],snd:true,mus:false},

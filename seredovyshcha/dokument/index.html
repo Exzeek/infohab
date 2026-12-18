@@ -433,15 +433,18 @@ $("#mRun").onclick=()=>{const rows=readM().filter(r=>r[0]);if(!doc.querySelector
 function setDoc(html,h,f,hon){doc.innerHTML=html||"";hdr.innerHTML=h||"";ftr.innerHTML=f||"";hdr.classList.toggle("off",!hon);ftr.classList.toggle("off",!hon);clearMarks();selImg=null;$("#imgTools").classList.remove("on")}
 $("#bNew").onclick=()=>{if((doc.textContent.trim()||doc.querySelector("img,table"))&&!confirm("Створити новий порожній документ? Поточний текст зникне (збережи його спершу як .docx)."))return;
   setDoc("","","",false);$("#fName").value="Документ1";lay={land:false,margins:"normal"};applyLay();st.saved=false;st.savedName="";persist();doc.focus();KIT.toast("Новий документ")};
-$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(!f)return;
+$("#bOpen").onclick=async()=>{const f=await OZIP.pick(".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document");if(!f)return;openDocx(f)};
+async function openDocx(f){
   if(/\.doc$/i.test(f.name)){KIT.toast("Старий формат .doc не підтримується — збережи його у Word як .docx",4000);return}
   if((doc.textContent.trim()||doc.querySelector("img,table"))&&!confirm("Відкрити «"+f.name+"»? Поточний документ буде замінено."))return;
   try{KIT.toast("Відкриваю…");const r=await DOCX.open(f);const hon=!!(r.header||r.footer);setDoc(r.html,r.header,r.footer,hon);lay={land:r.landscape,margins:r.margins};applyLay();
-    $("#fName").value=f.name.replace(/\.docx$/i,"");st.opened=true;persist();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}};
+    $("#fName").value=f.name.replace(/\.docx$/i,"");st.opened=true;persist();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}}
+/* .docx як файл (для збереження і для 🎒 скрині) */
+async function docxBlob(name){const cl=doc.cloneNode(true);cl.querySelectorAll("img.sel").forEach(i=>i.classList.remove("sel"));cl.querySelectorAll(".cur").forEach(i=>i.classList.remove("cur"));
+  const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;top:0;width:700px";holder.append(cl);document.body.append(holder);
+  try{return await DOCX.save({body:cl,header:hdr.classList.contains("off")?null:hdr,footer:ftr.classList.contains("off")?null:ftr,landscape:lay.land,margins:lay.margins,title:name})}finally{holder.remove()}}
 async function saveDocx(){clearMarks();const name=OZIP.safeName($("#fName").value,"Документ1");$("#fName").value=name;
-  try{const cl=doc.cloneNode(true);cl.querySelectorAll("img.sel").forEach(i=>i.classList.remove("sel"));cl.querySelectorAll(".cur").forEach(i=>i.classList.remove("cur"));
-    const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-9999px;top:0;width:700px";holder.append(cl);document.body.append(holder);
-    const blob=await DOCX.save({body:cl,header:hdr.classList.contains("off")?null:hdr,footer:ftr.classList.contains("off")?null:ftr,landscape:lay.land,margins:lay.margins,title:name});holder.remove();
+  try{const blob=await docxBlob(name);
     OZIP.download(blob,name+".docx");st.saved=true;st.savedName=name;persist();KIT.toast("Збережено: "+name+".docx — знайди файл у «Завантаженнях»",3500)}catch(e){console.error(e);alert("Не вдалося зберегти: "+e.message)}}
 $("#bSave").onclick=saveDocx;
 $("#bPrint").onclick=()=>{clearMarks();window.print()};
@@ -482,7 +485,9 @@ SETS.sem7={name:"🎓 Семестр: пам'ятка Кібербази (7 кл
  {t:L[2]+" Додай у список ще одного учня й <b>виконай злиття</b> (щонайменше 4 листи).",ok:()=>st.merged>=4},
  {t:L[2]+" Збережи документ з назвою, що містить слово <b>«пам'ятка»</b>.",ok:()=>st.saved&&/пам.?ятк/i.test(st.savedName)}]};
 /* SEM END */
-KIT.start({id:"dokument",title:"ДокументЛаб",sub:"текстовий редактор (як Word)",cls:5,sets:SETS,onSet(k,fresh){
+KIT.start({id:"dokument",title:"ДокументЛаб",sub:"текстовий редактор (як Word)",cls:5,sets:SETS,
+ skrynia:{putFileLabel:"📄 цей документ",putFile:async()=>{clearMarks();if(!doc.textContent.trim()&&!doc.querySelector("img,table"))return null;const name=OZIP.safeName($("#fName").value,"Документ1");return{kind:"doc",file:await docxBlob(name),name,ext:".docx",open:"dokument"}},
+  take:{kinds:["doc"],ext:".docx",label:"Відкрити документ зі скрині",title:"🎒 Документ зі скрині",fn:r=>openDocx(new File([r.blob],r.name+".docx",{type:r.mime||""}))}},onSet(k,fresh){
   const S=START[k]||{html:""},d=!fresh&&KIT.load(null);
   setDoc(d?d.html:S.html,d?d.h:"",d?d.f:"",d?d.hon:false);
   $("#fName").value=d&&d.name?d.name:"Документ1";lay=d&&d.lay?d.lay:{land:false,margins:"normal"};applyLay();

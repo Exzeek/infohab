@@ -156,7 +156,7 @@ function build(){
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
   $("#kTourB").onclick=()=>tour(false);
-  $("#kSkrB").onclick=skrMenu;
+  $("#kSkrB").onclick=skrMenu;skrHash();
 }
 /* 🎒 Моя скриня (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження скрині на пристрій.
    Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
@@ -168,7 +168,9 @@ function putSource(){const cf=C.skrynia||{};if(cf.put)return cf.put;if(window.ED
 function safe(put){return put&&(()=>{const c=put();if(!c)return null;if(typeof c==="string")return c;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c})}
 function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&window.ED.pageSVG?["poster","bg","item","hero"]:null)}
 function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
-  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+  SKR.menu({env:C.id,title:C.title,put:cf.putFile&&!cf.put?null:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take,putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+/* «▶ Відкрити» зі сторінки «Моя скриня»: адреса середовища з #skr=id → запис іде в take.fn середовища */
+function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>cf.take.fn(r),300)},()=>{})}
 /* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в скриню й візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
 function offerNext(){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;

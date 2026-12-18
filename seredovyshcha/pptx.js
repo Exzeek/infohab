@@ -13,7 +13,7 @@ const ALG={left:"l",center:"ctr",right:"r",justify:"just"},ALGR={l:"left",ctr:"c
 function bgXml(bg){if(!bg)return"";const g=/linear-gradient\(\s*(\d+)deg\s*,\s*(#[0-9a-f]{3,6})\s*,\s*(#[0-9a-f]{3,6})\s*\)/i.exec(bg);
   if(g)return`<p:bg><p:bgPr><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:srgbClr val="${hex(g[2])}"/></a:gs><a:gs pos="100000"><a:srgbClr val="${hex(g[3])}"/></a:gs></a:gsLst><a:lin ang="${Math.round(((+g[1]-90+360)%360)*60000)}" scaled="0"/></a:gradFill><a:effectLst/></p:bgPr></p:bg>`;
   const h=hex(bg);return h?`<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${h}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`:""}
-function xfrm(e){return`<a:xfrm><a:off x="${emx(e.x)}" y="${emy(e.y)}"/><a:ext cx="${Math.max(1,emx(e.w))}" cy="${Math.max(1,emy(e.h))}"/></a:xfrm>`}
+function xfrm(e,o){o=o||e;return`<a:xfrm${o.rot?` rot="${Math.round((((o.rot%360)+360)%360)*60000)}"`:""}${o.mir&&o.type!=="text"?' flipH="1"':""}><a:off x="${emx(e.x)}" y="${emy(e.y)}"/><a:ext cx="${Math.max(1,emx(e.w))}" cy="${Math.max(1,emy(e.h))}"/></a:xfrm>`}
 function runPr(e,color){return`<a:rPr lang="uk-UA" sz="${Math.round((e.size||24)*100)}"${e.bold?' b="1"':' b="0"'}${e.ital?' i="1"':""}${e.und?' u="sng"':""} dirty="0">${color?`<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>`:""}${e.font?`<a:latin typeface="${X(e.font)}"/><a:cs typeface="${X(e.font)}"/>`:""}</a:rPr>`}
 function textBody(e,color){const lines=String(e.text||"").split("\n");const al=ALG[e.align]||"l";
   const ps=lines.map(l=>`<a:p><a:pPr algn="${al}"${e.list?' marL="342900" indent="-342900"':""}>${e.list?'<a:buFont typeface="Arial"/><a:buChar char="•"/>':"<a:buNone/>"}</a:pPr>${l?`<a:r>${runPr(e,color)}<a:t>${X(l)}</a:t></a:r>`:""}<a:endParaRPr lang="uk-UA" sz="${Math.round((e.size||24)*100)}" dirty="0"/></a:p>`).join("");
@@ -38,7 +38,7 @@ async function save(P,h){
         if(!/png|jpe?g|gif/.test(d.mime)){url=await h.raster(e);d=dataURLtoBytes(url)}
         const ext=/jpe?g/.test(d.mime)?"jpeg":/gif/.test(d.mime)?"gif":"png";ct.add(ext);const mname=`image${mid++}.${ext}`;files.push({name:"ppt/media/"+mname,data:d.bytes});
         const rid="rId"+(rn++);rels.push(REL(rid,"image","../media/"+mname));
-        sp+=`<p:pic><p:nvPicPr><p:cNvPr id="${nid}" name="${nm}" descr="${X(e.alt||e.pic&&e.label||"")}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(e.fit||e)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`}
+        sp+=`<p:pic><p:nvPicPr><p:cNvPr id="${nid}" name="${nm}" descr="${X(e.alt||e.pic&&e.label||"")}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(e.fit||e,e)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`}
       nid++}
     const tr=TR[s.tr]?`<p:transition spd="med">${TR[s.tr]}</p:transition>`:"";
     const xml=`${HDR}<p:sld ${NS}><p:cSld>${bgXml(s.bg||T.bg)}<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${sp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${tr}</p:sld>`;
@@ -82,7 +82,7 @@ async function open(file){
     const bgp=all(sd,"bgPr")[0];if(bgp){const sf=kid(bgp,"solidFill"),gf=kid(bgp,"gradFill");if(sf)s.bg=clr(sf,thm);else if(gf){const st=all(gf,"gs").map(g=>clr(g,thm)).filter(Boolean);if(st.length>=2)s.bg=`linear-gradient(160deg,${st[0]},${st[st.length-1]})`}}
     const trn=all(sd,"transition")[0];if(trn){const t=[...trn.children].map(c=>c.localName).find(n=>["fade","push","zoom","wipe","split","cover"].includes(n));if(t)s.tr=t==="wipe"||t==="split"||t==="cover"?"push":t}
     /* нотатки */const np=Object.values(rels).find(t=>/notesSlide/.test(t));if(np&&z[np]){const nd=P_(T(np));const body=all(nd,"sp").find(x=>{const ph=all(x,"ph")[0];return ph&&ph.getAttribute("type")==="body"});if(body)s.notes=all(body,"p").map(p=>all(p,"t").map(t=>t.textContent).join("")).join("\n").trim()}
-    const box=(el,ph)=>{const x=all(el,"xfrm")[0];if(x&&kid(x,"off")){const o=kid(x,"off"),e=kid(x,"ext");return{x:+o.getAttribute("x")/SW*100,y:+o.getAttribute("y")/SH*100,w:+e.getAttribute("cx")/SW*100,h:+e.getAttribute("cy")/SH*100}}
+    const box=(el,ph)=>{const x=all(el,"xfrm")[0];if(x&&kid(x,"off")){const o=kid(x,"off"),e=kid(x,"ext");const B={x:+o.getAttribute("x")/SW*100,y:+o.getAttribute("y")/SH*100,w:+e.getAttribute("cx")/SW*100,h:+e.getAttribute("cy")/SH*100},rt=+x.getAttribute("rot")||0;if(rt){let d=Math.round(rt/60000)%360;if(d>180)d-=360;B.rot=d}if(x.getAttribute("flipH")==="1")B.mir=true;return B}
       const t=ph&&ph.getAttribute("type");if(t==="title"||t==="ctrTitle")return t==="ctrTitle"?{x:8,y:30,w:84,h:20}:{x:8,y:6,w:84,h:16};if(t==="subTitle")return{x:15,y:54,w:70,h:12};return{x:8,y:26,w:84,h:64}};
     const walk=async(parent)=>{for(const el of [...parent.children]){const n=el.localName;
       if(n==="grpSp"){await walk(el);continue}

@@ -10,7 +10,7 @@
 .ep .eth svg{width:100%;height:auto;display:block;border-radius:4px;pointer-events:none}.ep input{width:100%;margin-top:3px;font:700 12px var(--f-body);border:0;background:transparent;color:var(--ink);text-align:center}
 .ecan{display:flex;align-items:flex-start;justify-content:center;background:repeating-conic-gradient(#0000000a 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:12px;padding:14px;min-width:0;overflow:auto}
 .ecan svg{height:auto;box-shadow:0 2px 14px #0003;touch-action:none;user-select:none}
-.ecan [data-id]{cursor:move}.ecan [data-h]{cursor:nwse-resize}
+.ecan [data-id]{cursor:move}.ecan [data-h]{cursor:nwse-resize}.ecan [data-rh]{cursor:grab}
 .eside{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto}
 .eprops,.elayers{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13.5px}
 .eprops h4,.elayers h4{margin:0 0 6px;font:800 14px var(--f-body)}

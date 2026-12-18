@@ -126,7 +126,7 @@ function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour k-skr" id="kSkrB" title="Моя скриня: взяти, покласти, зберегти на пристрій" aria-label="Моя скриня">🎒</button><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
@@ -155,7 +155,16 @@ function build(){
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
   $("#kTourB").onclick=()=>tour(false);
+  $("#kSkrB").onclick=skrMenu;
 }
+/* 🎒 Моя скриня (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження скрині на пристрій.
+   Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
+function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/skrynia.js";s.onload=res;s.onerror=rej;document.head.append(s)})}
+function autoCanvas(){let best=null,ba=0;document.querySelectorAll("#app canvas").forEach(c=>{const r=c.getBoundingClientRect(),a=r.width*r.height;if(a<30000||c.width*c.height<30000)return;let ok=false;try{ok=!!c.getContext("2d")}catch(e){}if(ok&&a>ba){best=c;ba=a}});return best}
+function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};let put=cf.put||(autoCanvas()?autoCanvas:null);
+  const safePut=put&&(()=>{const c=put();if(!c)return null;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c});
+  SKR.menu({env:C.id,title:C.title,put:safePut,putKinds:cf.putKinds,putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+
 /* 🧭 Екскурсія середовищем (site/tour.js, Driver.js): один раз на всі середовища, після вибору набору */
 function tour(auto){if(document.documentElement.classList.contains("k-embed"))return;
   const go=()=>{if(!window.IHTOUR)return;const dl=document.getElementById("kSets");if(auto&&dl&&dl.open){dl.addEventListener("close",()=>setTimeout(()=>tour(true),300),{once:true});return}

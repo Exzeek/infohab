@@ -119,6 +119,17 @@ const wheels=[];
  [-.42,.42].forEach(x=>{ const arm=new THREE.Mesh(new THREE.BoxGeometry(.04,.05,.72),mm("#868e96")); arm.position.set(x*.92,.36,0); roverBody.add(arm); });
  const sh=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshBasicMaterial({color:"#000",transparent:true,opacity:.18,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.y=.19; rover.add(sh);
 }
+/* 🧑‍🚀 пілот зі Скрині: герой, якого учень намалював у Барвинці, їде на ровері (site/skrynia.js) */
+const pilot=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.05})); pilot.visible=false; pilot.position.set(0,1.22,.12); roverBody.add(pilot);
+let pilotName="", pilotURL=null;
+function setPilot(blob,name){ if(pilotURL){ URL.revokeObjectURL(pilotURL); pilotURL=null; } if(!blob){ pilot.visible=false; pilotName=""; updPilot(); return; }
+ pilotURL=URL.createObjectURL(blob); new THREE.TextureLoader().load(pilotURL,t=>{ t.colorSpace=THREE.SRGBColorSpace; if(pilot.material.map) pilot.material.map.dispose(); pilot.material.map=t; pilot.material.needsUpdate=true;
+  const a=(t.image.width||1)/(t.image.height||1), h=.78; pilot.scale.set(h*Math.min(Math.max(a,.45),1.7),h,1); pilot.position.y=.86+h/2; pilot.visible=true; pilotName=name||""; updPilot(); }); }
+function updPilot(){ const b=$("#pilb"); if(!b) return; b.textContent=pilotName?"🧑‍🚀 "+(pilotName.length>12?pilotName.slice(0,11)+"…":pilotName):"🧑‍🚀 Пілот"; b.title=pilotName?"Пілот: "+pilotName+". Натисни, щоб змінити":"Взяти свого героя зі Скрині пілотом ровера"; }
+function loadPilot(){ const id=ls.get("kos-pilot",null); if(!id||!window.SKR){ updPilot(); return; } SKR.get(id).then(r=>{ if(r&&r.blob) setPilot(r.blob,r.name); else { ls.set("kos-pilot",null); updPilot(); } },()=>updPilot()); }
+function pickPilot(){ if(running) return; if(!window.SKR){ toast("Скриня не відкрилась — онови сторінку"); return; }
+ SKR.pick({kinds:["hero"],title:"🧑‍🚀 Хто поведе марсохід?"}).then(r=>{ if(!r) return; ls.set("kos-pilot",r.id); setPilot(r.blob,r.name); toast(`🧑‍🚀 ${r.name} — тепер пілот марсохода!`); SFX.gem(); });
+ setTimeout(()=>{ const d=document.querySelector("dialog.skr-dlg"); if(!d||d.querySelector("[data-nopil]")) return; const p=document.createElement("p"); p.className="skr-note"; p.innerHTML=pilotName?'<button class="skr-b" data-nopil type="button">🚫 Без пілота</button>':'Немає героя? Намалюй його в <a href="/barvynka/" target="_blank" rel="noopener">Барвинці</a> і натисни «🎒 У скриню».'; d.querySelector(".skr-in").append(p); const nb=p.querySelector("[data-nopil]"); if(nb) nb.onclick=()=>{ ls.set("kos-pilot",null); setPilot(null); d.querySelector("[data-x]").click(); toast("Марсохід їде без пілота"); }; },30); }
 const marker = new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,40),new THREE.MeshBasicMaterial({color:"#ffd43b"})); marker.rotation.x=Math.PI/2; marker.visible=false; scene.add(marker);
 const hoverM = new THREE.Mesh(new THREE.PlaneGeometry(S*.9,S*.9),new THREE.MeshBasicMaterial({color:"#fff",transparent:true,opacity:.25,depthWrite:false})); hoverM.rotation.x=-Math.PI/2; hoverM.visible=false; scene.add(hoverM);
 
@@ -574,6 +585,7 @@ $("#spd").onclick=()=>{ spd=spd===1?2.2:1; $("#spd").textContent=spd===1?"🐢":
 $("#clr").onclick=()=>{ if(running||!prog.length) return; if(!confirm("Очистити всю програму?")) return; prog=[]; cursor=null; renderScript(); };
 $("#hint").onclick=hint;
 $("#lvb").onclick=()=>{ if(!running) openMap(); };
+$("#pilb").onclick=pickPilot; loadPilot(); if(window.SKR&&SKR.onNew) SKR.onNew(d=>{ if(d.kind==="hero"&&!pilotName) toast(`🎒 У скриню прилетів герой «${d.name}». Натисни 🧑‍🚀, щоб посадити його в марсохід`,3800); });
 const snd=$("#snd"); const updSnd=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; updSnd();
 snd.onclick=()=>{ soundOn=!soundOn; ls.set("kos-sound",soundOn); updSnd(); if(soundOn){ ac()?.resume?.(); SFX.gem(); } };
 const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };

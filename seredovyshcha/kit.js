@@ -161,9 +161,11 @@ function build(){
    Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
 function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/skrynia.js";s.onload=res;s.onerror=rej;document.head.append(s)})}
 function autoCanvas(){let best=null,ba=0;document.querySelectorAll("#app canvas").forEach(c=>{const r=c.getBoundingClientRect(),a=r.width*r.height;if(a<30000||c.width*c.height<30000)return;let ok=false;try{ok=!!c.getContext("2d")}catch(e){}if(ok&&a>ba){best=c;ba=a}});return best}
-function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};let put=cf.put||(autoCanvas()?autoCanvas:null);
-  const safePut=put&&(()=>{const c=put();if(!c)return null;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c});
-  SKR.menu({env:C.id,title:C.title,put:safePut,putKinds:cf.putKinds,putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
+/* редактори на ed.js (ДизайнЛаб, ВекторЛаб): поточна сторінка як зображення */
+function edPut(){const E=window.ED;if(!E||!E.page||!E.pageSVG)return null;const p=E.page();if(!p||!p.objs||!p.objs.length)return null;return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(E.pageSVG(p))}
+function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{},ed=!!(window.ED&&window.ED.pageSVG);let put=cf.put||(ed?edPut:autoCanvas()?autoCanvas:null);
+  const safePut=put&&(()=>{const c=put();if(!c)return null;if(typeof c==="string")return c;try{c.toDataURL("image/png")}catch(e){toast("Цей малюнок не можна зберегти: у ньому чужа картинка з інтернету");return null}return c});
+  SKR.menu({env:C.id,title:C.title,put:safePut,putKinds:cf.putKinds||(ed?["poster","bg","item","hero"]:null),putName:cf.putName,take:cf.take})},()=>toast("Скриня не відкрилась — онови сторінку"))}
 
 /* 🧭 Екскурсія середовищем (site/tour.js, Driver.js): один раз на всі середовища, після вибору набору */
 function tour(auto){if(document.documentElement.classList.contains("k-embed"))return;

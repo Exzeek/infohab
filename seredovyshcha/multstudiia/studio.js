@@ -11,7 +11,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},ufo:{e:"🛸",n:"НЛО"},alien:{e:"👽",n:"Прибулець"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
 const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},kosmosB:{e:"🪐",n:"Космос із Барвинки",img:"fony/kosmos.jpg"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
 /* свої фони учня зі 🎒 скрині: D.myBgs=[{id,name,img(JPEG dataURL)}] → BGS["my"+id] */
-function regMyBgs(){for(const k in BGS)if(k.startsWith("my"))delete BGS[k];((typeof D!=="undefined"&&D&&D.myBgs)||[]).forEach(b=>{BGS["my"+b.id]={e:"🖼️",n:b.name,img:b.img}})}
+function regMyBgs(){for(const k in BGS)if(k.startsWith("my"))delete BGS[k];((typeof D!=="undefined"&&D&&D.myBgs)||[]).forEach(b=>{BGS["my"+b.id]={e:"🖼️",n:b.name,img:b.img,layers:b.layers}})}
 const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
 const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},disco:{e:"🪩",n:"Диско 80-х"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
 const ACT={
@@ -57,7 +57,9 @@ const ACT={
  meet:{c:"co",e:"🤝",n:"Коли зустріне героя",d:0}
 };
 let D,L,sel=0,mode="dir",playing=null,recording=null,curFrame=-1;
-function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,heroes:[],sounds:[],actors:[],frames:[],fps:6,nid:1,vol:{m:50,v:100},onion:28}}
+/* 🌳 рухомі предмети фону: PROPS — дерева, хмари, ялинки… поточного фону; D.props[фон][номер]={x,y,z,r,s,m,h}; PV — предмети кадру під час програвання */
+let PROPS=[],propSel=-1,PV=null,helperOff=0,FLAT=null;
+function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,heroes:[],sounds:[],actors:[],frames:[],props:{},fps:6,nid:1,vol:{m:50,v:100},onion:28}}
 function freshL(){return{played:0,runs:[],framesPlayed:[],recorded:0,recMeta:null,heroMade:0,bgs:{},cams:{},kinds:{},onionUsed:0,delFrame:0,spd:{},allPlayed:0,copyFrame:0,undo:0,onionOp:0,vol:0}}
 const save=(()=>{let t;return()=>{hist();clearTimeout(t);t=setTimeout(()=>{try{scSync();KIT.store({D,L})}catch(e){}},250)}})();
 function touch(){try{KIT.touch()}catch(e){}}
@@ -282,7 +284,8 @@ function gifts(g,list){list.forEach(([c1,c2,x,z,s,r])=>{const b=new THREE.Group(
 function cloud(x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);const m=mat("#ffffff",{roughness:1});[[0,0,0,.8],[.8,-.1,0,.6],[-.8,-.15,0,.55],[.3,.35,0,.55]].forEach(p=>g.add(mesh(G.sph,m,[p[0],p[1],p[2]],p[3])));return g}
 let shownBg=null;function useBg(k){k=BGS[k]?k:"stage";if(k!==shownBg){shownBg=k;setBg(k)}}
 function useCam(k,cut){const c=CAMS[k];if(c){camT.p.set(...c.p);camT.l.set(...c.l);if(cut){camera.position.copy(camT.p);camL.copy(camT.l)}}}
-function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];const g=bgGroup=new THREE.Group();scene.add(g);scene.fog=null;
+function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];PROPS=[];propSel=-1;FLAT=null;propUI();const g=bgGroup=new THREE.Group();scene.add(g);scene.fog=null;
+ if(BGS[k]&&BGS[k].img&&BGS[k].layers&&BGS[k].layers.length){scene.background=skyTex("#e9ecef","#ced4da");flatSetup(k);propUI();return}
  if(BGS[k]&&BGS[k].img){const C=setBg.tex||(setBg.tex={}),src=BGS[k].img;if(C[k]&&C[k].src===src){scene.background=C[k].t;return}scene.background=skyTex("#e9ecef","#ced4da");new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;C[k]={src,t};if(shownBg===k)scene.background=t});return}
  if(k==="stage"){scene.background=skyTex("#2b1a4a","#7b2f5a");g.add(ground(6.4,"#b07a4f"));
   const cur=mat("#c92a2a",{roughness:.85});for(let i=0;i<14;i++){const a=-1.25+i*.19;g.add(mesh(G.cyl,cur,[Math.sin(a)*8.5,4,-Math.cos(a)*8.5+1],[.45,9,.45]))}
@@ -365,7 +368,7 @@ function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];const g=bgGroup=ne
   const ch=new THREE.Group();ch.position.set(5.6,0,-3);ch.rotation.y=-.6;const cm=mat("#2f9e44",{roughness:.9});ch.add(mesh(G.box,cm,[0,.55,0],[1.6,.5,1.3]),mesh(G.box,cm,[0,1.3,-.55],[1.6,1.3,.3]),mesh(G.box,cm,[-.75,.95,0],[.25,.5,1.3]),mesh(G.box,cm,[.75,.95,0],[.25,.5,1.3]),mesh(G.box,mat("#ffd43b"),[0,.88,.1],[.6,.15,.5]));g.add(ch);
   const clk=new THREE.Group();clk.position.set(6.2,4.6,-6);clk.add(mesh(G.cyl,mat("#ffd43b",{metalness:.4,roughness:.3}),[0,0,0],[.7,.1,.7],[Math.PI/2,0,0]),mesh(G.cyl,mat("#ffffff"),[0,0,.06],[.6,.02,.6],[Math.PI/2,0,0]),mesh(G.box,mat("#1b1e28"),[0,.2,.09],[.05,.42,.02]),mesh(G.box,mat("#1b1e28"),[.03,.12,.1],[.04,.28,.02],[0,0,-.1]));g.add(clk);
   const amb=new THREE.PointLight("#ffd8a8",3,14);amb.position.set(0,5,2);g.add(amb);}
- g.traverse(o=>{if(o.isMesh)o.userData.bg=1});
+ g.traverse(o=>{if(o.isMesh)o.userData.bg=1});PROPS=propScan(g);propUI();
 }
 
 /* ---------- актори ---------- */
@@ -594,7 +597,7 @@ function camRecEnd(){if(!camRec)return;const P=camRec.pts;camRec=null;if(P.lengt
 function camUI(){const b=$("#bCamRec"),x=$("#bCamDel");if(!b)return;b.textContent=camRec?"⏹ Зупинити запис камери":(D.camPath?"🎥 Перезаписати рух камери":"🎥 Записати рух камери");b.classList.toggle("on",!!camRec);x.style.display=!D.camPath||camRec?"none":""}
 function render(){if(!D){requestAnimationFrame(render);return}const t=(performance.now()-clock0)/1000;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;if(camRec){if(el-camRec.last>=.1){camRec.last=el;camRec.pts.push([+el.toFixed(2),...camT.p.toArray().map(v=>+v.toFixed(3)),...camT.l.toArray().map(v=>+v.toFixed(3))])}}else if(D.camPath&&!orb)camPathAt(el)}
- stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));
+ stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));propsTick();
  const says=[];let ph=null;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
   D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;const r=poseAt(a,playing.plans[a.id],el,t);o.s=r.st;if(r.st.say)says.push([o,r.st.say]);});
@@ -605,7 +608,8 @@ function render(){if(!D){requestAnimationFrame(render);return}const t=(performan
   /* калька попереднього кадру */
   const showG=mode==="fr"&&!playing&&$("#onion").checked&&curFrame>0&&D.frames[curFrame-1];o.G.root.visible=!!showG;if(showG){const fs=D.frames[curFrame-1].a[a.id];if(fs){apply(o.G,Object.assign(stateOf(a),fs),t)}else o.G.root.visible=false}});
  const sa=D.actors[sel],so=sa&&ACTORS.get(sa.id);selRing.visible=!!so&&!playing&&!recording;if(so){selRing.position.set(so.s.x,.03,so.s.z);selRing.scale.setScalar(so.s.scale);selRing.material.opacity=.6+Math.sin(t*5)*.3}
- renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0,W,H);
+ {const pc=PROPS[propSel];propBox.visible=!!pc&&!pc.flat&&pc.visible&&!playing&&!(recording&&!recording.done)&&performance.now()>helperOff;if(propBox.visible)propBox.box.setFromObject(pc)}
+ renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0,W,H);flatSel();
  says.forEach(([o,txt])=>{const hp=new THREE.Vector3();(o.P.head||o.P.root).getWorldPosition(hp);hp.y+=.75*o.s.scale;const s=screenOf(hp);if(s.vis)bubble(s.x,s.y,txt)});
  if(mode==="fr"&&!playing&&!recording&&curFrame>=0){octx.save();octx.fillStyle="rgba(0,0,0,.55)";rr(W-190,18,170,46,23);octx.fill();octx.fillStyle="#fff";octx.font="800 24px Nunito, sans-serif";octx.textAlign="center";octx.textBaseline="middle";octx.fillText("кадр "+(curFrame+1)+" / "+D.frames.length,W-105,41);octx.restore()}
  if(overlay)overlay();
@@ -683,10 +687,10 @@ function drawPad(){const B=[["","⬆️","up"],["↺","",""],["","",""]];const P
  $$("#pad [data-m]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Додай героя ＋");return}touch();const m=x.dataset.m,st=.5;
   if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl")a.rot+=Math.PI/4;if(m==="rr")a.rot-=Math.PI/4;if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
   a.x=clamp(a.x,-BOUND.x,BOUND.x);a.z=clamp(a.z,-BOUND.z,BOUND.z);if(a.kind==="ball"&&(m==="l"||m==="r"))a.spinX=(a.spinX||0)+(m==="r"?.9:-.9);liveEdit();const o=ACTORS.get(a.id);o.s.spinX=a.spinX||0;save()})}
-function frameState(){const f={a:{},bg:D.bg,cam:D.cam};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0};if(a.cel)f.a[a.id].cel=a.cel});return f}
+function frameState(){const f={a:{},bg:D.bg,cam:D.cam,p:JSON.parse(JSON.stringify((D.props||{})[D.bg]||{}))};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0};if(a.cel)f.a[a.id].cel=a.cel});return f}
 const THUMBS=[];
 function thumb(i){const c=document.createElement("canvas");c.width=224;c.height=126;c.getContext("2d").drawImage(out,0,0,224,126);THUMBS[i]=c.toDataURL("image/jpeg",.7)}
-function shot(){pickedFrame=false;if(!D.actors.length){KIT.toast("Додай героя на сцену");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
+function shot(){pickedFrame=false;helperOff=performance.now()+400;if(!D.actors.length){KIT.toast("Додай героя на сцену");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
  const i=curFrame>=0&&curFrame<D.frames.length-1?curFrame+1:D.frames.length;celStep(i);D.frames.splice(i,0,frameState());THUMBS.splice(i,0,null);curFrame=i;
  if($("#onion").checked&&i>0)L.onionUsed=1;sfx("ding");flash();setTimeout(()=>{thumb(i);drawFilm()},60);save();chk();hud()}
 /* у кожному новому кадрі герой із кадрів переходить на наступну фазу руху */
@@ -716,12 +720,12 @@ async function cutCels(blob,n){const im=await new Promise((ok,no)=>{const i=new 
   let u=q.toDataURL("image/webp",.86);if(!u.startsWith("data:image/webp"))u=q.toDataURL("image/png");out.push(u)}
  return out}
 function flash(){const s=$("#screen");s.animate([{filter:"brightness(2)"},{filter:"none"}],{duration:220})}
-function showFrame(i,fromPlay){curFrame=i;const f=D.frames[i];if(!f)return;useBg(f.bg||D.bg);if(f.cam&&(fromPlay||f.cam!==D.cam))useCam(f.cam,fromPlay);if(!fromPlay){D.bg=f.bg||D.bg;D.cam=f.cam||D.cam;hud()}D.actors.forEach(a=>{const o=ACTORS.get(a.id),fs=f.a[a.id];if(!o)return;if(fs){Object.assign(o.s,stateOf(a),fs);o.P.root.visible=true}else o.P.root.visible=false;
+function showFrame(i,fromPlay){curFrame=i;const f=D.frames[i];if(!f)return;useBg(f.bg||D.bg);if(fromPlay)PV=f.p||null;else{PV=null;if(f.p){D.props=D.props||{};D.props[f.bg||D.bg]=JSON.parse(JSON.stringify(f.p))}}if(f.cam&&(fromPlay||f.cam!==D.cam))useCam(f.cam,fromPlay);if(!fromPlay){D.bg=f.bg||D.bg;D.cam=f.cam||D.cam;hud()}D.actors.forEach(a=>{const o=ACTORS.get(a.id),fs=f.a[a.id];if(!o)return;if(fs){Object.assign(o.s,stateOf(a),fs);o.P.root.visible=true}else o.P.root.visible=false;
   if(!fromPlay&&fs){Object.assign(a,{x:fs.x,z:fs.z,rot:fs.rot,scale:fs.scale,pose:fs.y>0?"jump":fs.pose,y:fs.y,spinX:fs.spinX,cel:fs.cel|0})}});if(!fromPlay){drawFilm();drawPoses()}}
 function drawFilm(){const f=$("#film");if(!D.frames.length){f.innerHTML='<div class="empty">Тут з\'являться кадри. Постав героїв → 📸 Додати кадр → трохи посунь → ще кадр…</div>';return}
  f.innerHTML=D.frames.map((x,i)=>`<button data-f="${i}" class="${i===curFrame?"on":""}" aria-label="кадр ${i+1}">${THUMBS[i]?`<img src="${THUMBS[i]}" alt="">`:""}<b>${i+1}</b></button>`).join("");
  $$("#film [data-f]").forEach(x=>x.onclick=()=>{if(playing)return;pickedFrame=true;showFrame(+x.dataset.f,false)});const on=$("#film .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});$("#fpsV").textContent=D.fps}
-async function regenThumbs(){for(let i=0;i<D.frames.length;i++){if(THUMBS[i])continue;showFrame(i,true);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));thumb(i)}if(curFrame>=0&&D.frames[curFrame])showFrame(curFrame,true);else useBg(D.bg);drawFilm()}
+async function regenThumbs(){helperOff=performance.now()+1e9;for(let i=0;i<D.frames.length;i++){if(THUMBS[i])continue;showFrame(i,true);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));thumb(i)}if(curFrame>=0&&D.frames[curFrame])showFrame(curFrame,true);else useBg(D.bg);PV=null;helperOff=0;drawFilm()}
 function playFrames(loops){if(D.frames.length<2){KIT.toast("Потрібно хоча б 2 кадри");return 0}touch();ac();stopPlay(false);playing={kind:"fr",t0:performance.now(),loops:loops||2};musicStart();hint("▶ Кадри біжать зі швидкістю "+D.fps+" кадр/с");return D.frames.length/D.fps*(loops||2)}
 
 /* перетягування на сцені */
@@ -741,9 +745,61 @@ const ptrUp=e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch=0;if(!PTR.size){orb=
 out.addEventListener("pointerup",ptrUp);out.addEventListener("pointercancel",ptrUp);
 out.addEventListener("pointerdown",e=>{if(PTR.size>1)return;if(playing||recording){orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move";return}ray.setFromCamera(ndc(e),camera);let hit=-1,best=1e9;
  D.actors.forEach((a,i)=>{const o=ACTORS.get(a.id);if(!o)return;const h=ray.intersectObject(o.P.root,true).filter(x=>x.object!==o.P.shadow);if(h.length&&h[0].distance<best){best=h[0].distance;hit=i}});
- if(hit>=0){sel=hit;drawActors();drawScript();drawPoses();drag={i:hit};out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}else{orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move"}});
-out.addEventListener("pointermove",e=>{if(!drag)return;ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){const a=D.actors[drag.i];a.x=clamp(p.x,-BOUND.x,BOUND.x);a.z=clamp(p.z,-BOUND.z,BOUND.z);liveEdit();drag.moved=1}});
+ if(hit>=0){if(propSel>=0){propSel=-1;propUI()}sel=hit;drawActors();drawScript();drawPoses();drag={i:hit};out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}
+ else{const pi=D.lockBg?-1:propPick(e);if(pi>=0){propGrab(pi,e);out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}else{orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move"}}});
+out.addEventListener("pointermove",e=>{if(!drag)return;if(drag.prop!=null){propMove(e);return}ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){const a=D.actors[drag.i];a.x=clamp(p.x,-BOUND.x,BOUND.x);a.z=clamp(p.z,-BOUND.z,BOUND.z);liveEdit();drag.moved=1}});
 out.addEventListener("pointerup",()=>{if(drag&&drag.moved){touch();save()}drag=null;out.style.cursor=""});
+/* ---------- 🌳 предмети фону: брати, тягнути, крутити, міняти розмір ---------- */
+/* предметом фону стає окрема річ сцени: не земля, не небо, не плоска розмітка, не дрібна квітка */
+function propScan(g){const R=[];g.updateMatrixWorld(true);const sz=new THREE.Vector3();g.children.forEach((c,i)=>{if(c.isPoints||c.isLight)return;const b=new THREE.Box3().setFromObject(c);if(b.isEmpty())return;b.getSize(sz);const hx=Math.max(sz.x,sz.z),hn=Math.min(sz.x,sz.z);
+ if(hx>10||sz.y<.15||hn<.1||Math.max(sz.x,sz.y,sz.z)<.3)return;c.userData.pp={i,p:c.position.toArray(),r:c.rotation.y,s:c.scale.toArray(),sky:b.min.y>1.5};R.push(c)});return R.slice(0,20)}
+const propBox=new THREE.Box3Helper(new THREE.Box3(),0xffd43b);propBox.visible=false;scene.add(propBox);
+function propState(){return(PV||(D&&D.props||{})[shownBg])||{}}
+function propsTick(){if(!PROPS.length||!D)return;if(FLAT){flatDraw();return}const st=propState();PROPS.forEach(c=>{const b=c.userData.pp,o=st[b.i];
+ if(o){c.position.set(o.x,o.y,o.z);c.rotation.y=b.r+(o.r||0);const k=o.s||1;c.scale.set(b.s[0]*k*(o.m?-1:1),b.s[1]*k,b.s[2]*k);c.visible=!o.h;c.userData.ov=1}
+ else if(c.userData.ov){c.position.fromArray(b.p);c.rotation.y=b.r;c.scale.fromArray(b.s);c.visible=true;c.userData.ov=0}})}
+function propEnt(i){const c=PROPS[i],b=c.userData.pp;D.props=D.props||{};const m=D.props[shownBg]||(D.props[shownBg]={});if(c.flat)return m[b.i]||(m[b.i]={x:b.l.x,y:b.l.y,r:0,s:1,m:0,h:0});return m[b.i]||(m[b.i]={x:c.position.x,y:c.position.y,z:c.position.z,r:0,s:1,m:0,h:0})}
+/* дотик: спершу сам предмет, а якщо не влучили — найближчий предмет у колі 34 px (дрібні предмети легше взяти пальцем) */
+function propPick(e){if(!PROPS.length)return-1;if(FLAT)return flatPick(e);ray.setFromCamera(ndc(e),camera);let hit=-1,best=1e9;
+ PROPS.forEach((c,i)=>{if(!c.visible)return;const h=ray.intersectObject(c,true);if(h.length&&h[0].distance<best){best=h[0].distance;hit=i}});if(hit>=0)return hit;
+ const r=out.getBoundingClientRect(),v=new THREE.Vector3();best=34;PROPS.forEach((c,i)=>{if(!c.visible)return;new THREE.Box3().setFromObject(c).getCenter(v);v.project(camera);if(v.z>1)return;const d=Math.hypot((v.x+1)/2*r.width-(e.clientX-r.left),(1-v.y)/2*r.height-(e.clientY-r.top));if(d<best){best=d;hit=i}});return hit}
+function propGrab(i,e){propSel=i;if(FLAT){const r=out.getBoundingClientRect(),o=propEnt(i);drag={prop:i,flat:1,ox:o.x-(e.clientX-r.left)/r.width,oy:o.y-(e.clientY-r.top)/r.height};propUI();if(!L.propHint){L.propHint=1;hint("🧩 Тягни наліпку фону. Під сценою: поворот, розмір, дзеркало, сховати.")}return}const c=PROPS[i],sky=c.userData.pp.sky,n=sky?camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize():new THREE.Vector3(0,1,0);
+ if(sky&&n.lengthSq()<.5)n.set(0,0,1);const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,c.position);ray.setFromCamera(ndc(e),camera);const p0=new THREE.Vector3();const off=ray.ray.intersectPlane(pl,p0)?c.position.clone().sub(p0):new THREE.Vector3();
+ drag={prop:i,pl,off};propUI();if(!L.propHint){L.propHint=1;hint("🌳 Тягни предмет фону. Під сценою: поворот, розмір, дзеркало, сховати.")}}
+function propMove(e){if(drag.flat){const r=out.getBoundingClientRect(),o=propEnt(drag.prop);o.x=clamp((e.clientX-r.left)/r.width+drag.ox,0,1);o.y=clamp((e.clientY-r.top)/r.height+drag.oy,0,1);drag.moved=1;return}ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(drag.pl,p))return;p.add(drag.off);const c=PROPS[drag.prop];if(!c)return;const o=propEnt(drag.prop);
+ o.x=clamp(p.x,-16,16);o.z=clamp(p.z,-22,12);if(c.userData.pp.sky)o.y=clamp(p.y,.5,18);drag.moved=1;if(!L.propMoved){L.propMoved=1}}
+/* 🧩 фон із шарами (Барвинка → скриня): малюнок і наліпки окремо; наліпки малюємо поверх фону в одне полотно-текстуру, їх можна тягнути */
+function flatLd(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function flatSetup(k){const B=BGS[k],F=FLAT={k,ims:[],base:null,c:document.createElement("canvas"),sig:"",tex:null};PROPS=B.layers.slice(0,12).map((l,i)=>({flat:1,visible:true,userData:{pp:{i,l}}}));
+ Promise.all([flatLd(B.img),...PROPS.map(p=>flatLd(p.userData.pp.l.img))]).then(a=>{if(FLAT!==F||!a[0])return;F.base=a[0];F.ims=a.slice(1);const w=Math.min(1280,F.base.naturalWidth||1280);F.c.width=w;F.c.height=Math.max(1,Math.round(w*(F.base.naturalHeight||9)/(F.base.naturalWidth||16)));
+  F.tex=new THREE.CanvasTexture(F.c);F.tex.colorSpace=THREE.SRGBColorSpace;flatDraw();if(shownBg===k)scene.background=F.tex})}
+function flatGeo(p,st){const l=p.userData.pp.l,o=st[p.userData.pp.i]||{},s=o.s||1;return{x:o.x??l.x,y:o.y??l.y,w:l.w*s,h:l.h*s,a:(l.r||0)-(o.r||0),fx:(l.f?-1:1)*(o.m?-1:1),h0:!!o.h}}
+function flatDraw(){const F=FLAT;if(!F||!F.base||!F.tex)return;const st=propState(),sig=JSON.stringify(st);if(sig===F.sig)return;F.sig=sig;const c=F.c,x=c.getContext("2d"),cw=c.width,ch=c.height;x.drawImage(F.base,0,0,cw,ch);
+ PROPS.forEach(p=>{const g=flatGeo(p,st),im=F.ims[p.userData.pp.i];p.visible=!g.h0;if(!im||g.h0)return;x.save();x.translate(g.x*cw,g.y*ch);x.rotate(g.a);x.scale(g.fx,1);x.drawImage(im,-g.w*cw/2,-g.h*ch/2,g.w*cw,g.h*ch);x.restore()});F.tex.needsUpdate=true}
+/* дотик по наліпці: зверху вниз, з запасом 34 px навколо */
+function flatPick(e){const F=FLAT;if(!F||!F.base)return-1;const r=out.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,st=propState(),cw=F.c.width,ch=F.c.height,pad=34*cw/r.width;
+ for(let i=PROPS.length-1;i>=0;i--){const g=flatGeo(PROPS[i],st);if(g.h0)continue;const dx=(u-g.x)*cw,dy=(v-g.y)*ch,c=Math.cos(-g.a),s=Math.sin(-g.a),lx=dx*c-dy*s,ly=dx*s+dy*c;if(Math.abs(lx)<=g.w*cw/2+pad&&Math.abs(ly)<=g.h*ch/2+pad)return i}return-1}
+/* жовта рамка вибраної наліпки (не потрапляє в запис мультика) */
+function flatSel(){if(!FLAT||propSel<0||!PROPS[propSel]||playing||(recording&&!recording.done)||performance.now()<=helperOff)return;const g=flatGeo(PROPS[propSel],propState());if(g.h0)return;
+ octx.save();octx.translate(g.x*W,g.y*H);octx.rotate(g.a);octx.strokeStyle="#ffd43b";octx.lineWidth=4;octx.setLineDash([12,8]);octx.strokeRect(-g.w*W/2-6,-g.h*H/2-6,g.w*W+12,g.h*H+12);octx.restore()}
+function propHidden(){const st=(D&&D.props||{})[shownBg]||{};return PROPS.filter(c=>(st[c.userData.pp.i]||{}).h).length}
+function propUI(){const lb=$("#bLockBg");if(lb){lb.hidden=!PROPS.length;lb.textContent=D&&D.lockBg?"🔓 Відкріпити фон":"🔒 Закріпити фон";lb.setAttribute("aria-pressed",String(!!(D&&D.lockBg)))}
+ const bar=$("#propBar");if(!bar)return;const nh=PROPS.length?propHidden():0;if(propSel<0||!PROPS[propSel]){bar.hidden=!nh;bar.innerHTML=nh?`<span class="note">🙈 Сховано предметів фону: ${nh}</span><button class="tb" id="pShow">👁 Показати всі</button>`:"";if(nh)$("#pShow").onclick=propShowAll;return}
+ const o=((D.props||{})[shownBg]||{})[PROPS[propSel].userData.pp.i]||{r:0,s:1},deg=Math.round(((((o.r||0)*180/Math.PI)%360)+360)%360);
+ bar.hidden=false;bar.innerHTML=`<b>${FLAT?"🧩 Наліпка фону":"🌳 Предмет фону"}</b><button class="tb" data-pr="rl" title="Повернути на 15°" aria-label="Повернути ліворуч">⟲</button><button class="tb" data-pr="rr" title="Повернути на 15°" aria-label="Повернути праворуч">⟳</button>
+ <label title="Поворот на 360°">🔄 <input type="range" id="pRot" min="0" max="359" step="1" value="${deg}"> <b id="pRotV">${deg}°</b></label>
+ <button class="tb" data-pr="sm" aria-label="Менше">➖</button><label title="Розмір">📏 <input type="range" id="pSize" min="30" max="250" step="5" value="${Math.round((o.s||1)*100)}"> <b id="pSizeV">${Math.round((o.s||1)*100)}%</b></label><button class="tb" data-pr="bg" aria-label="Більше">➕</button>
+ <button class="tb" data-pr="mi" title="Дзеркально">↔️ Дзеркало</button><button class="tb" data-pr="hd">🙈 Сховати</button><button class="tb" data-pr="rs">↺ На місце</button>${nh?`<button class="tb" id="pShow">👁 Сховані: ${nh}</button>`:""}<button class="tb play" data-pr="ok">✓ Готово</button>`;
+ bar.querySelectorAll("[data-pr]").forEach(x=>x.onclick=()=>propAct(x.dataset.pr));if(nh)$("#pShow").onclick=propShowAll;
+ $("#pRot").oninput=e=>{const o=propEnt(propSel);o.r=+e.target.value*Math.PI/180;$("#pRotV").textContent=e.target.value+"°";touch();save()};
+ $("#pSize").oninput=e=>{const o=propEnt(propSel);o.s=+e.target.value/100;$("#pSizeV").textContent=e.target.value+"%";touch();save()}}
+function propAct(k){if(propSel<0||!PROPS[propSel])return;if(k==="ok"){propSel=-1;propUI();return}touch();
+ if(k==="rs"){const m=(D.props||{})[shownBg];if(m)delete m[PROPS[propSel].userData.pp.i];save();propUI();KIT.toast("↺ Предмет на своєму місці");return}
+ const o=propEnt(propSel);if(k==="rl")o.r=(o.r||0)+Math.PI/12;if(k==="rr")o.r=(o.r||0)-Math.PI/12;if(k==="sm")o.s=clamp((o.s||1)-.1,.3,2.5);if(k==="bg")o.s=clamp((o.s||1)+.1,.3,2.5);if(k==="mi")o.m=o.m?0:1;
+ if(k==="hd"){o.h=1;propSel=-1;KIT.toast("🙈 Предмет сховано. Повернути — «👁 Показати всі» під сценою")}save();propUI()}
+function propShowAll(){const m=(D.props||{})[shownBg];if(!m)return;touch();Object.values(m).forEach(o=>o.h=0);save();propUI();KIT.toast("👁 Усі предмети фону знову на сцені")}
+$("#bLockBg").onclick=()=>{touch();D.lockBg=!D.lockBg;if(D.lockBg){propSel=-1}save();propUI();KIT.toast(D.lockBg?"🔒 Фон закріплено: дерева й хмари не зрушать випадково":"🔓 Предмети фону знову можна брати й тягнути")};
+
 
 /* діалоги */
 let dlgOff=null;function dlg(t,html,init,off){if(dlgOff){const f=dlgOff;dlgOff=null;f()}dlgOff=off||null;$("#dlgT").textContent=t;$("#dlgB").innerHTML=html;const d=$("#dlg");if(!d.open)d.showModal();if(init)init($("#dlgB"))}
@@ -762,8 +818,8 @@ async function pickBg(){if(!window.SKR){KIT.toast("Скриня ще заван�
  const r=await SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон або постер зі скрині"});if(!r)return;D.myBgs=D.myBgs||[];
  let b=D.myBgs.find(x=>x.skr===r.id);
  if(!b){if(D.myBgs.length>=3){const old=D.myBgs.find(x=>!bgUsed("my"+x.id));if(!old){KIT.toast("У мультику вже 3 свої фони — заміни один у сценах");return}D.myBgs=D.myBgs.filter(x=>x!==old)}
-  b={id:D.nid++,name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await skrUrl(r,1024)};D.myBgs.push(b);regMyBgs()}
- shownBg=null;applyBg("my"+b.id);KIT.toast("🖼️ Фон «"+b.name+"» на сцені!")}
+  b={id:D.nid++,name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await skrUrl(Array.isArray(r.layers)&&r.layers.length&&r.base?{blob:await (await fetch(r.base)).blob()}:r,1024)};if(Array.isArray(r.layers)&&r.layers.length)b.layers=r.layers.slice(0,12).filter(l=>l&&typeof l.img==="string"&&l.img.startsWith("data:image/")).map(l=>({img:l.img,x:+l.x||.5,y:+l.y||.5,w:+l.w||.1,h:+l.h||.1,r:+l.r||0,f:l.f?1:0,name:String(l.name||"").slice(0,20)}));if(b.layers&&!b.layers.length)delete b.layers;D.myBgs.push(b);regMyBgs()}
+ shownBg=null;applyBg("my"+b.id);KIT.toast(b.layers?"🖼️ Фон «"+b.name+"» на сцені! Наліпки з Барвинки можна тягнути":"🖼️ Фон «"+b.name+"» на сцені!")}
 /* герой або предмет зі скрині (намальований у Барвинці, Малювалці чи тут) */
 async function pickHero(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
@@ -832,14 +888,14 @@ document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!D
  const z=e.code==="KeyZ",y=e.code==="KeyY";if(!z&&!y)return;e.preventDefault();if(z&&!e.shiftKey)undo();else redo()});
 /* ---------- кілька сцен (режисер) ---------- */
 const SCMAX=6;
-function scSync(){if(D&&D.scenes&&D.scenes[D.sc]){const c=D.scenes[D.sc];c.bg=D.bg;c.cam=D.cam;c.actors=D.actors;c.frames=D.frames}}
+function scSync(){if(D&&D.scenes&&D.scenes[D.sc]){const c=D.scenes[D.sc];c.bg=D.bg;c.cam=D.cam;c.actors=D.actors;c.frames=D.frames;c.props=D.props||{}}}
 function scList(){scSync();return D.scenes&&D.scenes.length?D.scenes:[{bg:D.bg,cam:D.cam,actors:D.actors,frames:D.frames}]}
-function scLink(){if(!D.scenes||!D.scenes.length){delete D.scenes;D.sc=0;return}D.sc=clamp(D.sc|0,0,D.scenes.length-1);const c=D.scenes[D.sc];if(!c.actors)c.actors=[];if(!c.frames)c.frames=[];D.actors=c.actors;D.frames=c.frames;D.bg=c.bg||D.bg;D.cam=c.cam||D.cam}
+function scLink(){if(!D.scenes||!D.scenes.length){delete D.scenes;D.sc=0;return}D.sc=clamp(D.sc|0,0,D.scenes.length-1);const c=D.scenes[D.sc];if(!c.actors)c.actors=[];if(!c.frames)c.frames=[];if(!c.props)c.props={};D.actors=c.actors;D.frames=c.frames;D.props=c.props;D.bg=c.bg||D.bg;D.cam=c.cam||D.cam}
 function scGo(i,quiet){scSync();if(!D.scenes||!D.scenes[i]||(i===D.sc&&!quiet))return;D.sc=i;scLink();sel=0;curFrame=-1;THUMBS.length=0;syncActors();useBg(D.bg);useCam(D.cam,true);
  D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(o){o.P.root.visible=true;Object.assign(o.s,stateOf(a))}});drawActors();drawScript();drawPoses();hud();drawScenes();if(!quiet){if(mode==="fr")setMode("fr");save()}}
 function scAdd(){if(D.scenes&&D.scenes.length>=SCMAX){KIT.toast("Максимум "+SCMAX+" сцен в одному мультику");return}stopPlay(false);touch();
- if(!D.scenes||!D.scenes.length){D.scenes=[{bg:D.bg,cam:D.cam,actors:D.actors,frames:D.frames}];D.sc=0}scSync();
- const ns={bg:D.bg,cam:D.cam,actors:D.actors.map(a=>Object.assign(JSON.parse(JSON.stringify(a)),{id:D.nid++,script:[]})),frames:[]};
+ if(!D.scenes||!D.scenes.length){D.scenes=[{bg:D.bg,cam:D.cam,actors:D.actors,frames:D.frames,props:D.props||{}}];D.sc=0}scSync();
+ const ns={bg:D.bg,cam:D.cam,actors:D.actors.map(a=>Object.assign(JSON.parse(JSON.stringify(a)),{id:D.nid++,script:[]})),frames:[],props:JSON.parse(JSON.stringify(D.props||{}))};
  D.scenes.splice(D.sc+1,0,ns);scGo(D.sc+1);sfx("ding");chk();KIT.toast("🎬 Сцена "+(D.sc+1)+": ті самі герої, нова програма. Зміни фон чи ракурс!")}
 function scDel(){if(!D.scenes||D.scenes.length<2)return;stopPlay(false);touch();const i=D.sc;D.scenes.splice(i,1);D.sc=-1;scGo(Math.min(i,D.scenes.length-1));chk();KIT.toast("🗑 Сцену прибрано. Передумав — ↶ Скасувати")}
 function drawScenes(){const el=$("#scn");if(!el||!D)return;el.hidden=mode!=="dir";const S=D.scenes&&D.scenes.length?D.scenes:[{bg:D.bg}],cur=D.scenes&&D.scenes.length?D.sc:0;

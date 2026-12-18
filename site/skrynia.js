@@ -2,6 +2,8 @@
    Живе лише в браузері (IndexedDB «urokinfo-skrynia»), без акаунта й без інтернету. Нічого нікуди не надсилає.
    API (усе повертає Promise):
      SKR.put({kind,name,from,img,origin}) → id      kind: hero | bg | item | frames ; img: dataURL, Blob або canvas
+     фон із шарами: SKR.put({kind:"bg",img:увесь малюнок,base:малюнок без наліпок,layers:[{img,x,y,w,h,r,f,name}]}) — x,y,w,h частки від ширини й висоти;
+       інші середовища беруть увесь малюнок (blob), МультСтудія — base і наліпки окремо, щоб їх тягнути
      frames — смужка кадрів зліва направо: SKR.put({kind:"frames",img:смужка,n:кадрів}) (МультСтудія: «Кадр за кадром»)
      SKR.list({kind}) → [запис без файлу]           SKR.get(id) → запис із файлом (blob)
      SKR.del(id) · SKR.rename(id,name) · SKR.url(id) → dataURL файлу
@@ -50,11 +52,12 @@ function prepare(src,kind,clean,n){if(kind==="frames")return prepFrames(src,n,cl
  if(kind!=="bg"){if(clean)clearWhite(c);var t=trim(c);if(!t)throw new Error("empty");c=t}
  return(kind==="bg"?blobOf(c,"image/jpeg",.86):blobOf(c,"image/png")).then(function(b){return{blob:b,w:c.width,h:c.height,thumb:thumbOf(c)}})})}
 var asked=0;function persist(){if(asked)return;asked=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
-function strip(r){var o={};for(var k in r)if(k!=="blob")o[k]=r[k];return o}
+function strip(r){var o={};for(var k in r)if(k!=="blob"&&k!=="base"&&k!=="layers")o[k]=r[k];if(r.layers)o.lay=r.layers.length;return o}
+function b2u(b){return new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)})}
 var SKR={KINDS:KINDS,ENVN:ENVN,
  ok:function(){return db().then(function(){return true},function(){return false})},
- put:function(o){var kind=KINDS[o.kind]?o.kind:"hero";return prepare(o.img,kind,o.clean,o.n).then(function(p){persist();
-  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;
+ put:function(o){var kind=KINDS[o.kind]?o.kind:"hero",LY=kind==="bg"&&o.base&&Array.isArray(o.layers)&&o.layers.length?o.layers.slice(-12):null;return prepare(o.img,kind,o.clean,o.n).then(function(p){return LY?prepare(o.base,"bg").then(function(q){return b2u(q.blob)}).then(function(u){p.base=u;return p},function(){return p}):p}).then(function(p){persist();
+  var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;if(LY&&p.base){r.base=p.base;r.layers=LY}
   return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}try{bc()&&bc().postMessage({id:r.id,kind:r.kind,name:r.name,from:r.from,t:r.t})}catch(e){}return r.id})})},
  list:function(f){f=f||{};return tx("readonly",function(s){return s.getAll()}).then(function(a){a=(a||[]).map(strip);if(f.kind)a=a.filter(function(r){return(Array.isArray(f.kind)?f.kind:[f.kind]).indexOf(r.kind)>=0});return a.sort(function(x,y){return y.t-x.t})})},
  get:function(id){return tx("readonly",function(s){return s.get(id)})},
@@ -109,7 +112,7 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
     nm.oninput=function(){delete nm.dataset.auto};
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
     d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;var c=d.querySelector("#skrC");
-     SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),clean:cur!=="bg"&&cur!=="poster"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
+     SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),base:o.bases&&o.bases[cur],layers:o.layers&&o.layers[cur],clean:cur!=="bg"&&cur!=="poster"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
 /* ---------- 🎒 меню скрині в будь-якому середовищі (кнопка в шапці kit.js) ----------
    SKR.menu({env, title, put:()=>canvas|null, putKinds, take:{kinds,title,fn(record)}}) */
 function nw(n){var a=n%10,b=n%100;return a===1&&b!==11?"робота":a>=2&&a<=4&&(b<12||b>14)?"роботи":"робіт"}
@@ -165,7 +168,7 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
 function needZip(){return window.OZIP?Promise.resolve(window.OZIP):new Promise(function(res,rej){var s=document.createElement("script");s.src="/seredovyshcha/zip.js";s.onload=function(){res(window.OZIP)};s.onerror=rej;document.head.appendChild(s)})}
 SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[];if(!all.length)return 0;
  return Promise.all(all.map(function(r){return r.blob.arrayBuffer().then(function(b){return{r:r,b:new Uint8Array(b)}})})).then(function(F){
-  var files=[],man=[];F.forEach(function(f,i){var ext=/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n})});
+  var files=[],man=[];F.forEach(function(f,i){var ext=/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n,base:f.r.base,layers:f.r.layers})});
   files.push({name:"skrynia.json",data:JSON.stringify({v:1,site:"urokinfo.com.ua",items:man},null,1)});
   var blob=Z.zip(files,"application/zip"),fname="моя-скриня-"+new Date().toISOString().slice(0,10)+".zip";
   return deliver(Z,blob,fname).then(function(how){try{localStorage.setItem("skr-saved",JSON.stringify({t:Date.now(),n:all.length}))}catch(e){}SKR.lastHow=how;return all.length})})})};
@@ -177,7 +180,7 @@ SKR.saved=function(){try{return JSON.parse(localStorage.getItem("skr-saved")||"n
 SKR.importZip=function(file){return needZip().then(function(Z){return Z.unzip(file)}).then(function(out){var m;try{m=JSON.parse(new TextDecoder().decode(out["skrynia.json"]))}catch(e){throw new Error("not-skrynia")}
  return SKR.list().then(function(have){var key=function(r){return r.kind+"|"+r.name+"|"+r.t},seen={};have.forEach(function(r){seen[key(r)]=1});var n=0;
   return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
-   return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})};
+   return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;if(it.kind==="bg"&&typeof it.base==="string"&&it.base.indexOf("data:image/")===0&&Array.isArray(it.layers)){rec.base=it.base;rec.layers=it.layers.slice(0,12).filter(function(l){return l&&typeof l.img==="string"&&l.img.indexOf("data:image/")===0})}return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})};
 
 /* ---------- зв'язок між вкладками: робота з Барвинки одразу «прилітає» в МультСтудію ---------- */
 var BC=null;function bc(){if(BC===null){try{BC=new BroadcastChannel("urokinfo-skrynia")}catch(e){BC=false}}return BC}

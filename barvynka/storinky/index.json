@@ -209,6 +209,90 @@
    "t": "Знайди 7 кісточок",
    "cat": "team",
    "lv": 3
+  },
+  {
+   "file": "svyata/01.png",
+   "thumb": "svyata/01-m.png",
+   "t": "З Новим роком!",
+   "cat": "holiday",
+   "lv": 1
+  },
+  {
+   "file": "svyata/02.png",
+   "thumb": "svyata/02-m.png",
+   "t": "Новорічний феєрверк",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/03.png",
+   "thumb": "svyata/03-m.png",
+   "t": "Колядуємо!",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/04.png",
+   "thumb": "svyata/04-m.png",
+   "t": "Різдвяна зірка",
+   "cat": "holiday",
+   "lv": 1
+  },
+  {
+   "file": "svyata/05.png",
+   "thumb": "svyata/05-m.png",
+   "t": "До Дня святого Миколая",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/06.png",
+   "thumb": "svyata/06-m.png",
+   "t": "Писанка",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/07.png",
+   "thumb": "svyata/07-m.png",
+   "t": "Великодній кошик",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/08.png",
+   "thumb": "svyata/08-m.png",
+   "t": "Садок вишневий коло хати",
+   "cat": "holiday",
+   "lv": 3
+  },
+  {
+   "file": "svyata/09.png",
+   "thumb": "svyata/09-m.png",
+   "t": "Дякуємо захисникам!",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/10.png",
+   "thumb": "svyata/10-m.png",
+   "t": "Мамі — найкращий букет",
+   "cat": "holiday",
+   "lv": 2
+  },
+  {
+   "file": "svyata/11.png",
+   "thumb": "svyata/11-m.png",
+   "t": "Привіт, школо!",
+   "cat": "holiday",
+   "lv": 3
+  },
+  {
+   "file": "svyata/12.png",
+   "thumb": "svyata/12-m.png",
+   "t": "Валентинка для друга",
+   "cat": "holiday",
+   "lv": 1
   }
  ]
 }

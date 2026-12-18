@@ -191,5 +191,5 @@ const ST=[
  ["ryba","Рибка",'<ellipse cx="44" cy="50" rx="32" ry="22" fill="#4dabf7" '+O+'/><path d="M74 50l20-16v32z" fill="#228be6" '+O+'/><circle cx="30" cy="45" r="5" fill="#fff" '+O+'/><path d="M40 30q10 20 0 40" fill="none" '+O+'/>']
 ].map(s=>({id:s[0],t:s[1],svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">'+s[2]+'</svg>'}));
 
-window.BVPages={P,mandala,PX,vyshyvanka,ST,CATS:[["all","Усі"],["team","Хвостата команда"],["heroes","Наші герої"],["animals","Тварини"],["nature","Природа"],["space","Космос"],["info","Інформатика"],["mandala","Мандали"],["pixel","Піксель-код"],["mine","Мої"]]};
+window.BVPages={P,mandala,PX,vyshyvanka,ST,CATS:[["all","Усі"],["team","Хвостата команда"],["heroes","Наші герої"],["animals","Тварини"],["nature","Природа"],["space","Космос"],["info","Інформатика"],["mandala","Мандали"],["pixel","Піксель-код"],["holiday","Свята"],["mine","Мої"]]};
 })();

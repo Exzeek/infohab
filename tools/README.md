@@ -71,3 +71,8 @@
 3. **Перевірка самої сигналізації**: Actions → «Сигналізація поломок» → Run workflow → `test` ✓. Зламана копія сайту (`tools/alarm_test_server.py`: порожній `kit.js`, помилка JS на `/kody/`) → обидві частини мусять це зловити → Issue «🧪 Перевірка сигналізації».
 
 Локально: `python3 tools/live_check.py http://localhost:8765 --quick` (`--no-browser` — лише звірка файлів); `site/err.js` на будь-якій сторінці з `?errtest=1` нічого не надсилає, а пише в `window.__errLog`.
+
+## SEO за семантичним ядром і святкові розмальовки
+- `tools/seo_core.py` (крок `rebuild.sh` після `env_seo.py`): title й описи за запитами, тексти для повноекранних застосунків (візуально приховані), «Часті питання» в середовищах, сторінки «N клас + автор» з `site/ktp_authors.json`, `/kvesty/`, `/rozmalovky/svyata/`, нові адреси в sitemap. Документ — «urokinfo: семантичне ядро і план сторінок» (18.12.2026).
+- `tools/og_images_pil.py` — запасний малювальник картинок для соцмереж, коли немає Playwright із Chromium (Pillow + fonttools + brotli).
+- Святкові розмальовки Барвинки: `tools/rozmalovky/svyata.py` (малюнки, герої з `draw.py`), `python3 tools/rozmalovky/rfinal.py barvynka/storinky/svyata` малює PNG 1800 px і мініатюри (потрібні cairosvg і шрифти Balsamiq Sans та Pangolin). Категорія «Свята» — `holiday` у `storinky/index.json`; `/barvynka/?cat=holiday` відкриває її одразу.

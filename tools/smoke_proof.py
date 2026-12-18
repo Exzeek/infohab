@@ -130,10 +130,20 @@ def run(browser, base, problems, shots=None):
                 pg.evaluate("""()=>{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^env-/.test(k))continue;
                   try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.res){v.res.grade=12;localStorage.setItem(k,JSON.stringify(v))}}catch(e){}}}""")
                 pg.reload(wait_until="load")
-                pg.wait_for_timeout(3500)
-                pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
-                box = " ".join(pg.inner_text(s) for s in ("#ihProof", "#ihProofTop") if pg.locator(s).count())
+                # proof.js звіряє раз на 2,5 с, а середовище відновлює збереження не одразу: чекаємо до 15 с, а не фіксовані 3,5 с
+                box = ""
+                for _ in range(30):
+                    pg.wait_for_timeout(500)
+                    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                    box = " ".join(pg.inner_text(s) for s in ("#ihProof", "#ihProofTop") if pg.locator(s).count())
+                    if kg == "12" or "змінили вручну" in box:
+                        break
                 if kg != "12" and "змінили вручну" not in box:
+                    dbg = pg.evaluate("""()=>{const g=document.getElementById('kGrade');const o={kGrade:g?g.textContent:null,
+                      st:window.IHPROOF&&IHPROOF.state?IHPROOF.state():null,env:{}};
+                      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^env-/.test(k))o.env[k]=String(localStorage.getItem(k)).slice(0,160)}
+                      return JSON.stringify(o).slice(0,900)}""")
+                    print("DEBUG захист оцінки:", kg, dbg)
                     bad(f"{T} середовище: змінену в localStorage оцінку не помічено ({box[:80]!r})")
                 shot(pg, f"seredovyshche-pidmina-{scheme}", "#ihProof" if pg.locator("#ihProof").count() else "#ihProofTop")
         except Exception as e:

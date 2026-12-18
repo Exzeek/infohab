@@ -324,6 +324,9 @@ function pick(x,y){const d=xP.getImageData(Math.round(x),Math.round(y),1,1).data
 function stImg(src){if(imgCache.has(src))return imgCache.get(src);const p=loadImg(src).then(i=>{imgCache.set(src,i);return i});imgCache.set(src,p);return p}
 function renderStickers(){xK.clearRect(0,0,W,H);for(const s of stickers){const im=imgCache.get(s.src);if(!im||im instanceof Promise){stImg(s.src).then(renderStickers);continue}
     xK.save();xK.translate(s.x,s.y);xK.rotate(s.r);xK.scale(s.s*(s.f?-1:1),s.s);xK.drawImage(im,-s.w/2,-s.h/2,s.w,s.h);xK.restore()}placeBar()}
+/* 🎒 фон із шарами: кожна наліпка окремою картинкою (до 256 px) і місцем на аркуші в частках — у МультСтудії її можна тягнути */
+function stLayers(){const L=[];for(const s of stickers.slice(-12)){const im=imgCache.get(s.src);if(!im||im instanceof Promise)continue;const w=s.w*s.s,h=s.h*s.s,k=Math.min(1,256/Math.max(w,h,1)),c=mk(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);L.push({img:c.toDataURL("image/png"),x:s.x/W,y:s.y/H,w:w/W,h:h/H,r:s.r||0,f:s.f?1:0,name:s.name||""})}return L.length?L:null}
 function hitSticker(x,y){for(let i=stickers.length-1;i>=0;i--){const s=stickers[i],dx=x-s.x,dy=y-s.y,c=Math.cos(-s.r),sn=Math.sin(-s.r),lx=(dx*c-dy*sn)/s.s,ly=(dx*sn+dy*c)/s.s;
   if(Math.abs(lx)<=s.w/2&&Math.abs(ly)<=s.h/2)return i}return-1}
 function placeBar(){const bar=$("#sbar"),box=$("#selBox");if(sel<0||!stickers[sel]||S.tool!=="sticker"){bar.hidden=true;box.hidden=true;return}
@@ -500,7 +503,7 @@ async function act(a){
   if(a==="time"){openTimelapse();return}
   if(a==="hero"){await saveHero();return}
   if(a==="share"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}SKR.shareDialog({img:composite(),name:titleNow(),env:"barvynka",url:location.origin+"/barvynka/"});return}
-  if(a==="skr"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const h=heroCrop();if(!h){say("Аркуш порожній. Спершу намалюй щось.","tip");return}SKR.putDialog({img:composite(),name:titleNow(),from:"barvynka",kinds:["bg","hero","item"],kind:"bg",clean:false}).then(id=>{if(id)EV("skr");if(id&&S.tool==="sticker")renderTools();if(id)whatNext("Робота в скрині. Куди її візьмемо?",["film","game","space"],1)});return}
+  if(a==="skr"){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const h=heroCrop();if(!h){say("Аркуш порожній. Спершу намалюй щось.","tip");return}const lay=stLayers();SKR.putDialog({img:composite(),bases:lay?{bg:composite({noStick:true})}:null,layers:lay?{bg:lay}:null,name:titleNow(),from:"barvynka",kinds:["bg","hero","item"],kind:"bg",clean:false}).then(id=>{if(id)EV("skr");if(id&&S.tool==="sticker")renderTools();if(id)whatNext("Робота в скрині. Куди її візьмемо?",["film","game","space"],1)});return}
   if(a==="nums"){numsToggle();return}
   if(a==="anim"){openAnim();return}
   if(a==="more"){$("#tools").classList.toggle("mini");renderTools();return}

@@ -158,7 +158,9 @@ function build(kind,ghost,hid){
   eyes(head,.06,.4,.22,.15);cheeks(head,-.12,.44,.36,.08);
   P.armL=new THREE.Group();P.armL.position.set(-.5,1.0,.05);P.armL.add(mesh(G.cap,c,[0,-.25,0],[.22,.44,.22]));body.add(P.armL);
   P.armR=new THREE.Group();P.armR.position.set(.5,1.0,.05);P.armR.add(mesh(G.cap,c,[0,-.25,0],[.22,.44,.22]));body.add(P.armR);
-  P.legL=mesh(G.sph,d,[-.24,.14,.08],[.19,.15,.26]);P.legR=mesh(G.sph,d,[.24,.14,.08],[.19,.15,.26]);body.add(P.legL,P.legR);}
+  /* ноги з колінами-«пружинами»: стегно від стегна (точка обертання) і ступня — щоб «Місячна хода» була видно */
+  const leg=x=>{const g=new THREE.Group();g.position.set(x,.36,.02);g.add(mesh(G.cap,s,[0,-.13,0],[.13,.3,.13]),mesh(G.sph,d,[0,-.3,.07],[.17,.11,.25]));return g};
+  P.legL=leg(-.2);P.legR=leg(.2);body.add(P.legL,P.legR);}
  else if(kind==="ball"){const g=new THREE.Group();g.position.y=.55;body.add(g);P.spinner=g;
   g.add(mesh(G.sph,mat("#ffffff",{roughness:.4}),[0,0,0],.55));const k=mat("#1b1e28",{roughness:.5});
   [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[.7,.7,0],[-.7,-.7,0],[.7,0,.7],[-.7,0,-.7],[0,.7,-.7],[0,-.7,.7]].forEach(v=>{const n=new THREE.Vector3(...v).normalize().multiplyScalar(.5);const m=mesh(G.sph,k,[n.x,n.y,n.z],[.16,.16,.08]);m.lookAt(n.clone().multiplyScalar(3));g.add(m)});
@@ -363,7 +365,10 @@ function apply(P,s,t){
  const pose=s.pose;let aL=s.armL,aR=s.armR,lg=s.leg;
  if(pose==="up"){aL=2.6;aR=-2.6}if(pose==="wave"){aR=-2.4+Math.sin(t*10)*.35}if(pose==="step"){lg=.5;aL=.5;aR=-.5}if(pose==="hug"){aL=1.2;aR=-1.2}
  if(P.armL)P.armL.rotation.z=-aL;if(P.armR)P.armR.rotation.z=-aR;
- if(P.legL){P.legL.position.z=(P.legL.userData.z??(P.legL.userData.z=P.legL.position.z))+lg*.2;P.legR.position.z=(P.legR.userData.z??(P.legR.userData.z=P.legR.position.z))-lg*.2}
+ if(P.legL){P.legL.position.z=(P.legL.userData.z??(P.legL.userData.z=P.legL.position.z))+lg*.2;P.legR.position.z=(P.legR.userData.z??(P.legR.userData.z=P.legR.position.z))-lg*.2;
+  /* «Місячна хода»: одна нога ковзає назад пласко, друга стоїть на носку (п'ята піднята) — і навпаки */
+  const yL=P.legL.userData.y??(P.legL.userData.y=P.legL.position.y),yR=P.legR.userData.y??(P.legR.userData.y=P.legR.position.y),hl=s.lift?Math.max(0,lg):0,hr=s.lift?Math.max(0,-lg):0;
+  P.legL.position.y=yL+hl*.1;P.legR.position.y=yR+hr*.1;P.legL.rotation.x=-hl*.55;P.legR.rotation.x=-hr*.55}
  if(P.tail)P.tail.rotation.y=Math.sin(t*3)*.35*(RM?0:1);
  if(P.spinner)P.spinner.rotation.x=s.spinX;if(P.saucer){P.saucer.rotation.y=t*1.3;P.saucer.position.y=1.25+Math.sin(t*2.2)*.07*(RM?0:1)}
  if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025}
@@ -424,7 +429,7 @@ function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
  if(A==="zigzag"){const side=Math.sin(k*TAU*2)*.7;st.x+=Math.cos(f.rot)*side;st.z-=Math.sin(f.rot)*side;st.rot=f.rot+Math.cos(k*TAU*2)*.6;st.bob=Math.abs(Math.sin(k*TAU*4))*.12;st.leg=Math.sin(k*TAU*8)*.8}
  if(A==="floss"){const q=Math.sin(k*TAU*4);st.armL=q*1.3+.3;st.armR=q*1.3-.3;st.tilt=-q*.18;st.bob=Math.abs(q)*.05}
  if(A==="dab"){const h=Math.min(1,k*4)*(k>.8?(1-k)*5:1);st.armL=2.5*h;st.armR=-.4*h-.3*h;st.tilt=.3*h}
- if(A==="moon"){st.bob=.03;st.leg=Math.sin(k*TAU*4)*.8;st.armL=Math.sin(k*TAU*2)*.3;st.armR=-Math.sin(k*TAU*2)*.3;st.x=lin;st.z=linz}
+ if(A==="moon"){st.lift=1;st.bob=.03+Math.abs(Math.sin(k*TAU*4))*.03;st.leg=Math.sin(k*TAU*4)*.8;st.armL=Math.sin(k*TAU*2)*.3;st.armR=-Math.sin(k*TAU*2)*.3;st.x=lin;st.z=linz}
  if(A==="robo"){const q=Math.floor(k*8);st.armL=[0,1.6,1.6,0,-.6,1.6,0,2.4][q]||0;st.armR=[0,0,-1.6,-1.6,.6,-1.6,0,-2.4][q]||0;st.rot=f.rot+[0,0,.8,.8,0,-.8,-.8,0][q];st.tilt=q%2?.08:-.08}
  if(A==="flip"){st.y=Math.sin(k*Math.PI)*1.8;st.flip=-ease(k)*TAU;st.armL=2.4;st.armR=-2.4}
  if(A==="win"){st.y=Math.abs(Math.sin(k*TAU))*1.1;st.armL=2.7;st.armR=-2.7;st.rot=f.rot+Math.sin(k*TAU)*.3}

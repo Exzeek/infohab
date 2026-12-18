@@ -886,8 +886,10 @@ function spaceShot(){if(!sp||!sp.strokes.length)return null;const gv=sp.grid.vis
   const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(d[(y*c.width+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;x0=Math.max(0,x0-10);y0=Math.max(0,y0-10);x1=Math.min(c.width-1,x1+10);y1=Math.min(c.height-1,y1+10);const t=mk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}
+/* увесь кадр простору як фон: темне тло замість прозорого, без допоміжної сітки */
+function spaceBg(){const gv=sp.grid.visible,hv=sp.hg.visible;sp.grid.visible=false;sp.hg.visible=false;sp.r.render(sp.sc,sp.cam);const src=sp.r.domElement,c=mk(src.width,src.height),x=c.getContext("2d"),gr=x.createRadialGradient(c.width/2,c.height/2,0,c.width/2,c.height/2,Math.max(c.width,c.height)*.7);gr.addColorStop(0,"#2c2f5a");gr.addColorStop(1,"#15172b");x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0);sp.grid.visible=gv;sp.hg.visible=hv;return c}
 function spaceSkr(){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}
-  SKR.putDialog({img:t,name:"Мій 3D-герой",from:"barvynka",kinds:["hero","item"],kind:"hero",clean:false}).then(id=>{if(id)whatNext("Твій 3D-герой у скрині. Куди його візьмемо?",["film","game","box"],1)})}
+  SKR.putDialog({img:t,imgs:{bg:spaceBg()},name:"Мій 3D-малюнок",from:"barvynka",kinds:["hero","item","bg"],kind:"hero",clean:false}).then(id=>{if(id)whatNext("Твоя 3D-робота в скрині. Куди її візьмемо?",["film","game","box"],1)})}
 /* «Що далі?» — підказка, куди ще взяти свою роботу */
 const TO=new URLSearchParams(location.search).get("to");
 function whatNext(text,items,force){if(!window.SKR||!SKR.next||Barvynka.embed)return;const o={env:"barvynka",text,items,force};

@@ -18,7 +18,7 @@ const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e)
 
 /* ===================== 3D-студія ===================== */
 const out=$("#out"),octx=out.getContext("2d",{willReadFrequently:true});
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+const renderer=(()=>{try{return new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){const c=document.createElement("canvas");c.width=1280;c.height=720;return{setPixelRatio(){},setSize(){},render(){},domElement:c,toneMappingExposure:1}}})();/*TEST-ONLY*/renderer.setPixelRatio(1);renderer.setSize(W,H,false);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,W/H,.1,100);
 const amb=new THREE.HemisphereLight(0xffffff,0x666677,.35);scene.add(amb);

@@ -1,0 +1,80 @@
+[
+ {
+  "nm": "pk",
+  "cs": "light",
+  "novH": 232,
+  "doorsTop": 644,
+  "codeboxBottom": 939,
+  "tdoorTop": 644,
+  "vh": 900,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ },
+ {
+  "nm": "pk",
+  "cs": "dark",
+  "novH": 232,
+  "doorsTop": 644,
+  "codeboxBottom": 939,
+  "tdoorTop": 644,
+  "vh": 900,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ },
+ {
+  "nm": "noutbuk",
+  "cs": "light",
+  "novH": 232,
+  "doorsTop": 644,
+  "codeboxBottom": 939,
+  "tdoorTop": 644,
+  "vh": 768,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ },
+ {
+  "nm": "noutbuk",
+  "cs": "dark",
+  "novH": 232,
+  "doorsTop": 644,
+  "codeboxBottom": 939,
+  "tdoorTop": 644,
+  "vh": 768,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ },
+ {
+  "nm": "telefon",
+  "cs": "light",
+  "novH": 201,
+  "doorsTop": 672,
+  "codeboxBottom": 874,
+  "tdoorTop": 886,
+  "vh": 844,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ },
+ {
+  "nm": "telefon",
+  "cs": "dark",
+  "novH": 201,
+  "doorsTop": 672,
+  "codeboxBottom": 874,
+  "tdoorTop": 886,
+  "vh": 844,
+  "videoSrc": "http://localhost:8880/media/demo/roboarena.mp4",
+  "playing": true,
+  "toast": true,
+  "errs": []
+ }
+]

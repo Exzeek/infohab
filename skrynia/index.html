@@ -25,6 +25,18 @@ h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);
 .it .tx{padding:8px 10px 4px}.it b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{color:var(--mut);font-size:13.5px}
 .it .act{display:flex;gap:4px;padding:6px 8px 10px;flex-wrap:wrap}.it .act button{flex:1;min-width:40px;border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:6px 4px;font:800 16px Nunito,sans-serif;cursor:pointer;min-height:42px}
 .it .act button:hover{border-color:var(--acc)}.it .act button.sure{background:var(--warn);border-color:var(--warn);color:#fff;font-size:13px}
+.pj{background:var(--s);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 14px}
+.pj h2{margin:0 0 4px}.pj .sub{color:var(--mut);margin:0 0 10px;font-size:15px}
+.pjr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media (max-width:760px){.pjr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ps{border:2px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ps.ok{border-color:var(--ok)}.ps .n{font:800 14px Nunito,sans-serif;display:flex;gap:6px;align-items:center}.ps .n i{font-style:normal;font-size:20px}
+.ps .th{height:92px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(#f1f0f7 0 25%,#fff 0 50%) 0 0/16px 16px}.ps .th img{max-width:100%;max-height:92px;object-fit:contain}
+.ps .th.no{background:none;border:2px dashed var(--line);color:var(--mut);font:700 13.5px Nunito,sans-serif;text-align:center;padding:6px}
+.ps small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps a,.ps button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:5px 8px;font:800 13.5px Nunito,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.ps a:hover,.ps button:hover{border-color:var(--acc)}.ps .sent{border-color:var(--ok);color:var(--ok)}
+.pjn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:700}.pjn a{background:var(--acc);color:#fff;border-radius:12px;padding:8px 14px;text-decoration:none;font:800 15px Nunito,sans-serif}
+.pjbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;flex:1;min-width:120px;max-width:260px}.pjbar i{display:block;height:100%;background:var(--ok)}
 .empty{border:2px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--mut)}
 .ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .way{background:var(--s);border:2px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:flex-start}
@@ -32,7 +44,8 @@ h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);
 .note{color:var(--mut);font-size:14.5px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <div class="hero"><div class="ic" aria-hidden="true">🎒</div><div><h1>Моя скриня</h1><p class="lead">Тут живуть твої герої, предмети, фони й постери з усіх середовищ. Намалюй героя в Барвинці, поклади в скриню, а тоді посади пілотом у Космодиспетчер, візьми в МультСтудію 3D чи ГраМайстерню 3D. Кнопка 🎒 угорі є в кожному середовищі.</p></div></div>
-<div class="bar"><div class="tabs" role="group" aria-label="Що показати"><button data-k="" aria-pressed="true">Усе</button><button data-k="hero" aria-pressed="false">🧑‍🎨 Герої</button><button data-k="item" aria-pressed="false">🎁 Предмети</button><button data-k="bg" aria-pressed="false">🖼️ Фони</button><button data-k="frames" aria-pressed="false">🎞️ Кадри</button><button data-k="poster" aria-pressed="false">🪧 Постери</button><button data-k="sound" aria-pressed="false">🎵 Звуки</button><button data-k="doc" aria-pressed="false">📄 Документи</button><button data-k="game" aria-pressed="false">🎮 Ігри</button></div><span class="use" id="use"></span></div>
+<section class="pj" id="pj" aria-labelledby="pjH"><h2 id="pjH">🧩 Мій проєкт: «Мій герой і його світ»</h2><p class="sub">Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твоєї скрині.</p><div class="pjr" id="pjR"></div><div class="pjn" id="pjN"></div></section>
+<div class="bar"><div class="tabs" role="group" aria-label="Що показати"><button data-k="" aria-pressed="true">Усе</button><button data-k="hero" aria-pressed="false">🧑‍🎨 Герої</button><button data-k="item" aria-pressed="false">🎁 Предмети</button><button data-k="bg" aria-pressed="false">🖼️ Фони</button><button data-k="frames" aria-pressed="false">🎞️ Кадри</button><button data-k="poster" aria-pressed="false">🪧 Постери</button><button data-k="sound" aria-pressed="false">🎵 Звуки</button><button data-k="doc" aria-pressed="false">📄 Документи</button><button data-k="game" aria-pressed="false">🎮 Ігри</button><button data-k="film" aria-pressed="false">🎬 Мультики</button></div><span class="use" id="use"></span></div>
 <div class="grid" id="g" aria-live="polite"></div>
 <h2>Куди взяти свої роботи</h2>
 <div class="ways">
@@ -67,7 +80,23 @@ function sv(){var v=SKR.saved(),d=v?Math.floor((Date.now()-v.t)/864e5):-1;$("#sv
 $("#ex").onclick=function(){SKR.exportZip().then(function(n){sv();SKR.toast(!n?"Скриня порожня — нема що зберігати":SKR.lastHow==="share"?"💾 Скриню збережено ("+n+")":"💾 Файл скрині завантажено ("+n+"). Шукай його в «Завантаженнях».")},function(e){if(!e||e.name!=="AbortError")SKR.toast("Не вдалося зберегти файл")})};
 $("#im").onclick=function(){$("#fz").click()};$("#fz").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importZip(f).then(function(n){SKR.toast(n?"📂 Додано робіт: "+n:"Нових робіт у файлі немає");draw()},function(){SKR.toast("Це не файл скрині urokinfo")})};
 $("#add").onclick=function(){$("#fi").click()};$("#fi").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.putDialog({img:f,name:f.name.replace(/\.[^.]+$/,"").slice(0,40),from:"import",kinds:["hero","item","bg","poster"]}).then(function(id){if(id)draw()})};
+/* ---------- 🧩 Мій проєкт ---------- */
+var PJ=SKR.PROJ,ls=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+function stepRec(s,a){var pick=(ls("proj-pick")||{})[s.k],ok=function(r){return s.kinds.indexOf(r.kind)>=0&&(!K[r.kind].file||r.kind!=="doc"||!s.ext||r.ext===s.ext)};
+ return a.filter(function(r){return r.id===pick&&ok(r)})[0]||a.filter(ok)[0]||null}
+function pjDraw(){SKR.list({}).then(function(a){var me=window.LIVE&&LIVE.me&&LIVE.me(),sent=me?(ls("proj-sent-"+me.code)||{}):{},done=0,next=null;
+ $("#pjR").innerHTML=PJ.map(function(s,i){var r=stepRec(s,a);if(r)done++;else if(!next)next=s;
+  return'<div class="ps'+(r?" ok":"")+'" data-s="'+s.k+'"><div class="n"><i>'+s.e+'</i>'+(i+1)+". "+s.n+'</div>'+(r?'<div class="th"><img alt="'+SKR.esc(r.name)+'" src="'+r.thumb+'"></div><small title="'+SKR.esc(r.name)+'">'+SKR.esc(r.name)+'</small><button data-p="send" class="'+(sent[s.k]===r.id?"sent":"")+'">'+(sent[s.k]===r.id?"✓ Здано вчителю":"📤 Здати вчителю")+'</button><button data-p="pick">🔄 Інша робота</button>':'<div class="th no">'+s.d+'</div><small>'+s.env+'</small><a href="'+SKR.href(s.h)+'">Зробити →</a>')+'</div>'}).join("");
+ $("#pjN").innerHTML='<span>Зроблено '+done+" з "+PJ.length+'</span><span class="pjbar" aria-hidden="true"><i style="width:'+Math.round(done/PJ.length*100)+'%"></i></span>'+(next?'<a href="'+SKR.href(next.h)+'">✨ Що далі: '+next.e+" "+next.n+" →</a>":"<span>🎉 Проєкт готовий! Покажи його класу.</span>")})}
+/* мініатюра кроку в Пульт учителя: JPEG до 256 px, повна робота лишається в скрині */
+function smallJpg(src){return new Promise(function(ok){var i=new Image();i.onload=function(){var k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.78))};i.onerror=function(){ok(null)};i.src=src})}
+$("#pjR").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(!b)return;var k=b.closest("[data-s]").dataset.s,s=PJ.filter(function(x){return x.k===k})[0];
+ if(b.dataset.p==="pick"){SKR.pick({kinds:s.kinds,title:s.e+" "+s.n+": яка робота?",ext:s.ext}).then(function(r){if(!r)return;var P=ls("proj-pick")||{};P[k]=r.id;ls("proj-pick",P);pjDraw()});return}
+ var me=window.LIVE&&LIVE.me&&LIVE.me();if(!me){SKR.toast("Щоб здати крок, увійди в урок: urokinfo.com.ua/klas і код від учителя");return}
+ SKR.list({}).then(function(a){var r=stepRec(s,a);if(!r)return;b.disabled=true;smallJpg(r.thumb).then(function(th){if(!th)throw 0;
+  return LIVE.token().then(function(t){return LIVE.api("s/"+me.code+"/st/"+t.uid+"/pj/"+k,"PUT",{th:th,nm:String(r.name||"").slice(0,40),o:r.origin||"own",kd:r.kind,t:{".sv":"timestamp"}})})}).then(function(){var S=ls("proj-sent-"+me.code)||{};S[k]=r.id;ls("proj-sent-"+me.code,S);SKR.toast("📤 «"+s.n+"» здано вчителю!");pjDraw()},function(){b.disabled=false;SKR.toast("Не вдалося здати: урок завершено або немає інтернету")})})});
+addEventListener("skrynia",function(){pjDraw()});addEventListener("load",function(){pjDraw()});pjDraw();
 addEventListener("skrynia",draw);draw();
 })();
-</script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
+</script><script src="/site/live.js" id="liveJs" defer></script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
 </body></html>

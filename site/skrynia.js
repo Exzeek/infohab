@@ -17,10 +17,10 @@
      SKR.menu({env,title,put,take}) — вікно «Моя скриня» з кнопки 🎒 у шапці середовища */
 (function(){if(window.SKR)return;
 var DB="urokinfo-skrynia",ST="items";
-var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1}};
+var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1},film:{e:"🎬",n:"Мультик",many:"Мультики",file:1}};
 /* звідки відкривати файл зі скрині: середовище → адреса (#skr=id відкриває запис) */
 var OPEN={dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
-var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в скриню».",game:"У ГраМайстерні натисни «🎒 Гру в скриню»."};
+var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в скриню».",game:"У ГраМайстерні натисни «🎒 Гру в скриню».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в скриню цей мультик»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
 var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
@@ -242,6 +242,12 @@ SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&D
  d.addEventListener("pointerdown",function(){clearTimeout(t)});
  d.querySelector(".x").onclick=close;var b=d.querySelector('[data-n="put"]');if(b)b.onclick=function(){close();o.put()};var k=d.querySelector('[data-n="back"]');if(k)k.onclick=function(){close();o.back.fn()}};
 SKR.toast=toast;SKR.esc=esc;SKR.OPEN=OPEN;
+/* 🧩 «Мій проєкт»: річний ланцюжок «Мій герой і його світ» (сторінка /skrynia/, вкладка «Проєкт класу» в Пульті) */
+SKR.PROJ=[{k:"hero",e:"🧑‍🎨",n:"Герой",kinds:["hero"],env:"Барвинка",h:"/barvynka/",d:"Намалюй свого героя"},
+ {k:"svit",e:"🖼️",n:"Світ героя",kinds:["bg"],env:"Барвинка чи ФотоЛаб",h:"/barvynka/",d:"Фон, де живе герой"},
+ {k:"film",e:"🎬",n:"Мультик",kinds:["film","frames"],env:"МультСтудія 3D",h:"/seredovyshcha/multstudiia/",d:"Герой оживає на сцені"},
+ {k:"game",e:"🎮",n:"Гра",kinds:["game"],env:"ГраМайстерня 3D",h:"/hramaisternia/",d:"Гра, де герой — головний"},
+ {k:"show",e:"🪧",n:"Афіша чи презентація",kinds:["poster","doc"],ext:".pptx",env:"ДизайнЛаб чи ПрезентаціяЛаб",h:"/seredovyshcha/dyzain/",d:"Покажи проєкт класу"}];
 /* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Моя скриня») */
 SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
 window.SKR=SKR;

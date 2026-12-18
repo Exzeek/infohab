@@ -230,45 +230,51 @@ def render(urls, lessons):
                 for visit in (1, 2):  # 2-й раз — сторінку вже віддає кеш service worker
                     if visit == 2 and not (u == "/" or u.startswith("/seredovyshcha/") or u in ("/hramaisternia/", "/pult/")):
                         break
-                    errs.clear(); bad_res.clear(); resps.clear()
-                    try:
-                        if visit == 1:
-                            pg.goto(BASE + u, wait_until="load", timeout=45000)
-                        else:
-                            pg.reload(wait_until="load", timeout=45000)
-                        pg.wait_for_timeout(2500)
-                        r = pg.evaluate(PROBE)
-                        for x in list(resps):  # файли без довжини в заголовку (віддані з кешу service worker): дивимось тіло
-                            try:
-                                if len(x.body()) == 0:
-                                    bad_res.append("%s → ПОРОЖНІЙ файл" % re.sub(r"https?://[^/]+", "", x.url).split("?")[0])
-                            except Exception:
-                                pass
-                    except Exception as e:
-                        problems.append(("%s (%s) не відкрилась" % (u, label), str(e).split("\n")[0][:160]))
-                        continue
-                    found = []
-                    js = [x for x in errs if not IGNORE.search(x)]
-                    if js:
-                        found.append("помилка JavaScript: `%s`" % js[0].replace("`", "'"))
-                    if bad_res:
-                        found.append("файли: " + "; ".join(sorted(set(bad_res))[:4]))
-                    if r["txt"] < 30 and not r["pic"]:
-                        found.append("сторінка порожня")
-                    if r["km"] is not None and r["km"] < 200 and vp["width"] <= 400:
-                        found.append("середовище стиснуте до %dpx" % r["km"])
-                    if found:
-                        where = "%s (%s%s)" % (u, label, ", з кешу" if visit == 2 else "")
-                        shot = ""
-                        if shots < 12:
-                            shots += 1
-                            fn = "%02d-%s.png" % (shots, re.sub(r"[^a-z0-9]+", "-", u.lower()).strip("-") or "golovna")
-                            try:
-                                pg.screenshot(path=os.path.join(OUT, fn))
-                                shot = " (скриншот `%s`)" % fn
-                            except Exception:
-                                pass
-                        problems.append((where, "; ".join(found) + shot))
+                    for again in (0, 1):  # одноразова відповідь 5xx від GitHub Pages: ще одна спроба через 20 с
+                        errs.clear(); bad_res.clear(); resps.clear()
+                        try:
+                            if visit == 1 or again:
+                                pg.goto(BASE + u, wait_until="load", timeout=45000)
+                            else:
+                                pg.reload(wait_until="load", timeout=45000)
+                            pg.wait_for_timeout(2500)
+                            r = pg.evaluate(PROBE)
+                            for x in list(resps):  # файли без довжини в заголовку (віддані з кешу service worker): дивимось тіло
+                                try:
+                                    if len(x.body()) == 0:
+                                        bad_res.append("%s → ПОРОЖНІЙ файл" % re.sub(r"https?://[^/]+", "", x.url).split("?")[0])
+                                except Exception:
+                                    pass
+                        except Exception as e:
+                            problems.append(("%s (%s) не відкрилась" % (u, label), str(e).split("\n")[0][:160]))
+                            break
+                        found = []
+                        js = [x for x in errs if not IGNORE.search(x)]
+                        if js:
+                            found.append("помилка JavaScript: `%s`" % js[0].replace("`", "'"))
+                        if bad_res:
+                            found.append("файли: " + "; ".join(sorted(set(bad_res))[:4]))
+                        if bad_res and not again and not js and all(re.search(r"код 5\d\d$", x) for x in bad_res):
+                            log("%s: тимчасова відповідь сервера (%s), повтор через 20 с" % (u, "; ".join(sorted(set(bad_res))[:2])))
+                            pg.wait_for_timeout(20000)
+                            continue
+                        if r["txt"] < 30 and not r["pic"]:
+                            found.append("сторінка порожня")
+                        if r["km"] is not None and r["km"] < 200 and vp["width"] <= 400:
+                            found.append("середовище стиснуте до %dpx" % r["km"])
+                        if found:
+                            where = "%s (%s%s)" % (u, label, ", з кешу" if visit == 2 else "")
+                            shot = ""
+                            if shots < 12:
+                                shots += 1
+                                fn = "%02d-%s.png" % (shots, re.sub(r"[^a-z0-9]+", "-", u.lower()).strip("-") or "golovna")
+                                try:
+                                    pg.screenshot(path=os.path.join(OUT, fn))
+                                    shot = " (скриншот `%s`)" % fn
+                                except Exception:
+                                    pass
+                            problems.append((where, "; ".join(found) + shot))
+                        break
             ctx.close()
         b.close()
     return len(urls), len(lessons)

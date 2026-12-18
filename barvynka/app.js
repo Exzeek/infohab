@@ -867,6 +867,7 @@ requestAnimationFrame(()=>{fitView();restore()});
 /* герої, збережені до появи скрині, переносимо в 🎒 скриню один раз */
 setTimeout(async()=>{try{if(!window.SKR||localStorage.getItem("barv-skr"))return;const as=await idbAll("assets");for(const a of as)await SKR.put({kind:"hero",name:a.name,from:"barvynka",img:a.png,t:a.date});localStorage.setItem("barv-skr","1")}catch(e){}},2500);
 window.Barvynka={version:3,photoPix,openAnim,openSpace,spaceGLB,printCard,printPuppet,printTwo,myMandala,startTrace,award,badges:()=>myB,dayItem,drawGuide,openBadges,openMenu,composite,openPage,addSticker,assets:()=>idbAll("assets"),heroCrop,heroMesh,heroMesh3,numsToggle,numsWand,numsWhere,setColor,act,state:()=>({W,H,hiOn,pix,A,view,page})};
+addEventListener("hashchange",()=>{if(location.hash==="#space"&&!sp&&!Barvynka.embed)openSpace()});
 setTimeout(()=>{if(Barvynka.embed)return;if(location.hash==="#space")openSpace();else if(TO==="multstudiia")say("Намалюй героя й натисни «🎒 У скриню» на панелі. Він одразу з'явиться в МультСтудії.","tip",7000)},700);
 /* вбудовування в інші середовища: <iframe src="/barvynka/?embed=1">, обмін через postMessage (тільки свій сайт) */
 (function(){const emb=new URLSearchParams(location.search).has("embed")&&parent!==window;Barvynka.embed=emb;if(!emb)return;document.body.classList.add("embed");

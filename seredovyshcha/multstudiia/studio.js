@@ -167,7 +167,7 @@ function build(kind,ghost,hid){
   const head=new THREE.Group();head.position.set(0,.6,0);body.add(head);P.head=head;sh.scale.set(.6,.6,1);}
  else if(kind==="hero"){const g=new THREE.Group();body.add(g);P.card=g;
   const tex=heroTex(hid);const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.8});
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;const hc=heroOf(hid);if(hc&&hc.cels&&hc.cels.length>1)P.cels=hc.cels.map((_,k)=>celTex(hc,k));
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;P.htex=tex;P.hid=hid;P.hmat=m;const hc=heroOf(hid);if(hc&&hc.cels&&hc.cels.length>1)P.cels=hc.cels.map((_,k)=>celTex(hc,k));
   const head=new THREE.Group();head.position.set(0,1.6,0);body.add(head);P.head=head;}
  else if(kind==="snowman"){const w=mat("#f8f9fa",{roughness:.85}),k=mat("#1b1e28",{roughness:.4}),br=mat("#7c4a1e"),rd=mat("#e03131");
   body.add(mesh(G.sph,w,[0,.55,0],[.62,.58,.62]),mesh(G.sph,w,[0,1.28,0],[.46,.44,.46]));
@@ -226,6 +226,7 @@ const GHOST=new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacit
 /* ---------- мій герой: текстура-наліпка ---------- */
 /* кілька власних героїв: у кожного своя текстура-наліпка */
 const HTEX={};
+function legBtn(){const a=D.actors[sel],h=a&&heroOf(a.hero),L=h&&(HTEX[h.id]||{userData:{}}).userData.legs;if(h&&h.cels&&h.cels.length>1)return"";return`<button class="tb" id="legsA" aria-pressed="${!!(L&&h.legs!==0)}" title="Ноги героя крокують, коли він іде чи танцює">🦵 Ноги: ${L?(h.legs===0?"стоять":"крокують"):"не знайдено"}</button>`}
 function heroOf(id){return(D.heroes||[]).find(h=>h.id===id)||(D.heroes||[])[0]}
 function heroTex(id){const h=heroOf(id),key=h?h.id:"none";if(HTEX[key])return HTEX[key];const c=document.createElement("canvas");c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;HTEX[key]=t;paintHero(t,h&&h.img);return t}
 /* герой із кадрів (Барвинка → «🎞️ Оживи героя» → скриня): кожна фаза — своя текстура; кадри вже вирівняні, тож не обрізаємо, щоб стрибок лишився стрибком */
@@ -244,7 +245,25 @@ function paintHero(tex,img){const c=tex.image,x=c.getContext("2d");x.clearRect(0
   /* біла обводка наліпки */
   for(let q=0;q<16;q++){const dx=Math.cos(q/16*TAU)*12,dy=Math.sin(q/16*TAU)*12;tx.drawImage(im,dx,dy,512,512)}
   tx.globalCompositeOperation="source-in";tx.fillStyle="#ffffff";tx.fillRect(0,0,512,512);
-  x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(t,0,0);x.shadowBlur=0;x.drawImage(im,0,0,512,512);tex.needsUpdate=true};src.src=img}
+  x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(t,0,0);x.shadowBlur=0;x.drawImage(im,0,0,512,512);tex.userData.legs=findLegs(im);tex.userData.ver=(tex.userData.ver||0)+1;tex.needsUpdate=true;if(typeof drawActors==="function"&&$("#actors"))drawActors()};src.src=img}
+/* 🦵 ноги намальованого героя: знизу малюнка шукаємо дві окремі «колони» (ліва й права нога). Повертає {hip,split} у пікселях 512×512 або null */
+function findLegs(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40;
+ let yB=-1,yT=512;for(let y=511;y>=0&&yB<0;y--)for(let x=0;x<512;x+=2)if(A(x,y)){yB=y;break}if(yB<0)return null;
+ for(let y=0;y<512&&yT===512;y++)for(let x=0;x<512;x+=2)if(A(x,y)){yT=y;break}const H=yB-yT;if(H<60)return null;
+ const runs=y=>{const r=[];let st=-1,gap=0;for(let x=0;x<512;x++){if(A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&++gap>6){r.push([st,x-gap]);st=-1;gap=0}}if(st>=0)r.push([st,511]);return r.filter(q=>q[1]-q[0]>=5)};
+ let top=-1,miss=0,gaps=[];for(let y=yB-2;y>yT+H*.35;y-=2){const r=runs(y);if(r.length>=2){top=y;miss=0;const c=(r[0][0]+r[r.length-1][1])/2;let best=null;for(let i=0;i+1<r.length;i++){const g=(r[i][1]+r[i+1][0])/2;if(!best||Math.abs(g-c)<Math.abs(best-c))best=g}gaps.push(best)}else if(top>0&&++miss>3)break;else if(top<0&&y<yB-H*.15)break}
+ if(top<0||yB-top<H*.1)return null;gaps.sort((a,b)=>a-b);return{hip:Math.max(yT+H*.35,top-4),split:gaps[gaps.length>>1]}}
+/* ріже картку на тулуб і дві ноги (або склеює назад) */
+function cardLegs(P){const h=heroOf(P.hid),L=P.htex.userData.legs,on=!!(L&&!(h&&h.legs===0)&&!P.cels),ver=(P.htex.userData.ver||0)+"/"+on;if(P.legVer===ver)return;P.legVer=ver;
+ const g=P.card,uv=(geo,u0,u1,v0,v1)=>{const a=geo.attributes.uv;a.setXY(0,u0,v1);a.setXY(1,u1,v1);a.setXY(2,u0,v0);a.setXY(3,u1,v0);a.needsUpdate=true;return geo};
+ if(P.cLegL){g.remove(P.cLegL,P.cLegR);P.cLegL=P.cLegR=null}
+ if(!on){P.plane.geometry=new THREE.PlaneGeometry(2,2);P.plane.position.y=1.02;return}
+ const hip=L.hip,sp=L.split,Y=py=>2.02-py/256,X=px=>px/256-1,hb=(hip+4)/256;
+ P.plane.geometry=uv(new THREE.PlaneGeometry(2,hb),0,1,1-(hip+4)/512,1);P.plane.position.y=2.02-hb/2;
+ const leg=(x0,x1)=>{const grp=new THREE.Group();grp.position.set(X((x0+x1)/2),Y(hip),.004);const hh=(512-hip)/256,ww=(x1-x0)/256;
+  const m=new THREE.Mesh(uv(new THREE.PlaneGeometry(ww,hh),x0/512,x1/512,0,1-hip/512),P.hmat);m.position.y=-hh/2;grp.add(m);grp.userData.y=grp.position.y;g.add(grp);return grp};
+ P.cLegL=leg(0,sp);P.cLegR=leg(sp,512)}
+
 
 /* ---------- фони ---------- */
 let bgGroup=null,bgAnim=[];
@@ -371,7 +390,7 @@ function apply(P,s,t){
   P.legL.position.y=yL+hl*.1;P.legR.position.y=yR+hr*.1;P.legL.rotation.x=-hl*.55;P.legR.rotation.x=-hr*.55}
  if(P.tail)P.tail.rotation.y=Math.sin(t*3)*.35*(RM?0:1);
  if(P.spinner)P.spinner.rotation.x=s.spinX;if(P.saucer){P.saucer.rotation.y=t*1.3;P.saucer.position.y=1.25+Math.sin(t*2.2)*.07*(RM?0:1)}
- if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025}
+ if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025;cardLegs(P);if(P.cLegL){const l=lg||0,hl=s.lift?Math.max(0,l):0,hr=s.lift?Math.max(0,-l):0;P.card.position.x*=.4;P.cLegL.rotation.z=s.lift?-hl*.25:l*.32;P.cLegR.rotation.z=s.lift?hr*.25:l*.32;P.cLegL.position.y=P.cLegL.userData.y+(s.lift?hl*.22:Math.max(0,l)*.08);P.cLegR.position.y=P.cLegR.userData.y+(s.lift?hr*.22:Math.max(0,-l)*.08);P.cLegL.scale.y=1-hl*.2;P.cLegR.scale.y=1-hr*.2}}
  if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k}
 }
 
@@ -597,12 +616,13 @@ function render(){if(!D){requestAnimationFrame(render);return}const t=(performan
 function hint(t){$("#hint").textContent=t}
 function hud(){$("#hud").innerHTML=(recording&&!recording.done?'<span class="rd">● REC</span>':"")+`<span>${BGS[D.bg].e} ${BGS[D.bg].n}</span><span>${MUS[D.music].e} ${MUS[D.music].n}</span>`+(mode==="fr"?`<span>🎞 ${D.frames.length} кадр.</span>`:"")}
 function drawActors(){const b=$("#actors");b.innerHTML=D.actors.map((a,i)=>`<button class="ac" data-i="${i}" aria-pressed="${i===sel}"><i>${KINDS[a.kind].e}</i>${esc(a.kind==="hero"&&heroOf(a.hero)?heroOf(a.hero).name:a.name||KINDS[a.kind].n)}</button>`).join("")+
- `<button class="tb" id="addA">＋ Додати героя</button>`+(D.actors.length?`<span class="tb" style="gap:4px;padding:4px 8px">📏 <button class="tb" id="szM" style="min-height:32px;padding:2px 10px" aria-label="менший">−</button><b id="szV" style="min-width:3.2em;text-align:center">${Math.round((D.actors[sel]||{scale:1}).scale*100)}%</b><button class="tb" id="szP" style="min-height:32px;padding:2px 10px" aria-label="більший">＋</button></span><button class="tb" id="rotA" title="Повернути">🔄 Повернути</button><label class="tb" style="gap:6px;padding:4px 10px" title="Повернути героя на будь-який кут">↻ <input type="range" id="rotS" min="-180" max="180" step="5" value="${Math.round(((((D.actors[sel]||{rot:0}).rot*180/Math.PI)%360)+540)%360-180)}" aria-label="Кут повороту героя" style="width:110px;accent-color:#7048e8"></label>${(D.actors[sel]||{}).kind==="hero"?'<button class="tb" id="redrawA">✏️ Перемалювати</button>':""}<button class="tb" id="delA">🗑 Прибрати</button>`:"");
+ `<button class="tb" id="addA">＋ Додати героя</button>`+(D.actors.length?`<span class="tb" style="gap:4px;padding:4px 8px">📏 <button class="tb" id="szM" style="min-height:32px;padding:2px 10px" aria-label="менший">−</button><b id="szV" style="min-width:3.2em;text-align:center">${Math.round((D.actors[sel]||{scale:1}).scale*100)}%</b><button class="tb" id="szP" style="min-height:32px;padding:2px 10px" aria-label="більший">＋</button></span><button class="tb" id="rotA" title="Повернути">🔄 Повернути</button><label class="tb" style="gap:6px;padding:4px 10px" title="Повернути героя на будь-який кут">↻ <input type="range" id="rotS" min="-180" max="180" step="5" value="${Math.round(((((D.actors[sel]||{rot:0}).rot*180/Math.PI)%360)+540)%360-180)}" aria-label="Кут повороту героя" style="width:110px;accent-color:#7048e8"></label>${(D.actors[sel]||{}).kind==="hero"?'<button class="tb" id="redrawA">✏️ Перемалювати</button>'+legBtn():""}<button class="tb" id="delA">🗑 Прибрати</button>`:"");
  b.querySelectorAll(".ac").forEach(x=>x.onclick=()=>{sel=+x.dataset.i;drawActors();drawScript();drawPoses()});
  $("#addA").onclick=pickActor;if($("#delA"))$("#delA").onclick=()=>{const a=D.actors[sel];if(!a)return;D.actors.splice(sel,1);D.frames.forEach(f=>delete f.a[a.id]);sel=Math.max(0,sel-1);syncActors();drawActors();drawScript();save()};
  const sz=d=>{const a=D.actors[sel];if(!a)return;touch();a.scale=clamp(Math.round((a.scale+d)*10)/10,.4,2.5);liveEdit();$("#szV").textContent=Math.round(a.scale*100)+"%";save();chk()};
  if($("#szM")){$("#szM").onclick=()=>sz(-.1);$("#szP").onclick=()=>sz(.1)}
  if($("#redrawA"))$("#redrawA").onclick=()=>{const a=D.actors[sel];if(a)drawHero(a.hero)};
+ if($("#legsA"))$("#legsA").onclick=()=>{const a=D.actors[sel],h=a&&heroOf(a.hero);if(!h)return;const L=(HTEX[h.id]||{userData:{}}).userData.legs;if(!L){KIT.toast("🦵 Ніг не знайшла. Намалюй героя з двома ногами, між ними має бути проміжок.",4200);return}touch();h.legs=h.legs===0?1:0;drawActors();save();KIT.toast(h.legs===0?"Ноги не рухаються":"🦵 Ноги крокують у ходьбі, танцях і «Місячній ході»")};
  if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);const r=$("#rotS");if(r)r.value=Math.round((((a.rot*180/Math.PI)%360)+540)%360-180);save()};if($("#rotS")){const r=$("#rotS");r.oninput=()=>{const a=D.actors[sel];if(!a)return;a.rot=+r.value*Math.PI/180};r.onchange=()=>{save();chk()}}}
 function pickActor(){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв — досить для одного мультика!");return}
  const own=(D.heroes||[]).map(h=>`<button data-h="${h.id}"><img src="${h.img}" alt="" style="width:56px;height:56px;object-fit:contain">${esc(h.name)}</button>`).join("");

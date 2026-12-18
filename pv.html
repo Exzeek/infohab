@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: Поділитися</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}
+a{display:block;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;font-weight:800}a span{display:block;font-weight:400;color:#454b5c;font-size:15px}a:hover{border-color:#5b3cc4}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,a span{color:#c3c8d6}a{background:#1b1e28;border-color:#2c3040;color:#eef0f5}}</style></head><body><main>
+<h1>🎒 Пробна копія: Поділитися всюди</h1><p>Це не живий сайт, а копія з окремої гілки. Що тут зробиш, лишиться лише в цьому браузері.</p>
+<p id="st">Готую копію…</p>
+<a href="seredovyshcha/dyzain/">🎨 ДизайнЛаб<span>Зроби постер і натисни 📤 угорі поруч із 🎒: картинка з позначкою urokinfo, посилання на Instagram, Threads і Facebook</span></a>
+<a href="seredovyshcha/multstudiia/">🎬 МультСтудія 3D<span>⏺ Зняти мультик → «📤 Поділитися»</span></a>
+<a href="barvynka/">🖍️ Барвинка<span>Її кнопка «Поділитися» теж показує соцмережі urokinfo</span></a>
+</main><script>
+(async()=>{const st=document.getElementById("st");try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ st.textContent="✅ Копія готова, обирай середовище.";const go=new URLSearchParams(location.search).get("go");if(go)location.replace(go)}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

@@ -69,6 +69,7 @@ function faceTex(src,color){const key=(src||"def")+color;if(faceCache[key])retur
  const def=()=>{x.fillStyle="#63e6be";x.shadowColor="#63e6be";x.shadowBlur=18;x.beginPath();x.ellipse(80,110,24,30,0,0,TAU);x.ellipse(176,110,24,30,0,0,TAU);x.fill();x.lineWidth=12;x.strokeStyle="#63e6be";x.beginPath();x.arc(128,150,40,.2,Math.PI-.2);x.stroke();t.needsUpdate=true};
  if(!src){def();return t}const im=new Image();im.onload=()=>{x.fillStyle="#f8f9fa";x.fillRect(0,0,256,256);x.drawImage(im,8,8,240,240);t.needsUpdate=true};im.onerror=def;im.src=src;return t}
 
+const heroCache={};function heroTex(src){if(heroCache[src])return heroCache[src];const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;return heroCache[src]=t}
 /* модель робота */
 function buildBot(b){const root=new THREE.Group(),body=new THREE.Group();root.add(body);const P={root,body,wheels:[],legs:[]};const col=mat(b.color||"#f03e3e"),dark=mat("#2b2f3a",{roughness:.6}),metal=mat("#ced4da",{metalness:.6,roughness:.3});
  root.add(mesh(Gm.circ,blobM,[0,.02,0],[.95,.95,1],[-Math.PI/2,0,0]));
@@ -88,6 +89,7 @@ function buildBot(b){const root=new THREE.Group(),body=new THREE.Group();root.ad
  if(wp==="rockets")arm.add(mesh(Gm.cyl,mat("#e9ecef"),[-.08,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cyl,mat("#e9ecef"),[.1,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[-.08,0,.62],[.09,.16,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[.1,0,.62],[.09,.16,.09],[Math.PI/2,0,0]));
  body.add(mesh(Gm.sph,metal,[-.6,lift+.38,0],.14));
  P.dome=mesh(Gm.sph,new THREE.MeshStandardMaterial({color:"#74c0fc",transparent:true,opacity:.28,emissive:"#4dabf7",emissiveIntensity:.6,depthWrite:false}),[0,.9,0],1.25);P.dome.visible=false;root.add(P.dome);
+ if(b.hero){torso.visible=false;head.visible=false;const ht=heroTex(b.hero),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,alphaTest:.05}));sp.scale.set(1.5,1.5,1);sp.position.set(0,lift+.8,0);body.add(sp);P.hero=sp}
  P.lift=lift;return P}
 
 /* ===================== частинки ===================== */
@@ -112,15 +114,23 @@ let GRID=null,BASES=[],PADS=[],flagObj=null;
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
 const cellOf=(x,z)=>[clamp(Math.floor(x+HALF),0,N-1),clamp(Math.floor(z+HALF),0,N-1)];
 const blocked=(x,z)=>{if(Math.abs(x)>HALF-.6||Math.abs(z)>HALF-.6)return true;const[i,j]=cellOf(x,z);return GRID[i][j]>0};
+/* 🗺️ своя карта: MG×MG клітинок усередині арени (0 порожньо, 1 ящик, 2 камінь, 3 стіна) */
+const MG=24;
+function mapToGrid(g,free){for(let a=0;a<MG;a++)for(let b=0;b<MG;b++){const v=+g[a*MG+b]||0;if(!v)continue;const i=a+1,j=b+1,cx=i-HALF+.5,cz=j-HALF+.5;if(free(cx,cz))continue;GRID[i][j]=v}}
+function carvePaths(){BASES.forEach(b=>{const[i0,j0]=cellOf(b.x,b.z),[ic,jc]=cellOf(0,0);let i=i0,j=j0;for(let k=0;k<60&&(i!==ic||j!==jc);k++){GRID[i][j]=0;if(Math.abs(ic-i)>=Math.abs(jc-j))i+=Math.sign(ic-i);else j+=Math.sign(jc-j)}})}
+/* карта з ГраМайстерні 3D: # стіна, ^ камінь, D ящик, решта — порожньо */
+function mapFromGame(o){const sz=[10,12,16,20].includes(o.s)?o.s:10,m=String(o.m||"").padEnd(sz*sz,".");let g="";for(let a=0;a<MG;a++)for(let b=0;b<MG;b++){const ch=m[Math.floor(b*sz/MG)*sz+Math.floor(a*sz/MG)];g+=ch==="#"?"3":ch==="^"?"2":ch==="D"?"1":"0"}return g}
 function genArena(seed){const R=rng(seed);arena.clear();GRID=[...Array(N)].map(()=>Array(N).fill(0));
  BASES=[...Array(8)].map((_,k)=>{const a=k/8*TAU+Math.PI/8;return{x:Math.cos(a)*10.3,z:Math.sin(a)*10.3}});PADS=[...Array(4)].map((_,k)=>{const a=k/4*TAU;return{x:Math.cos(a)*5.6,z:Math.sin(a)*5.6,b:null,t:3+k*2}});
  const free=(x,z)=>Math.hypot(x,z)<2.2||BASES.some(b=>Math.hypot(b.x-x,b.z-z)<2.4)||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<1.3);
  /* дзеркальні перешкоди (чесно для всіх) */
+ if(D&&D.map&&D.map.g&&D.map.g.length===MG*MG){mapToGrid(D.map.g,free)}else{
  const kinds=[];for(let n=0;n<9;n++){const x=Math.floor(R()*11)+1,z=Math.floor(R()*11)+1,t=R()<.45?"crate":R()<.6?"rock":"wall",len=t==="wall"?2+Math.floor(R()*3):1,dir=R()<.5;kinds.push({x,z,t,len,dir})}
  kinds.forEach(o=>{for(let l=0;l<o.len;l++){const bx=o.x+(o.dir?l:0),bz=o.z+(o.dir?0:l);[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sz])=>{const i=Math.floor(sx*(bx-.5)+HALF),j=Math.floor(sz*(bz-.5)+HALF);if(i<1||j<1||i>=N-1||j>=N-1)return;const cx=i-HALF+.5,cz=j-HALF+.5;if(free(cx,cz))return;GRID[i][j]=o.t==="wall"?3:o.t==="rock"?2:1})}});
+ }
  /* перевірка зв'язності: усі бази й центр досяжні */
  const seen=[...Array(N)].map(()=>Array(N).fill(0)),q=[cellOf(0,0)];seen[q[0][0]][q[0][1]]=1;while(q.length){const[i,j]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const u=i+a,v=j+b;if(u<1||v<1||u>=N-1||v>=N-1||seen[u][v]||GRID[u][v])return;seen[u][v]=1;q.push([u,v])})}
- if(BASES.some(b=>{const[i,j]=cellOf(b.x,b.z);return!seen[i][j]}))return genArena(seed+7);
+ if(BASES.some(b=>{const[i,j]=cellOf(b.x,b.z);return!seen[i][j]})){if(D&&D.map&&D.map.g){carvePaths();}else return genArena(seed+7)}
  /* земля */
  const isl=mesh(new THREE.CylinderGeometry(19,13,5,40),mat("#5c4a3d",{roughness:.95}),[0,-2.6,0]);arena.add(isl);
  const tg=new THREE.BoxGeometry(.98,.3,.98),cnt=N*N,inst=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.85}),cnt),m4=new THREE.Matrix4(),c=new THREE.Color();let k=0;
@@ -462,9 +472,9 @@ function startRec(){if(!window.MediaRecorder||!out.captureStream){KIT.toast("З�
  mr.start(300);return{stop(){mr.onstop=()=>{const type=(mt||"video/webm").split(";")[0];const url=URL.createObjectURL(new Blob(ch,{type}));if(sim){sim.recUrl=url;sim.recType=type}L.recorded++;save();chk();recDest=null;recDlg(url,type)};mr.stop()}}}
 function recDlg(url,type){const ext=type.includes("mp4")?"mp4":"webm";dlg("🎬 Запис бою",`<video src="${url}" controls autoplay playsinline></video><a class="tb fight" href="${url}" download="робоарена_${(D.bot.name||"бій").replace(/[^\p{L}\p{N}]+/gu,"_")}.${ext}" style="align-self:flex-start;text-decoration:none">⬇ Зберегти відео</a>`)}
 /* арена класу */
-function compactBot(){const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");return new Promise(r=>{const fin=()=>r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:c.toDataURL("image/png")});if(!D.bot.face)return r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:null});const im=new Image();im.onload=()=>{x.drawImage(im,0,0,96,96);fin()};im.src=D.bot.face})}
+function compactBot(){const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");return new Promise(r=>{const fin=()=>r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:c.toDataURL("image/png"),hero:D.bot.hero||null});if(!D.bot.face)return r({name:D.bot.name||"Робот",chassis:D.bot.chassis,weapon:D.bot.weapon,color:D.bot.color,abl:D.bot.abl,stats:D.bot.stats,rules:progHash(D.rules),face:null,hero:D.bot.hero||null});const im=new Image();im.onload=()=>{x.drawImage(im,0,0,96,96);fin()};im.src=D.bot.face})}
 $("#share").onclick=async()=>{if(!window.LIVE||!LIVE.me()){KIT.toast("Спершу зайди в урок за кодом від учителя (кнопка «Увійти в урок» угорі)");return}if(used()>BUDGET||!D.rules.length)return;const bot=await compactBot();const me=LIVE.me();try{const a=await LIVE.token();await LIVE.api("s/"+me.code+"/st/"+a.uid,"PATCH",{bot});L.shared=1;shareOK=true;save();chk();KIT.toast("📤 Робота надіслано вчителю! Чекай на арену класу 🏟️")}catch(e){KIT.toast("Не вдалося надіслати робота: "+(e.status===401||e.status===403?"Пульт не приймає цей тип даних або урок завершено":"немає зв'язку"))}};
-function classBots(){let a=[];try{a=JSON.parse(localStorage.getItem("arena-class")||"[]")}catch(e){}return a.map((b,i)=>({id:"c"+i,name:String(b.name||"Робот").slice(0,16),chassis:CHASSIS[b.chassis]?b.chassis:"wheels",weapon:WEAPONS[b.weapon]?b.weapon:"blaster",color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:COLORS[i%COLORS.length],abl:ABIL[b.abl]?b.abl:"dash",stats:Object.fromEntries(STATS.map(([k])=>[k,clamp(+((b.stats||{})[k])||4,1,8)])),face:typeof b.face==="string"&&b.face.startsWith("data:image/png")?b.face:null,rules:String(b.rules||"always>attack").split("|").slice(0,10).map(parseRule)}))}
+function classBots(){let a=[];try{a=JSON.parse(localStorage.getItem("arena-class")||"[]")}catch(e){}return a.map((b,i)=>({id:"c"+i,name:String(b.name||"Робот").slice(0,16),chassis:CHASSIS[b.chassis]?b.chassis:"wheels",weapon:WEAPONS[b.weapon]?b.weapon:"blaster",color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:COLORS[i%COLORS.length],abl:ABIL[b.abl]?b.abl:"dash",stats:Object.fromEntries(STATS.map(([k])=>[k,clamp(+((b.stats||{})[k])||4,1,8)])),face:typeof b.face==="string"&&b.face.startsWith("data:image/png")?b.face:null,hero:typeof b.hero==="string"&&b.hero.startsWith("data:image/png")&&b.hero.length<60000?b.hero:null,rules:String(b.rules||"always>attack").split("|").slice(0,10).map(parseRule)}))}
 /* діалоги */
 function dlg(t,h,init){$("#dlgT").textContent=t;$("#dlgB").innerHTML=h;const d=$("#dlg");if(!d.open)d.showModal();if(init)init()}
 function closeDlg(){const d=$("#dlg");if(d.open)d.close()}$("#dlgX").onclick=closeDlg;
@@ -538,11 +548,35 @@ const SETS={
   {t:"Обміняйся роботами з другом: <b>📤 Поділитися</b> кодом або додай <b>📥 робота друга</b> суперником.",ok:()=>!!L.sharedCode||(D.friends||[]).length>0}]}
 };
 
+
+/* ===================== 🎒 Скриня: мій герой — робот, карта з ГраМайстерні, своя карта ===================== */
+function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{const x=document.createElement("script");x.src="/site/skrynia.js";x.onload=res;x.onerror=rej;document.head.append(x)})}
+function sqImg(src,n){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=n;const k=Math.min(n/i.width,n/i.height),w=i.width*k,h=i.height*k;c.getContext("2d").drawImage(i,(n-w)/2,n-h,w,h);res(c.toDataURL("image/png"))};i.onerror=()=>res(null);i.src=src})}
+async function heroFromRec(r){const u=await SKR.url(r.id),d=u&&await sqImg(u,160);if(!d){KIT.toast("Не вдалося відкрити цей малюнок");return}touch();D.bot.hero=d;refreshShow();save();chk();KIT.toast("✨ «"+String(r.name||"Мій герой").slice(0,20)+"» тепер твій робот!")}
+async function mapFromRec(r){try{const o=JSON.parse(await r.blob.text());if(!o||!o.c)throw 0;const g=JSON.parse(decodeURIComponent(escape(atob(String(o.c).replace(/-/g,"+").replace(/_/g,"/")))));touch();D.map={g:mapFromGame(g),n:String(r.name||g.n||"Гра").slice(0,30),from:"game"};save();drawMapNote();KIT.toast("🗺️ Карту з гри «"+D.map.n+"» перенесено на арену")}catch(e){KIT.toast("Це не гра з ГраМайстерні 3D")}}
+function takeRec(r){if(!r)return;if(r.kind==="game")mapFromRec(r);else heroFromRec(r)}
+$("#bHero").onclick=()=>needSkr().then(async()=>{const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Хто стане твоїм роботом?"});if(r)return heroFromRec(r);if(D.bot.hero&&confirm("Повернути звичайного робота?")){D.bot.hero=null;refreshShow();save()}},()=>KIT.toast("Скриня не відкрилася, спробуй ще раз"));
+$("#mapGame").onclick=()=>needSkr().then(async()=>{const r=await SKR.pick({kinds:["game"],title:"🎮 Гра з ГраМайстерні 3D: її карта стане ареною"});if(r)mapFromRec(r);else KIT.toast("У скрині ще немає ігор. У ГраМайстерні 3D натисни «🎒 Гру в скриню»")},()=>KIT.toast("Скриня не відкрилася, спробуй ще раз"));
+function drawMapNote(){const n=$("#mapNote");if(!n||!D)return;n.innerHTML=!D.map?"Зараз: <b>🎲 випадкова</b> карта, нова в кожному бою.":D.map.from==="game"?`Зараз: карта з гри <b>«${esc(D.map.n)}»</b>. Стіни, каміння й ящики з гри стали перешкодами.`:"Зараз: <b>✏️ твоя карта</b>."}
+$("#mapRnd").onclick=()=>{D.map=null;save();drawMapNote();KIT.toast("🎲 Тепер карта випадкова")};
+/* редактор карти: вид зверху 24×24; сірі клітинки — бази, центр і бонуси, там будувати не можна */
+function mapFree(a,b){const x=a-11.5,z=b-11.5;if(Math.hypot(x,z)<2.2)return true;for(let k=0;k<8;k++){const q=k/8*TAU+Math.PI/8;if(Math.hypot(Math.cos(q)*10.3-x,Math.sin(q)*10.3-z)<2.4)return true}for(let k=0;k<4;k++){const q=k/4*TAU;if(Math.hypot(Math.cos(q)*5.6-x,Math.sin(q)*5.6-z)<1.3)return true}return false}
+$("#mapEd").onclick=()=>{const T=[[3,"🧱","Стіна","#adb5bd"],[2,"🪨","Камінь","#868e96"],[1,"📦","Ящик","#c0874f"],[0,"🧽","Гумка","#69db7c"]];let tool=3,mir=true,g=(D.map&&D.map.g||"0".repeat(MG*MG)).split("").map(Number);const CS=16;
+ dlg("🗺️ Моя карта арени",`<p class="note" style="margin:0">Малюй перешкоди пальцем чи мишкою. Сірі клітинки — бази, центр і бонуси, там будувати не можна. «🪞 Чесна карта» повторює кожну клітинку в чотирьох кутах, щоб усім роботам було однаково.</p><canvas id="mapCv" width="${MG*CS}" height="${MG*CS}" style="align-self:center;width:min(100%,384px);height:auto;touch-action:none;border-radius:10px"></canvas><div class="row" style="justify-content:center">${T.map(t=>`<button class="tb" data-t="${t[0]}" aria-pressed="${t[0]===tool}">${t[1]} ${t[2]}</button>`).join("")}</div><div class="row" style="justify-content:center"><button class="tb" id="mMir" aria-pressed="true">🪞 Чесна карта</button><button class="tb" id="mClr">🧹 Очистити</button><button class="tb fight" id="mOk">✓ Грати на цій карті</button></div>`,()=>{
+  const c=$("#mapCv"),x=c.getContext("2d");
+  const draw=()=>{for(let a=0;a<MG;a++)for(let b=0;b<MG;b++){const v=g[a*MG+b];x.fillStyle=mapFree(a,b)?"#dee2e6":v?T.find(t=>t[0]===v)[3]:(a+b)%2?"#69db7c":"#5fcf72";x.fillRect(a*CS,b*CS,CS-1,CS-1)}x.fillStyle="#ffd43b";x.beginPath();x.arc(MG*CS/2,MG*CS/2,CS*1.2,0,TAU);x.fill()};draw();
+  const put=(a,b)=>{const L=mir?[[a,b],[MG-1-a,b],[a,MG-1-b],[MG-1-a,MG-1-b]]:[[a,b]];L.forEach(([i,j])=>{if(!mapFree(i,j))g[i*MG+j]=tool})};
+  const at=e=>{const r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*MG),Math.floor((e.clientY-r.top)/r.height*MG)]};let down=false;
+  const go=e=>{const[a,b]=at(e);if(a>=0&&b>=0&&a<MG&&b<MG){put(a,b);draw()}};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);down=true;go(e)};c.onpointermove=e=>{if(down)go(e)};c.onpointerup=c.onpointercancel=()=>down=false;
+  $$("#dlgB [data-t]").forEach(y=>y.onclick=()=>{tool=+y.dataset.t;$$("#dlgB [data-t]").forEach(z=>z.setAttribute("aria-pressed",z===y))});
+  $("#mMir").onclick=()=>{mir=!mir;$("#mMir").setAttribute("aria-pressed",mir)};$("#mClr").onclick=()=>{g=g.map(()=>0);draw()};
+  $("#mOk").onclick=()=>{touch();D.map={g:g.join(""),from:"own"};save();drawMapNote();closeDlg();KIT.toast(g.some(v=>v)?"🗺️ Твоя карта готова! Запускай бій":"🗺️ Порожня арена без перешкод")}})};
 /* ===================== старт ===================== */
-function load(k,fresh){SETK=k;const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();if(sim)cleanup();phase="build";refreshShow();drawBuild();drawRules();showPanel()}
+function load(k,fresh){SETK=k;const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();if(sim)cleanup();phase="build";refreshShow();drawBuild();drawRules();showPanel();drawMapNote()}
 if(CLASS_MODE){D=freshD();L=freshL();document.querySelector(".steps").hidden=true;$("#pBuild").hidden=true;phase="arena";refreshShow();drawArenaPanel();showPanel();document.title="Арена класу — РобоАрена 3D";$("#camM").hidden=true;$("#liveRule").closest(".panel").hidden=true;
  const h=document.createElement("h2");h.textContent="🏟️ Арена класу";h.style.cssText="margin:0;font:800 22px Unbounded,sans-serif";$(".ra").prepend(h)}
-else{KIT.start({id:"roboarena",title:"РобоАрена 3D",sub:"запрограмуй робота-чемпіона",cls:4,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+else{KIT.start({id:"roboarena",title:"РобоАрена 3D",sub:"запрограмуй робота-чемпіона",cls:4,sets:SETS,onSet(k,fresh){load(k,fresh)},skrynia:{take:{kinds:["hero","item","game"],label:"Взяти на арену",title:"🎒 Герой стане роботом, гра з ГраМайстерні — картою арени",fn:takeRec}}});
  const bq=QS.get("bot");if(bq){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>{if(D)importDlg(bq)},700)}}
 requestAnimationFrame(loop);
 window.__RA={tick:(dt)=>tick(dt),get D(){return D},get L(){return L},get sim(){return sim},battle,go,end,statsOf,botCode,botParse,staticTips,parseRule,progHash,champsGet,drawRules,importDlg};

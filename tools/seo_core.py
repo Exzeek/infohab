@@ -5,7 +5,7 @@
   1. TD — title, og:title і description зі словами, якими шукають (≤ 65 / ≤ 160 символів).
   2. BLOCK — статичний текст для повноекранних застосунків (Барвинка, Простір 3D, 3D-ігри):
      H1 (або H2, якщо H1 уже є), що це, для кого, як на уроці, часті питання, схожі середовища.
-     У застосунках на весь екран блок поза потоком (не ламає сітку сторінки), текст лишається в HTML.
+     У застосунках на весь екран блок прихований візуально (як для екранних читачів): не ламає сітку й не додає прокрутки.
   3. FAQ — «Часті питання» і «Схоже» всередині блоку env_seo.py для середовищ.
   4. Заголовки екранів тем 2–4 класу: «2 клас · Т13 · Назва» → «Назва — інформатика 2 клас».
   5. Сторінки «Інформатика N клас <автор>» з відповідності тем підручника урокам (site/ktp_authors.json,
@@ -164,7 +164,7 @@ BLOCK = {
 
 FULL = {"barvynka", "prostir-3d", "fortetsia", "rybalka", "hramaisternia", "hramaisternia/tankodrom"}
 
-CSS_X = ('<style>.envt.seoc-off{position:absolute;left:0;right:0;top:100%;margin:16px auto 40px}'
+CSS_X = ('<style>.envt.seoc-off{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);border:0}'
          '.envt summary h2{font:800 1rem/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:0;flex:1;color:inherit;text-transform:none;letter-spacing:0}'
          '.envt .seoc-q{font-weight:800;margin:10px 0 2px}.envt .seoc-rel a{display:inline-block;margin:0 10px 4px 0}</style>')
 

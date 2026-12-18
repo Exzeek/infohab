@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#7048e8;--mo:#4c6ef5;--lo:#ae3ec9;--so:#e64980;--co:#f08c00;--ev:#0ca678}
+:root{--acc:#7048e8;--mo:#4c6ef5;--lo:#ae3ec9;--so:#e64980;--co:#f08c00;--ev:#0ca678;--an:#0b7285}
 @media (prefers-color-scheme:dark){:root{--acc:#9775fa}}
 body{font-size:16px}
 .ms{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1180px;margin:0 auto}
@@ -39,6 +39,7 @@ html.ms-view body{background:#000;overflow:hidden}html.ms-view #screen{position:
 .pal{display:flex;gap:6px;flex-wrap:wrap}
 .blk{border:0;border-radius:12px;padding:8px 12px;font:800 14px var(--f-body);color:#fff;cursor:pointer;min-height:42px;box-shadow:0 3px 0 #0003;display:inline-flex;align-items:center;gap:6px}
 .blk:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
+.palg{border:2px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:6px}.palg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;font:800 15px var(--f-body);min-height:40px}.palg>summary::-webkit-details-marker{display:none}.palg>summary::after{content:"▸";margin-left:auto;transition:.2s}.palg[open]>summary::after{transform:rotate(90deg)}.palg>summary small{opacity:.75;font-weight:700}.palg .pal{padding:0 10px 10px}.dot{width:14px;height:14px;border-radius:50%;display:inline-block}.dot.mo{background:var(--mo)}.dot.an{background:var(--an)}.dot.lo{background:var(--lo)}.dot.so{background:var(--so)}.dot.co{background:var(--co)}.blk.an{background:var(--an)}
 .blk.mo{background:var(--mo)}.blk.lo{background:var(--lo)}.blk.so{background:var(--so)}.blk.co{background:var(--co)}.blk.ev{background:var(--ev)}
 .script{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:52px;margin-top:8px;padding:8px;border:2px dashed var(--line);border-radius:14px;background:var(--bg)}
 .script .blk{padding:6px 8px 6px 10px;font-size:13px;min-height:38px}
@@ -104,9 +105,9 @@ sc.appendChild(o)})();</script>
  <div class="actors" id="actors"></div>
  <div class="panel" id="pDir">
   <div class="bar" id="scn" style="margin-bottom:8px"></div>
-  <div class="pal" id="pal"></div>
+  <div id="pal"></div>
   <div class="script" id="script"></div>
-  <div class="row" style="margin-top:8px"><button class="tb play" id="bPlay">▶ Грати мультик</button><button class="tb" id="bStop">⏹ Стоп</button><button class="tb" id="bReset">↺ На старт</button><label>🐢 Швидкість <input type="range" id="spd" min="0.5" max="2" step="0.25" value="1"> 🐇</label></div>
+  <div class="row" style="margin-top:8px"><button class="tb play" id="bPlay">▶ Грати мультик</button><button class="tb" id="bStop">⏹ Стоп</button><button class="tb" id="bReset">↺ На старт</button><button class="tb" id="bCamRec" title="Під час мультика тягни по сцені й крути колесом — камера запам'ятає рух">🎥 Записати рух камери</button><button class="tb" id="bCamDel" style="display:none">🗑 Стерти рух камери</button><label>🐢 Швидкість <input type="range" id="spd" min="0.5" max="2" step="0.25" value="1"> 🐇</label></div>
  </div>
  <div class="panel" id="pFr" hidden>
   <div class="row" style="align-items:flex-start;gap:14px">

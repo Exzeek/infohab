@@ -89,7 +89,7 @@ function buildBot(b){const root=new THREE.Group(),body=new THREE.Group();root.ad
  if(wp==="rockets")arm.add(mesh(Gm.cyl,mat("#e9ecef"),[-.08,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cyl,mat("#e9ecef"),[.1,0,.25],[.09,.6,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[-.08,0,.62],[.09,.16,.09],[Math.PI/2,0,0]),mesh(Gm.cone,mat("#fa5252"),[.1,0,.62],[.09,.16,.09],[Math.PI/2,0,0]));
  body.add(mesh(Gm.sph,metal,[-.6,lift+.38,0],.14));
  P.dome=mesh(Gm.sph,new THREE.MeshStandardMaterial({color:"#74c0fc",transparent:true,opacity:.28,emissive:"#4dabf7",emissiveIntensity:.6,depthWrite:false}),[0,.9,0],1.25);P.dome.visible=false;root.add(P.dome);
- if(b.hero){torso.visible=false;head.visible=false;const ht=heroTex(b.hero),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,alphaTest:.05}));sp.scale.set(1.5,1.5,1);sp.position.set(0,lift+.8,0);body.add(sp);P.hero=sp}
+ if(b.hero){torso.visible=false;head.visible=false;const ht=heroTex(b.hero),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,alphaTest:.05}));sp.scale.set(1.25,1.25,1);sp.position.set(0,lift+.62,0);body.add(sp);P.hero=sp}
  P.lift=lift;return P}
 
 /* ===================== частинки ===================== */
@@ -551,11 +551,24 @@ const SETS={
 
 /* ===================== 🎒 Скриня: мій герой — робот, карта з ГраМайстерні, своя карта ===================== */
 function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{const x=document.createElement("script");x.src="/site/skrynia.js";x.onload=res;x.onerror=rej;document.head.append(x)})}
+function arenaFit(c){/* чи підійде герой для РобоАрени: прозорий фон, не ширший за зріст удвічі, не крихітний */
+  const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;
+  const a=(x,y)=>d[(y*w+x)*4+3]>200,corn=[a(0,0),a(w-1,0),a(0,h-1),a(w-1,h-1)].filter(Boolean).length;
+  if(corn>=3)return{ok:false,why:"фон не прозорий: малюй героя без фону, а фон залиш білим"};
+  if(w>h*1.8)return{ok:false,why:"герой занадто широкий: він має стояти, а не лежати"};
+  if(n<80)return{ok:false,why:"героя замало видно: намалюй його більшим"};
+  return{ok:true}}
 function sqImg(src,n){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=n;const k=Math.min(n/i.width,n/i.height),w=i.width*k,h=i.height*k;c.getContext("2d").drawImage(i,(n-w)/2,n-h,w,h);res(c.toDataURL("image/png"))};i.onerror=()=>res(null);i.src=src})}
-async function heroFromRec(r){const u=await SKR.url(r.id),d=u&&await sqImg(u,160);if(!d){KIT.toast("Не вдалося відкрити цей малюнок");return}touch();D.bot.hero=d;refreshShow();save();chk();KIT.toast("✨ «"+String(r.name||"Мій герой").slice(0,20)+"» тепер твій робот!")}
+async function heroFromRec(r){let src=null;try{if(r.blob&&/^image\//.test(r.blob.type||""))src=URL.createObjectURL(r.blob);else src=await SKR.url(r.id)}catch(e){}
+ if(!src&&r.thumb)src=typeof r.thumb==="string"?r.thumb:URL.createObjectURL(r.thumb);
+ const d=src&&await sqImg(src,160);if(!d){heroHelp("цей запис у скрині не малюнок, тому його не можна поставити на робота");return}
+ const cv=document.createElement("canvas");cv.width=cv.height=160;await new Promise(ok=>{const im=new Image();im.onload=()=>{cv.getContext("2d").drawImage(im,0,0);ok()};im.onerror=ok;im.src=d});
+ const f=arenaFit(cv);if(!f.ok){heroHelp(f.why);return}
+ touch();D.bot.hero=d;refreshShow();save();chk();KIT.toast("✨ «"+String(r.name||"Мій герой").slice(0,20)+"» тепер твій робот!")}
+function heroHelp(why){dlg("🤖 Герой для арени",(why?`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:#fff3bf;color:#1b1e28;font-weight:800">Цей герой поки не підходить: ${esc(why)}.</p>`:`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:#e7f5ff;color:#1b1e28;font-weight:800">У твоїй скрині ще немає героя.</p>`)+`<p class="note" style="margin:0">Щоб герой став роботом, він має бути таким:</p><ul class="note" style="margin:0;padding-left:20px;line-height:1.5"><li>👤 <b>Цілий</b> від голови до ніг і <b>стоїть</b>: не ширший за свій зріст більш як удвічі.</li><li>🫥 <b>Без фону</b>: фон аркуша лишається білим.</li><li>📏 <b>Великий</b>: займає майже весь аркуш.</li><li>⚙️ Колеса, ноги й зброю арена додасть сама, малювати їх не треба.</li></ul><div class="row" style="justify-content:center"><a class="tb fight" href="/barvynka/" target="_blank" rel="noopener">🖍️ Намалювати в Барвинці</a><button class="tb" id="hhOk">🤖 Поки звичайний робот</button></div><p class="note" style="margin:0">У Барвинці натисни «🧑‍🎨 Зберегти героя»: там видно, чи підійде він для РобоАрени.</p>`,()=>{$("#hhOk").onclick=closeDlg})}
 async function mapFromRec(r){try{const o=JSON.parse(await r.blob.text());if(!o||!o.c)throw 0;const g=JSON.parse(decodeURIComponent(escape(atob(String(o.c).replace(/-/g,"+").replace(/_/g,"/")))));touch();D.map={g:mapFromGame(g),n:String(r.name||g.n||"Гра").slice(0,30),from:"game"};save();drawMapNote();KIT.toast("🗺️ Карту з гри «"+D.map.n+"» перенесено на арену")}catch(e){KIT.toast("Це не гра з ГраМайстерні 3D")}}
-function takeRec(r){if(!r)return;if(r.kind==="game")mapFromRec(r);else heroFromRec(r)}
-$("#bHero").onclick=()=>needSkr().then(async()=>{const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Хто стане твоїм роботом?"});if(r)return heroFromRec(r);if(D.bot.hero&&confirm("Повернути звичайного робота?")){D.bot.hero=null;refreshShow();save()}},()=>KIT.toast("Скриня не відкрилася, спробуй ще раз"));
+function takeRec(r){if(!r)return;if(r.kind==="game")mapFromRec(r);else heroFromRec(r).catch(()=>heroHelp("його не вдалося відкрити на цьому пристрої"))}
+$("#bHero").onclick=()=>needSkr().then(async()=>{try{let n=1;try{n=(await SKR.list({kind:["hero","item"]})).length}catch(e){}if(!n){heroHelp("");return}const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Хто стане твоїм роботом?"});if(r)return await heroFromRec(r);if(D.bot.hero&&confirm("Повернути звичайного робота?")){D.bot.hero=null;refreshShow();save()}}catch(e){heroHelp("його не вдалося відкрити на цьому пристрої")}},()=>KIT.toast("Скриня не відкрилася, спробуй ще раз"));
 $("#mapGame").onclick=()=>needSkr().then(async()=>{const r=await SKR.pick({kinds:["game"],title:"🎮 Гра з ГраМайстерні 3D: її карта стане ареною"});if(r)mapFromRec(r);else KIT.toast("У скрині ще немає ігор. У ГраМайстерні 3D натисни «🎒 Гру в скриню»")},()=>KIT.toast("Скриня не відкрилася, спробуй ще раз"));
 function drawMapNote(){const n=$("#mapNote");if(!n||!D)return;n.innerHTML=!D.map?"Зараз: <b>🎲 випадкова</b> карта, нова в кожному бою.":D.map.from==="game"?`Зараз: карта з гри <b>«${esc(D.map.n)}»</b>. Стіни, каміння й ящики з гри стали перешкодами.`:"Зараз: <b>✏️ твоя карта</b>."}
 $("#mapRnd").onclick=()=>{D.map=null;save();drawMapNote();KIT.toast("🎲 Тепер карта випадкова")};

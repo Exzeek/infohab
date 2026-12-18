@@ -167,7 +167,7 @@ def integrity():
 def pages_to_check():
     envs = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "seredovyshcha/*/index.html")))
     key = ["/", "/vse/", "/seredovyshcha/", "/pult/", "/konstruktor/", "/klas/", "/zhurnal/", "/progres/", "/vchyteliu/",
-           "/hramaisternia/", "/kosmos/", "/ferma/", "/fortetsia/", "/rybalka/", "/infobytva/gra/", "/galereia/", "/kody/", "/ktp/"]
+           "/hramaisternia/", "/barvynka/", "/kosmos/", "/ferma/", "/fortetsia/", "/rybalka/", "/infobytva/gra/", "/galereia/", "/kody/", "/ktp/"]
     key = [u for u in key if os.path.exists(os.path.join(ROOT, u.strip("/"), "index.html")) or u == "/"]
     lessons = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "a/*/index.html")))
     # уроки по черзі: щодня інші 12, за місяць — усі

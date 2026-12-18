@@ -1,0 +1,26 @@
+name: QA телефон (тимчасово)
+on:
+  push:
+    branches: ["qa-tmp/telefon"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python tools/qa-telefon/live.py qa-out
+        env:
+          ONLY: ${{ vars.QA_ONLY }}
+      - name: Зберегти результати в цю ж гілку
+        if: always()
+        run: |
+          git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+          git add -f qa-out && git commit -m "qa-out [skip ci]" && git push origin HEAD:qa-tmp/telefon || true

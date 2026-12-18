@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Простір 3D — малюй об'ємом: лінії, фігури, контур → 3D</title>
+<meta name="description" content="Простір 3D для 2–9 класу: малюй об&#x27;ємними лініями в повітрі, став фігури, перетворюй намальований контур на 3D-модель з висотою, закруткою й звуженням…">
+<link rel="canonical" href="https://urokinfo.com.ua/prostir-3d/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Простір 3D — малюй об'ємом"><meta property="og:locale" content="uk_UA">
+<meta name="theme-color" content="#7048e8"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--bg:#f4f3fb;--surface:#fff;--surface-2:#ecebf6;--ink:#1c1d2b;--muted:#585c72;--line:#e0def0;--accent:#2f5bea;
+ --ok:#276b2b;--warn:#b45309;--c:#7048e8;--c-text:#5b3cc4;--on-c:#fff;
+ --f-display:Unbounded,Nunito,system-ui,sans-serif;--f-body:Nunito,system-ui,sans-serif;--r-md:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11141b;--surface:#1a1f2a;--surface-2:#232a38;--ink:#e8ecf4;--muted:#a3acbe;--line:#2f3648;--accent:#7d9bff;--ok:#7fd283;--warn:#f2b46b;--c:#a58cff;--c-text:#b197fc;--on-c:#11141b}}
+:root[data-theme=dark]{--bg:#11141b;--surface:#1a1f2a;--surface-2:#232a38;--ink:#e8ecf4;--muted:#a3acbe;--line:#2f3648;--accent:#7d9bff;--ok:#7fd283;--warn:#f2b46b;--c:#a58cff;--c-text:#b197fc;--on-c:#11141b}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f-body);-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.b{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-md);min-height:44px;min-width:44px;padding:6px 12px;font:800 15px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line);display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;text-align:center;line-height:1.15}
+.b:active{transform:translateY(2px);box-shadow:none}.b[disabled]{opacity:.45;pointer-events:none}
+.b.main{background:var(--c-text);border-color:var(--c-text);color:var(--on-c);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.b.ic{padding:6px;font-size:20px;min-width:46px}
+.b.warn{background:#ffe3e3;color:#a61e4d;border-color:#ff8787;white-space:normal}
+header.top{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+header.top::-webkit-scrollbar{display:none}
+.home{font:800 14px var(--f-body);text-decoration:none;color:var(--muted);white-space:nowrap;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo svg{width:38px;height:38px;flex:none}.logo b{font:800 19px/1.1 var(--f-display);color:var(--c-text)}.logo small{display:block;font:700 12px var(--f-body);color:var(--muted)}
+.sp{flex:1 1 8px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+.stagewrap{position:relative;min-height:0;padding:10px}
+#sp3{width:100%;height:100%;border-radius:20px;background:radial-gradient(circle at 50% 35%,#2f3360,#10121e);touch-action:none;cursor:crosshair;overflow:hidden;position:relative;box-shadow:inset 0 0 0 2px #ffffff14}
+#sp3 canvas{display:block}
+.chipbar{position:absolute;left:22px;top:20px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chipbar span{background:#ffffffe6;color:#2a2350;border-radius:999px;padding:4px 10px;font:800 13px var(--f-body)}
+.helper{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:center;pointer-events:none}
+.say{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:8px 14px;font:700 16px/1.35 var(--f-body);max-width:min(560px,100%);opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
+.say.on{opacity:1;transform:none}.say.ok{border-left-color:var(--ok)}.say.tip{border-left-color:var(--warn)}
+.side{background:var(--surface);border-left:2px solid var(--line);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}.side>*{min-width:0}
+.side h2{font:800 12.5px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 0}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 30%;min-height:42px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;font:800 14px var(--f-body);cursor:pointer;padding:2px 6px;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:var(--c-text);border-color:var(--c-text);color:var(--on-c)}
+.seg.two button{flex:1 1 45%}
+.tg{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer;font:700 14.5px/1.25 var(--f-body);background:var(--surface);color:var(--ink)}
+.tg input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}
+.tg input[type=range]{flex:1;min-width:0;accent-color:var(--c)}
+.tL{min-width:7.6em;white-space:nowrap}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tgs .tg{font-size:13.5px;padding:6px 8px}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sw{aspect-ratio:1;border-radius:50%;border:2px solid #0003;cursor:pointer;min-width:30px;padding:0;touch-action:manipulation}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+.box{border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-radius:14px;padding:8px;display:grid;gap:6px;background:color-mix(in srgb,var(--c) 6%,var(--surface))}
+.note{margin:0;color:var(--muted);font:600 14px/1.4 var(--f-body)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.dlg.on{display:flex}.dlg>div{background:var(--surface);color:var(--ink);border-radius:20px;padding:18px;width:min(620px,100%);max-height:92dvh;overflow:auto}
+.dlg h3{margin:0 0 8px;font:800 20px/1.25 var(--f-display);color:var(--c-text)}.dlg ul{padding-left:20px;margin:6px 0}.dlg li{margin:4px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick .b{min-height:64px;white-space:normal}
+@media (max-width:820px){
+ body{height:auto;overflow:auto;grid-template-rows:auto auto}
+ .work{grid-template-columns:1fr}
+ .stagewrap{height:62dvh;padding:8px}
+ .side{border-left:0;border-top:2px solid var(--line);overflow:visible}
+ .helper{bottom:14px;left:14px;right:14px}.say{font-size:15px}
+ .logo small{display:none}
+}
+@media (max-width:560px){
+ header.top{flex-wrap:wrap;overflow:visible;row-gap:4px}
+ .home{padding:4px 2px}.logo svg{width:30px;height:30px}.logo b{font-size:17px}
+ .sp{flex-basis:100%;height:0}
+ #bSkr{flex:1 1 auto;padding:4px 8px} header.top .ic{width:42px;min-width:42px;padding:0}
+}
+</style>
+<!--og--><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+<header class="top">
+ <a class="home" href="/" title="На головну urokinfo">← urokinfo</a>
+ <a class="logo" href="./" title="Простір 3D"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 42 14v20L24 44 6 34V14z" fill="#7048e8" stroke="#18202f" stroke-width="2" stroke-linejoin="round"/><path d="M24 24 42 14M24 24v20M24 24 6 14" stroke="#18202f" stroke-width="2"/><path d="M6 14 24 4l18 10-18 10z" fill="#b197fc" stroke="#18202f" stroke-width="2" stroke-linejoin="round"/><path d="M14 30c4-6 8 4 12-3s6-2 8 1" fill="none" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/></svg><span><b>Простір 3D</b><small>малюй об'ємом</small></span></a>
+ <span class="sp"></span>
+ <button class="b ic" id="bUndo" aria-label="Скасувати" title="Скасувати (Ctrl+Z)" disabled>↶</button>
+ <button class="b ic" id="bRedo" aria-label="Повернути" title="Повернути (Ctrl+Y)" disabled>↷</button>
+ <button class="b" id="bSkr" title="Моя скриня">🎒 Скриня</button>
+ <button class="b ic" id="bSnd" aria-label="Звуки" title="Звуки">🔊</button>
+ <button class="b ic" id="bTheme" aria-label="Світла чи темна тема" title="Тема">🌓</button>
+ <button class="b ic" id="bHelp" aria-label="Як користуватися" title="Як користуватися">❔</button>
+</header>
+<div class="work">
+ <section class="stagewrap" aria-label="Тривимірний простір для малювання">
+  <div id="sp3" role="img" aria-label="Тривимірний простір. Малюй пальцем, мишкою чи стилусом."></div>
+  <div class="chipbar" id="chips" aria-hidden="true"></div>
+  <div class="helper"><div class="say" id="say" role="status" aria-live="polite"></div></div>
+ </section>
+ <aside class="side" id="side" aria-label="Інструменти Простору 3D">
+  <h2>Що робимо</h2>
+  <div class="seg" id="modes">
+   <button data-sm="draw" aria-pressed="true">✏️ Лінія</button><button data-sm="solid" aria-pressed="false">✍️ Контур → 3D</button><button data-sm="shape" aria-pressed="false">🧱 Фігура</button>
+   <button data-sm="paint" aria-pressed="false">🪣 Фарба</button><button data-sm="erase" aria-pressed="false">🧽 Гумка</button><button data-sm="move" aria-pressed="false">✋ Вибрати</button>
+  </div>
+  <div class="seg" id="spSh" hidden>
+   <button data-sh="sphere" aria-pressed="true">⚪ Куля</button><button data-sh="box" aria-pressed="false">🟦 Кубик</button><button data-sh="cone" aria-pressed="false">🔺 Конус</button><button data-sh="cyl" aria-pressed="false">🥫 Циліндр</button><button data-sh="torus" aria-pressed="false">🍩 Бублик</button>
+  </div>
+  <div class="box" id="solidBox" hidden>
+   <p class="note" id="solidHint">Намалюй замкнений контур на сітці, і він стане об'ємним. Або постав готовий:</p>
+   <div class="seg" id="spOut">
+    <button data-out="free" aria-pressed="true">✍️ Свій</button><button data-out="circle" aria-pressed="false">⚪ Коло</button><button data-out="star" aria-pressed="false">⭐ Зірка</button>
+    <button data-out="heart" aria-pressed="false">❤️ Серце</button><button data-out="poly" aria-pressed="false">⬡ Шестикутник</button><button data-out="square" aria-pressed="false">⬛ Квадрат</button>
+   </div>
+  </div>
+  <div class="box" id="formBox" hidden>
+   <p class="note" id="formN">Форма вибраного об'єму</p>
+   <label class="tg"><span class="tL">⬆ Висота</span><input type="range" id="fH" min="0.03" max="1.6" step="0.01" value="0.4" aria-label="Висота"></label>
+   <label class="tg"><span class="tL">🌀 Закрутка</span><input type="range" id="fTw" min="-360" max="360" step="5" value="0" aria-label="Закрутка в градусах"></label>
+   <label class="tg"><span class="tL">🔺 Верх вужче·ширше</span><input type="range" id="fTp" min="0" max="2" step="0.02" value="1" aria-label="Верх вужчий чи ширший"></label>
+   <label class="tg"><span class="tL">🫧 Пузо</span><input type="range" id="fBu" min="-0.6" max="1" step="0.02" value="0" aria-label="Пузо посередині"></label>
+   <button class="b" id="fReset">↺ Рівна форма</button>
+  </div>
+  <label class="tg" id="szL" hidden><span class="tL" id="szN">⤢ Розмір</span><input type="range" id="spSz" min="0.2" max="3" step="0.05" value="1" aria-label="Розмір вибраної деталі"></label>
+  <div id="plW">
+   <h2>Де малювати</h2>
+   <div class="seg" id="spPl">
+    <button data-pl="front" aria-pressed="true">▯ Перед</button><button data-pl="floor" aria-pressed="false">▱ Підлога</button><button data-pl="wall" aria-pressed="false">◫ Збоку</button>
+    <button data-pl="surf" aria-pressed="false">🔵 На фігурі</button><button data-pl="grow" aria-pressed="false">🌱 Від фігури</button>
+   </div>
+   <label class="tg" id="offL" style="margin-top:6px"><span class="tL">↔ Ближче · далі</span><input type="range" id="spOff" min="-0.8" max="0.8" step="0.05" value="0" aria-label="Посунути сітку ближче чи далі"></label>
+   <button class="b" id="bLook" style="margin-top:6px;width:100%">🎯 Глянути прямо</button>
+  </div>
+  <h2>Повернути сцену</h2>
+  <label class="tg"><span class="tL">↕ Вгору · вниз</span><input type="range" id="spRX" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вгору чи вниз"></label>
+  <label class="tg"><span class="tL">↔ Вліво · вправо</span><input type="range" id="spRY" min="-180" max="180" step="1" value="0" aria-label="Повернути сцену вліво чи вправо"></label>
+  <h2>Колір</h2>
+  <div class="pal" id="pal"></div>
+  <label class="tg"><span class="tL">Товщина лінії</span><input type="range" id="spTh" min="0.005" max="0.12" step="0.005" value="0.025" aria-label="Товщина лінії"></label>
+  <div class="tgs">
+   <label class="tg"><input type="checkbox" id="spMir"> ↔ Дзеркало</label><label class="tg"><input type="checkbox" id="spRot"> 🌀 Сам крутиться</label>
+   <label class="tg"><input type="checkbox" id="spFl"> 🏝️ Підлога</label><label class="tg"><input type="checkbox" id="spGrid" checked> # Сітка</label>
+  </div>
+  <button class="b" id="bClear">🧹 Чистий аркуш</button>
+  <h2>Взяти</h2>
+  <div class="row2"><button class="b" id="bFile">📂 З комп'ютера</button><button class="b" id="bFromSkr">🎒 Зі скрині</button></div>
+  <input type="file" id="spFile" accept="image/*,.glb" hidden>
+  <h2>Зберегти</h2>
+  <button class="b main" id="bToSkr">🎒 У скриню</button>
+  <div class="row2"><button class="b" id="bGlb">⬇️ GLB</button><button class="b" id="bPng">⬇️ PNG</button></div>
+  <button class="b" id="bStl">🖨️ STL для 3D-друку</button>
+  <p class="note">Робота сама зберігається на цьому пристрої. GLB відкривається в МультСтудії 3D, Blender і на телефоні в AR. STL — для 3D-принтера.</p>
+ </aside>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgH"><div id="dlgBox"></div></div>
+<script src="/barvynka/core.js"></script>
+<script src="app.js"></script>
+<script src="/site/xp.js" defer></script>
+<script src="/site/skrynia.js" defer></script>
+</body></html>

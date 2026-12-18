@@ -15,7 +15,7 @@
 var DB="urokinfo-skrynia",ST="items";
 var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"}};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
-var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
+var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("no-idb"));return}
  var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:"id"});s.createIndex("kind","kind");s.createIndex("t","t")}};
@@ -190,7 +190,7 @@ var NEXT={
  frames:{e:"🎞️",t:"Зніми мультик із цих кадрів",d:"МультСтудія 3D → «Кадр за кадром» → «🎒 Кадри зі скрині»",h:"/seredovyshcha/multstudiia/#kadry"},
  game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},
  box:{e:"🎒",t:"Моя скриня",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
- space:{e:"🧊",t:"Зроби героя об'ємним",d:"Барвинка → «Простір 3D»",h:"/barvynka/#space"},
+ space:{e:"🧊",t:"Зроби героя об'ємним",d:"Простір 3D → «🎒 Зі скрині» → «Об'ємним героєм»",h:"/prostir-3d/"},
  color:{e:"🖍️",t:"Розфарбуй ще одну",d:"Барвинка: розмальовки й свій герой",h:"/barvynka/"},
  pilot:{e:"🚀",t:"Посади героя пілотом",d:"Космодиспетчер → «🧑‍🚀 Пілот»",h:"/kosmos/"},
  scene:{e:"🎬",t:"Постав як фон у мультику",d:"МультСтудія 3D → «🌄 Фон» → «Свій фон зі скрині»",h:"/seredovyshcha/multstudiia/"}};

@@ -524,13 +524,23 @@ let v3=null;
 async function loadThree(){if(loadThree.m)return loadThree.m;for(const u of["/site/vendor/three.module.min.js","vendor/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"]){try{loadThree.m=await import(u);loadThree.u=u;return loadThree.m}catch(e){}}throw new Error("three")}
 function heroMesh(t){const M=220,k=Math.min(1,M/Math.max(t.width,t.height)),w=Math.max(8,Math.round(t.width*k)),h=Math.max(8,Math.round(t.height*k)),c=mk(w,h),x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(t,0,0,w,h);const d=x.getImageData(0,0,w,h).data,N=w*h,op=new Uint8Array(N),lab=new Int32Array(N),comps=[];const op0=new Uint8Array(N);for(let i=0;i<N;i++)op0[i]=d[i*4+3]>60?1:0;
+  /* рамку сторінки прибираємо одразу: інакше герой, що торкається її після зшивання, зливається з нею, а замість героя береться напис «Знайомся…» */
+  {const fl=new Int32Array(N),fq=new Int32Array(N);let fid=0;for(let i=0;i<N;i++){if(!op0[i]||fl[i])continue;fid++;let qh=0,qt=0,x0=w,y0=h,x1=0,y1=0;fq[qt++]=i;fl[i]=fid;
+    while(qh<qt){const p=fq[qh++],px=p%w,py=(p/w)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const o=Y*w+X;if(op0[o]&&!fl[o]){fl[o]=fid;fq[qt++]=o}}}
+    if(x1-x0>w*.85&&y1-y0>h*.85&&qt<(x1-x0+1)*(y1-y0+1)*.25){const bd=Math.max(3,Math.round(Math.min(w,h)*.04));for(let j=0;j<qt;j++){const o=fq[j],px=o%w,py=(o/w)|0;if(px-x0<bd||x1-px<bd||py-y0<bd||y1-py<bd)op0[o]=0}
+      /* що лишилось від рамки (смуга підпису внизу, лінія під написом) і лежить цілком у верхній чи нижній смузі — теж не герой */
+      const rl=new Int32Array(N),rq=new Int32Array(N),ys=(y1-y0)*.16;for(let j=0;j<qt;j++){const s0=fq[j];if(!op0[s0]||rl[s0])continue;let a=0,b=0,ty=h,by=0;rq[b++]=s0;rl[s0]=1;
+        while(a<b){const p=rq[a++],px=p%w,py=(p/w)|0;if(py<ty)ty=py;if(py>by)by=py;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const o=Y*w+X;if(op0[o]&&!rl[o]&&fl[o]===fid){rl[o]=1;rq[b++]=o}}}
+        if(by<y0+ys||ty>y1-ys)for(let k=0;k<b;k++)op0[rq[k]]=0}}}}
   /* зшиваємо дрібні щілини між частинами героя (кашкет, голова, лапи) */
   const R=Math.max(2,Math.round(Math.max(w,h)/80));for(let y=0;y<h;y++)for(let X=0;X<w;X++){if(!op0[y*w+X])continue;for(let dy=-R;dy<=R;dy++){const Y=y+dy;if(Y<0||Y>=h)continue;for(let dx=-R;dx<=R;dx++){const Z=X+dx;if(Z>=0&&Z<w&&dx*dx+dy*dy<=R*R)op[Y*w+Z]=1}}}
   /* частини малюнка: рамку сторінки пропускаємо, беремо найбільшого героя й усе, що всередині нього */
   const q=new Int32Array(N);for(let i=0;i<N;i++){if(!op[i]||lab[i])continue;const id=comps.length+1;let qh=0,qt=0,x0=w,y0=h,x1=0,y1=0,n=0;q[qt++]=i;lab[i]=id;
     while(qh<qt){const p=q[qh++],px=p%w,py=(p/w)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
       for(const o of[p-1,p+1,p-w,p+w]){if(o<0||o>=N||(o===p-1&&px===0)||(o===p+1&&px===w-1))continue;if(op[o]&&!lab[o]){lab[o]=id;q[qt++]=o}}}comps.push({id,x0,y0,x1,y1,n,a:(x1-x0+1)*(y1-y0+1)})}
-  if(!comps.length)return null;let cand=comps.filter(c=>!(c.x1-c.x0>w*.85&&c.y1-c.y0>h*.85));if(!cand.length)cand=comps;cand.sort((a,b)=>b.a-a.a);const H0=cand[0];
+  if(!comps.length)return null;let cand=comps.filter(c=>!(c.x1-c.x0>w*.85&&c.y1-c.y0>h*.85));if(!cand.length)cand=comps;
+  /* напис угорі й підпис унизу сторінки — не герой */
+  {const nt=cand.filter(c=>{const ch=c.y1-c.y0+1,cw=c.x1-c.x0+1;return!(ch<h*.1&&cw>ch*3&&(c.y0<h*.18||c.y1>h*.82))});if(nt.length)cand=nt}cand.sort((a,b)=>b.a-a.a);const H0=cand[0];
   /* у героя беремо великі частини й шматочки контуру впритул до них; окремі зірочки, крапки й лапки поруч відкидаємо */
   const op1=new Uint8Array(N);for(let i=0;i<N;i++)op1[i]=d[i*4+3]>20&&lab[i]===H0.id?1:0;
   const lb2=new Int32Array(N),sz=[0];for(let i=0;i<N;i++){if(!op1[i]||lb2[i])continue;const id=sz.length;let qh=0,qt=0,n=0;q[qt++]=i;lb2[i]=id;

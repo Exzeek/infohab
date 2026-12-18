@@ -822,6 +822,12 @@ function undo(){if(histGo(UNDO,REDO)){L.undo=(L.undo||0)+1;KIT.toast("↶ Ска
 function redo(){if(histGo(REDO,UNDO))KIT.toast("↷ Повернуто")}
 function undoBtns(){const u=$("#bUndo"),r=$("#bRedo");if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length}
 $("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
+/* 📄 чистий аркуш: порожня сцена; свої герої, фони й звуки лишаються в бібліотеці; ↶ повертає все назад */
+$("#bNew").onclick=()=>{if(recording&&!recording.done){KIT.toast("Спершу зупини запис мультика");return}
+ dlg("📄 Почати з чистого аркуша?",`<p style="margin:0 0 10px">Сцена стане порожньою: без героїв, програм, кадрів і сцен. Фон, камера й музика — як на початку.</p><p class="note" style="margin:0 0 14px">Твої намальовані герої, свої фони й записані звуки лишаться — їх можна знову додати. Передумаєш — натисни ↶ Скасувати.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="tb" id="newNo">Ні, залишити</button><button class="tb play" id="newYes">📄 Так, почати з чистого</button></div>`,b=>{
+  b.querySelector("#newNo").onclick=closeDlg;
+  b.querySelector("#newYes").onclick=()=>{closeDlg();stopPlay(false);touch();const keep={heroes:D.heroes||[],sounds:D.sounds||[],myBgs:D.myBgs||[],nid:D.nid,vol:D.vol};
+   D=Object.assign(freshD(),keep);setup(mode,1);save();sfx("ding");KIT.toast("📄 Чистий аркуш! Твої герої — у «🎨 Мій герой». Передумав — ↶ Скасувати");chk()}})};
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!D)return;const t=e.target;if(t&&(t.tagName==="TEXTAREA"||t.isContentEditable||t.tagName==="INPUT"&&t.type==="text"))return;if($("#dlg").open)return;
  const z=e.code==="KeyZ",y=e.code==="KeyY";if(!z&&!y)return;e.preventDefault();if(z&&!e.shiftKey)undo();else redo()});
 /* ---------- кілька сцен (режисер) ---------- */

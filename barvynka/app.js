@@ -785,7 +785,7 @@ async function openSpace(){setMode("space");
     '<p class="note" style="margin:0">Малюй лініями, став фігури, а «Крутити» дасть глянути збоку. «Фарба» перефарбовує деталь, «Гумка» її прибирає.</p></div></div>');
   $("#dlg").classList.add("wide");let T;try{T=await loadThree()}catch(e){$("#sp3").innerHTML='<p class="note" style="padding:20px;color:#fff">Простір 3D зараз недоступний: не вдалося завантажити 3D-рушій.</p>';return}
   const box=$("#sp3");if(!box)return;const W3=box.clientWidth||700,H3=box.clientHeight||480;
-  const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
+  let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){box.innerHTML='<p class="note" style="padding:20px;color:#fff">Цей пристрій не показує 3D. Спробуй на іншому планшеті чи комп\'ютері.</p>';return}r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,W3/H3,.01,50);cam.position.set(0,0,2.4);
   sc.add(new T.HemisphereLight(0xffffff,0x445577,1.5));const dl=new T.DirectionalLight(0xffffff,1.8);dl.position.set(1,2,2);sc.add(dl);
   const g=new T.Group();sc.add(g);const grid=new T.GridHelper(2,10,0x6f63c9,0x3b3f6a);grid.position.y=-.8;sc.add(grid);
@@ -825,7 +825,7 @@ function spaceSkr(){if(!window.SKR){say("Зачекай секунду і спр
 /* «Що далі?» — підказка, куди ще взяти свою роботу */
 const TO=new URLSearchParams(location.search).get("to");
 function whatNext(text,items,force){if(!window.SKR||!SKR.next||Barvynka.embed)return;const o={env:"barvynka",text,items,force};
-  if(TO==="multstudiia")o.back={t:"Повернутися в МультСтудію",d:"Героя вже видно в «🎒 Зі скрині»",fn(){if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close()}location.href=SKR.href("/seredovyshcha/multstudiia/")}};
+  if(TO==="multstudiia")o.back={t:"Повернутися в МультСтудію",d:"Твоя сцена чекає там",fn(){if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close()}location.href=SKR.href("/seredovyshcha/multstudiia/")}};
   SKR.next(o)}
 function stopSpace(){if(!sp)return;sp.stop=true;try{sp.r.dispose()}catch(e){}sp=null;$("#dlg").classList.remove("wide");setMode(page&&page.k==="blank"?"blank":"color")}
 async function spaceGLB(){if(!sp||!sp.strokes.length){say("Спершу намалюй щось у просторі.","tip");return}const cols=[...new Set(sp.strokes.map(s=>s.userData.col))],tc=mk(16*cols.length,16),tx2=tc.getContext("2d");

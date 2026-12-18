@@ -23,6 +23,7 @@ for _r in (json.load(open('site/ready.json')) if os.path.exists('site/ready.json
         _u = _CAT.get(_b[0], {}).get('u', '')
         if _u.startswith('/a/'): READY.setdefault(_u.split('/')[2], _r['id']); READYD.setdefault(_r['id'], _r)
 AU = json.load(open('site/ktp_authors.json'))
+TT = json.load(open('site/tema_texts.json')) if os.path.exists('site/tema_texts.json') else {}  # окремий текст «Про тему» для кожної теми
 SHORT = {'morze': 'Морзе, Барна', 'rivkind': 'Ривкінд та ін.', 'korsh': 'Коршунова, Завадський'}
 
 def path_for(k, r, n): return f'/{k}-klas/rozdil-{r}/tema-{n}/'
@@ -132,6 +133,7 @@ for ks, secs in KTP.items():
             hero += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
                      + f'<button type="button" class="col" data-u="{B}{path_for(k, r, num)}" data-t="{E(title)}">👩‍🏫 Надіслати колезі</button></span></div>')
             body = ''
+            if TT.get(f'{k}-{r}-{num}'): body += f'<h2>Про тему «{E(title)}»</h2><p>{E(TT[f"{k}-{r}-{num}"])}</p>'
             if aid in READY:  # «Пакет уроку»: усе, що потрібно на урок, і кнопка «усе в Конструктор»
                 ICO = {'slides': '🖥', 'ex': '📘', 'env': '🧪', 'game': '🎮', 'proj': '🛠️'}
                 pk = []

@@ -959,9 +959,10 @@ async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,
  const type=(mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),len=(performance.now()-t0)/1000;
  L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,scenes:mode==="dir"?scList().length:1,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
  const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
- dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a>${navigator.canShare?'<button class="tb" id="sh">📤 Надіслати батькам</button>':""}</div>
- <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p><p class="note" style="margin:0">👨‍👩‍👧 Facebook та Instagram — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. У кінці мультику вже є напис urokinfo.com.ua.</p>`,b=>{
-  if($("#sh"))$("#sh").onclick=async()=>{const f=new File([blob],fn,{type});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:D.title||"Мій мультик",text:"Мій мультик з МультСтудії urokinfo.com.ua 🎬 Спробуй і ти: "+location.origin+"/seredovyshcha/multstudiia/"});else KIT.toast("Збережи файл і надішли його з галереї")}catch(e){}}});
+ dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a><button class="tb" id="sh">📤 Поділитися</button></div>
+ <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p><p class="note" style="margin:0">👨‍👩‍👧 TikTok, Instagram і Facebook — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. У кінці мультику вже є напис urokinfo.com.ua.</p>`,b=>{
+  /* 📤 вікно «Поділитися» скрині: меню телефона, завантаження, текст із посиланням і соцмережі urokinfo */
+  $("#sh").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}closeDlg();SKR.shareDialog({blob,name:D.title||"Мій мультик",env:"multstudiia",url:location.origin+"/seredovyshcha/multstudiia/"})}});
  sfx("tada");try{window.confetti&&confetti()}catch(e){}}
 
 /* ---------- набори завдань ---------- */

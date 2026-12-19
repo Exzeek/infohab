@@ -4,7 +4,7 @@
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Скриня 🎒. */
 import * as THREE from "three";
 import { Music } from "./muzyka.js?v=1";
-import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=2";
+import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=3";
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -176,10 +176,7 @@ function loadTrack(def, bugs) {
     }
   });
   // колізії: відрізки + кошики по x
-  const segs = [];
-  B.pieces.forEach((p, i) => { const dy = i === sink ? -.4 : 0; p.pts.forEach((a, j) => { const b = p.pts[(j + 1) % p.pts.length]; segs.push([a[0], a[1] + dy, b[0], b[1] + dy]) }) });
-  const cells = new Map(), CS = 4;
-  segs.forEach((s) => { const a = Math.floor((Math.min(s[0], s[2]) - 1) / CS), b = Math.floor((Math.max(s[0], s[2]) + 1) / CS); for (let c = a; c <= b; c++) { if (!cells.has(c)) cells.set(c, []); cells.get(c).push(s) } });
+  const { segs, cells, CS } = coll(B, sink);
   // фігури
   const beetles = RUN && RUN.mode !== "bug";
   const shapeMeshes = B.shapes.map((s, i) => {
@@ -204,7 +201,14 @@ function loadTrack(def, bugs) {
     e.textContent = i === wrong ? l.t.replace(String(l.num).replace(".", ","), String(l.unit === "°" ? l.num + 15 : l.num + 2)) : l.t;
     $("#labels").appendChild(e); return e;
   });
-  T = { def, B, segs, cells, CS, shapeMeshes, labelEls, gate };
+  T = { def, B, segs, cells, CS, shapeMeshes, labelEls, gate, wrong };
+}
+function coll(B, sink) {
+  const segs = [];
+  B.pieces.forEach((p, i) => { const dy = i === sink ? -.4 : 0; p.pts.forEach((a, j) => { const b = p.pts[(j + 1) % p.pts.length]; segs.push([a[0], a[1] + dy, b[0], b[1] + dy]) }) });
+  const cells = new Map(), CS = 4;
+  segs.forEach((s) => { const a = Math.floor((Math.min(s[0], s[2]) - 1) / CS), b = Math.floor((Math.max(s[0], s[2]) + 1) / CS); for (let c = a; c <= b; c++) { if (!cells.has(c)) cells.set(c, []); cells.get(c).push(s) } });
+  return { segs, cells, CS };
 }
 function pickSink(B) {
   const c = B.pieces.map((p, i) => p.top && !p.wall && p.top[0][0] > B.len * .25 && p.top[0][0] < B.len * .8 && (p.top[p.top.length - 1][0] - p.top[0][0]) >= 5 ? i : -1).filter((i) => i >= 0);
@@ -302,7 +306,7 @@ function hud() {
   $("#hS").innerHTML = RUN.mode === "bug" ? T.B.shapes.map((s, i) => `<span style="color:${SCOL[i % 5]};opacity:${S.got[i] ? 1 : .3}">${SICON[i % 5]}</span>`).join("") + ` ${n}/${T.B.shapes.length}` : `🐞 ${n}/${T.B.shapes.length}`;
   const best = RUN.mode === "free" && RUN.mapIdx != null ? (P.maps[RUN.def.id] || {}).best : RUN.mode !== "bug" ? myBest() : null;
   $("#hB").textContent = fmt(best);
-  $("#pinN").textContent = RUN.pins ? RUN.pins.length : 0;
+  $("#pinN").textContent = RUN.done ? Object.keys(RUN.done).filter((k) => RUN.items[k].real && RUN.done[k]).length : 0;
 }
 function myBest() { const h = hashTrack(RUN.def); return (P.verified[h] || {}).best }
 let flashT = 0;
@@ -432,7 +436,7 @@ function startBug(i) {
   const items = [...on.map((b) => ({ ...b, real: true })), ...off.map((b) => ({ ...b, real: false })), ...dec.map((b) => ({ ...b, decoy: true }))].sort(() => Math.random() - .5);
   if (window.GL) GL.init({ id: "fririder", title: "Фрірайдер NY · Ловець багів", k: G.n, set: "Ловець багів", total: MAPS.length, unit: "трас" });
   modal(`<h2>🐞 Ти — тестувальник гри</h2><p>Розробники зібрали нову версію траси «${esc(def.n)}», але в ній є <b>баги</b>. Проїдь трасу (можна кілька разів) і уважно дивись: що працює не так, як мало б?</p>
-    <ul class="ul"><li>Натискай <b>🐞 Мітка</b>, коли щось помітив, щоб не забути.</li><li>Після фінішу або кнопкою <b>📋 Звіт</b> заповниш звіт тестувальника.</li><li>Обережно: деякі дивні речі — не баги, а правила гри.</li></ul>
+    <ul class="ul"><li>Помітив щось дивне? Тисни <b>🐞 Баг!</b> (або клавішу B). Гра стане на паузу, ти назвеш баг, і розробники <b>одразу його виправлять</b>. Далі можна їхати або почати трасу заново.</li><li>Хибна тривога (назвав те, що не є багом) — мінус бал.</li><li>Після фінішу або кнопкою <b>📋 Звіт</b> заповниш звіт тестувальника.</li><li>Обережно: деякі дивні речі — не баги, а правила гри.</li></ul>
     <div class="row"><button class="btn" data-a="go">Почати тест ▶</button></div>`, (a, close) => { close(); startRun({ mode: "bug", def, mapIdx: i, bugs: new Set(on.map((b) => b.id)), items, grade: P.grade }) });
 }
 
@@ -440,16 +444,16 @@ function startBug(i) {
 function openReport() {
   if (!RUN || RUN.mode !== "bug") return; keysOff(); S.over = true; $("#msg").hidden = true;
   const G = GRADES[RUN.grade];
-  const pins = RUN.pins.length ? `Твої мітки: ${RUN.pins.map((x) => Math.round(x) + " м").join(", ")}.` : "";
+  const D = RUN.done || {}, pins = Object.keys(D).length ? "Те, що ти вже назвав під час їзди, позначено 🔒." : "";
   modal(`<h2>📋 Звіт тестувальника</h2><p>Познач усе, що в цій збірці <b>було багом</b>. ${pins}</p>
-    <div id="rList">${RUN.items.map((it, i) => `<div class="ri" data-i="${i}"><button type="button" class="rb" aria-pressed="false">🐞 Баг</button><span>${esc(it.n)}</span>${G.sev ? `<div class="sv" hidden>${[3, 2, 1].map((v) => `<button type="button" data-v="${v}" aria-pressed="false">${SEV[v]}</button>`).join("")}</div>` : ""}</div>`).join("")}</div>
+    <div id="rList">${RUN.items.map((it, i) => `<div class="ri${D[i] ? " on lk" : ""}" data-i="${i}"><button type="button" class="rb" aria-pressed="${!!D[i]}"${D[i] ? " disabled" : ""}>${D[i] ? "🔒 Баг" : "🐞 Баг"}</button><span>${esc(it.n)}${D[i] && it.real && !RUN.bugs.has(it.id) ? " <small>🔧 виправлено</small>" : ""}</span>${G.sev ? `<div class="sv"${D[i] ? "" : " hidden"}>${[3, 2, 1].map((v) => `<button type="button" data-v="${v}" aria-pressed="${D[i] && D[i].sev === v}"${D[i] ? " disabled" : ""}>${SEV[v]}</button>`).join("")}</div>` : ""}</div>`).join("")}</div>
     ${G.report ? `<h3>Опиши один баг повністю</h3><label>Кроки: що ти робив<textarea id="rp1" rows="2" maxlength="300"></textarea></label><label>Очікувано: як мало бути<textarea id="rp2" rows="2" maxlength="300"></textarea></label><label>Фактично: що сталося<textarea id="rp3" rows="2" maxlength="300"></textarea></label>` : ""}
     <div class="row"><button class="btn" data-a="send">Перевірити звіт ✓</button><button class="btn ghost" data-a="back">↩ Ще поїздити</button></div>`, (a, close, box) => {
     if (a === "back") { close(); reset(); return }
     if (a === "send") { const res = grade(box, G); close(); showResult(res) }
   }, (box) => {
     box.querySelector("#rList").onclick = (e) => {
-      const ri = e.target.closest(".ri"); if (!ri) return;
+      const ri = e.target.closest(".ri"); if (!ri || ri.classList.contains("lk")) return;
       if (e.target.closest(".rb")) { const b = ri.querySelector(".rb"), on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); ri.classList.toggle("on", on); const sv = ri.querySelector(".sv"); if (sv) sv.hidden = !on }
       const v = e.target.closest("[data-v]"); if (v) ri.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x === v)));
     };
@@ -509,14 +513,50 @@ $("#mSkr").onclick = () => skrRider();
 $("#mMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");
 $("#again").onclick = () => reset();
 $("#toMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");
-$("#pin").onclick = () => { if (!S) return; RUN.pins.push((S.pts[0].x + S.pts[1].x) / 2); flash("🐞 Мітку поставлено"); hud() };
+$("#pin").onclick = () => catchBug();
+/* 🐞 Баг! — пауза, учень називає баг, і якщо він справжній, баг одразу виправляється */
+function fixBug(id) {
+  RUN.bugs.delete(id);
+  if (id === "sink") Object.assign(T, coll(T.B, -1));
+  if (id === "label" && T.wrong >= 0) T.labelEls[T.wrong].textContent = T.B.labels[T.wrong].t;
+  if (id === "helmet") { game.remove(gameRider); gameRider = makeRider(P); game.add(gameRider) }
+  if (id === "trail") trail.forEach((t) => t.material.color.set(P.cTrail));
+  if (id === "keep") T.shapeMeshes.forEach((m, i) => { if (S.got[i]) m.visible = false });
+  if (id === "timer") S.shown = S.t;
+}
+function catchBug() {
+  if (!S || !RUN || RUN.mode !== "bug" || S.over) return;
+  keysOff(); S.paused = true; RUN.done = RUN.done || {};
+  const G = GRADES[RUN.grade], left = RUN.items.map((it, i) => [it, i]).filter(([it, i]) => !RUN.done[i]);
+  modal(`<h2>⏸ 🐞 Що працює не так?</h2><p>Гру зупинено. Вибери баг, який ти щойно помітив. Якщо це справжній баг, розробники його <b>одразу виправлять</b>.</p>
+    <div id="cList">${left.map(([it, i]) => `<button type="button" class="ci" data-i="${i}">${esc(it.n)}</button>`).join("")}</div>
+    ${G.sev ? `<div id="cSev" hidden><p class="desc">Наскільки він серйозний?</p><div class="row">${[3, 2, 1].map((v) => `<button type="button" class="btn ghost" data-v="${v}" aria-pressed="false">${SEV[v]}</button>`).join("")}</div></div>` : ""}
+    <div class="row"><button class="btn" data-a="fix" disabled>🔧 Виправити</button><button class="btn ghost" data-a="cancel">▶ Назад у гру</button></div>`, (a, close, box) => {
+    if (a === "cancel") { close(); S.paused = false; return }
+    if (a !== "fix") return;
+    const sel = box.querySelector(".ci[aria-pressed=true]"); if (!sel) return;
+    const sv = box.querySelector("[data-v][aria-pressed=true]"); if (G.sev && !sv) return toast("Вибери, наскільки баг серйозний");
+    const i = +sel.dataset.i, it = RUN.items[i], sev = sv ? +sv.dataset.v : 0; RUN.done[i] = { sev };
+    let h, t;
+    if (it.real && RUN.bugs.has(it.id)) { fixBug(it.id); h = "🔧 Баг виправлено!"; t = `✅ ${esc(it.why)}${G.sev ? `<br>Серйозність: <b>${SEV[it.sev]}</b>${sev === it.sev ? " — ти оцінив правильно 👍" : ` (ти вказав: ${SEV[sev]})`}` : ""}`; Music.sfx("win") }
+    else if (it.decoy) { h = "⚠️ Це не баг"; t = esc(it.why) + "<br>Хибна тривога: у звіті це мінус бал."; Music.sfx("crash") }
+    else { h = "⚠️ Такого бага тут немає"; t = "У цій збірці це працює правильно. Хибна тривога: у звіті це мінус бал."; Music.sfx("crash") }
+    const fixed = Object.keys(RUN.done).filter((k) => RUN.items[k].real).length;
+    box.innerHTML = `<h2>${h}</h2><p>${t}</p><p class="desc">Виправлено багів: <b>${fixed}</b>. Шукай далі!</p><div class="row"><button class="btn" data-a="go">▶ Продовжити</button><button class="btn ghost" data-a="restart">↻ Рестарт траси</button></div>`;
+    box.querySelector("[data-a=go]").focus(); hud();
+    box.onclick = (e) => { const b = e.target.closest("[data-a]"); if (!b) return; close(); S.paused = false; if (b.dataset.a === "restart") reset() };
+  }, (box) => {
+    box.querySelector("#cList").onclick = (e) => { const b = e.target.closest(".ci"); if (!b) return; box.querySelectorAll(".ci").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); const sv = box.querySelector("#cSev"); if (sv) sv.hidden = false; box.querySelector("[data-a=fix]").disabled = false };
+    const sv = box.querySelector("#cSev"); if (sv) sv.onclick = (e) => { const v = e.target.closest("[data-v]"); if (v) sv.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x === v))) };
+  });
+}
 $("#report").onclick = () => openReport();
 const KM = { ArrowUp: "gas", KeyW: "gas", ArrowDown: "brake", KeyS: "brake", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
 addEventListener("keydown", (e) => {
   if (mode !== "game" || /INPUT|TEXTAREA/.test(e.target.tagName) || document.querySelector(".ov")) return;
   if (KM[e.code]) { e.preventDefault(); if (!S.over) { keys[KM[e.code]] = 1; startMove() } }
   if (e.code === "KeyR" || (e.code === "Space" && S.over)) { e.preventDefault(); reset() }
-  if (e.code === "KeyB" && RUN.mode === "bug") $("#pin").click();
+  if (e.code === "KeyB" && RUN.mode === "bug") catchBug();
   if (e.code === "Escape") $("#toMaps").click();
 });
 addEventListener("keyup", (e) => { if (KM[e.code]) keys[KM[e.code]] = 0 });
@@ -719,7 +759,8 @@ function frame(now) {
     R.setClearColor(0x14102b, 1); shop.background = new THREE.Color(0x14102b);
     R.render(shop, scam); return;
   }
-  if (S.run && !S.over && !window.__frHold) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
+  if (S.paused && !document.querySelector(".ov")) S.paused = false;
+  if (S.run && !S.over && !S.paused && !window.__frHold) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
   const [r, f] = S.pts, cx = (r.x + f.x) / 2, cy = (r.y + f.y) / 2, ang = Math.atan2(f.y - r.y, f.x - r.x);
   gameRider.position.set(cx, cy, 0); gameRider.rotation.z = ang;
   gameRider.userData.wheels[0].rotation.z = r.a; gameRider.userData.wheels[1].rotation.z = f.a;

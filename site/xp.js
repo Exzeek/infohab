@@ -12,7 +12,7 @@
  var LV=[0,40,100,180,280,400,550,730,940,1180,1450,1750,2100,2500,3000];
  function level(t){var i=0;while(i<LV.length-1&&t>=LV[i+1])i++;return{n:i+1,from:LV[i],to:LV[i+1]||null}}
  /* звання учня: 8 сходинок на 15 рівнів, від Новачка до Експерта (lv — з якого рівня звання) */
- var RANKS=[{lv:1,e:"🌱",n:"Новачок"},{lv:2,e:"🔎",n:"Дослідник"},{lv:4,e:"🧩",n:"Логік"},{lv:6,e:"💻",n:"Кодер"},
+ var RANKS=[{lv:1,e:"🌱",n:"Новачок"},{lv:2,e:"📘",n:"Стажер"},{lv:4,e:"🧩",n:"Логік"},{lv:6,e:"💻",n:"Кодер"},
   {lv:8,e:"🛠️",n:"Інженер"},{lv:10,e:"🧠",n:"Архітектор"},{lv:12,e:"🚀",n:"Майстер"},{lv:14,e:"🏆",n:"Експерт"}];
  function rank(t){var n=level(t||0).n,i=0;while(i<RANKS.length-1&&n>=RANKS[i+1].lv)i++;var R=RANKS[i],N=RANKS[i+1];
   return{i:i,e:R.e,n:R.n,next:N?{e:N.e,n:N.n,lv:N.lv,xp:LV[N.lv-1]}:null}}

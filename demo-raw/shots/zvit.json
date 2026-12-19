@@ -1,0 +1,62 @@
+[
+ {
+  "nm": "pk",
+  "cs": "light",
+  "videoW": 320,
+  "videoH": 180,
+  "novW": 1148,
+  "novH": 254,
+  "sw": false,
+  "errs": []
+ },
+ {
+  "nm": "pk",
+  "cs": "dark",
+  "videoW": 320,
+  "videoH": 180,
+  "novW": 1148,
+  "novH": 254,
+  "sw": false,
+  "errs": []
+ },
+ {
+  "nm": "telefon",
+  "cs": "light",
+  "videoW": 338,
+  "videoH": 190,
+  "novW": 358,
+  "novH": 458,
+  "sw": false,
+  "errs": []
+ },
+ {
+  "nm": "telefon",
+  "cs": "dark",
+  "videoW": 338,
+  "videoH": 190,
+  "novW": 358,
+  "novH": 458,
+  "sw": false,
+  "errs": []
+ },
+ {
+  "nm": "telefon360",
+  "cs": "light",
+  "videoW": 308,
+  "videoH": 173,
+  "novW": 328,
+  "novH": 441,
+  "sw": false,
+  "errs": []
+ },
+ {
+  "nm": "telefon360",
+  "cs": "dark",
+  "videoW": 308,
+  "videoH": 173,
+  "novW": 328,
+  "novH": 441,
+  "sw": false,
+  "errs": []
+ }
+]

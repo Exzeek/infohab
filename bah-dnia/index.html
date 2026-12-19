@@ -5,8 +5,8 @@
 <meta property="og:title" content="🐞 Баг дня — знайди помилку в коді"><meta property="og:description" content="Щодня нова задача: знайди рядок з помилкою й виправ його. Python, HTML, таблиці, алгоритми."><meta property="og:url" content="https://urokinfo.com.ua/bah-dnia/"><meta property="og:type" content="website"><meta property="og:image" content="https://urokinfo.com.ua/media/og/c326f8c6728f.png">
 <link rel="stylesheet" href="/site/fonts.css">
 <style>
-:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2410c;--acc2:#fff4e6;--ok:#1f7a35;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff5f5;--code:#161b26;--codeink:#eef2fa;--codemut:#7d889c;--hl:#ffd43b}
-@media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a9afbd;--line:#2c3040;--acc:#ff922b;--acc2:#2b2118;--ok:#69db7c;--okbg:#14261a;--bad:#ff8787;--badbg:#2a1517;--code:#0d1016}}
+:root{--leg:#18202f;--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2410c;--acc2:#fff4e6;--ok:#1f7a35;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff5f5;--code:#161b26;--codeink:#eef2fa;--codemut:#7d889c;--hl:#ffd43b}
+@media (prefers-color-scheme:dark){:root{--leg:#c3c8d6;--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a9afbd;--line:#2c3040;--acc:#ff922b;--acc2:#2b2118;--ok:#69db7c;--okbg:#14261a;--bad:#ff8787;--badbg:#2a1517;--code:#0d1016}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 main{max-width:880px;margin:0 auto;padding:18px 14px 44px}
 .hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.hero svg{flex:0 0 auto;width:92px;height:92px}
@@ -35,14 +35,14 @@ h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:v
 .res{border:3px solid var(--ok);background:var(--s)}.res h2{font:800 24px Unbounded,sans-serif;margin:0 0 6px;color:var(--ink)}.res .xp{font:800 30px Unbounded,sans-serif;color:var(--acc)}
 .res p{font-size:17px;margin:8px 0;color:var(--ink)}.res code,.ans code{font:700 16px "JetBrains Mono",monospace;background:var(--code);color:var(--codeink);padding:3px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.stats span{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--ink)}
-.next{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.next b{display:block;margin-bottom:8px}.next .row a{flex:1 1 200px}
+.next{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.next b{display:block;margin-bottom:8px}.next .row a{flex:1 1 200px;flex-direction:column;align-items:flex-start;gap:2px}.next .row a small{font-weight:700;color:var(--mut)}
 .foot{color:var(--mut);font-size:14px;margin-top:18px}.foot a{color:inherit}
 .big .code button{font-size:clamp(20px,2.6vw,30px)}.big .task{font-size:clamp(22px,2.8vw,32px)}.big main{max-width:1200px}
 @media (max-width:520px){.code button{font-size:15px;gap:10px}.code button::before{width:26px}.hero svg{width:70px;height:70px}}
 @media (prefers-reduced-motion:no-preference){.wig{animation:wig 1.6s ease-in-out infinite}@keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <div class="hero">
-<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig" style="transform-origin:50px 55px"><path d="M30 34 18 22M70 34l12-12M26 52H10M74 52h16M28 68 15 80M72 68l13 12" stroke="#18202f" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="25" ry="29" fill="#e8590c"/><path d="M50 30v57" stroke="#18202f" stroke-width="4"/><circle cx="39" cy="52" r="5" fill="#18202f"/><circle cx="61" cy="64" r="6" fill="#18202f"/><circle cx="40" cy="73" r="4" fill="#18202f"/><circle cx="62" cy="47" r="4" fill="#18202f"/><circle cx="50" cy="27" r="13" fill="#18202f"/><circle cx="45" cy="25" r="4" fill="#fff"/><circle cx="55" cy="25" r="4" fill="#fff"/><circle cx="46" cy="26" r="2" fill="#18202f"/><circle cx="56" cy="26" r="2" fill="#18202f"/><path d="M44 16 38 6M56 16l6-10" stroke="#18202f" stroke-width="3" stroke-linecap="round"/><text x="50" y="97" text-anchor="middle" font="800 9px monospace" fill="#e8590c" font-family="monospace" font-weight="800">&lt;/bug&gt;</text></g></svg>
+<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig" style="transform-origin:50px 55px"><path d="M30 34 18 22M70 34l12-12M26 52H10M74 52h16M28 68 15 80M72 68l13 12" style="stroke:var(--leg)" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="25" ry="29" fill="#e8590c"/><path d="M50 30v57" stroke="#18202f" stroke-width="4"/><circle cx="39" cy="52" r="5" fill="#18202f"/><circle cx="61" cy="64" r="6" fill="#18202f"/><circle cx="40" cy="73" r="4" fill="#18202f"/><circle cx="62" cy="47" r="4" fill="#18202f"/><circle cx="50" cy="27" r="13" fill="#18202f"/><circle cx="45" cy="25" r="4" fill="#fff"/><circle cx="55" cy="25" r="4" fill="#fff"/><circle cx="46" cy="26" r="2" fill="#18202f"/><circle cx="56" cy="26" r="2" fill="#18202f"/><path d="M44 16 38 6M56 16l6-10" style="stroke:var(--leg)" stroke-width="3" stroke-linecap="round"/><text x="50" y="97" text-anchor="middle" font="800 9px monospace" fill="#e8590c" font-family="monospace" font-weight="800">&lt;/bug&gt;</text></g></svg>
 <div><h1>Баг дня</h1><p class="lead" id="sub">Один баг на день — однаковий для всього класу. Знайди рядок з помилкою й виправ його сам.</p><div class="chips" id="chips"></div></div>
 </div>
 <div id="app"></div>
@@ -135,7 +135,7 @@ function done(R,x){const fixed=R.v||B.f[0],nx=(NEXT[B.g]||NEXT.Python).slice(0,2
  <p>🧠 <b>Чому так:</b> ${esc(B.w)}</p>
  ${PRACT?`<div class="row"><a class="btn p" href="/bah-dnia/">🐞 До сьогоднішнього бага</a></div>`:`<div class="stats"><span>🐞 Розв'язано: ${solvedN()}</span><span>🔥 Серія: ${streak()} дн.</span><span>⏳ Новий баг через ${left()}</span></div>
  <div class="row"><a class="btn" href="?d=${dstr(dnum(TODAY)-1)}">📚 Потренуватися на вчорашньому</a></div>`}
- <div class="next"><b>✨ Що далі?</b><div class="row">${nx.map(n=>`<a class="btn" href="${n[0]}">${n[1]}<small style="font-weight:700;color:var(--mut)">· ${n[2]}</small></a>`).join("")}</div></div></section>`}
+ <div class="next"><b>✨ Що далі?</b><div class="row">${nx.map(n=>`<a class="btn" href="${n[0]}">${n[1]}<small>${n[2]}</small></a>`).join("")}</div></div></section>`}
 $("bigBtn").onclick=()=>{document.body.classList.toggle("big");$("bigBtn").textContent=document.body.classList.contains("big")?"🔎 Звичайний шрифт":"📽 Великий шрифт для дошки"};
 render();
 </script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>

@@ -33,6 +33,8 @@ function buildHi(img,k,margin){const w=Math.round(W*k),h=Math.round(H*k);cHi.wid
 const S=Object.assign({shape:"circle",tsize:72,tool:"fill",paint:"flat",brush:"marker",color:"#e03131",sizes:{brush:26,line:8,eraser:44},clip:true,sym:"0",pressure:true,penOnly:false,gap:2,eraseWhat:"paint",cat:"all",lv:0,recent:[],snd:true,mus:false},
   (()=>{try{return JSON.parse(localStorage.getItem("bv-set")||"{}")}catch(e){return{}}})());
 const saveSet=()=>{try{localStorage.setItem("bv-set",JSON.stringify(S))}catch(e){}};
+/* ?cat=holiday — посилання зі сторінки «Святкові розмальовки» відкриває одразу цю категорію */
+{const c=new URLSearchParams(location.search).get("cat");if(c&&BP.CATS.some(x=>x[0]===c)){S.cat=c;S.lv=0}}
 try{const t=localStorage.getItem("bv-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
 
 const PAL=[["#e03131","червоний"],["#ff6b6b","світло-червоний"],["#ffa8a8","рожевий"],["#d6336c","малиновий"],["#f06595","яскраво-рожевий"],["#faa2c1","ніжно-рожевий"],["#ae3ec9","бузковий"],["#cc5de8","світло-бузковий"],

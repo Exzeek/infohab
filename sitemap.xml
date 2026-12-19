@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://urokinfo.com.ua/</loc><lastmod>2026-12-18</lastmod><priority>1.0</priority></url>
+<url><loc>https://urokinfo.com.ua/</loc><lastmod>2026-12-19</lastmod><priority>1.0</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/5/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/6/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
@@ -385,7 +385,7 @@
 <url><loc>https://urokinfo.com.ua/tema/vebstorinky/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/klaviatura/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/rybalka/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
-<url><loc>https://urokinfo.com.ua/barvynka/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/barvynka/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/prostir-3d/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/hramaisternia/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/kosmos/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
@@ -598,4 +598,5 @@
 <url><loc>https://urokinfo.com.ua/7-klas/korsh/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://urokinfo.com.ua/8-klas/korsh/</loc><lastmod>2026-12-19</lastmod></url>
 <url><loc>https://urokinfo.com.ua/spivpratsia/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/rozmalovky/svyata/</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>

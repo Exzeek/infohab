@@ -109,8 +109,9 @@ BLOCK = {
    how="Почніть з розмальовки за номерами — це перша розмова про те, як комп'ютер кодує кольори. Далі учні малюють свого героя і через 🎒 Скриню переносять його в МультСтудію 3D чи Простір 3D.",
    faq=[("Чи можна роздрукувати розмальовку?", "Так. Кнопка «🖨️ Друк» робить листівку «Вітаю!», ляльку-вирізанку з підставкою або дві розмальовки на аркуші A4."),
         ("Чи є розмальовки за номерами?", "Так, режим «🔢 За номерами» працює з будь-якою сторінкою: кожна ділянка має число, а число — свій колір."),
-        ("Чи працює на планшеті й iPad?", "Так, Барвинка зроблена для дотику: зум двома пальцями, стилус, великі кнопки. На комп'ютері працює мишею.")],
-   rel=[("МультСтудія 3D", "/seredovyshcha/multstudiia/"), ("Простір 3D", "/prostir-3d/"), ("ФотоЛаб", "/seredovyshcha/fotolab/"), ("ДизайнЛаб", "/seredovyshcha/dyzain/")]),
+        ("Чи працює на планшеті й iPad?", "Так, Барвинка зроблена для дотику: зум двома пальцями, стилус, великі кнопки. На комп'ютері працює мишею."),
+        ("Чи є святкові розмальовки?", "Так, категорія «Свята»: Новий рік, Різдво, Миколай, Великдень, День матері, 1 вересня й інші. Їх можна й роздрукувати.")],
+   rel=[("Святкові розмальовки", "/rozmalovky/svyata/"), ("МультСтудія 3D", "/seredovyshcha/multstudiia/"), ("Простір 3D", "/prostir-3d/"), ("ФотоЛаб", "/seredovyshcha/fotolab/"), ("ДизайнЛаб", "/seredovyshcha/dyzain/")]),
  "prostir-3d": dict(
    h="Простір 3D — 3D-моделювання для дітей онлайн",
    p=["Простір 3D — найпростіший вхід у 3D-моделювання прямо в браузері. Учні малюють об'ємними лініями в повітрі, ставлять і рухають фігури, змінюють розмір і товщину, а намальований контур одним кліком перетворюють на 3D-модель з висотою, закруткою й звуженням.",
@@ -432,6 +433,54 @@ def kvesty():
         wr("kvesty/index.html", out)
 
 
+# ---------------------------------------------------------------- 8. святкові розмальовки
+SV = [
+ ("Розмальовки до Нового року і Різдва", [1, 2, 3, 4]),
+ ("До Дня святого Миколая", [5]),
+ ("Великодні розмальовки", [6, 7]),
+ ("Шевченкові дні", [8]),
+ ("До Дня захисників і захисниць", [9]),
+ ("До Дня матері", [10]),
+ ("До Дня знань, 1 вересня", [11]),
+ ("До Дня святого Валентина", [12]),
+]
+
+
+def svyata_page():
+    d = json.loads(rd("barvynka/storinky/index.json"))
+    pages = {int(x["file"][7:9]): x for x in d["pages"] if x["file"].startswith("svyata/")}
+    if not pages:
+        return None
+    secs = []
+    for name, ids in SV:
+        cards = ""
+        for i in ids:
+            x = pages.get(i)
+            if not x:
+                continue
+            cards += ('<div class="sc-card sc-rz"><img src="/barvynka/storinky/' + E(x["thumb"]) + '" width="240" height="339" loading="lazy" alt="Розмальовка «' + E(x["t"]) + '»">'
+                      f'<b>{E(x["t"])}</b><span class="sc-links"><a href="/barvynka/?cat=holiday">🎨 Розфарбувати онлайн</a>'
+                      f'<a href="/barvynka/storinky/{E(x["file"])}" download>🖨️ PNG для друку</a></span></div>')
+        secs.append(f'<section class="sc-sec"><h2>{E(name)}</h2><div class="sc-grid">{cards}</div></section>')
+    body = ('<style>.sc-rz img{display:block;width:100%;max-width:240px;height:auto;margin:0 auto 8px;border-radius:10px;border:1px solid var(--line,#dfe4ee);background:#fff}'
+            '.sc-rz{text-align:center}.sc-rz .sc-links a{margin:4px 6px}</style>' + "".join(secs) +
+            '<section class="sc-sec"><h2>Як розфарбувати</h2><p>Натисніть «Розфарбувати онлайн» — відкриється Барвинка з категорією «Свята». '
+            'Там можна фарбувати пальцем чи мишею, заливкою або за номерами, а готового героя оживити в 3D. '
+            'Для друку завантажте PNG: аркуш A4, чіткий контур, без реклами.</p>'
+            '<p>Усі малюнки — власні герої «Хвостатої команди» urokinfo. Користуйтеся вдома й у класі безкоштовно.</p></section>')
+    n = sum(len(ids) for _, ids in SV)
+    out = page("rozmalovky/svyata", "tema/index.html", "Святкові розмальовки для дітей — Новий рік, Різдво, Великдень",
+               f"{n} безкоштовних святкових розмальовок для дітей: Новий рік, Різдво, Миколай, Великдень, День матері. Розфарбуй онлайн або роздрукуй.",
+               [("Головна", "/"), ("Барвинка", "/barvynka/"), ("Святкові розмальовки", "/rozmalovky/svyata/")],
+               "Святкові розмальовки", "Барвинка · свята",
+               "Розмальовки до свят із героями «Хвостатої команди»: розфарбуйте онлайн на планшеті чи комп'ютері або роздрукуйте на A4.",
+               body)
+    os.makedirs(os.path.join(ROOT, "rozmalovky/svyata"), exist_ok=True)
+    if not os.path.exists(os.path.join(ROOT, "rozmalovky/svyata/index.html")) or rd("rozmalovky/svyata/index.html") != out:
+        wr("rozmalovky/svyata/index.html", out)
+    return "rozmalovky/svyata"
+
+
 # ---------------------------------------------------------------- 7. sitemap
 def sitemap(paths):
     sm = rd("sitemap.xml"); o = sm
@@ -488,7 +537,8 @@ def main():
     made = author_pages()
     cl = class_links(made)
     kvesty()
-    sm = sitemap(["kvesty", "hramaisternia/tankodrom"] + [m[3] for m in made])
+    sv = svyata_page()
+    sm = sitemap(["kvesty", "hramaisternia/tankodrom"] + [m[3] for m in made] + ([sv] if sv else []))
     print(f"seo_core: сторінок {n}, заголовків тем {lt}, сторінок авторів {len(made)}, класів з посиланнями {cl}, нових у sitemap {sm}")
 
 

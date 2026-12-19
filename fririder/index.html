@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Фрірайдер NY: Ловець багів — новорічна 3D-гра про тестування ігор</title>
+<meta name="description" content="Безкоштовна 3D-гра для 4–9 класу: створи ровериста, проїдь 10 новорічних трас із геометричних фігур, шукай баги як справжній тестувальник і збудуй свою трасу в конструкторі.">
+<link rel="canonical" href="https://urokinfo.com.ua/fririder/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14102b">
+<meta property="og:title" content="Фрірайдер NY: Ловець багів"><meta property="og:locale" content="uk_UA">
+<link rel="stylesheet" href="../site/fonts.css">
+<style>
+:root{--f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Nunito",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+ --bg:#14102b;--panel:rgba(20,16,43,.9);--line:rgba(255,255,255,.2);--ink:#fff;--muted:#cfc9ec;--y:#ffd166;--ok:#7fd283;--ok-bg:#1f3522;--bad:#ff8a80;--bad-bg:#3a1f1d;--warn:#f2b46b;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.4 var(--f-body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #00f0ff;outline-offset:2px}[hidden]{display:none!important}
+#scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.logo{font:900 clamp(20px,3.4vw,32px)/1 var(--f-display);letter-spacing:.5px;text-shadow:0 3px 0 #3a0ca3;margin:0}.logo span{color:var(--y)}.logo em{font-style:normal;color:#ff6b8b}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 14px}
+.lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.big{font:800 clamp(17px,2.4vw,26px)/1.1 var(--f-mono)}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:900 17px var(--f-body);background:linear-gradient(#ffd166,#ff9f1c);color:#14102b;box-shadow:0 5px 0 #b35c00;text-decoration:none;display:inline-block}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b35c00}.btn.ghost{background:#2b2160;color:#fff;box-shadow:0 5px 0 #0d0a1e}.btn.sm{padding:7px 12px;font-size:14px}
+.desc{font-size:15px;color:var(--muted);margin:0 0 6px}.mode{position:fixed;inset:0;pointer-events:none;z-index:4}.mode>*{pointer-events:auto}
+body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data-mode=ed]) #ed,body:not([data-mode=build]) #build,body:not([data-mode=game]) #gm{display:none!important}
+.back{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:6}
+/* ---- головна ---- */
+#home .hc{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100vw - 24px));text-align:center}
+#home h1{font:900 clamp(30px,7vw,64px)/1 var(--f-display);margin:0;text-shadow:0 5px 0 #3a0ca3}#home h1 span{color:var(--y)}#home h1 em{font-style:normal;color:#ff6b8b}
+#home .sub{font:800 clamp(16px,2.6vw,22px) var(--f-display);color:#9fe7ff;margin:6px 0 2px}#home .cr{font-size:14px;color:var(--muted);margin:0 0 12px}
+.hb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.hb button{border:2px solid var(--line);border-radius:18px;background:var(--panel);padding:12px 8px;font-weight:900;font-size:16px;display:grid;gap:4px;justify-items:center}
+.hb button span{font-size:34px}.hb button small{font-weight:700;color:var(--muted);font-size:13px}.hb .main{background:linear-gradient(#ffd166,#ff9f1c);color:#14102b;border-color:#ffd166}.hb .main small{color:#3d2a00}
+.hf{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}.hf a{color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:800;margin:4px 0 6px}.chk input{width:22px;height:22px}
+/* ---- траси ---- */
+#maps .mw{position:absolute;inset:70px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left));overflow:auto;max-width:1100px;margin:0 auto}
+#maps h2{font:800 clamp(18px,3vw,26px)/1.2 var(--f-display);margin:0 0 10px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--panel);border:2px solid var(--line);border-radius:14px;width:max-content;max-width:100%;flex-wrap:wrap;margin:0 0 12px}
+.seg button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:transparent;color:var(--muted)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:#00f0ff;color:#14102b}
+#mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mc{position:relative;text-align:left;border:2px solid var(--line);border-radius:18px;background:#1d1740;padding:14px 14px 12px;display:grid;gap:3px;min-height:128px}
+.mc:hover{border-color:#00f0ff}.mc .mn{font:900 26px var(--f-display);color:var(--y)}.mc b{font-size:18px}.mc small{color:var(--muted);font-weight:800}.mc .ms{font-size:14px;font-weight:800;color:#bfefff}.mc.new{border-style:dashed}
+/* ---- редактор ---- */
+#edP{position:fixed;left:max(14px,env(safe-area-inset-left));top:70px;bottom:150px;width:min(380px,calc(100vw - 28px));overflow:auto}
+#side{position:fixed;right:max(14px,env(safe-area-inset-right));top:70px;width:300px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:0;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:700;font-size:15px}.tabs button[aria-selected=true]{background:var(--y);color:#14102b}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.tile{height:78px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);display:grid;place-items:center;align-content:center;gap:2px;font-size:30px;padding:4px}
+.tile small{font-size:12px;font-weight:800}.tile.sel{border-color:#00f0ff;box-shadow:0 0 16px #00f0ff88}.tile.lock{opacity:.55;cursor:not-allowed}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.3);padding:0}.sw.a{border-color:#fff;box-shadow:0 0 0 3px #00f0ff}
+#nm,#bName{width:100%;font:800 20px var(--f-body);background:rgba(255,255,255,.08);border:2px solid var(--line);border-radius:12px;color:#fff;padding:8px 12px;margin:4px 0 10px}
+.bar{height:12px;border-radius:6px;background:rgba(255,255,255,.12);margin:4px 0 12px;overflow:hidden}.bar div{height:100%;border-radius:6px}
+#stk{display:flex;gap:10px;align-items:center;margin:6px 0}#stk img{width:64px;height:64px;border-radius:12px;background:#fff2}
+#edGo{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:max-content}
+/* ---- конструктор ---- */
+#build{background:linear-gradient(#1b1446,#14102b);overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px max(14px,env(safe-area-inset-left))}
+#build .bh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px 0;padding-left:60px}#build .bh h2{font:800 20px var(--f-display);margin:0}
+#build .bb{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#prev{background:#0e0b24;border:2px solid var(--line);border-radius:16px;height:clamp(150px,30vh,280px);padding:6px;cursor:pointer}#prev svg{width:100%;height:100%}
+#prev .gl{stroke:#ffffff22;stroke-width:.1}#prev .gt{fill:#ffffff88;font-size:1.3px;font-family:var(--f-mono)}#prev polygon{stroke:#14102b;stroke-width:.1}#prev polygon.hl{stroke:#00f0ff;stroke-width:.5}
+#prev .star{font-size:2px;text-anchor:middle}#prev .heat{fill:#ff3b3b;opacity:.75}
+.bst{font-size:15px;color:var(--muted);margin:6px 0 10px}.okt{color:var(--ok);font-weight:800}.wt{color:var(--warn);font-weight:800}
+.bg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-bottom:10px}#pal button{border:2px solid var(--line);background:#231b52;border-radius:12px;padding:6px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}#pal button span{font-size:20px}
+#code{font:15px/1.5 var(--f-mono);background:#0e0b24;border:2px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:3px;max-height:44vh;overflow:auto}
+.cl{all:unset;display:block;padding:5px 8px;border-radius:8px;color:#e8ecf4;cursor:pointer;word-break:break-word}.cl b{color:#9fe7ff}.cl i{color:var(--y);font-style:normal}.cl.sel{background:#00f0ff22;outline:2px solid #00f0ff}.cl.fixed{opacity:.6;cursor:default}
+#prm{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ph span{display:flex;gap:4px}.ph button{border:0;background:#2b2160;border-radius:8px;width:36px;height:36px;font-size:16px}
+.pl{display:grid;grid-template-columns:1fr 1.3fr 48px;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:6px 0}.pl input[type=range]{width:100%}.pl output{font:800 15px var(--f-mono);text-align:right}
+#fnE{grid-column:span 2;font:800 17px var(--f-mono);background:#0e0b24;color:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 8px}#fnE.bad{border-color:var(--bad)}
+/* ---- гра ---- */
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 70px 0;pointer-events:none;z-index:5}.top>*{pointer-events:auto}
+.rbtn{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6}
+#runName{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;z-index:5;white-space:nowrap}
+#bugBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
+#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;max-width:min(560px,90vw);z-index:3}
+#tip p{margin:4px 0;font-weight:700}#tip kbd{background:#fff;color:#14102b;border-radius:6px;padding:1px 7px;font:800 15px var(--f-mono)}
+#flash{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 clamp(20px,4vw,34px) var(--f-display);color:#fff;text-shadow:0 3px 0 #3a0ca3,0 0 20px #000;z-index:6;pointer-events:none}
+#labels .tag{position:fixed;left:0;top:0;background:#111c;color:#ffe9a8;font-weight:800;padding:3px 9px;border-radius:8px;font-size:15px;white-space:nowrap;pointer-events:none;z-index:2}
+.tch{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:12px;z-index:5}
+.tb{width:clamp(64px,10vw,92px);height:clamp(64px,10vw,92px);border-radius:50%;background:rgba(20,16,43,.66);border:3px solid rgba(255,255,255,.45);font-size:clamp(22px,3vw,32px);font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
+.tb small{font-size:clamp(11px,1.4vw,15px)}.tb.on{background:#00f0ff55;border-color:#00f0ff}.tb.gas{border-color:var(--y)}
+.card,.card2{background:#1a1f2a;border:2px solid #fff;border-radius:22px;box-shadow:0 6px 0 #000;padding:18px 18px 20px;color:#e8ecf4}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 24px));z-index:10}
+.card h2,.card2 h2{font:800 22px/1.25 var(--f-display);margin:4px 40px 12px 0;color:#fff}.card2 h3{font:800 17px var(--f-display);margin:14px 0 6px}
+.card p,.card2 p{font-size:18px;margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:12px;overflow:auto}
+.card2{position:relative;width:min(640px,100%);max-height:calc(100vh - 24px);overflow:auto}.card2 .x{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:10px;background:#2b3242;font-size:18px;font-weight:900}
+.card2 label{display:block;font-weight:800;font-size:15px;margin:8px 0}.card2 textarea{width:100%;font:16px var(--f-body);background:#0e1220;color:#fff;border:2px solid #2b3242;border-radius:10px;padding:8px;margin-top:4px;resize:vertical}
+.ul{margin:0 0 14px;padding-left:22px;font-size:17px}.ul li{margin:4px 0}
+.ri{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:#232a38;border:2px solid #2b3242;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:17px;font-weight:700}
+.ri.on{border-color:#ff8a80;background:#33202a}.rb{border:2px solid #8a93a8;border-radius:10px;background:#11141b;padding:6px 10px;font-weight:900;font-size:15px;white-space:nowrap}.rb[aria-pressed=true]{background:#ff8a80;color:#11141b;border-color:#ff8a80}
+.sv{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}.sv button{border:2px solid #4a5468;border-radius:999px;background:#11141b;padding:4px 10px;font-size:14px;font-weight:800}.sv button[aria-pressed=true]{background:var(--y);color:#11141b;border-color:var(--y)}
+.big2{font-size:18px!important}.res{display:grid;gap:6px;margin-bottom:14px}.rr{border-radius:12px;padding:8px 12px;border:2px solid #2b3242;background:#232a38;display:grid;gap:2px}.rr b{font-size:15px}.rr span{font-weight:800;font-size:16px}.rr small{font-size:15px;color:#cdd3df}
+.rr.ok{border-color:var(--ok);background:var(--ok-bg)}.rr.bad{border-color:var(--bad);background:var(--bad-bg)}.rr.warn{border-color:var(--warn);background:#3a2c17}
+.mut2{color:#cdd3df;font-size:15px!important}.qr{display:flex;justify-content:center;margin:0 0 6px}.qr svg{width:170px;height:170px;background:#fff;border-radius:10px}
+.next{margin-top:16px;border-top:2px solid #2b3242;padding-top:12px}.next a{display:inline-block;margin:6px 6px 0 0;padding:7px 12px;border-radius:10px;background:#232a38;color:#e8ecf4;text-decoration:none;font-weight:800;font-size:15px}
+body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:none!important}#glFab{left:auto!important;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 64px)!important}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#14102b;font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;box-shadow:0 6px 20px #0008;max-width:90vw;text-align:center}
+@media (max-width:900px){#side{display:none}#edP{top:auto;bottom:136px;max-height:34vh;padding:10px 12px}#nm{font-size:18px;padding:6px 10px}.tile{height:62px;font-size:24px}
+ #edGo .btn{font-size:16px;padding:11px 14px;white-space:nowrap}.hb{grid-template-columns:repeat(2,1fr)}.hb button span{font-size:26px}
+ .top .pill{padding:5px 9px}.big{font-size:16px}.lbl{font-size:10px}#hS{white-space:nowrap}.bg{grid-template-columns:1fr}#build .bh{padding-left:56px}#build .bh h2{font-size:16px}#build .bb .btn{padding:8px 11px;font-size:14px}#bName{font-size:16px;padding:6px 10px}}
+@media (max-width:900px) and (orientation:landscape){#edP{top:64px;max-height:none;width:340px;bottom:90px}#home .hc{bottom:8px}#home h1{font-size:34px}.hb{grid-template-columns:repeat(4,1fr)}.hb button{padding:6px}.hb button span{font-size:22px}}
+@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}}
+</style>
+<script type="importmap">{"imports":{"three":"../site/vendor/three.module.min.js"}}</script>
+<script src="../site/live.js" id="liveJs" defer></script><script src="../site/xp.js" defer></script><script src="../site/game_live.js" defer></script>
+<script src="../site/skrynia.js" defer></script><script src="../site/qrcode.js" defer></script>
+</head><body data-mode="home">
+<div id="scene"></div><div id="labels"></div>
+
+<!-- головна -->
+<section id="home" class="mode" aria-label="Головне меню">
+ <div class="hc">
+  <h1>ФРІРАЙДЕР <em>NY</em></h1>
+  <p class="sub">🐞 Ловець багів</p>
+  <p class="cr">Новорічний фрірайд по фігурах · Ідея — Фрірайдер з Нового Яричева</p>
+  <div class="hb">
+   <button type="button" id="hFree"><span>🚲</span>Вільна їзда<small>10 трас, медалі, привид</small></button>
+   <button type="button" id="hBug" class="main"><span>🐞</span>Ловець багів<small>знайди баги в грі</small></button>
+   <button type="button" data-go="build"><span>🛠</span>Конструктор<small>своя траса</small></button>
+   <button type="button" data-go="ed"><span>🎨</span>Мій роверист<small>рама, шолом, наліпка</small></button>
+  </div>
+  <div class="hf"><span id="hProg"></span><label class="chk"><input type="checkbox" id="lite"> ⚡ Легка графіка</label><a href="/">urokinfo.com.ua</a></div>
+ </div>
+</section>
+
+<!-- вибір траси -->
+<section id="maps" class="mode" aria-labelledby="mapsH">
+ <button class="btn ghost back" type="button" data-go="home" aria-label="Назад">←</button>
+ <div class="mw">
+  <h2 id="mapsH">Обери трасу</h2>
+  <div class="seg" id="gradeRow" role="group" aria-label="Клас"><button type="button" data-g="4-5">4–5 клас</button><button type="button" data-g="6-7">6–7 клас</button><button type="button" data-g="8-9">8–9 клас</button></div>
+  <div class="seg" id="mapTabs" role="tablist"><button type="button" role="tab" data-t="maps">❄️ 10 трас</button><button type="button" role="tab" data-t="my">🛠 Мої траси</button></div>
+  <div id="mapGrid"></div>
+ </div>
+</section>
+
+<!-- мій роверист -->
+<section id="ed" class="mode" aria-label="Мій роверист">
+ <button class="btn ghost back" type="button" data-go="home" aria-label="Назад">←</button>
+ <div id="edP" class="pill">
+  <div class="lbl">Ім'я ровериста</div><input id="nm" maxlength="16" autocomplete="off" aria-label="Ім'я ровериста">
+  <div class="tabs" id="tabs" role="tablist">
+   <button type="button" role="tab" aria-selected="true" data-p="pR">Рама</button><button type="button" role="tab" aria-selected="false" data-p="pH">Шолом</button>
+   <button type="button" role="tab" aria-selected="false" data-p="pK">Костюм</button><button type="button" role="tab" aria-selected="false" data-p="pN">🎒 Наліпка</button><button type="button" role="tab" aria-selected="false" data-p="pS">Слід</button>
+  </div>
+  <div class="pane" id="pR"><div class="tiles" id="frm"></div><p class="desc" id="frmD"></p><div class="lbl">Колір рами</div><div class="sws" id="cF"></div><div class="lbl">Обідки коліс</div><div class="sws" id="cR"></div></div>
+  <div class="pane" id="pH" hidden><div class="tiles" id="hel"></div><div class="lbl">Колір шолома</div><div class="sws" id="cH"></div></div>
+  <div class="pane" id="pK" hidden><div class="lbl">Колір костюма</div><div class="sws" id="cS"></div><label class="chk"><input type="checkbox" id="cape"> Плащ</label><div class="lbl">Колір плаща</div><div class="sws" id="cC"></div></div>
+  <div class="pane" id="pN" hidden><p class="desc">Свій герой зі Скрині стає прапорцем на ровері: намалюй його в Барвинці, Малювалці чи Простір 3D.</p><div id="stk"></div><button type="button" class="btn sm" id="stkTake">🎒 Взяти героя зі скрині</button></div>
+  <div class="pane" id="pS" hidden><p class="desc">Слід, який лишає заднє колесо.</p><div class="lbl">Колір сліду</div><div class="sws" id="cT"></div></div>
+ </div>
+ <aside id="side" class="pill"><div class="lbl" style="margin-bottom:8px">Характеристики рами</div><div id="st"></div><p class="desc">Шолом «Корона» відкривається за 3 золоті медалі у вільній їзді.</p></aside>
+ <div id="edGo"><button class="btn ghost" id="rnd" type="button">🎲 Випадково</button><button class="btn ghost" id="skrEd" type="button">🎒 Скриня</button><button class="btn" type="button" id="edPlay">НА ТРАСУ ▶</button></div>
+</section>
+
+<!-- конструктор -->
+<section id="build" class="mode" aria-label="Конструктор трас">
+ <button class="btn ghost back" type="button" data-go="home" aria-label="Назад">←</button>
+ <div class="bh"><h2>🛠 Конструктор</h2><input id="bName" maxlength="30" autocomplete="off" aria-label="Назва траси" style="max-width:260px;margin:0">
+  <div class="bb"><button class="btn" id="bTest" type="button">▶ Тест-драйв</button><button class="btn ghost" id="bSave" type="button">💾</button><button class="btn ghost" id="bShare" type="button">🔗 Поділитися</button><button class="btn ghost" id="bSkr" type="button">🎒</button><button class="btn ghost" id="bOpen" type="button">📂</button><button class="btn ghost" id="bNew" type="button">🗑 Нова</button></div></div>
+ <div id="prev" title="Натисни на ділянку, щоб її змінити"></div>
+ <div class="bst"><span id="bStat"></span> <span id="heatN"></span></div>
+ <div class="bg">
+  <div><div class="lbl">Траса як програма — натисни рядок, щоб змінити</div><div id="code"></div></div>
+  <div><div class="lbl">Додати після вибраного</div><div id="pal"></div><div id="prm"></div></div>
+ </div>
+</section>
+
+<!-- гра -->
+<section id="gm" class="mode" style="pointer-events:none">
+ <div class="top" aria-live="off">
+  <div class="pill"><div class="lbl">Час</div><div class="big" id="hT">00:00.0</div></div>
+  <div class="pill"><div class="lbl">Фігури</div><div class="big" id="hS"></div></div>
+  <div class="pill"><div class="lbl">Рекорд</div><div class="big" id="hB">—</div></div>
+ </div>
+ <button class="btn ghost back" type="button" id="toMaps" aria-label="До трас">←</button>
+ <div class="rbtn"><button class="btn ghost" id="again" type="button" title="Заново (R)" aria-label="Заново">↻</button></div>
+ <div id="runName"></div>
+ <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо · <kbd>←</kbd> <kbd>→</kbd> нахил · <kbd>R</kbd> заново</p><p class="desc">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
+ <div id="flash" hidden></div>
+ <div id="bugBar" hidden><button class="btn ghost" id="pin" type="button">🐞 Мітка <b id="pinN">0</b></button><button class="btn" id="report" type="button">📋 Звіт</button></div>
+ <div class="tch" style="left:max(14px,env(safe-area-inset-left))"><button type="button" class="tb" data-k="left" aria-label="Нахил назад">◀</button><button type="button" class="tb" data-k="right" aria-label="Нахил вперед">▶</button></div>
+ <div class="tch" style="right:max(14px,env(safe-area-inset-right))"><button type="button" class="tb" data-k="brake"><small>ГАЛЬМО</small></button><button type="button" class="tb gas" data-k="gas"><small>ГАЗ</small></button></div>
+ <div id="msg" class="card" hidden role="dialog" aria-labelledby="mH"><h2 id="mH"></h2><p id="mT"></p>
+  <div class="row"><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у скриню</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
+ </div>
+</section>
+<div id="toast" hidden role="status"></div>
+<script type="module" src="./hra.js?v=1"></script>
+</body></html>

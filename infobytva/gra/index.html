@@ -88,6 +88,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .tb.minus{background:transparent!important;border:2px solid currentColor;padding:8px 12px}
 /* scoreboard */
 .scores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1vw,14px)}
+.scores.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sc{border-radius:14px;padding:clamp(8px,1.4vh,14px) 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#0A1C2B;font-weight:800;min-width:0}
 .sc .nm{font-size:clamp(.9rem,1.5vw,1.35rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc .pt{font-family:var(--fd);font-size:clamp(1.2rem,2.6vw,2.3rem);font-variant-numeric:tabular-nums}
@@ -210,7 +211,7 @@ function newQ(k){const [ci,vi]=k.split("-").map(Number);return{k,ci,vi,c:CATS[ci
 const baseVal=()=>VALS[Q.vi]*(Q.spec==="x2"?2:1);
 
 function scores(bump){
-  const s=$("#scores");if(G.phase==="setup"){s.innerHTML="";return}
+  const s=$("#scores");s.classList.toggle("many",G.n>4);if(G.phase==="setup"){s.innerHTML="";return}
   s.innerHTML=G.names.slice(0,G.n).map((nm,i)=>`<div class="sc c${i}${bump===i?" bump":""}${(G.phase==="board"&&G.turn===i)||(Q&&G.phase==="q"&&Q.team===i&&!Q.done)?" turn":""}">
     <span class="nm">${esc(nm)}${G.streak[i]>=2?` <span class="streak">🔥${G.streak[i]}</span>`:""}${G.joker[i]?' <span class="jk" title="Підказка 50/50 ще є">½</span>':""}</span>
     <span class="adj"><button data-adj="${i}" data-d="-100" aria-label="Мінус 100 ${esc(nm)}">−</button><span class="pt">${G.score[i]}</span><button data-adj="${i}" data-d="100" aria-label="Плюс 100 ${esc(nm)}">+</button></span></div>`).join("");

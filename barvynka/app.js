@@ -83,12 +83,12 @@ function drawContain(ctx,img,w,h,margin){const iw=img.naturalWidth||img.width,ih
    так тонкі лінії й стики не світлішають і не рвуться від зменшення (на телефонах браузер зменшує грубіше),
    і заливка не протікає крізь «посвітлілий» контур. Фото читаємо як раніше. */
 function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;
-  if(mode!=="photo"){const w2=w*2,h2=h*2,t2=mk(w2,h2),x2=t2.getContext("2d",{willReadFrequently:true});x2.fillStyle="#fff";x2.fillRect(0,0,w2,h2);drawContain(x2,img,w2,h2,.97);
-    const s=x2.getImageData(0,0,w2,h2).data,d=new Uint8ClampedArray(w*h*4),lum=k=>s[k]*.299+s[k+1]*.587+s[k+2]*.114;
+  if(mode!=="photo")try{const w2=w*2,h2=h*2,t2=mk(w2,h2),x2=t2.getContext("2d",{willReadFrequently:true});x2.fillStyle="#fff";x2.fillRect(0,0,w2,h2);drawContain(x2,img,w2,h2,.97);
+    const s=x2.getImageData(0,0,w2,h2).data;if(!s[3])throw 0;const d=new Uint8ClampedArray(w*h*4),lum=k=>s[k]*.299+s[k+1]*.587+s[k+2]*.114;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=((y*2)*w2+x*2)*4,v=Math.min(lum(k),lum(k+4),lum(k+w2*4),lum(k+w2*4+4)),o=(y*w+x)*4;d[o]=d[o+1]=d[o+2]=v;d[o+3]=255}
-    return C.toLineAlpha(d,w,h,mode,detail)}
+    return C.toLineAlpha(d,w,h,mode,detail)}catch(e){/* замалий для 2× аркуша телефон — читаємо як раніше */}
   const t=mk(w,h),x=t.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,w,h);
-  drawContain(x,img,w,h,1);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
+  drawContain(x,img,w,h,mode==="photo"?1:.97);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
 function setLines(alpha){const im=xL.createImageData(W,H),d=im.data;for(let i=0,k=0;i<alpha.length;i++,k+=4){d[k]=20;d[k+1]=22;d[k+2]=30;d[k+3]=alpha[i]}xL.putImageData(im,0,0)}
 function lineAlpha(){const d=xL.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,k=3;i<a.length;i++,k+=4)a[i]=d[k];return a}
 /* seal: якщо в контурі розрив, заливка з дрібної деталі не тече на весь фон (див. core.js) */

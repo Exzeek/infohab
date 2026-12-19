@@ -166,7 +166,7 @@ function seal(A,alpha,opt){opt=opt||{};const W=A.W,H=A.H,N=W*H,gap=opt.gap||6,bi
 function toLineAlpha(rgba,W,H,mode,detail){const N=W*H,lum=new Float32Array(N);
   for(let i=0,k=0;i<N;i++,k+=4){const a=rgba[k+3]/255;lum[i]=(rgba[k]*.299+rgba[k+1]*.587+rgba[k+2]*.114)*a+255*(1-a)}
   const out=new Uint8Array(N);
-  if(mode!=="photo"){for(let i=0;i<N;i++){const v=255-lum[i];out[i]=v<70?0:v>140?255:Math.round((v-70)/70*255)}return out}
+  if(mode!=="photo"){for(let i=0;i<N;i++){const v=255-lum[i];out[i]=v<40?0:v>110?255:Math.round((v-40)/70*255)}return out}
   /* легке розмиття, щоб не ловити шум */
   const bl=new Float32Array(N),tmp=new Float32Array(N),R=2;
   for(let y=0;y<H;y++){let s=0;for(let x=-R;x<=R;x++)s+=lum[y*W+Math.min(W-1,Math.max(0,x))];

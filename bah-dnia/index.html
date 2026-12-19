@@ -15,6 +15,7 @@ h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:v
 .card{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
 .task{font:800 19px/1.35 Nunito,sans-serif;margin:0 0 4px}.step{display:flex;gap:10px;align-items:center;margin:14px 0 8px;font-weight:800}.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;flex:0 0 auto}
 @media (prefers-color-scheme:dark){.step i{color:#141414}}
+.code,.fix input,.res code,.ans code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .code{list-style:none;margin:0;padding:10px 0;background:var(--code);border-radius:14px;overflow-x:auto;counter-reset:ln}
 .code li{counter-increment:ln}
 .code button{all:unset;box-sizing:border-box;display:flex;gap:14px;width:100%;min-width:max-content;padding:6px 16px 6px 0;cursor:pointer;font:600 17px/1.45 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--codeink);white-space:pre;border-left:4px solid transparent}
@@ -22,7 +23,7 @@ h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:v
 .code button:hover,.code button:focus-visible{background:#ffffff14;border-left-color:#ffffff40}
 .code button.sel{background:#ffd43b26;border-left-color:var(--hl)}.code button.no{background:#ff6b6b22;border-left-color:#ff6b6b}
 .code button.fixed{background:#51cf6624;border-left-color:#51cf66}
-.code[aria-disabled=true] button{cursor:default}
+.code[aria-disabled=true] button{cursor:default}.code[aria-disabled=true] button:not(.fixed):hover{background:none;border-left-color:transparent}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fix{display:flex;gap:8px;flex-wrap:wrap}.fix input{flex:1 1 280px;min-width:0;font:600 17px "JetBrains Mono",ui-monospace,monospace;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .fix input:focus{outline:none;border-color:var(--acc)}

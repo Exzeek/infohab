@@ -67,6 +67,7 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 #fnE{grid-column:span 2;font:800 17px var(--f-mono);background:#0e0b24;color:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 8px}#fnE.bad{border-color:var(--bad)}
 /* ---- гра ---- */
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 70px 0;pointer-events:none;z-index:5}.top>*{pointer-events:auto}
+#mus{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:7;min-width:0}body[data-mode=game] #mus{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}body[data-mode=build] #mus,body[data-mode=ed] #mus{display:none}
 .rbtn{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6}
 #runName{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;z-index:5;white-space:nowrap}
 #bugBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
@@ -166,6 +167,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 </section>
 
 <!-- гра -->
+<button type="button" id="mus" class="btn ghost" aria-label="Музика">🎵</button>
 <section id="gm" class="mode" style="pointer-events:none">
  <div class="top" aria-live="off">
   <div class="pill"><div class="lbl">Час</div><div class="big" id="hT">00:00.0</div></div>
@@ -185,5 +187,5 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  </div>
 </section>
 <div id="toast" hidden role="status"></div>
-<script type="module" src="./hra.js?v=1"></script>
+<script type="module" src="./hra.js?v=2"></script>
 </body></html>

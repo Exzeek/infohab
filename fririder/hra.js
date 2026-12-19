@@ -3,7 +3,8 @@
    Режими: вільна їзда (медалі, привид рекорду), «Ловець багів» (тестування гри зі звітом), конструктор трас.
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Скриня 🎒. */
 import * as THREE from "three";
-import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=1";
+import { Music } from "./muzyka.js?v=1";
+import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=2";
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -15,7 +16,7 @@ const FRAMES = {
   tank: { n: "Танк", e: "🧱", d: "Важка рама: чіпко тримає трасу, повільніше крутиться.", acc: 30, max: 16, lean: 5.5, grip: .8 },
 };
 const HELMETS = { klasyk: ["⛑️", "Класик"], santa: ["🎅", "Шапка Миколая"], kub: ["🟪", "Куб"], tetra: ["🔺", "Тетраедр"], tor: ["🍩", "Тор"], korona: ["👑", "Корона"] };
-const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cRim: "#f72585", cSuit: "#e63946", cHelm: "#4cc9f0", helmet: "santa", cape: true, cCape: "#ffd166", cTrail: "#4cc9f0", sticker: null, lite: false, grade: "6-7", maps: {}, my: [], verified: {}, heat: {} };
+const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cRim: "#f72585", cSuit: "#e63946", cHelm: "#4cc9f0", helmet: "santa", cape: true, cCape: "#ffd166", cTrail: "#4cc9f0", sticker: null, lite: false, music: true, grade: "6-7", maps: {}, my: [], verified: {}, heat: {} };
 let P = load();
 function load() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) } } catch (e) { return { ...DEF } } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)) } catch (e) { toast("Не вдалося зберегти: пам'ять браузера заповнена") } }
@@ -266,7 +267,7 @@ function step() {
     if (!S.got[i] && S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.4)) {
       S.got[i] = true; const first = S.got.filter(Boolean).length === 1;
       if (!(bug("keep") && first)) T.shapeMeshes[i].visible = false;
-      const left = S.got.filter((g) => !g).length;
+      const left = S.got.filter((g) => !g).length; Music.sfx("catch");
       flash(RUN.mode === "bug" ? "+ фігура" : left ? `🐞 +1 · ще ${left}` : "🐞 Усі баги спіймано! До фінішу 🏁"); hud();
     }
   });
@@ -309,12 +310,12 @@ function flash(t) { const e = $("#flash"); e.textContent = t; e.hidden = false; 
 function crash(t, p) {
   S.over = true; keysOff();
   if (RUN.mode === "test") { const h = hashTrack(RUN.def), a = P.heat[h] || (P.heat[h] = []); a.push([+p.x.toFixed(1), +p.y.toFixed(1)]); if (a.length > 60) a.shift(); save() }
-  showMsg("💥 Ой!", esc(t), "crash");
+  Music.sfx("crash"); showMsg("💥 Ой!", esc(t), "crash");
 }
 function medalOf(def, t) { if (!def.gold) return 0; return t <= def.gold ? 3 : t <= def.silver ? 2 : 1 }
 const MED = ["", "🥉 бронза", "🥈 срібло", "🥇 золото"];
 function win() {
-  S.over = true; keysOff();
+  S.over = true; keysOff(); Music.sfx("win");
   const t = S.shown, shownT = bug("finish") ? t + 5 : t;
   if (RUN.mode === "bug") { showMsg("🏁 Фініш!", `Час: <b>${fmt(shownT)}</b>.<br>Тепер заповни звіт тестувальника: що в цій збірці працювало не так?`, "bugfin"); return }
   let html = `Твій час: <b>${fmt(t)}</b>`, xpN = 0;
@@ -356,6 +357,7 @@ function go(m) {
   mode = m; document.body.dataset.mode = m; keysOff(); const nx = document.querySelector(".skr-nx"); if (nx) nx.remove();
   if (m === "home" || m === "ed" || m === "maps") { if (m === "ed") drawEditor(); if (m === "maps") drawMaps(); if (m === "home") drawHome(); rebuildShop() }
   if (m === "build") drawBuild();
+  Music.set(m === "game" && RUN ? (RUN.mode === "bug" ? "bugs" : "ride") : "menu");
   $("#scene").hidden = m === "build";
 }
 $$("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
@@ -717,7 +719,7 @@ function frame(now) {
     R.setClearColor(0x14102b, 1); shop.background = new THREE.Color(0x14102b);
     R.render(shop, scam); return;
   }
-  if (S.run && !S.over) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
+  if (S.run && !S.over && !window.__frHold) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
   const [r, f] = S.pts, cx = (r.x + f.x) / 2, cy = (r.y + f.y) / 2, ang = Math.atan2(f.y - r.y, f.x - r.x);
   gameRider.position.set(cx, cy, 0); gameRider.rotation.z = ang;
   gameRider.userData.wheels[0].rotation.z = r.a; gameRider.userData.wheels[1].rotation.z = f.a;
@@ -744,6 +746,13 @@ function frame(now) {
   });
 }
 
+/* ================= музика ================= */
+function musBtn() { const b = $("#mus"); b.textContent = P.music ? "🎵" : "🔇"; b.setAttribute("aria-pressed", String(!!P.music)); b.title = P.music ? "Вимкнути музику" : "Увімкнути музику" }
+$("#mus").onclick = (e) => { e.stopPropagation(); P.music = !P.music; save(); Music.toggle(P.music); musBtn() };
+if (P.music === false) Music.toggle(false); musBtn();
+const unlockA = () => { if (P.music) Music.unlock() };
+addEventListener("pointerdown", unlockA, true); addEventListener("keydown", unlockA, true);
+
 /* ================= старт ================= */
 applyLite(); loadDraft();
 loadSticker().then(() => {
@@ -752,4 +761,4 @@ loadSticker().then(() => {
   else go("home");
   requestAnimationFrame(frame);
 });
-window.FR = { get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), startRun, startBug, MAPS, go, P, openReport };
+window.FR = { Music, get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), startRun, startBug, MAPS, go, P, openReport };

@@ -83,7 +83,8 @@ function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;const t=mk(w,h),x=t.get
   drawContain(x,img,w,h,mode==="photo"?1:.97);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
 function setLines(alpha){const im=xL.createImageData(W,H),d=im.data;for(let i=0,k=0;i<alpha.length;i++,k+=4){d[k]=20;d[k+1]=22;d[k+2]=30;d[k+3]=alpha[i]}xL.putImageData(im,0,0)}
 function lineAlpha(){const d=xL.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,k=3;i<a.length;i++,k+=4)a[i]=d[k];return a}
-function reanalyze(){A=C.analyze(lineAlpha(),W,H,{gap:S.gap});maskKey=""}
+/* seal: якщо в контурі розрив, заливка з дрібної деталі не тече на весь фон (див. core.js) */
+function reanalyze(){const al=lineAlpha();A=C.analyze(al,W,H,{gap:S.gap});if(S.gap&&C.seal)A=C.seal(A,al,{gap:S.gap+4});maskKey=""}
 let reT=0;function reanalyzeSoon(){clearTimeout(reT);reT=setTimeout(()=>{reanalyze();updProg()},350)}
 
 /* ---------- бібліотека ---------- */

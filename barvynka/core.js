@@ -132,6 +132,37 @@ function regionMask(A,ids,out){const set=new Uint8Array(A.count+1);for(const id 
 /* ---------- лінії з картинки ----------
    mode "lines": картинка вже є розмальовкою (темні лінії на світлому) — беремо темне.
    mode "photo": з фото знаходимо контури (оператор Собеля), detail 1…10. */
+/* ---------- захист заливки від витікання ----------
+   Якщо в контурі є розрив, ширший за gap з analyze, дві частини малюнка стають однією областю,
+   і заливка «тече» (наприклад, із парканчика на весь фон). seal ще раз шукає області з ширшим
+   закриттям щілин (opt.gap) і ділить таку злиту область на частини, кожна з яких — окрема заливка.
+   Ділимо лише великі області (від 8% аркуша, тобто фон чи небо), щоб не різати обличчя й інші закриті деталі.
+   Звичайні області лишаються як були; пікселі у вузькому місці дістаються найближчій частині. */
+function seal(A,alpha,opt){opt=opt||{};const W=A.W,H=A.H,N=W*H,gap=opt.gap||6,big=opt.big||Math.round(N/1200);
+  const B=analyze(alpha,W,H,{gap,minArea:Math.round(N/9000)});
+  const cnt=new Map();for(let i=0;i<N;i++){const b=B.label[i];if(B.regions[b].area<big)continue;const k=b*1048576+A.label[i];cnt.set(k,(cnt.get(k)||0)+1)}
+  const host=new Map(),hv=new Map();for(const [k,v] of cnt){const b=Math.floor(k/1048576),a=k%1048576;if(!hv.has(b)||v>hv.get(b)){hv.set(b,v);host.set(b,a)}}
+  const per=new Map();for(const [b,a] of host){if(!per.has(a))per.set(a,[]);per.get(a).push(b)}
+  const map=new Int32Array(B.regions.length);let K=A.count,n=0;const split=new Uint8Array(A.count+1);
+  const minReg=opt.minRegion||N*.08;
+  for(const [a,bs] of per){if(bs.length<2||A.regions[a].area<minReg)continue;n++;split[a]=1;bs.sort((p,q)=>B.regions[q].area-B.regions[p].area);bs.forEach((b,j)=>{map[b]=j?++K:a})}
+  if(!n)return A;
+  const label=new Int32Array(A.label),q=new Int32Array(N);let qh=0,qt=0;
+  for(let i=0;i<N;i++){const a=A.label[i];if(!split[a])continue;const m=map[B.label[i]];if(m&&host.get(B.label[i])===a){label[i]=m;q[qt++]=i}else label[i]=-1}
+  while(qh<qt){const i=q[qh++],l=label[i],x=i%W;
+    if(x>0&&label[i-1]===-1){label[i-1]=l;q[qt++]=i-1}
+    if(x<W-1&&label[i+1]===-1){label[i+1]=l;q[qt++]=i+1}
+    if(i>=W&&label[i-W]===-1){label[i-W]=l;q[qt++]=i-W}
+    if(i<N-W&&label[i+W]===-1){label[i+W]=l;q[qt++]=i+W}}
+  for(let i=0;i<N;i++)if(label[i]===-1)label[i]=A.label[i];
+  const dist=A.dist,R=[];for(let l=0;l<=K;l++)R.push({id:l,x0:W,y0:H,x1:-1,y1:-1,area:0,maxD:1,sx:0,sy:0,edge:false});
+  for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const i=o+x,r=R[label[i]];r.area++;r.sx+=x;r.sy+=y;
+    if(x<r.x0)r.x0=x;if(x>r.x1)r.x1=x;if(y<r.y0)r.y0=y;if(y>r.y1)r.y1=y;if(dist[i]>r.maxD&&dist[i]<255)r.maxD=dist[i];
+    if(x===0||y===0||x===W-1||y===H-1)r.edge=true}}
+  for(const r of R){if(r.area){r.cx=r.sx/r.area;r.cy=r.sy/r.area}delete r.sx;delete r.sy}
+  let bg=0,bgA=0;for(const r of R)if(r.id&&r.edge&&r.area>bgA){bg=r.id;bgA=r.area}
+  const minArea=Math.round(N/9000),countable=R.filter(r=>r.id&&r.id!==bg&&r.area>=Math.max(minArea*3,N/4000)).map(r=>r.id);
+  return{W,H,label,dist,regions:R,count:K,bg,countable,sealed:n}}
 function toLineAlpha(rgba,W,H,mode,detail){const N=W*H,lum=new Float32Array(N);
   for(let i=0,k=0;i<N;i++,k+=4){const a=rgba[k+3]/255;lum[i]=(rgba[k]*.299+rgba[k+1]*.587+rgba[k+2]*.114)*a+255*(1-a)}
   const out=new Uint8Array(N);
@@ -248,6 +279,6 @@ function glb(m,png,name){const Nn=normals(m.pos,m.idx),parts=[],views=[];let off
   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
   let p=20+js.length;dv.setUint32(p,off,true);dv.setUint32(p+4,0x004E4942,true);p+=8;for(const b of parts){out.set(b,p);p+=b.length}return out}
 
-const api={poles,neighbours,numberPlan,NUM_PAL,inflate,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
+const api={poles,neighbours,numberPlan,NUM_PAL,inflate,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,seal,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BVCore=api;
 })(typeof window!=="undefined"?window:globalThis);

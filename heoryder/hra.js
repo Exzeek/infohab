@@ -11,7 +11,7 @@ const FRAMES = {
   tank: { n: "Танк", d: "Важка рама: чіпко тримає трасу, повільніше крутиться.", acc: 30, max: 16, lean: 5.5, grip: .8 },
 };
 const HELMETS = { klasyk: "⛑️ Класик", kub: "🟪 Куб", tetra: "🔺 Тетраедр", tor: "🍩 Тор", korona: "👑 Корона" };
-const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cRim: "#f72585", cSuit: "#ff7eb6", cHelm: "#4cc9f0", helmet: "klasyk", cape: true, cCape: "#ffd166", cTrail: "#00f0ff", best: null, crown: false };
+const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cRim: "#f72585", cSuit: "#ff7eb6", cHelm: "#4cc9f0", helmet: "klasyk", cape: true, cCape: "#ffd166", cTrail: "#00f0ff", best: null, bestFree: null, crown: false, quiz: true };
 let P = load();
 function load() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) } } catch (e) { return { ...DEF } } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)) } catch (e) { } }
@@ -205,7 +205,7 @@ function reset() {
   };
   S.L = [dist(S.pts[0], S.pts[1]), dist(S.pts[0], S.pts[2]), dist(S.pts[1], S.pts[2])];
   shapeMeshes.forEach((m) => m.visible = true);
-  gateMeshes.forEach((m) => m.visible = true);
+  gateMeshes.forEach((m) => m.visible = P.quiz);
   hud(); $("#msg").hidden = true; $("#q").hidden = true; $("#tip").hidden = false;
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -238,7 +238,7 @@ function step() {
   // фігури
   SHAPES0.forEach((s, i) => { if (!S.got[i] && S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.2)) { S.got[i] = true; shapeMeshes[i].visible = false; flash(`+ ${s.n}`); hud() } });
   // ворота
-  GATES0.forEach((g, i) => { if (!S.gates[i] && cx > g.x) { S.gates[i] = true; gateMeshes[i].visible = false; ask() } });
+  if (P.quiz) GATES0.forEach((g, i) => { if (!S.gates[i] && cx > g.x) { S.gates[i] = true; gateMeshes[i].visible = false; ask() } });
   // фініш
   if (Math.abs(cx - FIN.x) < 1.2) {
     if (S.got.every(Boolean)) return win();
@@ -270,7 +270,7 @@ function hud() {
   if (!S) return;
   $("#hT").textContent = fmt(Math.max(0, S.t + S.bonus));
   $("#hS").innerHTML = SHAPES0.map((s, i) => `<span style="color:${s.c};opacity:${S.got[i] ? 1 : .3}">${{ tetra: "▲", okta: "◆", kub: "■", ikosa: "⬢", dodeka: "⬟" }[s.g]}</span>`).join("") + ` ${S.got.filter(Boolean).length}/${SHAPES0.length}`;
-  $("#hB").textContent = P.best ? fmt(P.best) : "—";
+  const b = P.quiz ? P.best : P.bestFree; $("#hB").textContent = b ? fmt(b) : "—";
 }
 let flashT = 0;
 function flash(t) { const e = $("#flash"); e.textContent = t; e.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => e.hidden = true, 1400) }
@@ -295,12 +295,12 @@ $("#qO").addEventListener("click", (e) => {
 function crash(t) { S.over = true; keysOff(); showMsg("💥 Ой!", t, false) }
 function win() {
   S.over = true; keysOff();
-  const t = Math.max(0, S.t + S.bonus), rec = !P.best || t < P.best;
-  if (rec) P.best = +t.toFixed(2);
+  const bk = P.quiz ? "best" : "bestFree", t = Math.max(0, S.t + S.bonus), rec = !P[bk] || t < P[bk];
+  if (rec) P[bk] = +t.toFixed(2);
   const unlock = !P.crown; P.crown = true; save(); hud();
   let xp = "";
-  if (window.XP) { try { const r = XP.gain("heoryder:r1:" + new Date().toISOString().slice(0, 10), 15, "heoryder"); xp = r ? "⭐ +15 XP" : "" } catch (e) { } }
-  showMsg("🏁 Фініш!", `Твій час: <b>${fmt(t)}</b>${rec ? " — новий рекорд!" : ` (рекорд ${fmt(P.best)})`}${unlock ? "<br>👑 Відкрито шолом «Корона» в редакторі!" : ""}${xp ? "<br>" + xp : ""}`, true);
+  if (window.XP) { try { const r = XP.gain("heoryder:r1" + (P.quiz ? "q" : "") + ":" + new Date().toISOString().slice(0, 10), 15, "heoryder"); xp = r ? "⭐ +15 XP" : "" } catch (e) { } }
+  showMsg("🏁 Фініш!", `Твій час: <b>${fmt(t)}</b>${rec ? " — новий рекорд!" : ` (рекорд ${fmt(P[bk])})`}${unlock ? "<br>👑 Відкрито шолом «Корона» в редакторі!" : ""}${xp ? "<br>" + xp : ""}`, true);
 }
 function showMsg(h, t, w) {
   $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false; $("#mNext").hidden = !w;
@@ -325,11 +325,13 @@ function drawEditor() {
   sw("#cF", "cFrame"); sw("#cR", "cRim"); sw("#cS", "cSuit"); sw("#cH", "cHelm"); sw("#cC", "cCape"); sw("#cT", "cTrail");
   $("#cape").checked = P.cape;
   $("#st").innerHTML = stats().map(([n, v, c]) => `<div class="lbl">${n}</div><div class="bar"><div style="width:${Math.round(v * 100)}%;background:${c}"></div></div>`).join("");
-  $("#best").textContent = P.best ? fmt(P.best) : "ще немає";
+  const bb = P.quiz ? P.best : P.bestFree; $("#best").textContent = bb ? fmt(bb) : "ще немає";
+  document.querySelectorAll("#modeB button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.q === "1") === P.quiz)));
   rebuildRiders();
 }
 $("#frm").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; P.frame = b.dataset.k; save(); drawEditor() };
 $("#hel").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; P.helmet = b.dataset.k; save(); drawEditor() };
+$("#modeB").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; P.quiz = b.dataset.q === "1"; save(); drawEditor() };
 $("#cape").onchange = (e) => { P.cape = e.target.checked; save(); drawEditor() };
 $("#nm").oninput = (e) => { P.name = e.target.value.slice(0, 16); save() };
 $("#tabs").onclick = (e) => {

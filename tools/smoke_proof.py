@@ -127,9 +127,12 @@ def run(browser, base, problems, shots=None):
                 pg.wait_for_timeout(600)
                 if pg.inner_text("#kGrade").strip() != kg:
                     bad(f"{T} середовище: підмінена оцінка лишилась на екрані")
+                # kit.js кожні 1,5 с зберігає свій стан з пам'яті й перезаписав би підміну до F5,
+                # тому йдемо зі сторінки середовища, міняємо запис і відкриваємо середовище знову
+                pg.goto(base + "/manifest.webmanifest", wait_until="load")
                 pg.evaluate("""()=>{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^env-/.test(k))continue;
                   try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.res){v.res.grade=12;localStorage.setItem(k,JSON.stringify(v))}}catch(e){}}}""")
-                pg.reload(wait_until="load")
+                pg.goto(base + ENV, wait_until="load")
                 # proof.js звіряє раз на 2,5 с, а середовище відновлює збереження не одразу: чекаємо до 15 с, а не фіксовані 3,5 с
                 box = ""
                 for _ in range(30):

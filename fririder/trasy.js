@@ -12,6 +12,11 @@ export const SEG = {
   steps: { n: "Сходинки", e: "🪜", p: [["n", "скільки", 1, 8, 1, 4], ["w", "ширина, м", 1.5, 5, .5, 3], ["h", "висота, м", .1, .45, .05, .25]] },
   bumps: { n: "Кола", e: "⚪", p: [["n", "скільки", 1, 6, 1, 3], ["r", "радіус r, м", 1, 4, .5, 2], ["d", "відстань, м", 4, 10, 1, 7]] },
   comb: { n: "Гребінка ▲", e: "🔺", p: [["n", "скільки", 1, 10, 1, 5], ["w", "основа, м", 1.5, 4, .5, 3], ["h", "висота, м", .3, 1.2, .1, .7]] },
+  tunnel: { n: "Тунель", e: "🚇", p: [["L", "довжина, м", 6, 40, 1, 16], ["H", "висота стелі, м", 3.4, 7, .1, 4], ["d", "прогин підлоги, м", 0, 4, .5, 0]] },
+  pit: { n: "Улоговина", e: "🥣", p: [["L", "ширина, м", 6, 30, 1, 14], ["d", "глибина, м", 1, 6, .5, 2.5]] },
+  climb: { n: "Стіна", e: "🧗", p: [["L", "довжина, м", 4, 16, 1, 8], ["h", "висота, м", 1, 6, .5, 3]] },
+  drop: { n: "Обрив", e: "⤵️", p: [["h", "висота, м", .5, 6, .5, 2]] },
+  isl: { n: "Острівці", e: "🏝️", p: [["n", "скільки", 2, 8, 1, 3], ["w", "ширина, м", 2, 6, .5, 4], ["g", "щілина, м", .3, 1, .1, .6], ["dh", "крок униз, м", 0, 1, .1, .3]] },
   fn: { n: "Графік y = …", e: "📈", p: [["L", "довжина, м", 4, 40, 1, 16]], ex: "0.05*x^2" },
 };
 
@@ -24,6 +29,7 @@ export function compileFn(src) {
   try { const f = new Function("x", "return " + js); const v = f(1); if (typeof v !== "number") return null; return f } catch (e) { return null }
 }
 
+const fmtL = (v) => String(+(+v).toFixed(1)).replace(".", ",");
 const TAN = (d) => Math.tan(d * Math.PI / 180);
 const PAL = ["#7fd1ff", "#b8a6ff", "#8ef0c8", "#ffb3c7", "#ffd98a"];
 
@@ -46,6 +52,16 @@ export function build(track) {
       case "steps": { for (let i = 0; i < s.n; i++) push([[x + i * s.w, y + (i + 1) * s.h], [x + (i + 1) * s.w, y + (i + 1) * s.h]], "#ffb3c7", si, { rise: true, drop: i === s.n - 1 ? false : false }); labels.push({ t: `сходинки ${s.n} × ${String(s.h).replace(".", ",")}`, x: x + s.n * s.w / 2, y: y + s.n * s.h + 2.4, si, num: s.n, unit: "" }); star(x + s.n * s.w - s.w / 2, y + s.n * s.h + 1.8); x += s.n * s.w; y += s.n * s.h; break }
       case "bumps": { const L = s.n * s.d; push([[x, y], [x + L, y]], "#dfe9ff", si); for (let i = 0; i < s.n; i++) tops.push({ circle: [x + s.d * (i + .5), y - s.r + .8, s.r], c: "#b8a6ff", seg: si }); labels.push({ t: `кола r = ${String(s.r).replace(".", ",")}`, x: x + L / 2, y: y + 3, si, num: s.r, unit: "" }); star(x + s.d * (s.n - .5), y + 2.4); x += L; break }
       case "comb": { const L = s.n * s.w; push([[x, y], [x + L, y]], "#dfe9ff", si); for (let i = 0; i < s.n; i++) tops.push({ tri: [[x + i * s.w, y], [x + (i + 1) * s.w, y], [x + (i + .5) * s.w, y + s.h]], c: "#ffd98a", seg: si }); labels.push({ t: `повтори ${s.n}: ▲`, x: x + L / 2, y: y + 2.6, si, num: s.n, unit: "" }); star(x + L / 2, y + s.h + 1.8); x += L; break }
+      case "tunnel": { const t = []; for (let i = 0; i <= s.L * 2; i++) { const u = i / 2; t.push([x + u, y - s.d * Math.sin(Math.PI * u / s.L)]) }
+        push(t, "#cfe3ff", si); tops.push({ block: [[x + .5, y + s.H], [x + s.L - .5, y + s.H], [x + s.L - .5, y + s.H + 1.4], [x + .5, y + s.H + 1.4]], c: "#8fb8ff", seg: si });
+        labels.push({ t: `тунель ${fmtL(s.H)} м`, x: x + s.L / 2, y: y + s.H + 2.2, si, num: s.H, unit: " м" }); star(x + s.L / 2, y - s.d + 1.4); x += s.L; break }
+      case "pit": { const t = []; for (let i = 0; i <= s.L * 2; i++) { const u = i / 2; t.push([x + u, y - s.d * Math.sin(Math.PI * u / s.L)]) }
+        push(t, "#b8a6ff", si); labels.push({ t: `улоговина ${fmtL(s.d)} м`, x: x + s.L / 2, y: y + 2, si, num: s.d, unit: " м" }); star(x + s.L / 2, y - s.d + 1.3); x += s.L; break }
+      case "climb": { const t = []; for (let i = 0; i <= s.L * 2; i++) { const u = i / 2; t.push([x + u, y + s.h * (u / s.L) ** 2]) }
+        push(t, "#ffb3c7", si); labels.push({ t: `стіна ${fmtL(s.h)} м`, x: x + s.L / 2, y: y + s.h + 2, si, num: s.h, unit: " м" }); star(x + s.L + .5, y + s.h + 1.6); x += s.L; y += s.h; break }
+      case "drop": push([[x, y], [x + .3, y - s.h]], "#7fd1ff", si); labels.push({ t: `обрив ${fmtL(s.h)} м`, x: x + .2, y: y + 1.6, si, num: s.h, unit: " м" }); star(x + 2.5, y - s.h + 1.6); x += .3; y -= s.h; break;
+      case "isl": { for (let i = 0; i < s.n; i++) { const x0 = x + i * (s.w + s.g), yy = y - i * s.dh; push([[x0, yy], [x0 + s.w, yy]], i % 2 ? "#8ef0c8" : "#ffd98a", si) }
+        const L = s.n * s.w + (s.n - 1) * s.g; labels.push({ t: `острівці ${s.n}`, x: x + L / 2, y: y + 2.2, si, num: s.n, unit: "" }); star(x + L / 2, y - (s.n - 1) * s.dh / 2 + 1.5); x += L; y -= (s.n - 1) * s.dh; break }
       case "fn": { const f = compileFn(s.e) || (() => 0); const f0 = f(0) || 0, t = []; let last = 0;
         for (let i = 0; i <= s.L * 2; i++) { const u = i / 2; let v = f(u) - f0; if (!isFinite(v)) v = last; v = Math.max(-15, Math.min(15, v)); last = v; t.push([x + u, y + v]) }
         push(t, "#7fd1ff", si); labels.push({ t: `y = ${s.e}`, x: x + s.L / 2, y: y + Math.max(...t.map((p) => p[1] - y)) + 2.4, si }); star(x + s.L / 2, t[Math.floor(t.length / 2)][1] + 2); x += s.L; y = t[t.length - 1][1]; break }
@@ -57,6 +73,7 @@ export function build(track) {
   const bottom = minY - 7;
   const pieces = tops.map((p) => {
     if (p.circle) { const [cx, cy, r] = p.circle; return { c: p.c, seg: p.seg, pts: Array.from({ length: 28 }, (_, i) => [cx + r * Math.cos(i / 28 * 2 * Math.PI), cy + r * Math.sin(i / 28 * 2 * Math.PI)]) } }
+    if (p.block) return { c: p.c, seg: p.seg, ceil: 1, pts: p.block };
     if (p.tri) return { c: p.c, seg: p.seg, pts: p.tri };
     const t = p.top; return { c: p.c, seg: p.seg, top: t, pts: [[t[0][0], bottom], ...t, [t[t.length - 1][0], bottom]] };
   });
@@ -66,18 +83,30 @@ export function build(track) {
   return { pieces, labels, shapes, start: { x: 4, y: 0 }, fin: { x: x - 6, y }, minY, bottom, len: x };
 }
 
-/* 10 новорічних трас: від 4 до 9 класу */
+/* 10 новорічних трас: від 4 до 9 класу. Довгі, з тунелями, улоговинами, стінами й обривами */
+const W = (L, A, k, st) => ({ t: "wave", L, A, k, ...(st ? { s: 1 } : {}) });
+const F = (L, st) => ({ t: "flat", L, ...(st ? { s: 1 } : {}) });
+/* готові «блоки» другої частини траси: кожен перевірено автопілотом */
+const BL = {
+  pit: [F(6), { t: "pit", L: 16, d: 2.5, s: 1 }], tun: [F(6), { t: "tunnel", L: 18, H: 4.2, d: 1, s: 1 }],
+  wall: [F(6), { t: "climb", L: 10, h: 3, s: 1 }, F(6), { t: "drop", h: 3 }, F(6)], jump: [F(8), { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }, F(6)],
+  isl: [{ t: "isl", n: 4, w: 4, g: .6, dh: .3, s: 1 }, F(4)], wave: [W(24, 1.2, 3, 1)], kola: [{ t: "bumps", n: 3, r: 2, d: 7, s: 1 }],
+  comb: [{ t: "comb", n: 4, w: 3, h: .6, s: 1 }, F(4)], hill: [{ t: "up", L: 12, h: 3 }, F(4, 1), { t: "down", L: 12, h: 3 }], st: [{ t: "steps", n: 4, w: 3, h: .25, s: 1 }, F(4), { t: "drop", h: 1 }, F(4)],
+  jump2: [F(8), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, F(6)], sin: [{ t: "fn", L: 24, e: "1.5*sin(x/2)", s: 1 }],
+  cave: [F(6), { t: "tunnel", L: 24, H: 4, d: 2.5, s: 1 }, F(4)], deep: [F(6), { t: "pit", L: 20, d: 4, s: 1 }, F(4)],
+};
+const act = (s) => s.split(" ").flatMap((k) => BL[k].map((x) => ({ ...x })));
 export const MAPS = [
-  { id: "m1", gold: 11, silver: 16, n: "Перший сніг", k: 4, seg: [{ t: "wave", L: 20, A: .8, k: 2, s: 1 }, { t: "flat", L: 6 }, { t: "up", L: 10, h: 1.5 }, { t: "flat", L: 6, s: 1 }, { t: "down", L: 10, h: 1.5 }, { t: "comb", n: 3, w: 3, h: .5, s: 1 }, { t: "flat", L: 6 }, { t: "wave", L: 16, A: .6, k: 2 }, { t: "up", L: 8, h: 1 }, { t: "flat", L: 4, s: 1 }, { t: "down", L: 8, h: 1 }] },
-  { id: "m2", gold: 10, silver: 15, n: "Ялинкова гірка", k: 4, seg: [{ t: "up", L: 12, h: 3 }, { t: "flat", L: 4, s: 1 }, { t: "down", L: 12, h: 3 }, { t: "wave", L: 24, A: 1.2, k: 2, s: 1 }, { t: "bumps", n: 2, r: 2, d: 7, s: 1 }, { t: "flat", L: 6 }] },
-  { id: "m3", gold: 18, silver: 26, n: "Сходинки до свята", k: 5, seg: [{ t: "steps", n: 4, w: 3, h: .25, s: 1 }, { t: "flat", L: 6 }, { t: "down", L: 8, h: 1 }, { t: "comb", n: 4, w: 3, h: .6, s: 1 }, { t: "flat", L: 4 }, { t: "steps", n: 3, w: 3, h: .3 }, { t: "down", L: 9, h: .9, s: 1 }] },
-  { id: "m4", gold: 9, silver: 13, n: "Трамплін Миколая", k: 5, seg: [{ t: "flat", L: 8 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }, { t: "flat", L: 8 }, { t: "wave", L: 18, A: 1, k: 2, s: 1 }, { t: "comb", n: 4, w: 3, h: .6, s: 1 }] },
-  { id: "m5", gold: 15, silver: 21, n: "Сніжні кола", k: 6, seg: [{ t: "bumps", n: 3, r: 2, d: 7, s: 1 }, { t: "flat", L: 6 }, { t: "bumps", n: 2, r: 3, d: 9, s: 1 }, { t: "wave", L: 26, A: 1.6, k: 2 }, { t: "up", L: 10, h: 2, s: 1 }, { t: "down", L: 12, h: 2 }] },
-  { id: "m6", gold: 17, silver: 24, n: "Хуртовина-синусоїда", k: 6, seg: [{ t: "fn", L: 30, e: "1.2*sin(x/2)", s: 1 }, { t: "flat", L: 8 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }, { t: "fn", L: 24, e: "0.8*sin(x)", s: 1 }] },
-  { id: "m7", gold: 21, silver: 30, n: "Гребінка бурульок", k: 7, seg: [{ t: "comb", n: 5, w: 3, h: .8, s: 1 }, { t: "flat", L: 6 }, { t: "steps", n: 5, w: 3, h: .3, s: 1 }, { t: "down", L: 8, h: 1.5 }, { t: "flat", L: 10 }, { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }] },
-  { id: "m8", gold: 13, silver: 18, n: "Подвійний стрибок", k: 7, seg: [{ t: "flat", L: 8 }, { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "flat", L: 10 }, { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "bumps", n: 2, r: 2, d: 7, s: 1 }] },
-  { id: "m9", gold: 15, silver: 21, n: "Крижані графіки", k: 8, seg: [{ t: "fn", L: 20, e: "0.01*x^2" }, { t: "flat", L: 4, s: 1 }, { t: "fn", L: 20, e: "-0.2*x" }, { t: "fn", L: 24, e: "abs(sin(x/3))*1.5", s: 1 }, { t: "flat", L: 10 }, { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "comb", n: 4, w: 3, h: .8, s: 1 }] },
-  { id: "m10", gold: 32, silver: 46, n: "Новорічна ніч", k: 9, seg: [{ t: "wave", L: 26, A: 2, k: 2, s: 1 }, { t: "flat", L: 8 }, { t: "ramp", L: 9, a: 30 }, { t: "gap", L: 5.5, s: 1 }, { t: "land", L: 12, h: 4 }, { t: "steps", n: 5, w: 3, h: .3, s: 1 }, { t: "down", L: 8, h: 1.5 }, { t: "bumps", n: 3, r: 2.5, d: 8, s: 1 }, { t: "comb", n: 5, w: 3, h: .9 }, { t: "fn", L: 20, e: "sin(x/2)", s: 1 }] },
+  { id: "n1", gold: 66, silver: 94, n: "Перший сніг", k: 4, seg: [W(20, .8, 2, 1), F(8), { t: "up", L: 10, h: 1.5 }, F(6, 1), { t: "down", L: 10, h: 1.5 }, { t: "pit", L: 14, d: 2, s: 1 }, F(6), { t: "comb", n: 3, w: 3, h: .5, s: 1 }, { t: "tunnel", L: 16, H: 4.2, d: 0, s: 1 }, F(6), W(24, 1, 3, 1), { t: "up", L: 12, h: 2 }, { t: "drop", h: 1.5, s: 1 }, F(8), { t: "bumps", n: 2, r: 2, d: 7, s: 1 }, { t: "steps", n: 3, w: 3, h: .25 }, { t: "down", L: 12, h: 2, s: 1 }, W(20, .6, 2), { t: "isl", n: 3, w: 4, g: .6, dh: .3, s: 1 }, F(10), { t: "pit", L: 16, d: 2.5, s: 1 }, ...act("hill pit wave kola tun st isl")] },
+  { id: "n2", gold: 48, silver: 69, n: "Ялинкова гірка", k: 4, seg: [{ t: "up", L: 14, h: 3 }, F(4, 1), { t: "down", L: 14, h: 3 }, W(24, 1.2, 2, 1), { t: "bumps", n: 2, r: 2, d: 7, s: 1 }, F(6), { t: "climb", L: 10, h: 2.5, s: 1 }, F(8), { t: "drop", h: 2.5 }, { t: "pit", L: 18, d: 3, s: 1 }, { t: "tunnel", L: 20, H: 4, d: 1, s: 1 }, { t: "up", L: 16, h: 4 }, F(6, 1), { t: "down", L: 10, h: 2 }, { t: "drop", h: 2, s: 1 }, W(30, 1.4, 3, 1), F(6), { t: "isl", n: 4, w: 4, g: .6, dh: .4, s: 1 }, { t: "pit", L: 14, d: 2, s: 1 }, ...act("wave tun hill pit kola isl wall")] },
+  { id: "n3", gold: 80, silver: 114, n: "Сходинки до свята", k: 5, seg: [{ t: "steps", n: 4, w: 3, h: .25, s: 1 }, F(6), { t: "down", L: 8, h: 1 }, { t: "comb", n: 4, w: 3, h: .6, s: 1 }, F(4), { t: "steps", n: 3, w: 3, h: .3 }, { t: "drop", h: 2, s: 1 }, F(8), { t: "tunnel", L: 18, H: 4, d: 1.5, s: 1 }, F(4), { t: "steps", n: 5, w: 2.5, h: .3, s: 1 }, { t: "isl", n: 4, w: 3.5, g: .7, dh: .4, s: 1 }, { t: "pit", L: 16, d: 3, s: 1 }, { t: "climb", L: 8, h: 2, s: 1 }, F(6), { t: "comb", n: 5, w: 3, h: .7 }, { t: "down", L: 12, h: 2.5, s: 1 }, W(20, 1, 2), { t: "steps", n: 4, w: 3, h: .3, s: 1 }, { t: "drop", h: 3 }, F(8, 1), ...act("st comb tun st pit isl wall")] },
+  { id: "n4", gold: 45, silver: 64, n: "Трамплін Миколая", k: 5, seg: [F(8), { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }, F(8), W(18, 1, 2, 1), { t: "tunnel", L: 14, H: 3.6, d: 0, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4.5, s: 1 }, { t: "land", L: 10, h: 3 }, { t: "pit", L: 16, d: 3, s: 1 }, { t: "climb", L: 10, h: 3, s: 1 }, F(6), { t: "drop", h: 3, s: 1 }, F(8), { t: "ramp", L: 9, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "comb", n: 4, w: 3, h: .6, s: 1 }, { t: "isl", n: 3, w: 4, g: .8, dh: .5, s: 1 }, ...act("jump wave tun jump pit comb wall")] },
+  { id: "n5", gold: 55, silver: 78, n: "Сніжні кола", k: 6, seg: [{ t: "bumps", n: 3, r: 2, d: 7, s: 1 }, F(6), { t: "bumps", n: 2, r: 3, d: 9, s: 1 }, W(26, 1.6, 2), { t: "up", L: 10, h: 2, s: 1 }, { t: "tunnel", L: 22, H: 4, d: 2, s: 1 }, { t: "down", L: 12, h: 2 }, { t: "bumps", n: 4, r: 2.5, d: 8, s: 1 }, { t: "pit", L: 20, d: 4, s: 1 }, { t: "climb", L: 12, h: 3.5, s: 1 }, F(4), { t: "drop", h: 3.5 }, { t: "bumps", n: 3, r: 3, d: 9, s: 1 }, { t: "isl", n: 4, w: 4, g: .7, dh: .3, s: 1 }, W(30, 2, 3, 1), ...act("kola deep wave tun kola isl hill")] },
+  { id: "n6", gold: 57, silver: 81, n: "Хуртовина-синусоїда", k: 6, seg: [{ t: "fn", L: 30, e: "1.2*sin(x/2)", s: 1 }, F(8), { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }, { t: "fn", L: 24, e: "0.8*sin(x)", s: 1 }, { t: "tunnel", L: 24, H: 3.8, d: 2, s: 1 }, { t: "fn", L: 30, e: "2*sin(x/3)", s: 1 }, { t: "climb", L: 10, h: 3, s: 1 }, { t: "drop", h: 3 }, { t: "fn", L: 36, e: "1.5*sin(x/2)*sin(x/6)", s: 1 }, { t: "pit", L: 18, d: 3.5, s: 1 }, F(8), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "fn", L: 24, e: "abs(sin(x/2))", s: 1 }, ...act("sin jump cave sin wall deep")] },
+  { id: "n7", gold: 59, silver: 84, n: "Гребінка бурульок", k: 7, seg: [{ t: "comb", n: 5, w: 3, h: .8, s: 1 }, F(6), { t: "steps", n: 5, w: 3, h: .3, s: 1 }, { t: "tunnel", L: 20, H: 3.6, d: 0, s: 1 }, { t: "down", L: 8, h: 1.5 }, F(10), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "comb", n: 6, w: 3, h: .9, s: 1 }, { t: "pit", L: 18, d: 4, s: 1 }, { t: "climb", L: 12, h: 4, s: 1 }, F(4), { t: "isl", n: 5, w: 3.5, g: .8, dh: .4, s: 1 }, { t: "tunnel", L: 18, H: 3.5, d: 1.5, s: 1 }, { t: "comb", n: 4, w: 2.5, h: .8 }, { t: "drop", h: 3, s: 1 }, W(24, 1.5, 3, 1), ...act("comb tun jump2 comb cave isl wall")] },
+  { id: "n8", gold: 59, silver: 84, n: "Подвійний стрибок", k: 7, seg: [F(8), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, F(10), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "bumps", n: 2, r: 2, d: 7, s: 1 }, { t: "climb", L: 12, h: 4, s: 1 }, F(6), { t: "drop", h: 4 }, { t: "pit", L: 20, d: 4, s: 1 }, F(8), { t: "ramp", L: 9, a: 30 }, { t: "gap", L: 5.5, s: 1 }, { t: "land", L: 12, h: 4 }, { t: "tunnel", L: 22, H: 3.6, d: 2.5, s: 1 }, F(8), { t: "ramp", L: 8, a: 35 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 4 }, { t: "isl", n: 4, w: 4, g: .9, dh: .5, s: 1 }, ...act("jump2 kola deep jump2 cave jump2")] },
+  { id: "n9", gold: 56, silver: 79, n: "Крижані графіки", k: 8, seg: [{ t: "fn", L: 20, e: "0.01*x^2" }, F(4, 1), { t: "fn", L: 20, e: "-0.2*x" }, { t: "fn", L: 24, e: "abs(sin(x/3))*1.5", s: 1 }, { t: "tunnel", L: 24, H: 4, d: 3, s: 1 }, { t: "fn", L: 24, e: "0.008*x^3/(1+0.02*x^2)", s: 1 }, { t: "drop", h: 3 }, { t: "fn", L: 30, e: "-2*sin(x/4.8)", s: 1 }, F(10), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 10, h: 3.6 }, { t: "fn", L: 20, e: "sqrt(x)", s: 1 }, { t: "fn", L: 20, e: "-0.01*x^2", s: 1 }, { t: "comb", n: 4, w: 3, h: .8, s: 1 }, { t: "pit", L: 20, d: 4.5, s: 1 }, { t: "fn", L: 30, e: "cos(x/2)-1", s: 1 }, ...act("sin cave deep jump2 comb sin")] },
+  { id: "n10", gold: 74, silver: 105, n: "Новорічна ніч", k: 9, seg: [W(26, 2, 2, 1), F(8), { t: "ramp", L: 9, a: 30 }, { t: "gap", L: 5.5, s: 1 }, { t: "land", L: 12, h: 4 }, { t: "steps", n: 5, w: 3, h: .3, s: 1 }, { t: "tunnel", L: 26, H: 3.5, d: 2.5, s: 1 }, { t: "bumps", n: 3, r: 2.5, d: 8, s: 1 }, { t: "climb", L: 12, h: 4.5, s: 1 }, F(4), { t: "drop", h: 4 }, F(6, 1), { t: "pit", L: 22, d: 5, s: 1 }, F(8), { t: "comb", n: 5, w: 3, h: .7 }, { t: "isl", n: 6, w: 3.5, g: .9, dh: .4, s: 1 }, { t: "fn", L: 20, e: "sin(x/2)", s: 1 }, F(8), { t: "ramp", L: 8, a: 30 }, { t: "gap", L: 5, s: 1 }, { t: "land", L: 12, h: 4 }, F(6), { t: "tunnel", L: 20, H: 3.5, d: 0, s: 1 }, { t: "climb", L: 14, h: 4.5, s: 1 }, F(6), { t: "drop", h: 4 }, F(6), W(30, 1.5, 3, 1), ...act("jump2 cave deep comb isl jump2 wall cave")] },
 ];
 
 /* Банк багів. sev: 3 — критичний, 2 — середній, 1 — косметичний. need — що має бути на трасі */

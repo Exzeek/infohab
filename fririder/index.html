@@ -37,7 +37,7 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 .seg button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:transparent;color:var(--muted)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:#00f0ff;color:#14102b}
 #mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .mc{position:relative;text-align:left;border:2px solid var(--line);border-radius:18px;background:#1d1740;padding:14px 14px 12px;display:grid;gap:3px;min-height:128px}
-.mc:hover{border-color:#00f0ff}.mc .mn{font:900 26px var(--f-display);color:var(--y)}.mc b{font-size:18px}.mc small{color:var(--muted);font-weight:800}.mc .ms{font-size:14px;font-weight:800;color:#bfefff}.mc.new{border-style:dashed}
+.mc:hover{border-color:#00f0ff}.mc .mn{font:900 26px var(--f-display);color:var(--y)}.mc b{font-size:18px}.mc small{color:var(--muted);font-weight:800}.mc .ms{font-size:14px;font-weight:800;color:#bfefff}.mc.new{border-style:dashed}.mc.lock{border-style:dotted;color:#b9b3d9}.mc.lock .mn{filter:grayscale(1)}.mc.lock:hover{border-color:var(--line)}
 /* ---- редактор ---- */
 #edP{position:fixed;left:max(14px,env(safe-area-inset-left));top:70px;bottom:150px;width:min(380px,calc(100vw - 28px));overflow:auto}
 #side{position:fixed;right:max(14px,env(safe-area-inset-right));top:70px;width:300px}
@@ -113,7 +113,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
   <p class="sub">🐞 Ловець багів</p>
   <p class="cr">Новорічний фрірайд по фігурах · Ідея — Фрірайдер з Нового Яричева</p>
   <div class="hb">
-   <button type="button" id="hFree"><span>🚲</span>Вільна їзда<small>10 трас, медалі, привид</small></button>
+   <button type="button" id="hFree"><span>🚲</span>Вільна їзда<small>10 трас: лови багів 🐞, відкривай нові</small></button>
    <button type="button" id="hBug" class="main"><span>🐞</span>Ловець багів<small>знайди баги в грі</small></button>
    <button type="button" data-go="build"><span>🛠</span>Конструктор<small>своя траса</small></button>
    <button type="button" data-go="ed"><span>🎨</span>Мій роверист<small>рама, шолом, наліпка</small></button>
@@ -169,19 +169,19 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 <section id="gm" class="mode" style="pointer-events:none">
  <div class="top" aria-live="off">
   <div class="pill"><div class="lbl">Час</div><div class="big" id="hT">00:00.0</div></div>
-  <div class="pill"><div class="lbl">Фігури</div><div class="big" id="hS"></div></div>
+  <div class="pill"><div class="lbl" id="hSL">Фігури</div><div class="big" id="hS"></div></div>
   <div class="pill"><div class="lbl">Рекорд</div><div class="big" id="hB">—</div></div>
  </div>
  <button class="btn ghost back" type="button" id="toMaps" aria-label="До трас">←</button>
  <div class="rbtn"><button class="btn ghost" id="again" type="button" title="Заново (R)" aria-label="Заново">↻</button></div>
  <div id="runName"></div>
- <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо · <kbd>←</kbd> <kbd>→</kbd> нахил · <kbd>R</kbd> заново</p><p class="desc">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
+ <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо · <kbd>←</kbd> <kbd>→</kbd> нахил · <kbd>R</kbd> заново</p><p class="desc" id="tipD">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
  <div id="flash" hidden></div>
  <div id="bugBar" hidden><button class="btn ghost" id="pin" type="button">🐞 Мітка <b id="pinN">0</b></button><button class="btn" id="report" type="button">📋 Звіт</button></div>
  <div class="tch" style="left:max(14px,env(safe-area-inset-left))"><button type="button" class="tb" data-k="left" aria-label="Нахил назад">◀</button><button type="button" class="tb" data-k="right" aria-label="Нахил вперед">▶</button></div>
  <div class="tch" style="right:max(14px,env(safe-area-inset-right))"><button type="button" class="tb" data-k="brake"><small>ГАЛЬМО</small></button><button type="button" class="tb gas" data-k="gas"><small>ГАЗ</small></button></div>
  <div id="msg" class="card" hidden role="dialog" aria-labelledby="mH"><h2 id="mH"></h2><p id="mT"></p>
-  <div class="row"><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у скриню</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
+  <div class="row"><button class="btn" id="mNext" type="button" hidden>Наступна траса ▶</button><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у скриню</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
  </div>
 </section>
 <div id="toast" hidden role="status"></div>

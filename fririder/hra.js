@@ -107,7 +107,7 @@ function makeDecor(len) {
   decor.clear();
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cols = [0xff7eb6, 0xffd166, 0x8ef0c8, 0x7fd1ff, 0xb8a6ff];
-  const n = P.lite ? 14 : 40;
+  const n = Math.round((P.lite ? 14 : 40) * Math.max(1, len / 150));
   for (let i = 0; i < n; i++) {
     const x = -30 + (len + 60) * i / n + rnd() * 6, z = -24 - rnd() * 50;
     if (i % 3 === 0) { // ялинка з фігур
@@ -145,10 +145,23 @@ function rebuildShop() { if (shopRider) shop.remove(shopRider); shopRider = make
 let T = null; // поточна траса: {def, B (побудова), segs, cells, shapeMeshes, labelEls, ...}
 const GEOS = [() => new THREE.TetrahedronGeometry(.6), () => new THREE.OctahedronGeometry(.6), () => new THREE.BoxGeometry(.75, .75, .75), () => new THREE.IcosahedronGeometry(.6), () => new THREE.DodecahedronGeometry(.6)];
 const SCOL = ["#ffd166", "#06d6a0", "#4cc9f0", "#f72585", "#ff7eb6"], SICON = ["▲", "◆", "■", "⬢", "⬟"];
+const BCOL = [0xe63946, 0x06d6a0, 0xffd166, 0x4cc9f0, 0xff7eb6];
+function makeBeetle(c) { // жучок-баг, якого ловлять у вільній їзді
+  const g = new THREE.Group(), blk = mat(0x111122), sh = mat(c, { emissive: c, emissiveIntensity: .45 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), sh); body.scale.set(1, .8, .8); g.add(body);
+  const belly = new THREE.Mesh(new THREE.CircleGeometry(.5, 16), blk); belly.rotation.x = Math.PI / 2; belly.scale.set(1, .8, 1); g.add(belly);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(.04, .42, .82), blk); line.position.y = .18; line.scale.y = .9; g.add(line);
+  [[.18, .28, .2], [-.18, .28, .2], [.2, .22, -.22], [-.16, .2, -.24], [0, .38, .1]].forEach(([x, y, z]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), blk); d.position.set(z, y, x); g.add(d) });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), blk); head.position.set(.5, .08, 0); g.add(head);
+  [-1, 1].forEach((k) => { const a = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .4, 5), blk); a.position.set(.68, .26, k * .1); a.rotation.z = -.7; a.rotation.x = k * .3; g.add(a);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: .6 })); e.position.set(.64, .14, k * .11); g.add(e) });
+  for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .3, 4), blk); const k = i < 3 ? 1 : -1; l.position.set(-.25 + (i % 3) * .25, -.05, k * .4); l.rotation.x = k * .9; g.add(l) }
+  g.scale.setScalar(1.25); return g;
+}
 function loadTrack(def, bugs) {
   world.clear(); $("#labels").innerHTML = "";
   const B = build(def); BOT = B.bottom;
-  groundM.position.set(B.len / 2, BOT, 0); makeDecor(B.len);
+  groundM.position.set(B.len / 2, BOT, 0); groundM.scale.x = Math.max(1, (B.len + 200) / 900); makeDecor(B.len);
   const sink = bugs.has("sink") ? pickSink(B) : -1;
   // меші
   B.pieces.forEach((p, i) => {
@@ -167,9 +180,11 @@ function loadTrack(def, bugs) {
   const cells = new Map(), CS = 4;
   segs.forEach((s) => { const a = Math.floor((Math.min(s[0], s[2]) - 1) / CS), b = Math.floor((Math.max(s[0], s[2]) + 1) / CS); for (let c = a; c <= b; c++) { if (!cells.has(c)) cells.set(c, []); cells.get(c).push(s) } });
   // фігури
+  const beetles = RUN && RUN.mode !== "bug";
   const shapeMeshes = B.shapes.map((s, i) => {
     const g = new THREE.Group(), c = SCOL[i % 5];
-    g.add(new THREE.Mesh(GEOS[i % 5](), mat(c, { emissive: c, emissiveIntensity: .8 })));
+    if (beetles) { g.add(makeBeetle(BCOL[i % BCOL.length])); g.userData.bug = 1 }
+    else g.add(new THREE.Mesh(GEOS[i % 5](), mat(c, { emissive: c, emissiveIntensity: .8 })));
     const halo = new THREE.Mesh(new THREE.RingGeometry(.85, .95, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, side: 2 })); g.add(halo);
     g.position.set(s.x, s.y, 0); world.add(g); return g;
   });
@@ -251,12 +266,13 @@ function step() {
     if (!S.got[i] && S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.4)) {
       S.got[i] = true; const first = S.got.filter(Boolean).length === 1;
       if (!(bug("keep") && first)) T.shapeMeshes[i].visible = false;
-      flash("+ фігура"); hud();
+      const left = S.got.filter((g) => !g).length;
+      flash(RUN.mode === "bug" ? "+ фігура" : left ? `🐞 +1 · ще ${left}` : "🐞 Усі баги спіймано! До фінішу 🏁"); hud();
     }
   });
   if (Math.abs(cx - T.B.fin.x) < 1.2) {
     if (S.got.every(Boolean)) return win();
-    if (!S.warned) { S.warned = true; flash("Спершу збери всі фігури!") }
+    if (!S.warned) { S.warned = true; flash(RUN.mode === "bug" ? "Спершу збери всі фігури!" : "Фініш закрито: спершу злови всіх багів 🐞") }
   } else S.warned = false;
 }
 function con(a, b, L) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, k = (d - L) / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k }
@@ -282,7 +298,7 @@ function hud() {
   if (!S) return;
   $("#hT").textContent = fmt(S.shown);
   let n = S.got.filter(Boolean).length; if (bug("count") && n > 0) n--;
-  $("#hS").innerHTML = T.B.shapes.map((s, i) => `<span style="color:${SCOL[i % 5]};opacity:${S.got[i] ? 1 : .3}">${SICON[i % 5]}</span>`).join("") + ` ${n}/${T.B.shapes.length}`;
+  $("#hS").innerHTML = RUN.mode === "bug" ? T.B.shapes.map((s, i) => `<span style="color:${SCOL[i % 5]};opacity:${S.got[i] ? 1 : .3}">${SICON[i % 5]}</span>`).join("") + ` ${n}/${T.B.shapes.length}` : `🐞 ${n}/${T.B.shapes.length}`;
   const best = RUN.mode === "free" && RUN.mapIdx != null ? (P.maps[RUN.def.id] || {}).best : RUN.mode !== "bug" ? myBest() : null;
   $("#hB").textContent = fmt(best);
   $("#pinN").textContent = RUN.pins ? RUN.pins.length : 0;
@@ -309,6 +325,8 @@ function win() {
     html += rec ? " — новий рекорд! 👻 Привид рекорду поїде з тобою наступного разу." : ` (рекорд ${fmt(m.best)})`;
     html += `<br>Медаль: <b>${MED[md]}</b>` + (md < 3 ? ` · золото до ${fmt(RUN.def.gold)}` : "");
     if (before < 3 && golds() >= 3) html += "<br>👑 Відкрито шолом «Корона»!";
+    const nx = MAPS[RUN.mapIdx + 1]; if (nx && !m.done) html += `<br>🔓 Відкрито трасу ${RUN.mapIdx + 2}: «${esc(nx.n)}»`;
+    m.done = 1; save(); RUN.next = nx ? RUN.mapIdx + 1 : null;
     xpN = 5 * md;
     if (window.XP && xpN) { try { const r = XP.gain(`fririder:free:${RUN.def.id}:${md}`, xpN, "fririder"); if (r) html += `<br>⭐ +${xpN} XP` } catch (e) { } }
   } else {
@@ -323,6 +341,7 @@ function showMsg(h, t, kind) {
   $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false;
   $("#mAgain").hidden = kind === "bugfin"; $("#mReport").hidden = !(RUN.mode === "bug");
   $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win";
+  $("#mNext").hidden = !(kind === "win" && RUN.mode === "free" && RUN.next != null);
   (kind === "bugfin" ? $("#mReport") : $("#mAgain")).focus();
 }
 function keysOff() { for (const k in keys) keys[k] = 0; $$(".tb.on").forEach((b) => b.classList.remove("on")) }
@@ -347,6 +366,7 @@ $("#lite").onchange = (e) => { P.lite = e.target.checked; save(); applyLite() };
 function drawHome() { $("#lite").checked = P.lite; const n = Object.values(P.maps).filter((m) => m.best != null).length; $("#hProg").textContent = `Пройдено трас: ${n} з ${MAPS.length} · 🥇 ${golds()}` }
 
 let mapsMode = "free", mapsTab = "maps";
+function mapOpen(i) { return i === 0 || (P.maps[MAPS[i - 1].id] || {}).best != null }
 function drawMaps() {
   $("#mapsH").textContent = mapsMode === "bug" ? "🐞 Ловець багів: обери трасу" : "🚲 Вільна їзда: обери трасу";
   $("#gradeRow").hidden = mapsMode !== "bug"; $("#mapTabs").hidden = mapsMode === "bug";
@@ -356,6 +376,7 @@ function drawMaps() {
   if (tab === "maps") {
     $("#mapGrid").innerHTML = MAPS.map((m, i) => {
       const s = P.maps[m.id] || {}, bs = (s.bug || {})[P.grade];
+      if (mapsMode !== "bug" && !mapOpen(i)) return `<button type="button" class="mc lock" data-lock="${i}"><span class="mn">🔒</span><b>${esc(m.n)}</b><small>${m.k} клас</small><span class="ms">злови всіх багів на трасі ${i}</span></button>`;
       return `<button type="button" class="mc" data-i="${i}"><span class="mn">${i + 1}</span><b>${esc(m.n)}</b><small>${m.k} клас</small>
         <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}` : "ще не пройдено")}</span></button>`;
     }).join("");
@@ -372,6 +393,7 @@ $("#mapTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) r
 $("#mapGrid").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.i != null) { const i = +b.dataset.i; mapsMode === "bug" ? startBug(i) : startRun({ mode: "free", def: MAPS[i], mapIdx: i }) }
+  else if (b.dataset.lock != null) toast(`🔒 Спершу пройди трасу ${b.dataset.lock} і злови там усіх багів`)
   else if (b.dataset.my != null) { const t = P.my[+b.dataset.my]; openMyMenu(+b.dataset.my, t) }
   else if (b.dataset.new) { draft = { n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] }; draftIdx = -1; sel = 0; saveDraft(); go("build") }
   else if (b.dataset.code) askCode();
@@ -396,6 +418,8 @@ function startRun(o) {
   if (ghost) { game.remove(ghost); ghost = null } ghostData = null;
   if (RUN.mode === "free" && RUN.mapIdx != null) { ghostData = loadGhost(RUN.def.id); if (ghostData && ghostData.length > 6) { ghost = makeRider(P, { ghost: true }); game.add(ghost) } }
   $("#bugBar").hidden = RUN.mode !== "bug";
+  $("#hSL").textContent = RUN.mode === "bug" ? "Фігури" : "Баги";
+  $("#tipD").textContent = RUN.mode === "bug" ? "Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁" : "Не торкайся траси головою. Злови всіх багів 🐞 — тоді відкриється фініш 🏁";
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
   go("game"); reset();
 }
@@ -476,6 +500,7 @@ function modal(html, onAct, onOpen) {
 
 /* ---- кнопки гри ---- */
 $("#mAgain").onclick = () => reset();
+$("#mNext").onclick = () => { const i = RUN.next; if (i != null) startRun({ mode: "free", def: MAPS[i], mapIdx: i }) };
 $("#mReport").onclick = () => openReport();
 $("#mBuild").onclick = () => go("build");
 $("#mSkr").onclick = () => skrRider();
@@ -580,7 +605,7 @@ function saveDraft() { try { localStorage.setItem("fririder-draft", JSON.stringi
 const fmtN = (v) => String(+(+v).toFixed(2)).replace(".", ",");
 function segCode(s) {
   const d = SEG[s.t], args = s.t === "fn" ? `y = ${s.e}; ` + d.p.map(([k, n]) => `${n.split(",")[0]} ${fmtN(s[k])}`).join(", ") : d.p.map(([k, n]) => `${n.split(",")[0]} ${fmtN(s[k])}`).join(", ");
-  return `${s.rep > 1 ? `<i>повтори ${s.rep}:</i> ` : ""}<b>${d.n.toLowerCase()}</b>(${esc(args)})${s.s ? " ⭐" : ""}`;
+  return `${s.rep > 1 ? `<i>повтори ${s.rep}:</i> ` : ""}<b>${d.n.toLowerCase()}</b>(${esc(args)})${s.s ? " 🐞" : ""}`;
 }
 function drawBuild() {
   if (!draft) loadDraft();
@@ -590,7 +615,7 @@ function drawBuild() {
   $("#code").innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>`;
   drawParams(); drawPreview();
   const B = build(draft), h = hashTrack(draft), v = P.verified[h];
-  $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · фігур ⭐ ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}`;
+  $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · багів 🐞 ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}`;
 }
 function drawParams() {
   const s = draft.seg[sel], box = $("#prm");
@@ -600,7 +625,7 @@ function drawParams() {
     (s.t === "fn" ? `<label class="pl">y = <input id="fnE" value="${esc(s.e)}" maxlength="60" autocomplete="off" spellcheck="false"></label><p class="desc" id="fnM">Можна: x, числа, + − * / ^ ( ), sin, cos, abs, sqrt. Приклад: 0.5*sin(x), 0.02*x^2</p>` : "") +
     d.p.map(([k, n, mn, mx, st]) => `<label class="pl"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${s[k]}" data-k="${k}"><output>${fmtN(s[k])}</output></label>`).join("") +
     `<label class="pl"><span>повторити разів (цикл)</span><input type="range" min="1" max="10" step="1" value="${s.rep || 1}" data-k="rep"><output>${s.rep || 1}</output></label>
-     <label class="chk"><input type="checkbox" id="segS" ${s.s ? "checked" : ""}> ⭐ Фігура для збору над цим відрізком</label>`;
+     <label class="chk"><input type="checkbox" id="segS" ${s.s ? "checked" : ""}> 🐞 Баг для ловлі над цим відрізком</label>`;
 }
 $("#prm").addEventListener("input", (e) => {
   const s = draft.seg[sel]; if (!s) return;
@@ -610,7 +635,7 @@ $("#prm").addEventListener("input", (e) => {
   saveDraft(); refreshBuild();
 });
 let rbT = 0;
-function refreshBuild() { clearTimeout(rbT); rbT = setTimeout(() => { const keep = document.activeElement && document.activeElement.closest("#prm"); const f = keep ? (document.activeElement.dataset.k || document.activeElement.id) : null; const c = $("#code"); c.innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>`; drawPreview(); const B = build(draft), v = P.verified[hashTrack(draft)]; $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · фігур ⭐ ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}` }, 60) }
+function refreshBuild() { clearTimeout(rbT); rbT = setTimeout(() => { const keep = document.activeElement && document.activeElement.closest("#prm"); const f = keep ? (document.activeElement.dataset.k || document.activeElement.id) : null; const c = $("#code"); c.innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>`; drawPreview(); const B = build(draft), v = P.verified[hashTrack(draft)]; $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · багів 🐞 ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}` }, 60) }
 $("#prm").addEventListener("click", (e) => {
   const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m, a = draft.seg;
   if (m === "up" && sel > 0) { [a[sel - 1], a[sel]] = [a[sel], a[sel - 1]]; sel-- }
@@ -635,7 +660,7 @@ function drawPreview() {
   for (let x = 0; x <= B.len; x += 10) g += `<line x1="${x}" y1="${sy(y0)}" x2="${x}" y2="${sy(y1)}" class="gl"/><text x="${x + .3}" y="${sy(y0) - .5}" class="gt">${x}</text>`;
   for (let y = Math.ceil(y0 / 5) * 5; y <= y1; y += 5) g += `<line x1="${x0}" y1="${sy(y)}" x2="${x1}" y2="${sy(y)}" class="gl"/><text x="${x0 + .3}" y="${sy(y) - .3}" class="gt">${y}</text>`;
   const pcs = B.pieces.filter((p) => !p.wall).map((p) => `<polygon points="${p.pts.map((q) => `${q[0]},${sy(Math.max(q[1], y0))}`).join(" ")}" fill="${p.c}" class="${p.seg - 1 === sel ? "hl" : ""}" data-si="${p.seg - 1}"/>`).join("");
-  const st = B.shapes.map((s) => `<text x="${s.x}" y="${sy(s.y)}" class="star">⭐</text>`).join("");
+  const st = B.shapes.map((s) => `<text x="${s.x}" y="${sy(s.y)}" class="star">🐞</text>`).join("");
   const heat = (P.heat[hashTrack(draft)] || []).map(([x, y]) => `<circle cx="${x}" cy="${sy(y)}" r=".7" class="heat"/>`).join("");
   $("#prev").innerHTML = `<svg viewBox="${x0} 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Профіль траси">${g}${pcs}${st}${heat}<text x="${B.fin.x}" y="${sy(B.fin.y + 3)}" class="star">🏁</text><text x="2" y="${sy(3)}" class="star">🚲</text></svg>`;
   $("#heatN").textContent = heat ? `🔴 — де падали на тест-драйві (${(P.heat[hashTrack(draft)] || []).length})` : "";
@@ -700,7 +725,7 @@ function frame(now) {
   if (ghost && ghostData && S.run) { const i = Math.min(Math.floor(S.t * 30), ghostData.length / 3 - 1) * 3; ghost.position.set(ghostData[i], ghostData[i + 1], -.9); ghost.rotation.z = ghostData[i + 2] }
   S.hist.unshift([r.x, r.y]); S.hist.length = Math.min(S.hist.length, 40);
   trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], 0); m.visible = S.run });
-  T.shapeMeshes.forEach((m, i) => { m.children[0].rotation.x += dt; m.children[0].rotation.y += dt * 1.3; m.position.y = T.B.shapes[i].y + Math.sin(now / 400 + i) * .15 });
+  T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } m.position.y = T.B.shapes[i].y + Math.sin(now / 400 + i) * .15 });
   moveSnow(dt, cx, cy, bug("snow"));
   const portrait = gcam.aspect < 1, dz = portrait ? 30 : 21;
   v3.set(cx + 4, cy + (portrait ? 6 : 4.5), dz);
@@ -727,4 +752,4 @@ loadSticker().then(() => {
   else go("home");
   requestAnimationFrame(frame);
 });
-window.FR = { get S() { return S }, get RUN() { return RUN }, keys, step: () => step(), startRun, startBug, MAPS, go, P, openReport };
+window.FR = { get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), startRun, startBug, MAPS, go, P, openReport };

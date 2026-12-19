@@ -19,10 +19,10 @@
 var DB="urokinfo-skrynia",ST="items";
 var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1},film:{e:"🎬",n:"Мультик",many:"Мультики",file:1}};
 /* звідки відкривати файл зі скрині: середовище → адреса (#skr=id відкриває запис) */
-var OPEN={dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
+var OPEN={vitryna:"/skrynia/vitryna/",dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
 var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в скриню».",game:"У ГраМайстерні натисни «🎒 Гру в скриню».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в скриню цей мультик»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
-var ENVN={barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
+var ENVN={vitryna:"Вітрина проєкту",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("no-idb"));return}
  var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:"id"});s.createIndex("kind","kind");s.createIndex("t","t")}};
@@ -260,6 +260,20 @@ SKR.PROJ=[{k:"hero",e:"🧑‍🎨",n:"Герой",kinds:["hero"],env:"Барв�
  {k:"film",e:"🎬",n:"Мультик",kinds:["film","frames"],env:"МультСтудія 3D",h:"/seredovyshcha/multstudiia/",d:"Герой оживає на сцені"},
  {k:"game",e:"🎮",n:"Гра",kinds:["game"],env:"ГраМайстерня 3D",h:"/hramaisternia/",d:"Гра, де герой — головний"},
  {k:"show",e:"🪧",n:"Афіша чи презентація",kinds:["poster","doc"],ext:".pptx",env:"ДизайнЛаб чи ПрезентаціяЛаб",h:"/seredovyshcha/dyzain/",d:"Покажи проєкт класу"}];
+/* 🧩 Річні проєкти: «Мій герой» (2–4 кл) і «Цифровий набір для молодших» (5 кл). Ключі кроків — у Пульті (s/<код>/st/<uid>/pj/<ключ>) */
+SKR.PROJS={hero:{n:"Мій герой і його світ",sub:"Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твоєї скрині.",steps:SKR.PROJ},
+ nabir:{n:"Цифровий набір для молодших",cls:"5 клас",sub:"Цілий рік ти збираєш для 3 класу набір на одну тему. Кожен розділ додає одну частину, а Вітрина складає їх разом.",vit:"/skrynia/vitryna/",steps:[
+ {k:"hero",e:"🧑‍🎨",n:"Герой-провідник",kinds:["hero"],env:"Барвинка",h:"/barvynka/",d:"Намалюй героя, що веде малюків",r:"Старт"},
+ {k:"npas",e:"📁",n:"Паспорт",kinds:["doc"],ext:".pasp",env:"Вітрина + Провідник",h:"/skrynia/vitryna/#pasp",d:"Тема, питання й папки проєкту",r:"Розділ 1"},
+ {k:"nfak",e:"🔎",n:"Факти й джерела",kinds:["doc"],ext:".fakt",env:"Вітрина + Браузер",h:"/skrynia/vitryna/#fakty",d:"3–7 фактів, кожен із джерелом",r:"Розділ 2"},
+ {k:"ndoc",e:"📄",n:"Посібник",kinds:["doc"],ext:".docx",env:"ДокументЛаб",h:"/seredovyshcha/dokument/?set=vilnyi",d:"1–2 сторінки з фактами й героєм",r:"Розділ 3"},
+ {k:"ngra",e:"🎮",n:"Гра-вікторина",kinds:["game","film"],env:"ГраМайстерня 3D",h:"/hramaisternia/",d:"Гра чи мультик за фактами",r:"Розділ 4"},
+ {k:"nafi",e:"🪧",n:"Афіша",kinds:["poster"],env:"ДизайнЛаб",h:"/seredovyshcha/dyzain/",d:"Обкладинка чи інфографіка набору",r:"Розділ 5"}]}};
+SKR.projKey=function(){var q=(location.search.match(/[?&]proekt=([a-z]+)/)||[])[1],k=null;if(q&&SKR.PROJS[q]){try{localStorage.setItem("proj-kind",q)}catch(e){}return q}try{k=localStorage.getItem("proj-kind")}catch(e){}return SKR.PROJS[k]?k:"hero"};
+SKR.setProj=function(k){if(!SKR.PROJS[k])return;try{localStorage.setItem("proj-kind",k)}catch(e){}};
+/* запис, що зараховано за крок: вибраний учнем (proj-pick) або найновіший відповідного виду */
+SKR.stepRec=function(s,a){var P={};try{P=JSON.parse(localStorage.getItem("proj-pick")||"{}")||{}}catch(e){}var ok=function(r){return s.kinds.indexOf(r.kind)>=0&&(r.kind!=="doc"||!s.ext||r.ext===s.ext)};
+ return a.filter(function(r){return r.id===P[s.k]&&ok(r)})[0]||a.filter(ok)[0]||null};
 /* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Моя скриня») */
 SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
 window.SKR=SKR;

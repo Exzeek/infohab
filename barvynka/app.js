@@ -79,12 +79,20 @@ const svgURL=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
 function drawContain(ctx,img,w,h,margin){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.min(w/iw,h/ih)*(margin||1),tw=iw*s,th=ih*s;
   let src=img,cw=iw,ch=ih;while(cw>tw*2.2&&cw>8){const t=mk(Math.ceil(cw/2),Math.ceil(ch/2)),x=t.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,t.width,t.height);src=t;cw=t.width;ch=t.height}
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(src,(w-tw)/2,(h-th)/2,tw,th)}
-function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;const t=mk(w,h),x=t.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,w,h);
-  drawContain(x,img,w,h,mode==="photo"?1:.97);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
+/* Лінії розмальовки читаємо з удвічі більшого аркуша й беремо найтемніший піксель із кожних 2×2:
+   так тонкі лінії й стики не світлішають і не рвуться від зменшення (на телефонах браузер зменшує грубіше),
+   і заливка не протікає крізь «посвітлілий» контур. Фото читаємо як раніше. */
+function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;
+  if(mode!=="photo"){const w2=w*2,h2=h*2,t2=mk(w2,h2),x2=t2.getContext("2d",{willReadFrequently:true});x2.fillStyle="#fff";x2.fillRect(0,0,w2,h2);drawContain(x2,img,w2,h2,.97);
+    const s=x2.getImageData(0,0,w2,h2).data,d=new Uint8ClampedArray(w*h*4),lum=k=>s[k]*.299+s[k+1]*.587+s[k+2]*.114;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=((y*2)*w2+x*2)*4,v=Math.min(lum(k),lum(k+4),lum(k+w2*4),lum(k+w2*4+4)),o=(y*w+x)*4;d[o]=d[o+1]=d[o+2]=v;d[o+3]=255}
+    return C.toLineAlpha(d,w,h,mode,detail)}
+  const t=mk(w,h),x=t.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,w,h);
+  drawContain(x,img,w,h,1);return C.toLineAlpha(x.getImageData(0,0,w,h).data,w,h,mode,detail)}
 function setLines(alpha){const im=xL.createImageData(W,H),d=im.data;for(let i=0,k=0;i<alpha.length;i++,k+=4){d[k]=20;d[k+1]=22;d[k+2]=30;d[k+3]=alpha[i]}xL.putImageData(im,0,0)}
 function lineAlpha(){const d=xL.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,k=3;i<a.length;i++,k+=4)a[i]=d[k];return a}
 /* seal: якщо в контурі розрив, заливка з дрібної деталі не тече на весь фон (див. core.js) */
-function reanalyze(){const al=lineAlpha();A=C.analyze(al,W,H,{gap:S.gap});if(S.gap&&C.seal)A=C.seal(A,al,{gap:S.gap+4});maskKey=""}
+function reanalyze(){const al=lineAlpha();A=C.analyze(al,W,H,{gap:S.gap});if(C.seal)A=C.seal(A,al,{gap:Math.max(S.gap,2)+4});maskKey=""}
 let reT=0;function reanalyzeSoon(){clearTimeout(reT);reT=setTimeout(()=>{reanalyze();updProg()},350)}
 
 /* ---------- бібліотека ---------- */

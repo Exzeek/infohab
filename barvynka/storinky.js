@@ -43,6 +43,50 @@ P.push({id:"maskobot",t:"Маскобот на чергуванні",cat:"heroes
  '<rect x="296" y="526" width="88" height="28" rx="14"/><rect x="416" y="526" width="88" height="28" rx="14"/>'+
  '<path d="M0 566 H800"/>'+cloud(150,520,.8))});
 
+/* Байтик-винахідник: герой urokinfo (цуценя з окулярами-гоглами, ключем і хвостом-пружинкою) */
+function bGear(cx,cy,r,n){let d="";const t=r*0.22;for(let i=0;i<n;i++){const a0=i*2*Math.PI/n,a1=a0+Math.PI/n*0.5,a2=a0+Math.PI/n,a3=a0+Math.PI/n*1.5;
+ const pt=(a,R)=>f(cx+R*Math.cos(a))+" "+f(cy+R*Math.sin(a));d+=(i?"L":"M")+pt(a0,r)+" L"+pt(a1-0.05,r+t)+" L"+pt(a2+0.05,r+t)+" L"+pt(a3,r)+" L"+pt(a0+2*Math.PI/n,r)}
+ return '<path d="'+d+'Z"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f(r*0.38)+'"/>'}
+function bNut(cx,cy,r){let d="";for(let i=0;i<6;i++){const a=i*Math.PI/3;d+=(i?"L":"M")+f(cx+r*Math.cos(a))+" "+f(cy+r*Math.sin(a))}return '<path d="'+d+'Z"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f(r*.45)+'"/>'}
+function bBaitik(){return ''+
+ // хвіст-пружинка
+ '<path d="M476 432 C506 440 530 420 520 402 C510 388 492 404 506 414 C530 428 556 396 546 374"/><circle cx="544" cy="366" r="9"/>'+
+ // тулуб і животик
+ '<ellipse cx="400" cy="388" rx="86" ry="92"/><ellipse cx="400" cy="392" rx="46" ry="56"/>'+
+ // пояс з інструментами
+ '<path d="M318 424 Q400 446 482 424 L486 448 Q400 472 314 448 Z"/><rect x="386" y="432" width="28" height="22" rx="5"/>'+
+ '<rect x="330" y="446" width="26" height="30" rx="5"/><path d="M340 446 V420 M346 446 V420"/>'+
+ // лапи
+ '<path d="M356 462 L348 520 M386 476 L384 520"/><ellipse cx="360" cy="528" rx="30" ry="14"/>'+
+ '<path d="M414 476 L416 520 M444 462 L452 520"/><ellipse cx="440" cy="528" rx="30" ry="14"/>'+
+ '<path d="M352 528 V536 M366 530 V538"/><path d="M434 530 V538 M448 528 V536"/>'+
+ // ліва рука з ключем
+ '<path d="M335 329 Q290 316 266 284 M320 362 Q284 352 252 302"/><circle cx="254" cy="284" r="20"/>'+
+ '<path d="M244 268 L230 190 M260 266 L246 188"/><path d="M226 198 Q212 168 234 150 L240 172 L254 168 L250 146 Q274 156 264 194 Z"/>'+
+ // права рука на боці
+ '<path d="M468 334 Q512 316 530 282 M481 364 Q520 350 546 297"/><circle cx="542" cy="280" r="20"/>'+
+ // комір із шестернею
+ '<path d="M334 280 Q400 312 466 280 L470 298 Q400 330 330 298 Z"/>'+
+ // голова
+ '<path d="M323 152 Q306 96 290 58 Q330 70 338 140"/>'+
+ '<path d="M467 144 Q520 104 546 128 Q556 182 522 222 Q506 230 486 228"/>'+
+ '<ellipse cx="400" cy="200" rx="98" ry="84"/>'+
+ '<path d="M330 190 Q336 166 368 170 Q394 180 388 212 Q368 230 342 220 Q326 206 330 190 Z"/>'+
+ '<circle cx="364" cy="198" r="13"/><circle cx="368" cy="201" r="5"/><circle cx="436" cy="198" r="13"/><circle cx="440" cy="201" r="5"/>'+
+ '<ellipse cx="400" cy="250" rx="50" ry="32"/>'+
+ '<path d="M385 228 Q400 219 415 228 Q409 242 400 244 Q391 242 385 228 Z"/><path d="M400 244 V252 M376 254 Q400 272 424 254"/><path d="M388 262 Q400 292 412 262"/>'+
+ // окуляри-гогли на лобі
+ '<circle cx="362" cy="130" r="22"/><circle cx="362" cy="130" r="11"/>'+
+ '<circle cx="438" cy="130" r="22"/><circle cx="438" cy="130" r="11"/><path d="M384 128 Q400 118 416 128"/>'}
+P.push({id:"baitik",t:"Байтик-винахідник",cat:"heroes",lv:2,svg:()=>wrap(
+ bGear(105,120,42,10)+bGear(172,196,24,8)+bNut(690,262,20)+bNut(96,330,16)+
+ '<circle cx="655" cy="110" r="36"/><path d="M640 144 V162 H670 V144"/><path d="M642 170 H668 M645 178 H665"/><path d="M645 118 Q655 98 665 118"/>'+
+ '<path d="M600 92 L582 82 M600 128 L580 134 M710 92 L728 82 M710 128 L730 134 M655 58 V40"/>'+
+ '<path d="M0 580 Q200 566 400 580 T800 574 V600 H0 Z"/>'+
+ '<rect x="598" y="470" width="132" height="60" rx="8"/><path d="M598 492 H730"/><path d="M642 470 V452 H686 V470"/><rect x="646" y="482" width="36" height="22" rx="4"/>'+
+ bBaitik())});
+P.push({id:"baitik-hero",t:"Знайомся: Байтик",cat:"heroes",lv:1,svg:()=>wrap(bBaitik())});
+
 P.push({id:"raketa",t:"Ракета летить до Місяця",cat:"space",lv:2,svg:()=>wrap(
  '<path d="M400 60 C455 110 478 200 470 330 L330 330 C322 200 345 110 400 60Z"/><path d="M352 140 H448"/>'+
  '<circle cx="400" cy="210" r="36"/><circle cx="400" cy="210" r="24"/><circle cx="400" cy="280" r="14"/>'+

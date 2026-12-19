@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Баг дня — щоденна задача з програмування для учнів 5–9 класу</title>
+<meta name="description" content="Щодня новий баг у коді: Python, HTML, таблиці й алгоритми. Знайди рядок з помилкою, виправ його сам і отримай XP. Однаковий для всього класу, без реєстрації.">
+<link rel="canonical" href="https://urokinfo.com.ua/bah-dnia/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="🐞 Баг дня — знайди помилку в коді"><meta property="og:description" content="Щодня нова задача: знайди рядок з помилкою й виправ його. Python, HTML, таблиці, алгоритми."><meta property="og:url" content="https://urokinfo.com.ua/bah-dnia/"><meta property="og:type" content="website"><meta property="og:image" content="https://urokinfo.com.ua/media/og/c326f8c6728f.png">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2410c;--acc2:#fff4e6;--ok:#1f7a35;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff5f5;--code:#161b26;--codeink:#eef2fa;--codemut:#7d889c;--hl:#ffd43b}
+@media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a9afbd;--line:#2c3040;--acc:#ff922b;--acc2:#2b2118;--ok:#69db7c;--okbg:#14261a;--bad:#ff8787;--badbg:#2a1517;--code:#0d1016}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:18px 14px 44px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.hero svg{flex:0 0 auto;width:92px;height:92px}
+h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:var(--mut);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{border-radius:999px;padding:3px 11px;font:800 13px Nunito,sans-serif;background:var(--acc2);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.card{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.task{font:800 19px/1.35 Nunito,sans-serif;margin:0 0 4px}.step{display:flex;gap:10px;align-items:center;margin:14px 0 8px;font-weight:800}.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;flex:0 0 auto}
+@media (prefers-color-scheme:dark){.step i{color:#141414}}
+.code{list-style:none;margin:0;padding:10px 0;background:var(--code);border-radius:14px;overflow-x:auto;counter-reset:ln}
+.code li{counter-increment:ln}
+.code button{all:unset;box-sizing:border-box;display:flex;gap:14px;width:100%;min-width:max-content;padding:6px 16px 6px 0;cursor:pointer;font:600 17px/1.45 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--codeink);white-space:pre;border-left:4px solid transparent}
+.code button::before{content:counter(ln);width:34px;text-align:right;color:var(--codemut);flex:0 0 auto}
+.code button:hover,.code button:focus-visible{background:#ffffff14;border-left-color:#ffffff40}
+.code button.sel{background:#ffd43b26;border-left-color:var(--hl)}.code button.no{background:#ff6b6b22;border-left-color:#ff6b6b}
+.code button.fixed{background:#51cf6624;border-left-color:#51cf66}
+.code[aria-disabled=true] button{cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fix{display:flex;gap:8px;flex-wrap:wrap}.fix input{flex:1 1 280px;min-width:0;font:600 17px "JetBrains Mono",ui-monospace,monospace;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.fix input:focus{outline:none;border-color:var(--acc)}
+.btn{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:12px;padding:10px 16px;font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}@media (prefers-color-scheme:dark){.btn.p{color:#141414}}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin:12px 0 0;padding:12px 14px;border-radius:12px;font:700 17px/1.45 Nunito,sans-serif;border:2px solid transparent}.msg:empty{display:none}
+.msg.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}.msg.tip{background:var(--acc2);color:var(--ink);border-color:var(--acc)}
+.res{border:3px solid var(--ok);background:var(--s)}.res h2{font:800 24px Unbounded,sans-serif;margin:0 0 6px;color:var(--ink)}.res .xp{font:800 30px Unbounded,sans-serif;color:var(--acc)}
+.res p{font-size:17px;margin:8px 0;color:var(--ink)}.res code,.ans code{font:700 16px "JetBrains Mono",monospace;background:var(--code);color:var(--codeink);padding:3px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.stats span{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--ink)}
+.next{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.next b{display:block;margin-bottom:8px}.next .row a{flex:1 1 200px}
+.foot{color:var(--mut);font-size:14px;margin-top:18px}.foot a{color:inherit}
+.big .code button{font-size:clamp(20px,2.6vw,30px)}.big .task{font-size:clamp(22px,2.8vw,32px)}.big main{max-width:1200px}
+@media (max-width:520px){.code button{font-size:15px;gap:10px}.code button::before{width:26px}.hero svg{width:70px;height:70px}}
+@media (prefers-reduced-motion:no-preference){.wig{animation:wig 1.6s ease-in-out infinite}@keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
+<div class="hero">
+<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig" style="transform-origin:50px 55px"><path d="M30 34 18 22M70 34l12-12M26 52H10M74 52h16M28 68 15 80M72 68l13 12" stroke="#18202f" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="25" ry="29" fill="#e8590c"/><path d="M50 30v57" stroke="#18202f" stroke-width="4"/><circle cx="39" cy="52" r="5" fill="#18202f"/><circle cx="61" cy="64" r="6" fill="#18202f"/><circle cx="40" cy="73" r="4" fill="#18202f"/><circle cx="62" cy="47" r="4" fill="#18202f"/><circle cx="50" cy="27" r="13" fill="#18202f"/><circle cx="45" cy="25" r="4" fill="#fff"/><circle cx="55" cy="25" r="4" fill="#fff"/><circle cx="46" cy="26" r="2" fill="#18202f"/><circle cx="56" cy="26" r="2" fill="#18202f"/><path d="M44 16 38 6M56 16l6-10" stroke="#18202f" stroke-width="3" stroke-linecap="round"/><text x="50" y="97" text-anchor="middle" font="800 9px monospace" fill="#e8590c" font-family="monospace" font-weight="800">&lt;/bug&gt;</text></g></svg>
+<div><h1>Баг дня</h1><p class="lead" id="sub">Один баг на день — однаковий для всього класу. Знайди рядок з помилкою й виправ його сам.</p><div class="chips" id="chips"></div></div>
+</div>
+<div id="app"></div>
+<p class="foot">Новий баг з'являється щоночі о 00:00. XP — лише за сьогоднішній баг, і лише раз. Прогрес зберігається в цьому браузері. <a href="/progres/">Мій прогрес →</a> · <button class="btn" type="button" id="bigBtn" style="padding:4px 10px;font-size:13px">📽 Великий шрифт для дошки</button></p>
+</main>
+<script>
+/* 🐞 Баг дня: один баг на день для всіх (за київською датою). Учень обирає рядок з помилкою, потім вписує виправлений рядок.
+   f — правильні варіанти виправленого рядка; ci — без різниці великі/малі літери (HTML, таблиці, псевдокод). */
+const BUGS=[
+{g:"Python",k:"5–7",t:"Програма має надрукувати привітання.",c:['print("Привіт, світе!)'],b:0,f:['print("Привіт, світе!")',"print('Привіт, світе!')"],h:"Порахуй лапки: текст має і відкритися, і закритися.",w:"Текст у Python береться в лапки з обох боків. Без другої лапки Python не знає, де закінчується рядок."},
+{g:"Алгоритм",k:"4–6",t:"Робот має пройти квадрат і повернутися на старт.",c:["повторити 4 рази:","    крок вперед 50","    поворот праворуч 60°"],b:2,f:["поворот праворуч 90°","поворот праворуч 90"],h:"Скільки градусів у куті квадрата?",w:"Усі кути квадрата прямі — по 90°. Чотири повороти по 90° дають повне коло 360°.",ci:1},
+{g:"HTML",k:"7–8",t:"Заголовок сторінки має бути великим, першого рівня.",c:["<body>","  <h1>Мій сайт</h2>","  <p>Привіт!</p>","</body>"],b:1,f:["<h1>Мій сайт</h1>"],h:"Порівняй тег, що відкриває, і тег, що закриває.",w:"Тег закривають тим самим іменем: <h1>…</h1>. Інакше браузер плутає, де закінчився заголовок.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має пустити, лише якщо PIN дорівнює 1234.",c:["pin = 1234","if pin = 1234:",'    print("Вхід дозволено")'],b:1,f:["if pin == 1234:"],h:"Один знак = присвоює значення. А як порівнювати?",w:"У Python = кладе значення в змінну, а == порівнює. В умові if потрібне порівняння."},
+{g:"Таблиці",k:"7–9",t:"Формула в B1 має скласти всі числа з A1 до A5.",c:["B1:  =СУМ(A1;A5)"],b:0,f:["B1: =СУМ(A1:A5)","=СУМ(A1:A5)","B1: =SUM(A1:A5)","=SUM(A1:A5)"],h:"Крапка з комою — це «і ще одна комірка». А як записати діапазон «від … до»?",w:"A1;A5 — це лише дві комірки. Діапазон від A1 до A5 пишуть через двокрапку: A1:A5.",ci:1},
+{g:"Python",k:"5–7",t:"Програма має надрукувати числа від 1 до 5.",c:["for i in range(1, 5):","    print(i)"],b:0,f:["for i in range(1, 6):","for i in range(1,6):"],h:"Чи входить останнє число в range?",w:"range(1, 5) зупиняється перед 5 і дає 1, 2, 3, 4. Щоб дійти до 5, межа має бути 6."},
+{g:"Логіка",k:"6–8",t:"Вхід з двома захистами: пускати, лише коли правильні І пароль, І код з SMS.",c:["пароль_ок = так","код_ок = ні","вхід = пароль_ок АБО код_ок"],b:2,f:["вхід = пароль_ок І код_ок","вхід = пароль_ок и код_ок"],h:"АБО пускає, коли правильне хоча б одне. Що треба тут?",w:"Двофакторний захист вимагає обидва: пароль І код. З АБО зловмиснику вистачило б украденого пароля.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має надрукувати бали гравця.",c:["score = 10",'print("Бали: " + score)'],b:1,f:['print("Бали: " + str(score))','print("Бали:", score)','print(f"Бали: {score}")',"print('Бали: ' + str(score))","print('Бали:', score)"],h:"Чи можна скласти текст і число?",w:"Текст і число не складаються знаком +. Число треба перетворити на текст str(score) або передати через кому."},
+{g:"HTML",k:"7–8",t:"Посилання має вести на сайт уроків.",c:['<a href="https://urokinfo.com.ua>Уроки</a>'],b:0,f:['<a href="https://urokinfo.com.ua">Уроки</a>'],h:"Подивись, де закінчується адреса в лапках.",w:"Значення атрибута href береться в лапки з двох боків. Без другої лапки браузер вважає частиною адреси і решту тега.",ci:1},
+{g:"Python",k:"7–9",t:"Програма має подвоїти число, яке ввів користувач.",c:['n = input("Скільки яблук? ")',"print(n * 2)"],b:0,f:['n = int(input("Скільки яблук? "))',"n = int(input('Скільки яблук? '))"],h:"Що повертає input — число чи текст?",w:"input() завжди повертає текст. \"3\" * 2 дає \"33\". Щоб рахувати, текст перетворюють на число int()."},
+{g:"Алгоритм",k:"4–6",t:"Черепашка має намалювати рівносторонній трикутник.",c:["повторити 3 рази:","    крок вперед 100","    поворот ліворуч 90°"],b:2,f:["поворот ліворуч 120°","поворот ліворуч 120"],h:"За 3 повороти черепашка має обернутися на повне коло — 360°.",w:"Черепашка повертає на зовнішній кут: 360° : 3 = 120°. З 90° вийде незамкнена фігура.",ci:1},
+{g:"Python",k:"5–7",t:"Програма має привітати Олю.",c:['name = "Оля"','print("Привіт, " + Name)'],b:1,f:['print("Привіт, " + name)',"print('Привіт, ' + name)"],h:"Python розрізняє великі й малі літери.",w:"name і Name для Python — дві різні змінні. Змінної Name немає, тому програма падає з помилкою."},
+{g:"HTML",k:"7–8",t:"На сторінці має з'явитися картинка кота.",c:['<img scr="kit.png" alt="Кіт">'],b:0,f:['<img src="kit.png" alt="Кіт">'],h:"Перевір по літерах назву атрибута з адресою картинки.",w:"Адресу картинки пишуть в атрибуті src (від source — джерело). scr браузер не знає і картинку не показує.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має надрукувати перший колір зі списку.",c:['colors = ["червоний", "зелений", "синій"]',"print(colors[1])"],b:1,f:["print(colors[0])"],h:"З якого номера Python рахує елементи списку?",w:"Номери в списку починаються з 0. colors[1] — це другий елемент, «зелений»."},
+{g:"Двійкове",k:"7–8",t:"Таблиця переводу в двійкову систему. Один рядок неправильний.",c:["2 = 10","3 = 11","4 = 100","5 = 110","6 = 110"],b:3,f:["5 = 101","5=101"],h:"Розклади 5 на 4 + 1.",w:"5 = 4 + 1, тобто 1·4 + 0·2 + 1·1 = 101. А 110 — це 6."},
+{g:"Python",k:"7–9",t:"Програма має порахувати середнє двох оцінок.",c:["a = 8","b = 10","avg = a + b / 2","print(avg)"],b:2,f:["avg = (a + b) / 2","avg = (a+b)/2"],h:"Що Python рахує першим: додавання чи ділення?",w:"Ділення виконується раніше за додавання, тож вийшло 8 + 5 = 13. Дужки (a + b) / 2 дають 9."},
+{g:"HTML",k:"7–8",t:"Список покупок має два пункти.",c:["<ul>","  <li>Хліб</li>","  <li>Молоко<li>","</ul>"],b:2,f:["<li>Молоко</li>"],h:"Чим закриваючий тег відрізняється від відкриваючого?",w:"Закриваючий тег має скісну риску: </li>. Без неї браузер відкриває новий порожній пункт."},
+{g:"Python",k:"5–7",t:"Програма має порахувати літери в слові.",c:['word = "інформатика"',"print(len word)"],b:1,f:["print(len(word))"],h:"Як у Python передають значення функції?",w:"Функції в Python отримують значення в дужках: len(word). Без дужок це помилка запису."},
+{g:"Алгоритм",k:"4–6",t:"Пішохід має йти лише на зелене світло.",c:["якщо світло = червоне:","    іти","інакше:","    стояти"],b:0,f:["якщо світло = зелене:"],h:"Прочитай умову вголос: що зараз робить пішохід на червоне?",w:"Умова переплутана: на червоне пішохід ішов би. Перевіряємо зелене — тоді «іти», а інакше «стояти».",ci:1},
+{g:"Python",k:"6–8",t:"Програма має вибрати погоду за температурою.",c:["t = 25","if t > 30:",'    print("Спекотно")',"else if t > 15:",'    print("Тепло")'],b:3,f:["elif t > 15:","elif t>15:"],h:"У Python «інакше, якщо» пишуть одним словом.",w:"У Python немає else if — для другої умови пишуть elif."},
+{g:"CSS",k:"7–8",t:"Заголовок має стати червоним.",c:["h1 {","  colour: red;","}"],b:1,f:["color: red;","color:red;","color: red"],h:"Англійська буває британська й американська. CSS — американська.",w:"Властивість у CSS — color, без u. Невідому властивість браузер просто ігнорує, тому колір не змінився.",ci:1},
+{g:"Python",k:"7–9",t:"Програма має надрукувати найкращий результат.",c:["scores = [7, 12, 9]","best = min(scores)",'print("Найкращий:", best)'],b:1,f:["best = max(scores)"],h:"Яка функція шукає найбільше?",w:"min() знаходить найменше (7), а найкращий бал — найбільший: max() дає 12."},
+{g:"Таблиці",k:"7–9",t:"У B7 має бути середня оцінка п'яти учнів (B2:B6).",c:["B7:  =СУМ(B2:B6)/4"],b:0,f:["B7: =СУМ(B2:B6)/5","=СУМ(B2:B6)/5","B7: =СРЗНАЧ(B2:B6)","=СРЗНАЧ(B2:B6)","=AVERAGE(B2:B6)","B7: =AVERAGE(B2:B6)","=SUM(B2:B6)/5"],h:"Скільки комірок від B2 до B6?",w:"Від B2 до B6 — п'ять комірок, тож ділити треба на 5. Ще простіше — функція СРЗНАЧ.",ci:1},
+{g:"Python",k:"5–7",t:"Програма має тричі написати «Біп».",c:["for i in range(3)",'    print("Біп")'],b:0,f:["for i in range(3):"],h:"Чого бракує в кінці рядка, після якого йде відступ?",w:"Рядки for, if, while закінчуються двокрапкою. Вона каже: далі блок з відступом."},
+{g:"HTML",k:"7–8",t:"Вкладка браузера має називатися «Мій блог».",c:["<head>","  <titel>Мій блог</titel>","</head>"],b:1,f:["<title>Мій блог</title>"],h:"Перевір по літерах назву тега.",w:"Тег назви сторінки — title. Невідомий тег titel браузер не розуміє, і вкладка лишається без назви.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має відсортувати числа.",c:["nums = [5, 2, 9]","nums.sort","print(nums)"],b:1,f:["nums.sort()"],h:"Функцію треба не лише назвати, а й викликати.",w:"Без дужок sort лише згадується, але не запускається. Дужки () викликають функцію."},
+{g:"Алгоритм",k:"4–6",t:"Кіт має з'їсти 3 рибки, і лічильник має показати 3.",c:["рибки = 0","повторити 3 рази:","    рибки = 1","сказати рибки"],b:2,f:["рибки = рибки + 1","рибки += 1","рибки=рибки+1","змінити рибки на 1"],h:"Лічильник має збільшуватися, а не ставати одиницею.",w:"рибки = 1 щоразу записує 1. Щоб рахувати, до старого значення додають 1: рибки = рибки + 1.",ci:1},
+{g:"Python",k:"5–7",t:"Програма має тричі крикнути «Ура!».",c:['print("Ура! " * "3")'],b:0,f:['print("Ура! " * 3)',"print('Ура! ' * 3)"],h:"Текст можна множити — але на що?",w:"Текст множать на число: \"Ура! \" * 3. Число в лапках — уже текст, а текст на текст не множиться."},
+{g:"HTML",k:"7–8",t:"Слово «жирний» має бути виділене всередині абзацу.",c:["<p>Текст <b>жирний</p></b>"],b:0,f:["<p>Текст <b>жирний</b></p>"],h:"Теги закривають у зворотному порядку, як матрьошку.",w:"Що відкрили останнім, закривають першим: спершу </b>, потім </p>.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має сказати, чи число парне.",c:["n = 8","if n / 2 == 0:",'    print("Парне")'],b:1,f:["if n % 2 == 0:","if n%2==0:"],h:"Яка операція дає остачу від ділення?",w:"n / 2 дає 4.0, а не остачу. Остачу дає %: парне число ділиться на 2 без остачі, n % 2 == 0."},
+{g:"Логіка",k:"5–7",t:"Пароль надійний, якщо в ньому щонайменше 12 символів.",c:["якщо довжина(пароль) < 12:",'    сказати "Надійний"',"інакше:",'    сказати "Закороткий"'],b:0,f:["якщо довжина(пароль) >= 12:","якщо довжина(пароль) ≥ 12:"],h:"Що мало бути в умові: більше чи менше?",w:"Знак переплутаний: короткі паролі називались надійними. Надійний — коли довжина ≥ 12.",ci:1},
+{g:"Python",k:"6–8",t:"Програма має надрукувати 3, 2, 1, Старт!",c:["i = 3","while i > 0:","    print(i)","    i = i + 1",'print("Старт!")'],b:3,f:["i = i - 1","i -= 1","i=i-1"],h:"Відлік іде вниз чи вгору?",w:"i = i + 1 росте вічно, і цикл ніколи не скінчиться. Для відліку віднімаємо: i = i - 1."}
+];
+const NEXT={Python:[["/seredovyshcha/kodstudiia/","💻 КодСтудія","Малюнок і анімація кодом"],["/seredovyshcha/hralab/","🎮 ГраМайстерня","Гра за урок кодом"]],HTML:[["/seredovyshcha/hralab/","🎮 ГраМайстерня","Гра за урок кодом"],["/seredovyshcha/kodstudiia/","💻 КодСтудія","Сцена кодом"]],CSS:[["/seredovyshcha/dyzain/","🎨 ДизайнЛаб","Плакат, кольори, шрифти"],["/seredovyshcha/hralab/","🎮 ГраМайстерня","Гра за урок кодом"]],
+ "Таблиці":[["/seredovyshcha/tablytsi/","📊 ТаблиціЛаб","Формули й діаграми"]],"Алгоритм":[["/seredovyshcha/roboarena/","🤖 РобоАрена 3D","Правила «ЯКЩО — ТО»"],["/seredovyshcha/bdzhilka/","🐝 Бджілка","Алгоритми кроками"]],"Логіка":[["/seredovyshcha/kibershchyt/","🔐 КіберЩит","Паролі, фішинг, 2FA"],["/seredovyshcha/roboarena/","🤖 РобоАрена 3D","Правила «ЯКЩО — ТО»"]],"Двійкове":[["/seredovyshcha/kodstudiia/","💻 КодСтудія","Код і числа"]]};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const kyiv=(ms)=>new Date(ms).toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"});
+const dnum=ds=>Math.round(Date.parse(ds+"T00:00:00Z")/864e5),dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
+const TODAY=kyiv(Date.now());
+const q=new URLSearchParams(location.search).get("d"),DAY=/^\d{4}-\d\d-\d\d$/.test(q||"")&&q<TODAY?q:TODAY,PRACT=DAY!==TODAY;
+const B=BUGS[(dnum(DAY)*5)%BUGS.length];
+const SK="ih-bug",st=(()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){return{}}})();st.d=st.d||{};
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}};
+const solvedN=()=>Object.values(st.d).filter(x=>x.ok).length;
+/* серія днів: вихідні (сб, нд) серію не рвуть */
+function streak(){let n=dnum(TODAY),s=0;if(!(st.d[TODAY]&&st.d[TODAY].ok))n--;
+ for(let k=0;k<400;k++,n--){const ds=dstr(n),wd=new Date(n*864e5).getUTCDay();if(st.d[ds]&&st.d[ds].ok)s++;else if(wd!==0&&wd!==6)break}return s}
+function left(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const h=+p.find(x=>x.type==="hour").value,m=+p.find(x=>x.type==="minute").value,r=1440-(h*60+m);return Math.floor(r/60)+" год "+(r%60)+" хв"}
+const N=s=>String(s).replace(/[“”«»„]/g,'"').replace(/[‘’ʼ`]/g,"'").replace(/'/g,'"').replace(/\s+/g,"");
+const same=(a,b)=>B.ci?N(a).toLowerCase()===N(b).toLowerCase():N(a)===N(b);
+const DM=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const nice=ds=>+ds.slice(8)+" "+DM[+ds.slice(5,7)-1];
+let S={line:null,m:0,hint:false};
+$("chips").innerHTML=`<span class="chip">📅 ${PRACT?"Тренування · баг за "+nice(DAY):nice(DAY)}</span><span class="chip">${esc(B.g)}</span><span class="chip">${esc(B.k)} клас</span>`;
+function render(){const R=st.d[DAY];if(R&&(R.ok||R.gave)&&!PRACT)return done(R);
+ $("app").innerHTML=`<section class="card"><p class="task">🎯 ${esc(B.t)}</p><p class="lead" style="margin:0">Але програма працює не так. Де баг?</p>
+ <div class="step"><i>1</i>Натисни рядок, у якому помилка</div><ol class="code" id="code">${B.c.map((l,i)=>`<li><button type="button" data-i="${i}" aria-label="Рядок ${i+1}: ${esc(l.trim())}">${esc(l)}</button></li>`).join("")}</ol>
+ <div id="s2" hidden><div class="step"><i>2</i>Перепиши цей рядок правильно</div><div class="fix"><input id="fx" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Виправлений рядок"><button class="btn p" id="go" type="button">Перевірити ✓</button></div></div>
+ <p class="msg" id="msg" role="status" aria-live="polite"></p>
+ <div class="row" style="margin-top:12px"><button class="btn" id="hint" type="button">💡 Підказка (−10 XP)</button><button class="btn" id="give" type="button">🏳️ Здаюся</button></div></section>`;
+ $("code").querySelectorAll("button").forEach(b=>b.onclick=()=>pick(+b.dataset.i,b));
+ $("hint").onclick=()=>{S.hint=true;$("hint").disabled=true;msg("tip","💡 "+B.h)};
+ $("give").onclick=()=>{if(!$("give").dataset.sure){$("give").dataset.sure=1;$("give").textContent="Точно? Тоді XP не буде";return}fin(false)};
+}
+function msg(c,t){const m=$("msg");m.className="msg "+c;m.textContent=t}
+function pick(i,b){if(S.line===i)return;const all=$("code").querySelectorAll("button");
+ if(i!==B.b){S.m++;b.classList.add("no");msg("bad","❌ Рядок "+(i+1)+" правильний. Перечитай завдання й шукай далі.");setTimeout(()=>b.classList.remove("no"),900);return}
+ S.line=i;all.forEach(x=>x.classList.toggle("sel",x===b));$("s2").hidden=false;msg("ok","✅ Так, баг у рядку "+(i+1)+"! Тепер виправ його.");
+ const f=$("fx");f.value=B.c[i].trim();f.focus();f.onkeydown=e=>{if(e.key==="Enter")check()};$("go").onclick=check}
+function check(){const v=$("fx").value;if(!v.trim())return;
+ if(B.f.some(x=>same(v,x)))return fin(true,v.trim());
+ S.m++;msg("bad",N(v)===N(B.c[B.b])?"❌ Рядок не змінився. Що в ньому треба виправити?":"❌ Ще не те. Програма й далі не робить, що треба. Спробуй ще"+(S.hint?".":" або візьми підказку."))}
+function fin(ok,v){const xp=ok?Math.max(10,30-5*S.m-(S.hint?10:0)):0,R={ok:ok,gave:!ok,xp:0,m:S.m,v:v||""};
+ if(!PRACT){if(ok&&window.XP)R.xp=XP.gain("bug:"+DAY,xp,"bugday")||0;else R.xp=ok?xp:0;st.d[DAY]=R;save()}else R.xp=0;
+ done(R,!PRACT&&ok?xp:0)}
+function done(R,x){const fixed=R.v||B.f[0],nx=(NEXT[B.g]||NEXT.Python).slice(0,2).concat([["/infodvobii/","🥊 Інфо-двобій","Перевір себе в 3D-бою"]]);
+ $("app").innerHTML=`<section class="card res" style="border-color:${R.ok?"var(--ok)":"var(--acc)"}"><h2>${R.ok?"🐞💥 Баг знищено!":"🏳️ Ось де був баг"}</h2>
+ ${PRACT?`<p>Це тренування — XP дають лише за сьогоднішній баг.</p>`:R.ok?`<div class="xp">+${x!=null?x:R.xp} XP</div>`:""}
+ <ol class="code" aria-disabled="true">${B.c.map((l,i)=>`<li><button type="button" tabindex="-1" class="${i===B.b?"fixed":""}">${esc(i===B.b?(l.match(/^\s*/)[0]+B.f[0]):l)}</button></li>`).join("")}</ol>
+ <p class="ans"><b>Рядок ${B.b+1}:</b> <code>${esc(B.c[B.b].trim())}</code> → <code>${esc(R.ok?fixed:B.f[0])}</code></p>
+ <p>🧠 <b>Чому так:</b> ${esc(B.w)}</p>
+ ${PRACT?`<div class="row"><a class="btn p" href="/bah-dnia/">🐞 До сьогоднішнього бага</a></div>`:`<div class="stats"><span>🐞 Розв'язано: ${solvedN()}</span><span>🔥 Серія: ${streak()} дн.</span><span>⏳ Новий баг через ${left()}</span></div>
+ <div class="row"><a class="btn" href="?d=${dstr(dnum(TODAY)-1)}">📚 Потренуватися на вчорашньому</a></div>`}
+ <div class="next"><b>✨ Що далі?</b><div class="row">${nx.map(n=>`<a class="btn" href="${n[0]}">${n[1]}<small style="font-weight:700;color:var(--mut)">· ${n[2]}</small></a>`).join("")}</div></div></section>`}
+$("bigBtn").onclick=()=>{document.body.classList.toggle("big");$("bigBtn").textContent=document.body.classList.contains("big")?"🔎 Звичайний шрифт":"📽 Великий шрифт для дошки"};
+render();
+</script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
+</body></html>

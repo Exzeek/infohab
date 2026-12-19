@@ -11,6 +11,11 @@
  /* рівні: скільки XP треба для кожного наступного */
  var LV=[0,40,100,180,280,400,550,730,940,1180,1450,1750,2100,2500,3000];
  function level(t){var i=0;while(i<LV.length-1&&t>=LV[i+1])i++;return{n:i+1,from:LV[i],to:LV[i+1]||null}}
+ /* звання учня: 8 сходинок на 15 рівнів, від Новачка до Експерта (lv — з якого рівня звання) */
+ var RANKS=[{lv:1,e:"🌱",n:"Новачок"},{lv:2,e:"🔎",n:"Дослідник"},{lv:4,e:"🧩",n:"Логік"},{lv:6,e:"💻",n:"Кодер"},
+  {lv:8,e:"🛠️",n:"Інженер"},{lv:10,e:"🧠",n:"Архітектор"},{lv:12,e:"🚀",n:"Майстер"},{lv:14,e:"🏆",n:"Експерт"}];
+ function rank(t){var n=level(t||0).n,i=0;while(i<RANKS.length-1&&n>=RANKS[i+1].lv)i++;var R=RANKS[i],N=RANKS[i+1];
+  return{i:i,e:R.e,n:R.n,next:N?{e:N.e,n:N.n,lv:N.lv,xp:LV[N.lv-1]}:null}}
  /* серія — ТИЖНІ з роботою, не дні (інформатика 1–2 рази на тиждень): тиждень без роботи «заморожується»
     не частіше 1 разу на 4 тижні, а тижні канікул серію не рвуть */
  function mon(t){var d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
@@ -34,6 +39,7 @@
   {id:"fortetsia",e:"🛡️",n:"Кібер-страж",d:"100 XP у Кібер-фортеці",t:function(o){return S(o,"fortetsia")>=100}},
   {id:"ferma",e:"🌾",n:"Агроном",d:"100 XP на Цифровій фермі",t:function(o){return S(o,"ferma")>=100}},
   {id:"rybalka",e:"🎣",n:"Рибалка",d:"60 XP у Рибалці",t:function(o){return S(o,"rybalka")>=60}},
+  {id:"bug5",e:"🐞",n:"Мисливець на баги",d:"Розв'яжи 5 «Багів дня»",t:function(o){return Object.keys(o.k||{}).filter(function(k){return k.indexOf("bug:")===0}).length>=5}},
   {id:"week",e:"🗓️",n:"Виклик тижня",d:"Виконай виклик тижня",t:function(o){return Object.keys(o.wk||{}).length>0}},
   {id:"git",e:"🌿",n:"Хранитель версій",d:"60 XP у Git-тренажері: коміти, гілки, злиття",t:function(o){return S(o,"git")>=60}},
   {id:"cyber",e:"🔐",n:"Кібер-щит",d:"80 XP разом у КіберЩиті й Пошті: фішинг, паролі, 2FA",t:function(o){return S(o,"kibershchyt")+S(o,"poshta")>=80}},
@@ -63,26 +69,27 @@
  /* ---- спливне «+20 XP» ---- */
  var css=".ihxp{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:100001;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;opacity:0;transition:.35s}"+
   ".ihxp.on{opacity:1;transform:translateX(-50%) translateY(0)}.ihxp div{background:#18202f;color:#fff;border-radius:999px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 8px 24px #0005;white-space:nowrap}"+
-  ".ihxp{width:max-content;max-width:92vw}.ihxp div.ihb{white-space:normal;max-width:min(92vw,460px);box-sizing:border-box;border-radius:18px;text-align:center;line-height:1.35}.ihxp b{color:#ffb020}.ihxp .ihb{background:#fff;color:#18202f;border:3px solid #ffb020}@media (prefers-reduced-motion:reduce){.ihxp{transition:none}}";
+  ".ihxp{width:max-content;max-width:92vw}.ihxp div.ihb{white-space:normal;max-width:min(92vw,460px);box-sizing:border-box;border-radius:18px;text-align:center;line-height:1.35}.ihxp b{color:#ffb020}.ihxp .ihb{background:#fff;color:#18202f;border:3px solid #ffb020}.ihxp .ihb b.ihr{color:#8a4b00}@media (prefers-reduced-motion:reduce){.ihxp{transition:none}}";
  var tEl=null,tTm=null;
- function toast(add,nb){if(!document.body)return;if(!document.getElementById("ihxpCss")){var s=document.createElement("style");s.id="ihxpCss";s.textContent=css;document.head.appendChild(s)}
+ function toast(add,nb,ru){if(!document.body)return;if(!document.getElementById("ihxpCss")){var s=document.createElement("style");s.id="ihxpCss";s.textContent=css;document.head.appendChild(s)}
   if(!tEl){tEl=document.createElement("div");tEl.className="ihxp";tEl.setAttribute("role","status");tEl.setAttribute("aria-live","polite");document.body.appendChild(tEl)}
   var o=ld(),L=level(o.t||0);
-  tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+'</div>':"")+nb.map(function(b){return'<div class="ihb">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
-  requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length?4200:2400)}
+  var R=rank(o.t||0);
+  tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+' · '+R.e+' '+R.n+'</div>':"")+(ru?'<div class="ihb">🎖️ Нове звання: '+R.e+' <b class="ihr">'+R.n+'</b>!</div>':"")+nb.map(function(b){return'<div class="ihb">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
+  requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length||ru?4200:2400)}
  function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="ihb">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
- function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0;amt=Math.max(0,Math.round(amt));
+ function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0,r0=rank(o.t||0).i;amt=Math.max(0,Math.round(amt));
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
    o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-120)}
   if(add&&src!=="week"){var w=week(o);if(!w.done&&w.have>=w.need){o.wk=o.wk||{};o.wk[w.id]=Date.now();o.t+=50;add+=50;o.log=o.log.concat([[Date.now(),50,"week"]]);setTimeout(function(){toastMsg("🗓️ Виклик тижня виконано! +50 XP")},2600)}}
   if(flags){o.f=o.f||{};Object.keys(flags).forEach(function(f){if(flags[f])o.f[f]=1})}
-  var nb=check(o);sv(o);if(add||nb.length){toast(add,nb);report(o)}return add}
+  var nb=check(o),ru=rank(o.t||0).i>r0;sv(o);if(add||nb.length){toast(add,nb,ru);report(o)}return add}
  window.XP={
   /* найкращий результат за ключем: XP = amt, повтор додає лише приріст */
   gain:function(key,amt,src,flags){return commit(ld(),key,amt,src,flags)},
   /* лічильник із денною стелею (Рибалка): +step до cap за день */
   bump:function(key,step,cap,src){var o=ld(),k=key+":"+day();o.k=o.k||{};return commit(o,k,Math.min(cap,(o.k[k]||0)+step),src)},
-  get:ld,level:level,week:function(){return week(ld())},badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
+  get:ld,level:level,rank:rank,ranks:RANKS,week:function(){return week(ld())},badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
   report:function(){report(ld())}
  };
  /* ігрова біблія п.12: пропущений тиждень нічого не «спалює». Після перерви ≥ 7 днів — один раз за тиждень —

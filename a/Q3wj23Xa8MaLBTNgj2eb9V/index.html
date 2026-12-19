@@ -23,7 +23,7 @@
 /* Великий екран: телевізійне табло «категорія × бали» → питання на весь екран → табло команд унизу */
 :root{--bg:#0A1C2B;--tile:#123651;--tile2:#184566;--line:#24577D;--fg:#F4F8FB;--muted:#9DB8CC;--gold:#FFB703;--ok:#2EC27E;--bad:#FF5D5D;
   --a:#E5383B;--b:#1C7ED6;--c:#E8A400;--d:#2B9348;
-  --t0:#FF6B6B;--t1:#4DABF7;--t2:#69DB7C;--t3:#FFA94D;
+  --t0:#FF6B6B;--t1:#4DABF7;--t2:#69DB7C;--t3:#FFA94D;--t4:#DA77F2;--t5:#3BC9DB;
   --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Manrope","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -103,7 +103,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .sc .pt{font-family:var(--fd);font-size:clamp(1.2rem,2.6vw,2.3rem);font-variant-numeric:tabular-nums}
 .sc.bump{animation:bump .6s}
 @keyframes bump{40%{transform:scale(1.08)}}
-.c0{background:var(--t0)}.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3)}
+.c0{background:var(--t0)}.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3)}.c4{background:var(--t4)}.c5{background:var(--t5)}
 /* final */
 .final{flex:1;display:grid;gap:20px;align-content:center;justify-items:center;text-align:center}
 .final h1{font-family:var(--fd);font-size:clamp(2rem,5vw,4rem);margin:0}
@@ -284,7 +284,7 @@ const FINALS=[
 ];
 const FQ=()=>FINALS[G.fq||0];
 const VALS=[100,200,300,400,500];
-const DEF=["🦊 Лисиці","🦉 Сови","🐺 Вовки","🐻 Ведмеді"];
+const DEF=["🦊 Лисиці","🦉 Сови","🐺 Вовки","🐻 Ведмеді","🐬 Дельфіни","🦅 Орли"],Z=v=>[v,v,v,v,v,v];
 const SPEC={x2:{ic:"⭐",nm:"Бонус ×2",tx:"Правильна відповідь приносить подвійні бали!"},
   bomb:{ic:"💣",nm:"Бомба",tx:"Правильна відповідь — бали як звичайно. Помилка — мінус стільки ж!"},
   cat:{ic:"🐱",nm:"Кіт у мішку",tx:"Цю клітинку треба віддати іншій команді. Кому дістанеться питання?"},
@@ -299,11 +299,11 @@ function fresh(n){
   try{localStorage.setItem(KEY+"-last",JSON.stringify(Object.assign({},pick,{fq})))}catch(e){}
   const pool=[];CATS.forEach((c,ci)=>[1,2,3].forEach(vi=>pool.push(ci+"-"+vi)));
   const sp=shuffle(pool),specials={};["x2","x2","bomb","bomb","cat","roll","gift"].forEach((s,i)=>specials[sp[i]]=s);
-  return{phase:"setup",n,names:DEF.slice(),score:[0,0,0,0],done:{},specials,turn:0,joker:[1,1,1,1],streak:[0,0,0,0],order:{},mute:false,bets:[0,0,0,0],pick,fq};
+  return{phase:"setup",n,names:DEF.slice(),score:Z(0),done:{},specials,turn:0,joker:Z(1),streak:Z(0),order:{},mute:false,bets:Z(0),pick,fq};
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.names&&s.specials&&s.pick?s:null}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.names&&s.specials&&s.pick){const P=(a,v)=>{a=Array.isArray(a)?a:[];while(a.length<6)a.push(v);return a};s.score=P(s.score,0);s.joker=P(s.joker,1);s.streak=P(s.streak,0);s.bets=P(s.bets,0);s.names=P(s.names,"");s.names.forEach((x,i)=>{if(!x)s.names[i]=DEF[i]});if(s.fin)s.fin=P(s.fin,null);return s}return null}catch(e){return null}}
 const $=s=>document.querySelector(s),main=$("#main");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[«»"'’ʼ`.!]/g,"").replace(/\s+/g," ").trim();
@@ -332,7 +332,7 @@ function tools(){
   $("#mute").onclick=()=>{G.mute=!G.mute;save();tools()};
   $("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
   const tb=$("#toBoard");if(tb)tb.onclick=()=>{if(Q&&Q.done)return next();clearInterval(timer);Q=null;G.phase="board";save();render()};
-  const fin=$("#fin");if(fin)fin.onclick=()=>{G.phase="bet";G.bets=[0,0,0,0];save();render()};
+  const fin=$("#fin");if(fin)fin.onclick=()=>{G.phase="bet";G.bets=Z(0);save();render()};
   const rs=$("#reset");if(rs)rs.onclick=()=>{if(rs.dataset.sure){G=fresh(G.n);Q=null;save();render()}else{rs.dataset.sure=1;rs.textContent="Точно? Ще раз"}};
 }
 function render(){tools();scores();({setup,board,q:question,bet,betq,final}[G.phase]||board)()}
@@ -342,7 +342,7 @@ function setup(){
    <h1>Інфо-битва 3.0: 8 клас</h1>
    <p>У базі <b>90 питань</b>: щоразу гра бере 30 з них, тож після «Нової гри» добірка інша. 6 категорій: 4 — ключові теми 7 класу, 2 — те, що вже пройшли у 8-му. Нові типи: <b>«Правда чи фейк»</b> і <b>«Розстав по порядку»</b>. Команди ходять по черзі: хто обрав клітинку — той і відповідає, натискаючи варіант просто на екрані. Помилилися — інші команди можуть <b>перехопити</b> питання за ½ балів.</p>
    <div class="legend">${Object.values(SPEC).map(s=>`<span><b>${s.ic}</b> ${s.nm}</span>`).join("")}<span><b>⚖️</b> Правда чи фейк</span><span><b>🔢</b> Розстав по порядку</span><span><b>½</b> Підказка 50/50 — раз на гру</span><span><b>🔥</b> 3 правильні поспіль = +100</span><span><b>🎰</b> Фінал зі ставками</span></div>
-   <div><div class="hint" style="margin-bottom:8px">Скільки команд?</div><div class="teamsel">${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${G.n===k}">${k} команди</button>`).join("")}</div></div>
+   <div><div class="hint" style="margin-bottom:8px">Скільки команд?</div><div class="teamsel">${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${G.n===k}">${k} команд${k<5?"и":""}</button>`).join("")}</div></div>
    <div class="names">${G.names.slice(0,G.n).map((nm,i)=>`<input id="tn${i}" value="${esc(nm)}" maxlength="18" aria-label="Назва команди ${i+1}" style="border-color:var(--t${i})">`).join("")}</div>
    <button class="btn" id="start" style="font-size:clamp(1.1rem,1.8vw,1.6rem);padding:14px 30px">Почати гру ▶</button>
    <p class="hint">Сюрпризи сховані в 7 клітинках за 200–400 балів — щоразу в нових місцях. Клавіші 1–4 обирають варіант, пробіл — «Далі». Бали можна підправити кнопками − і + на табло команд.</p>
@@ -443,7 +443,7 @@ function bet(){
      <input type="number" id="bet${i}" min="0" max="${mx}" step="50" value="${Math.min(G.bets[i]||0,mx)}" aria-label="Ставка ${esc(nm)}"><span class="hint" style="color:#0A1C2B">макс. ${mx}</span></div>`}).join("")}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn ghost" id="back">◀ До табло</button><button class="btn" id="show">Показати фінальне питання</button></div></div>`;
   $("#back").onclick=()=>{G.phase="board";save();render()};
-  $("#show").onclick=()=>{for(let i=0;i<G.n;i++){const v=Math.round(+$("#bet"+i).value||0);G.bets[i]=Math.max(0,Math.min(v,Math.max(0,G.score[i])))}G.fin=[null,null,null,null];G.phase="betq";save();SND.fan();render()};
+  $("#show").onclick=()=>{for(let i=0;i<G.n;i++){const v=Math.round(+$("#bet"+i).value||0);G.bets[i]=Math.max(0,Math.min(v,Math.max(0,G.score[i])))}G.fin=Z(null);G.phase="betq";save();SND.fan();render()};
 }
 function betq(){
   const all=G.fin.slice(0,G.n).every(x=>x!=null);

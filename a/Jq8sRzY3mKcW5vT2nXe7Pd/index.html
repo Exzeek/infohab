@@ -115,7 +115,7 @@ table.err tr.pick td{background:var(--bad-bg)}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--surface-2);font-size:13px;font-weight:800}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .card.hurt{animation:shake .35s}
-.float{position:fixed;z-index:50;pointer-events:none;font-weight:800;font-size:22px;color:var(--ok);animation:up 1.1s ease-out forwards}
+.float{position:fixed;z-index:50;pointer-events:none;font-weight:800;font-size:22px;color:var(--ok);animation:up 1.1s ease-out forwards} .float.fx-xp,.float.fx-ic{animation:fxpop .85s ease-out forwards} .float.fx-xp{padding:2px 10px;border-radius:99px;font:800 16px var(--f-display);color:var(--send-ink);background:var(--send);box-shadow:0 3px 0 color-mix(in srgb,var(--send) 60%,#000);white-space:nowrap} .float.fx-ic{font-size:20px} @keyframes fxpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 @keyframes up{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
 .progress{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
@@ -800,7 +800,8 @@ function showTab(t){ tick(); S.tab=t;
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.t)));
 
 /* ---------- ефекти ---------- */
-function floatAt(node,text,color){ if(RM||!node) return; const r=node.getBoundingClientRect(); const d=el("div",{class:"float"},text); if(color) d.style.color=color; d.style.left=(r.left+r.width/2)+"px"; d.style.top=r.top+"px"; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+/* G6-15Q: «+XP» спалахує на лічильнику XP, значок — біля правого краю кнопки; нічого не злітає на текст запитання */
+function floatAt(node,text,color){ if(RM||!node) return; const xp=/XP/.test(text); let t=node; if(xp){ t=[...document.querySelectorAll(".gx-xp,#hudXp")].find(n=>{ const q=n.getBoundingClientRect(); return q.width&&q.bottom>0&&q.top<innerHeight; }); if(!t) return; } const r=t.getBoundingClientRect(); if(!r.width) return; const d=el("div",{class:"float "+(xp?"fx-xp":"fx-ic")},text); if(color) d.style.color=color; d.style.left=(xp?r.left+r.width/2:Math.min(innerWidth-18,r.right-6))+"px"; d.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(d); setTimeout(()=>d.remove(),900); }
 function confetti(){ if(RM) return; const c=$("#confetti"); c.hidden=false; const ctx=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
   const cls=getComputedStyle(document.documentElement).getPropertyValue("--class").trim()||"#c2255c"; const cols=[cls,"#ffb020","#2e7d32","#2f5bea","#7a4fd8"];
   const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:Math.random()*6.28,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)]}));

@@ -1,7 +1,7 @@
 /* Календарно-тематичне планування: збирає план з site/ktp.json, рахує дати,
    дає редагувати й завантажити для Word / Excel. Стан — у браузері вчителя. */
 (function(){
-const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const K=+document.body.dataset.k,SRC=document.body.dataset.src||"bios";let DATA=null,AUTH=null,ROWS=[];
 const LS="ktp-"+K+(SRC==="bios"?"":"-"+SRC),ls=(v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(LS)||"null");localStorage.setItem(LS,JSON.stringify(v))}catch(e){return null}};
 const now=new Date(),y0=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
@@ -32,7 +32,7 @@ function dates(n){const H=holidays(),out=[];let d=new Date(st.start+"T12:00:00")
 function render(){ROWS=build();const N=ROWS.filter(x=>x.kind).length,D=dates(N);let no=0,h="";
  ROWS.forEach((r,ix)=>{if(!r.kind){h+=`<tr class="sec"><td colspan="6">${esc(r.sec)}</td></tr>`;return}const i=no++,key=st.h+"-"+i,E=st.edits[key]||{};
   const mats=r.m.filter(Boolean).map(m=>m.u?`<a href="${esc(m.u)}" target="_blank" rel="noopener">${m.c?`<b>${esc(m.c)}</b> `:""}${esc(m.l)}</a>`:esc(m.l)).join("<br>");
-  h+=`<tr class="${r.kind}"><td>${i+1}</td><td contenteditable data-k="${key}" data-f="d">${esc(E.d??D[i])}</td><td contenteditable data-k="${key}" data-f="t">${esc(E.t??r.title)}</td><td>${esc(r.p||"")}</td><td class="m">${mats||'<span class="mut">—</span>'}</td><td contenteditable data-k="${key}" data-f="n">${esc(E.n||"")}</td></tr>`});
+  h+=`<tr class="${r.kind}"><td>${i+1}</td><td contenteditable data-k="${key}" data-f="d">${esc(E.d!=null?E.d:D[i])}</td><td contenteditable data-k="${key}" data-f="t">${esc(E.t!=null?E.t:r.title)}</td><td>${esc(r.p||"")}</td><td class="m">${mats||'<span class="mut">—</span>'}</td><td contenteditable data-k="${key}" data-f="n">${esc(E.n||"")}</td></tr>`});
  $("#tb").innerHTML=h;$("#sum").textContent=SRC==="bios"?`${N} год · ${st.h===35?"1 год/тиждень":"2 год/тиждень"}`:`${N} год за програмою · матеріали urokinfo підібрано за змістом теми`;
  $("#tb").querySelectorAll("[contenteditable]").forEach(c=>c.oninput=()=>{const k=c.dataset.k;st.edits[k]=st.edits[k]||{};st.edits[k][c.dataset.f]=c.textContent;ls(st)})}
 

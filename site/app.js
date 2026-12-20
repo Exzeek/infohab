@@ -197,3 +197,6 @@ function mv(){var s=document.getElementById("uSpeak");if(!s)return false;if(s.__
  if(!st.parentNode)document.head.appendChild(st);s.__uMv=1;if(h)h.insertBefore(s,h.firstChild);else t.appendChild(s);return true}
 function go(){var n=0,iv=setInterval(function(){if(mv()||++n>20)clearInterval(iv)},300);mv()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+
+/* 💻 м'яка підказка «на комп'ютері ще зручніше» на телефоні (сторінки перелічено в pc-tip.js) */
+(function(){try{if(window.__pcTipL)return;window.__pcTipL=1;var s=document.createElement("script");s.src="/site/pc-tip.js";s.defer=true;document.head.appendChild(s)}catch(e){}})();

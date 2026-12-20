@@ -18,7 +18,7 @@ h2{font:800 16px Unbounded,sans-serif;margin:0 0 10px}
 .kk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .kk button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:800 15px Nunito,sans-serif;cursor:pointer}
 .kk button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.sec{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.sec{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}.sec.gap{border-style:dashed}.sec.gap header{opacity:.85}.gapn{margin:0;padding:10px 14px 12px;font-size:14px;color:var(--mut)}
 .sec>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--bg)}
 .sec>header b{font-size:15px}.sec>header button{border:1px solid var(--line);background:var(--s);color:var(--ink);border-radius:9px;padding:4px 10px;font:700 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
 .tp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:10px}
@@ -68,7 +68,7 @@ h2{font:800 16px Unbounded,sans-serif;margin:0 0 10px}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
-let B=[],BY={},K=null,SEL=[];
+let B=[],BY={},K=null,SEL=[],GAPS=[];
 try{const m=/c=([^&]+)/.exec(location.hash);if(m)SEL=decodeURIComponent(m[1]).split(",").filter(Boolean)}catch(e){}
 try{if(!SEL.length)SEL=JSON.parse(localStorage.getItem("ib-sel")||"[]")}catch(e){}
 function cnt(c){return c.src==="ib"?c.slots.reduce((a,s)=>a+s.length,0):c.qs.length}
@@ -76,7 +76,10 @@ function link(){return location.origin+"/infobytva/gra/#c="+SEL.join(",")}
 function save(){try{localStorage.setItem("ib-sel",JSON.stringify(SEL))}catch(e){}history.replaceState(null,"",location.pathname+(SEL.length?"#c="+SEL.join(","):""))}
 function drawK(){const ks=[...new Set(B.map(c=>c.k))].sort((a,b)=>a-b);$("#kk").innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===K}">${k} клас</button>`).join("")}
 function drawSecs(){const cs=B.filter(c=>c.k===K);const secs=[...new Set(cs.map(c=>c.sec))].sort((a,b)=>(a.startsWith("Готові")-b.startsWith("Готові"))||a.localeCompare(b,"uk",{numeric:true}));
- $("#secs").innerHTML=secs.map(s=>{const L=cs.filter(c=>c.sec===s);return `<div class="sec"><header><b>${esc(s)}</b><button data-all="${esc(s)}">${L.every(c=>SEL.includes(c.id))?"Зняти всі":"Узяти розділ"}</button></header><div class="tp">${L.map(c=>`<label><input type="checkbox" data-id="${c.id}" ${SEL.includes(c.id)?"checked":""}><span>${c.ic} ${esc(c.n)}</span><small>${cnt(c)} пит.</small></label>`).join("")}</div></div>`}).join("")||'<p class="lead">Для цього класу ще немає питань.</p>'}
+ /* розділ підручника без власних питань: чесна примітка на своєму місці, а не пропуск номера */
+ const gp=GAPS.filter(g=>g.k===K).map(g=>({gap:1,s:"Р"+g.r+". "+g.n}));
+ const all=secs.map(x=>({s:x})).concat(gp).sort((a,b)=>(a.s.startsWith("Готові")-b.s.startsWith("Готові"))||a.s.localeCompare(b.s,"uk",{numeric:true}));
+ $("#secs").innerHTML=all.map(o=>{const s=o.s;if(o.gap)return `<div class="sec gap"><header><b>${esc(s)}</b></header><p class="gapn">Власних питань для цього розділу ще немає. Візьміть «Готові категорії» внизу або теми з інших розділів.</p></div>`;const L=cs.filter(c=>c.sec===s);return `<div class="sec"><header><b>${esc(s)}</b><button data-all="${esc(s)}">${L.every(c=>SEL.includes(c.id))?"Зняти всі":"Узяти розділ"}</button></header><div class="tp">${L.map(c=>`<label><input type="checkbox" data-id="${c.id}" ${SEL.includes(c.id)?"checked":""}><span>${c.ic} ${esc(c.n)}</span><small>${cnt(c)} пит.</small></label>`).join("")}</div></div>`}).join("")||'<p class="lead">Для цього класу ще немає питань.</p>'}
 function drawSel(){$("#chosen").innerHTML=SEL.map(id=>{const c=BY[id];return c?`<li><span>${c.ic} ${esc(c.n)}<small>${c.k} клас · ${esc(c.sec)}</small></span><button data-rm="${id}" aria-label="Прибрати">✕</button></li>`:""}).join("");
  $("#emp").style.display=SEL.length?"none":"";const n=SEL.length,c=$("#cnt");c.textContent=n+" з 6";c.classList.toggle("warn",n>6||n===1);
  const ok=n>=2&&n<=6,g=$("#go");g.setAttribute("aria-disabled",!ok);g.href=ok?link():"#";g.textContent=ok?`▶ Почати Інфо-битву (${n*5} питань)`:n>6?"Забагато: максимум 6 тем":"Оберіть щонайменше 2 теми"}
@@ -90,7 +93,7 @@ $("#bClr").onclick=()=>{SEL=[];all()};
 $("#bRnd").onclick=()=>{const cs=B.filter(c=>c.k===K).map(c=>c.id);for(let i=cs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[cs[i],cs[j]]=[cs[j],cs[i]]}SEL=cs.slice(0,6);all()};
 $("#bCopy").onclick=()=>{if(SEL.length<2){toast("Спершу оберіть теми");return}navigator.clipboard?.writeText(link()).then(()=>toast("Посилання скопійовано"),()=>toast(link()))};
 $("#bNew").onclick=()=>{if(SEL.length<2)return;try{localStorage.removeItem("ib-"+SEL.join(".")+"-cats");localStorage.removeItem("ib-"+SEL.join("."))}catch(e){}toast("Наступна гра з цими темами матиме нові питання")};
-fetch("/site/ib-bank.json").then(r=>r.json()).then(j=>{B=j.cats;B.forEach(c=>BY[c.id]=c);SEL=SEL.filter(id=>BY[id]);K=SEL.length?BY[SEL[0]].k:8;all()}).catch(()=>{$("#secs").innerHTML='<p class="lead">Не вдалося завантажити банк питань. Онови сторінку.</p>'});
+fetch("/site/ib-bank.json").then(r=>r.json()).then(j=>{B=j.cats;GAPS=j.gaps||[];B.forEach(c=>BY[c.id]=c);SEL=SEL.filter(id=>BY[id]);K=SEL.length?BY[SEL[0]].k:8;all()}).catch(()=>{$("#secs").innerHTML='<p class="lead">Не вдалося завантажити банк питань. Онови сторінку.</p>'});
 </script>
 <script src="/site/nav.js" defer></script>
 </body></html>

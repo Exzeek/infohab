@@ -1,7 +1,7 @@
 /* Святкове оформлення сторінок зі спільною шапкою (nav.js підключає лише в сезон).
    1 грудня – 14 січня: гірлянда під шапкою, ялинка біля логотипа, легкий сніг (можна вимкнути ❄), на головній — блок «Новорічне».
    15–29 січня: на головній — блок «Друк Єдності 29 січня».
-   Перевірка в інший час: ?season=ny | ?season=unity. Сніг не йде при prefers-reduced-motion і після вимкнення (localStorage "snow-off"). */
+   Перевірка в інший час: ?season=ny | ?season=unity. Сніг сам іде лише на головній (на інших сторінках вмикається кнопкою ❄); не йде при prefers-reduced-motion і після вимкнення (localStorage "snow-off"). */
 (function(){
   var q=(location.search.match(/[?&]season=(\w+)/)||[])[1],d=new Date(),m=d.getMonth(),dd=d.getDate();
   var S=q||(m===11||(m===0&&dd<=14)?"ny":m===0&&dd<=29?"unity":"");
@@ -30,7 +30,7 @@
     var b=h.querySelector(".b");if(b)b.insertAdjacentHTML("afterbegin",'<span class="xt" aria-hidden="true">🎄</span>');
     if(!red){
       var sb=document.createElement("button");sb.type="button";sb.className="ux xs";
-      var on=ls("snow-off")!=="1",cv=null,raf=0,F=[];
+      var on=home?ls("snow-off")!=="1":ls("snow-off")==="0" /* сніг сам лише на головній: на уроках і проекторі не відволікає (20.12) */,cv=null,raf=0,F=[];
       var set=function(){sb.textContent=on?"❄":"❄̸";sb.title=on?"Вимкнути сніг":"Увімкнути сніг";sb.setAttribute("aria-pressed",String(on))};
       var start=function(){if(cv)return;cv=document.createElement("canvas");cv.id="xmSnow";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
         var x=cv.getContext("2d"),W,H,n=innerWidth<600?16:34,fit=function(){W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener("resize",fit);

@@ -9,7 +9,7 @@ body=body[:i]+'const CATS=window.IB_CATS;\nconst FINALS=window.IB_FIN;\n'+body[k
 body=body.replace('const QTIME=30, KEY="quiz8bv3";','const QTIME=30, KEY=window.IB_KEY;')
 assert 'KEY=window.IB_KEY' in body
 body=body.replace('const PIC={','const PIC=window.IB_PIC||{',1)
-body=body.replace('<div class="brand">Інфо-битва 3.0 · 8 клас<small>Теми 7 класу + пройдене у 8-му · правда/фейк, порядок, перехоплення</small></div>',
+body=body.replace('<div class="brand">Інфо-битва · 7–8 клас<small>Теми 7 класу + пройдене у 8-му · правда/фейк, порядок, перехоплення</small></div>',
   '<div class="brand"><span id="ibT">Інфо-битва</span><small id="ibS"></small></div>')
 body=body.replace('🏆 Переможці Інфо-битви 3.0','🏆 Переможці Інфо-битви')
 a=body.index('<script>\nconst SH=');body=body[:a]+'<script>\nfunction IB_RUN(){\nconst SH='+body[a+len('<script>\nconst SH='):]

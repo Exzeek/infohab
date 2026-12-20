@@ -324,6 +324,10 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 :root[data-theme="dark"] :is(.ovc button.pri,.codebox button,.tdp){color:#11141b}:root[data-theme="dark"] .shc b{color:color-mix(in srgb,var(--c) 60%,#fff)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--c10:#6741d9}@media (prefers-color-scheme:dark){:root{--c10:#b197fc}}:root[data-theme="dark"]{--c10:#b197fc}
+/* Картка «Я вчитель» на ПК без порожнечі: кнопки під описом, унизу 3 кроки уроку (20.12) */
+.doors .tdoor .tdb{margin-top:2px}.doors .tdoor .newb{order:3}.tsteps{order:4;margin:auto 0 0;padding:12px 0 0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px dashed var(--line)}
+.tsteps li{display:flex;align-items:flex-start;gap:8px;font:700 14px/1.35 var(--f-body);color:var(--ink)}.tsteps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--dc,#c2255c) 16%,var(--surface));border:2px solid var(--ink);font:800 13px/1 var(--f-display);color:var(--ink)}
+@media (max-width:760px){.tsteps{display:none}}
 /* Головна 20.12.2026: два входи першими — «Я учень» з кодом і «Я вчитель» */
 @media (max-width:560px){.brand h1{font-size:27px}.brand p{font-size:15px;margin-top:6px;line-height:1.45}}
 .doors{gap:16px;margin-top:16px}
@@ -383,6 +387,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
         <a class="tdq" href="/galereia/">🖼️ Галерея</a>
         <button type="button" id="tdAll">Усі інструменти</button>
       </div>
+      <ol class="tsteps" aria-label="Як проходить урок"><li><b>1</b>Обираєте урок за темою</li><li><b>2</b>Учні вводять код на своїх пристроях</li><li><b>3</b>Прогрес і оцінки видно в Пульті</li></ol>
     </div>
   </div>
   <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
@@ -1116,8 +1121,8 @@ const TOPICS=[
    {kind:"Шаблон",label:"Шаблон таблиці з навмисними помилками",url:"https://docs.google.com/spreadsheets/d/1QFQpXvEBMy5xOSqbfNwFkKYLpazbH1igbfFhm0PkO_M/edit",who:"t"}]},
  {k:8,r:"g",t:"Р1–Р2",title:"Інфо-битва: 8 клас",story:"Три командні вікторини на великий екран",res:[
    {kind:"Гра",label:"Вікторина, 30 питань",url:T("infobytva8"),short:"infobytva8",who:"t"},
-   {kind:"Гра",label:"Інфо-битва 2.0, нові питання",url:T("infobytva8v2"),short:"infobytva8v2",who:"t"},
-   {kind:"Гра",label:"Інфо-битва 3.0: теми 7 класу + 8 клас",url:A("Q3wj23Xa8MaLBTNgj2eb9V"),who:"t"}]},
+   {kind:"Гра",label:"Інфо-битва: комп'ютер, безпека, Excel",url:T("infobytva8v2"),short:"infobytva8v2",who:"t"},
+   {kind:"Гра",label:"Інфо-битва: мережі, безпека, ШІ (7–8 клас)",url:A("Q3wj23Xa8MaLBTNgj2eb9V"),who:"t"}]},
  {k:9,r:1,t:"Т1",title:"Моніторинг і керування",story:"Кав'ярня «Байт», епізод 1",res:[
    {kind:"Урок",label:"Інженерний пульт: розминка, 10 вправ, місія, картки",url:A("7JTJtgT1ruP8xiUUiYXxrs"),who:"s",priv:true},
    {kind:"Слайди",label:"Canva-презентація",url:"https://canva.link/jjlm4tcezs71ylr",who:"t"}]},
@@ -1788,7 +1793,7 @@ function render(){
   $("#list").querySelectorAll("[data-act=back]").forEach(b=>b.onclick=()=>{const k=st.sel&&st.sel.k;st.sel=null;render();if(k)goTo("toc"+k)});
   $("#list").querySelectorAll(".copy").forEach(b=>b.onclick=()=>{
     const done=()=>{b.textContent="Скопійовано";setTimeout(()=>b.textContent="Копіювати",1500)};
-    navigator.clipboard?.writeText(b.dataset.u).then(done,()=>{b.textContent=b.dataset.u.replace("https://","")});
+    const fb=()=>{b.textContent=b.dataset.u.replace("https://","")};if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.u).then(done,fb);else fb();
   });
 }
 (()=>{const b=document.getElementById("totop");if(!b)return;addEventListener("scroll",()=>{b.hidden=scrollY<700},{passive:true});b.onclick=()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})})();

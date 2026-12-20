@@ -74,6 +74,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/err_digest.py
+      - name: Нові роботи в галереї на перевірці
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/gal_notify.py
 
   selftest:
     name: Перевірка самої сигналізації

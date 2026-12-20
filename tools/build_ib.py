@@ -4,6 +4,21 @@ A='/home/claude/infohab/a/'
 cats=[]
 ICONS=['💡','🧩','🛠️','🌐','🔒','📊','🎨','🤖','📱','🗂️']
 def hid(s): return hashlib.md5(s.encode()).hexdigest()[:6]
+# значок теми за змістом, а не по колу (оцінка 20.12: 🔒 «Логічні функції», 🎨 «Довкілля»)
+IC=[(r'безпек|захист|онлайн-безпек|поводження','🛡️'),(r'пароль|шифр|кодування','🔐'),(r'комп.ютер|архітектур|пристро','💻'),(r'операційн|налаштуван','⚙️'),
+ (r'файл|папк|збереження даних|сховищ|сервер','🗂️'),(r'мереж|інтернет|онлайн|хостинг|публікац','🌐'),(r'пошт|скриньк|спілкуван|блог|соціальн','✉️'),
+ (r'власніст','©️'),(r'текст|документ|колонтитул|злиття|перевірка та друк|експорт','📝'),(r'інфографік|діаграм|звіт','📊'),(r'зображен|графік|плакат|фото|колаж','🖼️'),
+ (r'контент','🧱'),(r'таблиц|обчислен|розрахунк|функці|посилання|форматуван|форм[иа] для','🧮'),(r'дан[іих]|запит|імпорт','🗃️'),
+ (r'гіпотез|дослідж','🔬'),(r'презентац|переходи|анімац','🎞️'),(r'звук|відео|мультимедіа|медіа','🎬'),(r'датчик|мікроконтролер|моніторинг','📡'),
+ (r'цикл|змінн|умов|розгалуж|рішен|логічн|координат|програм|введення|списк|сортуван|бібліотек|тестуван|функції','🧑‍💻'),(r'ігри|гри','🎮'),
+ (r'html|css|вебсторін|вебсайт|вебконтент|вебформ|конструктор веб','🕸️'),(r'git|команд','🤝'),(r'бренд|стил|дизайн','🎨'),(r'ідей','💡'),
+ (r'штучн|ші ','🤖'),(r'довкілл|навколишн','🌱'),(r'здоров','🩺'),(r'технолог|продукт','🚀'),(r'документац','📘'),(r'поради','💡')]
+def icon(n,i,sec=''):
+  t=n.lower()+' '
+  if re.search('програм',sec.lower()) and 'функці' in t: return '🧑‍💻'
+  for rx,e in IC:
+    if re.search(rx,t): return e
+  return ICONS[(i-1)%len(ICONS)]
 for f in sorted(glob.glob(A+'PQn3pcmqXVtVegiS7e1DX6/s*.html')):
   s=open(f,encoding='utf8').read()
   G=json.loads(re.search(r'const G=(\{.*?\});\n',s).group(1));B=json.loads(re.search(r'const BANK=(\[.*?\]);\n',s,re.S).group(1))
@@ -11,17 +26,23 @@ for f in sorted(glob.glob(A+'PQn3pcmqXVtVegiS7e1DX6/s*.html')):
   for ti,tn in enumerate(G['topics'],1):
     qs=[{'l':x['l'],'q':x['q'].replace('\n',' ').strip(),'o':x['o']} for x in B if x['t']==ti and len(x.get('o',[]))>=2]
     if len(qs)<5: continue
-    cats.append({'id':'g'+hid(f'{k}-{r}-{tn}'),'k':k,'r':r,'sec':f'Р{r}. {secn}','n':tn,'ic':ICONS[(ti-1)%len(ICONS)],'src':'igro','qs':qs})
+    cats.append({'id':'g'+hid(f'{k}-{r}-{tn}'),'k':k,'r':r,'sec':f'Р{r}. {secn}','n':tn,'ic':icon(tn,ti,secn),'src':'igro','qs':qs})
 subprocess.run(['node','/home/claude/infohab/tools/ext_cats.js','6tMGXg91YgrC9cQD7Mxr2Z','FsnASq19HJiGWixJaoLTkd','Q3wj23Xa8MaLBTNgj2eb9V','QpQ8oRcCfzF9yRqG3iGbZS'],cwd=A,capture_output=True)
-IBK={'6tMGXg91YgrC9cQD7Mxr2Z':(8,'Інфо-битва: загальна (8 клас)'),'FsnASq19HJiGWixJaoLTkd':(8,'Інфо-битва 2.0 (8 клас)'),'Q3wj23Xa8MaLBTNgj2eb9V':(8,'Інфо-битва 3.0'),'QpQ8oRcCfzF9yRqG3iGbZS':(6,'Інфо-битва 6 класу')}
+IBK={'6tMGXg91YgrC9cQD7Mxr2Z':(8,'основи й таблиці'),'FsnASq19HJiGWixJaoLTkd':(8,'комп\'ютер, безпека, Excel'),'Q3wj23Xa8MaLBTNgj2eb9V':(8,'мережі, безпека, ШІ'),'QpQ8oRcCfzF9yRqG3iGbZS':(6,'презентації й системи')}
 for src in json.load(open('/home/claude/infohab/tools/data/cats.json')):
   k0,secn=IBK[src['src']]
   for c in src['cats']:
     k=int(re.match(r'\d+',c.get('cl') or str(k0)).group(0))
     slots=[s if isinstance(s,list) else [s] for s in c['qs']]
     if len(slots)!=5: continue
-    cats.append({'id':'b'+hid(src['src']+c['n']),'k':k,'r':0,'sec':'Готові категорії · '+secn,'n':c['n'],'ic':c.get('ic','⭐'),'src':'ib','slots':slots})
-json.dump({'cats':cats},open('/home/claude/infohab/site/ib-bank.json','w'),ensure_ascii=False,separators=(',',':'))
+    cats.append({'id':'b'+hid(src['src']+c['n']),'k':k,'r':0,'sec':'Готові категорії · '+({(8,'Q3wj23Xa8MaLBTNgj2eb9V'):'цифровий світ і Excel'}.get((k,src['src']),secn)),'n':c['n'],'ic':c.get('ic','⭐'),'src':'ib','slots':slots})
+# розділи без власних питань: у конструкторі чесна примітка замість «дірки» (8 клас: після Р3 одразу Р5)
+have={(c['k'],c['r']) for c in cats if c['src']=='igro'};gaps=[]
+for k in range(5,10):
+  for d in sorted(glob.glob(f'/home/claude/infohab/{k}-klas/rozdil-*/index.html')):
+    r=int(re.search(r'rozdil-(\d+)',d).group(1));m=re.search(r'<h1[^>]*>[^<]*?Розділ \d+\. ([^<]+)',open(d,encoding='utf8').read())
+    if m and (k,r) not in have and any(kk==k for kk,_ in have): gaps.append({'k':k,'r':r,'n':m.group(1).strip()})
+json.dump({'cats':cats,'gaps':gaps},open('/home/claude/infohab/site/ib-bank.json','w'),ensure_ascii=False,separators=(',',':'))
 from collections import Counter
 print(len(cats),Counter(c['k'] for c in cats),os.path.getsize('/home/claude/infohab/site/ib-bank.json'))
 # картинки до питань (PIC) з усіх Інфо-битв

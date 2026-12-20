@@ -84,7 +84,7 @@ $("#pal").innerHTML=PALC.map((c,i)=>'<button class="sw" data-sc="'+c+'" style="b
 async function start(){
   const box=$("#sp3");let T;
   try{T=await loadThree()}catch(e){box.innerHTML='<p class="note" style="padding:20px;color:#fff">Простір 3D зараз недоступний: не вдалося завантажити 3D-рушій. Перевір інтернет і онови сторінку.</p>';return}
-  let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){box.innerHTML='<p class="note" style="padding:20px;color:#fff">Цей пристрій не показує 3D. Спробуй на іншому планшеті чи комп\'ютері.</p>';return}
+  let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){if(window.IH3D){IH3D.fail();IH3D.card(box,{alt:"/barvynka/",altT:"🎨 Малювати в Барвинці",what:"ліпити 3D-фігури"})}else box.innerHTML='<p class="note" style="padding:20px;color:#fff">Цей пристрій не показує 3D. Спробуй на іншому планшеті чи комп\'ютері.</p>';return}
   const W3=box.clientWidth||700,H3=box.clientHeight||480;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,W3/H3,.01,50);cam.position.set(0,0,2.6);
   sc.add(new T.HemisphereLight(0xffffff,0x445577,1.5));const dl=new T.DirectionalLight(0xffffff,1.8);dl.position.set(1,2,2);sc.add(dl);const dl2=new T.DirectionalLight(0xffeedd,.5);dl2.position.set(-1.5,-.5,-1.5);sc.add(dl2);

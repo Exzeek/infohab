@@ -112,15 +112,15 @@ def get_state(kind, key):
     if not i:
         return None
     import re
-    m = re.search(r"<!-- %s:(\d+) -->" % key, i.get("body") or "")
+    m = re.search(r"<!-- %s:(\d+) -->" % re.escape(key), i.get("body") or "")
     return int(m.group(1)) if m else None
 
 
 def set_state(issue, line):
     import re
     body = issue.get("body") or ""
-    key = re.match(r"<!-- (\w+):", line).group(1)
-    nb, n = re.subn(r"<!-- %s:\d+ -->" % key, line, body)
+    key = re.match(r"<!-- ([\w-]+):", line).group(1)
+    nb, n = re.subn(r"<!-- %s:\d+ -->" % re.escape(key), line, body)
     if not n:
         nb = body + "\n" + line
     if nb != body:

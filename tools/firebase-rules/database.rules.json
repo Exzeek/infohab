@@ -17,7 +17,22 @@
     },
     "gal": {
       "admins": {
-        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists() && newData.isString() && newData.val().matches(/^[A-Z0-9]{8}$/) && root.child('gal/inv').child(newData.val()).isNumber() && root.child('gal/inv').child(newData.val()).val() > now) || (auth.uid !== $uid && root.child('gal/admins').child(auth.uid).exists() && (!newData.exists() || newData.val() === true)))"
+        }
+      },
+      "inv": {
+        "$code": {
+          ".write": "auth != null && $code.matches(/^[A-Z0-9]{8}$/) && root.child('gal/admins').child(auth.uid).exists()",
+          ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 1800000"
+        }
+      },
+      "c": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === true && root.child('gal/q').child($id).child('uid').val() === auth.uid) || root.child('gal/admins').child(auth.uid).exists())"
+        }
       },
       "q": {
         ".read": "auth != null && root.child('gal/admins').child(auth.uid).exists()",

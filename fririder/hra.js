@@ -220,7 +220,7 @@ function near(x) { return T.cells.get(Math.floor(x / T.CS)) || [] }
 const WR = .5, HR = .38, DT = 1 / 240;
 let S = null, RUN = null; // RUN: {mode:"free"|"bug"|"test", def, mapIdx, bugs:Set, grade, pins:[]}
 const keys = { gas: 0, brake: 0, left: 0, right: 0 };
-const TRICK = { T: .9, LG: 4, KD: 4, VOLT: 1.9, REV: .4, TURN: .28 }; // диби, вольт, задній хід, розворот (як в Elasto Mania)
+const TRICK = { T: .9, LG: 4, KD: 4, VOLT: 1.9, REV: .4, TURN: .28, AF: .7 }; // диби, вольт, задній хід, розворот (як в Elasto Mania)
 let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
 function reset() {
@@ -266,6 +266,10 @@ function step() {
   if (lean && !S.air && lean * dir > 0) { // диби на місці: нахил назад тримає рівновагу
     const rel = lean * (ang - S.slope);
     tq = lean * F.lean * TRICK.LG * Math.max(-.8, Math.min(1, (TRICK.T - rel) / TRICK.T)) - TRICK.KD * om;
+  }
+  const back = dir * (ang - S.slope);
+  if (!S.air && lean * dir <= 0 && back > TRICK.AF) { // антиперекид: газ на високих дибах не валить назад
+    tq -= dir * F.lean * TRICK.LG * Math.min(1, (back - TRICK.AF) / .4); if (om * dir > 0) tq -= TRICK.KD * om;
   }
   const cx = (r.x + f.x + h.x) / 3, cy = (r.y + f.y + h.y) / 3;
   const g = bug("grav") && cx > T.B.len / 2 ? 9 : 20, vw = S.volt * TRICK.VOLT * F.lean / 7 * DT; S.volt = 0;

@@ -58,6 +58,8 @@ function submit(){
    r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
    window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast,fix:all&&S.sub>1&&!Object.keys(S.skip||{}).length})}catch(e){}
   renderRes();refresh();celebrate(S.res);
+  /* 🏆 трофей у скриню за повне проходження набору (site/trofei.js) */
+  if(S.res&&S.res.n===S.res.tot&&!document.documentElement.classList.contains("k-embed"))setTimeout(()=>{(window.TROF?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/trofei.js";s.onload=res;s.onerror=rej;document.head.append(s)})).then(()=>TROF.award(C.id),()=>{})},3200);
   setTimeout(offerNext,2500);
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
 }

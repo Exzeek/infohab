@@ -328,6 +328,20 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 .doors .tdoor .tdb{margin-top:2px}.doors .tdoor .newb{order:3}.tsteps{order:4;margin:auto 0 0;padding:12px 0 0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px dashed var(--line)}
 .tsteps li{display:flex;align-items:flex-start;gap:8px;font:700 14px/1.35 var(--f-body);color:var(--ink)}.tsteps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--dc,#c2255c) 16%,var(--surface));border:2px solid var(--ink);font:800 13px/1 var(--f-display);color:var(--ink)}
 @media (max-width:760px){.tsteps{display:none}}
+/* Блок «Хто робить» (20.12) */
+.khto{--kc:#c2255c;position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;margin:34px 0 10px;padding:20px;background:var(--KS);color:var(--KI);border:2px solid var(--KI);border-radius:24px;box-shadow:inset 0 8px 0 var(--kc),0 5px 0 var(--KI)}
+.khto .kf{grid-row:1/3}.khto .kh,.khto .kt{grid-column:2}.khto .kh p:last-child{margin-bottom:0}
+.khto .kf img{display:block;width:100%;height:auto;border-radius:18px;border:2px solid var(--KI);box-shadow:0 4px 0 var(--KI);transform:rotate(-2deg);background:#dde6f0}
+.khto .kk{margin:0 0 4px;font:800 13px/1.2 var(--f-body,Nunito,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--kc)}
+.khto h2{margin:0 0 8px;font:800 24px/1.2 var(--f-display,Unbounded,system-ui,sans-serif);color:var(--KI)}
+.khto p{margin:0 0 10px;font:500 16px/1.55 var(--f-body,Nunito,system-ui,sans-serif);color:var(--KI)}
+.khto .kn{border-left:4px solid var(--kc);padding:6px 0 6px 12px;background:color-mix(in srgb,var(--kc) 8%,transparent);border-radius:0 12px 12px 0}
+.khto .kb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.khto .kb a,.khto .kb button{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid var(--KI);background:var(--KS);color:var(--KI);font:800 15px var(--f-body,Nunito,system-ui,sans-serif);text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--KI)}
+.khto .kb .kp{background:var(--kc);color:#fff}
+.khto .kb a:active,.khto .kb button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--KI)}
+.khto{--KS:#fff;--KI:#1b1e28}:root[data-theme="dark"] .khto{--KS:#1b1e28;--KI:#eef0f5;--kc:#f06595}:root[data-theme="dark"] .khto .kb .kp{color:#11141b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .khto{--KS:#1b1e28;--KI:#eef0f5;--kc:#f06595}:root:not([data-theme="light"]) .khto .kb .kp{color:#11141b}}
+@media (max-width:560px){.khto{grid-template-columns:110px minmax(0,1fr);gap:12px;padding:16px 14px 14px;border-radius:20px}.khto h2{font-size:20px}.khto p{font-size:15px}.khto .kf{grid-row:auto}.khto .kt{grid-column:1/-1}.khto .kh{align-self:center}}
 /* Головна 20.12.2026: два входи першими — «Я учень» з кодом і «Я вчитель» */
 @media (max-width:560px){.brand h1{font-size:27px}.brand p{font-size:15px;margin-top:6px;line-height:1.45}}
 .doors{gap:16px;margin-top:16px}
@@ -472,6 +486,7 @@ go(0)})();</script>
   </ol></div>
   <div class="row2"><a class="sb pri" href="/pult/">📡 Провести урок наживо</a><a class="sb" href="/vchyteliu/">Як провести урок</a><a class="sb" href="/vse/">Уся бібліотека →</a></div>
 </section>
+<!--khto--><section class="khto" id="avtor" aria-labelledby="khtoH"><div class="kf"><picture><source srcset="/media/avtor/evhen-240.webp 240w,/media/avtor/evhen.webp 480w" sizes="(max-width:560px) 120px,220px" type="image/webp"><img src="/media/avtor/evhen.jpg" srcset="/media/avtor/evhen-240.jpg 240w,/media/avtor/evhen.jpg 480w" sizes="(max-width:560px) 120px,220px" width="480" height="475" loading="lazy" alt="Євген, автор urokinfo, з собакою в Карпатах"></picture></div><div class="kh"><p class="kk">Хто робить urokinfo</p><h2 id="khtoH">Привіт, я Євген 👋</h2><p>Вчу дітей інформатики на Львівщині, а після уроків веду баскетбольну секцію.</p></div><div class="kt"><p>urokinfo я почав робити для своїх учнів. Хотілося, щоб на уроці вони не клацали тести, а самі малювали, писали код, знімали мультики й будували 3D-світи. Тепер цим може користуватися будь-який вчитель, безкоштовно й без реєстрації.</p><p>Якщо ви вчитель і хочете спробувати щось на уроці, напишіть мені, я радо допоможу.</p><div class="kb"><button type="button" class="kp" onclick="UFBgo('idea')">✉️ Написати Євгену</button><a href="/spivpratsia/#avtor">Більше про мене →</a></div></div></section><!--/khto-->
 <section class="usoc" id="usoc" aria-labelledby="usocH" hidden><div class="ust"><h2 id="usocH">Ми в соцмережах: <b>@urokinfo</b></h2><p>Щотижня — готовий урок, нова гра чи фішка для вчителя. Підпишіться, щоб не пропустити!</p></div><div class="usl"></div></section>
 <button class="totop" id="totop" type="button" aria-label="Нагору" hidden>↑</button>
 

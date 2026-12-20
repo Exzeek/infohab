@@ -220,6 +220,7 @@ function near(x) { return T.cells.get(Math.floor(x / T.CS)) || [] }
 const WR = .5, HR = .38, DT = 1 / 240;
 let S = null, RUN = null; // RUN: {mode:"free"|"bug"|"test", def, mapIdx, bugs:Set, grade, pins:[]}
 const keys = { gas: 0, brake: 0, left: 0, right: 0 };
+const TRICK = { T: .9, LG: 4, KD: 4, VOLT: 1.9, REV: .4, TURN: .28 }; // диби, вольт, задній хід, розворот (як в Elasto Mania)
 let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
 function reset() {
@@ -230,6 +231,7 @@ function reset() {
       { x: st.x + 1.05, y: st.y + WR, px: st.x + 1.05, py: st.y + WR, s: 0, a: 0 },
       { x: st.x + .35, y: st.y + 2.6, px: st.x + .35, py: st.y + 2.6 }],
     got: T.B.shapes.map(() => false), hist: [],
+    dir: 1, ry: 0, cam: 4, slope: 0, turn: null, volt: 0, pa: 0, spinA: 0, airT: 0, wh: 0, whShown: false,
   };
   S.L = [dist(S.pts[0], S.pts[1]), dist(S.pts[0], S.pts[2]), dist(S.pts[1], S.pts[2])];
   T.shapeMeshes.forEach((m) => m.visible = true);
@@ -244,24 +246,44 @@ function closest(px, py, s) {
 }
 const bug = (id) => RUN && RUN.bugs.has(id);
 function step() {
-  const [r, f, h] = S.pts, F = S.F;
-  if (keys.gas || (keys.brake && bug("brake"))) r.s = Math.min(F.max, r.s + F.acc * DT);
-  else if (keys.brake) { r.s *= 1 - 10 * DT; f.s *= 1 - 10 * DT }
+  const [r, f, h] = S.pts, F = S.F, dir = S.dir, D = dir > 0 ? r : f;
+  const bl = dist(r, f) || 1, ux = (f.x - r.x) / bl, uy = (f.y - r.y) / bl, ang = Math.atan2(uy, ux);
+  const vAlong = dir * ((r.x - r.px + f.x - f.px) * ux + (r.y - r.py + f.y - f.py) * uy) / 2 / DT;
+  if (!keys.brake) S.rev = false;
+  if (keys.gas || (keys.brake && bug("brake"))) D.s = dir * Math.min(F.max, dir * D.s + F.acc * DT);
+  else if (keys.brake) {
+    if (!S.rev && !S.air && Math.abs(vAlong) < .8) S.rev = true; // спершу зупинись, потім назад
+    if (!S.rev || S.air) { r.s *= 1 - 10 * DT; f.s *= 1 - 10 * DT }
+    else D.s = dir * Math.max(-F.max * TRICK.REV, Math.min(0, dir * D.s) - F.acc * .5 * DT); // задній хід
+  }
+  if (S.turn) { // розворот: вершник переходить на інший бік
+    const k = Math.min(1, (S.turn.t += DT / TRICK.TURN)), e = k * k * (3 - 2 * k);
+    S.L[1] = S.turn.a + (S.turn.b - S.turn.a) * e; S.L[2] = S.turn.b + (S.turn.a - S.turn.b) * e; if (k >= 1) S.turn = null;
+  }
   let lean = (keys.left ? 1 : 0) - (keys.right ? 1 : 0); if (bug("lean")) lean = -lean;
+  const om = (((ang - S.pa + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) / DT; S.pa = ang;
+  let tq = lean * F.lean;
+  if (lean && !S.air && lean * dir > 0) { // диби на місці: нахил назад тримає рівновагу
+    const rel = lean * (ang - S.slope);
+    tq = lean * F.lean * TRICK.LG * Math.max(-.8, Math.min(1, (TRICK.T - rel) / TRICK.T)) - TRICK.KD * om;
+  }
   const cx = (r.x + f.x + h.x) / 3, cy = (r.y + f.y + h.y) / 3;
-  const g = bug("grav") && cx > T.B.len / 2 ? 9 : 20;
+  const g = bug("grav") && cx > T.B.len / 2 ? 9 : 20, vw = S.volt * TRICK.VOLT * F.lean / 7 * DT; S.volt = 0;
   for (const p of S.pts) {
     let vx = p.x - p.px, vy = p.y - p.py;
-    if (lean) { vx += -(p.y - cy) * lean * F.lean * DT * DT; vy += (p.x - cx) * lean * F.lean * DT * DT }
+    if (tq) { vx += -(p.y - cy) * tq * DT * DT; vy += (p.x - cx) * tq * DT * DT }
+    if (vw) { vx += -(p.y - cy) * vw; vy += (p.x - cx) * vw } // вольт: різкий поштовх
     vx *= .9995; vy *= .9995;
     p.px = p.x; p.py = p.y; p.x += vx; p.y += vy - g * DT * DT;
   }
-  let touch = false;
+  let tr = false, tf = false;
   for (let it = 0; it < 4; it++) {
     con(r, f, S.L[0]); con(r, h, S.L[1]); con(f, h, S.L[2]);
-    for (const w of [r, f]) touch = collideWheel(w, F.grip) || touch;
+    tr = collideWheel(r, F.grip) || tr; tf = collideWheel(f, F.grip) || tf;
   }
-  S.air = !touch;
+  const wasAir = S.air; S.air = !(tr || tf);
+  if (!S.air) { const w = tr && tf ? null : tr ? r : f; S.slope = w ? Math.atan2(-w.nx, w.ny) : ang }
+  tricks(wasAir, dir > 0 ? tr : tf, dir > 0 ? tf : tr, om);
   for (const s of near(h.x)) { const [qx, qy] = closest(h.x, h.y, s); if ((h.x - qx) ** 2 + (h.y - qy) ** 2 < HR * HR) return crash("Вершник торкнувся траси головою.", h) }
   if (h.y < T.B.minY - 5 || r.y < T.B.minY - 5) return crash("Падіння в яму! Спробуй розігнатися сильніше.", r);
   const ws = bug("wheel") ? -1 : 1; for (const w of [r, f]) w.a -= ws * w.s * DT / WR;
@@ -280,13 +302,22 @@ function step() {
     if (!S.warned) { S.warned = true; flash(RUN.mode === "bug" ? "Спершу збери всі фігури!" : "Фініш закрито: спершу злови всіх багів 🐞") }
   } else S.warned = false;
 }
+function tricks(wasAir, back, front, om) { // сальто і диби: похвала після трюку
+  if (S.air) { S.airT += DT; S.spinA += om * DT; S.wh = 0; return }
+  if (wasAir && S.airT > .3) { const n = Math.floor((Math.abs(S.spinA) + .5) / (2 * Math.PI)); if (n && RUN.mode !== "bug") { flash(n > 1 ? `🌀 Сальто ×${n}!` : "🌀 Сальто!"); Music.sfx("catch") } }
+  S.airT = 0; S.spinA = 0;
+  if (back && !front) { if ((S.wh += DT) > 1.2 && !S.whShown && RUN.mode !== "bug") { S.whShown = true; flash("🐎 Диби!") } }
+  else if (back && front) { S.wh = 0; S.whShown = false }
+}
+function doTurn() { if (!S || S.over || S.turn) return; S.dir = -S.dir; S.rev = false; S.turn = { t: 0, a: S.L[1], b: S.L[2] }; startMove() }
+function doVolt(k) { if (S && !S.over) S.volt += k === "left" ? 1 : -1 }
 function con(a, b, L) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, k = (d - L) / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k }
 function collideWheel(w, grip) {
   let hit = false;
   for (const s of near(w.x)) {
     const [qx, qy] = closest(w.x, w.y, s), dx = w.x - qx, dy = w.y - qy, d2 = dx * dx + dy * dy;
     if (d2 >= WR * WR) continue; hit = true;
-    const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d, pen = WR - d;
+    const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d, pen = WR - d; w.nx = nx; w.ny = ny;
     w.x += nx * pen; w.y += ny * pen;
     let vx = (w.x - w.px) / DT, vy = (w.y - w.py) / DT;
     const vn = vx * nx + vy * ny; if (vn < 0) { vx -= nx * vn; vy -= ny * vn }
@@ -554,8 +585,9 @@ $("#report").onclick = () => openReport();
 const KM = { ArrowUp: "gas", KeyW: "gas", ArrowDown: "brake", KeyS: "brake", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
 addEventListener("keydown", (e) => {
   if (mode !== "game" || /INPUT|TEXTAREA/.test(e.target.tagName) || document.querySelector(".ov")) return;
-  if (KM[e.code]) { e.preventDefault(); if (!S.over) { keys[KM[e.code]] = 1; startMove() } }
+  if (KM[e.code]) { e.preventDefault(); if (!S.over) { const k = KM[e.code]; if (!e.repeat && !keys[k] && (k === "left" || k === "right")) doVolt(k); keys[k] = 1; startMove() } }
   if (e.code === "KeyR" || (e.code === "Space" && S.over)) { e.preventDefault(); reset() }
+  else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) doTurn() }
   if (e.code === "KeyB" && RUN.mode === "bug") catchBug();
   if (e.code === "Escape") $("#toMaps").click();
 });
@@ -563,7 +595,8 @@ addEventListener("keyup", (e) => { if (KM[e.code]) keys[KM[e.code]] = 0 });
 addEventListener("blur", keysOff);
 $$(".tb").forEach((b) => {
   const k = b.dataset.k;
-  const on = (e) => { e.preventDefault(); if (S.over) return; keys[k] = 1; b.classList.add("on"); startMove() };
+  if (k === "turn") { b.addEventListener("pointerdown", (e) => { e.preventDefault(); doTurn() }); b.addEventListener("contextmenu", (e) => e.preventDefault()); return }
+  const on = (e) => { e.preventDefault(); if (S.over) return; if ((k === "left" || k === "right") && !keys[k]) doVolt(k); keys[k] = 1; b.classList.add("on"); startMove() };
   const off = (e) => { e.preventDefault(); keys[k] = 0; b.classList.remove("on") };
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -762,20 +795,22 @@ function frame(now) {
   if (S.paused && !document.querySelector(".ov")) S.paused = false;
   if (S.run && !S.over && !S.paused && !window.__frHold) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
   const [r, f] = S.pts, cx = (r.x + f.x) / 2, cy = (r.y + f.y) / 2, ang = Math.atan2(f.y - r.y, f.x - r.x);
-  gameRider.position.set(cx, cy, 0); gameRider.rotation.z = ang;
-  gameRider.userData.wheels[0].rotation.z = r.a; gameRider.userData.wheels[1].rotation.z = f.a;
-  gameRider.userData.body.rotation.z = ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * .12;
+  S.ry += ((S.dir > 0 ? 0 : Math.PI) - S.ry) * Math.min(1, dt * 12); S.cam += (4 * S.dir - S.cam) * Math.min(1, dt * 2);
+  const turned = S.ry > Math.PI / 2, wk = gameRider.userData.wheels;
+  gameRider.position.set(cx, cy, 0); gameRider.rotation.set(0, S.ry, ang, "ZYX");
+  wk[0].rotation.z = turned ? -f.a : r.a; wk[1].rotation.z = turned ? -r.a : f.a;
+  gameRider.userData.body.rotation.z = ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * .12 * (turned ? -1 : 1);
   if (ghost && ghostData && S.run) { const i = Math.min(Math.floor(S.t * 30), ghostData.length / 3 - 1) * 3; ghost.position.set(ghostData[i], ghostData[i + 1], -.9); ghost.rotation.z = ghostData[i + 2] }
   S.hist.unshift([r.x, r.y]); S.hist.length = Math.min(S.hist.length, 40);
   trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], 0); m.visible = S.run });
   T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } m.position.y = T.B.shapes[i].y + Math.sin(now / 400 + i) * .15 });
   moveSnow(dt, cx, cy, bug("snow"));
   const portrait = gcam.aspect < 1, dz = portrait ? 30 : 21;
-  v3.set(cx + 4, cy + (portrait ? 6 : 4.5), dz);
+  v3.set(cx + S.cam, cy + (portrait ? 6 : 4.5), dz);
   if (camSnap) { gcam.position.copy(v3); camSnap = false }
   else if (bug("cam")) { gcam.position.lerp(v3, Math.min(1, dt * .7)); gcam.position.x += (Math.random() - .5) * .25 }
   else gcam.position.lerp(v3, Math.min(1, dt * 4));
-  gcam.lookAt(gcam.position.x - 1, gcam.position.y - 3.2, 0);
+  gcam.lookAt(gcam.position.x - S.cam / 4, gcam.position.y - 3.2, 0);
   sun.position.set(cx - 12, 20, 14); sun.target.position.set(cx, 0, 0);
   if (S.run && !S.over) hud();
   R.setClearColor(0x000000, 1); R.render(game, gcam);
@@ -802,4 +837,4 @@ loadSticker().then(() => {
   else go("home");
   requestAnimationFrame(frame);
 });
-window.FR = { Music, get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), startRun, startBug, MAPS, go, P, openReport };
+window.FR = { Music, get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), doTurn, doVolt, startRun, startBug, MAPS, go, P, openReport };

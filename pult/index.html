@@ -300,7 +300,7 @@ if(P&&P.code)resume(0);hwOpen();
 </script>
 <script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=2" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
-setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q").then(q=>{const n=Object.keys(q||{}).length;if(n){const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
+setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q?shallow=true").then(q=>{const n=Object.keys(q||{}).length;if(n){document.getElementById("galQ").href="/galereia/#perevirka";const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
 </script>
 <script src="/site/tour.js?v=1" defer></script>
 <script>

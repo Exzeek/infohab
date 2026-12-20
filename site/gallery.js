@@ -44,7 +44,7 @@ function send(o){return need().then(function(L){return Promise.all([shrink(o.img
   var data=o.data==null?null:(typeof o.data==="string"?o.data:JSON.stringify(o.data));
   if(im[0].length>700000||(data&&data.length>900000)){var e=new Error("big");e.big=1;throw e}
   return L.token().then(function(a){var rec={env:o.env,en:o.envName||"",t:o.title,by:o.by,cls:o.cls,img:im[0],th:im[1],uid:a.uid,ts:{".sv":"timestamp"}};if(data)rec.data=data;if(o.w&&o.h){rec.w=o.w;rec.h=o.h}
-    return L.api("gal/q","POST",rec)}).then(function(r){var mine=ls("gal-mine")||[];mine.unshift({id:r.name,t:o.title,env:o.env,at:Date.now()});ls("gal-mine",mine.slice(0,30));return r.name})})})}
+    return L.api("gal/q","POST",rec)}).then(function(r){L.api("gal/c/"+r.name,"PUT",true).catch(function(){});/* позначка «нова робота» без вмісту: лічильник і сповіщення вчителю */var mine=ls("gal-mine")||[];mine.unshift({id:r.name,t:o.title,env:o.env,at:Date.now()});ls("gal-mine",mine.slice(0,30));return r.name})})})}
 /* кнопка: GAL.button(контейнер, ()=>({env,envName,title,img,data})) */
 function button(where,get,label){var b=document.createElement("button");b.type="button";b.className=(where&&where.dataset&&where.dataset.galCls)||"tb";b.textContent=label||"🖼 У галерею";b.title="Показати роботу всім у галереї сайту";
   b.onclick=function(){Promise.resolve(get()).then(function(o){if(!o)return;dialog(o)})};if(where)where.appendChild(b);return b}

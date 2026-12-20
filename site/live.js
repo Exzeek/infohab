@@ -20,7 +20,8 @@ function token(){
 function signup(){return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'})
   .then(function(r){if(!r.ok)throw new Error("auth "+r.status);return r.json()}).then(function(j){return{t:j.idToken,rt:j.refreshToken,uid:j.localId,exp:Date.now()+(+j.expiresIn)*1000}})}
 function api(path,method,body){return token().then(function(a){
-  return fetch(DB+path+".json?auth="+a.t,{method:method||"GET",body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){
+  var i=path.indexOf("?");/* «шлях?shallow=true» — параметри запиту */
+  return fetch((i<0?DB+path+".json?auth=":DB+path.slice(0,i)+".json"+path.slice(i)+"&auth=")+a.t,{method:method||"GET",body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){
     if(!r.ok){var e=new Error("db "+r.status);e.status=r.status;throw e}return r.json()})})}
 function stream(path,cb){var es=null,stop=false;
   function open(){token().then(function(a){if(stop)return;es=new EventSource(DB+path+".json?auth="+a.t);

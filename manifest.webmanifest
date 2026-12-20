@@ -16,6 +16,7 @@
   "shortcuts": [
     {"name": "Бібліотека інтерактивів", "short_name": "Бібліотека", "url": "/vse/"},
     {"name": "Конструктор уроку", "short_name": "Конструктор", "url": "/konstruktor/"},
-    {"name": "Мій прогрес", "short_name": "Прогрес", "url": "/progres/"}
+    {"name": "Мій прогрес", "short_name": "Прогрес", "url": "/progres/"},
+    {"name": "Перевірка робіт учнів у галереї", "short_name": "Перевірка", "url": "/galereia/#perevirka"}
   ]
 }

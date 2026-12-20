@@ -516,7 +516,7 @@ function soundDlg(onPick,curId,forSay){ac();let mr=null,stream=null,chunks=[],tm
  <div class="row"><label class="note">Назва <input type="text" id="sName" maxlength="18" value="${forSay?"Мій голос":"Мій звук"} ${(D.sounds||[]).length+1}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><button class="tb" id="sPlay">▶ Послухати</button><button class="tb play" id="sSave">💾 Зберегти${onPick?" й обрати":""}</button></div></div>
  ${curId&&forSay?`<button class="tb" id="sOff" style="align-self:flex-start">🚫 Прибрати голос з репліки</button>`:""}
  <h3 style="margin:4px 0 0;font:800 15px var(--f-body)">📼 Мої записи (${(D.sounds||[]).length}/8)</h3><div id="sList" style="display:grid;gap:6px">${list()}</div><button class="tb" id="sSkr" style="align-self:flex-start">📥 Звук зі скрині</button>`,b=>{
-  const stopRec=()=>{clearInterval(timer);if(mr&&mr.state!=="inactive")mr.stop();$("#sRec").textContent="⏺ Записати ще раз";$("#sRec").classList.remove("on")};
+  const stopRec=()=>{clearInterval(timer);if(mr&&mr.state!=="inactive")mr.stop();if(!$("#sRec"))return;$("#sRec").textContent="⏺ Записати ще раз";$("#sRec").classList.remove("on")};
   const bind=()=>{b.querySelectorAll("[data-pl]").forEach(x=>x.onclick=()=>playUser(+x.dataset.pl));
    b.querySelectorAll("[data-use]").forEach(x=>x.onclick=()=>{onPick(+x.dataset.use);closeDlg()});
    b.querySelectorAll("[data-sk]").forEach(x=>x.onclick=async()=>{const sd=sndOf(+x.dataset.sk);if(!sd)return;if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}const bl=await (await fetch(sd.data)).blob();const ext="."+(((bl.type||"").match(/audio\/(\w+)/)||[0,"webm"])[1]).replace("mpeg","mp3").replace("x-wav","wav");SKR.putFileDialog({kind:"sound",file:bl,name:sd.name,ext,from:"multstudiia",open:"multstudiia"})});
@@ -532,13 +532,13 @@ function soundDlg(onPick,curId,forSay){ac();let mr=null,stream=null,chunks=[],tm
    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){KIT.toast("Мікрофон не дозволено 🎙 — дозволь у браузері");return}
    const mt=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
    chunks=[];mr=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:40000}:{});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-   mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const bl=new Blob(chunks,{type:mr.mimeType||mt||"audio/webm"});
+   mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(!$("#sNew"))return;const bl=new Blob(chunks,{type:mr.mimeType||mt||"audio/webm"});
     tmp=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)});
     try{tmpBuf=await AC.decodeAudioData(await bl.arrayBuffer())}catch(e){tmpBuf=null}
     if(!tmpBuf||tmpBuf.duration<.25){KIT.toast("Запис надто короткий — спробуй ще");return}
     $("#sNew").hidden=false;fxPlay(tmpBuf,fx)};
    mr.start();t0=performance.now();$("#sRec").textContent="⏹ Стоп";$("#sRec").classList.add("on");
-   timer=setInterval(()=>{const e=(performance.now()-t0)/1000;$("#sBar").style.width=Math.min(100,e/5*100)+"%";$("#sT").textContent=e.toFixed(1)+" с";if(e>=5)stopRec()},100)};
+   timer=setInterval(()=>{const e=(performance.now()-t0)/1000;if(!$("#sBar")){clearInterval(timer);if(mr&&mr.state!=="inactive")mr.stop();return}$("#sBar").style.width=Math.min(100,e/5*100)+"%";$("#sT").textContent=e.toFixed(1)+" с";if(e>=5)stopRec()},100)};
   b.querySelectorAll("[data-fx]").forEach(x=>x.onclick=()=>{fx=x.dataset.fx;b.querySelectorAll("[data-fx]").forEach(z=>z.setAttribute("aria-pressed",z===x));if(tmpBuf)fxPlay(tmpBuf,fx)});
   $("#sPlay").onclick=()=>{if(tmpBuf)fxPlay(tmpBuf,fx)};
   $("#sSave").onclick=()=>{if(!tmp)return;touch();D.sounds=D.sounds||[];const id=D.nid++;D.sounds.push({id,name:($("#sName").value||"").trim().slice(0,18)||"Мій звук",data:tmp,fx,dur:+tmpBuf.duration.toFixed(2)});L.ownSound=1;if(forSay)L.voiceLine=1;save();chk();KIT.toast("🎙 Збережено!");if(onPick){onPick(id);closeDlg()}else{$("#sNew").hidden=true;tmp=tmpBuf=null;$("#sList").innerHTML=list();bind()}}},()=>{clearInterval(timer);if(mr&&mr.state==="recording"){mr.onstop=null;mr.stop();stream&&stream.getTracks().forEach(t=>t.stop())}})}

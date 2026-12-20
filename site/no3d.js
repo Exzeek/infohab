@@ -14,7 +14,7 @@
 if(window.IH3D)return;
 var me=document.currentScript||{},D=(me.dataset||{});
 var MODE=D.mode||"block",WHAT=D.what||"працювати тут",ALT=D.alt||"",ALTT=D.altT||"";
-var TEST=(location.search.match(/[?&]no3d=([a-z]+)/)||[])[1]; /* ?no3d=1 — показати картку для перевірки */
+var TEST=(location.search.match(/[?&]no3d=([^&#]+)/)||[])[1]; /* ?no3d=1 — показати картку для перевірки */
 function probe(){if(TEST)return false;try{var c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl")||c.getContext("experimental-webgl");
   if(!g)return false;var x=g.getExtension&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext();return true}catch(e){return false}}
 var OK=probe(),shown=false;

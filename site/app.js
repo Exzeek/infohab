@@ -31,7 +31,7 @@
   "@media (max-width:420px){#uBar input{width:52px}#uBar button{padding:7px 8px}}"+
   "html[data-theme=dark] .ub-l{color:#eef0f5}html[data-theme=dark] .ub-l span{color:#f783ac}html[data-theme=dark] #uBar{background:#14161e;border-color:#2c3040}html[data-theme=dark] #uBar .ub-b{color:#c3c8d6}html[data-theme=dark] #uBar .ub-b:hover{background:#232634;color:#fff}html[data-theme=dark] #uBar input{background:#14161e;color:#eef0f5;border-color:#2c3040}"+
   "@media (prefers-color-scheme:dark){html:not([data-theme=light]) .ub-l{color:#eef0f5}html:not([data-theme=light]) .ub-l span{color:#f783ac}html:not([data-theme=light]) #uBar{background:#14161e;border-color:#2c3040}html:not([data-theme=light]) #uBar .ub-b{color:#c3c8d6}html:not([data-theme=light]) #uBar .ub-b:hover{background:#232634;color:#fff}html:not([data-theme=light]) #uBar input{background:#14161e;color:#eef0f5;border-color:#2c3040}}"+
-  "@media print{#uBar,.ub-l{display:none!important}}html.kbd-open #uBar{display:none}";
+  "@media print{#uBar,.ub-l{display:none!important}}html.kbd-open #uBar{display:none}"+"#uBar .ub-c{flex:none;border:1px dashed #c2255c;background:transparent;color:#c2255c;border-radius:999px;padding:6px 10px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#uBar .ub-c:hover{background:#c2255c14}"+"html[data-theme=dark] #uBar .ub-c{color:#f783ac;border-color:#f783ac}@media (prefers-color-scheme:dark){html:not([data-theme=light]) #uBar .ub-c{color:#f783ac;border-color:#f783ac}}"+"@media (max-width:420px){#uBar .ub-c .ub-cl{display:none}}"+"@media (max-width:560px){html.ub-on .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-on .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}";
  var logo=function(){var a=document.createElement("a");a.className="ub-l";a.href="/";a.title="urokinfo — на головну";a.setAttribute("aria-label","urokinfo, на головну");a.innerHTML="urok<span>info</span>";return a};
  var put=function(kt){if(kt.querySelector(".ub-l"))return;if(!st.parentNode)document.head.appendChild(st);kt.insertBefore(logo(),kt.firstChild)};
  var kt=document.querySelector(".k-top");
@@ -54,7 +54,13 @@
   if(c.length===5){location.href="/klas/?c="+c;return}
   var go=function(){if(C[c])location.href=C[c];else say("Код "+c+" не знайдено")};
   if(C)go();else fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;go()}).catch(function(){location.href="/"+c+"/"})};
- document.body.insertBefore(b,document.body.firstChild);return true};
+ document.body.insertBefore(b,document.body.firstChild);document.documentElement.classList.add("ub-on");
+ /* коротка адреса уроку: «код 501» → копіює urokinfo.com.ua/501 (довгі /a/… адреси лишаються робочими) */
+ fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;var me=p.replace(/index\.html$/,""),k=null;for(var c in j){if(j[c]===me&&(!k||c.length<k.length))k=c}
+  if(!k)return;var u="urokinfo.com.ua/"+k,cb=document.createElement("button");cb.type="button";cb.className="ub-c";cb.title="Коротка адреса: "+u+" (натисни, щоб скопіювати)";cb.setAttribute("aria-label","Код уроку "+k+", коротка адреса "+u+". Скопіювати");
+  cb.innerHTML='<span class="ub-cl">код </span>'+k;cb.onclick=function(){var t="https://"+u+"/",ok=function(){say("Скопійовано: "+u)},no=function(){say(u)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,no);else no()};
+  row.insertBefore(cb,row.querySelector(".sp"))}).catch(function(){});
+ return true};
  window.__ihBar=f;
  /* старий запасний шлях (🏠) працює, лише якщо смужку поставити не вийшло */
 })();

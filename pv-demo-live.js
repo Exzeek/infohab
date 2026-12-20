@@ -17,6 +17,6 @@ function api(path,m,b){const [p,q]=path.split("?");m=m||"GET";
 window.LIVE={api,token:()=>Promise.resolve({uid:"demo-teacher",t:"demo"}),me:()=>null,stream:()=>({close(){}}),join(){},leave(){},report(){},meta(){},send(){}};
 window.__DEMO=DB;
 /* пробна копія: сховати банер «скопійовано» (його немає на сайті); ?dark — темна тема для знімків */
-const st=document.createElement("style");st.textContent=".ihp,#ihpT{display:none!important}"+(/dark=1/.test(location.search)?":root{--bg:#10121a!important;--s:#1b1e28!important;--ink:#eef0f5!important;--mut:#a3a9b8!important;--line:#2c3040!important;--acc:#9775fa!important;--pink:#f06595!important;--ok:#51cf66!important;--bad:#ff6b6b!important;color-scheme:dark}":"");
+const st=document.createElement("style");st.textContent="#ugd{display:none!important}"+(/dark=1/.test(location.search)?":root{--bg:#10121a!important;--s:#1b1e28!important;--ink:#eef0f5!important;--mut:#a3a9b8!important;--line:#2c3040!important;--acc:#9775fa!important;--pink:#f06595!important;--ok:#51cf66!important;--bad:#ff6b6b!important;color-scheme:dark}":"");
 document.head.appendChild(st);
 })();

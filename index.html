@@ -324,6 +324,31 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 :root[data-theme="dark"] :is(.ovc button.pri,.codebox button,.tdp){color:#11141b}:root[data-theme="dark"] .shc b{color:color-mix(in srgb,var(--c) 60%,#fff)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--c10:#6741d9}@media (prefers-color-scheme:dark){:root{--c10:#b197fc}}:root[data-theme="dark"]{--c10:#b197fc}
+/* Головна 20.12.2026: два входи першими — «Я учень» з кодом і «Я вчитель» */
+@media (max-width:560px){.brand h1{font-size:27px}.brand p{font-size:15px;margin-top:6px;line-height:1.45}}
+.doors{gap:16px;margin-top:16px}
+.doors .codebox,.doors .tdoor{--dc:var(--accent);position:relative;background:var(--surface);border:2px solid var(--ink);border-radius:24px;box-shadow:inset 0 8px 0 var(--dc),0 5px 0 var(--ink);padding:22px 18px 18px;gap:12px}
+.doors .tdoor{--dc:#c2255c}
+.doors .codebox::after,.doors .tdoor::after{content:"";position:absolute;right:12px;top:16px;width:140px;height:96px;background:radial-gradient(var(--dc) 1.7px,transparent 2.1px) 0 0/14px 14px;opacity:.28;-webkit-mask:linear-gradient(215deg,#000,transparent 72%);mask:linear-gradient(215deg,#000,transparent 72%);pointer-events:none}
+.doors .codebox>*,.doors .tdoor>*{position:relative;z-index:1}
+.doors .codebox label,.doors .tdh{display:flex;align-items:flex-start;gap:12px;font:inherit}
+.doors .dic{flex:0 0 52px;height:52px;display:grid;place-items:center;font-size:28px;line-height:1;border-radius:16px;background:color-mix(in srgb,var(--dc) 16%,var(--surface));border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);transform:rotate(-4deg)}
+.doors .tdoor .dic{transform:rotate(4deg)}
+.doors .dtt{flex:1;min-width:0;font:800 24px/1.15 var(--f-display);color:var(--ink)}
+.doors .dtt>b{font:inherit;color:inherit}
+.doors .dtt small{display:block;margin-top:5px;font:600 15px/1.4 var(--f-body);color:var(--muted)}
+.doors .dtt small b{color:var(--ink)}
+.doors .codebox form{gap:10px}
+.doors .codebox input{border:2px solid var(--ink);background:var(--bg);border-radius:16px;font-size:36px;padding:12px}
+.doors .codebox input:focus{border-color:var(--dc);box-shadow:0 0 0 4px color-mix(in srgb,var(--dc) 30%,transparent)}
+.doors .codebox form button{background:var(--dc);color:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font:900 19px var(--f-body)}
+.doors .codebox form button:active,.doors .tdb .tdp:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.doors .tdb .tdp{background:var(--dc);border-color:var(--ink);color:#fff;box-shadow:0 4px 0 var(--ink)}
+.doors .bugd{border-radius:16px}
+:root[data-theme="dark"] .doors .tdoor{--dc:#f06595}:root[data-theme="dark"] .doors .codebox form button,:root[data-theme="dark"] .doors .tdb .tdp{color:#11141b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .doors .tdoor{--dc:#f06595}:root:not([data-theme="light"]) .doors .codebox form button,:root:not([data-theme="light"]) .doors .tdb .tdp{color:#11141b}}
+@media (max-width:560px){.doors{gap:14px;margin-top:12px}.doors .codebox,.doors .tdoor{padding:18px 14px 14px;border-radius:20px}.doors .dic{flex-basis:44px;height:44px;font-size:24px;border-radius:13px}.doors .dtt{font-size:21px}.doors .dtt small{font-size:14px}.doors .codebox input{font-size:30px;padding:10px}.doors .codebox form button{padding:0 18px;font-size:17px}}
+.trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:12px 2px 0}.trust .perks,.trust .hstat{margin:0}
 </style>
 
 <!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…"><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
@@ -331,12 +356,36 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <header>
     <div class="brand">
       <h1>Інтерактивні уроки <span>інформатики</span></h1>
-      <p id="lead">Учні не просто клацають тести, а <b>роблять руками</b>: таблиці, папки, пошта, презентації, Python і дизайн — у безпечних тренажерах просто в браузері. 2–11 клас, за програмою НУШ і не тільки.</p>
-      <ul class="perks" aria-label="Переваги"><li>🆓 Безкоштовно, без реєстрації</li><li>📲 Встановлюється на телефон чи ПК</li><li>📴 Працює без інтернету</li><li>📡 Пульт уроку: прогрес класу наживо</li><li>⏱ Готові уроки на 45 хв</li><li>🗓 КТП під вашу програму</li></ul>
-      <p class="hstat" id="hstat"><a href="vse/?t=ex">📘 <b>196</b>уроків і вправ</a><a href="vse/?t=game">🎮 <b>213</b>ігор</a><a href="vse/?t=env">🧪 <b>94</b>середовищ і наборів</a><a href="vse/?t=proj">🛠️ <b>56</b>проєктів</a><a href="vse/?t=slides&amp;w=t">🖥️ <b>264</b>презентацій</a></p><p class="htot" id="htot">Разом 929 карток · 1028 матеріалів · 551 код. В одній картці буває кілька матеріалів, наприклад урок і презентація.</p>
+      <p id="lead">Учні не просто клацають тести, а <b>роблять руками</b>: таблиці, пошта, Python, дизайн і 3D просто в браузері. 2–11 клас, за програмою НУШ.</p>
     </div>
     
   </header>
+
+
+  <div class="doors">
+  <div class="codebox" role="search">
+      <label for="codeIn"><span class="dic" aria-hidden="true">🎒</span><span class="dtt">Я учень<small><b>Введи код, який дав учитель.</b> 3 цифри — урок, 4 — гра чи середовище, 5 — живий урок. <a href="kody/">Усі коди</a></small></span></label>
+      <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
+      <div class="msg" id="codeMsg" role="status"></div>
+      <div class="siteurl"><img src="/site/qr-site.svg" alt="QR-код сайту urokinfo.com.ua" width="84" height="84"><p>На телефоні відкрий<br><b>urokinfo.com.ua</b><br><span>і введи код — або скануй QR</span></p></div>
+      <a class="bugd" href="/bah-dnia/"><span aria-hidden="true">🐞</span><span><b>Баг дня</b><small>Нова помилка в коді щодня — знайди й виправ, +30 XP</small></span><em aria-hidden="true">→</em></a>
+    </div>
+    <div class="tdoor" aria-label="Для вчителя">
+      <div class="tdh"><span class="dic" aria-hidden="true">🧑‍🏫</span><span class="dtt"><b>Я вчитель</b><small>Готовий урок до кожної теми — відкрили й провели. Учні входять за кодом, ви бачите прогрес наживо.</small></span></div>
+      <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
+      <div class="tdb">
+        <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
+        <a href="/pult/">📡 Пульт уроку</a>
+        <a class="tdq" href="/zhurnal/">📒 Журнал</a>
+        <a class="tdq" href="/pult/#hw">📚 Домашнє</a>
+        <a class="tdq" href="/galereia/">🖼️ Галерея</a>
+        <button type="button" id="tdAll">Усі інструменти</button>
+      </div>
+    </div>
+  </div>
+  <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
+  <div class="trust"><ul class="perks" aria-label="Переваги"><li>🆓 Безкоштовно, без реєстрації</li><li>📲 Встановлюється на телефон чи ПК</li><li>📴 Працює без інтернету</li><li>📡 Пульт уроку: прогрес класу наживо</li><li>⏱ Готові уроки на 45 хв</li><li>🗓 КТП під вашу програму</li></ul>
+      <p class="hstat" id="hstat"><a href="vse/?t=ex">📘 <b>196</b>уроків і вправ</a><a href="vse/?t=game">🎮 <b>213</b>ігор</a><a href="vse/?t=env">🧪 <b>94</b>середовищ і наборів</a><a href="vse/?t=proj">🛠️ <b>56</b>проєктів</a><a href="vse/?t=slides&amp;w=t">🖥️ <b>264</b>презентацій</a></p><p class="htot" id="htot">Разом 929 карток · 1028 матеріалів · 551 код. В одній картці буває кілька матеріалів, наприклад урок і презентація.</p></div>
   <section class="nov" id="nov" aria-roledescription="карусель" aria-labelledby="novH">
     <a class="nvv" id="nvV" href="/fririder/" tabindex="-1" aria-hidden="true"><video muted playsinline preload="none" poster="/media/demo/fririder.jpg"></video></a>
     <div class="nvt"><p class="nvk"><span id="novH">✨ Новинки</span><span class="nvn" id="nvN">1 / 6</span></p><ul class="nvl" id="nvL"><li class="nvi" data-v="/media/demo/fririder.mp4" data-p="/media/demo/fririder.jpg" style="--c:#d6336c"><a href="/fririder/"><b>🚲 Фрірайдер NY: Ловець багів</b><span>Новорічний 3D-фрірайд для 4–9 класу: лови багів на 10 трасах, тестуй гру й будуй свої траси.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/roboarena.mp4" data-p="/media/demo/roboarena.jpg" style="--c:#e8590c" hidden><a href="/seredovyshcha/roboarena/"><b>⚔️ РобоАрена 3D</b><span>Навчи робота правилам «ЯКЩО — ТО», а в бою видно, чому він зробив саме цей крок.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/barvynka.mp4" data-p="/media/demo/barvynka.jpg" style="--c:#c2255c" hidden><a href="/barvynka/"><b>🖍️ Барвинка</b><span>Розмальовки й свій малюнок, а з героя — 3D-фігура, яку можна оживити.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/multstudiia.mp4" data-p="/media/demo/multstudiia.jpg" style="--c:#7048e8" hidden><a href="/seredovyshcha/multstudiia/"><b>🎬 МультСтудія 3D</b><span>Намалюй свого героя, склади йому програму й зніми мультик з кількох сцен.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/prostir-3d.mp4" data-p="/media/demo/prostir-3d.jpg" style="--c:#1c7ed6" hidden><a href="/prostir-3d/"><b>🧊 Простір 3D</b><span>Намалюй контур — і він стане 3D-фігурою. Готову модель можна зберегти для 3D-принтера.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/vezha.mp4" data-p="/media/demo/vezha.jpg" style="--c:#6741d9" hidden><a href="/infodvobii/#m=vz"><b>🗼 «Вежа» в Інфо-двобої</b><span>10 поверхів, 10 тем і бос Семестрон на вершині. Поразка не забирає прогрес.</span><i>Спробувати →</i></a></li></ul></div>
@@ -361,30 +410,6 @@ if(calm){v.controls=true;A.removeAttribute("href");A.removeAttribute("aria-hidde
 document.addEventListener("visibilitychange",function(){if(document.hidden){v.pause();clearTimeout(tm)}else{play();next()}});
 if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen){play();next()}else{v.pause();clearTimeout(tm)}}).observe(S);
 go(0)})();</script>
-
-  <div class="doors">
-  <div class="codebox" role="search">
-      <label for="codeIn">🎒 Я учень<small><b>Введи код, який дав учитель.</b> 3 цифри — урок, 4 — гра чи середовище, 5 — живий урок на екрані. <a href="kody/">Усі коди</a></small></label>
-      <form id="codeF" autocomplete="off"><input id="codeIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="827" aria-label="Код"><button type="submit">Перейти</button></form>
-      <div class="msg" id="codeMsg" role="status"></div>
-      <div class="siteurl"><img src="/site/qr-site.svg" alt="QR-код сайту urokinfo.com.ua" width="84" height="84"><p>На телефоні відкрий<br><b>urokinfo.com.ua</b><br><span>і введи код — або скануй QR</span></p></div>
-      <a class="bugd" href="/bah-dnia/"><span aria-hidden="true">🐞</span><span><b>Баг дня</b><small>Нова помилка в коді щодня — знайди й виправ, +30 XP</small></span><em aria-hidden="true">→</em></a>
-    </div>
-    <div class="tdoor" aria-label="Для вчителя">
-      <b class="tdh">🧑‍🏫 Я вчитель</b>
-      <small>Готовий урок до кожної теми — відкрили й провели. Учні входять за кодом, ви бачите прогрес наживо.</small>
-      <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
-      <div class="tdb">
-        <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
-        <a href="/pult/">📡 Пульт уроку</a>
-        <a class="tdq" href="/zhurnal/">📒 Журнал</a>
-        <a class="tdq" href="/pult/#hw">📚 Домашнє</a>
-        <a class="tdq" href="/galereia/">🖼️ Галерея</a>
-        <button type="button" id="tdAll">Усі інструменти</button>
-      </div>
-    </div>
-  </div>
-  <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
   <section class="tpan" id="tpan" hidden aria-label="Інструменти вчителя">
     <a class="tp" href="/pult/"><span>📡</span><b>Пульт уроку</b><small>Учні входять за кодом — бачите прогрес кожного наживо</small></a>
     <a class="tp" href="/konstruktor/"><span>🧩</span><b>Конструктор уроку</b><small>Зберіть заняття з блоків, проведіть на екрані з таймером</small></a>
@@ -1698,7 +1723,7 @@ function render(){
   try{const H=JSON.parse(localStorage.getItem("ui-hist")||"[]").slice(0,4);const sp=$("#span");sp.hidden=!H.length;
     sp.innerHTML=H.length?`<h2>Продовжити, де зупинився</h2><ul>${H.map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a></li>`).join("")}</ul>`:""}catch(e){}
   $("#lead").innerHTML=st.mode==="s"
-    ?"Учні не просто клацають тести, а <b>роблять руками</b>: таблиці, папки, пошта, презентації, Python і дизайн — у безпечних тренажерах просто в браузері. 2–11 клас, за програмою НУШ і не тільки."
+    ?"Учні не просто клацають тести, а <b>роблять руками</b>: таблиці, пошта, Python, дизайн і 3D просто в браузері. 2–11 клас, за програмою НУШ."
     :"Режим вчителя: до кожної теми додано презентацію, конспекти, ігри на великий екран і попередні версії уроків.";
   renderTabs();
   if(st.k==="arch") $("#lead").textContent="Архів: попередні версії уроків для порівняння й повторного використання. Учні цієї вкладки не бачать.";

@@ -367,6 +367,7 @@ function win() {
     if (before < 3 && golds() >= 3) html += "<br>👑 Відкрито шолом «Корона»!";
     const nx = MAPS[RUN.mapIdx + 1]; if (nx && !m.done) html += `<br>🔓 Відкрито трасу ${RUN.mapIdx + 2}: «${esc(nx.n)}»`;
     m.done = 1; save(); RUN.next = nx ? RUN.mapIdx + 1 : null;
+    if (window.TROF && MAPS.every((d) => P.maps[d.id] && P.maps[d.id].done)) setTimeout(() => TROF.award("fririder"), 2500);
     xpN = 5 * md;
     if (window.XP && xpN) { try { const r = XP.gain(`fririder:free:${RUN.def.id}:${md}`, xpN, "fririder"); if (r) html += `<br>⭐ +${xpN} XP` } catch (e) { } }
   } else {

@@ -829,6 +829,7 @@ function vzEnd(w) {
   const V = S.vz, pr = vzProg(), won = w === 0, P = S.p[0], T = V.T;
   pr.miss = V.miss;
   let xp = "";
+  if (won && V.boss && window.TROF) setTimeout(() => TROF.award("dvobii"), 2500);
   if (won) {
     if (V.fl >= pr.f) pr.f = V.fl + 1; delete pr.tries[V.fl];
     if (window.XP) { const amt = V.boss ? 40 : 10, r = XP.gain(`dvobii:vz:${hsh(vzKey())}:${V.boss ? "boss" : V.fl}:${day()}`, amt, "dvobii"); xp = r ? `⭐ +${amt} XP зараховано` : "XP за цей поверх сьогодні вже є" }

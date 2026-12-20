@@ -111,7 +111,7 @@ function boss(done){
 
 function reward(won,st){
   var G=window.G,k=cls(),f=document.getElementById("fin");if(!f||!G)return;css();
-  var id=G.id||location.pathname,icon=G.finIcon||((/\p{Extended_Pictographic}/u.exec((G.finale&&G.finale.title)||"")||[])[0])||"⭐";
+  var id=G.id||location.pathname,icon=G.finIcon||(function(t){try{return(new RegExp("\\p{Extended_Pictographic}","u").exec(t)||[])[0]}catch(e){return""}})((G.finale&&G.finale.title)||"")||"⭐";
   var stars=won?(st&&st.miss===0?3:st&&st.miss<=2?2:1):0,prev=badges(k)[id]||0;
   var b=won?setBadge(k,id,Math.max(prev,stars)):badges(k),n=Object.keys(b).length;
   var r=el("div");r.id="islpRew";

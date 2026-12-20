@@ -14,8 +14,9 @@ if(!LIVE&&!TEST)return;
 window.__errLog=[];
 var sent=0,MAX=3,seen={};
 /* шум, на який учитель нічого не вдіє: розширення браузера, обірвана мережа в школі, сторонні скрипти */
+/* «iabjs:…» (напр. browser_declutter): власні скрипти вбудованого браузера Instagram/Facebook, не наш код */
 /* «Java object is gone» / «Java bridge method»: власний скрипт вбудованого браузера Facebook (Android) кличе свій міст до застосунку, коли той уже закрився; наш код тут ні до чого, сторінку це не ламає */
-var NOISE=/^Script error\.?$|ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|Failed to fetch|NetworkError|Load failed|network error|The operation was aborted|AbortError|Network request failed|gc\.zgo\.at|goatcounter|googletagmanager|Non-Error promise rejection|Java object is gone|Java bridge method/i;
+var NOISE=/^Script error\.?$|ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|Failed to fetch|NetworkError|Load failed|network error|The operation was aborted|AbortError|Network request failed|gc\.zgo\.at|goatcounter|googletagmanager|Non-Error promise rejection|Java object is gone|Java bridge method|iabjs:|browser_declutter/i;
 function clip(s,n){
   return String(s==null?"":s)
     .replace(/(https?:)?\/\/[^\s)'"]+/g,function(u){try{var x=new URL(u,location.href);return x.origin===location.origin?x.pathname:x.host}catch(e){return "url"}})
@@ -44,7 +45,9 @@ function onceToday(fp){
 }
 function send(kind,msg,src,line,col,stack){
   msg=clip(msg,200);
-  if(!msg||NOISE.test(msg)||NOISE.test(String(src||""))||sent>=MAX)return;
+  if(!msg||NOISE.test(msg)||NOISE.test(String(src||""))||NOISE.test(String(stack||""))||sent>=MAX)return;
+  /* 3D не створилось, але no3d.js уже показав учневі картку «Тут не вмикається 3D» з заміною: це не поломка сайту */
+  if(window.IH3D&&/WebGL|webgl|context lost/.test(msg+" "+(stack||"")))return;
   var page=location.pathname.slice(0,120),fp=kind+"|"+msg+"|"+page;
   if(seen[fp])return;seen[fp]=1;
   var st=clip(String(stack||"").split("\n").slice(0,3).join(" | "),200);
@@ -60,7 +63,10 @@ function onErr(e){
   var t=e.target;
   if(t&&t!==window&&t.tagName){ /* файл не завантажився: лише наші скрипти й стилі */
     var u=t.src||t.href||"";
-    if((t.tagName==="SCRIPT"||t.tagName==="LINK")&&u){try{if(new URL(u,location.href).origin===location.origin)send("res","Не завантажився файл "+new URL(u,location.href).pathname,u,0,0,"")}catch(x){}}
+    if((t.tagName==="SCRIPT"||t.tagName==="LINK")&&u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return;
+      /* перепитати файл: якщо сервер віддав його нормально або мережа обірвана (телефон, шкільний Wi‑Fi, сторінку закрили) — це не поломка сайту.
+         Пишемо лише коли сервер справді відповів помилкою (404/500) */
+      fetch(x.href,{cache:"no-store"}).then(function(r){if(!r.ok)send("res","Не завантажився файл "+x.pathname+" ("+r.status+")",u,0,0,"")}).catch(function(){})}catch(e){}}
     return;
   }
   send("js",e.message||(e.error&&e.error.message)||"",e.filename,e.lineno,e.colno,e.error&&e.error.stack);
@@ -76,7 +82,7 @@ var early=window.__eq;window.__eq={length:99,push:function(){}};
 if(early&&early.forEach)early.forEach(function(e){try{e.type==="unhandledrejection"?onRej(e):onErr(e)}catch(x){}});
 /* сторінка відкрилась порожньою (як було з порожніми файлами під час викладення) або середовище стиснуте */
 function emptyCheck(){
-  if(document.hidden)return;
+  if(document.hidden||document.getElementById("ih3d"))return; /* картка «Тут не вмикається 3D» — сторінка не порожня, учень бачить, що робити */
   /* середовище на kit.js не зібралось (kit.js не прийшов або впав): #app так і не отримав клас k-main */
   if(document.querySelector('script[src$="kit.js"]')&&document.getElementById("app")&&!document.querySelector(".k-main"))send("empty","Середовище не запустилося","",0,0,"");
   var km=document.querySelector(".k-main");

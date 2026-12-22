@@ -15,7 +15,7 @@
   '.un button{border:1px solid #c2255c;background:#c2255c;color:#fff;border-radius:0 10px 10px 0;padding:7px 10px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}'+
   '.un .m{position:absolute;right:0;top:110%;background:#1b1e28;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;display:none}.un .m.on{display:block}'+
   '@media (prefers-color-scheme:dark){.un{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
-  '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}';
+  '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh,.un #unInst{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}';
   document.head.appendChild(css);
   var L=[["/","Уроки","Уроки",/^\/($|\d+-klas|10-11-klas|matematyka|chytannia)/],["/vse/?t=game","Ігри","Ігри",/^\/vse\/.*t=game|^\/(ferma|fortetsia|kosmos|rybalka|infobytva|hramaisternia)\//],["/seredovyshcha/","Середовища","Середов.",/^\/seredovyshcha\//],["/vse/","Усі матеріали","Усе",/^\/vse\/(?!.*t=game)/],["/galereia/","Галерея","Галерея",/^\/galereia\//],["/vchyteliu/","Кабінет учителя","Вчителю",/^\/(vchyteliu|kody|konstruktor|start|tyzhden|pult|zhurnal|ktp)\//],["/skrynia/","Мій рюкзак","Рюкзак",/^\/(progres|skrynia)\//]];
   var h=document.createElement("header");h.className="un";
@@ -29,12 +29,12 @@
    '.unb>*{flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:none;color:var(--un-mut,#5c6375);text-decoration:none;font:inherit;cursor:pointer}.unb i{font-style:normal;font-size:21px;line-height:1.15}'+
    '.unb [aria-current],.unb [aria-expanded=true]{background:var(--un-hov,#eef0f6);color:var(--un-ink,#1b1e28);font-weight:800}'+
    '.unm.on{display:block;position:fixed;inset:0;z-index:59;background:#0007}.unm>div{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;padding:16px 14px calc(76px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--un-bg,#fff);display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
-   '.unm a,.unm button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--un-line,#d6d9e3);border-radius:14px;background:none;color:var(--un-ink,#1b1e28);font:700 15px/1.25 Nunito,system-ui,sans-serif;text-align:left;text-decoration:none}.unm .w{grid-column:1/-1;background:#c2255c;border-color:#c2255c;color:#fff;font-weight:800}}'+
+   '.unm a,.unm button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--un-line,#d6d9e3);border-radius:14px;background:none;color:var(--un-ink,#1b1e28);font:700 15px/1.25 Nunito,system-ui,sans-serif;text-align:left;text-decoration:none}.unm [hidden]{display:none}.unm .w{grid-column:1/-1;background:#c2255c;border-color:#c2255c;color:#fff;font-weight:800}}'+
    '@media (prefers-color-scheme:dark){.unb,.unm{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}}@media print{.unb,.unm{display:none!important}}';
    document.head.appendChild(cs);
    var b=document.createElement("nav"),m=document.createElement("div");b.className="unb";b.setAttribute("aria-label","Меню внизу");m.className="unm";m.id="unM";
    b.innerHTML=[["/","📘","Уроки",0],["/vse/?t=game","🎮","Ігри",1],["/seredovyshcha/","🧪","Середовища",2]].map(function(x){return'<a href="'+x[0]+'"'+(L[x[3]][3].test(Q)?' aria-current="page"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join("")+'<button type="button" aria-expanded="false" aria-controls="unM"><i aria-hidden="true">☰</i>Ще</button>';
-   m.innerHTML='<div role="dialog" aria-label="Інші розділи"><a class="w" href="/vchyteliu/">🧑‍🏫 Кабінет учителя</a><a href="/skrynia/">🎒 Мій рюкзак</a><a href="/vse/">📚 Усі матеріали</a><a href="/galereia/">🖼️ Галерея</a><a href="/tyzhden/">📅 Мій тиждень</a><a href="/pult/">📡 Пульт уроку</a><a href="/kody/">🔢 Усі коди</a><button type="button" data-sh>📤 Поділитися</button><a href="/yak-korystuvatysia/">❓ Як користуватися</a></div>';
+   m.innerHTML='<div role="dialog" aria-label="Інші розділи"><a class="w" href="/vchyteliu/">🧑‍🏫 Кабінет учителя</a><a href="/skrynia/">🎒 Мій рюкзак</a><a href="/vse/">📚 Усі матеріали</a><a href="/galereia/">🖼️ Галерея</a><a href="/tyzhden/">📅 Мій тиждень</a><a href="/pult/">📡 Пульт уроку</a><a href="/kody/">🔢 Усі коди</a><button type="button" data-sh>📤 Поділитися</button><button type="button" data-in hidden>⬇ Встановити</button><a href="/yak-korystuvatysia/">❓ Як користуватися</a></div>';
    document.body.appendChild(m);document.body.appendChild(b);
    var k=b.querySelector("button"),op=function(o){m.classList.toggle("on",o);k.setAttribute("aria-expanded",o);if(o)m.querySelector("a").focus({preventScroll:true})};
    k.onclick=function(){op(!m.classList.contains("on"))};m.onclick=function(e){if(e.target===m)op(false);if(e.target.closest("[data-sh]")){op(false);h.querySelector("#unSh").click()}};
@@ -78,7 +78,7 @@
   fb.onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})};
   /* встановлення (PWA) */
   var ib=h.querySelector("#unInst"),dp=null;
-  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.hidden=false});
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.hidden=false;var q=document.querySelector('.unm [data-in]');if(q){q.hidden=false;q.onclick=function(){ib.click();q.hidden=true}}});
   ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function(){dp=null;ib.hidden=true})};
   addEventListener("appinstalled",function(){ib.hidden=true});
   if("serviceWorker" in navigator&&!window.__ihUpd&&!document.querySelector('script[src^="/site/upd.js"]')){var ihU=document.createElement("script");ihU.src="/site/upd.js?v=2";ihU.defer=true;document.head.appendChild(ihU)}

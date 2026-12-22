@@ -170,12 +170,14 @@ def near(p, hx, d=40):
 @scenario("Барвинка: заливка всередині лінії пензля не тече на аркуш")
 def _(t):
     pg = barv_blank(t)
-    ring(pg, "brush"); fill(pg, .5, .5, YEL)
+    ring(pg, "brush"); o0 = px(pg, "#cPaint", .5 + 238 / 1440, .5)
+    fill(pg, .5, .5, YEL); o1 = px(pg, "#cPaint", .5 + 238 / 1440, .5)
     t.check(near(px(pg, "#cPaint", .5, .5), YEL), f"усередині кола немає заливки: {px(pg, '#cPaint', .5, .5)}")
     t.check(px(pg, "#cPaint", .06, .08)[3] == 0, f"заливка витекла на весь аркуш: у кутку {px(pg, '#cPaint', .06, .08)}")
     t.check(near(px(pg, "#cPaint", .66, .5), RED, 60), f"заливка зафарбувала саму лінію пензля: {px(pg, '#cPaint', .66, .5)}")
     fill(pg, .06, .08, BLUE)
     t.check(near(px(pg, "#cPaint", .06, .08), BLUE) and near(px(pg, "#cPaint", .5, .5), YEL), "фон і коло мають бути різних кольорів")
+    o2 = px(pg, "#cPaint", .5 + 238 / 1440, .5); t.check(near(o2, RED), f"зовнішній край лінії пензля зник: {o0} → {o1} → {o2}")
     # без білої облямівки між лінією й заливкою
     row = [px(pg, "#cPaint", .5 + i / 1440, .5) for i in range(196, 226)]
     t.check(all(p[3] == 255 and min(p[:3]) < 200 for p in row), "між лінією й фарбою лишилась світла облямівка")
@@ -233,7 +235,7 @@ def _(t):
     pg.click('[data-tool="fill"]'); pg.wait_for_timeout(150)
     t.check(pg.evaluate("()=>document.querySelector('#tools .now').style.background").replace(" ", "") == "rgb(224,49,49)", "колір контуру змінив і колір фарби")
     fill(pg, .72, .5, YEL); fill(pg, .5, .2, GRN)
-    t.check(near(px(pg, "#cPaint", .72, .5), YEL) and near(px(pg, "#cPaint", .5, .2), GRN), "кольоровий контур не заливається всередині")
+    t.check(near(px(pg, "#cPaint", .72, .5), YEL) and near(px(pg, "#cPaint", .5, .2), GRN), f"кольоровий контур не заливається всередині: {px(pg, '#cPaint', .72, .5)}, {px(pg, '#cPaint', .5, .2)}")
     t.check(px(pg, "#cPaint", .06, .08)[3] == 0, "заливка витекла крізь кольоровий контур")
     pg.click('[data-tool="line"]'); pg.wait_for_timeout(200); t.shot(pg, "barvynka-kontur")
     pg.wait_for_timeout(4500); q = t.page("/barvynka/"); q.wait_for_timeout(2500)
@@ -247,13 +249,13 @@ def ms_open(t, q=""):
     return pg
 
 def ms_hero(pg):
-    """учень малює червоного героя й ставить на сцену"""
+    """учень малює синього героя й ставить на сцену"""
     pg.evaluate("document.querySelector('#bHero').click()"); pg.wait_for_timeout(500)
-    pg.evaluate("""()=>{const x=document.querySelector('#drawCv').getContext('2d');x.fillStyle='#ff0033';x.fillRect(120,40,270,440)}""")
+    pg.evaluate("""()=>{const x=document.querySelector('#drawCv').getContext('2d');x.fillStyle='#0033ff';x.fillRect(120,40,270,440)}""")
     pg.evaluate("document.querySelector('#ok').click()"); pg.wait_for_timeout(2500)
 
-# ширина червоного героя на сцені, у пікселях полотна 1280×720
-REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getImageData(0,0,1280,720).data;let a=1e9,b=-1;for(let x=0;x<1280;x+=2){let n=0;for(let y=60;y<700;y+=6){const k=(y*1280+x)*4;if(d[k]>120&&d[k]>d[k+1]*2.2&&d[k]>d[k+2]*1.8)n++}if(n>5){a=Math.min(a,x);b=Math.max(b,x)}}return b<0?0:b-a}"""
+# ширина синього героя на сцені, у пікселях полотна 1280×720
+REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getImageData(0,0,1280,720).data;let a=1e9,b=-1;for(let x=0;x<1280;x+=2){let n=0;for(let y=60;y<700;y+=6){const k=(y*1280+x)*4;if(d[k+2]>110&&d[k+2]>d[k]*2.4&&d[k+2]>d[k+1]*1.5)n++}if(n>5){a=Math.min(a,x);b=Math.max(b,x)}}return b<0?0:b-a}"""
 
 def slide(pg, sel, v):
     pg.evaluate("([s,v])=>{const e=document.querySelector(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}", [sel, v])

@@ -4,7 +4,7 @@ name: Перевірка рюкзака (до викладання)
 # Запускається на гілках оновлень до того, як щось потрапить на сайт (main).
 on:
   push:
-    branches: ["claude/riukzak", "claude/riukzak-*", "release/**"]
+    branches: ["claude/riukzak", "claude/riukzak-*", "claude/fririder-*", "release/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,3 +25,6 @@ jobs:
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Сценарії учня
         run: python tools/ryukzak_test.py http://localhost:8765
+      - name: Фрірайдер (траси, прапорець, Ловець багів, телефон)
+        if: always()
+        run: python tools/fririder_test.py http://localhost:8765

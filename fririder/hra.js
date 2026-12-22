@@ -280,7 +280,7 @@ function win() {
   showMsg("🏁 Фініш!", html, "win");
 }
 function showMsg(h, t, kind) {
-  $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false;
+  $("#flash").hidden = true; $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false;
   $("#mAgain").hidden = kind === "bugfin"; $("#mReport").hidden = !(RUN.mode === "bug"); const fl = kind === "crash" && !!S.cp; $("#mFlag").hidden = !fl; $("#mAgain").textContent = fl ? "↻ Спочатку" : "↻ Ще раз"; $("#mAgain").classList.toggle("ghost", fl);
   $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win" || RUN.mode === "fixed";
   $("#mNext").hidden = !(kind === "win" && RUN.mode === "free" && RUN.next != null);
@@ -385,7 +385,7 @@ function startRun(o) {
   $("#bugBar").hidden = RUN.mode !== "bug";
   $("#hSL").textContent = isB() ? "Фігури" : "Баги";
   const con = RUN.mode === "free" && RUN.mapIdx != null ? contracts(RUN.def, RUN.mapIdx)[(P.maps[RUN.def.id] || {}).con || 0] : null;
-  $("#tipD").innerHTML = (isB() ? "Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁" : "Не торкайся траси головою. Злови всіх багів 🐞, тоді відкриється фініш 🏁") + (T.B.free ? "<br>Їдь за блакитними стрілками. Упадеш, то почнеш біля останнього бага ⚑" : "") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
+  $("#tipD").innerHTML = (isB() ? "Збери всі фігури, потім до фінішу 🏁" : "Злови всіх багів 🐞, тоді відкриється фініш 🏁") + (T.B.free ? " Їдь за стрілками." : "") + "<br>Не торкайся траси головою." + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "fixed" ? `✅ Виправлена версія · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
   go("game"); reset();
 }

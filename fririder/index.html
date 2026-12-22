@@ -72,7 +72,7 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 .rbtn{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6}
 #runName{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;z-index:5;white-space:nowrap}
 #bugBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
-#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;max-width:min(560px,90vw);z-index:3}
+#tip{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:min(600px,92vw);z-index:3}@media (hover:none){#tip .kb{display:none}}
 #tip p{margin:4px 0;font-weight:700}#tip kbd{background:#fff;color:#14102b;border-radius:6px;padding:1px 7px;font:800 15px var(--f-mono)}
 #msg .fx{display:grid;gap:6px;margin-top:10px}#msg .fx span{background:#1f3522;border:2px solid #7fd283;border-radius:12px;padding:7px 11px;font-weight:700;font-size:16px}#msg .un{display:block;margin-top:10px;font-weight:800;font-size:16px;color:#ffe9a8}#msg .un i{display:block;height:12px;border-radius:6px;background:#2b3242;margin-top:5px;overflow:hidden}#msg .un i i{margin:0;background:linear-gradient(90deg,#06d6a0,#ffd166)}.cn{color:#ffe08a}
 #flash{text-align:center;width:max-content;max-width:94vw;position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 clamp(20px,4vw,34px) var(--f-display);color:#fff;text-shadow:0 3px 0 #3a0ca3,0 0 20px #000;z-index:6;pointer-events:none}
@@ -102,7 +102,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  #edGo .btn{font-size:16px;padding:11px 14px;white-space:nowrap}.hb{grid-template-columns:repeat(2,1fr)}.hb button span{font-size:26px}
  .top .pill{padding:5px 9px}.big{font-size:16px}.lbl{font-size:10px}#hS{white-space:nowrap}.bg{grid-template-columns:1fr}#build .bh{padding-left:56px}#build .bh h2{font-size:16px}#build .bb .btn{padding:8px 11px;font-size:14px}#bName{font-size:16px;padding:6px 10px}}
 @media (max-width:900px) and (orientation:landscape){#edP{top:64px;max-height:none;width:340px;bottom:90px}#home .hc{bottom:8px}#home h1{font-size:34px}.hb{grid-template-columns:repeat(4,1fr)}.hb button{padding:6px}.hb button span{font-size:22px}}
-@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}}
+@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}#tip{top:calc(max(10px,env(safe-area-inset-top)) + 180px);transform:translateX(-50%)}#tip .desc{font-size:14px}#edGo{gap:6px}#edGo .btn{font-size:14px;padding:11px 10px}}
 </style>
 <script type="importmap">{"imports":{"three":"../site/vendor/three.module.min.js"}}</script>
 <script src="../site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
@@ -182,7 +182,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  <button class="btn ghost back" type="button" id="toMaps" aria-label="До трас">←</button>
  <div class="rbtn"><button class="btn ghost" id="again" type="button" title="Заново (R)" aria-label="Заново">↻</button></div>
  <div id="runName"></div>
- <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо, а на місці — назад · <kbd>←</kbd> <kbd>→</kbd> нахил, диби, сальто · <kbd>Пробіл</kbd> розворот · <kbd>R</kbd> заново</p><p class="desc" id="tipD">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
+ <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p class="kb"><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо, а на місці — назад · <kbd>←</kbd> <kbd>→</kbd> нахил, диби, сальто · <kbd>Пробіл</kbd> розворот · <kbd>R</kbd> заново</p><p class="desc" id="tipD">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
  <div id="flash" hidden></div>
  <div id="bugBar" hidden><button class="btn" id="pin" type="button">🐞 Баг! <small>🔧</small> <b id="pinN">0</b></button><button class="btn" id="report" type="button">📋 Звіт</button></div>
  <div class="tch" style="left:max(14px,env(safe-area-inset-left))"><button type="button" class="tb" data-k="left" aria-label="Нахил проти годинникової стрілки">⟲</button><button type="button" class="tb" data-k="right" aria-label="Нахил за годинниковою стрілкою">⟳</button><button type="button" class="tb turn" data-k="turn" aria-label="Розворот">⇄</button></div>

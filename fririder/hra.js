@@ -4,9 +4,9 @@
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { Music } from "./muzyka.js?v=1";
-import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=4";
-import { MAPS2 } from "./trasy2.js?v=1";
-import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag } from "./fizyka.js?v=1";
+import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=5";
+import { MAPS2 } from "./trasy2.js?v=2";
+import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag } from "./fizyka.js?v=2";
 import * as GR from "./grafika.js?v=1";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
 const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 від легких до складних, 11–20 печери й петлі

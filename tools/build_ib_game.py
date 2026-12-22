@@ -22,5 +22,8 @@ head='''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="v
 body=body.replace('done).length} з 30<','done).length} з ${CATS.length*5}<').replace('done).length===30&&','done).length===CATS.length*5&&')
 body=body.replace('${30-Object.keys(G.done).length}','${CATS.length*5-Object.keys(G.done).length}')
 assert body.count('CATS.length*5')==3
+# картинка для соцмереж — та сама, що в /infobytva/: картинку уроку-джерела og_pages.py прибирає, коли урок змінює назву
+og=re.search(r'property="og:image" content="([^"]*)"',open('/home/claude/infohab/infobytva/index.html',encoding='utf8').read()).group(1)
+body=re.sub(r'(property="og:image" content=")[^"]*',lambda m:m.group(1)+og,body)
 open('/home/claude/infohab/infobytva/gra/index.html','w',encoding='utf8').write(head+body)
 print('ok',len(head+body))

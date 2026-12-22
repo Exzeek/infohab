@@ -140,6 +140,15 @@ def items(t):
 REMAP={(3,'2'):'p'}
 FB={(2,'a'):'Острови Карти року: уроки з Дослідиком',(5,'x'):'Підсумкові роботи',(7,'x'):'Підсумкові роботи'}
 pages=[]
+# «Про розділ»: окремий текст для сторінок розділів, де самих тем замало (site/rozdil_texts.json, ключ «клас-розділ»)
+RT=json.load(open(ROOT+'/site/rozdil_texts.json'))
+def about(x):
+  L=lambda s:re.sub(r'\[([^\]]+)\]\((/[^)]*)\)',r'<a href="\2">\1</a>',E(s))
+  h='<style>.ab{max-width:76ch}.ab p{margin:0 0 10px}.ab h3{font:800 16px/1.35 Nunito,sans-serif;margin:14px 0 2px}.ab ol{margin:0;padding-left:22px}.ab ol li{margin:0 0 8px}.ab .sk{margin:0}</style><section class="ab"><h2>Про розділ</h2>'+''.join(f'<p>{L(p)}</p>' for p in x['about'])
+  h+='<h2>Що вмітимуть учні</h2><ul class="sk">'+''.join(f'<li>{L(p)}</li>' for p in x['results'])+'</ul>'
+  h+='<h2>Як провести</h2><ol>'+''.join(f'<li>{L(p)}</li>' for p in x['plan'])+'</ol>'
+  h+='<h2>Питання вчителів</h2><div class="card">'+''.join(f'<h3>{E(q)}</h3><p>{L(a)}</p>' for q,a in x['faq'])+'</div>'
+  return h+'</section>'
 for k in ORDER:
   slug,cname=CL[k];tk=[t for t in T if t['k']==k]
   if not tk: continue
@@ -168,12 +177,14 @@ for k in ORDER:
     allsec+=sec_html(k,slug,sid,sname,lst)
     pv=SL[i-1] if i>0 else None;nx=SL[i+1] if i+1<len(SL) else None
     nav=('<div class="nx">'+(f'<a href="/{slug}/{sslug(pv[0])}/">← {E(pv[1])}</a>' if pv else f'<a href="/{slug}/">← Усі розділи</a>')+(f'<a href="/{slug}/{sslug(nx[0])}/">{E(nx[1])} →</a>' if nx else f'<a href="/{slug}/">Усі розділи →</a>')+'</div>')
-    body=bar(sid,False)+TOOLS+sec_html(k,slug,sid,sname,lst,link=False)+nav
+    rt=RT.get(f'{k}-{sid}')
+    body=bar(sid,False)+TOOLS+sec_html(k,slug,sid,sname,lst,link=False)+(about(rt) if rt else '')+nav
     names='; '.join(clean(t['title']) for t in lst)
     sh1=f'Інформатика {cname} — {title_sec}' if 2<=k<=10 else f'{cname} — {title_sec}'
     sdesc=f'{title_sec}: інтерактивні уроки, вправи, ігри й практичні роботи з інформатики, {cname}. Теми: {names}'
     sdesc=sdesc if len(sdesc)<=158 else sdesc[:157].rsplit(' ',1)[0]+'…'
     slead=E(f'{len(lst)} тем розділу «{sname}» для {cname}у. Натисніть на тему — відкриється все до неї: урок і середовища для учнів, презентація та готовий план для вчителя. Усе відкривається в браузері без реєстрації.') if 2<=k<=10 else E(f'{sname}: матеріали для уроку, що відкриваються в браузері без реєстрації.')
+    if rt: sdesc,slead=rt['desc'],E(rt['lead'])
     stitle=(f'{title_sec} — інформатика {cname} | інтерактивні уроки' if 2<=k<=10 else f'{title_sec} — {cname} | інтерактивні уроки')
     page(spath,stitle,sdesc,sh1,slead,body,crumbs+[(title_sec,spath)],k,f'<span class="badge">{E(cname)}</span>')
     pages.append(spath)

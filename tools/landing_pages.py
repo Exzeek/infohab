@@ -47,6 +47,7 @@ def plural(n, a, b, c):
     n = abs(n); return a if n % 10 == 1 and n % 100 != 11 else (b if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else c)
 
 from ih_style import BASE, cvars
+from temy import temy_for
 CSS = BASE + '''<style>.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.facts span{background:var(--surface-2);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
 .cta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:800}.btn:hover{border-color:var(--c)}.btn.p{background:var(--c-btn,var(--c));border-color:var(--c-btn,var(--c));color:var(--c-on,#fff)}
 table.plan{border-collapse:collapse;width:100%;font-size:15px}table.plan td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}table.plan tr:last-child td{border-bottom:0}table.plan td:first-child{white-space:nowrap;font:700 13px "JetBrains Mono",monospace;color:var(--c);width:84px;padding-top:10px}
@@ -165,6 +166,8 @@ for ks, secs in KTP.items():
                    ('Чи можна дати цей урок як домашнє завдання?', 'Так. У Пульті створіть домашнє з терміном здачі — учні виконують удома, а ви бачите, хто здав і де помилявся.'),
                    (f'Чи є презентація й КТП до теми «{title}»?', ('Так, презентація Canva для вчителя є в матеріалах вище. ' if slides else '') + f'Тема входить у готове КТП для {k} класу з датами — його можна завантажити для Word або Excel.')]
             body += '<h2>Питання вчителів</h2><div class="faq">' + ''.join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q, a in faq) + '</div>'
+            tg = temy_for(k, r, row['t'], title)
+            if tg: body += '<h2>Ця тема в інших класах</h2><p>Уроки, тренажери й ігри з 2 до 11 класу: для повторення, для сильніших учнів або щоб побачити, що діти вже проходили.</p><div class="cta">' + ''.join(f'<a class="btn" href="{u}">🗂️ {E(nm)}</a>' for u, nm in tg) + '</div>'
             body += '<div class="nx">' + (f'<a href="{path_for(k, r, int(re.match(r"Т(\d+)", prev_r["t"]).group(1)))}">← {E(clean(prev_r["title"]))}</a>' if prev_r and re.match(r'Т\d', prev_r.get('t', '')) and (prev_r.get('les') or {}).get('u') else '<span></span>') + \
                     (f'<a href="{path_for(k, r, int(re.match(r"Т(\d+)", next_r["t"]).group(1)))}">{E(clean(next_r["title"]))} →</a>' if next_r and re.match(r'Т\d', next_r.get('t', '')) and (next_r.get('les') or {}).get('u') else '') + '</div>'
             # ---- schema.org

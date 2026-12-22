@@ -40,6 +40,7 @@ for t in T:
 
 import sys; sys.path.insert(0, '/home/claude/infohab/tools')
 from ih_style import KC
+from temy import temy_for, MAPS
 # Блок «Про цей урок» у стилі «Інфо-хаб»: токени лише всередині .uis (сторінка уроку має власну палітру),
 # колір класу — клас .kN на секції. Тексти й розмітка блоку не залежать від стилю.
 CSS = ('<style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;'
@@ -131,6 +132,13 @@ def block(i):
                 if x > 0: nx.append(f'<a href="/a/{ids[x-1]}/" rel="prev">← {E(lst[x-1][1])}</a>')
                 if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(lst[x+1][1])} →</a>')
                 if nx: nxh = '<div class="nx">' + ''.join(nx) + '</div>'
+    # добірки за темою: той самий матеріал в інших класах (tools/temy.py)
+    tg = []
+    if i not in MAPS:
+        for t, r in studs:
+            for x in temy_for(t['k'], t['r'], t.get('t'), clean(t['title'])):
+                if x not in tg: tg.append(x)
+    if tg: nxh += '<div class="nx" style="align-items:center"><b>🗂️ Більше на цю тему:</b>' + ''.join(f'<a href="{u}">{E(n)}</a>' for u, n in tg[:2]) + '</div>'
     p.append('<p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p>')
     # 📚 Google Classroom: учитель одним натиском задає урок класу (офіційне посилання Classroom, без входу й ключів)
     from urllib.parse import quote as _q

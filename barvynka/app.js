@@ -30,7 +30,7 @@ function buildHi(img,k,margin){const w=Math.round(W*k),h=Math.round(H*k);cHi.wid
     Object.assign(vHi.style,{left:(W-tw)/2+"px",top:(H-th)/2+"px",width:tw+"px",height:th+"px"});vHi.src=img.src}}
 
 /* ---------- налаштування ---------- */
-const S=Object.assign({shape:"circle",tsize:72,tool:"fill",paint:"flat",brush:"marker",color:"#e03131",sizes:{brush:26,line:8,eraser:44},clip:true,sym:"0",pressure:true,penOnly:false,gap:2,eraseWhat:"paint",cat:"all",lv:0,recent:[],snd:true,mus:false},
+const S=Object.assign({shape:"circle",tsize:72,tool:"fill",paint:"flat",brush:"marker",color:"#e03131",lcol:"#14161e",sizes:{brush:26,line:8,eraser:44},clip:true,sym:"0",pressure:true,penOnly:false,gap:2,eraseWhat:"paint",cat:"all",lv:0,recent:[],snd:true,mus:false},
   (()=>{try{return JSON.parse(localStorage.getItem("bv-set")||"{}")}catch(e){return{}}})());
 const saveSet=()=>{try{localStorage.setItem("bv-set",JSON.stringify(S))}catch(e){}};
 /* ?cat=holiday — посилання зі сторінки «Святкові розмальовки» відкриває одразу цю категорію */
@@ -92,8 +92,38 @@ function imageToAlpha(img,mode,detail,w,h){w=w||W;h=h||H;
 function setLines(alpha){const im=xL.createImageData(W,H),d=im.data;for(let i=0,k=0;i<alpha.length;i++,k+=4){d[k]=20;d[k+1]=22;d[k+2]=30;d[k+3]=alpha[i]}xL.putImageData(im,0,0)}
 function lineAlpha(){const d=xL.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(let i=0,k=3;i<a.length;i++,k+=4)a[i]=d[k];return a}
 /* seal: якщо в контурі розрив, заливка з дрібної деталі не тече на весь фон (див. core.js) */
-function reanalyze(){const al=lineAlpha();A=C.analyze(al,W,H,{gap:S.gap});if(C.seal)A=C.seal(A,al,{gap:Math.max(S.gap,2)+4});maskKey=""}
-let reT=0;function reanalyzeSoon(){clearTimeout(reT);reT=setTimeout(()=>{reanalyze();updProg()},350)}
+function reanalyze(){F=null;const al=lineAlpha();A=C.analyze(al,W,H,{gap:S.gap});if(C.seal)A=C.seal(A,al,{gap:Math.max(S.gap,2)+4});maskKey=""}
+let reT=0;function reanalyzeSoon(){F=null;clearTimeout(reT);reT=setTimeout(()=>{reT=0;reanalyze();updProg();inkSoon()},350)}
+/* якщо учень заливає одразу після лінії, не чекаємо таймера — інакше заливка бачить старі ділянки */
+function freshA(){if(reT){clearTimeout(reT);reT=0;reanalyze();updProg()}}
+
+/* ---------- мазки пензля як межі заливки ----------
+   Пензель малює на шарі фарби, тому раніше заливка його «не бачила» і текла на весь аркуш.
+   ink — скільки в пікселі саме мазка (0…255), wall — суцільна лінія мазка (олівець і крейда мають дірочки, а межа — ні).
+   F — ділянки з урахуванням контурів і мазків; рахуємо лише тоді, коли на аркуші є мазки. */
+let ink=new Uint8Array(0),wall=ink,hasInk=false,F=null,inkT=0,lineDirty=false;
+const BWALL={marker:1,glitter:1,rainbow:1,pencil:.76,water:.8,chalk:.9,spray:.9};
+function inkReset(){hasInk=false;F=null;clearTimeout(inkT);ink=new Uint8Array(W*H);wall=new Uint8Array(W*H)}
+function fillMap(){if(!hasInk||pix)return A;if(F)return F;const al=lineAlpha();for(let i=0;i<al.length;i++)if(wall[i]>al[i])al[i]=wall[i];
+  F=C.analyze(al,W,H,{gap:S.gap});if(C.seal)F=C.seal(F,al,{gap:Math.max(S.gap,2)+4});return F}
+/* рахуємо ділянки наперед, поки учень переносить руку, щоб заливка відповідала одразу */
+function inkSoon(){if(!hasInk||pix)return;clearTimeout(inkT);inkT=setTimeout(()=>{if(!st)fillMap()},450)}
+function inkCrop(b){const i=new Uint8Array(b.w*b.h),w=new Uint8Array(b.w*b.h);for(let r=0;r<b.h;r++){const o=(b.y+r)*W+b.x;i.set(ink.subarray(o,o+b.w),r*b.w);w.set(wall.subarray(o,o+b.w),r*b.w)}return{i,w}}
+function inkPut(b,d){for(let r=0;r<b.h;r++){const o=(b.y+r)*W+b.x;ink.set(d.i.subarray(r*b.w,(r+1)*b.w),o);wall.set(d.w.subarray(r*b.w,(r+1)*b.w),o)}hasInk=ink.some(v=>v>0);F=null;inkSoon()}
+/* товста лінія тим самим шляхом, що пройшов палець; повертає прозорість у рамці b */
+function pathAlpha(segs,b,k){const t=mk(b.w,b.h),x=t.getContext("2d",{willReadFrequently:true});x.translate(-b.x,-b.y);x.lineCap="round";for(const g of segs){x.lineWidth=Math.max(2,g[4]*k);x.beginPath();x.moveTo(g[0],g[1]);x.lineTo(g[2]+.01,g[3]);x.stroke()}
+  return x.getImageData(0,0,b.w,b.h).data}
+function inkStroke(s,b){const op=+cv.cStroke.style.opacity||1,d=xS.getImageData(b.x,b.y,b.w,b.h).data,p=pathAlpha(s.segs,b,BWALL[s.kind]||1),ok=s.ids?new Set(s.ids):null;
+  for(let r=0;r<b.h;r++)for(let c=0;c<b.w;c++){const k=(r*b.w+c)*4+3,i=(b.y+r)*W+b.x+c,a=d[k]*op;if(a)ink[i]=Math.max(ink[i],Math.round(255-(255-ink[i])*(255-a)/255));if(p[k]>110&&(!ok||ok.has(A.label[i])))wall[i]=255}
+  hasInk=true;F=null}
+function inkErase(s,b){if(!hasInk)return;const p=pathAlpha(s.segs,b,1);for(let r=0;r<b.h;r++)for(let c=0;c<b.w;c++){const a=p[(r*b.w+c)*4+3];if(!a)continue;const i=(b.y+r)*W+b.x+c;ink[i]=ink[i]*(255-a)/255;if(a>110)wall[i]=0}
+  hasInk=ink.some(v=>v>0);F=null}
+/* зберігаємо мазки разом з роботою: R — мазок, G — межа */
+function inkBlob(){if(!hasInk)return null;const c=mk(W,H),x=c.getContext("2d"),im=x.createImageData(W,H),d=im.data;for(let i=0,k=0;i<ink.length;i++,k+=4){d[k]=ink[i];d[k+1]=wall[i];d[k+3]=255}x.putImageData(im,0,0);return toBlob(c)}
+async function inkLoad(blob){const im=await loadImg(URL.createObjectURL(blob)),t=mk(W,H),x=t.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;for(let i=0,k=0;i<ink.length;i++,k+=4){ink[i]=d[k];wall[i]=d[k+1]>127?255:0}hasInk=ink.some(v=>v>0);F=null}
+/* робота, збережена до цієї зміни: ділянка, зафарбована суцільно, — заливка, а частково — мазки */
+function inkGuess(){if(!A||pix)return;const d=xP.getImageData(0,0,W,H).data,n=new Uint32Array(A.regions.length);for(let i=0;i<A.label.length;i++)if(d[i*4+3]>=250)n[A.label[i]]++;
+  for(let i=0;i<A.label.length;i++){const l=A.label[i],a=d[i*4+3];if(!a||n[l]>=A.regions[l].area*.985)continue;ink[i]=a;wall[i]=a>110?255:0;hasInk=true}F=null}
 
 /* ---------- бібліотека ---------- */
 let ITEMS=[],EXTRA=[];
@@ -125,7 +155,7 @@ fetch("storinky/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then
 
 /* ---------- відкриття сторінки ---------- */
 function clearAll(){xP.clearRect(0,0,W,H);xS.clearRect(0,0,W,H);xH.clearRect(0,0,W,H);xL.clearRect(0,0,W,H);
-  stickers=[];sel=-1;renderStickers();filled=new Set();pix=null;celebrated=false;undo=[];redo=[];undoBytes=0;frames=[];updUndo();$("#legend").hidden=true}
+  inkReset();lineDirty=false;stickers=[];sel=-1;renderStickers();filled=new Set();pix=null;celebrated=false;undo=[];redo=[];undoBytes=0;frames=[];updUndo();$("#legend").hidden=true}
 async function openPage(spec,opt){opt=opt||{};EV("page",{k:spec.k,id:spec.id||null,url:typeof spec.url==="string"?spec.url:null,my:!!spec.myMandala,cols:spec.k==="pxd"&&spec.d?spec.d.rows[0].length:0});say("Готую аркуш…","info",1200);await new Promise(r=>setTimeout(r,30));
   let im0=null;try{
     if(spec.k==="svg"){const p=BP.P.find(x=>x.id===spec.id)||BP.P[0];im0=await loadImg(svgURL(p.svg()))}
@@ -143,9 +173,10 @@ async function openPage(spec,opt){opt=opt||{};EV("page",{k:spec.k,id:spec.id||nu
     else if(spec.k==="alpha")setLines(spec.alpha);
     else if(spec.k==="px"||spec.k==="vy"||spec.k==="pxd"){buildPixel(spec.k==="px"?BP.PX[spec.id]:spec.k==="pxd"?spec.d:BP.vyshyvanka(spec.seed));}
   }catch(e){say("Не вдалося відкрити цю картинку. Спробуй іншу.","bad");}
+  if(opt.line&&spec.k!=="img"&&!pix)try{const im=await loadImg(URL.createObjectURL(opt.line));hiOff();xL.clearRect(0,0,W,H);xL.drawImage(im,0,0,W,H);lineDirty=true}catch(e){}
   if(!pix)reanalyze();
   if(opt.nums&&!pix)buildNums(true);
-  if(opt.paint){const im=await loadImg(URL.createObjectURL(opt.paint));xP.drawImage(im,0,0,W,H)}
+  if(opt.paint){const im=await loadImg(URL.createObjectURL(opt.paint));xP.drawImage(im,0,0,W,H);try{if(opt.ink)await inkLoad(opt.ink);else inkGuess();inkSoon()}catch(e){}}
   if(opt.stickers){stickers=opt.stickers;await Promise.all(stickers.map(s=>stImg(s.src)));renderStickers()}
   if(opt.filled)filled=new Set(opt.filled);
   if(pix&&opt.pixDone){pix.done=new Set(opt.pixDone);drawHints();renderLegend()}
@@ -199,7 +230,7 @@ function numsWand(){const ci=curCi();if(ci<0){say("Обери колір уго�
   const ids=pix.cells.filter(c=>c.ci===ci&&!pix.done.has(c.l)).map(c=>c.l);if(!ids.length){say("Тут уже все готово!","ok");return}finishAnim();
   let box={x0:W,y0:H,x1:0,y1:0};ids.forEach(id=>{const r=A.regions[id];box.x0=Math.min(box.x0,r.x0);box.y0=Math.min(box.y0,r.y0);box.x1=Math.max(box.x1,r.x1+1);box.y1=Math.max(box.y1,r.y1+1)});
   const b=clampBox(box);const m0=meta(),before=xP.getImageData(b.x,b.y,b.w,b.h),buf=new ImageData(b.w,b.h),seed=(Math.random()*1e9)|0;
-  ids.forEach(id=>{C.fillRegion(A,id,buf.data,b.x,b.y,b.w,b.h,S.paint,pix.legend[ci].hex,seed);filled.add(id);pix.done.add(id)});
+  ids.forEach(id=>{C.fillRegion(A,id,buf.data,b.x,b.y,b.w,b.h,S.paint,pix.legend[ci].hex,seed);filled.add(id);pix.done.add(id)});inkWipe(ids,b);
   const tmp=mk(b.w,b.h);tmp.getContext("2d").putImageData(buf,0,0);xP.drawImage(tmp,b.x,b.y);pix.wand--;sfx("wand");
   pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:xP.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0});drawHints();renderLegend();updProg();
   say("✨ Паличка розфарбувала "+ids.length+" "+(ids.length===1?"ділянку":"ділянок")+". Залишилось зарядів: "+pix.wand+".","ok")}
@@ -219,11 +250,11 @@ function celebrate(){sfx("win");EV("done",{px:!!(pix&&!pix.auto),nums:!!(pix&&pi
 function crop(full,x,y,w,h){const out=new ImageData(w,h),s=full.data,d=out.data;for(let r=0;r<h;r++){const so=((y+r)*W+x)*4;d.set(s.subarray(so,so+w*4),r*w*4)}return out}
 function clampBox(b){const x=Math.max(0,Math.floor(b.x0)),y=Math.max(0,Math.floor(b.y0)),x1=Math.min(W,Math.ceil(b.x1)),y1=Math.min(H,Math.ceil(b.y1));return x1>x&&y1>y?{x,y,w:x1-x,h:y1-y}:null}
 function meta(){return{filled:[...filled],done:pix?[...pix.done]:null}}
-function pushUndo(e){e.m0=e.m0||meta();e.m1=meta();undo.push(e);redo=[];undoBytes+=e.bytes||0;
+function pushUndo(e){if(e.L==="line")lineDirty=true;e.m0=e.m0||meta();e.m1=meta();undo.push(e);redo=[];undoBytes+=e.bytes||0;
   while(undoBytes>MAXB&&undo.length>1){const o=undo.shift();undoBytes-=o.bytes||0}updUndo();snapFrame();autosave()}
 function setMeta(m){filled=new Set(m.filled);if(pix&&m.done){pix.done=new Set(m.done);drawHints();renderLegend()}updProg()}
 function applyEntry(e,back){if(e.L==="stick"){stickers=JSON.parse(back?e.b:e.a);sel=-1;renderStickers();setMeta(back?e.m0:e.m1);return}
-  const ctx=e.L==="line"?xL:xP;if(e.L==="line")hiOff();ctx.putImageData(back?e.b:e.a,e.x,e.y);if(e.L==="line")reanalyzeSoon();setMeta(back?e.m0:e.m1)}
+  const ctx=e.L==="line"?xL:xP;if(e.L==="line"){hiOff();lineDirty=true}ctx.putImageData(back?e.b:e.a,e.x,e.y);if(e.L==="line")reanalyzeSoon();else if(e.ib)inkPut({x:e.x,y:e.y,w:e.b.width,h:e.b.height},back?e.ib:e.ia);setMeta(back?e.m0:e.m1)}
 function doUndo(){finishAnim();if(!undo.length){say("Більше немає що скасовувати.","tip",1800);return}sfx("undo");const e=undo.pop();EV("undo",{L:e.L});applyEntry(e,true);redo.push(e);updUndo();frames.pop();autosave()}
 function doRedo(){finishAnim();if(!redo.length)return;const e=redo.pop();applyEntry(e,false);undo.push(e);updUndo();snapFrame();autosave()}
 function updUndo(){$("#bUndo").disabled=!undo.length;$("#bRedo").disabled=!redo.length}
@@ -237,19 +268,39 @@ function symPoints(x,y){const m=S.sym,cx=W/2,cy=H/2,out=[[x,y]];if(m==="0")retur
   if(m==="4"){out.push([W-x,y],[x,H-y],[W-x,H-y]);return out}
   for(let k=1;k<n;k++){const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);out.push([cx+dx*c-dy*s,cy+dx*s+dy*c])}
   if(mirror){const L=out.length;for(let k=0;k<L;k++)out.push([W-out[k][0],out[k][1]])}return out}
-function doFill(x,y){if(!A)return;finishAnim();const ids=[...new Set(symPoints(x,y).map(p=>{const px=Math.round(p[0]),py=Math.round(p[1]);return px>=0&&py>=0&&px<W&&py<H?A.label[py*W+px]:0}).filter(Boolean))];
-  if(!ids.length)return;let box={x0:W,y0:H,x1:0,y1:0};ids.forEach(id=>{const r=A.regions[id];box.x0=Math.min(box.x0,r.x0);box.y0=Math.min(box.y0,r.y0);box.x1=Math.max(box.x1,r.x1+1);box.y1=Math.max(box.y1,r.y1+1)});
-  const b=clampBox(box);if(!b)return;const m0=meta();const before=xP.getImageData(b.x,b.y,b.w,b.h);
-  const buf=new ImageData(b.w,b.h),seed=(Math.random()*1e9)|0;ids.forEach(id=>C.fillRegion(A,id,buf.data,b.x,b.y,b.w,b.h,S.paint,S.color,seed));
-  const tmp=mk(b.w,b.h);tmp.getContext("2d").putImageData(buf,0,0);
-  ids.forEach(id=>{filled.add(id);if(pix)pixCheck(id)});if(pix){drawHints();renderLegend()}sfx("fill");award("first");EV("fill",{color:S.color,sym:S.sym,n:ids.length,leak:ids.some(id=>id===A.bg||A.regions[id].area>.4*W*H)});
-  const done=()=>{const after=xP.getImageData(b.x,b.y,b.w,b.h);pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:after,bytes:b.w*b.h*8,m0});updProg()};
+function inkWipe(ids,b){if(!hasInk)return;const z=new Set(ids);for(let r=b.y;r<b.y+b.h;r++)for(let c=b.x;c<b.x+b.w;c++){const i=r*W+c;if(ink[i]&&z.has(A.label[i])){ink[i]=0;wall[i]=0}}hasInk=ink.some(v=>v>0);F=null}
+/* торкнулися самого мазка на тлі — перефарбовуємо цей мазок (з'єднані точки схожого кольору) */
+function inkBlobAt(i0){const d=xP.getImageData(0,0,W,H).data,on=new Uint8Array(W*H),q=[i0],c0=[d[i0*4],d[i0*4+1],d[i0*4+2]],box={x0:W,y0:H,x1:0,y1:0};on[i0]=1;
+  while(q.length){const i=q.pop(),x=i%W,y=(i/W)|0;if(x<box.x0)box.x0=x;if(x>box.x1)box.x1=x;if(y<box.y0)box.y0=y;if(y>box.y1)box.y1=y;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(on[j]||!wall[j])continue;const k=j*4;if(d[k+3]>200&&Math.abs(d[k]-c0[0])+Math.abs(d[k+1]-c0[1])+Math.abs(d[k+2]-c0[2])>130)continue;on[j]=1;q.push(j)}}
+  return{on,box:{x0:box.x0-2,y0:box.y0-2,x1:box.x1+3,y1:box.y1+3},c0}}
+function doFill(x,y){if(!A)return;finishAnim();freshA();const G=fillMap(),jobs=[],seen=new Set();
+  for(const p of symPoints(x,y)){const px=Math.round(p[0]),py=Math.round(p[1]);if(px<0||py<0||px>=W||py>=H)continue;const i=py*W+px,al=A.label[i];if(!al)continue;
+    let j;if(G===A)j={id:al,over:1};else if(!wall[i])j={id:G.label[i]};else if(al!==A.bg&&A.regions[al].area<.4*W*H)j={id:al,over:1};else if(![...jobs].some(q=>q.blob&&q.blob.on[i]))j={blob:inkBlobAt(i),i};
+    if(!j)continue;const key=j.blob?"b"+i:(j.over?"a":"g")+j.id;if(seen.has(key))continue;seen.add(key);j.al=al;jobs.push(j)}
+  if(!jobs.length)return;const ids=[...new Set(jobs.map(j=>j.al))];let box={x0:W,y0:H,x1:0,y1:0};
+  jobs.forEach(j=>{const r=j.blob?j.blob.box:(j.over?A:G).regions[j.id],e=j.blob?0:1;box.x0=Math.min(box.x0,r.x0);box.y0=Math.min(box.y0,r.y0);box.x1=Math.max(box.x1,r.x1+e);box.y1=Math.max(box.y1,r.y1+e)});
+  const b=clampBox(box);if(!b)return;const m0=meta();const before=xP.getImageData(b.x,b.y,b.w,b.h),ib=hasInk?inkCrop(b):null;
+  const buf=new ImageData(b.w,b.h),seed=(Math.random()*1e9)|0;let leak=false;
+  jobs.forEach(j=>{if(j.over){C.fillRegion(A,j.id,buf.data,b.x,b.y,b.w,b.h,S.paint,S.color,seed);inkWipe([j.id],b);if(j.id===A.bg||A.regions[j.id].area>.4*W*H)leak=true;return}
+    if(j.blob){const{on,c0,box:q}=j.blob,f=(C.PAINTS[S.paint]||C.PAINTS.flat).fn(C.hex2rgb(S.color),{seed,info:{x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1,maxD:12,cx:(q.x0+q.x1)/2,cy:(q.y0+q.y1)/2}}),o=before.data,d=buf.data;
+      for(let r=0;r<b.h;r++)for(let c=0;c<b.w;c++){const i=(b.y+r)*W+b.x+c,k=(r*b.w+c)*4;let hit=on[i];if(!hit&&ink[i]&&!wall[i])hit=(c&&on[i-1])||on[i+1]||on[i-W]||on[i+W]||on[i-2]||on[i+2];if(!hit||!o[k+3])continue;
+        const n=f(b.x+c,b.y+r,8),w=ink[i]/255;if(o[k+3]<250){d[k]=n[0];d[k+1]=n[1];d[k+2]=n[2];d[k+3]=o[k+3]}else{for(let z=0;z<3;z++)d[k+z]=o[k+z]+(n[z]-c0[z])*w;d[k+3]=255}}return}
+    if(j.id===G.bg||G.regions[j.id].area>.4*W*H)leak=true;C.fillRegion(G,j.id,buf.data,b.x,b.y,b.w,b.h,S.paint,S.color,seed);
+    /* мазок лишається зверху, а фарба заходить під його м'який край — без білої облямівки */
+    const o=before.data,d=buf.data;for(let r=0;r<b.h;r++)for(let c=0;c<b.w;c++){const i=(b.y+r)*W+b.x+c;if(!ink[i]||G.label[i]!==j.id)continue;const k=(r*b.w+c)*4,w=(o[k+3]<250?o[k+3]:ink[i])/255;for(let z=0;z<3;z++)d[k+z]=o[k+z]*w+d[k+z]*(1-w)}});
+  const tmp=mk(b.w,b.h);tmp.getContext("2d").putImageData(buf,0,0);const blob=jobs.some(j=>j.blob),ia=ib?inkCrop(b):null;
+  ids.forEach(id=>{filled.add(id);if(pix)pixCheck(id)});if(pix){drawHints();renderLegend()}sfx("fill");award("first");EV("fill",{color:S.color,sym:S.sym,n:ids.length,leak});
+  const done=()=>{const after=xP.getImageData(b.x,b.y,b.w,b.h);pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:after,bytes:b.w*b.h*(ib?12:8),m0,ib,ia});inkSoon();updProg()};
   const big=Math.hypot(b.w,b.h);
+  if(blob){/* перефарбований мазок має замінити старий колір, а не лягти поверх */const im=xP.getImageData(b.x,b.y,b.w,b.h),d=im.data,n=buf.data;for(let k=0;k<d.length;k+=4)if(n[k+3]){d[k]=n[k];d[k+1]=n[k+1];d[k+2]=n[k+2];d[k+3]=n[k+3]}xP.putImageData(im,b.x,b.y);done();return}
   if(RM||big<60){xP.drawImage(tmp,b.x,b.y);done();return}
   const t0=performance.now(),D=Math.min(420,180+big*.25),maxR=Math.max(Math.hypot(x-b.x,y-b.y),Math.hypot(x-b.x-b.w,y-b.y),Math.hypot(x-b.x,y-b.y-b.h),Math.hypot(x-b.x-b.w,y-b.y-b.h));
-  let stop=false;const step=()=>{if(stop)return;const k=Math.min(1,(performance.now()-t0)/D),r=maxR*(1-Math.pow(1-k,3));
-    xP.save();xP.beginPath();xP.arc(x,y,Math.max(1,r),0,Math.PI*2);xP.clip();xP.drawImage(tmp,b.x,b.y);xP.restore();
-    if(k<1)requestAnimationFrame(step);else{anim=null;done()}};
+  /* хвиля фарби — коло з візерунком, а не clip()+drawImage: новий Chrome (161) за такої пари стирає все полотно поза ділянкою,
+     і попередні заливки зникали */
+  const pat=xP.createPattern(tmp,"no-repeat");let stop=false;const step=()=>{if(stop)return;const k=Math.min(1,(performance.now()-t0)/D),r=maxR*(1-Math.pow(1-k,3));
+    if(k<1){xP.save();xP.translate(b.x,b.y);xP.fillStyle=pat;xP.beginPath();xP.arc(x-b.x,y-b.y,Math.max(1,r),0,Math.PI*2);xP.fill();xP.restore();requestAnimationFrame(step)}
+    else{xP.drawImage(tmp,b.x,b.y);anim=null;done()}};
   anim={finish(){stop=true;xP.drawImage(tmp,b.x,b.y);done()}};requestAnimationFrame(step)}
 
 /* ---------- пензлі ---------- */
@@ -275,7 +326,7 @@ function seg(ctx,kind,x0,y0,x1,y1,w,col,R,s){const len=Math.hypot(x1-x0,y1-y0);
     else if(kind==="chalk"){ctx.fillStyle=col;const m=Math.ceil(w*.9);for(let k=0;k<m;k++){const a=R()*6.283,d=Math.sqrt(R())*w*.5;ctx.globalAlpha=.55+R()*.45;ctx.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,2.2,2.2)}ctx.globalAlpha=1}
     else if(kind==="spray"){ctx.fillStyle=col;const m=Math.ceil(w*.5);for(let k=0;k<m;k++){const a=R()*6.283,d=Math.sqrt(R())*w;ctx.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,1.6,1.6)}}}}
 function strokeStart(p,e){finishAnim();const tool=S.tool,kind=tool==="brush"?S.brush:tool==="line"?"line":"eraser";
-  st={tool,kind,last:[p],pts:[[p.x,p.y]],R:C.rng((Math.random()*1e9)|0),hue:C.rgb2hsl(...C.hex2rgb(S.color))[0],box:{x0:p.x,y0:p.y,x1:p.x,y1:p.y},t0:performance.now(),m0:meta(),mask:false,len:0};
+  st={tool,kind,last:[p],pts:[[p.x,p.y]],R:C.rng((Math.random()*1e9)|0),hue:C.rgb2hsl(...C.hex2rgb(S.color))[0],box:{x0:p.x,y0:p.y,x1:p.x,y1:p.y},t0:performance.now(),m0:meta(),mask:false,len:0,segs:[]};if(tool!=="line")freshA();
   if(kind==="smudge"){st.ctx=xP;st.full=xP.getImageData(0,0,W,H)}
   if(tool==="eraser"||tool==="line"){const ctx=tool==="line"||S.eraseWhat==="line"?xL:xP;if(ctx===xL)hiOff();st.ctx=ctx;st.full=ctx.getImageData(0,0,W,H)}
   if(tool==="brush"&&S.clip&&A&&A.count>1){const ids=[...new Set(symPoints(p.x,p.y).map(q=>{const x=Math.round(q[0]),y=Math.round(q[1]);return x>=0&&y>=0&&x<W&&y<H?A.label[y*W+x]:0}).filter(Boolean))];
@@ -293,25 +344,25 @@ function strokeTo(p,e,first){if(!st)return;const w=brushWidth(e),last=st.last[0]
   ctx.save();if(eraseOp)ctx.globalCompositeOperation="destination-out";
   const pad=w*1.3+6;
   for(let k=0;k<A1.length;k++){const q0=A0[k],q1=A1[k];
-    seg(ctx,st.tool==="line"?"line":st.tool==="eraser"?"eraser":st.kind,q0[0],q0[1],q1[0],q1[1],w,st.tool==="line"?"#14161e":S.color,st.R,st);
+    seg(ctx,st.tool==="line"?"line":st.tool==="eraser"?"eraser":st.kind,q0[0],q0[1],q1[0],q1[1],w,st.tool==="line"?S.lcol:S.color,st.R,st);st.segs.push([q0[0],q0[1],q1[0],q1[1],w]);
     const bx0=Math.min(q0[0],q1[0])-pad,by0=Math.min(q0[1],q1[1])-pad,bx1=Math.max(q0[0],q1[0])+pad,by1=Math.max(q0[1],q1[1])+pad;
     st.box.x0=Math.min(st.box.x0,bx0);st.box.y0=Math.min(st.box.y0,by0);st.box.x1=Math.max(st.box.x1,bx1);st.box.y1=Math.max(st.box.y1,by1);
     if(st.mask){const b=clampBox({x0:bx0,y0:by0,x1:bx1,y1:by1});if(b){xS.save();xS.beginPath();xS.rect(b.x,b.y,b.w,b.h);xS.clip();/* без clip Chrome стирає все поза шматком маски, і лишається лише останній відрізок */xS.globalCompositeOperation="destination-in";xS.drawImage(maskC,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xS.restore()}}}
   ctx.restore();st.last=[p];st.pts.push([Math.round(p.x),Math.round(p.y)])}
 function strokeCancel(){if(!st)return;if(st.full)st.ctx.putImageData(st.full,0,0);xS.clearRect(0,0,W,H);st=null}
-function strokeEnd(){if(!st)return;const s=st;st=null;EV("stroke",{tool:s.tool,kind:s.kind,color:S.color,sym:S.sym,len:s.len,what:s.ctx===xL?"line":"paint"});const b=clampBox(s.box);
+function strokeEnd(){if(!st)return;const s=st;st=null;EV("stroke",{tool:s.tool,kind:s.kind,color:s.tool==="line"?S.lcol:S.color,sym:S.sym,len:s.len,what:s.ctx===xL?"line":"paint"});const b=clampBox(s.box);
   if(!b){xS.clearRect(0,0,W,H);return}
-  if(s.tool==="brush"&&s.kind!=="smudge"){const before=xP.getImageData(b.x,b.y,b.w,b.h);xP.save();xP.globalAlpha=+cv.cStroke.style.opacity||1;xP.drawImage(cv.cStroke,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xP.restore();
+  if(s.tool==="brush"&&s.kind!=="smudge"){const before=xP.getImageData(b.x,b.y,b.w,b.h),ib=inkCrop(b);inkStroke(s,b);xP.save();xP.globalAlpha=+cv.cStroke.style.opacity||1;xP.drawImage(cv.cStroke,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);xP.restore();
     xS.clearRect(0,0,W,H);if(s.ids)s.ids.forEach(id=>filled.add(id));else if(A){const l=A.label[Math.round(s.pts[0][1])*W+Math.round(s.pts[0][0])];if(l)filled.add(l)}
-    pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:xP.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0:s.m0});updProg();return}
-  const L=s.ctx===xL?"line":"paint";pushUndo({L,x:b.x,y:b.y,b:crop(s.full,b.x,b.y,b.w,b.h),a:s.ctx.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0:s.m0});
+    pushUndo({L:"paint",x:b.x,y:b.y,b:before,a:xP.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*12,m0:s.m0,ib,ia:inkCrop(b)});inkSoon();updProg();return}
+  const L=s.ctx===xL?"line":"paint",ib=L==="paint"&&hasInk?inkCrop(b):null;if(ib&&s.tool==="eraser")inkErase(s,b);const ia=ib?inkCrop(b):null;if(ib)inkSoon();pushUndo({ib,ia,L,x:b.x,y:b.y,b:crop(s.full,b.x,b.y,b.w,b.h),a:s.ctx.getImageData(b.x,b.y,b.w,b.h),bytes:b.w*b.h*8,m0:s.m0});
   if(L==="line"){reanalyzeSoon();if(pix){pix=null;$("#legend").hidden=true;xH.clearRect(0,0,W,H)}}}
 
 /* ---------- фігури й напис ---------- */
 let shp=null,txtAt=null;
 function shapePath(ctx,k,x0,y0,x1,y1){const l=Math.min(x0,x1),t=Math.min(y0,y1),r=Math.max(x0,x1),b=Math.max(y0,y1);ctx.beginPath();
   if(k==="rect")ctx.rect(l,t,r-l,b-t);else if(k==="tri"){ctx.moveTo((l+r)/2,t);ctx.lineTo(r,b);ctx.lineTo(l,b);ctx.closePath()}else ctx.ellipse((l+r)/2,(t+b)/2,(r-l)/2,(b-t)/2,0,0,Math.PI*2)}
-function shapeDraw(ctx,s){ctx.save();ctx.strokeStyle="#14161e";ctx.lineWidth=S.sizes.line;ctx.lineJoin="round";ctx.lineCap="round";shapePath(ctx,S.shape,s.x0,s.y0,s.x1,s.y1);ctx.stroke();ctx.restore()}
+function shapeDraw(ctx,s){ctx.save();ctx.strokeStyle=S.lcol;ctx.lineWidth=S.sizes.line;ctx.lineJoin="round";ctx.lineCap="round";shapePath(ctx,S.shape,s.x0,s.y0,s.x1,s.y1);ctx.stroke();ctx.restore()}
 function shapeStart(p){finishAnim();shp={x0:p.x,y0:p.y,x1:p.x,y1:p.y,m0:meta()}}
 function shapeTo(p){if(!shp)return;shp.x1=p.x;shp.y1=p.y;xS.clearRect(0,0,W,H);shapeDraw(xS,shp)}
 function shapeCancel(){if(!shp)return;shp=null;xS.clearRect(0,0,W,H)}
@@ -329,7 +380,7 @@ function drawText(t,p){const fs=S.tsize||72,font="900 "+fs+"px Nunito, system-ui
 $("#dlg").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="txtIn"){e.preventDefault();const b=$("#dlgBox [data-txtok]");b&&b.click()}});
 
 /* ---------- піпетка ---------- */
-function pick(x,y){const d=xP.getImageData(Math.round(x),Math.round(y),1,1).data;const hex=d[3]<20?"#ffffff":C.rgb2hex(d[0],d[1],d[2]);setColor(hex);say("Взяла колір з малюнка.","info",1500);setTool(pick.back||"fill")}
+function pick(x,y){let d=xP.getImageData(Math.round(x),Math.round(y),1,1).data;if(d[3]<20){const l=xL.getImageData(Math.round(x),Math.round(y),1,1).data;if(l[3]>150)d=l}const hex=d[3]<20?"#ffffff":C.rgb2hex(d[0],d[1],d[2]);setColor(hex);say("Взяла колір з малюнка.","info",1500);setTool(pick.back||"fill")}
 
 /* ---------- наліпки ---------- */
 function stImg(src){if(imgCache.has(src))return imgCache.get(src);const p=loadImg(src).then(i=>{imgCache.set(src,i);return i});imgCache.set(src,p);return p}
@@ -438,7 +489,9 @@ addEventListener("keyup",e=>{if(e.key===" "){space=false;wrap.classList.remove("
 
 /* ---------- панель інструментів ---------- */
 function setTool(t){if(t==="picker"&&S.tool!=="picker")pick.back=S.tool;S.tool=t;if(t!=="sticker"){sel=-1}saveSet();renderTools();placeBar();drawGuide()}
-function setColor(h){S.color=h.toLowerCase();S.recent=[S.color,...S.recent.filter(c=>c!==S.color)].slice(0,8);saveSet();renderTools();if(pix)renderLegend()}
+/* контур і фігури мають свій колір (спершу чорний), щоб вибір фарби не перефарбовував контур непомітно */
+const lineTool=t=>t==="line"||t==="shape";
+function setColor(h){if(lineTool(S.tool==="picker"?pick.back:S.tool)){S.lcol=h.toLowerCase();saveSet();renderTools();return}S.color=h.toLowerCase();S.recent=[S.color,...S.recent.filter(c=>c!==S.color)].slice(0,8);saveSet();renderTools();if(pix)renderLegend()}
 function paintPreview(c,key){const w=c.width,h=c.height,x=c.getContext("2d"),im=x.createImageData(w,h),info={x0:0,y0:0,x1:w-1,y1:h-1,maxD:h/2,cx:w/2,cy:h/2},f=C.PAINTS[key].fn(C.hex2rgb(S.color),{seed:7,info});
   for(let y=0;y<h;y++)for(let X=0;X<w;X++){const d=Math.min(X,y,w-1-X,h-1-y),col=f(X*2.2,y*2.2,d*2.2),k=(y*w+X)*4;im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=255}x.putImageData(im,0,0)}
 function brushPreview(c,key){const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);const R=C.rng(5),s={hue:C.rgb2hsl(...C.hex2rgb(S.color))[0]};
@@ -451,18 +504,18 @@ function renderTools(){const T=S.tool,el=$("#tools");let h='<div class="sec keep
   if(["brush","eraser","line","shape"].includes(T)){const key=T==="line"||T==="shape"?"line":T==="eraser"?"eraser":"brush",v=S.sizes[key];
     h+='<div class="sec"><h2>Товщина</h2><div class="size"><input type="range" min="'+(T==="line"||T==="shape"?3:4)+'" max="'+(T==="line"||T==="shape"?30:120)+'" value="'+v+'" id="sz" aria-label="Товщина"><i aria-hidden="true"><b id="szDot" style="width:'+Math.min(40,v)+'px;height:'+Math.min(40,v)+'px"></b></i></div></div>'}
   if(T==="eraser")h+='<div class="sec"><h2>Що стирати</h2><div class="opts"><div class="seg"><button data-ew="paint" aria-pressed="'+(S.eraseWhat==="paint")+'">Фарбу</button><button data-ew="line" aria-pressed="'+(S.eraseWhat==="line")+'">Контури</button></div></div></div>';
-  if(T==="line")h+='<p class="note">Малюй замкнені контури — потім розфарбуй їх заливкою. Так створюють свої розмальовки й персонажів.</p>';
+  if(T==="line")h+='<p class="note">Малюй замкнені контури — потім розфарбуй їх заливкою. Так створюють свої розмальовки й персонажів. Колір контуру обери нижче.</p>';
   if(T==="shape")h+='<div class="sec"><h2>Фігура</h2><div class="seg">'+[["circle","⚪ Коло"],["rect","⬜ Прямокутник"],["tri","🔺 Трикутник"]].map(f=>'<button data-shape="'+f[0]+'" aria-pressed="'+(S.shape===f[0])+'">'+f[1]+'</button>').join("")+'</div><p class="note">Тягни пальцем по аркушу — вийде замкнений контур. Потім залий його кольором.</p></div>';
   if(T==="text")h+='<div class="sec"><h2>Розмір напису</h2><div class="seg">'+[[48,"Малий"],[72,"Середній"],[110,"Великий"]].map(f=>'<button data-tsz="'+f[0]+'" aria-pressed="'+(S.tsize===f[0])+'">'+f[1]+'</button>').join("")+'</div><p class="note">Торкнись аркуша там, де має бути напис, і впиши слово.</p></div>';
   if(T==="picker")h+='<p class="note">Торкнись малюнка — візьму звідти колір.</p>';
   if(T==="hand")h+='<p class="note">Тягни аркуш одним пальцем. Двома пальцями — збільшити чи зменшити.</p>';
   if(T==="sticker"){h+='<div class="sec"><h2>Наліпки й герої</h2><div class="stk">'+BP.ST.map(s=>'<button data-stk="'+s.id+'" aria-label="'+s.t+'"><img alt="" src="'+svgURL(s.svg)+'"></button>').join("")+'</div><h2>Мої персонажі</h2><div class="stk" id="myStk"><p class="note" style="grid-column:1/-1">Тут з\'являться твої герої. Намалюй і розфарбуй, а тоді натисни «🧑‍🎨 У Мої персонажі».</p></div></div>';setTimeout(renderMyStk)}
   h+='<button class="b toolsmore" data-act="more">'+(el.classList.contains("mini")?"⬆️ Фарби, товщина й дії":"⬇️ Згорнути панель")+'</button>';
-  if(!["sticker","hand","eraser"].includes(T)){
-    h+='<div class="sec keep"><h2>Колір</h2><div class="cur"><span class="now" style="background:'+S.color+'" aria-hidden="true"></span><span>'+(CNAME[S.color]||"свій колір")+'</span><label>🎯 Свій<input type="color" id="cpick" value="'+S.color+'"></label></div>'+
-      '<div class="shades" aria-label="Відтінки">'+[.6,.35,0,-.25,-.45].map(k=>{const c=C.hex2rgb(S.color),m=k>0?C.mix(c,[255,255,255],k):C.mix(c,[0,0,0],-k),hx=C.rgb2hex(...m);return'<button class="sw" data-col="'+hx+'" style="background:'+hx+'" aria-label="Відтінок" aria-pressed="'+(hx===S.color)+'"></button>'}).join("")+'</div>'+
-      (S.recent.length>1?'<h2>Нещодавні</h2><div class="pal">'+S.recent.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(c===S.color)+'"></button>').join("")+'</div>':"")+
-      '<h2>Палітра</h2><div class="pal">'+PAL.map(p=>'<button class="sw" data-col="'+p[0]+'" style="background:'+p[0]+'" aria-label="'+p[1]+'" aria-pressed="'+(p[0]===S.color)+'"></button>').join("")+'</div></div>'}
+  if(!["sticker","hand","eraser"].includes(T)){const LT=lineTool(T),col=LT?S.lcol:S.color;
+    h+='<div class="sec keep"><h2>'+(LT?"Колір контуру":"Колір")+'</h2><div class="cur"><span class="now" style="background:'+col+'" aria-hidden="true"></span><span>'+(col==="#14161e"?"чорний":CNAME[col]||"свій колір")+'</span>'+(LT&&col!=="#14161e"?'<button class="b" data-col="#14161e">⚫ Чорний</button>':"")+'<label>🎯 Свій<input type="color" id="cpick" value="'+col+'"></label></div>'+
+      '<div class="shades" aria-label="Відтінки">'+[.6,.35,0,-.25,-.45].map(k=>{const c=C.hex2rgb(col),m=k>0?C.mix(c,[255,255,255],k):C.mix(c,[0,0,0],-k),hx=C.rgb2hex(...m);return'<button class="sw" data-col="'+hx+'" style="background:'+hx+'" aria-label="Відтінок" aria-pressed="'+(hx===col)+'"></button>'}).join("")+'</div>'+
+      (S.recent.length>1?'<h2>Нещодавні</h2><div class="pal">'+S.recent.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="'+(CNAME[c]||c)+'" aria-pressed="'+(c===col)+'"></button>').join("")+'</div>':"")+
+      '<h2>Палітра</h2><div class="pal">'+PAL.map(p=>'<button class="sw" data-col="'+p[0]+'" style="background:'+p[0]+'" aria-label="'+p[1]+'" aria-pressed="'+(p[0]===col)+'"></button>').join("")+'</div></div>'}
   if(["fill","brush","line"].includes(T)){h+='<div class="sec"><h2>Чари</h2><div class="opts">'+
     (T==="brush"?'<label class="tg"><input type="checkbox" id="oClip" '+(S.clip?"checked":"")+'> Не виходити за лінії</label><label class="tg"><input type="checkbox" id="oPress" '+(S.pressure?"checked":"")+'> Сила натиску стилуса</label>':"")+
     '<div><div class="note" style="margin:0 0 4px">Симетрія (дзеркало)</div><div class="seg">'+SYMS.map(s=>'<button data-sym="'+s[0]+'" aria-pressed="'+(S.sym===s[0])+'">'+s[1]+'</button>').join("")+'</div></div>'+
@@ -498,7 +551,8 @@ function composite(o){o=o||{};const c=mk(o.w||W,o.h||H),x=c.getContext("2d"),k=(
   if(!o.transparent){x.fillStyle="#fff";x.fillRect(0,0,W,H)}
   if(o.transparent&&A&&A.bg&&!o.keepBg){const t=mk(W,H),tx=t.getContext("2d");tx.drawImage(cv.cPaint,0,0);const im=tx.getImageData(0,0,W,H),lab=A.label,bgs=new Uint8Array(A.regions.length+1);bgs[A.bg]=1;
     /* тло сторінки (велика ділянка на весь аркуш) теж прозоре, навіть якщо його розфарбували */
-    A.regions.forEach((r,id)=>{if(r&&r.x1-r.x0>W*.8&&r.y1-r.y0>H*.8)bgs[id]=1});for(let i=0;i<lab.length;i++)if(bgs[lab[i]])im.data[i*4+3]=0;tx.putImageData(im,0,0);x.drawImage(t,0,0)}
+    if(hasInk&&!pix&&A.count<=1){/* герой намальований самим пензлем: контурів нема, тож тло шукаємо за мазками */const G=fillMap();for(let i=0;i<lab.length;i++)if(G.label[i]===G.bg)im.data[i*4+3]=im.data[i*4+3]*ink[i]/255}
+    else{A.regions.forEach((r,id)=>{if(r&&r.x1-r.x0>W*.8&&r.y1-r.y0>H*.8)bgs[id]=1});for(let i=0;i<lab.length;i++)if(bgs[lab[i]])im.data[i*4+3]=0}tx.putImageData(im,0,0);x.drawImage(t,0,0)}
   else x.drawImage(cv.cPaint,0,0);
   if(!o.lineOnly&&pix&&o.hints)x.drawImage(cv.cHint,0,0);x.drawImage(hiOn?cHi:cv.cLine,0,0,W,H);if(!o.noStick)x.drawImage(cv.cStick,0,0);return c}
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t||"image/png",q));
@@ -523,8 +577,8 @@ async function act(a){
   if(a==="d3"){const h=heroCrop();if(!h){say("Аркуш порожній. Спершу розфарбуй героя.","tip");return}open3D(h,titleNow());return}
   if(a==="restart"){openDlg('<h3 id="dlgH">🗑️ Почати знову?</h3><p>Усі фарби й наліпки з цього аркуша зникнуть. Лінії розмальовки залишаться.</p><div class="acts"><button class="b main" data-restart>Так, почати знову</button><button class="b" data-x>Ні, залишити</button></div>');return}}
 async function saveWork(){const th=composite({w:320,h:240});const thumb=await toBlob(th,"image/jpeg",.82),paint=await toBlob(cv.cPaint),
-  custom=!["svg","mandala","px","vy","url","pxd"].includes(page.k),line=custom?await toBlob(cv.cLine):null;
-  const rec={title:titleNow(),date:Date.now(),spec:custom?{k:"img"}:page,paint,line,thumb,stickers:JSON.parse(JSON.stringify(stickers)),filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto)};
+  custom=!["svg","mandala","px","vy","url","pxd"].includes(page.k),line=custom||lineDirty?await toBlob(cv.cLine):null;
+  const rec={ink:await inkBlob(),title:titleNow(),date:Date.now(),spec:custom?{k:"img"}:page,paint,line,thumb,stickers:JSON.parse(JSON.stringify(stickers)),filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto)};
   if(workId)rec.id=workId;workId=await idbPut("works",rec);EV("save",{k:page.k});say("Збережено в «Мої роботи». Можна повернутися до неї будь-коли.","ok");whatNext("Малюнок збережено. Хочеш дати йому нове життя?",["space","film","game"]);if(S.cat==="mine")renderLib();if(Barvynka.embed)Barvynka.sendArt()}
 function heroCrop(){const c=composite({transparent:true}),x=c.getContext("2d"),d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(d[(y*W+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -658,7 +712,7 @@ $("#dlg").addEventListener("click",async e=>{if(e.target.id==="dlg"){closeDlg();
     else if(d.sa==="png"){const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}t.toBlob(bl=>download(bl,"prostir-"+Date.now()+".png"));whatNext("Картинку збережено. Поклади героя в рюкзак, і він оживе в мультику чи грі.",["film","game"])}return}
   if(d.mn){const m=d.mn;closeDlg();if(m==="color")$("#mColor").click();else if(m==="blank")$("#mBlank").click();else if(m==="mine")openMine();else if(m==="space")openSpace();else if(m==="fit")fitView();
     else if(m==="snd")$("#bSnd").click();else if(m==="mus")$("#bMus").click();else if(m==="badge")openBadges();else if(m==="theme")$("#bTheme").click();else if(m==="help")$("#bHelp").click();else if(m==="home")location.href="/";return}});
-async function openWork(w){const spec=w.spec&&w.spec.k!=="img"?w.spec:{k:"img",line:w.line};await openPage(spec,{workId:w.id,paint:w.paint,stickers:w.stickers,filled:w.filled,pixDone:w.pixDone,nums:w.nums,quiet:true,keepTool:true});say("Відкрила «"+(w.title||"Моя робота")+"». Продовжуй!","info")}
+async function openWork(w){const spec=w.spec&&w.spec.k!=="img"?w.spec:{k:"img",line:w.line};await openPage(spec,{workId:w.id,ink:w.ink,line:w.line,paint:w.paint,stickers:w.stickers,filled:w.filled,pixDone:w.pixDone,nums:w.nums,quiet:true,keepTool:true});say("Відкрила «"+(w.title||"Моя робота")+"». Продовжуй!","info")}
 async function openMine(){const ws=await idbAll("works");ws.sort((a,b)=>b.date-a.date);
   openDlg('<h3 id="dlgH">🖼️ Мої роботи</h3>'+(ws.length?'<div class="gal">'+ws.map(w=>'<div class="th" style="cursor:default"><button class="b" data-open="'+w.id+'" style="padding:0;border:0;box-shadow:none;display:block;background:#fff;width:100%"><img alt="" data-wt="'+w.id+'"></button><span>'+esc(w.title||"Моя робота")+'<br>'+new Date(w.date).toLocaleDateString("uk-UA")+'</span><button class="b ic del" data-del="'+w.id+'" aria-label="Видалити роботу">🗑️</button></div>').join("")+'</div>':'<p class="empty">Поки що немає збережених робіт. Розфарбуй щось і натисни «💾 Зберегти».</p>')+'<div class="acts"><button class="b" data-x>Закрити</button></div>');
   ws.forEach(w=>{const im=$('[data-wt="'+w.id+'"]');if(im&&w.thumb)im.src=URL.createObjectURL(w.thumb)})}
@@ -714,10 +768,10 @@ const idbAll=st=>tx(st,"readonly",s=>s.getAll()).then(v=>v||[]);
 let saveT=0;
 function autosave(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!page)return;try{
   const custom=!["svg","mandala","px","vy","url","blank","pxd"].includes(page.k);
-  const rec={spec:custom?{k:"img"}:page,paint:await toBlob(cv.cPaint),line:custom?await toBlob(cv.cLine):null,stickers,filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto),workId,date:Date.now()};
+  const rec={ink:await inkBlob(),spec:custom?{k:"img"}:page,paint:await toBlob(cv.cPaint),line:custom||lineDirty?await toBlob(cv.cLine):null,stickers,filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto),workId,date:Date.now()};
   await tx("state","readwrite",s=>s.put(rec,"cur"))}catch(e){}},2500)}
 async function restore(){if(window.BVTask){try{if(await BVTask.start())return}catch(e){}}const r=await tx("state","readonly",s=>s.get("cur"));
-  if(r&&r.spec){const spec=r.spec.k==="img"?{k:"img",line:r.line}:r.spec;if(spec.k!=="img"||spec.line){await openPage(spec,{paint:r.paint,stickers:r.stickers,filled:r.filled,pixDone:r.pixDone,nums:r.nums,workId:r.workId,quiet:true,keepTool:true});say("Продовжуємо з того місця, де ти зупинився.","info");return}}
+  if(r&&r.spec){const spec=r.spec.k==="img"?{k:"img",line:r.line}:r.spec;if(spec.k!=="img"||spec.line){await openPage(spec,{ink:r.ink,line:r.line,paint:r.paint,stickers:r.stickers,filled:r.filled,pixDone:r.pixDone,nums:r.nums,workId:r.workId,quiet:true,keepTool:true});say("Продовжуємо з того місця, де ти зупинився.","info");return}}
   await openPage({k:"svg",id:"bulbyk"})}
 
 /* ---------- шапка ---------- */
@@ -824,7 +878,7 @@ function renderDay(){const it=dayItem();if(!it)return;$("#dayT").textContent=it.
 
 /* ---------- своя мандала ---------- */
 async function myMandala(){EV("mandala");setMode("blank");await openPage({k:"blank"},{quiet:true});const cx=W/2,cy=H/2,r=Math.min(W,H)*.44;
-  xL.strokeStyle="#14161e";xL.lineWidth=8;xL.beginPath();xL.arc(cx,cy,r,0,7);xL.stroke();xL.lineWidth=6;xL.beginPath();xL.arc(cx,cy,r*.14,0,7);xL.stroke();reanalyze();
+  xL.strokeStyle="#14161e";xL.lineWidth=8;xL.beginPath();xL.arc(cx,cy,r,0,7);xL.stroke();xL.lineWidth=6;xL.beginPath();xL.arc(cx,cy,r*.14,0,7);xL.stroke();lineDirty=true;reanalyze();
   S.sym="12";saveSet();setTool("line");page.myMandala=true;say("Малюй контуром в одному секторі — візерунок повториться 24 рази. Тоді розфарбуй заливкою.","info",5200)}
 
 /* ---------- малюємо разом: Бульбик за кроками ---------- */

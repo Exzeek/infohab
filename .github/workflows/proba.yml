@@ -1,0 +1,29 @@
+name: Проба (лише для пробної гілки)
+on:
+  push:
+    branches: ["claude/poshuk-proba"]
+permissions:
+  contents: read
+jobs:
+  znimky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots
+      - run: python tools/znimky.py
+      - if: always()
+        run: for f in /tmp/shots/*.jpg; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; true
+  dym:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: python tools/smoke.py http://localhost:8765

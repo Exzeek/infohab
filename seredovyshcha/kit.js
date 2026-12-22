@@ -9,7 +9,7 @@ const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let C,setKey,S,timerI;
 const LVN=["","⭐ базовий рівень","⭐⭐ середній рівень","⭐⭐⭐ високий рівень"];
-function toast(m,ms){let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2200)}
+let QUIET=0;function toast(m,ms){if(QUIET)return;let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2200)}
 function set(){return C.sets[setKey]}
 function fresh(){return{t0:0,tEnd:0,done:{},sub:0,res:null,err:0}}
 function save(){ls.set("env-"+C.id+"-"+setKey,S)}
@@ -58,7 +58,7 @@ function submit(){
    r.stars=all?(fast?3:clean1?2:1):0;r.xp=5*r.n+(r.tooFast?0:10*r.stars);save();
    window.XP&&XP.gain("env:"+C.id+":"+setKey,r.xp,C.id,{perfect:r.stars===3,fast:fast,fix:all&&S.sub>1&&!Object.keys(S.skip||{}).length})}catch(e){}
   renderRes();refresh();celebrate(S.res);
-  /* 🏆 трофей у скриню за повне проходження набору (site/trofei.js) */
+  /* 🏆 трофей у рюкзак за повне проходження набору (site/trofei.js) */
   if(S.res&&S.res.n===S.res.tot&&!document.documentElement.classList.contains("k-embed"))setTimeout(()=>{(window.TROF?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/trofei.js";s.onload=res;s.onerror=rej;document.head.append(s)})).then(()=>TROF.award(C.id),()=>{})},3200);
   setTimeout(offerNext,2500);
   $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -129,7 +129,7 @@ function build(){
   const top=document.createElement("header");top.className="k-top";
   const NS=Object.keys(C.sets).length;
   const opts=Object.entries(C.sets).map(([k,s],i)=>`<option value="${k}">${i+1}. ${esc(s.name)}${s.lvl?" "+"⭐".repeat(s.lvl):""} · ${s.tasks.length} завд.</option>`).join("");
-  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour k-skr" id="kSkrB" title="Моя скриня: взяти, покласти, зберегти на пристрій" aria-label="Моя скриня">🎒</button><button type="button" class="k-tour k-skr" id="kShB" title="Поділитися роботою з позначкою urokinfo" aria-label="Поділитися">📤</button><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
+  top.innerHTML=`<a class="home" href="/seredovyshcha/">← Середовища</a><h1 class="k-h1">${esc(C.title)}</h1><span class="sub">${esc(C.sub||"")}</span><span class="sp"></span><label class="sub">Набір <b>(${NS})</b>: <select id="kSet">${opts}</select></label>${NS>1?`<button type="button" class="k-allsets" id="kAll">📚 Усі набори завдань (${NS})</button>`:""}<span class="k-timer" id="kTimer">⏱ 00:00</span><button type="button" class="k-tour k-skr" id="kSkrB" title="Мій рюкзак: взяти, покласти, зберегти на пристрій" aria-label="Мій рюкзак">🎒</button><button type="button" class="k-tour k-skr" id="kShB" title="Поділитися роботою з позначкою urokinfo" aria-label="Поділитися">📤</button><button type="button" class="k-tour" id="kTourB" title="Екскурсія середовищем" aria-label="Екскурсія середовищем">🧭</button>`;
   const main=document.getElementById("app");main.classList.add("k-main");
   const wrap=document.createElement("div");wrap.className="k-wrap";
   main.parentNode.insertBefore(wrap,main);wrap.append(main);
@@ -160,7 +160,7 @@ function build(){
   $("#kTourB").onclick=()=>tour(false);
   $("#kSkrB").onclick=skrMenu;skrHash();$("#kShB").onclick=shareWork;
 }
-/* 🎒 Моя скриня (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження скрині на пристрій.
+/* 🎒 Мій рюкзак (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження рюкзака на пристрій.
    Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
 function needSkr(){return window.SKR?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/skrynia.js";s.onload=res;s.onerror=rej;document.head.append(s)})}
 function autoCanvas(){let best=null,ba=0;document.querySelectorAll("#app canvas").forEach(c=>{const r=c.getBoundingClientRect(),a=r.width*r.height;if(a<30000||c.width*c.height<30000)return;let ok=false;try{ok=!!c.getContext("2d")}catch(e){}if(ok&&a>ba){best=c;ba=a}});return best}
@@ -173,16 +173,30 @@ function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&windo
 function shareWork(){needSkr().then(()=>{const cf=C.skrynia||{};if(cf.share){cf.share();return}const put=safe(putSource()),img=put&&put();if(!img){toast("На екрані поки нема роботи, якою можна поділитися 🙂");return}
   SKR.shareDialog({img,name:(cf.putName||C.title||"Моя робота"),env:C.id,url:location.origin+location.pathname})},()=>toast("Не вдалося відкрити «Поділитися» — онови сторінку"))}
 function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
-  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take,putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Скриня не відкрилась — онови сторінку"))}
-/* «▶ Відкрити» зі сторінки «Моя скриня»: адреса середовища з #skr=id → запис іде в take.fn середовища */
-function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>cf.take.fn(r),300)},()=>{})}
-/* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в скриню й візьми в інше середовище */
+  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:takeW(cf.take),putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Рюкзак не відкрився — онови сторінку"))}
+/* «▶ Відкрити» зі сторінки «Мій рюкзак»: адреса середовища з #skr=id → запис іде в take.fn середовища */
+function takeW(t){return t&&t.fn?Object.assign({},t,{fn:r=>{try{SKR.setWork(C.id+"-"+setKey,r);lastName=r&&r.name||"";openPend=0}catch(e){}return t.fn(r)}}):t}
+function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>takeW(cf.take).fn(r),300)},()=>{})}
+/* 📄 Документ, презентація, таблиця й код самі потрапляють у «Мій рюкзак»: коли учень зупинився (20 с без дій) або пішов з вкладки */
+let lastIn=Date.now(),dirty=0,autoBusy=0;
+function autoFile(){const cf=C.skrynia||{};if(window.SKR&&SKR.resetting)return;if(!dirty||autoBusy||!cf.putFile||!/^(dokument|prezentatsiia|tablytsi|kodstudiia)$/.test(C.id)||document.documentElement.classList.contains("k-embed"))return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!document.hidden)return;if(document.querySelector("mark.find"))return;
+  autoBusy=1;dirty=0;QUIET=1;Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;return needSkr().then(()=>{const key=C.id+"-"+setKey;if(!f||!f.file){SKR.newWork(key);return}
+    if(openPend&&f.name!==lastName)SKR.newWork(key);openPend=0;lastName=f.name;return SKR.putAuto&&SKR.putAuto(Object.assign({},f,{from:C.id,wid:SKR.workId(key)}))})}).catch(()=>{}).then(()=>{QUIET=0;autoBusy=0})}
+let openPend=0,lastName="";
+/* «Новий» чи «Чистий аркуш» — нова робота; «Відкрити» — нова, якщо відкрили інший файл */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,label");if(!b||b.closest(".skr-dlg,.k-top"))return;const t=b.textContent||"";
+  if(b.id==="bNew"||/^[^А-ЯҐЄІЇа-яґєії]*(Нов(ий|а|е)|Чистий|Почати (з нуля|заново))/.test(t)){try{localStorage.removeItem("aw-"+C.id+"-"+setKey)}catch(x){}}else if(b.id==="bOpen"||/Відкрити/.test(t))openPend=1},true);
+["keydown","pointerdown","input","change"].forEach(ev=>document.addEventListener(ev,()=>{lastIn=Date.now();dirty=1},true));
+setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)autoFile()});
+/* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в рюкзак і візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
 function offerNext(){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;
   needSkr().then(()=>{if(!SKR.next)return;const cf=C.skrynia||{};
-    SKR.next({env:C.id,text:"Гарна робота! Поклади її в скриню, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
-      put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}
-        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в скрині. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}})},()=>{})}
+    SKR.next({env:C.id,text:"Гарна робота! Поклади її в рюкзак, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
+      put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}
+        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}})},()=>{})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,a");if(!b||b.closest(".skr-dlg,.skr-nx,.k-top"))return;
   if(/PNG|Зберегти малюнок|Зберегти зображення/.test(b.textContent||""))setTimeout(offerNext,1500)},true);
 

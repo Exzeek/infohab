@@ -1,7 +1,7 @@
 /* Інфо-двобій — 3D-файтинг з інформатики для інтерактивної дошки.
    Бійці — Kenney Mini Characters (CC0), охоронці «Вежі» — власні моделі (ohoronci.js), арена — велетенська клавіатура (власна модель з примітивів).
    Правильна відповідь = удар, серія = комбо, помилка = контрудар суперника. */
-import * as THREE from "three";
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 import { makeGuard } from "./ohoronci.js?v=1";
 

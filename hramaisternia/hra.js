@@ -2,7 +2,7 @@
    Ідеї світових аналогів: Bloxels (малюєш поле блоками-об'єктами), Kodu (правила WHEN → DO),
    Scratch (ремікс чужої гри), Roblox Studio (кнопка «Пройти» прямо в редакторі), Code.org Game Lab (гра за посиланням).
    Логіка гри — на сітці й не залежить від 3D: без WebGL гра йде на 2D-полі. */
-import * as THREE from "three";
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let N=10;const SIZES=[10,12,16,20];const IDX=(x,y)=>y*N+x,NN=()=>N*N;
@@ -228,12 +228,14 @@ function shareLink(){if(!passed(G))return;const u=location.origin+"/hramaisterni
 $("#bLink").onclick=shareLink;
 $("#bGal").onclick=()=>{if(!passed(G)||!window.GAL)return;const img=snapshot();GAL.open({env:"game",envName:"ГраМайстерня 3D",title:G.n==="Моя гра"?"":G.n,img,data:{c:scode(G)},note:"Гра відкриється в галереї, і її зможуть пройти інші.",onSent(){ls.set("hra-shared-"+code(G),1);drawCheck()}})};
 function remix(){const g=JSON.parse(JSON.stringify(G));friend=null;TR=null;MK=null;$("#pTr").hidden=true;$("#fr").hidden=true;document.body.classList.remove("fm");["#pRu","#pCh","#pSh","#steps"].forEach(s=>$(s).hidden=false);g.n=(g.n+" (ремікс)").slice(0,30);G=g;history.replaceState(null,"",location.pathname+location.search.replace(/([?&])view=[^&]*&?/,"$1").replace(/[?&]$/,""));stop();syncUI();changed();toast("Тепер це твоя версія — зміни її й пройди сам")}
-/* 🎮 гра в скриню учня: файл .json з кодом гри і мініатюрою; зі скрині — відкрити в редакторі */
-async function skrGame(){if(!window.SKR){toast("Скриня ще завантажується, спробуй за мить");return}const c=scode(G),file=new Blob([JSON.stringify({v:1,env:"hramaisternia",n:G.n,c})],{type:"application/json"});let th=null;try{th=snapshot()}catch(e){}
- SKR.putFileDialog({kind:"game",file,name:G.n==="Моя гра"?"Моя гра":G.n,ext:".json",thumb:th,from:"hramaisternia",open:"hramaisternia"}).then(id=>{if(id&&SKR.next)SKR.next({env:"hramaisternia",force:1,text:"Гра в скриню! Її можна відкрити тут знову або зберегти скриню на пристрій.",items:["box"]})})}
-async function skrOpen(r){if(!r)return;if(friend){toast("Спершу повернись до своєї гри");return}try{const o=JSON.parse(await r.blob.text());if(!o||!o.c)throw 0;snap();G=norm(b64d(o.c));stop();syncUI();changed();toast("📥 «"+String(r.name||"Гра").slice(0,24)+"» відкрито зі скрині")}catch(e){toast("Це не гра з ГраМайстерні 😕")}}
+/* 🎮 гра в рюкзак учня: файл .json з кодом гри і мініатюрою; з рюкзака — відкрити в редакторі */
+async function skrGame(){if(!window.SKR){toast("Рюкзак ще завантажується, спробуй за мить");return}const c=scode(G),file=new Blob([JSON.stringify({v:1,env:"hramaisternia",n:G.n,c})],{type:"application/json"});let th=null;try{th=snapshot()}catch(e){}
+ SKR.putFileDialog({kind:"game",file,name:G.n==="Моя гра"?"Моя гра":G.n,ext:".json",thumb:th,from:"hramaisternia",open:"hramaisternia"}).then(id=>{if(id&&SKR.next)SKR.next({env:"hramaisternia",force:1,text:"Гра в рюкзаку! Її можна відкрити тут знову або зберегти рюкзак на пристрій.",items:["box"]})})}
+async function skrOpen(r){if(!r)return;try{SKR.setWork("hramaisternia",r)}catch(e){}if(friend){toast("Спершу повернись до своєї гри");return}try{const o=JSON.parse(await r.blob.text());if(!o||!o.c)throw 0;snap();G=norm(b64d(o.c));stop();syncUI();changed();toast("📥 «"+String(r.name||"Гра").slice(0,24)+"» відкрито з рюкзака")}catch(e){toast("Це не гра з ГраМайстерні 😕")}}
 if($("#bSkrG"))$("#bSkrG").onclick=skrGame;
-if($("#bSkrT"))$("#bSkrT").onclick=async()=>{if(!window.SKR){toast("Скриня ще завантажується, спробуй за мить");return}skrOpen(await SKR.pick({kinds:["game"],ext:".json",title:"🎮 Гра зі скрині"}))};
+/* 🎒 гра сама лежить у «Моєму рюкзаку» (оновлюється, коли учень зупинився чи пішов з вкладки) */
+(function aw(n){if(window.SKR&&SKR.autoWatch){SKR.autoWatch(()=>{if(friend||!G)return null;let th=null;try{th=snapshot()}catch(e){}return{kind:"game",file:new Blob([JSON.stringify({v:1,env:"hramaisternia",n:G.n,c:scode(G)})],{type:"application/json"}),name:G.n||"Моя гра",ext:".json",thumb:th,from:"hramaisternia",open:"hramaisternia"}},"hramaisternia")}else if(n<40)setTimeout(()=>aw(n+1),500)})(0);
+if($("#bSkrT"))$("#bSkrT").onclick=async()=>{if(!window.SKR){toast("Рюкзак ще завантажується, спробуй за мить");return}skrOpen(await SKR.pick({kinds:["game"],ext:".json",title:"🎮 Гра з рюкзака"}))};
 if(/[#&]skr=/.test(location.hash))(function w(n){if(window.SKR&&G)SKR.fromHash().then(skrOpen);else if(n<40)setTimeout(()=>w(n+1),150)})(0);
 function saveMine(){const k=code(G),L=ls.get("hra-mine",[]).filter(x=>(x.k||x.c)!==k);L.unshift({n:G.n,k,c:scode(G),at:Date.now()});ls.set("hra-mine",L.slice(0,12));drawMine()}
 function drawMine(){const L=ls.get("hra-mine",[]);$("#pMine").hidden=!L.length||!!friend;$("#mine").innerHTML=L.map((x,i)=>`<button type="button" class="btn" data-m="${i}">🎮 ${esc(x.n)} <small style="color:var(--mut)">· ${new Date(x.at).toLocaleDateString("uk-UA")}</small></button>`).join("")}
@@ -279,11 +281,11 @@ function decor(w){const T=G.r.th in DEC?G.r.th:"les",L=DEC[T];need(L.map(x=>x[0]
  const r=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};const cnt=Math.round(N*2.4);
  for(let i=0;i<cnt;i++){const [n,h,bw]=L[i%L.length],o=n==="rocket"?(MD["space-rocket_baseA"]?rocket():null):inst(n,h*(.85+r(i,2)*.3),null,bw);if(!o)continue;
   const a=i/cnt*Math.PI*2+r(i,1)*.2,R=N/2+1.1+r(i,3)*(N*.32);o.position.set(Math.cos(a)*R,-.4,Math.sin(a)*R);o.rotation.y=r(i,4)*6.28;w.add(o)}}
-/* свій герой зі скрині учня: лише на цьому пристрої, у посилання на гру не йде */
+/* свій герой з рюкзака учня: лише на цьому пристрої, у посилання на гру не йде */
 var MY={tex:null};function myLoad(u){if(!u){MY.tex=null;build3d();return}new THREE.TextureLoader().load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;MY.tex=t;build3d()})}
 try{const u=localStorage.getItem("hra-myhero");if(u)setTimeout(()=>myLoad(u),50)}catch(e){}
 function sq(src,n){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=n;const k=Math.min(n/i.width,n/i.height),w=i.width*k,h=i.height*k;c.getContext("2d").drawImage(i,(n-w)/2,n-h,w,h);res(c.toDataURL("image/png"))};i.onerror=()=>res(null);i.src=src})}
-if($("#myHero"))$("#myHero").onclick=async()=>{if(!window.SKR){toast("Скриня ще завантажується, спробуй за мить");return}
+if($("#myHero"))$("#myHero").onclick=async()=>{if(!window.SKR){toast("Рюкзак ще завантажується, спробуй за мить");return}
  const r=await SKR.pick({kinds:["hero","item"],title:"🎒 Мій герой для гри"});
  if(!r){if(MY.tex&&confirm("Повернути звичайного героя гри?")){try{localStorage.removeItem("hra-myhero")}catch(e){}myLoad(null);toast("Повернули звичайного героя")}return}
  const u=await SKR.url(r.id),d=u&&await sq(u,256);if(!d){toast("Не вдалося відкрити цей малюнок");return}

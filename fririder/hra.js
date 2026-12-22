@@ -1,8 +1,8 @@
 /* Фрірайдер NY: Ловець багів — 3D-фрірайд по геометричних фігурах.
    Фізика двовимірна (два колеса + вершник, метод Верле), світ тривимірний (three.js).
    Режими: вільна їзда (медалі, привид рекорду), «Ловець багів» (тестування гри зі звітом), конструктор трас.
-   Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Скриня 🎒. */
-import * as THREE from "three";
+   Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { Music } from "./muzyka.js?v=1";
 import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=3";
 
@@ -426,7 +426,7 @@ function drawMaps() {
     const my = P.my || [];
     $("#mapGrid").innerHTML = `<button type="button" class="mc new" data-new="1"><span class="mn">＋</span><b>Нова траса</b><small>у конструкторі</small></button>
       <button type="button" class="mc new" data-code="1"><span class="mn">🔑</span><b>Траса за кодом</b><small>від друга чи вчителя</small></button>
-      <button type="button" class="mc new" data-skr="1"><span class="mn">🎒</span><b>Зі скрині</b><small>збережені траси</small></button>` +
+      <button type="button" class="mc new" data-skr="1"><span class="mn">🎒</span><b>З рюкзака</b><small>збережені траси</small></button>` +
       my.map((t, i) => { const v = P.verified[hashTrack(t)] || {}; return `<button type="button" class="mc" data-my="${i}"><span class="mn">🛠</span><b>${esc(t.n)}</b><small>${t.seg.length} відрізків</small><span class="ms">${v.best != null ? "⏱ " + fmt(v.best) : "ще не пройдено"}</span></button>` }).join("");
   }
 }
@@ -621,7 +621,7 @@ function drawEditor() {
   $("#hel").innerHTML = Object.entries(HELMETS).map(([k, [e, n]]) => { const lock = k === "korona" && golds() < 3; return `<button type="button" class="tile${P.helmet === k ? " sel" : ""}${lock ? " lock" : ""}" data-k="${k}" ${lock ? "disabled" : ""} aria-pressed="${P.helmet === k}"><span>${lock ? "🔒" : e}</span><small>${lock ? "3 золоті медалі" : n}</small></button>` }).join("");
   sw("#cF", "cFrame"); sw("#cR", "cRim"); sw("#cS", "cSuit"); sw("#cH", "cHelm"); sw("#cC", "cCape"); sw("#cT", "cTrail");
   $("#cape").checked = P.cape;
-  $("#stk").innerHTML = P.sticker ? `<img src="${P.sticker}" alt="Наліпка"><button type="button" class="btn ghost sm" id="stkDel">Прибрати</button>` : `<span class="desc">Візьми свого героя зі скрині 🎒 — він стане прапорцем на ровері.</span>`;
+  $("#stk").innerHTML = P.sticker ? `<img src="${P.sticker}" alt="Наліпка"><button type="button" class="btn ghost sm" id="stkDel">Прибрати</button>` : `<span class="desc">Візьми свого героя з рюкзака 🎒 — він стане прапорцем на ровері.</span>`;
   const d = $("#stkDel"); if (d) d.onclick = () => { P.sticker = null; save(); loadSticker().then(drawEditor) };
   $("#st").innerHTML = stats().map(([n, v, c]) => `<div class="lbl">${n}</div><div class="bar"><div style="width:${Math.round(v * 100)}%;background:${c}"></div></div>`).join("");
   rebuildShop();
@@ -641,7 +641,7 @@ $("#rnd").onclick = () => {
   save(); drawEditor();
 };
 
-/* ================= Скриня 🎒 ================= */
+/* ================= Рюкзак 🎒 ================= */
 function riderShot() {
   const bg = shop.background; shop.background = null; pod.visible = podRing.visible = back.visible = shopSnow.visible = false;
   const w = R.domElement.width, h = R.domElement.height; scam.position.set(1.2, 2.6, 8.5); scam.lookAt(0, 1.3, 0);
@@ -651,18 +651,18 @@ function riderShot() {
   shop.background = bg; pod.visible = podRing.visible = back.visible = shopSnow.visible = true;
   return c;
 }
-function skrRider() { if (!window.SKR) return toast("Скриня ще завантажується"); SKR.putDialog({ img: riderShot(), name: P.name, from: "fririder", kinds: ["hero"], kind: "hero", clean: false }).then((id) => { if (id) { toast("🎒 Роверист у скрині!"); window.XP && XP.gain("fririder:skr", 5, "fririder") } }) }
+function skrRider() { if (!window.SKR) return toast("Рюкзак ще завантажується"); SKR.putDialog({ img: riderShot(), name: P.name, from: "fririder", kinds: ["hero"], kind: "hero", clean: false }).then((id) => { if (id) { toast("🎒 Роверист у рюкзаку!"); window.XP && XP.gain("fririder:skr", 5, "fririder") } }) }
 async function stickerFrom(r) {
   const u = await SKR.url(r.id); if (!u) return toast("Не вдалося відкрити цей малюнок");
   const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const k = Math.min(128 / img.width, 128 / img.height); c.getContext("2d").drawImage(img, (128 - img.width * k) / 2, (128 - img.height * k) / 2, img.width * k, img.height * k); P.sticker = c.toDataURL("image/png"); save(); loadSticker().then(() => { drawEditor(); toast("✨ «" + String(r.name || "Герой").slice(0, 20) + "» тепер прапорець на ровері!") }) }; img.src = u;
 }
 $("#skrEd").onclick = () => {
-  if (!window.SKR) return toast("Скриня ще завантажується");
+  if (!window.SKR) return toast("Рюкзак ще завантажується");
   SKR.menu({ env: "fririder", title: "Фрірайдер NY", put: () => riderShot(), putKinds: ["hero"], putName: P.name, take: { kinds: ["hero", "item"], title: "🎒 Хто стане прапорцем на ровері?", fn: (r) => setTimeout(() => stickerFrom(r), 60) } });
 };
-$("#stkTake").onclick = () => { if (!window.SKR) return toast("Скриня ще завантажується"); SKR.pick({ kinds: ["hero", "item"], title: "🎒 Хто стане прапорцем на ровері?" }).then((r) => r && stickerFrom(r)) };
+$("#stkTake").onclick = () => { if (!window.SKR) return toast("Рюкзак ще завантажується"); SKR.pick({ kinds: ["hero", "item"], title: "🎒 Хто стане прапорцем на ровері?" }).then((r) => r && stickerFrom(r)) };
 async function trackFromSkr() {
-  if (!window.SKR) return toast("Скриня ще завантажується");
+  if (!window.SKR) return toast("Рюкзак ще завантажується");
   const r = await SKR.pick({ kinds: ["game"], ext: ".fririder", title: "🎒 Відкрити трасу" }); if (!r) return;
   const full = await SKR.get(r.id); const txt = full && (full.file || full.blob) ? await (full.file || full.blob).text() : null;
   let t = null; try { const o = JSON.parse(txt); t = decodeTrack(encodeTrack(o)) } catch (e) { }
@@ -766,12 +766,12 @@ function trackThumb() {
   x.fillStyle = "#fff"; x.font = "800 26px Nunito,sans-serif"; x.fillText("🛠 " + draft.n, 14, 36); return c.toDataURL("image/png");
 }
 $("#bSkr").onclick = () => {
-  if (!window.SKR) return toast("Скриня ще завантажується");
+  if (!window.SKR) return toast("Рюкзак ще завантажується");
   const file = new Blob([JSON.stringify({ v: 1, n: draft.n, seg: draft.seg })], { type: "application/json" });
   const p = SKR.putFileDialog ? SKR.putFileDialog({ kind: "game", file, name: draft.n, from: "fririder", ext: ".fririder", thumb: trackThumb(), open: "fririder" }) : SKR.put({ kind: "game", file, name: draft.n, from: "fririder", ext: ".fririder", thumb: trackThumb(), open: "fririder" });
-  Promise.resolve(p).then((id) => { if (id) toast("🎒 Траса в скрині!") });
+  Promise.resolve(p).then((id) => { if (id) toast("🎒 Траса в рюкзаку!") });
 };
-$("#bOpen").onclick = () => modal(`<h2>📂 Відкрити трасу</h2><div class="row"><button class="btn" data-a="code">🔑 За кодом</button><button class="btn ghost" data-a="skr">🎒 Зі скрині</button><button class="btn ghost" data-a="my">🛠 Мої траси</button></div>`, (a, c) => { c(); if (a === "code") askCode(); if (a === "skr") trackFromSkr().then(() => { mapsMode = "free"; mapsTab = "my"; go("maps") }); if (a === "my") { mapsMode = "free"; mapsTab = "my"; go("maps") } });
+$("#bOpen").onclick = () => modal(`<h2>📂 Відкрити трасу</h2><div class="row"><button class="btn" data-a="code">🔑 За кодом</button><button class="btn ghost" data-a="skr">🎒 З рюкзака</button><button class="btn ghost" data-a="my">🛠 Мої траси</button></div>`, (a, c) => { c(); if (a === "code") askCode(); if (a === "skr") trackFromSkr().then(() => { mapsMode = "free"; mapsTab = "my"; go("maps") }); if (a === "my") { mapsMode = "free"; mapsTab = "my"; go("maps") } });
 
 /* ================= цикл ================= */
 let last = performance.now(), acc = 0, spin = 0, camSnap = true;

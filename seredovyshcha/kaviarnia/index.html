@@ -73,7 +73,7 @@ function draw(){
  const R=RANK[tr],k=cnt===L?2:(cnt>=Math.ceil(L/2)?1:0);
  document.getElementById("rank").innerHTML=`<span class="em" aria-hidden="true">${R[k][0]}</span><div style="flex:1"><b>${T.n}: ${R[k][1]}</b><small>Розділів зараховано: ${cnt} з ${L}${cnt<L?` · далі — «${E(T.ch[cur<0?cnt:cur].t)}»`:""}</small><div class="bar"><i style="width:${Math.round(100*cnt/L)}%"></i></div></div>`;
  const fin=document.getElementById("fin");
- if(cnt===L){fin.innerHTML=`<div class="fin" role="status"><h2>☕ Гілку «${T.n}» пройдено!</h2><p>Команда «Байту» каже дякую. Бонус +100 XP і значок «Стажер «Байту»» — у твоєму <a href="/progres/" style="color:#fff">рюкзаку</a>.${tr==="jun"?" Готовий(-а) до гілки «Старший стажер»?":""}</p></div>`;
+ if(cnt===L){fin.innerHTML=`<div class="fin" role="status"><h2>☕ Гілку «${T.n}» пройдено!</h2><p>Команда «Байту» каже дякую. Бонус +100 XP і значок «Стажер «Байту»» — у твоєму <a href="/skrynia/#progres" style="color:#fff">рюкзаку</a>.${tr==="jun"?" Готовий(-а) до гілки «Старший стажер»?":""}</p></div>`;
   if(window.XP)XP.gain("camp:bait:"+tr,100,"bait",{bait:1})}else fin.innerHTML="";
 }
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tr=b.dataset.tr;draw()};

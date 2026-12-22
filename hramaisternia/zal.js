@@ -1,6 +1,6 @@
 /* Спільні дрібниці для залів ГраМайстерні (Танкодром «Біт», Склад-сервер):
-   3D-сцена (three.js) з запасним 2D, звуки, підказки, код поширення, герой зі Скрині, кнопки на телефоні. */
-import * as THREE from "three";
+   3D-сцена (three.js) з запасним 2D, звуки, підказки, код поширення, герой з рюкзака, кнопки на телефоні. */
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 export { THREE };
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -77,7 +77,7 @@ export function labelTex(txt, bg = "#ffffff", fg = "#1d1b2e", w = 128, h = 64) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/* Герой зі Скрині: картинка 256×256, зберігається на пристрої під ключем key */
+/* Герой з рюкзака: картинка 256×256, зберігається на пристрої під ключем key */
 function sq(src, n) {
   return new Promise(res => {
     const i = new Image(); i.onload = () => {
@@ -89,7 +89,7 @@ function sq(src, n) {
 }
 export function heroGet(key) { try { return localStorage.getItem(key) } catch (e) { return null } }
 export async function heroPick(key, title) {
-  if (!window.SKR) { toast("Скриня ще завантажується, спробуй за мить"); return undefined }
+  if (!window.SKR) { toast("Рюкзак ще завантажується, спробуй за мить"); return undefined }
   const r = await SKR.pick({ kinds: ["hero", "item"], title });
   if (!r) {
     if (heroGet(key) && confirm("Прибрати свого героя і повернути звичайного?")) { try { localStorage.removeItem(key) } catch (e) { } toast("Повернули звичайного героя"); return null }

@@ -270,7 +270,9 @@ const REF={p5:`<li><code>createCanvas(400, 400)</code> — полотно; <code
 /* для автоперевірки (tools/a11y_check.py): вставити код і запустити */
 window.__KS={setCode(c){D.code=c;KIT.store(D);view=null;editor()},run:()=>run(),log:()=>Object.assign({},D.log)};
 const LIB={p5:"p5.js (LGPL-2.1)",aframe:"A-Frame (MIT)",tone:"Tone.js (MIT)"},MODE={p5:"JavaScript · p5.js",aframe:"HTML · A-Frame",tone:"JavaScript · Tone.js"};
-KIT.start({id:"kodstudiia",title:"КодСтудія",sub:"малюємо, анімуємо й граємо кодом",cls:7,sets:SETS,onSet(k,fresh){
+KIT.start({id:"kodstudiia",title:"КодСтудія",sub:"малюємо, анімуємо й граємо кодом",cls:7,sets:SETS,
+ skrynia:{putFileLabel:"💻 цей код",putFile:()=>{if(!D||!D.code||D.code===SETS[KIT.set].start)return null;const ext=mode==="aframe"?".html":".js";return{kind:"doc",file:new Blob([D.code],{type:"text/plain"}),name:("Код: "+SETS[KIT.set].name).slice(0,40),ext,open:"kodstudiia"}},
+  take:{kinds:["doc"],ext:[".js",".html"],label:"Відкрити код з рюкзака",title:"💻 Код з рюкзака",fn:async r=>{const t=await r.blob.text();if(!confirm("Замінити код у редакторі кодом «"+r.name+"»?"))return;D.code=t;KIT.store(D);view=null;editor();KIT.toast("💻 Код з рюкзака в редакторі")}}},onSet(k,fresh){
  mode=SETS[k].mode;stop();
  $("#app").innerHTML=`<div class="hl">
   <div class="box"><h3>Код <span class="mode">${MODE[mode]}</span></h3><div class="ed" id="ed"></div>

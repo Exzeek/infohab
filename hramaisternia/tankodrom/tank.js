@@ -423,7 +423,7 @@ function loop(now) {
 
 /* ---------- 2D запасний вигляд ---------- */
 const C2 = { w: "#b5532c", s: "#adb5bd", v: "#1c7ed6", k: "#2f9e44", ".": "#56624a", H: "#20c997" };
-/* герой зі Скрині на танку гравця 1 у 2D-режимі */
+/* герой з рюкзака на танку гравця 1 у 2D-режимі */
 let hImg = null, hSrc = "";
 function hero2d() { const h = heroGet("tank-hero"); if (!h) return null; if (h !== hSrc) { hSrc = h; hImg = new Image(); hImg.onload = () => draw2d(); hImg.src = h } return hImg.complete && hImg.naturalWidth ? hImg : null }
 function draw2d() {

@@ -1,5 +1,5 @@
 /* Герої для ФотоЛабу — спільні з МультСтудією (urokinfo.com.ua). */
-import * as THREE from "three";
+import * as THREE from "../../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,TAU=Math.PI*2;
 let heroTex=()=>null;
 const MATS={};

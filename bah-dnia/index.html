@@ -38,6 +38,8 @@ h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:v
 .next{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.next b{display:block;margin-bottom:8px}.next .row a{flex:1 1 200px;flex-direction:column;align-items:flex-start;gap:2px}.next .row a small{font-weight:700;color:var(--mut)}
 .foot{color:var(--mut);font-size:14px;margin-top:18px}.foot a{color:inherit}
 .big .code button{font-size:clamp(20px,2.6vw,30px)}.big .task{font-size:clamp(22px,2.8vw,32px)}.big main{max-width:1200px}
+.about{margin-top:26px}.about h2{font:800 20px/1.25 Unbounded,sans-serif;margin:22px 0 8px}.about h2:first-child{margin-top:0}.about h3{font:800 17px/1.35 Nunito,sans-serif;margin:14px 0 2px}.about p,.about li{font-size:16px;margin:0 0 8px;max-width:72ch}.about ul,.about ol{margin:0;padding-left:22px}.about a{color:var(--acc);font-weight:700}
+.about pre{margin:8px 0 10px;padding:12px 16px;border-radius:14px;background:var(--code);color:var(--codeink);font:600 16px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;overflow-x:auto}
 @media (max-width:520px){.code button{font-size:15px;gap:10px}.code button::before{width:26px}.hero svg{width:70px;height:70px}}
 @media (prefers-reduced-motion:no-preference){.wig{animation:wig 1.6s ease-in-out infinite}@keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#c2410c"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
@@ -46,7 +48,27 @@ h1{font:800 clamp(24px,5vw,36px)/1.1 Unbounded,sans-serif;margin:0}.lead{color:v
 <div><h1>Баг дня</h1><p class="lead" id="sub">Один баг на день — однаковий для всього класу. Знайди рядок з помилкою й виправ його сам.</p><div class="chips" id="chips"></div></div>
 </div>
 <div id="app"></div>
-<p class="foot">Новий баг з'являється щоночі о 00:00. XP — лише за сьогоднішній баг, і лише раз. Прогрес зберігається в цьому браузері. <a href="/progres/">Мій прогрес →</a> · <button class="btn" type="button" id="bigBtn" style="padding:4px 10px;font-size:13px">📽 Великий шрифт для дошки</button></p>
+<p class="foot">Новий баг з'являється щоночі о 00:00. XP — лише за сьогоднішній баг, і лише раз. Прогрес зберігається в цьому браузері. <a href="/skrynia/#progres">Мій прогрес →</a> · <button class="btn" type="button" id="bigBtn" style="padding:4px 10px;font-size:13px">📽 Великий шрифт для дошки</button></p>
+<section class="card about">
+<h2>Що таке «Баг дня»</h2>
+<p>Баг — це помилка в програмі. Щодня тут з'являється коротка задача: програма чи алгоритм працює не так, як треба, і винен лише один рядок. Треба знайти його й переписати правильно. Готових варіантів відповіді немає, усе як у справжнього програміста.</p>
+<p>У колекції понад 30 задач для 4–9 класу: Python, HTML і CSS, формули в таблицях, алгоритми для робота, логіка й двійкові числа. Для якого класу сьогоднішня, написано біля дати.</p>
+<h2>Як грати</h2>
+<ol><li>Прочитай, що програма <b>має</b> робити, і порівняй із тим, що написано в коді.</li><li>Натисни рядок з помилкою. Якщо рядок правильний, шукай далі.</li><li>Перепиши рядок без помилки й натисни «Перевірити».</li></ol>
+<p>За баг, знайдений з першої спроби, дають 30 XP. Кожна помилка забирає 5 XP, підказка 10, але менше ніж 10 XP за розв'язану задачу не буває. Після відповіді гра пояснює, чому рядок був неправильний.</p>
+<h2>Приклад: як шукати баг</h2>
+<p>Програма має тричі привітатися, але не запускається:</p>
+<pre>for i in range(3):
+print("Привіт!")</pre>
+<p>Перший рядок правильний: є і range, і двокрапка. А от другий стоїть упритул до краю, тож Python не розуміє, що саме повторювати. Рядок усередині циклу пишуть з відступом:</p>
+<pre>for i in range(3):
+    print("Привіт!")</pre>
+<h2>Учителю: розминка на 5 хвилин</h2>
+<ul><li>Баг однаковий для всіх, тому його зручно розібрати разом на початку уроку. Кнопка «Великий шрифт для дошки» збільшує код для проєктора.</li><li>Спершу попросіть пояснити вголос, що робить кожен рядок, і лише потім шукати помилку.</li><li>Новий баг відкривається о 00:00. Серія днів не переривається на вихідних, тож грати щосуботи не обов'язково.</li></ul>
+<h2>Часті питання</h2>
+<h3>Чи потрібна реєстрація?</h3><p>Ні. Сторінка працює в браузері на телефоні, планшеті й комп'ютері. Прогрес зберігається на тому самому пристрої.</p>
+<h3>Я не знаю Python. Чи впораюся?</h3><p>Спробуй: у кожній задачі сказано, що мало вийти, і є підказка. А почати вчитися можна з добірок <a href="/tema/alhorytmy/">«Алгоритми»</a>, <a href="/tema/python/">«Python»</a> і <a href="/tema/vebstorinky/">«Вебсторінки HTML і CSS»</a>.</p>
+</section>
 </main>
 <script>
 /* 🐞 Баг дня: один баг на день для всіх (за київською датою). Учень обирає рядок з помилкою, потім вписує виправлений рядок.

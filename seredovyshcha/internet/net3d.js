@@ -2,7 +2,7 @@
    «📶 Wi‑Fi у квартирі» — квартира Тимка, роутер і mesh можна тягати, теплова карта на підлозі, хвилі сигналу, зірки «Без мертвих зон»;
    «📦 Подорож фото» — 3D-карта міст, пакети летять видимим маршрутом (позиції читаємо з 2D-анімації #pk).
    Стан, перевірки завдань і збереження — лише в net.js; тут тільки малюємо й передаємо дії. Three.js (MIT), спільний /site/vendor. */
-import * as THREE from "three";
+import * as THREE from "../../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 const NL = window.NETLAB, $ = s => document.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LOW = (navigator.hardwareConcurrency || 4) <= 2 || /Android [4-7]\b/.test(navigator.userAgent);

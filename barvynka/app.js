@@ -247,9 +247,11 @@ function doFill(x,y){if(!A)return;finishAnim();const ids=[...new Set(symPoints(x
   const big=Math.hypot(b.w,b.h);
   if(RM||big<60){xP.drawImage(tmp,b.x,b.y);done();return}
   const t0=performance.now(),D=Math.min(420,180+big*.25),maxR=Math.max(Math.hypot(x-b.x,y-b.y),Math.hypot(x-b.x-b.w,y-b.y),Math.hypot(x-b.x,y-b.y-b.h),Math.hypot(x-b.x-b.w,y-b.y-b.h));
-  let stop=false;const step=()=>{if(stop)return;const k=Math.min(1,(performance.now()-t0)/D),r=maxR*(1-Math.pow(1-k,3));
-    xP.save();xP.beginPath();xP.arc(x,y,Math.max(1,r),0,Math.PI*2);xP.clip();xP.drawImage(tmp,b.x,b.y);xP.restore();
-    if(k<1)requestAnimationFrame(step);else{anim=null;done()}};
+  /* хвиля фарби — коло з візерунком, а не clip()+drawImage: новий Chrome (161) за такої пари стирає все полотно поза ділянкою,
+     і попередні заливки зникали */
+  const pat=xP.createPattern(tmp,"no-repeat");let stop=false;const step=()=>{if(stop)return;const k=Math.min(1,(performance.now()-t0)/D),r=maxR*(1-Math.pow(1-k,3));
+    if(k<1){xP.save();xP.translate(b.x,b.y);xP.fillStyle=pat;xP.beginPath();xP.arc(x-b.x,y-b.y,Math.max(1,r),0,Math.PI*2);xP.fill();xP.restore();requestAnimationFrame(step)}
+    else{xP.drawImage(tmp,b.x,b.y);anim=null;done()}};
   anim={finish(){stop=true;xP.drawImage(tmp,b.x,b.y);done()}};requestAnimationFrame(step)}
 
 /* ---------- пензлі ---------- */

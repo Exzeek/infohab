@@ -1,0 +1,26 @@
+name: Перевірка рюкзака (до викладання)
+# Дії учня в «Моєму рюкзаку»: автозбереження, відкриття, «Новий учень», відновлення з файлу.
+# Запускається на гілках оновлень до того, як щось потрапить на сайт (main).
+on:
+  push:
+    branches: ["claude/riukzak", "claude/riukzak-*", "release/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  ryukzak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Сценарії рюкзака
+        run: python tools/ryukzak_test.py http://localhost:8765

@@ -173,14 +173,20 @@ function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&windo
 function shareWork(){needSkr().then(()=>{const cf=C.skrynia||{};if(cf.share){cf.share();return}const put=safe(putSource()),img=put&&put();if(!img){toast("На екрані поки нема роботи, якою можна поділитися 🙂");return}
   SKR.shareDialog({img,name:(cf.putName||C.title||"Моя робота"),env:C.id,url:location.origin+location.pathname})},()=>toast("Не вдалося відкрити «Поділитися» — онови сторінку"))}
 function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
-  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take,putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Рюкзак не відкрився — онови сторінку"))}
+  SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:takeW(cf.take),putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Рюкзак не відкрився — онови сторінку"))}
 /* «▶ Відкрити» зі сторінки «Мій рюкзак»: адреса середовища з #skr=id → запис іде в take.fn середовища */
-function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>cf.take.fn(r),300)},()=>{})}
+function takeW(t){return t&&t.fn?Object.assign({},t,{fn:r=>{try{SKR.setWork(C.id+"-"+setKey,r);lastName=r&&r.name||"";openPend=0}catch(e){}return t.fn(r)}}):t}
+function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>takeW(cf.take).fn(r),300)},()=>{})}
 /* 📄 Документ, презентація, таблиця й код самі потрапляють у «Мій рюкзак»: коли учень зупинився (20 с без дій) або пішов з вкладки */
 let lastIn=Date.now(),dirty=0,autoBusy=0;
 function autoFile(){const cf=C.skrynia||{};if(window.SKR&&SKR.resetting)return;if(!dirty||autoBusy||!cf.putFile||!/^(dokument|prezentatsiia|tablytsi|kodstudiia)$/.test(C.id)||document.documentElement.classList.contains("k-embed"))return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!document.hidden)return;if(document.querySelector("mark.find"))return;
-  autoBusy=1;dirty=0;QUIET=1;Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;if(!f||!f.file)return;return needSkr().then(()=>SKR.putAuto&&SKR.putAuto(Object.assign({},f,{from:C.id})))}).catch(()=>{}).then(()=>{QUIET=0;autoBusy=0})}
+  autoBusy=1;dirty=0;QUIET=1;Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;return needSkr().then(()=>{const key=C.id+"-"+setKey;if(!f||!f.file){SKR.newWork(key);return}
+    if(openPend&&f.name!==lastName)SKR.newWork(key);openPend=0;lastName=f.name;return SKR.putAuto&&SKR.putAuto(Object.assign({},f,{from:C.id,wid:SKR.workId(key)}))})}).catch(()=>{}).then(()=>{QUIET=0;autoBusy=0})}
+let openPend=0,lastName="";
+/* «Новий» чи «Чистий аркуш» — нова робота; «Відкрити» — нова, якщо відкрили інший файл */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,label");if(!b||b.closest(".skr-dlg,.k-top"))return;const t=b.textContent||"";
+  if(b.id==="bNew"||/^[^А-ЯҐЄІЇа-яґєії]*(Нов(ий|а|е)|Чистий|Почати (з нуля|заново))/.test(t)){try{localStorage.removeItem("aw-"+C.id+"-"+setKey)}catch(x){}}else if(b.id==="bOpen"||/Відкрити/.test(t))openPend=1},true);
 ["keydown","pointerdown","input","change"].forEach(ev=>document.addEventListener(ev,()=>{lastIn=Date.now();dirty=1},true));
 setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)autoFile()});

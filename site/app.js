@@ -1,6 +1,9 @@
 /* Для сторінок уроків і середовищ (без спільної шапки): кнопка повного екрана + офлайн-кеш */
+/* Чи має сторінка спільну шапку (nav.js). Дивимось і на тег скрипта: app.js може виконатися раніше, ніж nav.js намалює header.un,
+   і тоді з'являлися дві шапки (Журнал, Кав'ярня). */
+window.__ihNav=function(){return !!document.querySelector('header.un,script[src^="/site/nav.js"]')};
 (function(){
-  if(document.querySelector("header.un")||window.self!==window.top)return;
+  if(__ihNav()||window.self!==window.top)return;
   var has=[].some.call(document.querySelectorAll("button"),function(x){return x.id==="bFull"||/⛶/.test(x.textContent)});
   if(document.fullscreenEnabled&&!has&&!document.getElementById("uFs")){
     var b=document.createElement("button");b.id="uFs";b.type="button";b.textContent="⛶";b.title="Повний екран (Esc — вийти)";b.setAttribute("aria-label","Повний екран");
@@ -22,7 +25,7 @@
 /* Спільна смужка urokinfo (одна шапка для уроків і середовищ): логотип → головна, «‹ N клас» або «‹ Середовища», поле коду.
    У середовищах на kit.js логотип стає першим у їхній шапці. Сторінки на весь екран (overflow:hidden) і з шапкою, прибитою зверху,
    лишаються з кнопкою 🏠 нижче. Не у вбудованому вікні й не на сторінках зі спільним меню (header.un). */
-(function(){var f=function(){if(window.self!==window.top||document.querySelector("header.un,#uBar,.ub-l")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
+(function(){var f=function(){if(window.self!==window.top||__ihNav()||document.querySelector("#uBar,.ub-l")||document.getElementById("uHome"))return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
  var st=document.createElement("style");st.id="ubCss";st.textContent=".ub-l{flex:none;display:inline-flex;align-items:center;font:800 15px/1 Unbounded,Nunito,system-ui,sans-serif;letter-spacing:-.01em;color:#1b1e28;text-decoration:none;white-space:nowrap;padding:6px 4px;min-height:36px}.ub-l span{color:#c2255c}.ub-l:focus-visible{outline:3px solid #fcc419;outline-offset:2px;border-radius:8px}"+
   "#uBar{position:relative;z-index:40;background:#fff;border-bottom:1px solid #e3e6ee;font:700 15px/1.2 Nunito,system-ui,sans-serif}#uBar>div{max-width:1200px;margin:0 auto;padding:4px 12px;display:flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box}"+
   "#uBar .ub-b{color:#454b5c;text-decoration:none;padding:8px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#uBar .ub-b:hover{background:#eef0f6;color:#1b1e28}#uBar .sp{flex:1}"+
@@ -65,7 +68,7 @@
  /* старий запасний шлях (🏠) працює, лише якщо смужку поставити не вийшло */
 })();
 /* Кнопка «На головну» для сторінок уроків, завдань і ігор без спільної шапки */
-(function(){var f=function(){if(window.self!==window.top||document.querySelector("header.un")||document.getElementById("uHome")||document.querySelector("#uBar,.ub-l"))return;if(window.__ihBar&&window.__ihBar())return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
+(function(){var f=function(){if(window.self!==window.top||__ihNav()||document.getElementById("uHome")||document.querySelector("#uBar,.ub-l"))return;if(window.__ihBar&&window.__ihBar())return;var p=location.pathname;if(p==="/"||p==="/index.html")return;
  /* пропускаємо лише якщо посилання на головну вже видно вгорі екрана */
  if([].some.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute("href");if(a.closest("section.uis"))return false;if(!(h==="/"||h==="/index.html"||/^https:\/\/urokinfo\.com\.ua\/?$/.test(h))||a.offsetParent===null)return false;var r=a.getBoundingClientRect();return r.top<120&&r.bottom>0&&getComputedStyle(a).position==="fixed"||r.top+scrollY<160}))return;
  var a=document.createElement("a");a.id="uHome";a.href="/";a.textContent="🏠";a.title="На головну сторінку";a.setAttribute("aria-label","На головну сторінку");
@@ -139,7 +142,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",chk
 (function(){if(window.self!==window.top||window.__upj)return;window.__upj=1;
 function load(cb){if(window.UPROJ)return cb&&cb();var s=document.createElement("script");s.src="/site/proj.js";s.onload=function(){cb&&cb()};document.head.appendChild(s)}
 var on=false;try{on=localStorage.getItem("u-proj")==="1"}catch(e){}if(on)load();
-function add(){if(document.getElementById("uPj")||document.querySelector("header.un"))return;var b=document.createElement("button");b.id="uPj";b.type="button";b.setAttribute("data-uproj","");b.setAttribute("aria-pressed",on?"true":"false");b.textContent="🔆";b.title="Режим проектора: крупніше й контрастніше";b.setAttribute("aria-label","Режим проектора");
+function add(){if(document.getElementById("uPj")||__ihNav())return;var b=document.createElement("button");b.id="uPj";b.type="button";b.setAttribute("data-uproj","");b.setAttribute("aria-pressed",on?"true":"false");b.textContent="🔆";b.title="Режим проектора: крупніше й контрастніше";b.setAttribute("aria-label","Режим проектора");
  b.style.cssText="position:fixed;left:0;top:calc(40% + 44px);z-index:9998;width:32px;height:38px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffd9;color:#1b1e28;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002;opacity:.75";
  b.onmouseenter=function(){b.style.opacity=1};b.onmouseleave=function(){b.style.opacity=.75};b.onclick=function(){load(function(){UPROJ.toggle()})};
  var st=document.createElement("style");st.textContent="@media print{#uPj{display:none!important}}";document.head.appendChild(st);var kt=document.querySelector(".k-top");if(kt){/* кнопки, що встигли стати збоку поверх робочої області, переносимо в шапку середовища */["uHome","uFs","uFb"].forEach(function(id){var e=document.getElementById(id);if(e&&e.style.position==="fixed"){e.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;font:700 17px/1 system-ui,sans-serif;text-decoration:none;cursor:pointer;margin-left:6px;flex:none;opacity:1";e.onmouseenter=e.onmouseleave=null;if(id==="uHome")e.textContent="🏠";kt.appendChild(e)}});b.style.cssText="width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;font:700 17px/1 system-ui,sans-serif;cursor:pointer;margin-left:6px;flex:none";kt.appendChild(b)}else document.body.appendChild(b);if(window.UPROJ)UPROJ.sync()}

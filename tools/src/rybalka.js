@@ -280,13 +280,14 @@ function makeFish(F){ const S=SHAPE[F.id]||SHAPE[F.boss&&F.boss.base]||SHAPE.kar
  const T=S.tail==="round"?[[0,th*.4],[-.34*ts,.3*ts,-.34*ts,0],[-.34*ts,-.3*ts,0,-th*.4]]:S.tail==="notch"?[[0,th*.4],[-.36*ts,.3*ts],[-.28*ts,0],[-.36*ts,-.3*ts],[0,-th*.4]]:S.tail==="veil"?[[0,th*.3],[-.35*ts,.42*ts,-.42*ts,.2*ts],[-.3*ts,0],[-.42*ts,-.2*ts],[-.35*ts,-.42*ts,0,-th*.3]]:[[0,th*.4],[-.42*ts,.36*ts],[-.24*ts,.02*ts],[-.42*ts,-.36*ts],[0,-th*.4]];
  const tf=finMesh(T,finM,3); tail.add(tf); tail.position.x=X(.015); g.add(tail);
  // очі: райдужка кольору виду, зіниця, блиск
- const ex=X(.86), ey=top(.86)*.32, ez=H(.86)*S.th*.92, er=Math.max(.045,.06*Math.sqrt(L))*(F.id==="zolota"?1.35:1);
+ const eu=F.id==="zolota"?.76:S.snout<.45?.82:.86, ex=X(eu), ey=top(eu)*.3, ez=H(eu)*S.th*.92, er=Math.max(.045,.06*Math.sqrt(L))*(F.id==="zolota"?1.1:1);
  [-1,1].forEach(sd=>{ const eye=new THREE.Group(); const iris=new THREE.Mesh(new THREE.SphereGeometry(er,16,12),new THREE.MeshStandardMaterial({color:S.eye,roughness:.3,metalness:.2})); eye.add(iris);
    const pup=new THREE.Mesh(new THREE.SphereGeometry(er*.6,14,10),new THREE.MeshStandardMaterial({color:"#050505",roughness:.05})); pup.position.z=sd*er*.5; eye.add(pup);
-   const gl=new THREE.Mesh(new THREE.SphereGeometry(er*.18,8,6),new THREE.MeshBasicMaterial({color:"#ffffff"})); gl.position.set(er*.25,er*.3,sd*er*.95); eye.add(gl); eye.position.set(ex,ey,sd*ez); g.add(eye); });
+   const gl=new THREE.Mesh(new THREE.SphereGeometry(er*.18,8,6),new THREE.MeshBasicMaterial({color:"#ffffff"})); gl.position.set(er*.25,er*.3,sd*er*.95); eye.add(gl); eye.scale.z=.55; eye.position.set(ex,ey,sd*Math.max(ez-er*(S.d>.44?1:.6),ez*.35)); g.add(eye); });
  // вуса в коропа й сома
  if(S.barb){ const bm=new THREE.MeshStandardMaterial({color:F.c[0],roughness:.6}); for(let k=0;k<S.barb;k++){ const sd=k%2?1:-1, ln=(S.barb>2?.55:.16)*L*(k<2?1:.6); const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(ln*.4,-ln*.15,sd*ln*.3),new THREE.Vector3(ln*.8,-ln*.45,sd*ln*.6),new THREE.Vector3(ln,-ln*.8,sd*ln*.7)]);
    const w=new THREE.Mesh(new THREE.TubeGeometry(cv,10,.008*L+.004,5),bm); w.position.set(X(.97),bot(.97)*.2-k*.01,sd*.02); w.rotation.y=Math.PI*(k<2?0:.15*sd); g.add(w); } }
+ const mouth=new THREE.Object3D(); mouth.position.set(len/2-.02*L,bot(.98)*.1,0); g.add(mouth); g.userData.mouth=mouth;
  g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; } }); g.userData.tail=tail; return g; }
 
 
@@ -484,7 +485,7 @@ function addCrown(f){ const gold=new THREE.MeshStandardMaterial({color:"#ffd43b"
 
 /* ================== ЦИКЛ АНІМАЦІЇ ================== */
 let camShake=0, fpsAcc=0, fpsN=0, lowQ=false;
-const tmpV=new THREE.Vector3(), tipW=new THREE.Vector3();
+const tmpV=new THREE.Vector3(), tipW=new THREE.Vector3(), mouthW=new THREE.Vector3();
 function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w/h<1 ? 68 : 52; camera.updateProjectionMatrix(); }
 window.addEventListener("resize",resize); resize();
 function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
@@ -512,15 +513,15 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  showL.intensity+=(((state==="jump"||state==="card")&&fish?2.4:0)-showL.intensity)*Math.min(1,dt*4); if(fish) showL.target.position.copy(fish.position);
  if(fish){ fishT+=dt; const tl=fish.userData.tail; tl.rotation.y=Math.sin(t*(state==="reel"?16:9))*.55;
    if(state==="reel"){ {const S0=fish.userData.s||1; fish.scale.setScalar(Math.min(S0,fish.scale.x+dt*3*S0));} fish.position.lerp(tmpV.set(bobPos.x+Math.sin(t*3)*.25,-.32+Math.sin(t*5)*.05,bobPos.z-.25),dt*4); fish.rotation.y=Math.atan2(-(fish.position.x-0),(fish.position.z-6))+Math.sin(t*4)*.3+Math.PI/2; fish.rotation.z=Math.sin(t*6)*.15; if(fish.userData.br>0){ fish.userData.br=Math.max(0,fish.userData.br-dt); const q=1-fish.userData.br/1.2; fish.position.y=-.32+Math.sin(q*Math.PI)*2; fish.rotation.z=Math.sin(q*Math.PI)*1.2; } }
-   if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=camera.aspect<1?new THREE.Vector3(0,1.5,4.2):new THREE.Vector3(-.1,2.6,3.6); /* на телефоні картка вгорі, тож рибу тримаємо нижче */ fish.scale.setScalar((fish.userData.s||1)*(1-k*(fish.userData.boss?.6:.35))); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; fish.rotation.set(0,fishRot+(fishDrag?0:.35*Math.sin(t*1.5))*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
+   if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=camera.aspect<1?new THREE.Vector3(0,1.5,4.2):new THREE.Vector3(-.1,2.6,3.6); /* на телефоні картка вгорі, тож рибу тримаємо нижче */ fish.scale.setScalar((fish.userData.s||1)*(1-k*(fish.userData.boss?.6:.35))); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; const face=Math.atan2(camera.position.x-fish.position.x,camera.position.z-fish.position.z); /* боком до камери: у профіль видно одне око */ fish.rotation.set(0,face*k+fishRot+(fishDrag?0:.15*Math.sin(t*1.5))*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
    if(state==="lose"){ const k=Math.min(fishT/1.2,1); fish.position.y=-.3+Math.sin(k*Math.PI)*1.4; fish.position.z-=dt*3; fish.rotation.z=k*3; if(k>=1) clearFish(); } }
  // вудка гнеться
  const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tLeft/tMax)*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
  reel.rotation.x += state==="reel"&&pos>0 ? dt*18 : 0;
  // волосінь
- tip.getWorldPosition(tipW); const end = (state==="jump"||state==="card")&&fish ? fish.position : bob.position; const lp=line.geometry.attributes.position; const sag = state==="reel"?.05: state==="cast"?.2:.7;
+ tip.getWorldPosition(tipW); const held=(state==="jump"||state==="card")&&fish, end = held ? (fish.userData.mouth?fish.userData.mouth.getWorldPosition(mouthW):fish.position) : bob.position, yo=held?0:.16; const lp=line.geometry.attributes.position; const sag = state==="reel"?.05: state==="cast"?.2:.7;
  line.visible = state!=="idle";
- for(let i=0;i<LINE_N;i++){ const a=i/(LINE_N-1); lp.setXYZ(i, tipW.x+(end.x-tipW.x)*a, tipW.y+(end.y+.16-tipW.y)*a - Math.sin(a*Math.PI)*sag, tipW.z+(end.z-tipW.z)*a); } lp.needsUpdate=true;
+ for(let i=0;i<LINE_N;i++){ const a=i/(LINE_N-1); lp.setXYZ(i, tipW.x+(end.x-tipW.x)*a, tipW.y+(end.y+yo-tipW.y)*a - Math.sin(a*Math.PI)*(held?.04:sag), tipW.z+(end.z-tipW.z)*a); } lp.needsUpdate=true;
  // бризки й кола
  for(let i=0;i<SPL_N;i++){ if(splL[i]<=0){ splP[i*3+1]=-50; continue; } splL[i]-=dt*.9; splV[i*3+1]-=9.8*dt; splP[i*3]+=splV[i*3]*dt; splP[i*3+1]+=splV[i*3+1]*dt; splP[i*3+2]+=splV[i*3+2]*dt; if(splP[i*3+1]<0) splL[i]=0; } splG.attributes.position.needsUpdate=true;
  for(let i=RINGS.length-1;i>=0;i--){ const r=RINGS[i]; r.t+=dt; r.m.scale.setScalar(.15+r.t*1.6); r.m.material.opacity=.55*(1-r.t/1.4); if(r.t>1.4){ scene.remove(r.m); RINGS.splice(i,1); } }
@@ -528,4 +529,4 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
 say("Натисни «Закинути вудку» або Пробіл 🎣"); loop();
 // Екранна клавіатура телефона: піднімаємо панель з текстом над клавіатурою
 (function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px");R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
-window.__ryb={aquarium,get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};
+window.__ryb={aquarium,get lineGap(){ if(!fish||!fish.userData.mouth) return -1; const a=line.geometry.attributes.position, n=a.count-1, m=fish.userData.mouth.getWorldPosition(new THREE.Vector3()); return Math.hypot(a.getX(n)-m.x,a.getY(n)-m.y,a.getZ(n)-m.z); },get sag(){ const a=line.geometry.attributes.position, n=a.count-1; let lo=1e9; for(let i=0;i<=n;i++) lo=Math.min(lo,a.getY(i)); return Math.min(a.getY(0),a.getY(n))-lo; },get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},onChar};

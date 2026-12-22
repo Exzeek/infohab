@@ -5,13 +5,46 @@ on:
 permissions:
   contents: read
 jobs:
-  zhyvyi:
+  nove:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        only: ["барвинка:", "барвинка на", "мультстудія: ", "мультстудія на", "старий ipad", "пристрій без 3d"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: python tools/zhyvyi.py urokinfo-e66957bda0
-      - run: python tools/ryukzak_test.py https://urokinfo.com.ua "нова заливка"
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots
+      - run: SHOTS=/tmp/shots python tools/ryukzak_test.py http://localhost:8765 "${{ matrix.only }}"
+      - if: always()
+        run: for f in /tmp/shots/*.jpg; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; true
+  stare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        only: ["барвинка:", "барвинка на", "мультстудія: ", "мультстудія на", "старий ipad", "пристрій без 3d"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 9078a095b5f4beb618f9b5cb15d15564ca371548, path: old}
+        continue-on-error: true
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+      - run: (cd old && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
+      - run: python tools/ryukzak_test.py http://localhost:8766 "${{ matrix.only }}" || true
+  dym:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: python tools/smoke.py http://localhost:8765

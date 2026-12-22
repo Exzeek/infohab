@@ -167,7 +167,7 @@ for ks, secs in KTP.items():
                    (f'Чи є презентація й КТП до теми «{title}»?', ('Так, презентація Canva для вчителя є в матеріалах вище. ' if slides else '') + f'Тема входить у готове КТП для {k} класу з датами — його можна завантажити для Word або Excel.')]
             body += '<h2>Питання вчителів</h2><div class="faq">' + ''.join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q, a in faq) + '</div>'
             tg = temy_for(k, r, row['t'], title)
-            if tg: body += '<h2>Ця тема в інших класах</h2><p>Уроки, тренажери й ігри з 2 до 11 класу: для повторення, для сильніших учнів або щоб побачити, що діти вже проходили.</p><div class="cta">' + ''.join(f'<a class="btn" href="{u}">🗂️ {E(nm)}</a>' for u, nm in tg) + '</div>'
+            if tg: body += '<h2>Ця тема в інших класах</h2><p>Уроки, тренажери й ігри на цю тему з різних класів: для повторення, для сильніших учнів або щоб побачити, що діти вже проходили.</p><div class="cta">' + ''.join(f'<a class="btn" href="{u}">🗂️ {E(nm)}</a>' for u, nm in tg) + '</div>'
             body += '<div class="nx">' + (f'<a href="{path_for(k, r, int(re.match(r"Т(\d+)", prev_r["t"]).group(1)))}">← {E(clean(prev_r["title"]))}</a>' if prev_r and re.match(r'Т\d', prev_r.get('t', '')) and (prev_r.get('les') or {}).get('u') else '<span></span>') + \
                     (f'<a href="{path_for(k, r, int(re.match(r"Т(\d+)", next_r["t"]).group(1)))}">{E(clean(next_r["title"]))} →</a>' if next_r and re.match(r'Т\d', next_r.get('t', '')) and (next_r.get('les') or {}).get('u') else '') + '</div>'
             # ---- schema.org

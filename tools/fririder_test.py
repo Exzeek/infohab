@@ -35,7 +35,7 @@ def _(t):
     pg = game(t); r = pg.evaluate(PLAY, ["n4", PR["n4"]["a"], None, None]); t.check("Фініш" in r["h"], f"стара траса: {r}")
     t.check(pg.evaluate("()=>FR.P.maps.n4.best") > 5, "рекорд старої траси не записався")
     code = "eyJ2IjoxLCJuIjoi0KLQtdGB0YIiLCJzZWciOlt7InQiOiJ3YXZlIiwiTCI6MjAsIkEiOjEsImsiOjIsInMiOjF9XX0"
-    p2 = t.page("/fririder/#t=" + code); p2.wait_for_timeout(1500)
+    pg.close(); p2 = t.page("/fririder/#t=" + code); p2.wait_for_timeout(1500)
     t.check(p2.evaluate("()=>FR.RUN&&FR.RUN.def.n") == "Тест", "код траси не відкрився")
 
 @scenario("Після падіння на новій трасі їдемо від останнього бага, спіймані лишаються")

@@ -2,11 +2,11 @@
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фрірайдер NY: Ловець багів — новорічна 3D-гра про тестування ігор</title>
-<meta name="description" content="Безкоштовна 3D-гра для 4–9 класу: створи ровериста, проїдь 10 новорічних трас із геометричних фігур, шукай баги як справжній тестувальник і збудуй свою трасу в конструкторі.">
+<meta name="description" content="Безкоштовна 3D-гра для 4–9 класу: створи ровериста, проїдь 20 новорічних трас із печерами, петлями й трамплінами, шукай баги як справжній тестувальник і збудуй свою трасу в конструкторі.">
 <link rel="canonical" href="https://urokinfo.com.ua/fririder/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14102b">
 <meta property="og:title" content="Фрірайдер NY: Ловець багів"><meta property="og:locale" content="uk_UA">
-<meta property="og:description" content="Новорічна 3D-гра для 4–9 класу: лови багів на 10 трасах, тестуй гру й будуй свої траси."><meta property="og:image" content="https://urokinfo.com.ua/media/og/fririder.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Новорічна 3D-гра для 4–9 класу: лови багів на 20 трасах, тестуй гру й будуй свої траси."><meta property="og:image" content="https://urokinfo.com.ua/media/og/fririder.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../site/fonts.css">
 <style>
 :root{--f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Nunito",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
@@ -38,7 +38,7 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 .seg button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:transparent;color:var(--muted)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:#00f0ff;color:#14102b}
 #mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .mc{position:relative;text-align:left;border:2px solid var(--line);border-radius:18px;background:#1d1740;padding:14px 14px 12px;display:grid;gap:3px;min-height:128px}
-.mc:hover{border-color:#00f0ff}.mc .mn{font:900 26px var(--f-display);color:var(--y)}.mc b{font-size:18px}.mc small{color:var(--muted);font-weight:800}.mc .ms{font-size:14px;font-weight:800;color:#bfefff}.mc.new{border-style:dashed}.mc.lock{border-style:dotted;color:#b9b3d9}.mc.lock .mn{filter:grayscale(1)}.mc.lock:hover{border-color:var(--line)}
+.mc:hover{border-color:#00f0ff}.mc .mn{font:900 26px var(--f-display);color:var(--y)}.mc b{font-size:18px}.mc small{color:var(--muted);font-weight:800}.mc .ms{font-size:14px;font-weight:800;color:#bfefff}.mc .th{width:100%;height:84px;border-radius:10px;background:linear-gradient(#141a4a,#4a3f8f);margin-bottom:4px}.mc.lock .th{opacity:.4}.mc.new{border-style:dashed}.mc.lock{border-style:dotted;color:#b9b3d9}.mc.lock .mn{filter:grayscale(1)}.mc.lock:hover{border-color:var(--line)}
 /* ---- редактор ---- */
 #edP{position:fixed;left:max(14px,env(safe-area-inset-left));top:70px;bottom:150px;width:min(380px,calc(100vw - 28px));overflow:auto}
 #side{position:fixed;right:max(14px,env(safe-area-inset-right));top:70px;width:300px}
@@ -72,9 +72,10 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 .rbtn{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6}
 #runName{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;z-index:5;white-space:nowrap}
 #bugBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
-#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;max-width:min(560px,90vw);z-index:3}
+#tip{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:min(600px,92vw);z-index:3}@media (hover:none){#tip .kb{display:none}}
 #tip p{margin:4px 0;font-weight:700}#tip kbd{background:#fff;color:#14102b;border-radius:6px;padding:1px 7px;font:800 15px var(--f-mono)}
-#flash{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 clamp(20px,4vw,34px) var(--f-display);color:#fff;text-shadow:0 3px 0 #3a0ca3,0 0 20px #000;z-index:6;pointer-events:none}
+#msg .fx{display:grid;gap:6px;margin-top:10px}#msg .fx span{background:#1f3522;border:2px solid #7fd283;border-radius:12px;padding:7px 11px;font-weight:700;font-size:16px}#msg .un{display:block;margin-top:10px;font-weight:800;font-size:16px;color:#ffe9a8}#msg .un i{display:block;height:12px;border-radius:6px;background:#2b3242;margin-top:5px;overflow:hidden}#msg .un i i{margin:0;background:linear-gradient(90deg,#06d6a0,#ffd166)}.cn{color:#ffe08a}
+#flash{text-align:center;width:max-content;max-width:94vw;position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 clamp(20px,4vw,34px) var(--f-display);color:#fff;text-shadow:0 3px 0 #3a0ca3,0 0 20px #000;z-index:6;pointer-events:none}
 #labels .tag{position:fixed;left:0;top:0;background:#111c;color:#ffe9a8;font-weight:800;padding:3px 9px;border-radius:8px;font-size:15px;white-space:nowrap;pointer-events:none;z-index:2}
 .tch{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:12px;z-index:5}
 .tb{width:clamp(64px,10vw,92px);height:clamp(64px,10vw,92px);border-radius:50%;background:rgba(20,16,43,.66);border:3px solid rgba(255,255,255,.45);font-size:clamp(22px,3vw,32px);font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -101,7 +102,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  #edGo .btn{font-size:16px;padding:11px 14px;white-space:nowrap}.hb{grid-template-columns:repeat(2,1fr)}.hb button span{font-size:26px}
  .top .pill{padding:5px 9px}.big{font-size:16px}.lbl{font-size:10px}#hS{white-space:nowrap}.bg{grid-template-columns:1fr}#build .bh{padding-left:56px}#build .bh h2{font-size:16px}#build .bb .btn{padding:8px 11px;font-size:14px}#bName{font-size:16px;padding:6px 10px}}
 @media (max-width:900px) and (orientation:landscape){#edP{top:64px;max-height:none;width:340px;bottom:90px}#home .hc{bottom:8px}#home h1{font-size:34px}.hb{grid-template-columns:repeat(4,1fr)}.hb button{padding:6px}.hb button span{font-size:22px}}
-@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}}
+@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}#tip{top:calc(max(10px,env(safe-area-inset-top)) + 180px);transform:translateX(-50%)}#tip .desc{font-size:14px}#edGo{gap:6px}#edGo .btn{font-size:14px;padding:11px 10px}}
 </style>
 <script type="importmap">{"imports":{"three":"../site/vendor/three.module.min.js"}}</script>
 <script src="../site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
@@ -118,7 +119,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
   <p class="sub">🐞 Ловець багів</p>
   <p class="cr">Новорічний фрірайд по фігурах · Ідея — Фрірайдер з Нового Яричева</p>
   <div class="hb">
-   <button type="button" id="hFree"><span>🚲</span>Вільна їзда<small>10 трас: лови багів 🐞, відкривай нові</small></button>
+   <button type="button" id="hFree"><span>🚲</span>Вільна їзда<small>20 трас, трюки й нагороди</small></button>
    <button type="button" id="hBug" class="main"><span>🐞</span>Ловець багів<small>знайди баги в грі</small></button>
    <button type="button" data-go="build"><span>🛠</span>Конструктор<small>своя траса</small></button>
    <button type="button" data-go="ed"><span>🎨</span>Мій роверист<small>рама, шолом, наліпка</small></button>
@@ -133,7 +134,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  <div class="mw">
   <h2 id="mapsH">Обери трасу</h2>
   <div class="seg" id="gradeRow" role="group" aria-label="Клас"><button type="button" data-g="4-5">4–5 клас</button><button type="button" data-g="6-7">6–7 клас</button><button type="button" data-g="8-9">8–9 клас</button></div>
-  <div class="seg" id="mapTabs" role="tablist"><button type="button" role="tab" data-t="maps">❄️ 10 трас</button><button type="button" role="tab" data-t="my">🛠 Мої траси</button></div>
+  <div class="seg" id="mapTabs" role="tablist"><button type="button" role="tab" data-t="maps">❄️ Траси 1–10</button><button type="button" role="tab" data-t="new">🎡 Печери й петлі 11–20</button><button type="button" role="tab" data-t="my">🛠 Мої траси</button></div>
   <div id="mapGrid"></div>
  </div>
 </section>
@@ -151,9 +152,9 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
   <div class="pane" id="pH" hidden><div class="tiles" id="hel"></div><div class="lbl">Колір шолома</div><div class="sws" id="cH"></div></div>
   <div class="pane" id="pK" hidden><div class="lbl">Колір костюма</div><div class="sws" id="cS"></div><label class="chk"><input type="checkbox" id="cape"> Плащ</label><div class="lbl">Колір плаща</div><div class="sws" id="cC"></div></div>
   <div class="pane" id="pN" hidden><p class="desc">Свій герой з рюкзака стає прапорцем на ровері: намалюй його в Барвинці, Малювалці чи Простір 3D.</p><div id="stk"></div><button type="button" class="btn sm" id="stkTake">🎒 Взяти героя з рюкзака</button></div>
-  <div class="pane" id="pS" hidden><p class="desc">Слід, який лишає заднє колесо.</p><div class="lbl">Колір сліду</div><div class="sws" id="cT"></div></div>
+  <div class="pane" id="pS" hidden><p class="desc">Слід, який лишає заднє колесо. Нові відкриваються за трюки 🌀.</p><div class="tiles" id="trl"></div><div class="lbl">Колір сліду</div><div class="sws" id="cT"></div></div>
  </div>
- <aside id="side" class="pill"><div class="lbl" style="margin-bottom:8px">Характеристики рами</div><div id="st"></div><p class="desc">Шолом «Корона» відкривається за 3 золоті медалі у вільній їзді.</p></aside>
+ <aside id="side" class="pill"><div class="lbl" style="margin-bottom:8px">Характеристики рами</div><div id="st"></div><p class="desc">Шолом «Корона» відкривається за 3 золоті медалі, інші шоломи й сліди за очки трюків 🌀.</p></aside>
  <div id="edGo"><button class="btn ghost" id="rnd" type="button">🎲 Випадково</button><button class="btn ghost" id="skrEd" type="button">🎒 Рюкзак</button><button class="btn" type="button" id="edPlay">НА ТРАСУ ▶</button></div>
 </section>
 
@@ -181,15 +182,15 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  <button class="btn ghost back" type="button" id="toMaps" aria-label="До трас">←</button>
  <div class="rbtn"><button class="btn ghost" id="again" type="button" title="Заново (R)" aria-label="Заново">↻</button></div>
  <div id="runName"></div>
- <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо, а на місці — назад · <kbd>←</kbd> <kbd>→</kbd> нахил, диби, сальто · <kbd>Пробіл</kbd> розворот · <kbd>R</kbd> заново</p><p class="desc" id="tipD">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
+ <div id="tip" class="pill"><p style="font-size:20px">Натисни газ, щоб стартувати</p><p class="kb"><kbd>↑</kbd> газ · <kbd>↓</kbd> гальмо, а на місці — назад · <kbd>←</kbd> <kbd>→</kbd> нахил, диби, сальто · <kbd>Пробіл</kbd> розворот · <kbd>R</kbd> заново</p><p class="desc" id="tipD">Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁</p></div>
  <div id="flash" hidden></div>
  <div id="bugBar" hidden><button class="btn" id="pin" type="button">🐞 Баг! <small>🔧</small> <b id="pinN">0</b></button><button class="btn" id="report" type="button">📋 Звіт</button></div>
  <div class="tch" style="left:max(14px,env(safe-area-inset-left))"><button type="button" class="tb" data-k="left" aria-label="Нахил проти годинникової стрілки">⟲</button><button type="button" class="tb" data-k="right" aria-label="Нахил за годинниковою стрілкою">⟳</button><button type="button" class="tb turn" data-k="turn" aria-label="Розворот">⇄</button></div>
  <div class="tch" style="right:max(14px,env(safe-area-inset-right))"><button type="button" class="tb" data-k="brake"><small>ГАЛЬМО</small></button><button type="button" class="tb gas" data-k="gas"><small>ГАЗ</small></button></div>
  <div id="msg" class="card" hidden role="dialog" aria-labelledby="mH"><h2 id="mH"></h2><p id="mT"></p>
-  <div class="row"><button class="btn" id="mNext" type="button" hidden>Наступна траса ▶</button><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у рюкзак</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
+  <div class="row"><button class="btn" id="mNext" type="button" hidden>Наступна траса ▶</button><button class="btn" id="mFlag" type="button" hidden>⚑ Від останнього бага</button><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у рюкзак</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
  </div>
 </section>
 <div id="toast" hidden role="status"></div>
-<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=5"></script>
+<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=6"></script>
 </body></html>

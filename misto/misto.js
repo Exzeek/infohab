@@ -1,6 +1,7 @@
 /* 🏰 Місто класу: 3D-острів, що росте лише від навчання (three.js, MIT). Дані й правила — у index.html (window.CITY).
    Кожна будівля = розділ підручника: 8 частин, частини відкриваються пройденими темами; проєкт розділу дає «золоту» версію. */
 import * as T from "/site/vendor/three.module.min.js";
+import{make}from"./dekor.js";
 const V=(x,y,z)=>new T.Vector3(x,y,z),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mats=new Map(),geos=new Map();
 const M=(c,o={})=>{const k=c+JSON.stringify(o);if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color:c,roughness:.85,flatShading:true,...o}));return mats.get(k)};
@@ -106,13 +107,27 @@ export function start(box,opt){
  const BL=opt.colors.map((c,i)=>{const g=new T.Group(),P=BUILD[i](c);g.position.copy(pos[i]);g.scale.setScalar(1.12);g.rotation.y=-pos[i].x*.035;sc.add(g);
   const plot=new T.Group();const e=C(plot,4.7,4.9,.1,0xc9a870,0,-.02,0,22);e.castShadow=false;g.add(plot);
   const gh=P.map(p=>{const q=p.clone(true);q.traverse(m=>{if(m.isMesh){m.material=ghostM;m.castShadow=m.receiveShadow=false}});g.add(q);return q});
-  P.forEach(p=>{p.visible=false;g.add(p)});const hit=new T.Mesh(new T.CylinderGeometry(4.6,4.6,6,10),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;hit.userData.i=i;g.add(hit);
-  return{g,P,gh,hit,n:0,gold:false}});
+  const main=M(c).clone();P.forEach(p=>{p.traverse(m=>{if(m.isMesh&&(m.material===M(c)||m.material===M(c,{metalness:.2})))m.material=main});p.visible=false;g.add(p)});const hit=new T.Mesh(new T.CylinderGeometry(4.6,4.6,6,10),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;hit.userData.i=i;g.add(hit);
+  return{g,P,gh,hit,main,n:0,gold:false}});
  const show=(i,n,gold,ghost=true)=>{const b=BL[i];b.n=n;b.gold=gold;b.P.forEach((p,k)=>{const on=k<8?k<n:gold;p.visible=on;p.position.y=0;p.scale.setScalar(1);b.gh[k].visible=ghost&&!on&&k<8})};
  const tw=[];const tween=(ms,f,done)=>tw.push({s:performance.now(),ms:RM?1:ms,f,done});
  const drop=(i,k)=>new Promise(r=>{const b=BL[i],p=b.P[k];p.visible=true;b.gh[k].visible=false;tween(620,x=>{const e=1-Math.pow(1-x,3),bo=x<1?Math.sin(x*Math.PI)*.12:0;p.position.y=(1-e)*5;p.scale.setScalar(Math.max(.01,.4+.6*e+bo))},()=>{p.position.y=0;p.scale.setScalar(1);puff(b.g.position);r()})});
  const puffs=[...Array(14)].map(()=>{const m=S(sc,.3,0xffffff,0,-50,0,{transparent:true,opacity:.7},0);m.castShadow=false;return m});
  function puff(p){puffs.forEach((m,i)=>{const a=i/14*6.283;tween(600,x=>{m.position.set(p.x+Math.cos(a)*(2.5+x*2.6),.3+x*.8,p.z+Math.sin(a)*(2.5+x*2.6));m.scale.setScalar(1.3*(1-x)+.01)},()=>m.position.y=-50)})}
+ /* прапор: одна текстура й одна хвиля на все місто */
+ const fC=document.createElement("canvas");fC.width=192;fC.height=128;const fT=new T.CanvasTexture(fC);fT.colorSpace=T.SRGBColorSpace;const flagMat=new T.MeshStandardMaterial({map:fT,side:T.DoubleSide,roughness:.8,emissive:0xffffff,emissiveMap:fT,emissiveIntensity:.3}),fG=new T.PlaneGeometry(1.5,1,10,2);fG.translate(.75,0,0);
+ {const p=fG.attributes.position,X0=Array.from(p.array);anim.push(t=>{for(let i=0;i<p.count;i++){const x=X0[i*3];p.setZ(i,Math.sin(x*3.4-t*3.2)*.13*x)}p.needsUpdate=true})}
+ const flagMesh=s=>{const m=new T.Mesh(fG,flagMat);m.scale.setScalar(s);m.position.set(.05,2.3-.55*s,0);m.castShadow=true;return m};
+ {const p=new T.Group();C(p,.09,.12,6,0x5b6578,0,0,0,8);C(p,.5,.6,.25,0xdee2e6,0,0,0,10);S(p,.17,0xffc531,0,6.1,0,GOLD);const f=flagMesh(2.1);f.position.set(.08,4.85,0);p.add(f);p.position.set(0,.05,-2.35);land.add(p)}
+ /* місця прикрас: дах, вивіска, подвір'я (координати споруди) */
+ const SL=[{r:[-2.3,4.12,-.5],w:[-1.7,3.75],y:[.9,3.85]},{r:[0,2.62,0],w:[-1.6,3.75],y:[1.2,3.85]},{r:[-1.3,2.3,.8],w:[-1.5,3.7],y:[1,3.75]},{r:[-2.2,3.2,-1.6],w:[-3.6,2.4],y:[1.1,3.75]},{r:[-1.75,3.02,1.3],w:[-1.9,4.05],y:[1.5,4.05]}];
+ const H0={T,B,C,S,R,M,add,G,GOLD,flagMesh,flagMat};
+ function put(i,k,id,cv){const b=BL[i];b.d=b.d||{};const o=b.d[k];if(o){b.g.remove(o.g);o.a.forEach(f=>{const q=anim.indexOf(f);q>=0&&anim.splice(q,1)})}delete b.d[k];if(!id)return;const a=[],p=SL[i][k];let g;
+  if(k==="w"){g=new T.Group();[-.75,.75].forEach(x=>C(g,.06,.07,1.7,0x6b4423,x,0,-.09,6));const tx=id==="gerb"?fT:new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const m=B(g,1.95,1.3,.09,0xffffff,0,.75,0);m.material=[0,1,2,3].map(()=>M(0x6b4423)).concat(new T.MeshStandardMaterial({map:tx,roughness:.8,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.28}),M(0x8a5a34));g.position.set(p[0],0,p[1])}
+  else{g=make(id,{...H0,anim:a});k==="r"?g.position.set(...p):g.position.set(p[0],0,p[1])}
+  anim.push(...a);b.g.add(g);b.d[k]={g,a,id};const y0=g.position.y;tween(480,x=>{const e=1-Math.pow(1-x,3);g.position.y=y0+(1-e)*3;g.scale.setScalar(Math.max(.01,e+Math.sin(x*Math.PI)*.15))},()=>{g.position.y=y0;g.scale.setScalar(1)})}
+ const paint=(i,c)=>BL[i].main.color.set(c||opt.colors[i]);
+ const snap=()=>{const r=rn.getPixelRatio();rn.setPixelRatio(Math.max(1.5,r));rn.setSize(w,h,false);rn.render(sc,cam);const c=document.createElement("canvas");c.width=rn.domElement.width;c.height=rn.domElement.height;c.getContext("2d").drawImage(rn.domElement,0,0);rn.setPixelRatio(r);rn.setSize(w,h,false);return c};
  /* герой */
  let H=hero(opt.rank||0),at=V(0,0,4.2),to=null;sc.add(H);H.position.copy(at);
  const go=i=>{const p=pos[i].clone().normalize();to=[V(p.x*3.2,0,p.z*3.2),V(p.x*5.7,0,p.z*5.7)];const c=at.clone().normalize();if(c.dot(p)<.9)to.unshift(c.multiplyScalar(2.9))};
@@ -136,4 +151,4 @@ export function start(box,opt){
   lab.forEach((e,i)=>{tmp.copy(pos[i]).setY(-.2);tmp.x+=-Math.sin(yaw)*4.6;tmp.z+=Math.cos(yaw)*4.6;if(Math.abs(yaw%6.2832)<.3&&zT<1.2)tmp.x+=Math.abs(pos[i].z)<5?Math.sign(pos[i].x)*2.6:0;tmp.project(cam);e.style.transform=`translate(-50%,-10%) translate(${((tmp.x+1)/2*w).toFixed(1)}px,${((1-tmp.y)/2*h).toFixed(1)}px)`});
   if(++fr===50){const a=performance.now();if(dt>.075&&!slow){slow=1;rn.setPixelRatio(1);rn.shadowMap.enabled=false;sun.castShadow=false;mats.forEach(m=>m.needsUpdate=true);size()}fr=0}}
  requestAnimationFrame(frame);
- return{show,drop,focus,setRank,go,turn:d=>{yawT+=d},get info(){return rn.info.render}}}
+ return{put,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},get info(){return rn.info.render}}}

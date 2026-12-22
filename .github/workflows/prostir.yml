@@ -1,0 +1,26 @@
+name: Перевірка Простору 3D (до викладання)
+# Дії учня в Просторі 3D (копія, магніт, отвір, зліпити, ліпити, збереження, телефон),
+# шлях героя «Барвинка → 3D → Простір і МультСтудія», світло сцени й спрощення графіки на слабкому пристрої.
+on:
+  push:
+    branches: ["claude/prostir-*", "release/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  prostir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Сценарії учня
+        run: python tools/prostir_test.py http://localhost:8765

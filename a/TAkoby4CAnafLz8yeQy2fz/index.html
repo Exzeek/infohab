@@ -4,7 +4,7 @@
 <title>Умови — інформатика 5 клас, інтерактивний урок</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 5 клас, розділ «Алгоритми та програми (Scratch)». Служба ЦифроДоп, епізод 23: Годинник привітань. Безкоштовно, без…">
 <link rel="canonical" href="https://urokinfo.com.ua/a/TAkoby4CAnafLz8yeQy2fz/">
 <meta property="og:type" content="website">
@@ -165,7 +165,7 @@ ex:[
   v:[{},{pairs:[["() > ()","Перше більше за друге"],["() < ()","Перше менше за друге"],["() = ()","Значення рівні"],["Якщо () то","Перевіряє умову один раз"]]}]},
  {type:"chips",lv:1,q:"Умова істинна чи хибна?",cats:["Істинна","Хибна"],
   rows:[["15 > 12",0],["9 > 12",1],["12 < 12",1],["7 < 12",0],["12 = 12",0],["рудий = синій",1]]},
- {type:"choice",lv:2,q:"Скрипт: якщо відповідь < 12 то говорити «Доброго ранку!». Ти ввів 15. Що буде?",o:["Біт нічого не скаже","Біт скаже «Доброго ранку!»","Біт скаже «15»","Програма зламається"],a:0,
+ {type:"choice",lv:2,q:"Скрипт: якщо відповідь < 12 то говорити «Доброго ранку!». Ти ввів 15. Що буде?",o:["Біт нічого не скаже","Біт скаже «Привіт!»","Біт скаже «15»","Програма зламається"],a:0,
   v:[{},{q:"Скрипт: якщо відповідь > 7 то говорити «Молодець!». Ти ввів 7. Що буде?",o:["Біт промовчить","Біт скаже «Молодець!»","Біт скаже «7»","Біт спитає ще раз"],a:0},{q:"Що зберігає блок «Відповідь» після двох запитань?",o:["Останню відповідь","Обидві відповіді разом","Лише першу відповідь","Нічого не зберігає"],a:0}]},
  {type:"input",lv:2,q:"Біт питає ім'я, ти пишеш «Марк». Блок: говорити (з'єднати «Привіт, » відповідь). Що скаже Біт?",a:["привіт, марк","привіт марк","привіт,марк"],
   v:[{},{q:"Біт питає улюблений колір, ти пишеш «синій». Блок: говорити (з'єднати «Я теж люблю » відповідь). Що скаже Біт?",a:["я теж люблю синій"]}]},
@@ -210,7 +210,7 @@ mission:{tab:"Детектив багів",icon:"🕵️",format:"детекти
    items:["коли 🏁 натиснуто","запитати «Скільки задач з 10 ти розв'язав?» і чекати","якщо відповідь > 6 то","говорити «Тему засвоєно!»"],okText:"Справу закрито!"}],
  finale:{title:"🕵️ Справу закрито!",text:"Годинник вітається правильно. У справжньому Scratch збери годинник із трьома умовами: < 12, = 12 і > 12, і перевір кожну."}}
 };
-</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
+</script><script id="ihZm">(function(z){var L=window.L;(L.ex||[]).forEach(function(x,i){var P=function(y,p){if(p){if(!y.e)y.e=p[0];if(!y.hint)y.hint=p[1]}},b=[z.e[i],z.h[i]];if(x.v&&x.v.length)x.v.forEach(function(y,j){P(y,j?(z.v[i]||{})[j]:b)});else P(x,b)});var f=(L.mission||{}).finale;if(f){if(!f.learned)f.learned=z.learned;if(!f.reflect)f.reflect=z.reflect}})({"e":["«Датчики» збирають дані ззовні, «Керування» обирає шлях, «Оператори» порівнюють.","Запитали — відповідь збереглася — умова її перевірила.","Знаки > і \u003c не включають рівність: 12 не менше за 12.","Команда в «якщо» виконується лише тоді, коли умова істинна.","«З'єднати» склеює тексти точно так, як вони записані.","Перевіряємо кожне число окремо; межове число в > і \u003c не входить.","Спершу питаємо, потім порівнюємо, і лише тоді вітаємось.","Ранок — менше 12, день — більше 12, а для рівно 12 потрібна своя умова.","Є три випадки: менше, дорівнює, більше — кожному своя умова.","Помічник мовчить, доки до нього не звернуться, тож думаєш спершу ти."],"h":["Що робить блок: питає, вирішує чи порівнює?","Почни з блока, що показує поле вводу.","Прочитай знак словами: «більше», «менше».","Підстав число в умову: правда чи ні?","Приклей введене слово в кінець.","Викресли числа, що не підходять.","Чи можна перевірити відповідь до запитання?","Підстав у кожен рядок число 9.","Скільки різних випадків має годинник?","Хто має бути автором проєкту?"],"v":{"0":{"1":["Умова вирішує, що виконувати далі, тому це керування.","Там само лежать цикли."],"2":["Порівняння дає «так» або «ні», цим займаються оператори.","Зелена категорія зі знаками."]},"1":{"1":["Гострий кінець знака дивиться на менше число.","Прочитай знак зліва направо."]},"3":{"1":["7 не більше за 7, тому умова хибна і команда не виконується.","Чи правда, що 7 > 7?"],"2":["Нова відповідь записується на місце старої.","Чи вміщує блок дві відповіді відразу?"]},"4":{"1":["Блок «з'єднати» ставить обидва тексти поруч, нічого не додаючи.","Запиши перший текст і одразу після нього відповідь."]},"5":{"1":["Число 5 не менше за 5, тому воно не підходить.","Перевір кожне число окремо, особливо 5."]},"8":{"1":["«Якщо» — не цикл: перевірив і пішов далі.","Чи є тут блок повторення?"]}},"learned":["Умова буває істинна або хибна","Знаки > і \u003c не включають рівність","Для кожного випадку потрібна своя умова"],"reflect":"Яку умову було найважче перевірити?"})</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
 window.MISSION = (function(){
 let A, C, items=[], errors=0, scores=[], cards=[];
 function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0)/n;
@@ -218,7 +218,7 @@ function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0
 function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done"); const SR=C.stages[i]; if(SR&&SR.reward) cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));
   A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
   if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||"")); A.root.append(f); } } }
+  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
 function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
 function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
 
@@ -537,7 +537,7 @@ root.append(
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
           el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
-          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Підіймайся в рейтингу класу!"))),
+          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,
         el("div",{class:"why-steps"},el("span",{},"1 · Прочитай термін"),el("span",{},"2 · Поясни сам уголос"),el("span",{},"3 · Натисни й перевір"))),
       el("div",{class:"why-prog"},el("div",{class:"progress","aria-hidden":"true"},el("i",{id:"fcBar",style:"width:0%"})),el("b",{id:"fcStat","aria-live":"polite"},"Відкрито 0 з "+L.cards.length)),
@@ -559,7 +559,7 @@ root.append(
           el("div",{class:"f"},el("input",{type:"text",id:"jName",placeholder:"Прізвище та ім'я",autocomplete:"off","aria-label":"Прізвище та ім'я"}),el("input",{type:"text",id:"jCls",placeholder:"Клас, 6-А",maxlength:"6",autocomplete:"off","aria-label":"Клас"})),
           el("div",{},el("a",{class:"sendgo",id:"jSend",href:"#",target:"_blank",rel:"noopener"},"Надіслати вчителю")),
           el("div",{class:"muted",id:"jMsg"},"Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен."))),
-      el("div",{class:"card"},
+      el("div",{class:"card",hidden:true},
         el("h2",{},"Рейтинг класу"),
         el("p",{class:"muted",style:"margin:0"},"Введи нікнейм або код від учителя (не прізвище) і збережи свій XP."),
         el("div",{class:"actions"},el("input",{type:"text",id:"nick",maxlength:"16",placeholder:"Напр. Паросток_6А",style:"max-width:220px","aria-label":"Нікнейм"}),el("button",{class:"btn",id:"saveRank",type:"button"},"Зберегти"),el("span",{id:"rankMsg",class:"muted"})),
@@ -619,7 +619,7 @@ function buildTask(ex0, st, onDone, opts){
     Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
     Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||st.done) return; if(!sel){ fb.className="fb info"; fb.textContent="Спершу обери картку ліворуч."; return; }
       if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.remove("sel"); sel.classList.add("paired"); sel=null; ok++; }
-      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить. Спробуй іншу!"; } });
+      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить."+(ex.hint?" 👀 "+ex.hint:" Спробуй іншу!"); } });
     body.append(el("div",{class:"match"},Lc,Rc)); get=()=>ok===ex.pairs.length; }
   else if(ex.type==="order"){ let built=[]; const seq=el("div",{class:"seq"}), bank=el("div",{class:"chips"});
     const draw=()=>{ seq.innerHTML=""; bank.innerHTML="";
@@ -634,11 +634,11 @@ function buildTask(ex0, st, onDone, opts){
   if(ex.hw){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
   btn.addEventListener("click",()=>{ if(st.done||S.frozen) return; start();
     if(get()){ st.done=true; st.pts=st.tries===0?1:(st.tries===1?0.5:0); const gain=opts.warm?5:(st.tries===0?10:5); S.xp+=gain;
-      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
+      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" 💡 "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
     else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} hurt(card); hud();
-      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант цього завдання — спробуй!"})); card.replaceWith(nc); return; }
-      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
-  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
+      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант."+((ex0.v[st.vi]||{}).hint?" 👀 "+ex0.v[st.vi].hint:" Спробуй!")})); card.replaceWith(nc); return; }
+      fb.className="fb bad"; fb.textContent="Ще не так."+(ex.hint?" 👀 "+ex.hint:" Спробуй ще раз!")+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
+  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. "+(ex.e?"💡 "+ex.e:"Розбери його з учителем або повернись пізніше."); onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
   function showSteps(){ if(!ex.steps||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb);

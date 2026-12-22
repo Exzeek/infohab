@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Бібліотеки мови програмування — інформатика 9 клас</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт», епізод 19: Майстерня бібліотек. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/WbURtdmEfbx9JWdajiQs8N/">
 <meta property="og:type" content="website">
@@ -160,7 +160,7 @@ warmIntro:"Пригадай методи рядків з минулого епі
 cardsWhy:"У майстерні ти імпортуватимеш модулі, викликатимеш їхні функції й складатимеш requirements.txt. Картки — твій каталог інструментів.",
 warm:[
  {type:"input",q:"Що виведе print(\"кава\".upper())?",a:["кава"],from:"Р4 Т3"},
- {type:"choice",q:"Що повертає s.split()?",o:["Список","Число","True","Рядок тексту"],a:0,from:"Р4 Т3"},
+ {type:"choice",q:"Що повертає s.split()?",o:["Список","Число","True","Кортеж"],a:0,from:"Р4 Т3"},
  {type:"choice",q:"Рядки в Python…",o:["Незмінні","Змінні","Порожні завжди","Лише числові"],a:0,from:"Р4 Т3"}],
 ex:[
  {type:"choice",lv:1,q:"Яким словом підключають модуль у Python?",o:["import","include","using","require"],a:0,
@@ -203,7 +203,7 @@ mission:{tab:"Майстерня",icon:"🧰",format:"майстерня-кон�
    items:["Створити файл requirements.txt зі списком пакетів","Скопіювати проєкт на новий комп'ютер","pip install -r requirements.txt","pip list — перевірити, що все встановлено","python main.py — запустити табло"]}],
  finale:{title:"🧰 Майстерню укомплектовано!",text:"Ти підключаєш модулі, ставиш пакети через pip і фіксуєш залежності в requirements.txt. Наступний епізод — як із маленьких скриптів зробити справжній програмний продукт."}}
 };
-</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
+</script><script id="ihZm">(function(z){var L=window.L;(L.ex||[]).forEach(function(x,i){var P=function(y,p){if(p){if(!y.e)y.e=p[0];if(!y.hint)y.hint=p[1]}},b=[z.e[i],z.h[i]];if(x.v&&x.v.length)x.v.forEach(function(y,j){P(y,j?(z.v[i]||{})[j]:b)});else P(x,b)});var f=(L.mission||{}).finale;if(f){if(!f.learned)f.learned=z.learned;if(!f.reflect)f.reflect=z.reflect}})({"e":["pip бере пакет із PyPI, а import підключає його в коді.","Назва модуля каже про справу: випадок, математика, дата, статистика.","sqrt — корінь, ceil — округлення вгору, floor — униз.","Після from ім'я пишуть без модуля, а as дає коротку назву.","Стандартні модулі є в Python одразу, а числові й графічні ставлять окремо.","Спершу імпорт, далі дані, вибір і показ.","Команда після pip — звичайне слово: встановити, видалити, показати.","Назва модуля малими літерами, після import math — math.sqrt, а random ще не підключено.","Літера r — requirements: pip читає список із файлу.","uv ставить пакети дуже швидко й замінює кілька інструментів."],"h":["Імпортувати — ввезти готове.","Перекладай назви модулів.","Ceil — стеля, floor — підлога.","Як потім викликати функцію?","Чи працює він відразу після встановлення Python?","Без чого не спрацює random.choice?","Перекладай: list — список.","Перевір регістр і що саме імпортовано.","pip install, прапорець, назва файлу.","Він робить те саме, що pip."],"v":{"0":{"1":["Звідти pip завантажує пакети спільноти.","Python Package Index."],"2":["Команда виглядає як «… install назва».","Яке слово стоїть перед install?"]},"1":{"1":["Кожна бібліотека розв'язує своє коло задач.","plot — це графік. Почни з нього."]},"2":{"1":["ceil завжди округлює вгору.","ceil — «стеля»."],"2":["floor завжди округлює вниз.","floor — «підлога»."]},"3":{"1":["Далі в коді пишемо коротко: np.array замість numpy.array.","Перекладай слово as — «як»."]}},"learned":["pip встановлює, import підключає","Після import math пишемо math.sqrt","requirements.txt зберігає список пакетів"],"reflect":"Яка бібліотека тебе зацікавила?"})</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
 window.MISSION = (function(){
 let A, C, items=[], errors=0, scores=[], cards=[];
 function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0)/n;
@@ -211,7 +211,7 @@ function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0
 function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done"); const SR=C.stages[i]; if(SR&&SR.reward) cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));
   A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
   if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||"")); A.root.append(f); } } }
+  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
 function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
 function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
 
@@ -487,7 +487,7 @@ root.append(
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
           el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
-          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Підіймайся в рейтингу класу!"))),
+          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,
         el("div",{class:"why-steps"},el("span",{},"1 · Прочитай термін"),el("span",{},"2 · Поясни сам уголос"),el("span",{},"3 · Натисни й перевір"))),
       el("div",{class:"why-prog"},el("div",{class:"progress","aria-hidden":"true"},el("i",{id:"fcBar",style:"width:0%"})),el("b",{id:"fcStat","aria-live":"polite"},"Відкрито 0 з "+L.cards.length)),
@@ -509,7 +509,7 @@ root.append(
           el("div",{class:"f"},el("input",{type:"text",id:"jName",placeholder:"Прізвище та ім'я",autocomplete:"off","aria-label":"Прізвище та ім'я"}),el("input",{type:"text",id:"jCls",placeholder:"Клас, 6-А",maxlength:"6",autocomplete:"off","aria-label":"Клас"})),
           el("div",{},el("a",{class:"sendgo",id:"jSend",href:"#",target:"_blank",rel:"noopener"},"Надіслати вчителю")),
           el("div",{class:"muted",id:"jMsg"},"Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен."))),
-      el("div",{class:"card"},
+      el("div",{class:"card",hidden:true},
         el("h2",{},"Рейтинг класу"),
         el("p",{class:"muted",style:"margin:0"},"Введи нікнейм або код від учителя (не прізвище) і збережи свій XP."),
         el("div",{class:"actions"},el("input",{type:"text",id:"nick",maxlength:"16",placeholder:"Напр. Паросток_6А",style:"max-width:220px","aria-label":"Нікнейм"}),el("button",{class:"btn",id:"saveRank",type:"button"},"Зберегти"),el("span",{id:"rankMsg",class:"muted"})),
@@ -569,7 +569,7 @@ function buildTask(ex0, st, onDone, opts){
     Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
     Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||st.done) return; if(!sel){ fb.className="fb info"; fb.textContent="Спершу обери картку ліворуч."; return; }
       if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.remove("sel"); sel.classList.add("paired"); sel=null; ok++; }
-      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить. Спробуй іншу!"; } });
+      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить."+(ex.hint?" 👀 "+ex.hint:" Спробуй іншу!"); } });
     body.append(el("div",{class:"match"},Lc,Rc)); get=()=>ok===ex.pairs.length; }
   else if(ex.type==="order"){ let built=[]; const seq=el("div",{class:"seq"}), bank=el("div",{class:"chips"});
     const draw=()=>{ seq.innerHTML=""; bank.innerHTML="";
@@ -584,11 +584,11 @@ function buildTask(ex0, st, onDone, opts){
   if(ex.hw){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
   btn.addEventListener("click",()=>{ if(st.done||S.frozen) return; start();
     if(get()){ st.done=true; st.pts=st.tries===0?1:(st.tries===1?0.5:0); const gain=opts.warm?5:(st.tries===0?10:5); S.xp+=gain;
-      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
+      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" 💡 "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
     else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} hurt(card); hud();
-      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант цього завдання — спробуй!"})); card.replaceWith(nc); return; }
-      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
-  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
+      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант."+((ex0.v[st.vi]||{}).hint?" 👀 "+ex0.v[st.vi].hint:" Спробуй!")})); card.replaceWith(nc); return; }
+      fb.className="fb bad"; fb.textContent="Ще не так."+(ex.hint?" 👀 "+ex.hint:" Спробуй ще раз!")+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
+  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. "+(ex.e?"💡 "+ex.e:"Розбери його з учителем або повернись пізніше."); onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
   function showSteps(){ if(!ex.steps||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb);

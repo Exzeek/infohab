@@ -56,8 +56,8 @@ def main():
         try:
             ids = pending_ids()
         except urllib.error.HTTPError as e:
-            # поки нових правил (gal/c) немає в консолі Firebase, читання відхиляється: тихо чекаємо
-            print("gal/c недоступне:", e.code)
+            # поки нових правил (gal/c) немає в консолі Firebase, читання відхиляється: попереджаємо в журналі запуску
+            print("::warning title=Галерея::Сповіщення про нові роботи не працюють: gal/c недоступне (%s). Вставте tools/firebase-rules/database.rules.json у консоль Firebase." % e.code)
             return
     if not alarm_issue.enabled():
         print("[без GITHUB_TOKEN] на перевірці:", len(ids), ids[-3:])

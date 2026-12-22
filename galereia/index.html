@@ -62,7 +62,7 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 <section class="hero"><i style="right:4%;top:14%">🎬</i><i style="right:14%;bottom:12%">🎨</i><i style="right:26%;top:10%">📸</i>
  <h1>Галерея юних творців</h1><p>Мультики, малюнки, фото й плакати, які учні створили на уроках інформатики. Дивись, став ❤️ і зроби свою роботу!</p>
  <div class="st" id="stats"><span>⏳ Завантажую…</span></div></section>
-<div id="admin"></div>
+<div id="admin"></div><div id="mine"></div>
 <div class="bar" id="fEnv"></div>
 <div class="bar"><select class="chip" id="fCls" aria-label="Клас"></select><span class="sp"></span><button class="chip" data-s="new" aria-pressed="true">🆕 Нові</button><button class="chip" data-s="top" aria-pressed="false">❤️ Улюблені</button></div>
 <div class="grid" id="grid"></div>
@@ -78,8 +78,8 @@ code{font:700 14px ui-monospace,Menlo,monospace;background:var(--bg);border:1px 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const img=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(String(s||""))?s:"data:image/gif;base64,R0lGODlhAQABAAAAACw=";/* мініатюра від учня — лише справжня JPEG-картинка */
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/barvynka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"],game:["🎮","Гра","/hramaisternia/"]};
-let P={},LK={},Q={},QK=[],IMG={},UID=null,ADMIN=false,fEnv="all",fCls="all",sort="new";
+const ENV={mult:["🎬","Мультик","/seredovyshcha/multstudiia/"],draw:["🖍️","Малюнок","/barvynka/"],barvynka:["🖍️","Барвинка","/barvynka/"],foto:["📸","Фото","/seredovyshcha/fotolab/"],pix:["👾","Піксель-арт","/seredovyshcha/fotolab/?set=f3"],design:["🎨","Дизайн","/seredovyshcha/dyzain/"],game:["🎮","Гра","/hramaisternia/"]};
+let P={},LK={},Q={},QK=[],QERR="",IMG={},UID=null,ADMIN=false,fEnv="all",fCls="all",sort="new";
 const num=c=>parseInt(c,10)||0,likes=id=>Object.keys(LK[id]||{}).length;
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c}
 async function load(){
@@ -87,7 +87,7 @@ async function load(){
   const [p,l,ad]=await Promise.all([LIVE.api("gal/p").catch(e=>({__e:e})),LIVE.api("gal/l").catch(()=>null),LIVE.api("gal/admins/"+UID).catch(()=>null)]);
   if(p&&p.__e){$("#stats").innerHTML="<span>🛠 Галерея ще налаштовується</span>";P={}}else P=p||{};
   LK=l||{};ADMIN=!!ad;
-  draw();await claim();if(ADMIN)await loadQ();drawAdmin();drawSetup();
+  draw();await claim();if(ADMIN)await loadQ();drawAdmin();drawMine();drawSetup();
   if(ADMIN&&location.hash==="#perevirka")review(0)}
 function draw(){
   const all=Object.entries(P).map(([id,x])=>Object.assign({id},x));
@@ -119,11 +119,15 @@ async function open(id,fromQ){const x=fromQ?Q[id]:P[id];if(!x)return;const e=ENV
    try{await LIVE.api("gal/l/"+id+"/"+UID,on?"PUT":"DELETE",on?true:undefined)}catch(err){}draw()}}
 function closeOv(){$("#ov").hidden=true;$("#vw").innerHTML="";document.body.style.overflow=""}
 $("#ovX").onclick=closeOv;$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeOv()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)closeOv()});
+/* роботи, надіслані з цього пристрою (gal-mine із site/gallery.js), яких ще немає в галереї: інакше здається, що вони зникли */
+function drawMine(){let m=[];try{m=JSON.parse(localStorage.getItem("gal-mine")||"[]")||[]}catch(e){}
+  m=ADMIN||P.__e?[]:m.filter(x=>x&&x.id&&!P[x.id]&&Date.now()-x.at<14*864e5);
+  $("#mine").innerHTML=m.length?`<section class="adm"><h2>📨 Твої надіслані роботи</h2><p class="note" style="margin:0 0 6px">Роботу отримано. Вона з'явиться тут для всіх, коли вчитель її погодить.</p>${m.map(x=>`<div style="padding:5px 0"><b>${esc(x.t)}</b> <span class="note">· ${when(x.at)}</span></div>`).join("")}</section>`:""}
 /* ---------- учитель: черга на перевірку (зручно й на телефоні) ----------
    Список робіт — лише ключі (shallow), далі для кожної назва, автор, клас і мініатюра; повну картинку — лише для відкритої. */
 const F=["t","by","cls","env","ts","th"];
 async function loadQ(){
-  const k=await LIVE.api("gal/q?shallow=true").catch(()=>null)||{};QK=Object.keys(k).sort();
+  QERR="";const k=await LIVE.api("gal/q?shallow=true").catch(e=>{QERR=e.message||"помилка";return null})||{};QK=Object.keys(k).sort();
   const need=QK.filter(id=>!Q[id]);for(let i=0;i<need.length;i+=4)await Promise.all(need.slice(i,i+4).map(async id=>{
     const v=await Promise.all(F.map(f=>LIVE.api("gal/q/"+id+"/"+f).catch(()=>null)));Q[id]={};F.forEach((f,j)=>Q[id][f]=v[j])}));
   QK=QK.filter(id=>Q[id]&&Q[id].t);
@@ -136,7 +140,7 @@ const when=ts=>new Date(ts||0).toLocaleString("uk-UA",{day:"numeric",month:"shor
 function drawAdmin(){if(!ADMIN){$("#admin").innerHTML="";return}
   const n=QK.length;
   $("#admin").innerHTML=`<section class="adm"><div class="hd"><h2>🛡 На перевірці${n?` <span class="cnt">${n}</span>`:": 0"}</h2>${n?'<button class="btn big pri" id="goRv">▶ Перевірити по одній</button>':""}</div>
-   ${n?"":'<p class="note" style="margin:6px 0 0">Нових робіт немає. Учні надсилають їх кнопкою «🖼 У галерею» в середовищах.</p>'}
+   ${n?"":QERR?`<p style="margin:6px 0 0;color:var(--bad);font-weight:800">⚠ Не вдалося завантажити чергу (${esc(QERR)}). Онови сторінку.</p>`:'<p class="note" style="margin:6px 0 0">Нових робіт немає. Учні надсилають їх кнопкою «🖼 У галерею» в середовищах.</p>'}
    <div class="qg">${QK.map(id=>{const x=Q[id],e=ENV[x.env]||["🖼","Робота"];return`<div class="qc"><button class="im" data-v="${esc(id)}" style="background-image:url('${img(x.th)}')" aria-label="Переглянути «${esc(x.t)}»"><span>${e[0]} ${e[1]}</span></button>
     <div class="tx"><b>${esc(x.t)}</b>${esc(x.by)} · ${esc(x.cls)}<br>${when(x.ts)}</div>
     <div class="ac"><button class="btn ok" data-ok="${esc(id)}">✅ Погодити</button><button class="btn no" data-no="${esc(id)}">✕ Відхилити</button></div></div>`}).join("")}</div>

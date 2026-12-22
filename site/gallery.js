@@ -40,11 +40,17 @@ function dialog(o){var st=document.getElementById("galCss");if(!st){st=document.
       ov.querySelector("#gOk").onclick=close;try{o.onSent&&o.onSent(id)}catch(e){}
     },function(e){$("#gGo").disabled=false;$("#gGo").textContent="🚀 Надіслати";
       $("#gE").textContent=e&&e.big?"Робота завелика для галереї — зменш кількість кадрів чи героїв.":e&&(e.status===401||e.status===403)?"Галерея ще не ввімкнена вчителем. Спробуй пізніше.":"Немає зв'язку з інтернетом. Спробуй ще раз."})}}
+/* лист учителю одразу (Web3Forms, той самий ключ, що у site/feedback.js): лише про першу роботу в черзі, далі мовчить, доки вчитель її не розбере.
+   Імені, класу й назви роботи в листі немає. Запасний шлях: .github/workflows/halereia.yml. */
+var KIND={mult:"мультик",draw:"малюнок",barvynka:"малюнок із Барвинки",foto:"фото",pix:"піксель-арт",design:"дизайн",game:"гра"};
+function tell(L,env){return L.api("gal/c?shallow=true").then(function(c){if(Object.keys(c||{}).length!==1)return;
+  return fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"c0c99106-d9e3-4332-b4f3-8949459ad57e",
+    subject:"urokinfo · 🖼 Нова робота в галереї",from_name:"urokinfo · Галерея",message:"Нова робота чекає на перевірку: "+(KIND[env]||"робота")+".\nВідкрити на учительському комп'ютері: https://urokinfo.com.ua/galereia/#perevirka\n\nПро наступні роботи листа не буде, доки черга не спорожніє."})})})}
 function send(o){return need().then(function(L){return Promise.all([shrink(o.img,1400,.86,o.bg),shrink(o.img,480,.78,o.bg)]).then(function(im){
   var data=o.data==null?null:(typeof o.data==="string"?o.data:JSON.stringify(o.data));
   if(im[0].length>700000||(data&&data.length>900000)){var e=new Error("big");e.big=1;throw e}
   return L.token().then(function(a){var rec={env:o.env,en:o.envName||"",t:o.title,by:o.by,cls:o.cls,img:im[0],th:im[1],uid:a.uid,ts:{".sv":"timestamp"}};if(data)rec.data=data;if(o.w&&o.h){rec.w=o.w;rec.h=o.h}
-    return L.api("gal/q","POST",rec)}).then(function(r){L.api("gal/c/"+r.name,"PUT",true).catch(function(){});/* позначка «нова робота» без вмісту: лічильник і сповіщення вчителю */var mine=ls("gal-mine")||[];mine.unshift({id:r.name,t:o.title,env:o.env,at:Date.now()});ls("gal-mine",mine.slice(0,30));return r.name})})})}
+    return L.api("gal/q","POST",rec)}).then(function(r){L.api("gal/c/"+r.name,"PUT",true).then(function(){return tell(L,o.env)}).catch(function(){});/* позначка «нова робота» без вмісту: лічильник і сповіщення вчителю */var mine=ls("gal-mine")||[];mine.unshift({id:r.name,t:o.title,env:o.env,at:Date.now()});ls("gal-mine",mine.slice(0,30));return r.name})})})}
 /* кнопка: GAL.button(контейнер, ()=>({env,envName,title,img,data})) */
 function button(where,get,label){var b=document.createElement("button");b.type="button";b.className=(where&&where.dataset&&where.dataset.galCls)||"tb";b.textContent=label||"🖼 У галерею";b.title="Показати роботу всім у галереї сайту";
   b.onclick=function(){Promise.resolve(get()).then(function(o){if(!o)return;dialog(o)})};if(where)where.appendChild(b);return b}

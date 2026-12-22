@@ -225,3 +225,13 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
  if(F.reflect){var q=mk("h4","","🤔 "+F.reflect),r=mk("div"),m=mk("p");q.style.cssText="margin:16px 0 6px;font-size:18px";r.style.cssText="display:flex;gap:8px;flex-wrap:wrap";m.setAttribute("aria-live","polite");m.style.cssText="margin:8px 0 0;font-size:16px";
   [["💬 Розповім сусідові","Чудово: пояснюючи, запам'ятовуєш найкраще."],["🙋 Скажу класу","Підніми руку, коли вчитель запитає."],["🤫 Подумаю сам","Добре. Повернись до цієї думки наступного уроку."]].forEach(function(z){var b=mk("button","btn ghost",z[0]);b.type="button";b.onclick=function(){m.textContent=z[1]};r.append(b)});out.push(q,r,m)}
  return out};
+
+/* 🏰 «Місто класу» (/misto/): що в уроці вже виконано — лише в цьому браузері, ключ env-les-<id сторінки> {done:{v1:1,m2:1},n,t}.
+   Префікс env- уже переноситься файлом рюкзака й очищається кнопкою «Новий учень». Виконане тільки додається, пропущене не рахується. */
+(function(){var m=/^\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),el=document.getElementById("exList");if(!m||!el||self!==top)return;var K="env-les-"+m[1],was=-1,told=0;
+ function rec(){try{var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L;if(!S||!L||!S.ex)return;var o=JSON.parse(localStorage.getItem(K)||"null")||{done:{}},b=Object.keys(o.done).length,I=S.m&&S.m.items||[],n=L.ex.length+I.length;
+  L.ex.forEach(function(x,i){var s=S.ex[i];if(s&&s.done&&!s.skip)o.done["v"+(i+1)]=1});I.forEach(function(x,i){if(x&&x.done)o.done["m"+(i+1)]=1});
+  var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));
+  if(!told&&b/o.n<.7&&c/o.n>=.7&&(L.grade===6)){told=1;var d=document.createElement("a");d.href="/misto/";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:10000;background:#1f6b38;color:#fff;font:800 17px/1.3 Nunito,system-ui,sans-serif;padding:14px 20px;border-radius:18px;text-decoration:none;box-shadow:0 8px 26px #0006;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center";d.textContent="🏗️ Тему пройдено, у твоєму місті нова споруда! Подивитися →";document.body.append(d);setTimeout(function(){d.remove()},9000)}
+ }catch(e){}}
+ setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)})();

@@ -47,6 +47,7 @@ def _(t):
     p.btn("#bRedo"); t.check(len(p.st()) == 1, "«Вперед» не повторив отвір")
     t.check("3/3" in p.pg.inner_text("#bTask"), "кроки завдання не зарахувались: " + p.pg.inner_text("#bTask"))
     p.shape("torus", .62, .5); p.pg.wait_for_timeout(700); t.check("Завдання" in p.pg.inner_text("#bTask"), "завдання «Чашка» не завершилось"); p.shot("p-chashka-hotova")
+    ov = p.pg.evaluate("()=>{const x=document.querySelector('.ihxp'),m=[...document.querySelectorAll('div,p')].filter(e=>/готово!/.test(e.textContent)&&!e.closest('.ihxp')).pop();if(!x||!m)return 0;const a=x.getBoundingClientRect(),b=m.getBoundingClientRect();return!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)}"); t.check(not ov, "плашка «+XP» закриває повідомлення про завдання")
 
 @scenario("Простір: копія, магніт, вирівнювання, поворот, матеріал, витягування грані")
 def _(t):

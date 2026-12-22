@@ -97,6 +97,49 @@ def _(t):
     q = t.ctx.new_page(); q.goto(R.BASE + "/prostir-3d/", wait_until="load"); p.pg = q; p.ready(); a = p.st(); t.check([x["k"] for x in a] == ["line", "box", "solid"] and a[1]["kids"] == 1 and abs(a[1]["s"][0] - 1.5) < .001 and abs(a[2]["p"][0] - .5) < .001, f"стара робота відкрилась інакше: {a}"); p.shot("p-stara")
     p.sel(0); p.act("s:turn"); t.check(p.pg.locator("#szL").is_visible(), "для лінії немає розміру")
 
+def barv_hero(t):
+    """учень малює на чистому аркуші чоловічка: голова й тулуб залиті, руки й ноги — товстий пензель"""
+    pg = R.barv_blank(t)
+    def line(a, b):
+        pg.click('[data-tool="brush"]'); m = pg.mouse; x0, y0 = R.barv_xy(pg, *a); x1, y1 = R.barv_xy(pg, *b); m.move(x0, y0); m.down()
+        for i in range(1, 13): m.move(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12)
+        m.up(); pg.wait_for_timeout(200)
+    R.color(pg, R.BLUE)
+    for a, b in (((.40, .56), (.27, .47)), ((.60, .56), (.73, .47)), ((.46, .72), (.44, .93)), ((.54, .72), (.56, .93))): line(a, b)
+    R.ring(pg, "brush", .5, .62, .1); R.fill(pg, .5, .62, R.GRN); R.color(pg, R.BLUE); R.ring(pg, "brush", .5, .3, .11); R.fill(pg, .5, .3, R.YEL)
+    return pg
+
+@scenario("Герой з Барвинки: намалював → 3D → Простір 3D і сцена МультСтудії")
+def _(t):
+    pg = barv_hero(t); t.shot(pg, "p-barv-1"); pg.evaluate("()=>Barvynka.heroCrop()&&document.querySelector('[data-act=d3],[data-a=d3]').click()"); pg.wait_for_selector("#g3 canvas", timeout=20000); pg.wait_for_timeout(1500)
+    pg.evaluate("()=>{const r=document.querySelector('#h3RY');r.value=-50;r.dispatchEvent(new Event('input'))}"); pg.wait_for_timeout(700); t.shot(pg, "p-barv-3d")
+    img = pg.evaluate("()=>Barvynka.heroCrop().toDataURL()")
+    with t.ctx.expect_page() as w: pg.click("[data-p3]")
+    q = w.value; q.wait_for_function("()=>window.P3&&P3.strokes.length", timeout=40000); q.wait_for_timeout(1500); p = Pr.__new__(Pr); p.t, p.pg = t, q; p.ready(); t.check(p.st()[0]["k"] == "hero", f"герой не доїхав у Простір як герой: {p.st()}")
+    p.look(0, .8); p.shot("p-barv-prostir"); q.wait_for_timeout(1500); q.reload(wait_until="load"); p.ready(); t.check(len(p.st()) == 1 and p.st()[0]["k"] == "hero", "герой з Барвинки зник після перезавантаження")
+    m = R.ms_open(t); m.evaluate("u=>{const D=__MS.D;D.heroes.push({id:900,name:'Мій',img:u});__MS.addActor('hero',900)}", img); m.wait_for_timeout(2500); r = m.evaluate("()=>__MS.rig(0)"); t.check(r["vol"] and r["armL"] and r["armR"] and r["neck"], f"на сцені герой без рук чи голови: {r}"); R.slide(m, "#rotS", 50); t.shot(m, "p-barv-mult")
+
+@scenario("МультСтудія: на слабкому пристрої важка графіка вимикається сама й мультик не ламається")
+def _(t):
+    pg = R.ms_open(t, "?"); pg.evaluate("()=>{for(const k of['cat','fox','dragon'])__MS.addActor(k)}")
+    q0 = pg.evaluate("()=>__MS.q")
+    for _ in range(60):
+        if pg.evaluate("()=>__MS.q") == 0: break
+        pg.wait_for_timeout(1000)
+    t.check(pg.evaluate("()=>__MS.q") == 0, f"на сервері без відеокарти якість лишилась {pg.evaluate('()=>__MS.q')} (була {q0})")
+    pg.wait_for_timeout(1500); t.check(pg.evaluate("()=>__MS.D.actors.length===3&&!!__MS.rig(0)"), "після спрощення герої зникли"); t.shot(pg, "p-mult-prosto")
+    t.check(pg.evaluate("()=>JSON.parse(localStorage.getItem('ms-q')).l") == 0, "рівень не запам'ятався"); t.check(not t.errs, f"помилки: {t.errs[:2]}")
+
+@scenario("МультСтудія: світло сцени зберігається в сценах і кадрах, у старих мультиках — день")
+def _(t):
+    pg = R.ms_open(t); L = "k=>{document.querySelector('#bBg').click();document.querySelector('#bLight').click();document.querySelector(`#dlgB [data-k=\"${k}\"]`).click()}"
+    pg.evaluate("()=>__MS.addActor('cat')"); pg.evaluate(L, "night"); pg.wait_for_timeout(800); t.check(pg.evaluate("()=>[__MS.D.light,__MS.light].join()") == "night,night", "ніч не ввімкнулась")
+    pg.evaluate("()=>__MS.scAdd()"); pg.wait_for_timeout(400); pg.evaluate(L, "day"); pg.wait_for_timeout(800); pg.evaluate("()=>__MS.scGo(0)"); pg.wait_for_timeout(600); a = pg.evaluate("()=>__MS.light"); pg.evaluate("()=>__MS.scGo(1)"); pg.wait_for_timeout(600)
+    t.check([a, pg.evaluate("()=>__MS.light")] == ["night", "day"], "світло не своє в кожній сцені"); t.check(pg.evaluate("()=>!('light' in __MS.D)"), "у денному мультику не має бути нового поля")
+    pg.evaluate("()=>__MS.undo()"); pg.wait_for_timeout(600); t.check(pg.evaluate("()=>(__MS.D.light||'day')===__MS.light"), "після «Скасувати» світло не збігається")
+    pg.click("#mFr"); pg.wait_for_timeout(500); pg.evaluate(L, "evening"); pg.wait_for_timeout(500); pg.click("#bShot"); pg.wait_for_timeout(600); pg.evaluate(L, "day"); pg.wait_for_timeout(500); pg.click("#bShot"); pg.wait_for_timeout(600)
+    f = pg.evaluate("()=>__MS.D.frames.map(f=>f.light||'day')"); t.check(f[-2:] == ["evening", "day"], f"світло в кадрах: {f}"); t.check(not t.errs, f"помилки: {t.errs[:2]}")
+
 def phone(t, name):
     p = Pr(t); p.shot(name + "-start"); p.shape("box"); p.shot(name + "-panel"); cd = t.ctx.new_cdp_session(p.pg); p.btn("[data-sm=draw]"); n0 = len(p.st()); z0 = p.pg.evaluate("()=>P3.cam.position.z")
     P = lambda a, b: [{"x": p.xy(*a)[0], "y": p.xy(*a)[1], "id": 0}, {"x": p.xy(*b)[0], "y": p.xy(*b)[1], "id": 1}]

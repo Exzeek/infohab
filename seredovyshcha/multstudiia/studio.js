@@ -700,7 +700,7 @@ function camUI(){const b=$("#bCamRec"),x=$("#bCamDel");if(!b)return;b.innerHTML=
 /* наступний кадр замовляємо одразу: одна помилка в кадрі не зупиняє сцену назавжди */
 function render(){requestAnimationFrame(render);if(!D)return;const t=(performance.now()-clock0)/1000;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;if(camRec){if(el-camRec.last>=.1){camRec.last=el;camRec.pts.push([+el.toFixed(2),...camT.p.toArray().map(v=>+v.toFixed(3)),...camT.l.toArray().map(v=>+v.toFixed(3))])}}else if(D.camPath&&!orb&&!(recording&&recording.cam!=="path"))camPathAt(el)}
- KR.uT.value=RM?0:t;KR.measure();stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));propsTick();
+ KR.uT.value=RM?0:t;if(!recording||recording.done)KR.measure();stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));propsTick();
  const says=[];let ph=null;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
   D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;const r=poseAt(a,planOf(playing,a),el,t);o.s=r.st;if(r.st.say)says.push([o,r.st.say]);});
@@ -1041,7 +1041,7 @@ function drawScenes(){const el=$("#scn");if(!el||!D)return;el.hidden=mode!=="dir
 /* малювання героя */
 function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#40c057","#15aabf","#4c6ef5","#ae3ec9","#f783ac","#8d5524","#ffffff"];
  const ed=editId!=null?heroOf(editId):null;if(!ed&&(D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- dlg(ed?"✏️ Перемалюй героя":"🎨 Намалюй свого героя",`<p class="note" style="margin:0">Малюй пальцем або мишкою. Фон прозорий — герой стане 3D-наліпкою на сцені! Хочеш більше пензлів чи об'ємного героя? <button class="tb" id="toBarv" style="margin-top:4px">🖍️ Намалювати в Барвинці</button></p><label class="note">Ім'я героя <input type="text" id="hName" maxlength="16" value="${esc(ed?ed.name:"Мій герой "+((D.heroes||[]).length+1))}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><canvas id="drawCv" width="512" height="512"></canvas>
+ dlg(ed?"✏️ Перемалюй героя":"🎨 Намалюй свого героя",`<p class="note" style="margin:0">Малюй пальцем або мишкою. Фон прозорий, а на сцені герой стане об'ємною фігурою: рухатиме головою, руками й ногами! Хочеш більше пензлів чи об'ємного героя? <button class="tb" id="toBarv" style="margin-top:4px">🖍️ Намалювати в Барвинці</button></p><label class="note">Ім'я героя <input type="text" id="hName" maxlength="16" value="${esc(ed?ed.name:"Мій герой "+((D.heroes||[]).length+1))}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><canvas id="drawCv" width="512" height="512"></canvas>
  <div class="cols">${cols.map((c,i)=>`<button data-c="${c}" style="background:${c}" aria-pressed="${i===0}" aria-label="колір"></button>`).join("")}</div>
  <div class="row" style="justify-content:center"><label>Пензлик <input type="range" id="bw" min="4" max="40" value="14"></label><button class="tb" id="er">🧽 Гумка</button><button class="tb" id="clr">🗑 Очистити</button><button class="tb play" id="ok">✨ Оживити в 3D</button></div>`,b=>{
   if($("#toBarv"))$("#toBarv").onclick=()=>{closeDlg();openBarv()};
@@ -1258,6 +1258,6 @@ async function viewer(id){document.documentElement.classList.add("ms-view");KIT.
  $("#vwP").disabled=false;$("#vwP").onclick=go;
  if(obj.mode==="fr"&&D.frames.length)showFrame(0,true)}
 requestAnimationFrame(render);
-window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay,undo,redo,copyFrame,scAdd,scGo,scList,get undoN(){return UNDO.length},
+window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay,undo,redo,copyFrame,scAdd,scGo,scList,get undoN(){return UNDO.length},get q(){return KR.Q.level},get light(){return shownLt},
  /* для автоперевірок: як зараз стоять голова й руки героя */
  rig(i){const o=ACTORS.get(D.actors[i].id),P=o&&o.P;if(!P)return null;const b3=P.h3&&P.h3.cur,h=b3?b3.head:P.card?P.cHead:P.head,r=q=>q?[q.rotation.x,q.rotation.y,q.rotation.z].map(v=>+v.toFixed(2)):null;return{head:r(h),armL:r(b3?b3.armL:P.armL),armR:r(b3?b3.armR:P.armR),vol:!!b3,yaw:P.card?P.root.rotation.y+P.card.rotation.y:P.root.rotation.y,cut:!!P.cHead,neck:P.htex?P.htex.userData.neck||null:null,card:r(P.card),say:o.s.say}}};

@@ -19,8 +19,8 @@ function gridOf(m,bb){const n=m.idx.length/3,G=14,s=[0,1,2].map(k=>G/Math.max(1e
   for(let t=0;t<n;t++){const b=box[t]=boxOf(m.pos,m.idx,t);if(!hit(b,bb))continue;each(b,k=>{let a=H.get(k);if(!a)H.set(k,a=[]);a.push(t)})}
   return b=>{const S=new Set();if(hit(b,bb))each(b,k=>{const a=H.get(k);if(a)for(const t of a)if(!S.has(t)&&hit(box[t],b))S.add(t)});return S}}
 const bbox=P=>{const r=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){if(P[i+k]<r[k])r[k]=P[i+k];if(P[i+k]>r[k+3])r[k+3]=P[i+k]}return r};
-/* вершина для різання: x,y,z,u,v,r,g,b */
-function vert(m,i){const u=m.uv,c=m.col;return[m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2],u?u[i*2]:0,u?u[i*2+1]:0,c?c[i*3]:1,c?c[i*3+1]:1,c?c[i*3+2]:1]}
+/* вершина для різання: x,y,z,u,v,r,g,b,nx,ny,nz */
+function vert(m,i){const u=m.uv,c=m.col,n=m.nrm;return[m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2],u?u[i*2]:0,u?u[i*2+1]:0,c?c[i*3]:1,c?c[i*3+1]:1,c?c[i*3+2]:1,n?n[i*3]:0,n?n[i*3+1]:0,n?n[i*3+2]:0]}
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function planeOf(P,I,t){const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z);if(l<1e-14)return null;x/=l;y/=l;z/=l;return[x,y,z,x*P[a]+y*P[a+1]+z*P[a+2]]}
 /* чи справді грань перетинає многокутник (а не лише її нескінченна площина): відрізок перетину має зачепити трикутник */
@@ -34,9 +34,9 @@ function cutBy(m,o,keepIn,flip,out){const bo=bbox(o.pos),bm=bbox(m.pos),pad=1e-3
       const i=hit([x,y,z,x,y,z],bo)&&isIn(x,y,z);if(i!==keepIn){cut++;continue}for(let j=1;j+1<p.length;j++)out.push(flip?[p[0],p[j+1],p[j]]:[p[0],p[j],p[j+1]])}}return cut}
 /* A мінус B: отвір. Повертає сітку без спільних вершин (рівні грані лишаються рівними) або null, якщо фігури не перетинаються */
 function subtract(A,B,rgb){/* на волосинку більший інструмент: грані в одній площині не залишають плівок */{const b=bbox(B.pos),c=[0,1,2].map(k=>(b[k]+b[k+3])/2),P=new Float32Array(B.pos);for(let i=0;i<P.length;i++)P[i]=c[i%3]+(P[i]-c[i%3])*1.0007;B=Object.assign({},B,{pos:P})}
-  const T=[],W=[];const cut=cutBy(A,B,false,false,T);const all=B.idx.length/3,c2=cutBy(B,A,true,true,W);if(!cut&&!W.length)return null;const n=T.length+W.length,pos=new Float32Array(n*9),uv=A.uv?new Float32Array(n*6):null,col=new Float32Array(n*9);let k=0;
-  const put=(t,wall)=>{for(const v of t){pos[k*3]=v[0];pos[k*3+1]=v[1];pos[k*3+2]=v[2];if(uv){uv[k*2]=v[3];uv[k*2+1]=v[4]}for(let j=0;j<3;j++)col[k*3+j]=wall?rgb[j]:v[5+j];k++}};T.forEach(t=>put(t,0));W.forEach(t=>put(t,1));
-  return{pos,uv,col,walls:T.length*3,idx:Uint32Array.from({length:n*3},(_,i)=>i),all,c2}}
+  const T=[],W=[];const cut=cutBy(A,B,false,false,T);const all=B.idx.length/3,c2=cutBy(B,A,true,true,W);if(!cut&&!W.length)return null;const n=T.length+W.length,pos=new Float32Array(n*9),uv=A.uv?new Float32Array(n*6):null,col=new Float32Array(n*9),nrm=A.nrm&&B.nrm?new Float32Array(n*9):null;let k=0;
+  const put=(t,wall)=>{for(const v of t){pos[k*3]=v[0];pos[k*3+1]=v[1];pos[k*3+2]=v[2];if(uv){uv[k*2]=v[3];uv[k*2+1]=v[4]}for(let j=0;j<3;j++)col[k*3+j]=wall?rgb[j]:v[5+j];if(nrm){const l=(Math.hypot(v[8],v[9],v[10])||1)*(wall?-1:1);for(let j=0;j<3;j++)nrm[k*3+j]=v[8+j]/l}k++}};T.forEach(t=>put(t,0));W.forEach(t=>put(t,1));
+  return{pos,uv,col,nrm,walls:T.length*3,idx:Uint32Array.from({length:n*3},(_,i)=>i),all,c2}}
 /* нормалі: вершини в одній точці згладжуємо, якщо грані майже в одній площині; гострі ребра лишаються гострими */
 function softNormals(P,ang){const n=P.length/3,F=new Float32Array(n*3),N=new Float32Array(n*3),H=new Map(),co=Math.cos((ang||38)*Math.PI/180);for(let i=0;i<n;i+=3){const a=i*3,ux=P[a+3]-P[a],uy=P[a+4]-P[a+1],uz=P[a+5]-P[a+2],vx=P[a+6]-P[a],vy=P[a+7]-P[a+1],vz=P[a+8]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(let j=0;j<3;j++){F[a+j*3]=x;F[a+j*3+1]=y;F[a+j*3+2]=z}}
   for(let i=0;i<n;i++){const k=Math.round(P[i*3]*5e3)+","+Math.round(P[i*3+1]*5e3)+","+Math.round(P[i*3+2]*5e3);let a=H.get(k);if(!a)H.set(k,a=[]);a.push(i)}

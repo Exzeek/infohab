@@ -650,7 +650,7 @@ function hint(t){$("#hint").textContent=t}
 /* 🎥 стрілки камери просто на сцені: під час мультика й зйомки з'являються самі, інакше — кнопкою. Це HTML поверх сцени, у відео не потрапляє */
 let cpadOpen=false;
 function cpadUI(){const c=$("#cpad");if(!c)return;const live=!!playing&&playing.kind==="dir"||!!(recording&&!recording.done),off=!!(recording&&!recording.done&&(recording.cam==="still"||mode==="fr")),on=(live||cpadOpen)&&!off;
- c.hidden=off;c.classList.toggle("on",on);$("#cpT").setAttribute("aria-expanded",on);$("#cpN").textContent=camRec?"● Камера записує":recording&&!recording.done?"Крути камеру — усе потрапить у мультик":"Камера"}
+ c.hidden=off;c.classList.toggle("on",on);c.classList.toggle("live",live);$("#cpT").setAttribute("aria-expanded",on);$("#cpN").textContent=camRec?"● Камера записує":recording&&!recording.done?"Крути камеру — усе потрапить у мультик":"Камера"}
 function cpadInit(){const c=$("#cpad");if(!c)return;const MV={l:()=>camOrbit(7,0),r:()=>camOrbit(-7,0),u:()=>camOrbit(0,6),d:()=>camOrbit(0,-6),i:()=>camZoom(1/1.025),o:()=>camZoom(1.025)};let t=null;
  const stop=()=>{if(t){clearInterval(t);t=null;orb=null}};
  c.querySelectorAll("[data-cm]").forEach(b=>{const f=MV[b.dataset.cm];b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();stop();orb={};f();t=setInterval(f,30);try{b.setPointerCapture(e.pointerId)}catch(x){}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();f();f()}}});

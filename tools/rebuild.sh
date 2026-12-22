@@ -51,5 +51,7 @@ python3 /home/claude/infohab/tools/sitemap_lastmod.py
 python3 /home/claude/infohab/tools/seo_canon.py
 # сигналізація поломок: буфер ранніх помилок у <head> (до site/err.js)
 python3 /home/claude/infohab/tools/err_apply.py
+# місце під шапку, щоб сторінка не стрибала, коли шапка з'являється
+python3 /home/claude/infohab/tools/bar_space.py
 # версія кешу sw.js з вмісту файлів (замість ручного підняття V)
 python3 /home/claude/infohab/tools/sw_version.py

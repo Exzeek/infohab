@@ -134,7 +134,7 @@ def _(t):
 def barv_blank(t):
     pg = t.page("/barvynka/")
     pg.wait_for_function("()=>window.Barvynka", timeout=15000); pg.wait_for_timeout(1500)
-    pg.click("#mBlank"); pg.wait_for_timeout(1200)
+    pg.evaluate("document.querySelector('#mBlank').click()"); pg.wait_for_timeout(1200)   # на телефоні ця кнопка в ☰
     return pg
 
 def barv_xy(pg, fx, fy):
@@ -290,6 +290,9 @@ def _(t): barv_menus(t, "malyi")
 
 @scenario("Барвинка на планшеті стоячи: зразки в кілька стовпчиків", w=820, h=1180, touch=True)
 def _(t): barv_menus(t, "planshet")
+
+@scenario("Барвинка на ноутбуці: усі кнопки шапки на екрані", w=1280, h=720)
+def _(t): barv_menus(t, "noutbuk")
 
 @scenario("Барвинка на планшеті лежачи: зразки в кілька стовпчиків", w=1180, h=820, touch=True)
 def _(t): barv_menus(t, "lezhachy")

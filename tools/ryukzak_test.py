@@ -267,6 +267,7 @@ BARV_LAYOUT = """()=>{const W=document.documentElement.clientWidth,bad=[],vis=e=
  document.querySelectorAll('#tools .paints,#tools .pal,#tools .stk,#tools .grid3').forEach(g=>{if(!vis(g))return;const n=[...g.children].filter(vis).length,c=cols(g),need=g.matches('.pal')?Math.min(n,6):Math.min(n,3),r=g.getBoundingClientRect();
   if(c<need)bad.push(g.className+': лише '+c+' стовпч. з '+n+' зразків');if(n>6&&r.width<tb.width*.8)bad.push(g.className+': займає '+Math.round(r.width)+' з '+Math.round(tb.width));
   [...g.children].forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&q.right>tb.right+1)bad.push(g.className+': зразок виходить за край')})});
+ const nm=document.querySelector('header.top .logo b');if(nm&&nm.scrollWidth>nm.clientWidth+1&&nm.clientWidth)bad.push('назва обрізана: '+nm.scrollWidth+' з '+nm.clientWidth);
  const T=document.querySelector('#tools');if(T.scrollWidth>T.clientWidth+1)bad.push('панель прокручується вбік: '+T.scrollWidth+' з '+T.clientWidth);return [...new Set(bad)]}"""
 
 def barv_menus(t, name):

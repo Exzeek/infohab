@@ -81,7 +81,7 @@ export const LEVELS = {
 
 /* ---------- розбір запису ---------- */
 export function parse(src){
- let i=0; const s=src.trim();
+ let i=0; const s=String(src==null?"":src).trim(); /* рівень без розв'язку (свій чи від друга) — порожня програма, а не збій */
  function ws(){ while(s[i]===" ") i++; }
  function list(end){ const out=[]; ws(); while(i<s.length && s[i]!==end){ out.push(node()); ws(); } if(end) i++; return out; }
  function num(){ let t=""; while(/[0-9]/.test(s[i]||"")) t+=s[i++]; return t?+t:null; }

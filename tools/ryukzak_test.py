@@ -261,6 +261,39 @@ def _(t):
     t.check(near(px(q, "#cLine", .85, .5), BLUE), "після перезавантаження кольоровий контур зник")
 
 # --- МультСтудія 3D ---
+BARV_LAYOUT = """()=>{const W=document.documentElement.clientWidth,bad=[],vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0},
+ tb=document.querySelector('#tools').getBoundingClientRect(),cols=g=>new Set([...g.children].filter(vis).map(e=>Math.round(e.getBoundingClientRect().left))).size;
+ document.querySelectorAll('header.top .b').forEach(b=>{if(!vis(b))return;const r=b.getBoundingClientRect();if(r.right>W+.5||r.left<-.5)bad.push('кнопка шапки '+b.id+' обрізана: '+Math.round(r.right)+' з '+W)});
+ document.querySelectorAll('#tools .paints,#tools .pal,#tools .stk,#tools .grid3').forEach(g=>{if(!vis(g))return;const n=[...g.children].filter(vis).length,c=cols(g),need=g.matches('.pal')?Math.min(n,6):Math.min(n,3),r=g.getBoundingClientRect();
+  if(c<need)bad.push(g.className+': лише '+c+' стовпч. з '+n+' зразків');if(n>6&&r.width<tb.width*.8)bad.push(g.className+': займає '+Math.round(r.width)+' з '+Math.round(tb.width));
+  [...g.children].forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&q.right>tb.right+1)bad.push(g.className+': зразок виходить за край')})});
+ const T=document.querySelector('#tools');if(T.scrollWidth>T.clientWidth+1)bad.push('панель прокручується вбік: '+T.scrollWidth+' з '+T.clientWidth);return [...new Set(bad)]}"""
+
+def barv_menus(t, name):
+    """усі інструменти з розгорнутою панеллю: зразки в кілька стовпчиків, шапка вся на екрані"""
+    pg = barv_blank(t); bad = []
+    for tool in pg.evaluate("[...document.querySelectorAll('#tools [data-tool]')].map(b=>b.dataset.tool)"):
+        pg.evaluate("k=>document.querySelector(`#tools [data-tool='${k}']`).click()", tool); pg.wait_for_timeout(250)
+        if pg.evaluate("document.querySelector('#tools').classList.contains('mini')"):
+            pg.evaluate("document.querySelector('#tools [data-act=more]').click()"); pg.wait_for_timeout(250)
+        bad += [f"{tool}: {b}" for b in pg.evaluate(BARV_LAYOUT)]
+        if tool in ("fill", "brush", "line", "sticker"):
+            pg.evaluate("()=>{const T=document.querySelector('#tools'),g=T.querySelector('.paints,.stk,.cur');T.scrollTop=g?Math.max(0,g.getBoundingClientRect().top-T.getBoundingClientRect().top+T.scrollTop-34):0}")
+            pg.wait_for_timeout(150); t.shot(pg, f"barv-{name}-{tool}")
+    t.check(not bad, "; ".join(bad[:6]))
+
+@scenario("Барвинка на телефоні: у розгорнутих меню зразки не розтягуються, кнопка ☰ видна", w=360, h=740, touch=True)
+def _(t): barv_menus(t, "telefon")
+
+@scenario("Барвинка на малому телефоні: меню й шапка вміщуються", w=320, h=640, touch=True)
+def _(t): barv_menus(t, "malyi")
+
+@scenario("Барвинка на планшеті стоячи: зразки в кілька стовпчиків", w=820, h=1180, touch=True)
+def _(t): barv_menus(t, "planshet")
+
+@scenario("Барвинка на планшеті лежачи: зразки в кілька стовпчиків", w=1180, h=820, touch=True)
+def _(t): barv_menus(t, "lezhachy")
+
 def ms_open(t, q=""):
     pg = t.page("/seredovyshcha/multstudiia/" + q)
     pg.wait_for_function("()=>window.__MS&&window.__MS.D", timeout=30000); pg.wait_for_timeout(1500)
@@ -345,6 +378,115 @@ def _(t):
     pg.click("#bRec"); pg.wait_for_timeout(300)
     t.check(pg.locator('[name=rCam][value=path]').is_checked(), "зйомка не пропонує повторити записаний рух")
 
+RIG = """async([i,ms])=>{const o=[],t=performance.now();while(performance.now()-t<ms){o.push(window.__MS.rig(i));await new Promise(r=>setTimeout(r,50))}return o}"""
+
+def ms_moves(pg, moves, i=0):
+    """програма з рухів для героя i; повертає, як змінювалися голова й руки"""
+    pg.evaluate("i=>{const b=document.querySelectorAll('#actors .ac')[i];if(b)b.click();window.__MS.D.actors[i].script=[]}", i)
+    for m in moves: pg.evaluate("m=>document.querySelector(`#pal [data-a='${m}']`).click()", m)
+    pg.evaluate("()=>{document.querySelector('#spd').value=.5;document.querySelector('#bPlay').click()}")
+    return [x for x in pg.evaluate(RIG, [i, 3400 * len(moves)]) if x]
+
+def span(rs, part, ax):
+    v = [r[part][ax] for r in rs if r[part]]
+    return round(max(v) - min(v), 2) if v else 0
+
+@scenario("МультСтудія: готовий герой плескає, показує, киває й хитає головою")
+def _(t):
+    pg = ms_open(t); t.check(pg.locator("#pal [data-a='clap']").count() == 1, "немає рухів руками й головою")
+    pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(600)
+    for m, part, ax, need in (("clap", "armL", 0, 1.2), ("point", "armR", 2, 1.2), ("strong", "armL", 2, 1.4), ("nod", "head", 0, .35), ("nope", "head", 1, .7), ("look", "head", 1, 1.2)):
+        d = span(ms_moves(pg, [m]), part, ax); t.check(d > need, f"{m}: рух {d}, мало бути понад {need}")
+        pg.evaluate("()=>window.__MS.stopPlay(false)"); pg.wait_for_timeout(300)
+    r = pg.evaluate("()=>window.__MS.rig(0)"); t.check(abs(r["head"][0]) < .02 and abs(r["armL"][0]) < .02, f"після рухів герой не став рівно: {r}")
+    for k in ("dragon", "snowman", "ball", "gift", "ufo"): pg.evaluate("k=>window.__MS.addActor(k)", k)
+    pg.wait_for_timeout(500)
+    for i in range(1, 6): pg.evaluate("i=>{window.__MS.D.actors[i].script=['clap','nod','nope'].map(a=>({a}))}", i)
+    pg.evaluate("()=>document.querySelector('#bPlay').click()"); pg.wait_for_timeout(1500); t.shot(pg, "ruhy-usi"); pg.wait_for_timeout(5500)
+    t.check(not t.errs, f"помилки під час рухів: {t.errs[:2]}")
+
+@scenario("МультСтудія: у намальованого героя голова киває окремо, а колобок без шиї киває весь")
+def _(t):
+    pg = ms_open(t)
+    draw = """k=>{const x=document.querySelector('#drawCv').getContext('2d');x.fillStyle='#0033ff';
+      if(k){x.beginPath();x.arc(256,130,80,0,7);x.fill();x.fillRect(236,190,40,50);x.fillRect(176,230,160,150);x.fillRect(100,250,320,30);x.fillRect(190,370,45,110);x.fillRect(280,370,45,110);x.fillStyle='#ffd43b';x.fillRect(220,110,20,20);x.fillRect(275,110,20,20)}
+      else{x.beginPath();x.arc(256,260,190,0,7);x.fill()}}"""
+    for k in (1, 0):
+        pg.evaluate("document.querySelector('#bHero').click()"); pg.wait_for_timeout(500)
+        pg.evaluate("()=>{const b=document.querySelector('#hNew');if(b)b.click()}"); pg.wait_for_timeout(200)
+        pg.evaluate(draw, k); pg.evaluate("document.querySelector('#ok').click()"); pg.wait_for_timeout(2000)
+    n = pg.evaluate("()=>[0,1].map(i=>window.__MS.rig(i).neck)")
+    t.check(n[0] and 180 < n[0]["y"] < 270 and abs(n[0]["x"] - 256) < 12, f"шию людини знайдено не там: {n}"); t.check(n[1] is None, f"у колобка знайшлася шия: {n}")
+    pg.evaluate("()=>{const D=window.__MS.D;D.actors[0].x=-1.6;D.actors[1].x=1.6;D.actors.forEach(a=>{a.z=1.5})}"); pg.wait_for_timeout(500); t.shot(pg, "ruhy-namal-stoit")
+    rs = ms_moves(pg, ["nope", "nod"]); d = span(rs, "head", 1); e = span(rs, "head", 0)
+    t.check(d > .6 and e > .3, f"голова намальованого героя не рухається окремо: {d}, {e}")
+    pg.wait_for_timeout(1500); t.check(not pg.evaluate("()=>window.__MS.rig(0).cut"), "після руху голова не склеїлася з тулубом")
+    d = span(ms_moves(pg, ["nod"], 1), "card", 0); t.check(d > .12, f"колобок не киває: {d}")
+    pg.evaluate("()=>window.__MS.stopPlay(false)"); pg.click("#mFr"); pg.wait_for_timeout(400)
+    for p in ("lookL", "down", "point"):
+        pg.evaluate("()=>document.querySelectorAll('#actors .ac')[0].click()"); pg.evaluate("p=>document.querySelector(`#poses [data-p='${p}']`).click()", p); pg.wait_for_timeout(500); t.shot(pg, f"poza-{p}")
+        pg.click("#bShot"); pg.wait_for_timeout(500)
+    t.check(pg.evaluate("()=>window.__MS.D.frames.map(f=>Object.values(f.a)[0].pose).join()") == "lookL,down,point", "пози не записались у кадри")
+    t.check(not t.errs, f"помилки: {t.errs[:2]}")
+
+@scenario("МультСтудія: героя додали під час мультика — сцена не завмирає")
+def _(t):
+    pg = ms_open(t); pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{for(let i=0;i<3;i++)document.querySelector('#pal [data-a=\"dance\"]').click();document.querySelector('#bPlay').click()}"); pg.wait_for_timeout(500)
+    pg.evaluate("()=>window.__MS.addActor('robot')"); pg.wait_for_function("()=>window.__MS.L.played>0", timeout=25000)
+    t.check(not t.errs, f"помилка в кадрі: {t.errs[:2]}")
+
+@scenario("МультСтудія: подвійний дотик до «Мотор!» знімає один мультик")
+def _(t):
+    pg = ms_open(t); pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>document.querySelector('#pal [data-a=\"jump\"]').click()"); pg.click("#bRec"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{const b=document.querySelector('#rGo');b.click();b.click()}")
+    pg.wait_for_selector("#dlg video", timeout=40000); pg.wait_for_timeout(4000)
+    n = pg.evaluate("()=>window.__MS.L.recorded"); t.check(n == 1 and not t.errs, f"знято {n}, помилки: {t.errs[:2]}")
+
+@scenario("МультСтудія: невдалий другий запис голосу не ламає «Зберегти»")
+def _(t):
+    t.ctx.grant_permissions(["microphone"]); pg = ms_open(t); pg.evaluate("()=>document.querySelector('#bSnd').click()"); pg.wait_for_timeout(300)
+    pg.click("#sRec"); pg.wait_for_timeout(1200); pg.click("#sRec"); pg.wait_for_selector("#sNew:not([hidden])", timeout=8000)
+    pg.evaluate("()=>{BaseAudioContext.prototype.decodeAudioData=()=>Promise.reject(new Error('ні'))}")
+    pg.click("#sRec"); pg.wait_for_timeout(900); pg.click("#sRec"); pg.wait_for_timeout(900)
+    pg.evaluate("()=>document.querySelector('#sSave').click()"); pg.wait_for_timeout(400)
+    t.check(not t.errs, f"помилка: {t.errs[:2]}"); t.check(pg.evaluate("()=>(window.__MS.D.sounds||[]).length") == 0, "зберігся зіпсований запис")
+
+OLD_IPAD = "**/*", lambda r: (lambda x: r.fulfill(response=x, body=x.text().replace('type="importmap"', 'type="application/x-off"')))(r.fetch()) if r.request.resource_type == "document" else r.continue_()
+
+@scenario("Старий iPad (без importmap): МультСтудія, Фрірайдер, РобоАрена й Фотолаб запускаються")
+def _(t):
+    t.ctx.route(*OLD_IPAD); bad = []
+    for u in ("/seredovyshcha/multstudiia/", "/fririder/", "/seredovyshcha/roboarena/", "/seredovyshcha/fotolab/", "/infodvobii/", "/hramaisternia/"):
+        t.errs.clear(); pg = t.page(u); pg.wait_for_timeout(2500)
+        if any("specifier" in e for e in t.errs): bad.append(u)
+        pg.close()
+    t.check(not bad, f"не запустилися: {bad}")
+
+NO_GL = """(()=>{const g=HTMLCanvasElement.prototype.getContext;let n=0;HTMLCanvasElement.prototype.getContext=function(k,...a){if(/webgl/.test(k)&&(%s))return null;return g.call(this,k,...a)}})()"""
+
+@scenario("Пристрій без 3D: МультСтудія, Фрірайдер і Рибалка показують зрозумілу картку")
+def _(t):
+    bad = []
+    for why, cond in (("3D немає зовсім", "true"), ("3D є, але сцена не створюється", "++n>1")):
+        c = t.ctx.browser.new_context(viewport={"width": 390, "height": 844}); c.add_init_script(NO_GL % cond)
+        for u in ("/seredovyshcha/multstudiia/", "/fririder/", "/rybalka/"):
+            pg = c.new_page(); pg.goto(BASE + u, wait_until="load"); pg.wait_for_timeout(2500); k = pg.locator("#ih3d")
+            if not (k.count() and k.is_visible() and "не вмикається 3D" in k.inner_text() and k.locator("a").count()): bad.append(f"{u} ({why})")
+            elif "mult" in u: t.shot(pg, "bez-3d")
+            pg.close()
+        c.close()
+    t.check(not bad, f"немає картки: {bad}")
+
+@scenario("МультСтудія на телефоні боком і на малому: робоча область не стискається", w=740, h=360, touch=True)
+def _(t):
+    pg = ms_open(t); pg.evaluate("()=>window.__MS.addActor('cat')")
+    for w, h in ((740, 360), (360, 640), (320, 568), (568, 320), (360, 420)):
+        pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(700)
+        k = pg.evaluate("()=>['.k-main','#screen','#pane'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().height):-1})")
+        t.check(k[0] >= 120 and k[1] >= 90 and k[2] >= 60, f"{w}×{h}: робоча область, сцена, команди заввишки {k}")
+
 def ms_touch(t, name, land):
     pg = ms_open(t); vw, vh = pg.viewport_size["width"], pg.viewport_size["height"]
     box = lambda s: pg.locator(s).first.bounding_box()
@@ -382,7 +524,7 @@ if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:
         # МультСтудії потрібне 3D: на сервері без відеокарти його малює SwiftShader
-        gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"]
+        gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
         b = p.chromium.launch(executable_path=CHROME, args=gl + (["--no-sandbox"] if CHROME else []))
         run = [x for x in SCEN if ONLY in x[0].lower()]
         for name, fn, kw in run:

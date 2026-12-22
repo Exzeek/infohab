@@ -2,7 +2,7 @@
    Фізика двовимірна (два колеса + вершник, метод Верле), світ тривимірний (three.js).
    Режими: вільна їзда (медалі, привид рекорду), «Ловець багів» (тестування гри зі звітом), конструктор трас.
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
-import * as THREE from "three";
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { Music } from "./muzyka.js?v=1";
 import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=3";
 

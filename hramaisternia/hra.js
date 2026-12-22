@@ -2,7 +2,7 @@
    Ідеї світових аналогів: Bloxels (малюєш поле блоками-об'єктами), Kodu (правила WHEN → DO),
    Scratch (ремікс чужої гри), Roblox Studio (кнопка «Пройти» прямо в редакторі), Code.org Game Lab (гра за посиланням).
    Логіка гри — на сітці й не залежить від 3D: без WebGL гра йде на 2D-полі. */
-import * as THREE from "three";
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let N=10;const SIZES=[10,12,16,20];const IDX=(x,y)=>y*N+x,NN=()=>N*N;

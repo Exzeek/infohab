@@ -1,6 +1,6 @@
 /* Спільні дрібниці для залів ГраМайстерні (Танкодром «Біт», Склад-сервер):
    3D-сцена (three.js) з запасним 2D, звуки, підказки, код поширення, герой з рюкзака, кнопки на телефоні. */
-import * as THREE from "three";
+import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 export { THREE };
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

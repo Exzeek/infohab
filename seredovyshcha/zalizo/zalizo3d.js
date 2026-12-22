@@ -1,7 +1,7 @@
 /* ЗалізоЛаб 3D — urokinfo.com.ua. Відкритий корпус на столі: материнська плата, слоти й деталі в 3D,
    анімація POST (вентилятори, підсвітка, екран монітора), перегрів. Логіка, сумісність, оцінка — лише в index.html (window.ZLAB);
    клік по слоту в 3D = клік по тому самому слоту SVG. Three.js (MIT), спільний /site/vendor. */
-import * as THREE from "three";
+import * as THREE from "../../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 const Z = window.ZLAB, $ = s => document.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LOW = (navigator.hardwareConcurrency || 4) <= 2;

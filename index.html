@@ -59,7 +59,7 @@ article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;fo
 .perks{gap:4px 16px;margin-top:8px}.perks li{background:none;border:0;padding:0;font:700 14px/1.4 var(--f-body);color:var(--muted)}
 .hstat{gap:2px 14px;margin-top:6px}.hstat a{background:none;border:0;padding:0;font:700 13px var(--f-body);color:var(--muted)}.hstat a b{font-size:14px;color:var(--ink)}.htot{display:none!important}
 header .brand{flex:1 1 100%}
-.doors{align-items:stretch}.doors .codebox{align-self:stretch;flex-direction:column;align-items:stretch;justify-content:center;gap:14px}.doors>*{min-width:0}.doors .codebox>*{min-width:0;width:100%}.doors .codebox label{flex:0 0 auto}.doors .codebox form{flex:0 0 auto;display:flex}.doors .codebox input{flex:1 1 0;width:0;min-width:0;font-size:34px;padding:12px}.doors .codebox button{flex:0 0 auto}.doors .codebox button{padding:0 28px;font-size:19px}.doors .codebox .msg:empty{display:none}
+.doors{align-items:stretch}.doors .codebox{align-self:stretch;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}.doors>*{min-width:0}.doors .codebox>*{min-width:0;width:100%}.doors .codebox label{flex:0 0 auto}.doors .codebox form{flex:0 0 auto;display:flex}.doors .codebox input{flex:1 1 0;width:0;min-width:0;font-size:34px;padding:12px}.doors .codebox button{flex:0 0 auto}.doors .codebox button{padding:0 28px;font-size:19px}.doors .codebox .msg:empty{display:none}
 .codebox small a{color:var(--accent);font-weight:800}
 .tdoor .tdb{order:2}.tdoor .newb{order:3;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px;flex-wrap:nowrap;font-size:13px}.tdoor .newb p{flex:1 1 auto}.tdoor .newb a,.tdoor .newb button{white-space:nowrap}
 .tdb #tdAll{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:8px 2px;font-weight:700}
@@ -392,10 +392,15 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     </div>
     <div class="tdoor" aria-label="Для вчителя">
       <div class="tdh"><span class="dic" aria-hidden="true">🧑‍🏫</span><span class="dtt"><b>Я вчитель</b><small>Готовий урок до кожної теми — відкрили й провели. Учні входять за кодом, ви бачите прогрес наживо.</small></span></div>
+      <div id="tyT" hidden></div><style>#tyT{display:grid;gap:6px}#tyT[hidden]{display:none}#tyT p{margin:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}#tyT p a{font-weight:800;color:inherit}.tyl{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--bg);text-decoration:none!important;min-width:0}.tyl:hover{border-color:currentColor}.tyl span{font-weight:800;opacity:.75}.tyl b{white-space:nowrap}.tyl i{font-style:normal;flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}.tyl em{font-style:normal;font-weight:800;white-space:nowrap}.tdoor #tyT{order:1}</style><script>/* «Мій тиждень»: сьогоднішні уроки з /tyzhden/ (localStorage «tyzhden-day») */
+(function(w){try{var o=JSON.parse(localStorage.getItem("tyzhden-day")||"null"),d=new Date(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),L=o&&o[k];if(!o)return;w.hidden=false;
+ var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ w.innerHTML='<p><b>Сьогодні за розкладом</b><a href="/tyzhden/">Мій тиждень →</a></p>'+(L?L.map(function(x){return'<a class="tyl" href="/tyzhden/#go='+encodeURIComponent(x.h)+'"><span>'+(+x.p)+'</span><b>'+e(x.n)+'</b><i>'+e(x.t)+'</i><em>▶ Провести</em></a>'}).join(""):'<small>Уроків сьогодні немає</small>')}catch(x){}})(document.getElementById("tyT"));</script>
       <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
       <div class="tdb">
         <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
         <a href="/pult/">📡 Пульт уроку</a>
+        <a href="/tyzhden/">📅 Мій тиждень</a>
         <a class="tdq" href="/zhurnal/">📒 Журнал</a>
         <a class="tdq" href="/pult/#hw">📚 Домашнє</a>
         <a class="tdq" href="/galereia/">🖼️ Галерея</a>

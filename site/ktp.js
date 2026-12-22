@@ -7,21 +7,7 @@ const LS="ktp-"+K+(SRC==="bios"?"":"-"+SRC),ls=(v)=>{try{if(v===undefined)return
 const now=new Date(),y0=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
 const st=Object.assign({h:35,start:y0+"-09-01",days:[2],hol:"",teacher:"",school:"",edits:{}},ls()||{});
 
-function buildA(){const d=AUTH[SRC].k[K],n=d.s.reduce((a,s)=>a+s.rows.length,0);let extra=Math.max(0,d.h-n);const L=[];d.s.forEach((s,i)=>{L.push({sec:`Тема ${i+1}. ${s.name}`});s.rows.forEach(r=>{const kind=/проєкт|практикум/i.test(r.t)?"proj":/оцінюван|тестуван|узагальн|підсумков/i.test(r.t)?"ctl":"t",m=r.m.map(m=>({c:m.c,l:m.l,u:m.u}));L.push({kind,title:r.t,p:"",m});if(extra>0&&kind==="t"&&m.length){extra--;L.push({kind:"t",title:r.t.replace(/\. Тематичне оцінювання$/,"")+" (практична робота)",p:"",m})}})});if(extra>0){L.push({sec:"Резерв"});while(extra-->0)L.push({kind:"t",title:"Резервний урок (повторення, проєкти)",p:"",m:[]})}return L}
-function build(){if(SRC!=="bios")return buildA();const S=DATA[K],H=st.h,two=H>=70;let L=[];
- S.forEach(s=>{const sec=`Розділ ${s.r}. ${s.name}`;L.push({sec});let ei=0;
-  s.rows.forEach(r=>{const mats=r.les?[r.les]:[];L.push({kind:"t",title:`${r.title}`,p:r.p,m:mats,sec:s.r});
-   if(two){const e=s.env.length?s.env[ei++%s.env.length]:null;L.push({kind:"pr",title:`Практична робота: ${r.title.toLowerCase()}`,p:r.p,m:e?[e]:(r.les?[r.les]:[]),sec:s.r})}});
-  if(s.proj[0])L.push({kind:"proj",title:`Проєкт: ${s.proj[0].l}`,m:[s.proj[0]],sec:s.r});
-  L.push({kind:"ctl",title:`Узагальнення й контроль за розділом «${s.name}»`,m:[].concat(s.sum.slice(0,1),s.game.slice(0,1)),sec:s.r})});
- let n=L.filter(x=>x.kind).length;
- // забагато: прибираємо проєкти, далі об'єднуємо найкоротші сусідні теми
- for(let i=L.length-1;n>H&&i>=0;i--)if(L[i].kind==="proj"){L.splice(i,1);n--}
- while(n>H){let best=-1;for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(a.kind==="t"&&b.kind==="t"&&a.sec===b.sec&&!a.merged&&!b.merged){best=i}}
-  if(best<0)break;const a=L[best],b=L[best+1];L.splice(best,2,{kind:"t",title:a.title+". "+b.title,p:[a.p,b.p].filter(Boolean).join(", "),m:a.m.concat(b.m),sec:a.sec,merged:1});n--}
- // замало: резерв
- let i=1;while(n<H){L.push({kind:"res",title:i===1&&n===H-1?"Підсумкове повторення за рік":"Резерв: повторення, захист проєктів",m:[]});n++;i++}
- return L}
+const build=()=>KTP_PLAN(DATA,AUTH,K,SRC,st.h); /* site/ktp-plan.js */
 
 function holidays(){return st.hol.split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\s*[–—-]\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?/);if(!m)return null;
  const yy=(mm)=>+mm>=7?y0:y0+1;const a=new Date(m[3]?+m[3]:yy(m[2]),m[2]-1,+m[1]),b=new Date(m[6]?+m[6]:yy(m[5]),m[5]-1,+m[4]);return[a,b]}).filter(Boolean)}

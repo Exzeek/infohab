@@ -144,7 +144,7 @@ pages=[]
 RT=json.load(open(ROOT+'/site/rozdil_texts.json'))
 def about(x):
   L=lambda s:re.sub(r'\[([^\]]+)\]\((/[^)]*)\)',r'<a href="\2">\1</a>',E(s))
-  h='<style>.ab{max-width:76ch}.ab p{margin:0 0 10px}.ab h3{font:800 16px/1.35 Nunito,sans-serif;margin:14px 0 2px}.ab ol{margin:0;padding-left:22px}.ab ol li{margin:0 0 8px}.ab .sk{margin:0}</style><section class="ab"><h2>Про розділ</h2>'+''.join(f'<p>{L(p)}</p>' for p in x['about'])
+  h='<style>.ab{max-width:76ch}.ab p{margin:0 0 10px}.ab h3{font:800 16px/1.35 Nunito,sans-serif;margin:14px 0 2px}.ab ol{margin:0;padding-left:22px}.ab ol li{margin:0 0 8px}.ab .sk{margin:0}.ab .card p{font-size:16px;color:var(--ink)}</style><section class="ab"><h2>Про розділ</h2>'+''.join(f'<p>{L(p)}</p>' for p in x['about'])
   h+='<h2>Що вмітимуть учні</h2><ul class="sk">'+''.join(f'<li>{L(p)}</li>' for p in x['results'])+'</ul>'
   h+='<h2>Як провести</h2><ol>'+''.join(f'<li>{L(p)}</li>' for p in x['plan'])+'</ol>'
   h+='<h2>Питання вчителів</h2><div class="card">'+''.join(f'<h3>{E(q)}</h3><p>{L(a)}</p>' for q,a in x['faq'])+'</div>'

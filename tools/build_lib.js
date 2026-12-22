@@ -95,21 +95,21 @@ section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .c{display:flex;flex-direction:column;gap:3px;background:var(--s);border:1px solid var(--line);border-top:4px solid var(--cc);border-radius:14px;padding:10px 12px;color:var(--ink);text-decoration:none;min-height:110px}
 .c:hover,.c:focus-visible{border-color:var(--cc);box-shadow:0 4px 14px #0000000f}
-.c .top{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:var(--mut)}.c .kd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c .kc{font:700 12px ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--cc)}
+.c .top{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:800;color:var(--mut)}.c .kd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c .kc{font:700 14px ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--cc)}
 .c .tch{padding:1px 7px;border-radius:7px;background:#ffb02033;color:inherit}
-.c .beta{font:800 12.5px var(--f-body,Nunito,sans-serif);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#f08c00 16%,var(--surface,#fff));color:var(--ink);border:1px dashed #f08c00}.c b{font-size:15.5px;line-height:1.25}.c .sets{display:grid;gap:5px;margin:4px 0 2px}.c .sets a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}.c .sets a:hover{border-color:var(--cc)}.c.multi:hover{box-shadow:none}.c .lb{font-size:14px;color:var(--mut)}.c small{margin-top:auto;font-size:12px;color:var(--mut)}
+.c .beta{font:800 12.5px var(--f-body,Nunito,sans-serif);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#f08c00 16%,var(--surface,#fff));color:var(--ink);border:1px dashed #f08c00}.c b{font-size:15.5px;line-height:1.25}.c .sets{display:grid;gap:5px;margin:4px 0 2px}.c .sets a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}.c .sets a:hover{border-color:var(--cc)}.c.multi:hover{box-shadow:none}.c .lb{font-size:14px;color:var(--mut)}.c small{margin-top:auto;font-size:14px;color:var(--mut)}
 .c{position:relative;overflow:hidden}.c>*{position:relative}.c .wm{position:absolute;right:-6px;bottom:-14px;font-style:normal;font-size:78px;line-height:1;opacity:.09;pointer-events:none;transform:rotate(-12deg)}
-.c .cta{font:800 13px Nunito,sans-serif;color:var(--tc,var(--cc));margin-top:4px}.c.multi .cta{display:none}
-.c .fmt{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--cc) 12%,transparent);color:var(--cc)}
+.c .cta{font:800 14px Nunito,sans-serif;color:var(--tc,var(--cc));margin-top:4px}.c.multi .cta{display:none}
+.c .fmt{align-self:flex-start;font-size:14px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--cc) 12%,transparent);color:var(--cc)}
 .c.t-ex{border-top-width:4px}
 .c.t-game{--tc:#e8590c;border:0;border-top:0;background:linear-gradient(140deg,color-mix(in srgb,var(--tc) 16%,var(--s)),color-mix(in srgb,var(--cc) 14%,var(--s)));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent)}
 .c.t-game .wm{opacity:.22;font-size:92px}.c.t-game .cta{align-self:flex-start;background:var(--tc);color:#fff;border-radius:999px;padding:4px 12px}
 .c.t-env{border:2px solid var(--tc);border-radius:12px;padding-top:30px;background:linear-gradient(var(--tc) 0 22px,var(--s) 22px)}
 .c.t-env::before{content:"● ● ●";position:absolute;top:3px;left:10px;font-size:10px;letter-spacing:2px;color:#ffffffd0}.c.t-env::after{content:"тренажер";position:absolute;top:3px;right:10px;font:800 10px ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:.08em}.c.t-env .kd{color:var(--tc)}
-.c.t-env .sets a{font-family:ui-monospace,Menlo,monospace;font-size:13px}
-.c .tool{display:inline-block;align-self:flex-start;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--tc,var(--cc)) 12%,transparent);border-radius:8px;padding:3px 8px;margin:2px 0}.c .tool b{font-size:13px;color:var(--tc,var(--cc))}
-.c details.more summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--cc);padding:4px 2px;list-style:none}.c details.more summary::-webkit-details-marker{display:none}.c details.more[open] summary{margin-bottom:5px}
+.c.t-env .sets a{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.c .tool{display:inline-block;align-self:flex-start;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--tc,var(--cc)) 12%,transparent);border-radius:8px;padding:3px 8px;margin:2px 0}.c .tool b{font-size:14px;color:var(--tc,var(--cc))}
+.c details.more summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--cc);padding:6px 2px;list-style:none}.c details.more summary::-webkit-details-marker{display:none}.c details.more[open] summary{margin-bottom:5px}
 .c.t-proj{--tc:#1971c2;border:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));border-top:2px dashed color-mix(in srgb,var(--tc) 55%,var(--line));background:repeating-linear-gradient(0deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--tc) 7%,transparent) 19px 20px),var(--s)}
 .c.t-proj .kd::after{content:" · окрема оцінка";font-weight:700}.c.t-proj .kd{color:var(--tc)}
 .c.t-proj.tw{border:2px solid var(--tc);border-radius:12px;padding-top:30px;background:linear-gradient(var(--tc) 0 22px,var(--s) 22px)}
@@ -123,6 +123,9 @@ section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px
 section h2{color:color-mix(in srgb,var(--cc) 72%,var(--dk))!important}.c .cta{color:color-mix(in srgb,var(--tc,var(--cc)) 72%,var(--dk))}.c.t-game .cta{background:color-mix(in srgb,var(--tc) 80%,#000);color:#fff}
 .c .kc,.c .fmt,.c .kd{color:color-mix(in srgb,var(--tc,var(--cc)) 70%,var(--dk))}.c.t-env .kd{color:color-mix(in srgb,var(--tc) 70%,var(--dk))}
 @media (prefers-color-scheme:dark){.c .kc,.c .fmt,.c .kd,.c .cta,section h2{color:color-mix(in srgb,var(--tc,var(--cc)) 45%,#fff)!important}.c.t-game .cta{color:#fff!important}}
+.hide,.cut{display:none!important}.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}.pk h2{grid-column:1/-1;margin:0;color:var(--ink)!important;font:800 20px Unbounded,sans-serif}.pk button{min-height:84px;border:2px solid var(--cc,var(--line));border-bottom-width:6px;border-radius:18px;background:color-mix(in srgb,var(--cc,#888) 10%,var(--s));color:var(--ink);font:800 20px Unbounded,sans-serif;cursor:pointer}.pk button small{display:block;font:700 14px Nunito,sans-serif;color:var(--mut);margin-top:4px}.pk .al{grid-column:1/-1;min-height:52px;font:800 16px Nunito,sans-serif}
+.mr{display:block;margin:12px auto 0;min-height:50px;padding:10px 26px;border:2px solid var(--cc);border-radius:999px;background:var(--s);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer}
+@media (max-width:560px){.hd p:last-child{display:none}.sr input{min-width:100%}.row button{min-height:40px}}
 .hide{display:none!important}.empty{padding:30px;text-align:center;color:var(--mut)}
 </style></head><body>
 <div class="hd"><h1>Бібліотека інтерактивів</h1><p style="margin:0 0 6px"><a href="/konstruktor/" style="color:var(--acc);font-weight:800">🧩 Зібрати свій урок з цих блоків →</a></p><p>Усі уроки, ігри, середовища й проєкти з інформатики 2–11 клас за підручниками Біос. Обери клас і тип, клацни картку — відкриється одразу, без реєстрації. Число на картці — код для учнів.</p></div>
@@ -131,23 +134,27 @@ section h2{color:color-mix(in srgb,var(--cc) 72%,var(--dk))!important}.c .cta{co
  <div class="row" id="ft" aria-label="Тип">${tChips}</div>
  <div class="sr"><input type="search" id="q" placeholder="Пошук: тема, слово або код…" aria-label="Пошук"><label>Для кого <select id="w"><option value="s">учням</option><option value="t">вчителю</option><option value="">усе</option></select></label><span id="n"></span></div>
 </div></div>
-<main>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
+<main><div class="pk hide" id="pk"></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
 <script>
 const $=s=>document.querySelector(s),cards=[...document.querySelectorAll('.c')],secs=[...document.querySelectorAll('section')];
-const st={k:'',t:'',w:'s',q:''};
+const st={k:'',t:'',w:'s',q:''},LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};
 try{const p=new URLSearchParams(location.search);['k','t','w','q'].forEach(x=>{if(p.has(x))st[x]=p.get(x)});if(st.t==='slides'&&!p.has('w'))st.w=''}catch(e){}
+if(st.k==='all'){st.k='';all=1}else if(!st.k&&!st.q){const v=LS.get();if(v==='all')all=1;else if(v&&secs.some(s=>s.dataset.k===v))st.k=v}
 function ap(){const q=st.q.trim().toLowerCase();let n=0;
  cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!st.k||s===st.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||c.dataset.q.includes(q));c.classList.toggle('hide',!ok);if(ok)n++});
- secs.forEach(s=>s.classList.toggle('hide',!s.querySelector('.c:not(.hide)')));
+ const pick=!st.k&&!all&&!q;$('#pk').classList.toggle('hide',!pick);
+ secs.forEach(s=>{const L=[...s.querySelectorAll('.c:not(.hide)')],m=LIM[s.dataset.k]||(q?24:st.k?12:4);s.classList.toggle('hide',pick||!L.length);L.forEach((c,i)=>c.classList.toggle('cut',i>=m));
+  let b=s.querySelector('.mr');if(L.length>m){if(!b){b=document.createElement('button');b.type='button';b.className='mr';b.onclick=()=>{const v=[...s.querySelectorAll('.c:not(.hide)')],k=v.findIndex(c=>c.classList.contains('cut'));LIM[s.dataset.k]=k+24;ap();const f=v[k]&&(v[k].matches('a')?v[k]:v[k].querySelector('a'));f&&f.focus({preventScroll:true})};s.append(b)}b.textContent='Показати ще (залишилось '+(L.length-m)+')';b.hidden=false}else if(b)b.remove()});
+ if(pick)$('#pk').innerHTML='<h2>Який клас?</h2>'+[...document.querySelectorAll('#fk button')].slice(1).map(b=>{const c=[...document.querySelectorAll('section[data-k="'+b.dataset.k+'"] .c:not(.hide)')].length;return c?'<button type="button" data-k="'+b.dataset.k+'" style="'+(b.getAttribute('style')||'')+'">'+b.textContent+'<small>матеріалів: '+c+'</small></button>':''}).join('')+'<button type="button" class="al" data-k="all">Показати всі класи разом</button>';
  $('#n').textContent=n+' з ${total}';$('#none').classList.toggle('hide',n>0);
- document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.k));
+ document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===st.k:!st.k&&!pick));
  document.querySelectorAll('#ft button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.t));
  $('#w').value=st.w;$('#q').value!==st.q&&($('#q').value=st.q);
- const p=new URLSearchParams();if(st.k)p.set('k',st.k);if(st.t)p.set('t',st.t);if(st.w!=='s')p.set('w',st.w);if(st.q)p.set('q',st.q);
+ const p=new URLSearchParams();if(st.k)p.set('k',st.k);else if(all)p.set('k','all');if(st.t)p.set('t',st.t);if(st.w!=='s')p.set('w',st.w);if(st.q)p.set('q',st.q);
  history.replaceState(null,'',location.pathname+(p+''?'?'+p:''))}
-$('#fk').onclick=e=>{const b=e.target.closest('button');if(b){st.k=b.dataset.k;ap()}};
+$('#fk').onclick=$('#pk').onclick=e=>{const b=e.target.closest('button');if(b){const v=b.dataset.k||'all';all=v==='all'?1:0;st.k=all?'':v;LS.set(v);LIM={};ap();if(b.closest('#pk'))scrollTo(0,0)}};
 $('#ft').onclick=e=>{const b=e.target.closest('button');if(b){st.t=b.dataset.t;if(st.t==='slides'&&st.w==='s')st.w='';ap()}};
-$('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').oninput=e=>{st.q=e.target.value;ap()};ap();
+$('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').oninput=e=>{st.q=e.target.value;LIM={};ap()};ap();
 </script>
 <script src="/site/nav.js" defer></script>
 </body></html>`;

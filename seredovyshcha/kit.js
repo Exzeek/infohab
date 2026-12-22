@@ -114,8 +114,16 @@ function chooseSet(k,reset){
 /* вибір набору завдань: усі набори картками з прогресом */
 function setStat(k){const s=ls.get("env-"+C.id+"-"+k,null),tot=C.sets[k].tasks.length;if(!s)return{t:"не розпочато",c:""};
   if(s.res)return{t:"здано · оцінка "+s.res.grade,c:"done"};const n=Object.values(s.done||{}).filter(Boolean).length;return n?{t:"виконано "+n+" з "+tot,c:"go"}:{t:"не розпочато",c:""}}
-function openSets(){let d=document.getElementById("kSets");if(!d){d=document.createElement("dialog");d.id="kSets";d.className="k-sets";document.body.append(d);
+function setsDlg(){let d=document.getElementById("kSets");if(!d){d=document.createElement("dialog");d.id="kSets";d.className="k-sets";document.body.append(d);
     d.addEventListener("click",e=>{if(e.target===d)d.close();const b=e.target.closest("[data-k]");if(b){d.close();chooseSet(b.dataset.k,false);history.replaceState(null,"","?set="+b.dataset.k);toast("Набір: "+C.sets[b.dataset.k].name)}})}
+  return d}
+/* перший вхід, клас невідомий: лише одне питання — «Який клас?»; відповідь пам'ятаємо (vse-k — той самий ключ, що в бібліотеці) */
+const easy=n=>Object.keys(C.sets).filter(k=>String(C.sets[k].cls||C.cls)===String(n)).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null;
+function openStart(){const d=setsDlg(),L=[...new Set(Object.values(C.sets).map(s=>s.cls||C.cls).filter(Boolean))].sort((a,b)=>a-b);if(L.length<2)return openSets();
+  d.innerHTML=`<div class="k-sets-h"><h3>У якому ти класі?</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">${esc(C.title)} відкриє набір саме для твого класу, від найлегшого.</p><div class="k-cls">${L.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join("")}</div><button type="button" class="k-oth">Інші набори (${Object.keys(C.sets).length}) ▸</button>`;
+  d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const k=easy(b.dataset.n);try{localStorage.setItem("vse-k",b.dataset.n)}catch(e){}d.close();if(k){chooseSet(k,false);toast("Набір: "+C.sets[k].name,4000)}});
+  d.querySelector(".k-oth").onclick=()=>{d.close();openSets()};d.showModal()}
+function openSets(){const d=setsDlg();
   const keys=Object.keys(C.sets);
   d.innerHTML=`<div class="k-sets-h"><h3>📚 ${esc(C.title)}: усі набори завдань (${keys.length})</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">Обери набір. Кожен набір має свої завдання й окрему оцінку; прогрес зберігається.</p><div class="k-sets-g">`+
     keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
@@ -205,7 +213,7 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
   const go=()=>{if(!window.IHTOUR)return;const dl=document.getElementById("kSets");if(auto&&dl&&dl.open){dl.addEventListener("close",()=>setTimeout(()=>tour(true),300),{once:true});return}
     IHTOUR.run("kit",[
       {t:"Як працює середовище 🐞",d:"Ліворуч робоче поле, праворуч (на телефоні — знизу) список завдань. Покажу за пів хвилини."},
-      {el:"#kSet",t:"Набір завдань",d:"У кожного набору свої завдання й окрема оцінка. Прогрес зберігається сам."},
+      {el:document.querySelector("#kAll")&&innerWidth>900?"#kAll":"#kSet",t:"Набір завдань",d:"У кожного набору свої завдання й окрема оцінка. Прогрес зберігається сам."},
       {el:"#kTasks",t:"Завдання",d:"Виконуй по черзі прямо в робочому полі. Виконане завдання саме позначається ✓.",side:"left"},
       {el:"#app",t:"Робоче поле",d:"Тут ти працюєш руками: вписуєш, перетягуєш, будуєш. Тут ніщо не зламається, пробуй сміливо.",side:"top"},
       {el:"#kSubmit",t:"Здати роботу",d:"Коли готово, здай роботу: отримаєш оцінку з 12, зірки й XP.",side:"left"},
@@ -213,7 +221,7 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
       {el:"#kTourB",t:"Екскурсія ще раз",d:"Цей компас покаже все знову."}],{auto})};
   if(window.IHTOUR)return go();
   if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}
-function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.origin+"/")&&(new URL(document.referrer).pathname.match(/^\/(\d+)(?:-11)?-klas\//)||[])[1])||sessionStorage.getItem("ui-cls")||""}catch(e){}
+function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.origin+"/")&&(new URL(document.referrer).pathname.match(/^\/(\d+)(?:-11)?-klas\//)||[])[1])||sessionStorage.getItem("ui-cls")||localStorage.getItem("vse-k")||""}catch(e){}
   if(!n)return null;return keys.filter(k=>String(C.sets[k].cls)===n).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null}
 window.KIT={openSets:()=>openSets(),line:(n,c)=>line(n,c),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
@@ -221,7 +229,8 @@ window.KIT={openSets:()=>openSets(),line:(n,c)=>line(n,c),
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */
     const mine=first?classSet(keys):null;
     const k=(q&&C.sets[q])?q:(mine||ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
-    if(first&&!mine&&keys.length>1&&!EMB)setTimeout(openSets,400);
+    if(first&&!mine&&keys.length>1&&!EMB)setTimeout(openStart,400);
+    if(!q&&!first&&!EMB&&keys.length>1){const s=ls.get("env-"+C.id+"-"+k,null),x=s&&setStat(k);if(x&&x.c)setTimeout(()=>toast("Продовжуємо: "+C.sets[k].name+" · "+x.t,4500),500)}
     if(mine&&keys.length>1&&!EMB)setTimeout(()=>toast("Набір для "+C.sets[mine].cls+" класу: "+C.sets[mine].name,4000),500);
     if(!EMB){/* перший візит: спершу вибір набору, а екскурсія — лише після того, як вікно наборів закрито (не двома вікнами поспіль) */
       const aT=()=>{try{if(localStorage.getItem("ih-tour-kit"))return;const d=document.getElementById("kSets");if(d&&d.open){d.addEventListener("close",()=>setTimeout(aT,700),{once:true});return}tour(true)}catch(e){}};

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Галерея: сповіщення вчителю про нові роботи учнів на перевірці (GitHub Actions, кожні 3 години).
+"""Галерея: сповіщення вчителю про нові роботи учнів на перевірці (GitHub Actions, halereia.yml, що 15 хвилин).
 
 Сайт кладе поруч із роботою позначку без вмісту gal/c/<id> (site/gallery.js), учитель знімає її, коли погодить чи відхилить.
 Скрипт анонімно читає лише ключі gal/c (shallow) і:
@@ -9,7 +9,8 @@
 Останній бачений ключ зберігається в тілі Issue (ключі Firebase ростуть із часом).
 
 Запуск: python3 tools/gal_notify.py                — справжня база
-        python3 tools/gal_notify.py --ids a,b,c    — тест без бази (без GITHUB_TOKEN лише друкує)"""
+        python3 tools/gal_notify.py --ids a,b,c    — тест без бази (без GITHUB_TOKEN лише друкує)
+        python3 tools/gal_notify.py --test         — пробне сповіщення: окреме Issue, яке одразу закривається"""
 import os, re, sys, urllib.request, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import alarm_issue
@@ -49,7 +50,21 @@ def last_seen(issue):
     return m.group(1) if m else ""
 
 
+def owner():
+    return os.environ.get("GITHUB_REPOSITORY_OWNER") or os.environ["GITHUB_REPOSITORY"].split("/")[0]
+
+
+def test():
+    R = alarm_issue.repo()
+    i = alarm_issue._req("POST", R + "/issues", {"title": "🧪 Галерея: пробне сповіщення", "assignees": [owner()],
+        "body": "@%s, так виглядатиме сповіщення про нову роботу учня. Робити нічого не треба.\n\nПеревірка робіт: %s" % (owner(), URL)})
+    alarm_issue._req("PATCH", R + "/issues/%d" % i["number"], {"state": "closed", "state_reason": "completed"})
+    print("Пробне сповіщення: Issue", i["number"])
+
+
 def main():
+    if "--test" in sys.argv:
+        return test()
     if "--ids" in sys.argv:
         ids = sorted(x for x in sys.argv[sys.argv.index("--ids") + 1].split(",") if x)
     else:
@@ -75,7 +90,7 @@ def main():
     if not new:
         print("Нових немає, на перевірці:", len(ids))
         return
-    text = "Нових: **%s**. Усього на перевірці: %s.\n\n📱 Погодити з телефона: %s" % (robit(len(new)), robit(len(ids)), URL)
+    text = "@%s, нових: **%s**. Усього на перевірці: %s.\n\n🛡 Відкрити перевірку на учительському комп'ютері: %s" % (owner(), robit(len(new)), robit(len(ids)), URL)
     state = "<!-- gal-last:%s -->" % ids[-1]
     if cur:
         alarm_issue._req("POST", R + "/issues/%d/comments" % cur["number"], {"body": text})
@@ -86,9 +101,8 @@ def main():
             alarm_issue._req("GET", R + "/labels/" + urllib.request.quote(LABEL))
         except Exception:
             alarm_issue._req("POST", R + "/labels", {"name": LABEL, "color": "7048e8", "description": "Нові роботи учнів у галереї чекають на перевірку"})
-        owner = os.environ.get("GITHUB_REPOSITORY_OWNER") or os.environ["GITHUB_REPOSITORY"].split("/")[0]
         body = text + "\n\n_Нові роботи додаються коментарями сюди. Коли черга спорожніє, Issue закриється само (`tools/gal_notify.py`)._\n\n" + MARK + "\n" + state
-        alarm_issue._req("POST", R + "/issues", {"title": TITLE, "body": body, "labels": [LABEL], "assignees": [owner]})
+        alarm_issue._req("POST", R + "/issues", {"title": TITLE, "body": body, "labels": [LABEL], "assignees": [owner()]})
     print("Сповіщено:", len(new), "нових з", len(ids))
 
 

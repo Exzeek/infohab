@@ -56,7 +56,7 @@ const groundM = new THREE.Mesh(new THREE.PlaneGeometry(1600, 420), mat(0xe9edff,
 const decor = new THREE.Group(); game.add(decor);
 const puff = GR.particles(420); game.add(puff.mesh);
 const beam = new THREE.SpotLight(0xfff0c8, 0, 34, .5, .55, 1.1); game.add(beam, beam.target);
-const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: .09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.geometry.rotateZ(Math.PI / 2); cone.geometry.translate(-4.5, 0, 0); cone.geometry.rotateY(Math.PI); cone.geometry.translate(0, 0, 0); game.add(cone);
+const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: .06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.geometry.rotateZ(Math.PI / 2).translate(4.5, 0, 0); game.add(cone);
 // сніг
 const SN = 900, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SN * 3);
 for (let i = 0; i < SN; i++) { snowPos[i * 3] = Math.random() * 80 - 40; snowPos[i * 3 + 1] = Math.random() * 40 - 10; snowPos[i * 3 + 2] = Math.random() * 40 - 25 }
@@ -98,15 +98,15 @@ function loadTrack(def, bugs) {
   world.traverse((m) => { if (m.isMesh && m.geometry && !m.userData.keep) m.geometry.dispose() }); world.clear(); $("#labels").innerHTML = "";
   const B = build(def), cave = !!B.cave; BOT = B.bottom; fx = { arrows: [], zones: [], spin: [] };
   groundM.position.set(B.free ? (B.x0 + B.x1) / 2 : B.len / 2, BOT, 0); GR.scenery(decor, B, BOT, P.lite); decor.children.forEach((m) => m.userData.spin && fx.spin.push(m));
-  game.fog.far = B.free ? 210 : 170; decor.visible = groundM.visible = !cave;
+  game.fog.far = B.free ? 210 : 170; decor.visible = groundM.visible = snow.visible = !cave;
   sun.intensity = cave ? .75 : 2.1; sun.userData.hemi.intensity = cave ? .62 : 1; skyM.material.uniforms.dk.value = cave ? .7 : 0; beam.intensity = cave ? 90 : 0; cone.visible = cave;
   const sink = bugs.has("sink") ? pickSink(B) : -1;
   // меші
   const V2 = (a) => new THREE.Vector2(a[0], a[1]), D = DEPTH / 2;
-  const face = (k, c) => { const m = mat(k === "snow" ? "#dfe6ff" : c, { map: P.lite ? null : GR.surface(k), roughness: k === "ice" ? .16 : .82, metalness: k === "ice" ? .12 : .02, flatShading: false }); if (k === "ice") { m.emissive = new THREE.Color(c); m.emissiveIntensity = .1 } return m };
+  const face = (k, c) => { const m = mat(k === "snow" ? "#dfe6ff" : c, { map: P.lite ? null : GR.surface(k), roughness: k === "ice" ? .16 : .82, metalness: k === "ice" ? .12 : .02, flatShading: false }); if (k === "snow") { m.emissive = new THREE.Color("#8fa2e8"); m.emissiveIntensity = .22 } if (k === "ice") { m.emissive = new THREE.Color(c); m.emissiveIntensity = .1 } return m };
   B.pieces.forEach((p, i) => {
     const sh = new THREE.Shape(p.pts.map(V2)); (p.holes || []).forEach((h) => sh.holes.push(new THREE.Path(h.map(V2))));
-    const dep = p.lay ? 1.6 : DEPTH, z0 = p.lay ? (p.lay === 1 ? .82 : -.82) - dep / 2 : -D, k = B.free ? p.k : p.wall ? "rock" : p.block ? "ice" : "ice";
+    const dep = p.lay ? 1.6 : B.free && i ? DEPTH - .08 : DEPTH, z0 = p.lay ? (p.lay === 1 ? .82 : -.82) - dep / 2 : -dep / 2, k = B.free ? p.k : p.wall ? "rock" : p.block ? "ice" : "ice";
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: false }), B.free ? face(k, p.c) : mat(p.c, { map: P.lite ? null : GR.surface(k), roughness: .3 }));
     m.position.z = z0; m.castShadow = !cave; m.receiveShadow = true; world.add(m);
     if (!B.free) { if (p.top) { const c = new THREE.Mesh(GR.snowCap(dense(p.top), -D, D), snowMat()); c.receiveShadow = true; world.add(c) } return }
@@ -170,7 +170,7 @@ function backWall(p, seed) { // задня стіна печери, криста
 }
 function crystal(x, y, a, c, rnd) {
   const g = new THREE.Group(), m = mat(c, { emissive: c, emissiveIntensity: .75, roughness: .1, metalness: .1 }); for (let i = 0; i < 4; i++) { const h = .7 + rnd() * 1.3, q = new THREE.Mesh(new THREE.CylinderGeometry(.02, .15 + rnd() * .1, h, 6), m); q.rotation.z = (i - 1.5) * .42 + (rnd() - .5) * .2; q.position.set(-Math.sin(q.rotation.z) * h * .45, Math.cos(q.rotation.z) * h * .45, (rnd() - .5) * .3); g.add(q) }
-  g.position.set(x, y, -DEPTH / 2 + .35); g.rotation.z = a - Math.PI / 2; const gl = GR.glow(c, 6.5, .5); gl.position.y = .8; g.add(gl); world.add(g);
+  g.position.set(x, y, -DEPTH / 2 + .35); g.rotation.z = a - Math.PI / 2; const gl = GR.glow(c, 4.6, .34); gl.position.y = .7; g.add(gl); world.add(g);
 }
 function zones(B) { // зона перевернутої гравітації: рожеве світло й стрілки вгору
   (B.grav || []).forEach((z) => { const w = z[2] - z[0], h = z[3] - z[1], c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.strokeStyle = "#ffb3ea"; x.lineWidth = 9; x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(38, 78); x.lineTo(64, 50); x.lineTo(90, 78); x.stroke();
@@ -182,7 +182,13 @@ let arG = null;
 function arrows(B, wrong) {
   if (!B.arrows) return; const c = document.createElement("canvas"); c.width = 160; c.height = 96; const x = c.getContext("2d"); x.lineCap = x.lineJoin = "round"; [["#14102b", 26], ["#00f0ff", 15]].forEach(([s, w]) => { x.strokeStyle = s; x.lineWidth = w; [34, 74, 114].forEach((q) => { x.beginPath(); x.moveTo(q - 12, 20); x.lineTo(q + 14, 48); x.lineTo(q - 12, 76); x.stroke() }) });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; arG = arG || new THREE.PlaneGeometry(2.3, 1.38); fx.wrongA = -1; if (wrong) fx.wrongA = 1 + Math.floor(Math.random() * Math.min(4, B.arrows.length - 1));
-  B.arrows.forEach((a, i) => { const m = new THREE.Mesh(arG, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .9 })); m.userData.keep = 1; m.position.set(a.x, a.y + .5, -DEPTH / 2 + .12); m.rotation.z = a.a + (i === fx.wrongA ? Math.PI : 0); m.renderOrder = 2; world.add(m); fx.arrows.push(m) });
+  B.arrows.forEach((a, i) => { const m = new THREE.Mesh(arG, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .9 })); m.userData.keep = 1; m.position.set(a.x, a.y + .5, -DEPTH / 2 + .12); m.rotation.z = a.a + (i === fx.wrongA ? Math.PI : 0); m.renderOrder = 2; m.visible = false; world.add(m); fx.arrows.push(m) });
+}
+/* видно лише кілька найближчих стрілок попереду, щоб дорога туди й назад не плуталася */
+function arrowStep(cx, cy) {
+  const A = fx.arrows; if (!A.length) return; if (S.ar == null) S.ar = 0;
+  for (let i = Math.min(A.length - 1, S.ar + 5); i >= S.ar; i--) if (Math.hypot(A[i].position.x - cx, A[i].position.y - cy - .4) < 4.6) { S.ar = i + 1; break }
+  A.forEach((m, i) => m.visible = i >= S.ar && i < S.ar + 3);
 }
 function pickSink(B) {
   const c = B.pieces.map((p, i) => p.top && !p.wall && p.top[0][0] > B.len * .25 && p.top[0][0] < B.len * .8 && (p.top[p.top.length - 1][0] - p.top[0][0]) >= 5 ? i : -1).filter((i) => i >= 0);
@@ -194,7 +200,7 @@ const keys = { gas: 0, brake: 0, left: 0, right: 0 };
 let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
 function reset() {
-  S = newState(T.B, P.frame); RUN.fl = null;
+  S = newState(T.B, P.frame);
   T.shapeMeshes.forEach((m) => m.visible = true);
   hud(); $("#msg").hidden = true; $("#tip").hidden = false; camSnap = true; puff.clear();
   if (ghost) ghost.visible = false;
@@ -204,7 +210,6 @@ const isB = () => !!RUN && (RUN.mode === "bug" || RUN.mode === "fixed"); // те
 const EV = {
   crash: (t, p) => crash(t, p), fin: () => win(),
   early: () => flash(isB() ? "Спершу збери всі фігури!" : "Фініш закрито: спершу злови всіх багів 🐞"),
-  flag: () => { RUN.flagT = performance.now() },
   shape: (i) => {
     const first = S.got.filter(Boolean).length === 1; if (!(bug("keep") && first)) T.shapeMeshes[i].visible = false;
     const left = S.got.filter((g) => !g).length, s = T.B.shapes[i]; Music.sfx("catch");
@@ -220,7 +225,7 @@ function step() { fizStep(T, S, keys, bug, EV) }
 function doTurn() { if (fizTurn(S)) startMove() }
 function doVolt(k) { fizVolt(S, k) }
 function toFlag() { // після падіння — до останнього прапорця
-  const n = S && S.over && fromFlag(S); if (!n) return reset(); const c = [(n.pts[0].x + n.pts[1].x) / 2, (n.pts[0].y + n.pts[1].y) / 2, 0]; for (let i = 0; i < 90; i++) n.rec.push(...c);
+  const n = S && S.over && fromFlag(T, S, P.frame); if (!n) return reset(); const c = [(n.pts[0].x + n.pts[1].x) / 2, (n.pts[0].y + n.pts[1].y) / 2, 0]; for (let i = 0; i < 90; i++) n.rec.push(...c);
   S = n; T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); keysOff(); hud(); $("#msg").hidden = true; camSnap = true; puff.clear(); flash("⚑ Їдемо далі! +3 с");
 }
 
@@ -256,10 +261,10 @@ function win() {
     const m = P.maps[RUN.def.id] || (P.maps[RUN.def.id] = {}), md = medalOf(RUN.def, t), rec = m.best == null || t < m.best;
     if (rec) { m.best = +t.toFixed(2); saveGhost(RUN.def.id) }
     const before = golds(); m.medal = Math.max(m.medal || 0, md); save();
-    html += rec ? " — новий рекорд! 👻 Привид рекорду поїде з тобою наступного разу." : ` (рекорд ${fmt(m.best)})`;
+    html += rec ? " · 👻 новий рекорд!" : ` (рекорд ${fmt(m.best)})`;
     html += `<br>Медаль: <b>${MED[md]}</b>` + (md < 3 ? ` · золото до ${fmt(RUN.def.gold)}` : "");
     if (before < 3 && golds() >= 3) html += "<br>👑 Відкрито шолом «Корона»!";
-    const nx = RUN.mapIdx + 1 === N1 ? null : ALL[RUN.mapIdx + 1]; if (nx && !m.done) html += `<br>🔓 Відкрито трасу ${RUN.mapIdx + 2}: «${esc(nx.n)}»`;
+    const nx = RUN.mapIdx + 1 === N1 ? null : ALL[RUN.mapIdx + 1];
     m.done = 1; save(); RUN.next = nx ? RUN.mapIdx + 1 : null;
     if (RUN.mapIdx >= N1 && MAPS2.every((d) => P.maps[d.id] && P.maps[d.id].done)) giveItem("kubok", 2600);
     html += rewards(m);
@@ -380,13 +385,13 @@ function startRun(o) {
   $("#bugBar").hidden = RUN.mode !== "bug";
   $("#hSL").textContent = isB() ? "Фігури" : "Баги";
   const con = RUN.mode === "free" && RUN.mapIdx != null ? contracts(RUN.def, RUN.mapIdx)[(P.maps[RUN.def.id] || {}).con || 0] : null;
-  $("#tipD").innerHTML = (isB() ? "Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁" : "Не торкайся траси головою. Злови всіх багів 🐞, тоді відкриється фініш 🏁") + (T.B.free ? "<br>Їдь за блакитними стрілками. Упав? Почнеш від прапорця ⚑" : "") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
+  $("#tipD").innerHTML = (isB() ? "Не торкайся траси головою. Збери всі фігури, потім до фінішу 🏁" : "Не торкайся траси головою. Злови всіх багів 🐞, тоді відкриється фініш 🏁") + (T.B.free ? "<br>Їдь за блакитними стрілками. Упадеш, то почнеш біля останнього бага ⚑" : "") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "fixed" ? `✅ Виправлена версія · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
   go("game"); reset();
 }
 function startBug(i) {
   const G = GRADES[P.grade], def = ALL[i], gi = Object.keys(GRADES).indexOf(P.grade), lb = build(def).labels.some((l) => l.num != null);
-  const pool = BUGS.filter((b) => (b.g || 0) <= gi && (b.need === "label" ? lb : b.need === "old" ? !def.free : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
+  const pool = BUGS.filter((b) => (b.g || 0) <= gi && (b.need === "label" ? lb : b.need === "old" ? !def.free : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
   const sp = pool.findIndex((b) => b.hunt); if (sp > 0) pool.unshift(...pool.splice(sp, 1)); // один баг на заїзд треба шукати дослідом: трюком чи розворотом
   const on = pool.slice(0, G.bugs), off = pool.slice(G.bugs, G.bugs + G.extra), dec = DECOYS.slice().sort(() => Math.random() - .5).slice(0, G.decoys);
   const items = [...on.map((b) => ({ ...b, real: true })), ...off.map((b) => ({ ...b, real: false })), ...dec.map((b) => ({ ...b, decoy: true }))].sort(() => Math.random() - .5);
@@ -747,13 +752,13 @@ function frame(now) {
   gameRider.userData.update({ dt, lean: ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * (turned ? -1 : 1), push, air: S.air && S.run, gas: keys.gas, brake: keys.brake, v: sp });
   if (S.run && !S.over && !S.paused) wheelsFx(dt, r, f, vx, vy, sp, push); puff.step(dt, R.domElement.height / (2 * Math.tan(gcam.fov * Math.PI / 360)));
   if (cone.visible) { const d = S.dir, a = ang + (d < 0 ? Math.PI : 0), hx = cx + Math.cos(a) * 1.02 - Math.sin(ang) * 1.1, hy = cy + Math.sin(a) * 1.02 + Math.cos(ang) * 1.1; cone.position.set(hx, hy, S.z); cone.rotation.z = a - .08 * d; beam.position.set(hx, hy, S.z + .6); beam.target.position.set(hx + Math.cos(a) * 9, hy + Math.sin(a) * 9 - .8, -.6) }
-  skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => z.t.offset.y -= dt * .5); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));
+  skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => z.t.offset.y -= dt * .5); arrowStep(cx, cy + 1); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));
   if (ghost && ghostData && S.run) { const i = Math.min(Math.floor(S.t * 30), ghostData.length / 3 - 1) * 3; ghost.position.set(ghostData[i], ghostData[i + 1], -.9); ghost.rotation.z = ghostData[i + 2]; ghost.userData.update({ dt, v: 10 }) }
   S.hist.unshift([r.x, r.y]); S.hist.length = Math.min(S.hist.length, 40);
   trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], S.z - .05); m.visible = S.run && P.trail !== "iskry"; if (P.trail === "veselka" && !bug("trail")) m.material.color.setHSL((now / 1400 + i * .09) % 1, .9, .6) });
   T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } m.position.y = T.B.shapes[i].y + Math.sin(now / 400 + i) * .15 });
   moveSnow(dt, cx, cy, bug("snow"));
-  const portrait = gcam.aspect < 1, dz = (portrait ? 30 : 21) + (T.B.free ? 3 : 0);
+  const portrait = gcam.aspect < 1, dz = (portrait ? 30 : 21) + (T.B.free ? 1.5 : 0);
   v3.set(cx + S.cam, cy + (portrait ? 6 : 4.5), dz);
   if (camSnap) { gcam.position.copy(v3); camSnap = false }
   else if (bug("cam")) { gcam.position.lerp(v3, Math.min(1, dt * .7)); gcam.position.x += (Math.random() - .5) * .25 }

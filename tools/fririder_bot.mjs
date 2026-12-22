@@ -48,11 +48,16 @@ function expand(T, rt, nodes, n) {
   }
   return out;
 }
-const pick = (L, w) => { L.sort((a, b) => b.v - a.v); const seen = new Set(), o = []; for (const x of L) { const k = key(x.S); if (seen.has(k)) continue; seen.add(k); o.push(x); if (o.length >= w) break } return o };
+const pick = (L, w) => { // 65 % найкращих + решта з різних місць маршруту: якщо лідери впадуть, є запасні
+  L.sort((a, b) => b.v - a.v); const seen = new Set(), o = [], rest = [], bin = {}; for (const x of L) { const k = key(x.S); if (seen.has(k)) continue; seen.add(k); if (o.length < w * .65) o.push(x); else { const q = x.pi + "/" + x.S.dir; if ((bin[q] = (bin[q] || 0) + 1) <= 3) rest.push(x) } }
+  return o.concat(rest.slice(0, w - o.length));
+};
+/* чи можна прожити ще 0,6 с хоч якоюсь простою дією */
+function alive(T, N) { for (const m of [N.a, 9, 5, 0, 8, 4]) { const S = cloneState(N.S), ev = mkEv(S); apply(T, S, m & 15, 144, N.a, ev); if (S.over !== "crash") return true } return false }
 export function solve(T, frame, w, n = 40, maxT = 170) {
   const rt = route(T.B); rt.B = T.B; const S = newState(T.B, frame); let beam = [{ S, a: 0, pi: 0, v: 0, p: null, m: 0 }], best = beam[0], stall = 0;
   for (let t = 0; t < maxT / (n * DT); t++) {
-    const L = pick(expand(T, rt, beam, n), w); if (!L.length) return { ok: false, best, rt };
+    const C = pick(expand(T, rt, beam, n), Math.round(w * 1.5)); for (const x of C) if (!x.S.over && !alive(T, x)) x.v -= 9; const L = pick(C, w); if (!L.length) return { ok: false, best, rt };
     if (L[0].S.over === "win") return { ok: true, best: L[0], rt };
     if (L[0].pi > best.pi || L[0].S.got.filter(Boolean).length > best.S.got.filter(Boolean).length) { best = L[0]; stall = 0 } else if (++stall > 9 / (n * DT)) return { ok: false, best, rt }; beam = L;
   }
@@ -62,10 +67,10 @@ export const path2 = (N, n = 40) => { const o = []; for (; N && N.p; N = N.p) o.
 export function replay(T, frame, acts, each) { const S = newState(T.B, frame), ev = mkEv(S); let prev = 0; for (const [m, n] of acts) { for (let i = 0; i < n && !S.over; i += 8) { apply(T, S, i ? m & 15 : m, Math.min(8, n - i), i ? m : prev, ev); each && each(S) } prev = m & 15; if (S.over) break } return S }
 function child(T, frame, seed) { // «дитина»: дивиться на 1,2 с уперед, діє із затримкою
   let x = seed * 7919 + 13; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
-  const rt = route(T.B); rt.B = T.B; rt.far = 40; let S = newState(T.B, frame), ev = mkEv(S), pi = 0, cur = 0, cpi = 0; const falls = []; let hi = 0, hiT = 0;
-  while (S.over !== "win" && S.t < 110) {
-    if (S.over) { falls.push([S.pts[2].x | 0, S.pts[2].y | 0]); if (falls.length > 14) break; const n = fromFlag(S); S = n || newState(T.B, frame); ev = mkEv(S); cur = 0; pi = n ? cpi : 0 }
-    if (S.cp && S.cp !== S._c) { S._c = S.cp; cpi = pi }
+  const rt = route(T.B); rt.B = T.B; rt.far = 40; let S = newState(T.B, frame), ev = mkEv(S), pi = 0, cur = 0, cpi = 0; const falls = []; let hi = 0, hiT = 0, lastC = null;
+  while (S.over !== "win" && S.t < 90) {
+    if (S.over) { falls.push([S.pts[2].x | 0, S.pts[2].y | 0]); if (falls.length > 14) break; const n = fromFlag(T, S, frame); S = n || newState(T.B, frame); ev = mkEv(S); cur = 0; pi = n ? cpi : 0 }
+    if (S.cp && S.cp !== lastC) { lastC = S.cp; cpi = pi }
     if (pi > hi || S.t < hiT) { hi = pi; hiT = S.t } else if (S.t - hiT > 5) { hiT = S.t - 2; for (const m of [17, 1, 1, 1, 17, 1, 1].slice(0, 4 + rnd() * 3)) { apply(T, S, m, 72, cur, ev); cur = m & 15; if (S.over) break } continue } // застряг: від'їхати й розігнатися
     let beam = [{ S: cloneState(S), a: cur, pi, v: 0, p: null, m: 0 }], last = beam;
     for (let d = 0; d < 5; d++) { const L = pick(expand(T, rt, beam, 60), 7); if (!L.length) break; last = beam = L; if (L[0].S.over) break }
@@ -81,9 +86,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const B = build(m), T = { B, ...coll(B) }, t0 = Date.now();
     if (opt.povtor) { const a = rd()[m.id], S = a ? replay(T, a.f, a.a) : null, ok = S && S.over === "win"; if (!ok) bad++; console.log(ok ? "✅" : "❌", m.id, m.n, ok ? S.t.toFixed(1) + " с" : a ? S.why || "не доїхав" : "немає запису"); continue }
 if (opt.dity) { const N = +opt.dity, r = []; for (let i = 1; i <= N; i++) r.push(child(T, fr, i)); const w = r.filter((x) => x.S.over === "win"), ts = w.map((x) => x.S.t).sort((a, b) => a - b), fl = r.map((x) => x.falls.length), c = {}; r.forEach((x) => x.falls.forEach(([a, b]) => { const k = (Math.round(a / 6) * 6) + "," + (Math.round(b / 6) * 6); c[k] = (c[k] || 0) + 1 })); console.log(`${m.id} ${m.n}: доїхали ${w.length}/${N}, медіана ${(ts[ts.length >> 1] || 0).toFixed(1)} с, падінь у середньому ${(fl.reduce((a, b) => a + b, 0) / N).toFixed(1)}: ` + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `(${k})×${v}`).join(" ") + (w.length < N ? " застрягли: " + r.filter((x) => x.S.over !== "win").map((x) => `(${x.S.pts[0].x | 0},${x.S.pts[0].y | 0})`).join(" ") : "") + `  [${((Date.now() - t0) / 1000).toFixed(0)} с]`); continue }
-    const q = solve(T, fr, +(opt.shyryna || 90)), S = q.best.S, a = path2(q.best); if (!q.ok) bad++;
+    const nn = +(opt.krok || 40), q = solve(T, fr, +(opt.shyryna || 90), nn), S = q.best.S, a = path2(q.best, nn); if (!q.ok) bad++;
     console.log(q.ok ? "✅" : "❌", m.id, m.n, q.ok ? S.t.toFixed(1) + " с" : `зупинка в (${S.pts[0].x.toFixed(1)}, ${S.pts[0].y.toFixed(1)}), точка ${q.best.pi}/${q.rt.R.length}, багів ${S.got.filter(Boolean).length}/${S.got.length} [${S.got.map((g, i) => g ? "" : i).filter((s) => s !== "").join()}]`, `${((Date.now() - t0) / 1000).toFixed(0)} с роботи`);
-    if (q.ok) { const o = rd(); o[m.id] = { f: fr, t: +S.t.toFixed(2), a }; fs.writeFileSync(OUT, "{\n" + Object.keys(o).sort((x, y) => x.slice(1) - y.slice(1)).map((k) => `"${k}":${JSON.stringify(o[k])}`).join(",\n") + "\n}\n") } else opt.slid && fs.writeFileSync(opt.slid, JSON.stringify(a));
+    if (q.ok && !opt.sukho) { const o = rd(); o[m.id] = { f: fr, t: +S.t.toFixed(2), a }; fs.writeFileSync(OUT, "{\n" + Object.keys(o).sort((x, y) => x.slice(1) - y.slice(1)).map((k) => `"${k}":${JSON.stringify(o[k])}`).join(",\n") + "\n}\n") } else if (!q.ok) opt.slid && fs.writeFileSync(opt.slid, JSON.stringify(a));
   }
   process.exit(bad ? 1 : 0);
 }

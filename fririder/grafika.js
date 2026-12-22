@@ -18,7 +18,7 @@ export function surface(kind) { // множиться на колір матер
       x.strokeStyle = "#7d78a8"; x.lineWidth = 2.5; x.globalAlpha = .5; for (let i = 0; i < 16; i++) { let a = 40 + R() * 430, b = 40 + R() * 430; x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 4; k++) { a += (R() - .5) * 60; b += (R() - .3) * 40; x.lineTo(a, b) } x.stroke() } x.globalAlpha = 1;
       speck(x, w, h, 500, ["#9a95c2", "#ffffff", "#8f8ab8"], .5, 2.6);
     } else if (kind === "ice") {
-      const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#cfe6f7"); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = "#e6f1fa"; x.fillRect(0, 0, w, h);
       x.strokeStyle = "#ffffff"; for (let i = 0; i < 26; i++) { x.globalAlpha = .35 + R() * .5; x.lineWidth = 1 + R() * 5; const a = R() * w, b = R() * h; x.beginPath(); x.moveTo(a, b); x.lineTo(a + 60 + R() * 120, b - 60 - R() * 120); x.stroke() }
       x.strokeStyle = "#8fbfdf"; for (let i = 0; i < 12; i++) { x.globalAlpha = .4; x.lineWidth = 2; let a = R() * w, b = R() * h; x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 5; k++) { a += (R() - .5) * 90; b += (R() - .5) * 90; x.lineTo(a, b) } x.stroke() } x.globalAlpha = 1; speck(x, w, h, 90, ["#ffffff"], .8, 4);
     } else if (kind === "wood") {
@@ -121,7 +121,7 @@ export function makeRider(p, o = {}) {
       else if (H === "drakon") { const sp = M(0xff5d5d, { roughness: .4 }); for (let i = 0; i < 5; i++) { const a = .5 + i * .52, q = hp(geo("spike" + i, () => new THREE.ConeGeometry(.075 - i * .006, .24, 4)), sp, Math.cos(a) * .36, Math.sin(a) * .34); q.rotation.z = a - Math.PI / 2 } for (const z of [-.2, .2]) { const q = hp(geo("horn", () => new THREE.ConeGeometry(.055, .3, 7)), white, -.1, .28, z); q.rotation.z = .9; q.rotation.x = z } }
       else peak() }
   }
-  if (!o.noHelmet) { const vz = hp(geo("visor", () => { const s = new THREE.SphereGeometry(.292, 20, 8, -.95, 1.9, 1.15, .66); s.rotateY(0); s.scale(1.14, 1.05, 1.02); return s }), M(0x12203f, { metalness: .9, roughness: .06, emissive: 0x2a7bff, emissiveIntensity: .35, side: 2 }));  }
+  if (!o.noHelmet) { const vz = hp(geo("visor", () => { const s = new THREE.SphereGeometry(.292, 20, 8, Math.PI - .95, 1.9, 1.15, .66); s.scale(1.14, 1.05, 1.02); return s }), M(0x12203f, { metalness: .9, roughness: .06, emissive: 0x2a7bff, emissiveIntensity: .35, side: 2 }));  }
   /* плащ або шарф: ланцюжок, що летить за вершником */
   let cloth = null;
   if (p.cape) { const N = 7, cg = new THREE.BufferGeometry(), arr = new Float32Array((N + 1) * 2 * 3), idx = []; for (let i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); cg.setAttribute("position", new THREE.BufferAttribute(arr, 3)); cg.setIndex(idx); cg.computeVertexNormals(); const cm = new THREE.Mesh(cg, M(p.cCape, { side: 2, roughness: .8 })); cm.frustumCulled = false; R.add(cm); cloth = { N, arr, cg } }
@@ -158,7 +158,7 @@ export function particles(max) {
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 600 } }, vertexShader: "attribute vec3 col;attribute float siz,alp;varying vec3 c;varying float a;uniform float k;void main(){c=col;a=alp;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=siz*k/-p.z;gl_Position=projectionMatrix*p;}", fragmentShader: "varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,a*smoothstep(1.,.35,d));}" })); m.frustumCulled = false; m.renderOrder = 3;
   return {
     mesh: m,
-    emit(x, y, z, vx, vy, vz, life, size, hex, grav = 9) { const i = n = (n + 1) % max; P[i] = { x, y, z, vx, vy, vz, l: life, L: life, s: size, g: grav }; c.set(hex); col.set([c.r, c.g, c.b], i * 3) },
+    emit(x, y, z, vx, vy, vz, life, size, hex, grav = 9) { const i = n = (n + 1) % max; P[i] = { x, y, z, vx, vy, vz, l: life, L: life, s: size, g: grav }; c.set(hex).convertLinearToSRGB(); col.set([c.r, c.g, c.b], i * 3) },
     step(dt, h) { m.material.uniforms.k.value = h; for (let i = 0; i < max; i++) { const p = P[i]; if (p.l <= 0) { alp[i] = 0; continue } p.l -= dt; p.vy -= p.g * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; pos.set([p.x, p.y, p.z], i * 3); const u = Math.max(0, p.l / p.L); alp[i] = Math.min(1, u * 1.6); siz[i] = p.s * (1.5 - u * .5) } for (const k of ["position", "col", "siz", "alp"]) g.attributes[k].needsUpdate = true },
     clear() { P.forEach((p) => p.l = 0) },
   };
@@ -171,7 +171,7 @@ export function sky() {
 float n1(float x){return fract(sin(x*127.1)*43758.5453);}float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(n1(i),n1(i+1.),f);}
 void main(){vec3 d=normalize(p);float h=d.y;vec3 c=mix(vec3(1.,.72,.78),vec3(.42,.36,.78),smoothstep(-.06,.16,h));c=mix(c,vec3(.07,.09,.33),smoothstep(.1,.55,h));
 float s=fract(sin(dot(floor(d.xy*260.),vec2(12.9898,78.233)))*43758.5453);c+=step(.9965,s)*smoothstep(.16,.45,h)*(.6+.4*sin(t*3.+s*900.));
-float x=d.x*7.;float w=ns(x+t*.05)*.16+ns(x*2.7-t*.07)*.05;float b=h-.2-w;float a=smoothstep(0.,.03,b)*exp(-b*7.5)*(.35+.65*ns(x*9.+t*.35));c+=mix(vec3(.1,.95,.62),vec3(.62,.3,1.),smoothstep(0.,.26,b))*a*.85;
+float x=d.x*7.;float w=ns(x+t*.05)*.16+ns(x*2.7-t*.07)*.05;float b=h-.2-w;float q0=ns(x*8.+t*.3);float a=smoothstep(0.,.04,b)*exp(-b*8.)*(.1+.9*q0*q0);c+=mix(vec3(.1,.95,.62),vec3(.62,.3,1.),smoothstep(0.,.26,b))*a*.6;
 vec2 q=d.xy-vec2(-.36,.42);float r=length(q);c+=vec3(1.,.95,.8)*(smoothstep(.052,.046,r)*(.9-.25*ns(d.x*90.)*ns(d.y*70.))+.18*exp(-r*9.));
 gl_FragColor=vec4(mix(c,c*.35,dk),1.);}` }));
   m.renderOrder = -10; return m;
@@ -187,8 +187,8 @@ function houseGeo() { return HOUSE || (HOUSE = merge([[new THREE.BoxGeometry(6, 
 function ridge(x0, x1, base, hgt, stepx, seed, top, bot, snowy) { // силует хребта зі сніговими шапками
   const R = rng(seed), pos = [], col = [], a = new THREE.Color(top), b = new THREE.Color(bot), w = new THREE.Color("#ffffff"), P = []; let y = hgt * .5;
   for (let x = x0; x <= x1; x += stepx * (.6 + R() * .8)) { y = hgt * (.35 + .65 * Math.abs(Math.sin(x * .021 + seed)) * (.55 + R() * .45)); P.push([x, y]) }
-  const tri = (p, q, r, c1, c2, c3) => { pos.push(p[0], base + p[1], 0, q[0], base + q[1], 0, r[0], base + r[1], 0); for (const c of [c1, c2, c3]) col.push(c.r, c.g, c.b) };
-  for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], k = i % 2 ? .9 : 1.08, A = a.clone().multiplyScalar(k), B = b.clone().multiplyScalar(k); tri([p[0], -30], [q[0], -30], q, B, B, A); tri([p[0], -30], q, p, B, A, A); if (snowy) { const u = .3, sh = w.clone().multiplyScalar(i % 2 ? .78 : 1); if (q[1] > hgt * .5) { const l = [q[0] + (p[0] - q[0]) * .55, q[1] + (Math.min(p[1], q[1]) - q[1]) * .55 - hgt * u * .3], m = [q[0], q[1] - hgt * u * .55]; tri(l, m, q, sh, sh, sh); if (P[i + 1]) { const z = P[i + 1], n = [q[0] + (z[0] - q[0]) * .5, q[1] + (Math.min(z[1], q[1]) - q[1]) * .5 - hgt * u * .28]; const s2 = w.clone().multiplyScalar(.86); tri(m, n, q, s2, s2, s2) } } } }
+  const tri = (p, q, r, c1, c2, c3, z = 0) => { pos.push(p[0], base + p[1], z, q[0], base + q[1], z, r[0], base + r[1], z); for (const c of [c1, c2, c3]) col.push(c.r, c.g, c.b) };
+  for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], k = i % 2 ? .95 : 1.05, A = a.clone().multiplyScalar(k), B = b.clone().multiplyScalar(k); tri([p[0], -30], [q[0], -30], q, B, B, A); tri([p[0], -30], q, p, B, A, A); if (snowy) { const u = .3, sh = w.clone().multiplyScalar(i % 2 ? .78 : 1); if (q[1] > hgt * .5) { const l = [q[0] + (p[0] - q[0]) * .55, q[1] + (Math.min(p[1], q[1]) - q[1]) * .55 - hgt * u * .3], m = [q[0], q[1] - hgt * u * .55]; tri(l, m, q, sh, sh, sh, .8); if (P[i + 1]) { const z = P[i + 1], n = [q[0] + (z[0] - q[0]) * .5, q[1] + (Math.min(z[1], q[1]) - q[1]) * .5 - hgt * u * .28]; const s2 = w.clone().multiplyScalar(.86); tri(m, n, q, s2, s2, s2, .8) } } } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: 2, fog: false }));
 }
 export function scenery(grp, B, bot, lite) {

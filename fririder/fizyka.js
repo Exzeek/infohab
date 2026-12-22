@@ -55,7 +55,7 @@ export function newState(B, frame) {
       { x: st.x + .35, y: st.y + 2.6, px: st.x + .35, py: st.y + 2.6 }],
     got: B.shapes.map(() => false), hist: [],
     dir: 1, ry: 0, cam: 4, slope: 0, turn: null, volt: 0, pa: 0, spinA: 0, airT: 0, wh: 0, whShown: false,
-    lp: (B.loops || []).map(() => 0), lpR: (B.loops || []).map(() => false), g: 1, lay: 1,
+    lp: (B.loops || []).map(() => 0), lpR: (B.loops || []).map(() => false), g: 1, lay: 1, gr: 0, gf: 0,
     tp: 0, combo: 0, lastT: -9, land: null, cT: 0, cShown: false, st: { flip: 0, maxFlip: 0, wheel: 0, fly: 0, clean: 0, loop: 0, ceil: 0, combo: 0 },
   };
   S.L = [dist(S.pts[0], S.pts[1]), dist(S.pts[0], S.pts[2]), dist(S.pts[1], S.pts[2])];
@@ -109,9 +109,9 @@ export function step(T, S, keys, bug, ev) {
     con(r, f, S.L[0]); con(r, h, S.L[1]); con(f, h, S.L[2]);
     tr = collideWheel(T, S, r, F.grip) || tr; tf = collideWheel(T, S, f, F.grip) || tf;
   }
-  const wasAir = S.air; S.air = !(tr || tf); S.tr = tr; S.tf = tf;
+  const wasAir = S.air; S.air = !(tr || tf); S.tr = tr; S.tf = tf; S.gr = tr ? 0 : S.gr + DT; S.gf = tf ? 0 : S.gf + DT; const onR = S.gr < .09, onF = S.gf < .09; // дотик мерехтить, тому пам'ятаємо його 0,09 с
   if (!S.air) { const w = tr && tf ? null : tr ? r : f; S.slope = w ? Math.atan2(-w.nx, w.ny) : ang }
-  tricks(S, wasAir, dir > 0 ? tr : tf, dir > 0 ? tf : tr, om, ang, ev, tr ? r : f);
+  tricks(S, wasAir, dir > 0 ? onR : onF, dir > 0 ? onF : onR, om, ang, ev, tr ? r : f);
   for (const s of T.near(h.x, h.y)) { if (s.length > 4 && off(S, s)) continue; const [qx, qy] = closest(h.x, h.y, s); if ((h.x - qx) ** 2 + (h.y - qy) ** 2 < HR * HR) return ev.crash("Вершник торкнувся траси головою.", h) }
   const kill = B.kill != null ? B.kill : B.minY - 5;
   if (h.y < kill || r.y < kill) return ev.crash("Падіння в яму! Спробуй розігнатися сильніше.", r);
@@ -119,10 +119,7 @@ export function step(T, S, keys, bug, ev) {
   const ws = bug("wheel") ? -1 : 1; for (const w of [r, f]) w.a -= ws * w.s * DT / WR;
   S.t += DT; if (!(bug("timer") && S.air)) S.shown += DT;
   if (++S.steps % 8 === 0) S.rec.push(+cx.toFixed(2), +((r.y + f.y) / 2).toFixed(2), +Math.atan2(f.y - r.y, f.x - r.x).toFixed(3));
-  if (B.free) { // прапорець: після спійманого бага запам'ятовуємо перше спокійне місце на двох колесах
-    if (S.cpW && tr && tf && S.g > 0 && Math.abs(ang) < .45 && Math.abs(om) < 1.5 && !S.turn) { if ((S.cpT += DT) > .15) { S.cpW = false; S.cp = cloneState({ ...S, cp: null }); ev.flag && ev.flag() } } else S.cpT = 0;
-  }
-  const sh = B.shapes; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { const s = sh[i]; if (S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; S.cpW = true; ev.shape(i) } }
+  const sh = B.shapes; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { const s = sh[i]; if (S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; if (B.free) S.cp = { i, dir: S.dir, lay: S.lay, lp: S.lp.slice(), lpR: S.lpR.slice(), ar: S.ar }; ev.shape(i) } }
   if (Math.abs(cx - B.fin.x) < 1.2 && (!B.free || (B.fin.inv ? cy < B.fin.y + .5 && cy > B.fin.y - 5 : cy > B.fin.y - .5 && cy < B.fin.y + 5))) {
     if (S.got.every(Boolean) || bug("gate")) return ev.fin();
     if (!S.warned) { S.warned = true; ev.early() }
@@ -172,11 +169,22 @@ function collideWheel(T, S, w, grip) {
   }
   return hit;
 }
-/* Після падіння: стати біля останнього прапорця. Час іде далі, +3 с */
-export function fromFlag(S) {
-  const c = S.cp; if (!c) return null; const n = cloneState(c), [r, f, h] = n.pts;
-  for (const p of n.pts) { p.px = p.x; p.py = p.y; if (p.s != null) p.s = 0 }
-  return Object.assign(n, { t: S.t + 3, shown: S.shown + 3, rec: S.rec, steps: S.steps, falls: (S.falls || 0) + 1, cp: c, cpW: false, run: false, over: false, air: false, airT: 0, spinA: 0, land: null, volt: 0, turn: null, combo: 0, lastT: -9, wh: 0, whShown: false, rev: false, ry: S.ry, cam: S.cam, F: S.F, tp: S.tp * .5 | 0, st: { ...n.st } });
+/* Після падіння: стати біля останнього спійманого бага. Шукаємо поруч на маршруті місце, де ровер рівно стоїть.
+   Спіймані баги лишаються, час іде далі, +3 с. */
+export function fromFlag(T, S, frame) {
+  const c = S.cp, B = T.B; if (!c || !B.rt) return null; const b = B.shapes[c.i], R = []; let j = 0, bd = 1e9;
+  for (let i = 1; i < B.rt.length; i++) { const p = B.rt[i - 1], q = B.rt[i], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n, d = Math.hypot(x - b.x, y - b.y); if (d < bd) { bd = d; j = R.length } R.push([x, y]) } }
+  const ev = { crash() { n.over = true }, fin() { }, shape() { }, early() { }, trick() { } }, K = { gas: 0, brake: 0, left: 0, right: 0 }; let n = null;
+  for (let q = 0; q <= 60; q++) {
+    const i = j + (q % 3 === 2 ? 1 : -1) * Math.ceil(q * 2 / 3) * (q ? 1 : 0); if (q < 60 && (i < 0 || i >= R.length)) continue; const [x, y] = q < 60 ? R[i] : [B.start.x, B.start.y + 1]; // останній варіант — старт
+    n = newState({ ...B, start: { x, y: y - .5 } }, frame); n.got = S.got.slice(); n.lay = c.lay; n.lp = c.lp.slice(); n.lpR = c.lpR.slice(); let up = 0;
+    for (let k = 0; k < 420 && !n.over; k++) { step(T, n, K, () => false, ev); n.pts.forEach((p) => { p.px += (p.x - p.px) * .06; if (p.s) p.s *= .9 }); up = Math.max(up, Math.abs(n.pts[0].x + n.pts[1].x - 2 * x) / 2) }
+    const [w, f] = n.pts, a = Math.atan2(f.y - w.y, f.x - w.x); if (n.over || n.g < 0 || Math.abs(a) > .45 || n.gr > .1 || n.gf > .1 || up > 3 || Math.hypot(w.x - w.px, w.y - w.py) / DT > .8) continue;
+    for (const p of n.pts) { p.px = p.x; p.py = p.y; if (p.s != null) p.s = 0 }
+    if (c.dir < 0) { const t = n.L[1]; n.dir = -1; const h = n.pts[2], m = (w.x + f.x) / 2, my = (w.y + f.y) / 2, ux = Math.cos(a), uy = Math.sin(a), d = (h.x - m) * ux + (h.y - my) * uy; h.x -= 2 * d * ux; h.y -= 2 * d * uy; h.px = h.x; h.py = h.y; n.L[1] = n.L[2]; n.L[2] = t }
+    return Object.assign(n, { t: S.t + 3, shown: S.shown + 3, rec: S.rec, steps: S.steps, falls: (S.falls || 0) + 1, cp: c, ar: c.ar, run: false, over: false, volt: 0, airT: 0, spinA: 0, ry: c.dir < 0 ? Math.PI : 0, cam: 4 * c.dir, tp: S.tp >> 1, st: { ...S.st }, lastT: -9 });
+  }
+  return null;
 }
 /* Копія стану для перевірки трас наперед */
 export function cloneState(S) { return { ...S, pts: S.pts.map((p) => ({ ...p })), got: S.got.slice(), lp: S.lp.slice(), lpR: S.lpR.slice(), L: S.L.slice(), turn: S.turn && { ...S.turn }, land: S.land && { ...S.land }, st: { ...S.st }, rec: [], hist: [] } }

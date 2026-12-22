@@ -1,0 +1,28 @@
+name: Фрірайдер знімки (тимчасово)
+on:
+  push:
+    branches: ["claude/fririder-trasy"]
+jobs:
+  z:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: |
+          git fetch --depth 1 origin main && git worktree add ../old FETCH_HEAD
+          (python -m http.server 8765 >/dev/null 2>&1 &) ; (cd ../old && python -m http.server 8766 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p out && python tools/fririder_znimky.py out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: znimky
+          path: out/
+          retention-days: 5

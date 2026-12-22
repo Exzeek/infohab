@@ -97,7 +97,8 @@ header.top::-webkit-scrollbar{display:none}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
 .shades{display:flex;gap:5px;padding:8px 10px 0}
 .shades .sw{flex:1;border-radius:8px;aspect-ratio:auto;height:30px}
-.cur{display:flex;align-items:center;gap:8px;padding:8px 10px 0;font:700 14px var(--f-body);color:var(--muted)}
+.cur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px 0;font:700 14px var(--f-body);color:var(--muted)}
+.cur .b,.cur label{flex:none;white-space:nowrap}
 .cur .now{width:40px;height:40px;border-radius:12px;border:2px solid #0003;flex:none}
 .cur label{display:flex;align-items:center;gap:6px;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:4px 8px;min-height:44px;color:var(--ink);font-weight:800}
 .cur input[type=color]{width:34px;height:30px;border:0;padding:0;background:none;cursor:pointer}

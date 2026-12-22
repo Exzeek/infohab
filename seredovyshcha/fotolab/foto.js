@@ -1,5 +1,5 @@
 /* ФотоЛаб — urokinfo.com.ua: 3D-фотостудія, пікселі, глибина кольору, розмір файлу, піксель-арт. Three.js (MIT). */
-import * as THREE from "three";
+import * as THREE from "../../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import {build,mat,mesh,G} from "./subjects.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),W=1280,H=720,TAU=Math.PI*2;

@@ -1,5 +1,5 @@
 /* РобоАрена 3D — urokinfo.com.ua. Три фази: майстерня → 10 рішень «ЯКЩО—ТО» → 3D-бій до 8 роботів. Three.js (MIT). */
-import * as THREE from "three";
+import * as THREE from "../../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;

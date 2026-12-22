@@ -47,6 +47,7 @@ window.__ihNav=function(){return !!document.querySelector('header.un,script[src^
  document.head.appendChild(st);
  /* куди «назад»: клас із крихт уроку, інакше середовища чи головна */
  var back=null;[].some.call(document.querySelectorAll('a[href]'),function(a){var m=(a.getAttribute("href")||"").match(/^\/(\d+)-klas\/$/);if(m){back=["/"+m[1]+"-klas/","‹ "+m[1]+" клас"];return true}if(/^\/10-11-klas\/$/.test(a.getAttribute("href"))){back=["/10-11-klas/","‹ 10–11 клас"];return true}});
+ if(back)try{sessionStorage.setItem("ui-cls",(back[0].match(/\d+/)||[""])[0])}catch(e){}
  if(!back&&/^\/seredovyshcha\//.test(p))back=["/seredovyshcha/","‹ Середовища"];
  var b=document.createElement("div");b.id="uBar";b.innerHTML='<div><span class="sp"></span><form role="search" aria-label="Перейти за кодом"><input inputmode="numeric" enterkeyhint="go" maxlength="5" placeholder="код" aria-label="Код уроку чи гри"><button type="submit" aria-label="Перейти">→</button><span class="m" role="status"></span></form></div>';
  var row=b.firstChild;row.insertBefore(logo(),row.firstChild);
@@ -86,7 +87,8 @@ window.__ihNav=function(){return !!document.querySelector('header.un,script[src^
   (document.body||document.documentElement).appendChild(a)}
  else{a.style.cssText="position:fixed;left:0;top:calc(40% - 44px);z-index:9998;display:flex;align-items:center;justify-content:center;width:32px;height:38px;border-radius:0 12px 12px 0;border:1px solid #0002;background:#ffffffd9;color:#1b1e28;font:700 18px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0002;opacity:.75";a.onmouseenter=function(){a.style.opacity=1};a.onmouseleave=function(){a.style.opacity=.75};if(!document.getElementById("uFs"))a.style.top="40%";(document.body||document.documentElement).appendChild(a)}
  var st=document.createElement("style");st.textContent="@media print{#uHome{display:none!important}}html.kbd-open #uHome{visibility:hidden}";document.head.appendChild(st)};
- document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f()})();
+ var fr=function(){f();document.documentElement.classList.remove("ub-w")};/* .ub-w — місце під смужку, tools/bar_space.py */
+ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",fr):fr()})();
 
 /* Екранна клавіатура на телефоні: тримаємо поле вводу видимим, ховаємо зайві панелі (клас html.kbd-open, змінна --kb) */
 (function(){var vv=window.visualViewport;if(!vv||window.__kbdv)return;window.__kbdv=1;var R=document.documentElement,last=0;
@@ -159,11 +161,23 @@ var st=document.createElement("style");st.id="uA11y";st.textContent=
 "@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}}html[data-theme=dark] :is("+B+",nav.tabs button[aria-selected=true]){color:#12141b}";
 (document.head||document.documentElement).appendChild(st)})();
 
-/* Плаваюча «📤 Надіслати вчителю» (#jFab) не перекриває форму надсилання: ховаємо її, поки #sendbox на екрані */
-/* і не закриває плитки «Мій результат» (.stats): поки на екрані будь-що з них, кнопки не видно */
-(function(){function go(){var f=document.getElementById("jFab"),s=document.getElementById("sendbox");if(!f||!s||!("IntersectionObserver" in window))return;
-var on=new Set(),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)on.add(e.target);else on.delete(e.target)});var h=on.size>0;f.style.visibility=h?"hidden":"";f.setAttribute("aria-hidden",h?"true":"false")});
-io.observe(s);document.querySelectorAll(".stats").forEach(function(x){io.observe(x)})}
+/* Плаваюча «📤 Надіслати вчителю» (#jFab): з'являється після першої відповіді (або на вкладці «Результат») і ніколи не лежить
+   поверх кнопок, полів і варіантів відповіді: якщо під нею є щось, що можна натиснути, ховається, після прокрутки повертається.
+   Також схована, поки на екрані форма #sendbox або плитки «Мій результат» (.stats). */
+(function(){function go(){var f=document.getElementById("jFab");if(!f)return;
+var s=document.getElementById("sendbox"),on=new Set(),began=false,q=0;
+var HIT="button,a[href],input,select,textarea,summary,label,[role=button],[onclick],[draggable=true],.opt,.chip,.flash>*";
+function hud(){/* лічильники уроку: «Вправи: 1/10», «XP 20» */return[].some.call(document.querySelectorAll("#hudEx,#hudM,#hudXp,#hudStar"),function(e){return/[1-9]/.test((e.textContent||"").replace(/\/\s*\d+/g,""))})}
+function res(){var t=document.querySelector('.tabs [data-t="res"],[role=tab][data-t="res"]');return!!t&&t.getAttribute("aria-selected")==="true"}
+function over(){var r=f.getBoundingClientRect();if(!r.width)return false;for(var x=0;x<=4;x++)for(var y=0;y<=2;y++){var l=document.elementsFromPoint(r.left+2+(r.width-4)*x/4,r.top+2+(r.height-4)*y/2);
+ for(var i=0;i<l.length;i++){var e=l[i];if(e===f||f.contains(e))continue;var c=e.closest(HIT);if(c&&c!==f&&!f.contains(c))return true}}return false}
+function lay(){q=0;if(!began&&(hud()||res()))began=true;var h=!began||on.size>0||over();f.style.visibility=h?"hidden":"visible";f.setAttribute("aria-hidden",h?"true":"false")}
+function ask(){if(!q)q=requestAnimationFrame(lay)}
+/* сторінки без лічильників: першою відповіддю вважаємо дотик до будь-якої кнопки чи поля завдання (не вкладки) */
+if(!document.getElementById("hudEx"))document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,input,select,textarea,.opt,.chip");if(b&&b!==f&&!b.closest(".tabs,[role=tablist],#uBar,#uDock,header"))began=true},true);
+if(s&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)on.add(e.target);else on.delete(e.target)});ask()});io.observe(s);document.querySelectorAll(".stats").forEach(function(x){io.observe(x)})}
+["scroll","resize","click","input","keyup","pointerup"].forEach(function(n){addEventListener(n,ask,{capture:true,passive:true})});
+setInterval(function(){if(!document.hidden)ask()},1000);lay()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 
 /* Редактор CodeMirror для полів Python і окремі бонус-завдання (Sortable / Mermaid / Blockly) — вантажимо лише там, де вони є */

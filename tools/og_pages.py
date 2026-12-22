@@ -44,7 +44,7 @@ def squeeze():
         return
     for fn in os.listdir(OUT) if os.path.isdir(OUT) else []:
         f = os.path.join(OUT, fn)
-        if fn.endswith(".png") and os.path.getsize(f) > 40000:
+        if re.fullmatch(r"[0-9a-f]{12}\.png", fn) and os.path.getsize(f) > 40000:
             im = Image.open(f).convert("RGB")
             im.quantize(colors=32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f, optimize=True)
 
@@ -62,6 +62,9 @@ def main():
         s = open(f, encoding="utf-8").read(); o = s
         m = re.search(r"<title>([^<]*)</title>", s)
         if not m or "</head>" not in s: continue
+        own = re.search(r'property="og:image" content="' + re.escape(B) + r'/media/og/([\w-]+)\.png"', s)
+        if own and not re.fullmatch(r"[0-9a-f]{12}", own.group(1)) and os.path.exists(os.path.join(OUT, own.group(1) + ".png")):
+            used.add(own.group(1)); linked += 1; continue  # намальована вручну картинка (напр. fririder.png): не замінюємо й не видаляємо
         main_t, sub = parts(html.unescape(m.group(1)).strip())
         k = klass(m.group(1), rel)
         key = hashlib.md5(f"{main_t}|{sub}|{k}".encode()).hexdigest()[:12]

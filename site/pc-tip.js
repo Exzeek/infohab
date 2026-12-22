@@ -1,7 +1,7 @@
 /* 💻 М'яка підказка для телефона: «працює й тут, а на комп'ютері ще зручніше» + надіслати собі посилання.
    Нічого не блокує. Два способи:
    1) рядок усередині блоку: <script src="/site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
-   2) без data-in — коротка смужка зверху на ігрових сторінках і в середовищах (сама ховається, раз за сеанс).
+   2) без data-in — коротка смужка зверху на ігрових сторінках і в середовищах після першого дотику, коли інших вікон немає (сама ховається, раз за сеанс).
       Її підвантажують site/app.js і site/live.js. */
 (function(){try{
 var me=document.currentScript;if(!me||window.__pcTip)return;
@@ -27,6 +27,9 @@ function toast(){if(document.getElementById("pcTip"))return;var t=0,d=document.c
  function hide(){clearTimeout(t);d.style.opacity="0";setTimeout(function(){d.remove()},450)}
  d.querySelector(".pc-x").onclick=hide;d.querySelector(".pc-go").onclick=function(){clearTimeout(t);send(this);t=setTimeout(hide,4000)};
  t=setTimeout(hide,9000)}
-var go=sel?inline:function(){setTimeout(toast,2500)};
+/* смужка чекає, доки учень почне працювати (перший дотик) і на екрані не лишиться інших вікон: не два вікна одразу */
+function busy(){return!!document.querySelector("dialog[open],.ih-bub,.driver-popover")}
+function later(){addEventListener("pointerdown",function(){var n=0,iv=setInterval(function(){if(busy()){n=0;return}if(++n>=3){clearInterval(iv);toast()}},1000)},{once:true,capture:true,passive:true})}
+var go=sel?inline:later;
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
 }catch(e){}})();

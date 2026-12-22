@@ -120,7 +120,7 @@ for k in ['5', '6', '7', '8', '9']:
 <div class="btns noprint"><button class="btn p" id="word">⬇ Завантажити для Word</button><button class="btn" id="xls">⬇ Для Excel</button><button class="btn" id="print">🖨 Друк</button><button class="btn" id="reset">↺ Скинути правки</button><span class="mut" id="sum" style="align-self:center"></span></div>
 <table id="plan"><thead><tr><th>№</th><th>Дата</th><th>Тема уроку</th><th>Стор.</th><th>Матеріали urokinfo (код)</th><th>Примітка</th></tr></thead><tbody id="tb">{rows_html(L)}</tbody></table>
 <p class="mut" style="font-size:14px;margin-top:12px">Код біля матеріалу учні вводять на головній сторінці urokinfo.com.ua — і одразу потрапляють у потрібний урок. Ваші правки зберігаються лише в цьому браузері. Дати канікул затверджує ваш заклад освіти — впишіть їх, щоб уроки не потрапили на вихідні.</p>
-</main><script src="/site/ktp.js?v=2" defer></script><script src="/site/nav.js" defer></script></body></html>'''
+</main><script src="/site/ktp-plan.js" defer></script><script src="/site/ktp.js?v=3" defer></script><script src="/site/nav.js" defer></script></body></html>'''
     os.makedirs(f"{ROOT}/ktp/{k}", exist_ok=True)
     open(f"{ROOT}/ktp/{k}/index.html", 'w', encoding='utf-8').write(page)
 
@@ -149,7 +149,7 @@ for a in AU:
 <div class="btns noprint"><button class="btn p" id="word">⬇ Завантажити для Word</button><button class="btn" id="xls">⬇ Для Excel</button><button class="btn" id="print">🖨 Друк</button><button class="btn" id="reset">↺ Скинути правки</button><span class="mut" id="sum" style="align-self:center"></span></div>
 <table id="plan"><thead><tr><th>№</th><th>Дата</th><th>Тема уроку</th><th>Стор.</th><th>Матеріали urokinfo (код)</th><th>Примітка</th></tr></thead><tbody id="tb">{rows_html(L)}</tbody></table>
 <p class="mut" style="font-size:14px;margin-top:12px">Перелік тем складено за модельною програмою та опублікованими календарними планами вчителів; сторінки підручника допишіть у стовпці «Стор.» або «Примітка». Матеріали urokinfo підібрано за змістом теми — урок може бути з іншого класу, якщо так зміст збігається найкраще. Код біля матеріалу учні вводять на головній urokinfo.com.ua.</p>
-</main><script src="/site/ktp.js?v=2" defer></script><script src="/site/nav.js" defer></script></body></html>'''
+</main><script src="/site/ktp-plan.js" defer></script><script src="/site/ktp.js?v=3" defer></script><script src="/site/nav.js" defer></script></body></html>'''
         os.makedirs(f"{ROOT}/ktp/{k}/{a}", exist_ok=True)
         open(f"{ROOT}/ktp/{k}/{a}/index.html", 'w', encoding='utf-8').write(page)
 

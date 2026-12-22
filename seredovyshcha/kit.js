@@ -213,11 +213,16 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
       {el:"#kTourB",t:"Екскурсія ще раз",d:"Цей компас покаже все знову."}],{auto})};
   if(window.IHTOUR)return go();
   if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}
+function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.origin+"/")&&(new URL(document.referrer).pathname.match(/^\/(\d+)(?:-11)?-klas\//)||[])[1])||sessionStorage.getItem("ui-cls")||""}catch(e){}
+  if(!n)return null;return keys.filter(k=>String(C.sets[k].cls)===n).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null}
 window.KIT={openSets:()=>openSets(),line:(n,c)=>line(n,c),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
-    const k=(q&&C.sets[q])?q:(ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
-    if(first&&keys.length>1&&!EMB)setTimeout(openSets,400);
+    /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */
+    const mine=first?classSet(keys):null;
+    const k=(q&&C.sets[q])?q:(mine||ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
+    if(first&&!mine&&keys.length>1&&!EMB)setTimeout(openSets,400);
+    if(mine&&keys.length>1&&!EMB)setTimeout(()=>toast("Набір для "+C.sets[mine].cls+" класу: "+C.sets[mine].name,4000),500);
     if(!EMB){/* перший візит: спершу вибір набору, а екскурсія — лише після того, як вікно наборів закрито (не двома вікнами поспіль) */
       const aT=()=>{try{if(localStorage.getItem("ih-tour-kit"))return;const d=document.getElementById("kSets");if(d&&d.open){d.addEventListener("close",()=>setTimeout(aT,700),{once:true});return}tour(true)}catch(e){}};
       setTimeout(aT,1200)}

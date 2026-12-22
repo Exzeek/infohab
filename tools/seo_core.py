@@ -538,7 +538,7 @@ def main():
     cl = class_links(made)
     kvesty()
     sv = svyata_page()
-    sm = sitemap(["kvesty", "hramaisternia/tankodrom"] + [m[3] for m in made] + ([sv] if sv else []))
+    sm = sitemap(["kvesty", "hramaisternia/tankodrom", "tyzhden"] + [m[3] for m in made] + ([sv] if sv else []))
     print(f"seo_core: сторінок {n}, заголовків тем {lt}, сторінок авторів {len(made)}, класів з посиланнями {cl}, нових у sitemap {sm}")
 
 

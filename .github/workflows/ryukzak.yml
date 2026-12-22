@@ -1,5 +1,6 @@
 name: Перевірка рюкзака (до викладання)
-# Дії учня в «Моєму рюкзаку»: автозбереження, відкриття, «Новий учень», відновлення з файлу.
+# Дії учня в «Моєму рюкзаку» (автозбереження, відкриття, «Новий учень», відновлення з файлу),
+# у Барвинці (заливка, контур) і МультСтудії (поворот, зйомка, камера, телефон).
 # Запускається на гілках оновлень до того, як щось потрапить на сайт (main).
 on:
   push:
@@ -10,7 +11,7 @@ on:
 jobs:
   ryukzak:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,5 +23,5 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Запустити локальний сервер
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - name: Сценарії рюкзака
+      - name: Сценарії учня
         run: python tools/ryukzak_test.py http://localhost:8765

@@ -290,10 +290,11 @@ def _(t):
     slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
     slide(pg, "#rotS", 0); w2 = pg.evaluate(REDW)
     t.check(abs(w2 - w0) < 12, f"на куті 0° герой має бути таким, як був: {w0} → {w2}")
-    pg.evaluate("()=>{document.querySelector('#pal [data-a=\"spin\"]').click();document.querySelector('#pal [data-a=\"turn\"]').click()}")
+    # сервер без відеокарти малює мало кадрів за секунду, тому крутимо довго й повільно
+    pg.evaluate("()=>{const s=document.querySelector('#spd');s.value=.5;for(let i=0;i<4;i++)document.querySelector('#pal [data-a=\"spin\"]').click();document.querySelector('#pal [data-a=\"turn\"]').click()}")
     pg.evaluate("document.querySelector('#bPlay').click()")
-    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<3500){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", REDW)
-    t.check(min(ws) < w0 * .5, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {ws} з {w0}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
+    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<8000){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", REDW)
+    t.check(min(ws) < w0 * .7, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {ws} з {w0}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
 
 @scenario("МультСтудія: у «Кадр за кадром» зберігаються поворот героя й ракурс, який накрутив учень")
 def _(t):

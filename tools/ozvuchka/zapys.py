@@ -11,7 +11,12 @@ VOICE="uk-UA-OstapNeural"; RATE="-5%"; SR=24000; H=120   # H: крок 5 мс
 PAUSE={",":.34,"—":.45,":":.50,";":.50,"(":.34,")":.34,".":.85,"!":.85,"?":.85,"…":.85}
 WORD=re.compile(r"[А-Яа-яІіЇїЄєҐґA-Za-z0-9'’]+(?:-[А-Яа-яІіЇїЄєҐґA-Za-z0-9'’]+)*")
 def good(t): return not re.fullmatch(r"[a-z]+",t) and "#" not in t
-def spoken(t): return re.sub(r"\s+"," ",speech(t).replace("+","").replace("–","—")).strip()
+# Написання лише для голосу: ці слова Остап інакше читає по літерах або ламає (Тимко → «Т-М-К-О»). Текст на сторінках не змінюємо.
+OSTAP=[(r"\bТимк(?=о|а|у|ові|ом)","Тим-к"),(r"\bСортик","Сорт-ик"),(r"\b[Вв]індовс","Віндоус"),(r"\b[Кк]апс лок","Caps Lock"),(r"\b[Мм]ейккод","мейк код"),(r"\bЗ'їж","Зїж"),(r"\bз'їж","зїж"),(r"\bзап'ястку","запьястку")]
+def spoken(t):
+    s=re.sub(r"\s+"," ",speech(t).replace("+","").replace("–","—")).strip()
+    for a,b in OSTAP: s=re.sub(a,b,s)
+    return s
 def key(t): return hashlib.sha1((VOICE+RATE+json.dumps(PAUSE)+spoken(t)).encode()).hexdigest()[:16]
 
 def breaks(text,words):

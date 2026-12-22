@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Інтелектуальна власність — інформатика 5 клас, інтерактивний урок</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 5 клас, розділ «Користуємось інтернетом». Служба ЦифроДоп: квест-кімната сейфів. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/G1gh1E2Wu3g4fZLrH46KUb/">
 <meta property="og:type" content="website">
@@ -161,11 +161,11 @@ cardsWhy:"Сейфи відчиняються лише тим, хто розрі
 warm:[
  {type:"choice",q:"Лист «Твій акаунт заблоковано, введи пароль тут» — це найімовірніше…",o:["Фішинг","Подарунок","Оновлення","Розклад"],a:0,from:"Р2 Т5 · Онлайн-безпека"},
  {type:"input",q:"Куди потрапляє видалений лист, звідки його ще можна повернути? (одне слово)",a:["видалені","кошик"],from:"Р2 Т4"},
- {type:"choice",q:"Що треба зробити, переказуючи статтю з Вікіпедії?",o:["Вказати джерело","Скопіювати все слово в слово","Змінити дату","Нічого"],a:0,from:"Р2 Т2"}],
+ {type:"choice",q:"Що треба зробити, переказуючи статтю з Вікіпедії?",o:["Вказати джерело","Переписати все дослівно","Змінити дату","Нічого"],a:0,from:"Р2 Т2"}],
 ex:[
  {type:"choice",lv:1,q:"Що таке інтелектуальна власність?",o:["Створена людиною ідея чи твір","Будь-яка річ, куплена в магазині","Тільки гроші автора","Підручник, який купили"],a:0,
   v:[{},
-     {q:"Що з цього — інтелектуальна власність?",o:["Пісня, яку склала Марта","Стілець у класі, де ми вчимося","Яблуко в саду","Шкільний автобус"],a:0},
+     {q:"Що з цього — інтелектуальна власність?",o:["Пісня, яку склала Марта","Стілець у нашому кабінеті","Яблуко в саду","Шкільний автобус"],a:0},
      {q:"Чим є мелодія, яку вигадав композитор?",o:["Його твором","Нічиєю річчю","Товаром магазину","Шумом"],a:0}]},
  {type:"chips",lv:1,q:"Захищено авторським правом чи ні?",cats:["Захищено","Не захищено"],
   rows:[["Нова пісня популярного гурту",0],["Комп'ютерна гра, яку купують",0],["Таблиця множення",1],["Казка, яку склав твій однокласник",0]],
@@ -189,13 +189,13 @@ ex:[
   hw:["інтернет ≠ дозвіл","купуєш носій, а не твір","плагіат — це обман"]},
  {type:"choice",lv:2,q:"Що означає «суспільне надбання»?",o:["Твори, що належать усім","Твори, що продаються дорого","Секретні документи","Лише нові фільми"],a:0,
   v:[{},
-     {q:"Чому можна вільно використовувати казки Шевченка й вірші Лесі Українки?",o:["Вони — суспільне надбання","Їх ніхто не читає","Вони дуже короткі","Їх надрукували дуже давно у книжках"],a:0}]},
+     {q:"Чому можна вільно використовувати вірші Шевченка й Лесі Українки?",o:["Вони — суспільне надбання","Їх ніхто не читає","Вони дуже короткі","Їх надрукували дуже давно"],a:0}]},
  {type:"number",lv:3,q:"Король Генрі VI видав перший відомий патент 1449 року на 20 років. До якого року діяв цей патент?",a:1469,
   v:[{},
      {q:"Патент видали 2026 року на 20 років. До якого року він діятиме?",a:2046},
      {q:"Перший відомий патент (1449 рік) видали на 20 років. Скільки років минуло від його видачі до 2026 року?",a:577}],
   steps:["Додай до року видачі тривалість дії: 1449 + 20.","Для різниці років віднімай: пізніший рік мінус ранній."]},
- {type:"choice",lv:2,trend:true,q:"За законом України 2022 року (діє з 2023) зображення, яке повністю згенерував штучний інтелект, — це…",o:["Неоригінальний об'єкт","Твір учня, що ввів запит до ШІ","Патент на винахід","Піратська копія"],a:0}
+ {type:"choice",lv:2,trend:true,q:"За законом України 2022 року (діє з 2023) зображення, яке повністю згенерував штучний інтелект, — це…",o:["Неоригінальний об'єкт","Твір автора запиту до ШІ","Патент на винахід","Піратська копія"],a:0}
 ],
 cards:[["Інтелектуальна власність","Створена людиною ідея, твір чи винахід: пісня, вірш, гра, малюнок, програма."],["Закон","Правила, яких мають дотримуватися всі; за порушення карають."],["Авторське право","Права автора на свій твір; виникають, щойно твір створено."],["Автор / авторка","Людина, що створила твір; має право на визнання й захист."],["Патент","Документ, що підтверджує права на винахід."],["Порушення авторських прав","Копіювання чи поширення твору без дозволу автора."],["Піратство","Незаконне копіювання й продаж фільмів, музики, ігор."],["Плагіат","Копіювання чужої праці й видавання її за свою."],["Безкоштовний контент","Твори, якими можна ділитися й змінювати без обмежень (Вікіпедія)."],["Вільне програмне забезпечення","Програми, які можна використовувати, копіювати й поширювати."],["Суспільне надбання","Твори, що вже не захищені й належать усім людям."],["Носій ≠ твір","Купивши диск, маєш диск, а не право копіювати пісні."],["ШІ-зображення","За законом України — неоригінальний об'єкт, окремий захист 25 років."]],
 mission:{tab:"Сейфи справи",icon:"🔐",format:"квест-кімната: 4 сейфи з доказами → кодове слово",title:"Справа про вкрадений логотип",
@@ -207,16 +207,16 @@ mission:{tab:"Сейфи справи",icon:"🔐",format:"квест-кімна
    v:[{},{items:[["Заспівати пісню гурту вдома",0,"Для себе — можна."],["Продавати копії диска гурту",1,"Це піратство."],["Намалювати свій логотип для ярмарку",0,"Це твій твір!"],["Роздати в чаті платну гру",1,"Без дозволу — порушення."],["Процитувати рядок вірша з автором",0,"Цитата з автором — дозволено."],["Видати чужий проєкт за свій на конкурсі",1,"Плагіат."]]}]},
   {type:"choose",icon:"🧾",title:"Сейф 2. Назви порушення",caseLabel:"Доказ",reward:"Літера А",take:3,cases:[
     {q:"Хтось продає флешки з новими фільмами за 20 гривень.",o:["Піратство","Плагіат","Патент","Вільний контент"],a:0,e:"Незаконні копії на продаж — піратство."},
-    {q:"Учень здав реферат, повністю скопійований із сайту, без посилання.",o:["Плагіат","Піратство","Ліцензія","Суспільне надбання"],a:0,e:"Чуже видав за своє — плагіат."},
+    {q:"Учень здав реферат, повністю скопійований із сайту, без посилання.",o:["Плагіат","Піратство","Ліцензія","Надбання"],a:0,e:"Чуже видав за своє — плагіат."},
     {q:"Сайт розмістив Олин логотип під іменем «Студія Ліра».",o:["Плагіат","Патент","Цитата","Ліцензія"],a:0,e:"Привласнили авторство — плагіат."},
-    {q:"Хтось роздає в чаті ключі до платної гри.",o:["Піратство","Цитата","Патент","Вільне програмне забезпечення"],a:0,e:"Поширення платного без дозволу — піратство."}]},
+    {q:"Хтось роздає в чаті ключі до платної гри.",o:["Піратство","Цитата","Патент","Вільне ПЗ"],a:0,e:"Поширення платного без дозволу — піратство."}]},
   {type:"input",icon:"🔢",title:"Сейф 3. Код дат",reward:"Літера Т",
    qs:[{q:"Перший відомий патент видали 1449 року на 20 років. Введи рік, коли він закінчився.",a:["1469"],hint:"1449 + 20"},
        {q:"Скільки років діє в Україні захист «неоригінального об'єкта», створеного ШІ? (число)",a:["25"],hint:"Подивись на картку «ШІ-зображення»."}],
    v:[{},{qs:[{q:"Патент видали 2025 року на 20 років. До якого року він діятиме?",a:["2045"],hint:"2025 + 20"},{q:"Захист ШІ-зображення в Україні — скільки років? (число)",a:["25"],hint:"Картка «ШІ-зображення»."}]}]},
   {type:"choose",icon:"⚖️",title:"Сейф 4. Що робити Олі?",caseLabel:"Порада",reward:"Літери ЕНТ",cases:[
     {q:"Оля знайшла свій логотип на чужому сайті. Перший крок?",o:["Розповісти дорослим","Зламати той сайт","Нічого не робити","Скопіювати їхній сайт"],a:0,e:"Дорослі допоможуть звернутися до власника сайту."},
-    {q:"Як Олі довести, що логотип її?",o:["Показати ранні ескізи","Сказати всім «просто повірте мені»","Видалити свій файл","Змінити ім'я"],a:0,e:"Ескізи й файли з датами — докази авторства."},
+    {q:"Як Олі довести, що логотип її?",o:["Показати ранні ескізи","Просто дати чесне слово","Видалити свій файл","Змінити ім'я"],a:0,e:"Ескізи й файли з датами — докази авторства."},
     {q:"Як правильно взяти Олин логотип для шкільної газети?",o:["Спитати дозволу й підписати","Взяти без дозволу","Змінити колір і не підписувати","Підписати своїм іменем"],a:0,e:"Дозвіл + ім'я автора."}]}],
  finale:{title:"🔓 Код: ПАТЕНТ",text:"Порушник — сайт «Студія Ліра»: він видав Олин логотип за свій і продавав футболки. Тепер ти знаєш: твір захищений, щойно його створили, а купити носій ≠ купити право копіювати."}}
 };
@@ -228,7 +228,7 @@ function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0
 function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done"); const SR=C.stages[i]; if(SR&&SR.reward) cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));
   A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
   if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||"")); A.root.append(f); } } }
+  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
 function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
 function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
 
@@ -504,7 +504,7 @@ root.append(
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
           el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
-          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Підіймайся в рейтингу класу!"))),
+          el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,
         el("div",{class:"why-steps"},el("span",{},"1 · Прочитай термін"),el("span",{},"2 · Поясни сам уголос"),el("span",{},"3 · Натисни й перевір"))),
       el("div",{class:"why-prog"},el("div",{class:"progress","aria-hidden":"true"},el("i",{id:"fcBar",style:"width:0%"})),el("b",{id:"fcStat","aria-live":"polite"},"Відкрито 0 з "+L.cards.length)),
@@ -526,7 +526,7 @@ root.append(
           el("div",{class:"f"},el("input",{type:"text",id:"jName",placeholder:"Прізвище та ім'я",autocomplete:"off","aria-label":"Прізвище та ім'я"}),el("input",{type:"text",id:"jCls",placeholder:"Клас, 6-А",maxlength:"6",autocomplete:"off","aria-label":"Клас"})),
           el("div",{},el("a",{class:"sendgo",id:"jSend",href:"#",target:"_blank",rel:"noopener"},"Надіслати вчителю")),
           el("div",{class:"muted",id:"jMsg"},"Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен."))),
-      el("div",{class:"card"},
+      el("div",{class:"card",hidden:true},
         el("h2",{},"Рейтинг класу"),
         el("p",{class:"muted",style:"margin:0"},"Введи нікнейм або код від учителя (не прізвище) і збережи свій XP."),
         el("div",{class:"actions"},el("input",{type:"text",id:"nick",maxlength:"16",placeholder:"Напр. Паросток_6А",style:"max-width:220px","aria-label":"Нікнейм"}),el("button",{class:"btn",id:"saveRank",type:"button"},"Зберегти"),el("span",{id:"rankMsg",class:"muted"})),
@@ -586,7 +586,7 @@ function buildTask(ex0, st, onDone, opts){
     Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
     Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||st.done) return; if(!sel){ fb.className="fb info"; fb.textContent="Спершу обери картку ліворуч."; return; }
       if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.remove("sel"); sel.classList.add("paired"); sel=null; ok++; }
-      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить. Спробуй іншу!"; } });
+      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить."+(ex.hint?" 👀 "+ex.hint:" Спробуй іншу!"); } });
     body.append(el("div",{class:"match"},Lc,Rc)); get=()=>ok===ex.pairs.length; }
   else if(ex.type==="order"){ let built=[]; const seq=el("div",{class:"seq"}), bank=el("div",{class:"chips"});
     const draw=()=>{ seq.innerHTML=""; bank.innerHTML="";
@@ -601,11 +601,11 @@ function buildTask(ex0, st, onDone, opts){
   if(ex.hw){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
   btn.addEventListener("click",()=>{ if(st.done||S.frozen) return; start();
     if(get()){ st.done=true; st.pts=st.tries===0?1:(st.tries===1?0.5:0); const gain=opts.warm?5:(st.tries===0?10:5); S.xp+=gain;
-      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
+      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" 💡 "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); showSteps(); }
     else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} hurt(card); hud();
-      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант цього завдання — спробуй!"})); card.replaceWith(nc); return; }
-      fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
-  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
+      if(ex0.v&&ex0.v.length>1&&!opts.warm){ st.vi=(st.vi+1)%ex0.v.length; const nc=buildTask(ex0,st,onDone,Object.assign({},opts,{msg:"Ще не так. Ось новий варіант."+((ex0.v[st.vi]||{}).hint?" 👀 "+ex0.v[st.vi].hint:" Спробуй!")})); card.replaceWith(nc); return; }
+      fb.className="fb bad"; fb.textContent="Ще не так."+(ex.hint?" 👀 "+ex.hint:" Спробуй ще раз!")+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); showSteps(); skipIf(); } });
+  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. "+(ex.e?"💡 "+ex.e:"Розбери його з учителем або повернись пізніше."); onDone(); showSteps(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
   function showSteps(){ if(!ex.steps||card.querySelector(".steps")||!(st.done||st.tries>=2)) return; const d=el("details",{class:"steps"},el("summary",{},"🪜 Кроки розв'язання"),el("ol",{},...ex.steps.map(t=>el("li",{},t)))); card.append(d); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb);

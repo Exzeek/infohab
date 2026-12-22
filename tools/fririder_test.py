@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Перевірка Фрірайдера в справжньому браузері: усі 10 нових трас проїжджаються до фінішу за записами з fririder_proizd.json,
+"""Перевірка Фрірайдера в справжньому браузері: усі 20 трас проїжджаються до фінішу за записами з fririder_proizd.json,
 після падіння можна їхати від останнього бага, «Ловець багів» веде до виправленої версії, старі траси й коди працюють, на телефоні все вміщається.
 Запуск: python3 tools/fririder_test.py [base_url]. Знайти нові проїзди після зміни траси: node tools/fririder_bot.mjs e5"""
 import json, os, sys
@@ -22,21 +22,34 @@ return {over:F.S.over,t:F.S.t,got:F.S.got.filter(Boolean).length,all:F.S.got.len
 def game(t):
     pg = t.page("/fririder/"); pg.wait_for_function("window.FR&&window.FR.ALL", timeout=30000); return pg
 
-@scenario("10 нових трас проїжджаються від старту до фінішу")
+@scenario("Усі 20 трас проїжджаються від старту до фінішу")
 def _(t):
     pg, bad = game(t), []
-    for i in range(1, 11):
-        id = f"e{i}"; r = pg.evaluate(PLAY, [id, PR[id]["a"], None, None])
+    for id in [f"{c}{i}" for c in "ne" for i in range(1, 11)]:
+        r = pg.evaluate(PLAY, [id, PR[id]["a"], None, None])
         if "Фініш" not in r["h"] or r["got"] != r["all"]: bad.append(f"{id}: {r}")
     t.check(not bad, "; ".join(bad)); t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
-@scenario("Стара траса, її рекорд і код траси від друга працюють")
+@scenario("Траса з конструктора їде як раніше, код траси від друга відкривається")
 def _(t):
-    pg = game(t); r = pg.evaluate(PLAY, ["n4", PR["n4"]["a"], None, None]); t.check("Фініш" in r["h"], f"стара траса: {r}")
-    t.check(pg.evaluate("()=>FR.P.maps.n4.best") > 5, "рекорд старої траси не записався")
+    pg = game(t); seg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fririder_konstr.json"), encoding="utf-8"))
+    pg.evaluate("s=>{window.__frHold=true;FR.startRun({mode:'free',def:{n:'Проба',seg:s}})}", seg)
+    r = pg.evaluate(PLAY, ["k1", PR["k1"]["a"], None, 1]); t.check("Фініш" in r["h"], f"траса з конструктора: {r}")
     code = "eyJ2IjoxLCJuIjoi0KLQtdGB0YIiLCJzZWciOlt7InQiOiJ3YXZlIiwiTCI6MjAsIkEiOjEsImsiOjIsInMiOjF9XX0"
     pg.close(); p2 = t.page("/fririder/#t=" + code); p2.wait_for_timeout(1500)
     t.check(p2.evaluate("()=>FR.RUN&&FR.RUN.def.n") == "Тест", "код траси не відкрився")
+
+@scenario("Старі нагороди на трасах 1–10 лишаються, час починається заново, на картках є знімок форми")
+def _(t):
+    pg = game(t); pg.evaluate("""()=>{const m={};for(let i=1;i<=9;i++)m['n'+i]={best:50+i,medal:i<4?3:1,done:1,con:1,bug:{'6-7':3}};
+      localStorage.setItem('fririder-v1',JSON.stringify({maps:m,tp:700,un:{lys:1},helmet:'crown'}));localStorage.setItem('fririder-g-n1','[1,2,3,4,5,6,7,8,9]')}""")
+    pg.reload(wait_until="load"); pg.wait_for_function("window.FR&&window.FR.ALL")
+    a = pg.evaluate("()=>({m:FR.P.maps,g:localStorage.getItem('fririder-g-n1'),tp:FR.P.tp,h:FR.P.helmet})")
+    t.check(all(v.get("best") is None and v["done"] and v["medal"] and v["con"] == 1 and v["bug"]["6-7"] == 3 for v in a["m"].values()) and len(a["m"]) == 9, f"{a['m']}")
+    t.check(a["g"] is None and a["tp"] == 700 and a["h"] == "crown", f"{a}")
+    t.check("Пройдено трас: 9 з 20" in pg.locator("#hProg").inner_text() and "🥇 3" in pg.locator("#hProg").inner_text(), pg.locator("#hProg").inner_text())
+    pg.click("#hFree"); t.check(pg.locator("#mapGrid .mc:not(.lock)").count() == 10 and pg.locator("#mapGrid .mc .th").count() == 10, "картки: замок або немає знімка")
+    pg.evaluate(PLAY, ["n1", PR["n1"]["a"], None, None]); m = pg.evaluate("()=>FR.P.maps.n1"); t.check(m["best"] < 20 and m["medal"] == 3, f"{m}")
 
 @scenario("Після падіння на новій трасі їдемо від останнього бага, спіймані лишаються")
 def _(t):
@@ -52,6 +65,15 @@ def _(t):
     t.check("Результат тестування" in pg.locator(".ov").inner_text(), "немає результату"); pg.click(".ov [data-a=fixed]")
     t.check("Виправлена версія" in pg.locator("#runName").inner_text() and "Виправлено" in pg.locator("#tipD").inner_text(), "немає виправленої версії")
     r = pg.evaluate(PLAY, ["e2", PR["e2"]["a"], None, 1]); t.check("Виправлення перевірено" in r["h"], f"{r}")
+
+@scenario("Ловець багів на першій десятці: таблички з неправильним числом і провал колеса")
+def _(t):
+    pg = game(t)
+    for i in range(10):
+        r = pg.evaluate("""i=>{window.__frHold=true;FR.startRun({mode:'bug',def:FR.ALL[i],mapIdx:i,grade:'6-7',items:[],bugs:new Set(['label','sink'])});
+          const a=FR.ALL[i].free.l.map(l=>l[0]),b=[...document.querySelectorAll('#labels .tag')].map(e=>e.textContent);return {n:a.filter((x,j)=>x!==b[j]).length,b}}""", i)
+        t.check(r["n"] == 1, f"траса {i + 1}: {r}")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 @scenario("Телефон 390 px: підказка, фініш, вибір трас і редактор уміщаються", w=390, h=844, touch=True)
 def _(t):

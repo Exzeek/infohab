@@ -9,7 +9,7 @@ import { MAPS2 } from "./trasy2.js?v=1";
 import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag } from "./fizyka.js?v=1";
 import * as GR from "./grafika.js?v=1";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
-const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 прямі, 11–20 з печерами, петлями й дорогою назад
+const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 від легких до складних, 11–20 печери й петлі
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -18,6 +18,10 @@ const COLS = ["#4cc9f0", "#ff7eb6", "#ffd166", "#06d6a0", "#f72585", "#ff6b00", 
 const HELMETS = GR.HELMETS;
 const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cRim: "#f72585", cSuit: "#e63946", cHelm: "#4cc9f0", helmet: "santa", cape: true, cCape: "#ffd166", cTrail: "#4cc9f0", sticker: null, lite: false, music: true, grade: "6-7", maps: {}, my: [], verified: {}, heat: {}, tp: 0, un: {}, trail: "std" };
 let P = load();
+/* 23.12: перші 10 трас мають нову форму. Старий час і привид до неї не підходять, тому рекорд починається заново;
+   медалі, нагороди, виклики, зірки «Ловця багів» і відкриті траси лишаються. */
+if (P.tv !== 2) { MAPS.forEach((d) => { const m = P.maps[d.id]; if (m) { if (m.best != null) m.done = 1; delete m.best } try { localStorage.removeItem("fririder-g-" + d.id) } catch (e) { } }); P.tv = 2; save() }
+const passed = (id) => { const m = P.maps[id] || {}; return m.best != null || !!m.done };
 function load() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) } } catch (e) { return { ...DEF } } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)) } catch (e) { toast("Не вдалося зберегти: пам'ять браузера заповнена") } }
 const golds = () => Object.values(P.maps).filter((m) => m.medal === 3).length;
@@ -140,11 +144,11 @@ function loadTrack(def, bugs) {
   for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), mat(SCOL[i % 5], { emissive: SCOL[i % 5], emissiveIntensity: 1 })); l.position.set(.3, 4.3 - Math.sin(i / 8 * Math.PI) * .6, -1.9 + i * .475); gate.add(l) }
   gate.position.set(B.fin.x, B.fin.y, 0); if (B.fin.inv) gate.rotation.x = Math.PI; { const g1 = GR.glow(0xffe08a, 9, .5); g1.position.y = 3; gate.add(g1) } gate.traverse((m) => m.castShadow = true); world.add(gate);
   // підписи (баг: одне число неправильне)
-  let wrong = -1;
+  let wrong = -1; const com = (v) => String(v).replace(".", ",");
   if (bugs.has("label")) { const cand = B.labels.map((l, i) => l.num != null ? i : -1).filter((i) => i >= 0); wrong = cand[Math.floor(Math.random() * cand.length)] }
   const labelEls = B.labels.map((l, i) => {
     const e = document.createElement("div"); e.className = "tag";
-    e.textContent = i === wrong ? l.t.replace(String(l.num).replace(".", ","), String(l.unit === "°" ? l.num + 15 : l.num + 2)) : l.t;
+    e.textContent = i === wrong ? l.t.replace(com(l.num), com(+(l.unit === "°" ? l.num + 15 : l.num + 2).toFixed(1))) : l.t;
     $("#labels").appendChild(e); return e;
   });
   T = { def, B, ...C, shapeMeshes, labelEls, gate, wrong };
@@ -191,6 +195,14 @@ function arrowStep(cx, cy) {
   A.forEach((m, i) => m.visible = i >= S.ar && i < S.ar + 3);
 }
 function pickSink(B) {
+  if (B.free) { // пологе місце під маршрутом десь посередині траси, не біля петлі й не під стелею з гравітацією
+    const segs = coll(B).segs.filter((s) => s[4] == null && Math.abs(s[3] - s[1]) < .4 * Math.abs(s[2] - s[0])), R = [], c = [];
+    for (let i = 1; i < B.rt.length; i++) { const p = B.rt[i - 1], q = B.rt[i], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2); for (let k = 0; k < n; k++) R.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]) }
+    R.slice(Math.floor(R.length * .2), Math.floor(R.length * .9)).forEach(([x, y]) => {
+      if (Math.abs(x - B.start.x) < 9 || Math.abs(x - B.fin.x) < 4 || (B.loops || []).some((l) => Math.abs(l.x - x) < l.R + 4) || (B.grav || []).some((z) => x > z[0] && x < z[2] && y > z[1])) return;
+      const w = segs.reduce((a, s) => { const m = (s[1] + s[3]) / 2; return m > y - 2.8 && m < y - .3 ? a + Math.max(0, Math.min(x + 2.4, Math.max(s[0], s[2])) - Math.max(x - 2.4, Math.min(s[0], s[2]))) : a }, 0); if (w > 4.6 && w < 5) c.push([x - 2.4, y - 2.8, x + 2.4, y - .3]) });
+    return c.length ? c[Math.floor(Math.random() * c.length)] : -1;
+  }
   const c = B.pieces.map((p, i) => p.top && !p.wall && p.top[0][0] > B.len * .25 && p.top[0][0] < B.len * .8 && (p.top[p.top.length - 1][0] - p.top[0][0]) >= 5 ? i : -1).filter((i) => i >= 0);
   return c.length ? c[Math.floor(Math.random() * c.length)] : -1;
 }
@@ -321,10 +333,10 @@ $("#edPlay").onclick = () => { mapsMode = "free"; go("maps") };
 $("#hFree").onclick = () => { mapsMode = "free"; go("maps") };
 $("#hBug").onclick = () => { mapsMode = "bug"; go("maps") };
 $("#lite").onchange = (e) => { P.lite = e.target.checked; save(); applyLite() };
-function drawHome() { $("#lite").checked = P.lite; const n = Object.values(P.maps).filter((m) => m.best != null).length; $("#hProg").textContent = `Пройдено трас: ${n} з ${ALL.length} · 🥇 ${golds()}${P.tp ? ` · 🌀 ${P.tp}` : ""}` }
+function drawHome() { $("#lite").checked = P.lite; const n = ALL.filter((d) => passed(d.id)).length; $("#hProg").textContent = `Пройдено трас: ${n} з ${ALL.length} · 🥇 ${golds()}${P.tp ? ` · 🌀 ${P.tp}` : ""}` }
 
 let mapsMode = "free", mapsTab = "maps";
-function mapOpen(i) { return i === 0 || i === N1 || (P.maps[ALL[i - 1].id] || {}).best != null }
+function mapOpen(i) { return i === 0 || i === N1 || passed(ALL[i - 1].id) || passed(ALL[i].id) }
 const TH = {};
 function thumb(m) { // силует траси на картці
   if (TH[m.id]) return TH[m.id]; const B = build(m), x0 = B.x0 - 7, x1 = B.x1 + 7, y0 = B.y0 - 4, y1 = B.y1 + 6, f = ([x, y]) => (Math.max(x0 - 2, Math.min(x1 + 2, x)) - x0).toFixed(1) + " " + (y1 - Math.max(y0 - 2, Math.min(y1 + 2, y))).toFixed(1), ring = (q) => "M" + q.map(f).join("L") + "Z";
@@ -339,11 +351,11 @@ function drawMaps() {
   $("#mapTabs [data-t=my]").hidden = mapsMode === "bug";
   if (tab !== "my") {
     $("#mapGrid").innerHTML = (tab === "new" ? MAPS2 : MAPS).map((m, j) => {
-      const i = tab === "new" ? N1 + j : j, th = m.free ? thumb(m) : "", con = mapsMode !== "bug" && (P.maps[m.id] || {}).best != null ? ` · 🎯 ${P.maps[m.id].con || 0}/3` : "";
+      const i = tab === "new" ? N1 + j : j, th = m.free ? thumb(m) : "", con = mapsMode !== "bug" && passed(m.id) ? ` · 🎯 ${P.maps[m.id].con || 0}/3` : "";
       const s = P.maps[m.id] || {}, bs = (s.bug || {})[P.grade];
       if (mapsMode !== "bug" && !mapOpen(i)) return `<button type="button" class="mc lock" data-lock="${i}">${th}<span class="mn">🔒</span><b>${esc(m.n)}</b><small>${m.k} клас</small><span class="ms">злови всіх багів на трасі ${i}</span></button>`;
       return `<button type="button" class="mc" data-i="${i}">${th}<span class="mn">${i + 1}</span><b>${esc(m.n)}</b><small>${m.k} клас</small>
-        <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}${con}` : "ще не пройдено")}</span></button>`;
+        <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}${con}` : passed(m.id) ? `${s.medal ? MED[s.medal].split(" ")[0] : "✅"} нова форма, новий рекорд${con}` : "ще не пройдено")}</span></button>`;
     }).join("");
   } else {
     const my = P.my || [];
@@ -391,7 +403,7 @@ function startRun(o) {
 }
 function startBug(i) {
   const G = GRADES[P.grade], def = ALL[i], gi = Object.keys(GRADES).indexOf(P.grade), lb = build(def).labels.some((l) => l.num != null);
-  const pool = BUGS.filter((b) => (b.g || 0) <= gi && (b.need === "label" ? lb : b.need === "old" ? !def.free : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
+  const pool = BUGS.filter((b) => (b.g || 0) <= gi && (b.need === "label" ? lb : b.need === "first" ? i < N1 : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
   const sp = pool.findIndex((b) => b.hunt); if (sp > 0) pool.unshift(...pool.splice(sp, 1)); // один баг на заїзд треба шукати дослідом: трюком чи розворотом
   const on = pool.slice(0, G.bugs), off = pool.slice(G.bugs, G.bugs + G.extra), dec = DECOYS.slice().sort(() => Math.random() - .5).slice(0, G.decoys);
   const items = [...on.map((b) => ({ ...b, real: true })), ...off.map((b) => ({ ...b, real: false })), ...dec.map((b) => ({ ...b, decoy: true }))].sort(() => Math.random() - .5);

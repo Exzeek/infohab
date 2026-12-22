@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: Простір 3D і МультСтудія</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}
+a{display:block;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;font-weight:800}a span{display:block;font-weight:400;color:#454b5c;font-size:15px}a:hover{border-color:#5b3cc4}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,a span{color:#c3c8d6}a{background:#1b1e28;border-color:#2c3040;color:#eef0f5}}</style></head><body><main>
+<h1>🏍️ Пробна копія: Простір 3D і МультСтудія</h1><p>Це не живий сайт, а копія з окремої гілки. Тут свій рюкзак і свої рекорди, окремі від справжніх.</p>
+<p id="st">Готую копію…</p>
+<a href="prostir-3d/">🧊 Простір 3D<span>Постав фігуру, натисни «Вибрати» й торкнись її: поруч з'являться Копія, Рівно, Отвір, Зліпити, Ліпити. Короткі завдання під жовтою кнопкою вгорі.</span></a>
+<a href="barvynka/">🎨 Барвинка<span>Намалюй героя, відкрий його в 3D і перенеси в Простір.</span></a>
+<a href="seredovyshcha/multstudiia/">🎬 МультСтудія<span>Додай героя з рюкзака й поверни його. Світло «ранок, вечір, ніч» лежить у меню «Фон».</span></a>
+<a href="fririder/">🏍️ Фрірайдер<span>Десять нових трас у вкладці «Печери й петлі».</span></a>
+<a href="rybalka/">🎣 Рибалка<span>Нова риба, акваріум і вільний режим.</span></a>
+<a href="skrynia/">🎒 Мій рюкзак<span>Герої, знімки й нагороди з пробної копії.</span></a>
+</main><script>
+(async()=>{const st=document.getElementById("st");try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ st.textContent="✅ Копія готова, обирай."}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

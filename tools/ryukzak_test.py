@@ -617,7 +617,7 @@ def ryb_catch(pg, force=None):
 def ryb_save(pg):
     return pg.evaluate("()=>JSON.parse(localStorage.getItem('ryb-save')||'{}')")
 
-@scenario("Рибалка на телефоні: на старті лише вибір «Місії» чи «Вільно», під час гри нових кнопок немає", w=390, h=844, touch=True)
+@scenario("Рибалка на телефоні: на старті лише вибір «Місії» чи «Вільно», під час гри нових кнопок немає, «Вчителю» нічого не закриває, волосінь іде до рота", w=390, h=844, touch=True)
 def _(t):
     pg = ryb_open(t)
     t.check(pg.locator(".mode button").count() == 2 and pg.locator(".mode").is_visible(), "на старті немає вибору «Місії» / «Вільно»")
@@ -627,6 +627,12 @@ def _(t):
     vis = pg.evaluate("()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.className||b.textContent.trim().slice(0,12))")
     t.check(not any(x in ("cPhoto", "cJunk", "colA") for x in vis) and pg.locator(".mode").is_hidden(), f"під час гри видно зайві кнопки: {vis}")
     t.shot(pg, "rybalka-gra")
+    ov = pg.evaluate("()=>{const f=document.getElementById('glFab');if(!f||!f.offsetParent)return 0;const a=f.getBoundingClientRect();return ['#msg','#tgt','#hint'].map(s=>document.querySelector(s).getBoundingClientRect()).filter(b=>b.width&&!(b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom)).length}")
+    t.check(ov == 0, "кнопка «Вчителю» закриває підказку чи текст для набору")
+    ryb_catch(pg, "shchuka")
+    gap, sag = pg.evaluate("()=>[__ryb.lineGap,__ryb.sag]")
+    t.check(0 <= gap < .05, f"волосінь не йде до рота риби (відстань {gap:.2f})")
+    t.check(sag < .15, f"волосінь провисає петлею під рибою ({sag:.2f})")
 
 @scenario("Рибалка, вільний режим: без таймера, риба не зривається через повільність, улов не йде в залік і рекорди")
 def _(t):

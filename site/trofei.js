@@ -103,7 +103,7 @@ function css(){if(document.getElementById("trofCss"))return;var s=document.creat
 "@keyframes trofIn{from{transform:scale(.6);opacity:0}}@keyframes trofSpin{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.06)}}@media (prefers-reduced-motion:reduce){.trof-c,.trof-c img{animation:none}}";document.head.appendChild(s)}
 function show(t){css();var w=document.createElement("div");w.className="trof-w";w.setAttribute("role","dialog");w.setAttribute("aria-label","Новий трофей");
  var h=(window.SKR&&SKR.href)?SKR.href("/skrynia/"):"/skrynia/";
- w.innerHTML='<div class="trof-c"><small>🏆 Легендарний трофей</small><h3>'+t.n+'</h3><p>За повне проходження: '+t.env+'. Трофей уже у твоїй скрині 🎒</p><img src="'+TROF.url(t.k)+'" alt="'+t.n+'"><p>Візьми його в мультик, гру чи презентацію, як будь-який предмет.</p><div class="row"><a href="'+h+'" target="_blank" rel="noopener">🎒 До скрині</a><button type="button">Далі</button></div></div>';
+ w.innerHTML='<div class="trof-c"><small>🏆 Легендарний трофей</small><h3>'+t.n+'</h3><p>За повне проходження: '+t.env+'. Трофей уже у твоєму рюкзаку 🎒</p><img src="'+TROF.url(t.k)+'" alt="'+t.n+'"><p>Візьми його в мультик, гру чи презентацію, як будь-який предмет.</p><div class="row"><a href="'+h+'" target="_blank" rel="noopener">🎒 До рюкзака</a><button type="button">Далі</button></div></div>';
  document.body.appendChild(w);var close=function(){w.remove()};w.querySelector("button").onclick=close;w.addEventListener("click",function(e){if(e.target===w)close()});try{window.IHFX&&IHFX.win&&IHFX.win({stars:3,el:w.querySelector("img")})}catch(e){}}
 var busy={};
 TROF.award=function(k){var t=TROF.by(k),g=got();if(!t||g[k]||busy[k])return Promise.resolve(false);busy[k]=1;

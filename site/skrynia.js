@@ -1,4 +1,4 @@
-/* 🎒 «Моя скриня» — спільне сховище робіт учня для всіх середовищ.
+/* 🎒 «Мій рюкзак» — спільне сховище робіт учня для всіх середовищ.
    Живе лише в браузері (IndexedDB «urokinfo-skrynia»), без акаунта й без інтернету. Нічого нікуди не надсилає.
    API (усе повертає Promise):
      SKR.put({kind,name,from,img,origin}) → id      kind: hero | bg | item | frames ; img: dataURL, Blob або canvas
@@ -9,20 +9,20 @@
      SKR.del(id) · SKR.rename(id,name) · SKR.url(id) → dataURL файлу
      звук, документ, гра — файли: SKR.put({kind:"sound"|"doc"|"game",file:Blob,name,from,ext:".webm",thumb?,open?}) (open — середовище, що відкриває)
      SKR.putFileDialog({kind,file,name,from,ext,thumb,open}) — вікно з назвою; у меню 🎒 — skrynia.putFile:()=>{…} у KIT.start
-     SKR.pick({kinds,title,ext}) → запис|null       вікно «Взяти зі скрині» (ext — лише файли з цим розширенням)
-     SKR.putDialog({img,name,kinds,from,clean})      вікно «Покласти в скриню» (вибір виду й назви)
+     SKR.pick({kinds,title,ext}) → запис|null       вікно «Взяти з рюкзака» (ext — лише файли з цим розширенням)
+     SKR.putDialog({img,name,kinds,from,clean})      вікно «Покласти в рюкзак» (вибір виду й назви)
      SKR.stamp(img,env) → Blob PNG з позначкою «Зроблено на urokinfo.com.ua»
      SKR.shareDialog({img|blob,name,env,url})       вікно «Поділитися» (меню телефона або завантаження)
      SKR.exportZip() · SKR.importZip(file) · SKR.usage() · SKR.saved()
-     SKR.menu({env,title,put,take}) — вікно «Моя скриня» з кнопки 🎒 у шапці середовища */
+     SKR.menu({env,title,put,take}) — вікно «Мій рюкзак» з кнопки 🎒 у шапці середовища */
 (function(){if(window.SKR)return;
 var DB="urokinfo-skrynia",ST="items";
 var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1},film:{e:"🎬",n:"Мультик",many:"Мультики",file:1}};
-/* звідки відкривати файл зі скрині: середовище → адреса (#skr=id відкриває запис) */
+/* звідки відкривати файл з рюкзака: середовище → адреса (#skr=id відкриває запис) */
 var OPEN={vitryna:"/skrynia/vitryna/",dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
-var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в скриню».",game:"У ГраМайстерні натисни «🎒 Гру в скриню».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в скриню цей мультик»."};
+var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в рюкзак».",game:"У ГраМайстерні натисни «🎒 Гру в рюкзак».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в рюкзак цей мультик»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
-var ENVN={vitryna:"Вітрина проєкту",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Моя скриня",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
+var ENVN={vitryna:"Вітрина проєкту",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Мій рюкзак",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("no-idb"));return}
  var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:"id"});s.createIndex("kind","kind");s.createIndex("t","t")}};
@@ -107,7 +107,7 @@ function dlg(title,html,on){css();var d=document.createElement("dialog");d.class
  document.body.appendChild(d);var done=false;function close(v){if(done)return;done=true;try{d.close()}catch(e){}d.remove();on&&on.close&&on.close(v)}
  d.addEventListener("cancel",function(e){e.preventDefault();close(null)});d.addEventListener("click",function(e){if(e.target===d||e.target.hasAttribute("data-x"))close(null)});
  if(d.showModal)d.showModal();else d.setAttribute("open","");on&&on.open&&on.open(d,close);return d}
-/* ---------- «Взяти зі скрині» ---------- */
+/* ---------- «Взяти з рюкзака» ---------- */
 /* ---------- 📏 Герой для ігор: спільні умови й перевірка (РобоАрена, МультСтудія, ГраМайстерня, Космодиспетчер, Танкодром, ФотоЛаб) ---------- */
 var HG={roboarena:["🤖","РобоАрена","стане роботом: колеса, ноги й зброю арена додасть сама"],multstudiia:["🎬","МультСтудія","ходитиме сценою: ноги мають бути внизу малюнка"],hramaisternia:["🎮","ГраМайстерня","бігатиме картою гри: малюй вигляд спереду"],kosmos:["🚀","Космодиспетчер","сяде пілотом у марсохід: голову й обличчя має бути добре видно"],tankodrom:["🪖","Танкодром","поїде на танку: малюй вигляд спереду"],fotolab:["📷","ФотоЛаб","стане в кадр фотостудії"]};
 function envNow(){var p=location.pathname;return/roboarena/.test(p)?"roboarena":/multstudiia/.test(p)?"multstudiia":/tankodrom/.test(p)?"tankodrom":/hramaisternia/.test(p)?"hramaisternia":/kosmos/.test(p)?"kosmos":/fotolab/.test(p)?"fotolab":""}
@@ -117,7 +117,7 @@ SKR.heroFit=function(src){return loadImg(src).then(function(im){var c=document.c
  if(corn>=3)return{ok:false,why:"фон не прозорий: малюй героя без фону"};if(w>h*1.8)return{ok:false,why:"герой занадто широкий: він має стояти, а не лежати"};if(n<80)return{ok:false,why:"героя замало видно: намалюй його більшим"};return{ok:true}},function(){return{ok:true}})};
 function heroWarn(why){return new Promise(function(res){dlg("⚠️ Цей герой може виглядати дивно",'<p class="skr-warn">У грі він може вийти не так, як ти задумав: '+esc(why)+'.</p>'+SKR.heroRules()+'<div class="skr-row"><button class="skr-b" data-go>Взяти все одно</button><a class="skr-b skr-main" href="/barvynka/" target="_blank" rel="noopener">🖍️ Перемалювати в Барвинці</a></div>',{open:function(d,close){d.querySelector("[data-go]").onclick=function(){close(true)}},close:function(v){res(!!v)}})})}
 function needTrof(){return window.TROF?Promise.resolve():new Promise(function(res,rej){var s=document.createElement("script");s.src=(BASE||"")+"/site/trofei.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-/* ---------- 🎒 «Взяти зі скрині» як ігровий інвентар ----------
+/* ---------- 🎒 «Взяти з рюкзака» як ігровий інвентар ----------
    клітинки-слоти, відділи з лічильниками, рідкість за «мандрівками» роботи, ⭐ швидкі слоти, картка предмета */
 var RAR=[{k:"common",n:"Звичайна",c:"#adb5bd"},{k:"rare",n:"Рідкісна",c:"#4dabf7"},{k:"epic",n:"Епічна",c:"#b197fc"},{k:"legend",n:"Легендарна",c:"#ffd43b"}];
 function envHere(){var e=envNow();if(e)return e;var p=location.pathname.replace(/\/index\.html$/,"").split("/").filter(Boolean);return p.pop()||"site"}
@@ -148,12 +148,12 @@ function invCss(){if(document.getElementById("skrInvCss"))return;var s=document.
 "@media (max-width:520px){.skr-inv{padding:10px}.skr-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.skr-sl{padding:4px 4px 22px}.skr-sl .nm{font-size:12px}.skr-card{grid-template-columns:84px 1fr}.skr-card img{width:84px;height:84px}}"+
 "@media (prefers-color-scheme:dark){.skr-card{background:#232736;color:#eef0f5}.skr-card p{color:#d3d8e4}.skr-card img{background:repeating-conic-gradient(#3a3f55 0 25%,#2c3040 0 50%) 0 0/16px 16px}}";
 document.head.appendChild(s)}
-function emptyText(cur){return EMPTYF[cur]?"Тут поки порожньо. "+EMPTYF[cur]:cur==="frames"?"Тут поки порожньо. У Барвинці відкрий «🎞️ Оживи героя» або таймлапс і натисни «🎒 Кадри в скриню».":cur==="poster"?"Тут поки порожньо. Зроби постер у ДизайнЛабі чи ФотоЛабі й натисни 🎒 угорі, а потім «Покласти в скриню».":cur==="all"?"Скриня поки порожня. Намалюй героя в Барвинці й натисни «🎒 У скриню».":"Тут поки порожньо. Намалюй "+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Барвинці й натисни «🎒 У скриню»."}
+function emptyText(cur){return EMPTYF[cur]?"Тут поки порожньо. "+EMPTYF[cur]:cur==="frames"?"Тут поки порожньо. У Барвинці відкрий «🎞️ Оживи героя» або таймлапс і натисни «🎒 Кадри в рюкзак».":cur==="poster"?"Тут поки порожньо. Зроби постер у ДизайнЛабі чи ФотоЛабі й натисни 🎒 угорі, а потім «Покласти в рюкзак».":cur==="all"?"Рюкзак поки порожній. Намалюй героя в Барвинці й натисни «🎒 У рюкзак».":"Тут поки порожньо. Намалюй "+(cur==="bg"?"фон":cur==="item"?"предмет":"героя")+" у Барвинці й натисни «🎒 У рюкзак»."}
 SKR.pick=function(o){o=o||{};var exf=o.ext?[].concat(o.ext):null;var kinds=(o.kinds||Object.keys(KINDS)).filter(function(k){return KINDS[k]});invCss();return new Promise(function(res){
  var cur=kinds.length>1||kinds.indexOf("item")>=0?"all":kinds[0],sel=null,all=[];
- dlg(o.title||"🎒 Взяти зі скрині",'<div class="skr-inv">'+(kinds.length>1||kinds.indexOf("item")>=0?'<div class="skr-tabs" role="group" aria-label="Відділи скрині">'+[["all","🎒","Усе"]].concat(kinds.map(function(k){return[k,KINDS[k].e,KINDS[k].many]})).concat(kinds.indexOf("item")>=0?[["trof","🏆","Трофеї"]]:[]).map(function(t){return'<button data-k="'+t[0]+'" aria-pressed="'+(t[0]===cur)+'">'+t[1]+" "+t[2]+'<em data-n="'+t[0]+'">0</em></button>'}).join("")+"</div>":"")+
-  '<div class="skr-cap"><span>Слоти: <b id="skrCnt">0</b></span><span>⭐ улюблені — першими</span></div><div class="skr-slots" id="skrG" role="listbox" aria-label="Роботи в скрині"></div><div id="skrD"></div>'+
-  '<p class="skr-tip">Що в більшій кількості середовищ побувала робота, то вона рідкісніша: ⚪ звичайна → 🔵 рідкісна → 🟣 епічна → 🟡 легендарна.</p></div><div id="skrR"></div><p class="skr-note">Тут усе, що ти поклав у скриню в будь-якому середовищі сайту. <a href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener">Відкрити всю скриню</a></p>',
+ dlg(o.title||"🎒 Взяти з рюкзака",'<div class="skr-inv">'+(kinds.length>1||kinds.indexOf("item")>=0?'<div class="skr-tabs" role="group" aria-label="Відділи рюкзака">'+[["all","🎒","Усе"]].concat(kinds.map(function(k){return[k,KINDS[k].e,KINDS[k].many]})).concat(kinds.indexOf("item")>=0?[["trof","🏆","Трофеї"]]:[]).map(function(t){return'<button data-k="'+t[0]+'" aria-pressed="'+(t[0]===cur)+'">'+t[1]+" "+t[2]+'<em data-n="'+t[0]+'">0</em></button>'}).join("")+"</div>":"")+
+  '<div class="skr-cap"><span>Слоти: <b id="skrCnt">0</b></span><span>⭐ улюблені — першими</span></div><div class="skr-slots" id="skrG" role="listbox" aria-label="Роботи в рюкзаку"></div><div id="skrD"></div>'+
+  '<p class="skr-tip">Що в більшій кількості середовищ побувала робота, то вона рідкісніша: ⚪ звичайна → 🔵 рідкісна → 🟣 епічна → 🟡 легендарна.</p></div><div id="skrR"></div><p class="skr-note">Тут усе, що ти поклав у рюкзак в будь-якому середовищі сайту. <a href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener">Відкрити весь рюкзак</a></p>',
  {open:function(d,close){var g=d.querySelector("#skrG"),det=d.querySelector("#skrD");
   function take(id){SKR.get(id).then(function(r){if(!r)return;var go=function(){SKR.use(r.id);close(r)};if(r.kind!=="hero"||!r.blob)return go();var u=URL.createObjectURL(r.blob);SKR.heroFit(u).then(function(f){if(f.ok)return go();heroWarn(f.why).then(function(ok){if(ok)go()})})})}
   function card(r){var R=SKR.rarity(r),tr=trips(r).map(function(e){return ENVN[e]||e});det.innerHTML='<div class="skr-card" style="--rc:'+R.c+'"><img src="'+r.thumb+'" alt=""><div><h4>'+esc(r.name)+'</h4><p><span class="skr-rar" style="--rc:'+R.c+'">'+R.n+'</span> '+KINDS[r.kind].e+" "+KINDS[r.kind].n+'</p><p>Створено: '+esc(ENVN[r.from]||r.from||"—")+'</p><p>Побувала: '+(tr.length?esc(tr.join(", ")):"ще ніде, візьми її в гру чи мультик")+'</p>'+
@@ -175,53 +175,53 @@ SKR.pick=function(o){o=o||{};var exf=o.ext?[].concat(o.ext):null;var kinds=(o.ki
     g.querySelectorAll("[data-lock]").forEach(function(b){b.onclick=function(){var t=TROF.by(b.dataset.lock);g.querySelectorAll(".skr-sl").forEach(function(x){x.setAttribute("aria-pressed",x===b)});det.innerHTML='<div class="skr-card" style="--rc:#5a4bb0"><img class="sil" src="'+TROF.url(t.k)+'" alt=""><div><h4>🔒 '+esc(t.n)+'</h4><p><span class="skr-rar" style="--rc:#ffd43b">Легендарний трофей</span></p><p><b>Як здобути:</b> '+esc(t.how)+' ('+esc(t.env)+').</p></div></div>'}});
     var f=g.querySelector(".skr-sl");if(f)f.click()},function(){g.innerHTML='<div class="skr-empty" style="grid-column:1/-1;color:#fff">Трофеї не завантажились — онови сторінку.</div>'})}
   function load(){SKR.list({kind:kinds}).then(function(a){if(exf)a=a.filter(function(r){return!KINDS[r.kind].file||exf.indexOf(r.ext)>=0});all=a;
-    d.querySelectorAll("[data-n]").forEach(function(e){var k=e.dataset.n;e.textContent=k==="all"?a.length:k==="trof"?a.filter(function(r){return r.trophy}).length:a.filter(function(r){return r.kind===k}).length});draw()},function(){g.innerHTML='<div class="skr-empty" style="grid-column:1/-1;color:#fff">Цей браузер не дає зберігати скриню (можливо, приватний режим).</div>'})}
+    d.querySelectorAll("[data-n]").forEach(function(e){var k=e.dataset.n;e.textContent=k==="all"?a.length:k==="trof"?a.filter(function(r){return r.trophy}).length:a.filter(function(r){return r.kind===k}).length});draw()},function(){g.innerHTML='<div class="skr-empty" style="grid-column:1/-1;color:#fff">Цей браузер не дає зберігати рюкзак (можливо, приватний режим).</div>'})}
   d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});load()},close:res})})};
-/* ---------- «Покласти в скриню» ---------- */
+/* ---------- «Покласти в рюкзак» ---------- */
 SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filter(function(k){return KINDS[k]}),cur=o.kind&&KINDS[o.kind]?o.kind:kinds[0];return new Promise(function(res){
  var imgOf=function(k){return(o.imgs&&o.imgs[k])||o.img},srcOf=function(im){return im instanceof HTMLCanvasElement?im.toDataURL("image/png"):im.src};
  loadImg(o.img).then(function(im){var src=srcOf(im);
-  dlg("🎒 Покласти в скриню",'<img class="skr-prev" src="'+src+'" alt="Мій малюнок">'+(kinds.length>1?'<div class="skr-kinds">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'"><i>'+KINDS[k].e+"</i>"+KINDS[k].n+"</button>"}).join("")+"</div>":"")+
+  dlg("🎒 Покласти в рюкзак",'<img class="skr-prev" src="'+src+'" alt="Мій малюнок">'+(kinds.length>1?'<div class="skr-kinds">'+kinds.map(function(k){return'<button data-k="'+k+'" aria-pressed="'+(k===cur)+'"><i>'+KINDS[k].e+"</i>"+KINDS[k].n+"</button>"}).join("")+"</div>":"")+
    '<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||"")+'" placeholder="Наприклад: Кіт Мурчик">'+
    (o.clean!==false?'<label class="skr-lab" id="skrCl"><input type="checkbox" id="skrC" checked> Прибрати білий фон навколо</label>':"")+
-   '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудію 3D, Барвинку й на сторінці «Моя скриня». Усе зберігається лише в цьому браузері.</p>',
+   '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">Потім цю роботу можна взяти в МультСтудію 3D, Барвинку й на сторінці «Мій рюкзак». Усе зберігається лише в цьому браузері.</p>',
    {open:function(d,close){var nm=d.querySelector("#skrN");function upd(){var cl=d.querySelector("#skrCl");if(cl)cl.style.display=cur==="bg"||cur==="poster"?"none":"";if(o.imgs){var pv=d.querySelector(".skr-prev");loadImg(imgOf(cur)).then(function(m){if(pv)pv.src=srcOf(m)},function(){})}if(!nm.value||nm.dataset.auto){nm.value=o.name||("Мій "+KINDS[cur].n.toLowerCase());nm.dataset.auto=1}}
     nm.oninput=function(){delete nm.dataset.auto};
     d.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){cur=b.dataset.k;d.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});upd()}});upd();
     d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;var c=d.querySelector("#skrC");
-     SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),base:o.bases&&o.bases[cur],layers:o.layers&&o.layers[cur],clean:cur!=="bg"&&cur!=="poster"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})},function(){res(null)})})};
-/* ---------- «Покласти в скриню» файл: звук, документ, гру ---------- */
+     SKR.put({kind:cur,name:nm.value,from:o.from,img:imgOf(cur),base:o.bases&&o.bases[cur],layers:o.layers&&o.layers[cur],clean:cur!=="bg"&&cur!=="poster"&&(!c||c.checked),origin:o.origin}).then(function(id){toast("🎒 «"+(nm.value||KINDS[cur].n)+"» тепер у рюкзаку!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="empty"?"Малюнок порожній — спершу щось намалюй 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни рюкзак або збережи файл.")})}},close:res})},function(){res(null)})})};
+/* ---------- «Покласти в рюкзак» файл: звук, документ, гру ---------- */
 SKR.putFileDialog=function(o){o=o||{};var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc";return new Promise(function(res){
  var prev=kind==="sound"&&o.file?'<audio class="skr-aud" controls src="'+URL.createObjectURL(o.file)+'"></audio>':o.thumb?'<img class="skr-prev" src="'+(o.thumb instanceof HTMLCanvasElement?o.thumb.toDataURL("image/png"):o.thumb)+'" alt="">':'<div class="skr-ico">'+KINDS[kind].e+'</div>';
- dlg("🎒 Покласти в скриню: "+KINDS[kind].n.toLowerCase(),prev+'<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||("Мій "+KINDS[kind].n.toLowerCase()))+'">'+
-  '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію 3D":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом зі скринею.</p>',
+ dlg("🎒 Покласти в рюкзак: "+KINDS[kind].n.toLowerCase(),prev+'<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||("Мій "+KINDS[kind].n.toLowerCase()))+'">'+
+  '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію 3D":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом з рюкзаком.</p>',
   {open:function(d,close){var nm=d.querySelector("#skrN");d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;
-    SKR.put({kind:kind,file:o.file,name:nm.value,from:o.from,ext:o.ext,thumb:o.thumb,open:o.open}).then(function(id){toast("🎒 «"+(nm.value||KINDS[kind].n)+"» тепер у скрині!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="big"?"Файл завеликий для скрині (понад 12 МБ)":e&&e.message==="empty"?"Тут поки нічого зберігати 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни скриню або збережи файл.")})}},close:res})})};
+    SKR.put({kind:kind,file:o.file,name:nm.value,from:o.from,ext:o.ext,thumb:o.thumb,open:o.open}).then(function(id){toast("🎒 «"+(nm.value||KINDS[kind].n)+"» тепер у рюкзаку!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="big"?"Файл завеликий для рюкзака (понад 12 МБ)":e&&e.message==="empty"?"Тут поки нічого зберігати 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни рюкзак або збережи файл.")})}},close:res})})};
 /* ---------- 🎒 меню скрині в будь-якому середовищі (кнопка в шапці kit.js) ----------
    SKR.menu({env, title, put:()=>canvas|null, putKinds, take:{kinds,title,fn(record)}}) */
 function nw(n){var a=n%10,b=n%100;return a===1&&b!==11?"робота":a>=2&&a<=4&&(b<12||b>14)?"роботи":"робіт"}
 function mb(b){return b<1048576?Math.max(1,Math.round(b/1024))+" КБ":(b/1048576).toFixed(1).replace(".",",")+" МБ"}
 SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[env]=o.title;
  return new Promise(function(res){
- dlg("🎒 Моя скриня",'<div id="skrSt">…</div><div class="skr-menu">'+
-  (o.take?'<button class="skr-b go" data-m="take">📥 '+esc(o.take.label||"Взяти зі скрині")+'</button>':"")+
-  (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в скриню те, що на екрані</button>':"")+(o.putFile?'<button class="skr-b'+(o.take||o.put?"":" go")+'" data-m="putf">🎒 Покласти в скриню '+esc(o.putFileLabel||"цю роботу")+'</button>':"")+
-  '<button class="skr-b" data-m="save">💾 Зберегти скриню на пристрій</button><button class="skr-b" data-m="load">📂 Відновити скриню з файлу</button>'+
-  '<a class="skr-b" data-m="all" href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener" style="text-decoration:none">🗂 Відкрити всю скриню</a></div>'+
-  '<input type="file" id="skrF" accept=".zip,application/zip" hidden><p class="skr-note">Скриня спільна для всіх середовищ сайту: героїв, фони, предмети, кадри, постери, звуки, документи й ігри можна брати з одного середовища в інше. Без акаунта й без інтернету, нічого нікуди не надсилається.</p>',
+ dlg("🎒 Мій рюкзак",'<div id="skrSt">…</div><div class="skr-menu">'+
+  (o.take?'<button class="skr-b go" data-m="take">📥 '+esc(o.take.label||"Взяти з рюкзака")+'</button>':"")+
+  (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в рюкзак те, що на екрані</button>':"")+(o.putFile?'<button class="skr-b'+(o.take||o.put?"":" go")+'" data-m="putf">🎒 Покласти в рюкзак '+esc(o.putFileLabel||"цю роботу")+'</button>':"")+
+  '<button class="skr-b" data-m="save">💾 Зберегти рюкзак на пристрій</button><button class="skr-b" data-m="load">📂 Відновити рюкзак з файлу</button>'+
+  '<a class="skr-b" data-m="all" href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener" style="text-decoration:none">🗂 Відкрити весь рюкзак</a><a class="skr-b" href="'+SKR.href("/skrynia/#progres")+'" target="_blank" rel="noopener" style="text-decoration:none">⭐ Мій прогрес і трофеї</a></div>'+
+  '<input type="file" id="skrF" accept=".zip,application/zip,.txt,text/plain" hidden><p class="skr-note">Рюкзак спільний для всіх середовищ сайту: герої, фони, предмети, постери, звуки, документи, таблиці, презентації, ігри, трофеї й твій прогрес. Документи, презентації й таблиці потрапляють сюди самі. Без акаунта й без інтернету, нічого нікуди не надсилається.</p>',
  {open:function(d,close){var st=d.querySelector("#skrSt");
   function stat(){SKR.usage().then(function(u){var sv=SKR.saved(),days=sv?Math.floor((Date.now()-sv.t)/864e5):-1;
-   st.innerHTML='<p class="skr-stat">У скрині '+u.n+" "+nw(u.n)+(u.n?" · "+mb(u.bytes):"")+"</p>"+(!u.n?'<p class="skr-note">Поки порожньо. Поклади сюди свого героя з Барвинки або роботу з цього середовища.</p>':sv?'<p class="skr-note">💾 На пристрій востаннє збережено '+(days<1?"сьогодні":days===1?"вчора":days+" дн. тому")+"."+(days>=7?" Час зберегти ще раз.":"")+"</p>":'<p class="skr-warn">⚠️ Скриня живе лише в цьому браузері. Збережи її файлом на пристрій, щоб не загубити роботи й перенести їх на інший комп\'ютер, планшет чи телефон.</p>')},
-   function(){st.innerHTML='<div class="skr-empty">Цей браузер не дає зберігати скриню (можливо, приватний режим). Відкрий сайт у звичайному вікні.</div>'})}
+   st.innerHTML='<p class="skr-stat">У рюкзаку '+u.n+" "+nw(u.n)+(u.n?" · "+mb(u.bytes):"")+"</p>"+(!u.n?'<p class="skr-note">Поки порожньо. Поклади сюди свого героя з Барвинки або роботу з цього середовища.</p>':sv?'<p class="skr-note">💾 На пристрій востаннє збережено '+(days<1?"сьогодні":days===1?"вчора":days+" дн. тому")+"."+(days>=7?" Час зберегти ще раз.":"")+"</p>":'<p class="skr-warn">⚠️ Рюкзак живе лише в цьому браузері. Збережи його файлом на пристрій, щоб не загубити роботи й перенести їх на інший комп\'ютер, планшет чи телефон.</p>')},
+   function(){st.innerHTML='<div class="skr-empty">Цей браузер не дає зберігати рюкзак (можливо, приватний режим). Відкрий сайт у звичайному вікні.</div>'})}
   stat();
   d.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(e){var m=b.dataset.m;
    if(m==="all")return;
    if(m==="take"){close("take");SKR.pick({kinds:o.take.kinds,title:o.take.title,ext:o.take.ext}).then(function(r){if(r&&o.take.fn)o.take.fn(r)});return}
-   if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в скриню");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в скрині. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
-   if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в скриню 🙂");return}f.from=f.from||env;SKR.putFileDialog(f)},function(){toast("Не вдалося підготувати файл")});return}
-   if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Скриня порожня — нема що зберігати":SKR.lastHow==="share"?"💾 Скриню збережено ("+n+")":"💾 Файл скрині завантажено ("+n+"). Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
+   if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
+   if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в рюкзак 🙂");return}f.from=f.from||env;SKR.putFileDialog(f)},function(){toast("Не вдалося підготувати файл")});return}
+   if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Рюкзак порожній — нема що зберігати":SKR.lastHow==="share"?"💾 Рюкзак збережено":"💾 Файл рюкзака завантажено. Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
    if(m==="load"){d.querySelector("#skrF").click()}}});
-  d.querySelector("#skrF").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importZip(f).then(function(n){toast(n?"📂 Повернуто в скриню: "+n+" "+nw(n):"Усі роботи з цього файлу вже є в скрині");stat()},function(){toast("Це не файл скрині urokinfo (потрібен .zip, збережений кнопкою «Зберегти скриню»)")})}},close:res})})};
+  d.querySelector("#skrF").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importAny(f).then(function(r){toast(SKR.importMsg(r));stat()},function(){toast("Це не файл рюкзака urokinfo (потрібен .zip рюкзака або .txt з кодом прогресу)")})}},close:res})})};
 /* ---------- позначка «Зроблено на urokinfo.com.ua» ---------- */
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
 SKR.stamp=function(img,env){return loadImg(img).then(function(im){var w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);
@@ -249,23 +249,42 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
     d.querySelector("#skrDl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);toast("💾 Файл збережено")};
     d.querySelector("#skrCp").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){toast("🔗 Текст із посиланням скопійовано")},function(){prompt("Скопіюй текст:",text)})}},
     close:function(v){if(prev)setTimeout(function(){URL.revokeObjectURL(prev)},1000);res(v)}})})})};
+/* ---------- ⭐ прогрес (XP, значки, середовища, трофеї) у тому ж файлі рюкзака; старий код IHP1 теж приймаємо ---------- */
+function PK(k){return k==="ih-xp"||k==="trofei"||/^env-/.test(k)}
+SKR.progMake=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PK(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+function needXP(){return window.XP?Promise.resolve():new Promise(function(res){var s=document.createElement("script");s.src="/site/xp.js";s.onload=res;s.onerror=function(){res()};document.head.appendChild(s)})}
+function doneN(v){try{var o=JSON.parse(v);return o&&o.done?Object.keys(o.done).length:0}catch(e){return 0}}
+SKR.progApply=function(o){return needXP().then(function(){var n=0,xp=0;if(!o||typeof o!=="object")return{n:0,xp:0};
+ Object.keys(o).forEach(function(k){var v=o[k];if(!PK(k)||typeof v!=="string")return;
+  if(k==="ih-xp"){try{xp=window.XP&&XP.merge?XP.merge(JSON.parse(v))||0:0}catch(e){}return}
+  if(k==="trofei"){try{var a=JSON.parse(v)||{},b=JSON.parse(localStorage.getItem("trofei")||"{}")||{};Object.keys(a).forEach(function(t){if(!b[t]){b[t]=a[t];n++}});localStorage.setItem("trofei",JSON.stringify(b))}catch(e){}return}
+  var cur=localStorage.getItem(k);if(cur==null||doneN(v)>doneN(cur)){try{localStorage.setItem(k,v);n++}catch(e){}}});return{n:n,xp:xp}})};
+SKR.progCode=function(code){code=String(code||"").replace(/\s+/g,"");if(!/^IHP1\.[A-Za-z0-9_-]+$/.test(code))return null;try{var s=atob(code.slice(5).replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,function(c){return c.charCodeAt(0)})))}catch(e){return null}};
+/* будь-який файл рюкзака: .zip (роботи + прогрес) або старий .txt з кодом прогресу → {n робіт, p наборів, xp} */
+SKR.importAny=function(f){return f.slice(0,5).text().then(function(h){if(h==="IHP1."||/\.txt$/i.test(f.name||""))return f.text().then(function(t){var o=SKR.progCode(t);if(!o)throw new Error("not-skrynia");return SKR.progApply(o).then(function(r){return{n:0,p:r.n,xp:r.xp}})});
+ return SKR.importZip(f).then(function(n){var r=SKR._lastProg||{n:0,xp:0};return{n:n,p:r.n,xp:r.xp}})})};
+SKR.importMsg=function(r){var a=[];if(r.n)a.push(r.n+" "+nw(r.n));if(r.xp)a.push("+"+r.xp+" XP");if(r.p)a.push("прогрес (наборів і трофеїв: "+r.p+")");return a.length?"📂 Повернуто в рюкзак: "+a.join(", "):"Усе з цього файлу вже є в рюкзаку"};
+/* 📄 автозбереження файлу середовища (документ, презентація, таблиця): один запис на середовище, оновлюється сам */
+SKR.putAuto=function(o){var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc";return prepFile(o,kind).then(function(p){var r={id:"auto-"+String(o.from||"x").replace(/[^a-z0-9]/g,""),kind:kind,name:String(o.name||KINDS[kind].n).slice(0,40),from:o.from||"",origin:"own",auto:1,blob:p.blob,thumb:p.thumb,w:0,h:0,size:p.blob.size,t:Date.now(),ext:p.ext,mime:p.mime,open:p.open};
+ return SKR.get(r.id).then(function(old){if(old){r.used=old.used;r.fav=old.fav}return tx("readwrite",function(s){return s.put(r)})}).then(function(){return r.id})})};
 /* ---------- файл скрині: ZIP із картинками + skrynia.json ---------- */
 function needZip(){return window.OZIP?Promise.resolve(window.OZIP):new Promise(function(res,rej){var s=document.createElement("script");s.src="/seredovyshcha/zip.js";s.onload=function(){res(window.OZIP)};s.onerror=rej;document.head.appendChild(s)})}
-SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[];if(!all.length)return 0;
+SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[],PG=SKR.progMake();if(!all.length&&!Object.keys(PG).length)return 0;
  return Promise.all(all.map(function(r){return r.blob.arrayBuffer().then(function(b){return{r:r,b:new Uint8Array(b)}})})).then(function(F){
   var files=[],man=[];F.forEach(function(f,i){var ext=KINDS[f.r.kind].file?(f.r.ext||".bin"):/jpeg/.test(f.r.blob.type)?".jpg":".png",fn=KINDS[f.r.kind].many+"/"+String(i+1).padStart(3,"0")+" "+Z.safeName(f.r.name,"робота")+ext;files.push({name:fn,data:f.b});man.push({file:fn,kind:f.r.kind,name:f.r.name,from:f.r.from,origin:f.r.origin,t:f.r.t,w:f.r.w,h:f.r.h,n:f.r.n,base:f.r.base,layers:f.r.layers,ext:f.r.ext,mime:f.r.mime,open:f.r.open,used:f.r.used,fav:f.r.fav,trophy:f.r.trophy,thumb:KINDS[f.r.kind].file?f.r.thumb:undefined})});
-  files.push({name:"skrynia.json",data:JSON.stringify({v:1,site:"urokinfo.com.ua",items:man},null,1)});
-  var blob=Z.zip(files,"application/zip"),fname="моя-скриня-"+new Date().toISOString().slice(0,10)+".zip";
-  return deliver(Z,blob,fname).then(function(how){try{localStorage.setItem("skr-saved",JSON.stringify({t:Date.now(),n:all.length}))}catch(e){}SKR.lastHow=how;return all.length})})})};
+  files.push({name:"skrynia.json",data:JSON.stringify({v:1,site:"urokinfo.com.ua",items:man},null,1)});files.push({name:"progres.json",data:JSON.stringify(PG)});
+  var blob=Z.zip(files,"application/zip"),fname="мій-рюкзак-"+new Date().toISOString().slice(0,10)+".zip";
+  return deliver(Z,blob,fname).then(function(how){try{localStorage.setItem("skr-saved",JSON.stringify({t:Date.now(),n:all.length}))}catch(e){}SKR.lastHow=how;return all.length||1})})})};
 /* на телефоні й планшеті — меню «Поділитися» (Зберегти у Файли, Google Диск, Telegram…), на комп'ютері — звичайне завантаження */
 function deliver(Z,blob,fname){var touch=matchMedia("(pointer:coarse)").matches;
- if(touch&&navigator.canShare&&window.File){try{var f=new File([blob],fname,{type:"application/zip"});if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:"Моя скриня urokinfo"}).then(function(){return"share"},function(e){if(e&&e.name==="AbortError")throw e;Z.download(blob,fname);return"download"})}catch(e){}}
+ if(touch&&navigator.canShare&&window.File){try{var f=new File([blob],fname,{type:"application/zip"});if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:"Мій рюкзак urokinfo"}).then(function(){return"share"},function(e){if(e&&e.name==="AbortError")throw e;Z.download(blob,fname);return"download"})}catch(e){}}
  Z.download(blob,fname);return Promise.resolve("download")}
 SKR.saved=function(){try{return JSON.parse(localStorage.getItem("skr-saved")||"null")}catch(e){return null}};
-SKR.importZip=function(file){return needZip().then(function(Z){return Z.unzip(file)}).then(function(out){var m;try{m=JSON.parse(new TextDecoder().decode(out["skrynia.json"]))}catch(e){throw new Error("not-skrynia")}
+SKR.importZip=function(file){SKR._lastProg=null;return needZip().then(function(Z){return Z.unzip(file)}).then(function(out){var m,pg=null;try{if(out["progres.json"])pg=JSON.parse(new TextDecoder().decode(out["progres.json"]))}catch(e){}try{m=JSON.parse(new TextDecoder().decode(out["skrynia.json"]))}catch(e){if(!pg)throw new Error("not-skrynia");m={items:[]}}
+ return(pg?SKR.progApply(pg).then(function(r){SKR._lastProg=r}):Promise.resolve()).then(function(){
  return SKR.list().then(function(have){var key=function(r){return r.kind+"|"+r.name+"|"+r.t},seen={};have.forEach(function(r){seen[key(r)]=1});var n=0;
   return(m.items||[]).reduce(function(p,it){return p.then(function(){if(!KINDS[it.kind]||!out[it.file]||seen[key(it)])return;if(KINDS[it.kind].file){var fb=new Blob([out[it.file]],{type:String(it.mime||"").slice(0,80)});return prepFile({file:fb,name:it.name,ext:it.ext,thumb:typeof it.thumb==="string"&&it.thumb.indexOf("data:image/")===0?it.thumb:null,open:OPEN[it.open]?it.open:""},it.kind).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:0,h:0,size:pp.blob.size,t:it.t||Date.now(),ext:pp.ext,mime:pp.mime,open:pp.open};return tx("readwrite",function(s){return s.put(rec)})},function(){})}var blob=new Blob([out[it.file]],{type:/\.jpg$/.test(it.file)?"image/jpeg":"image/png"});
-   return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;if(Array.isArray(it.used))rec.used=it.used.slice(0,30).map(String);if(it.fav)rec.fav=1;if(it.trophy&&it.origin==="reward")rec.trophy=String(it.trophy).slice(0,20);if(it.kind==="bg"&&typeof it.base==="string"&&it.base.indexOf("data:image/")===0&&Array.isArray(it.layers)){rec.base=it.base;rec.layers=it.layers.slice(0,12).filter(function(l){return l&&typeof l.img==="string"&&l.img.indexOf("data:image/")===0})}return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})};
+   return prepare(blob,it.kind,false,it.n).then(function(pp){n++;var rec={id:uid(),kind:it.kind,name:it.name,from:it.from||"import",origin:it.origin||"own",blob:pp.blob,thumb:pp.thumb,w:pp.w,h:pp.h,size:pp.blob.size,t:it.t||Date.now()};if(pp.n)rec.n=pp.n;if(Array.isArray(it.used))rec.used=it.used.slice(0,30).map(String);if(it.fav)rec.fav=1;if(it.trophy&&it.origin==="reward")rec.trophy=String(it.trophy).slice(0,20);if(it.kind==="bg"&&typeof it.base==="string"&&it.base.indexOf("data:image/")===0&&Array.isArray(it.layers)){rec.base=it.base;rec.layers=it.layers.slice(0,12).filter(function(l){return l&&typeof l.img==="string"&&l.img.indexOf("data:image/")===0})}return tx("readwrite",function(s){return s.put(rec)})},function(){})})},Promise.resolve()).then(function(){return n})})})})};
 
 /* ---------- зв'язок між вкладками: робота з Барвинки одразу «прилітає» в МультСтудію ---------- */
 var BC=null;function bc(){if(BC===null){try{BC=new BroadcastChannel("urokinfo-skrynia")}catch(e){BC=false}}return BC}
@@ -274,14 +293,14 @@ SKR.onNew=function(cb){var c=bc();if(c)c.addEventListener("message",function(e){
 var BASE=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];SKR.href=function(h){return BASE+h};
 /* ---------- «Що далі?»: м'яка підказка після збереження, щоб робота жила далі ---------- */
 var NEXT={
- film:{e:"🎬",t:"Зніми мультик",d:"МультСтудія 3D → «🎒 Зі скрині»",h:"/seredovyshcha/multstudiia/"},
- frames:{e:"🎞️",t:"Зніми мультик із цих кадрів",d:"МультСтудія 3D → «Кадр за кадром» → «🎒 Кадри зі скрині»",h:"/seredovyshcha/multstudiia/#kadry"},
+ film:{e:"🎬",t:"Зніми мультик",d:"МультСтудія 3D → «🎒 З рюкзака»",h:"/seredovyshcha/multstudiia/"},
+ frames:{e:"🎞️",t:"Зніми мультик із цих кадрів",d:"МультСтудія 3D → «Кадр за кадром» → «🎒 Кадри з рюкзака»",h:"/seredovyshcha/multstudiia/#kadry"},
  game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},
- box:{e:"🎒",t:"Моя скриня",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
- space:{e:"🧊",t:"Зроби героя об'ємним",d:"Простір 3D → «🎒 Зі скрині» → «Об'ємним героєм»",h:"/prostir-3d/"},
+ box:{e:"🎒",t:"Мій рюкзак",d:"Усі твої роботи в одному місці",h:"/skrynia/"},
+ space:{e:"🧊",t:"Зроби героя об'ємним",d:"Простір 3D → «🎒 З рюкзака» → «Об'ємним героєм»",h:"/prostir-3d/"},
  color:{e:"🖍️",t:"Розфарбуй ще одну",d:"Барвинка: розмальовки й свій герой",h:"/barvynka/"},
  pilot:{e:"🚀",t:"Посади героя пілотом",d:"Космодиспетчер → «🧑‍🚀 Пілот»",h:"/kosmos/"},
- scene:{e:"🎬",t:"Постав як фон у мультику",d:"МультСтудія 3D → «🌄 Фон» → «Свій фон зі скрині»",h:"/seredovyshcha/multstudiia/"}};
+ scene:{e:"🎬",t:"Постав як фон у мультику",d:"МультСтудія 3D → «🌄 Фон» → «Свій фон з рюкзака»",h:"/seredovyshcha/multstudiia/"}};
 /* куди найкраще взяти роботу кожного виду */
 SKR.goes={hero:["game","pilot","film"],item:["film","game","box"],bg:["scene","box"],poster:["scene","box"],frames:["frames","box"]};
 function nextCss(){if(document.getElementById("skrNxCss"))return;var s=document.createElement("style");s.id="skrNxCss";s.textContent=
@@ -294,11 +313,11 @@ function nextCss(){if(document.getElementById("skrNxCss"))return;var s=document.
 "@media (max-width:560px){.skr-nx{right:12px;left:12px;bottom:12px;width:auto}}"+
 "@media (prefers-color-scheme:dark){.skr-nx{background:#1b1e28;color:#eef0f5;border-color:#9775fa}.skr-nx h3{color:#b197fc}.skr-nx p{color:#c9cede}.skr-nx .x{background:#2c3040;color:#eef0f5}.skr-nx .o{background:#232736;border-color:#3a3f55;color:#eef0f5}.skr-nx .o small{color:#b4bac8}.skr-nx .o.go{background:#7048e8;border-color:#7048e8;color:#fff}}";
 document.head.appendChild(s)}
-/* o: {env, text, items:["film","game",...], put:fn (поклади в скриню), back:{t,fn} (повернутися), force} */
+/* o: {env, text, items:["film","game",...], put:fn (поклади в рюкзак), back:{t,fn} (повернутися), force} */
 SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&Date.now()-(+localStorage.getItem(key)||0)<6*60*1000)return;localStorage.setItem(key,Date.now())}catch(e){}
  nextCss();var old=document.querySelector(".skr-nx");if(old)old.remove();var d=document.createElement("aside");d.className="skr-nx";d.setAttribute("role","dialog");d.setAttribute("aria-label","Що далі?");
- var rows=[];if(o.back)rows.push('<button class="o go" data-n="back"><i>↩️</i><span><b>'+esc(o.back.t)+'</b><small>'+esc(o.back.d||"Твоя робота вже чекає там у скрині")+'</small></span></button>');
- if(o.put)rows.push('<button class="o'+(o.back?"":" go")+'" data-n="put"><i>🎒</i><span><b>Поклади в скриню</b><small>Тоді візьмеш її в мультик чи гру</small></span></button>');
+ var rows=[];if(o.back)rows.push('<button class="o go" data-n="back"><i>↩️</i><span><b>'+esc(o.back.t)+'</b><small>'+esc(o.back.d||"Твоя робота вже чекає там у рюкзаку")+'</small></span></button>');
+ if(o.put)rows.push('<button class="o'+(o.back?"":" go")+'" data-n="put"><i>🎒</i><span><b>Поклади в рюкзак</b><small>Тоді візьмеш її в мультик чи гру</small></span></button>');
  (o.items||["film","game","box"]).slice(0,3-Math.min(rows.length,1)).forEach(function(k){var n=NEXT[k];if(n)rows.push('<a class="o" href="'+SKR.href(n.h)+'"><i>'+n.e+'</i><span><b>'+n.t+'</b><small>'+n.d+'</small></span></a>')});
  d.innerHTML='<button class="x" aria-label="Закрити">✕</button><h3>✨ Що далі?</h3><p>'+esc(o.text||"Твоя робота готова. Можна дати їй нове життя:")+'</p>'+rows.slice(0,3).join("");
  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});var t=setTimeout(close,40000);
@@ -316,7 +335,7 @@ SKR.PROJ=[{k:"hero",e:"🧑‍🎨",n:"Герой",kinds:["hero"],env:"Барв�
  {k:"game",e:"🎮",n:"Гра",kinds:["game"],env:"ГраМайстерня 3D",h:"/hramaisternia/",d:"Гра, де герой — головний"},
  {k:"show",e:"🪧",n:"Афіша чи презентація",kinds:["poster","doc"],ext:".pptx",env:"ДизайнЛаб чи ПрезентаціяЛаб",h:"/seredovyshcha/dyzain/",d:"Покажи проєкт класу"}];
 /* 🧩 Річні проєкти: «Мій герой» (2–4 кл) і «Цифровий набір для молодших» (5 кл). Ключі кроків — у Пульті (s/<код>/st/<uid>/pj/<ключ>) */
-SKR.PROJS={hero:{n:"Мій герой і його світ",sub:"Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твоєї скрині.",steps:SKR.PROJ},
+SKR.PROJS={hero:{n:"Мій герой і його світ",sub:"Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твого рюкзака.",steps:SKR.PROJ},
  nabir:{n:"Цифровий набір для молодших",cls:"5 клас",sub:"Цілий рік ти збираєш для 3 класу набір на одну тему. Кожен розділ додає одну частину, а Вітрина складає їх разом.",vit:"/skrynia/vitryna/",steps:[
  {k:"hero",e:"🧑‍🎨",n:"Герой-провідник",kinds:["hero"],env:"Барвинка",h:"/barvynka/",d:"Намалюй героя, що веде малюків",r:"Старт"},
  {k:"npas",e:"📁",n:"Паспорт",kinds:["doc"],ext:".pasp",env:"Вітрина + Провідник",h:"/skrynia/vitryna/#pasp",d:"Тема, питання й папки проєкту",r:"Розділ 1"},
@@ -329,7 +348,7 @@ SKR.setProj=function(k){if(!SKR.PROJS[k])return;try{localStorage.setItem("proj-k
 /* запис, що зараховано за крок: вибраний учнем (proj-pick) або найновіший відповідного виду */
 SKR.stepRec=function(s,a){var P={};try{P=JSON.parse(localStorage.getItem("proj-pick")||"{}")||{}}catch(e){}var ok=function(r){return s.kinds.indexOf(r.kind)>=0&&(r.kind!=="doc"||!s.ext||r.ext===s.ext)};
  return a.filter(function(r){return r.id===P[s.k]&&ok(r)})[0]||a.filter(ok)[0]||null};
-/* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Моя скриня») */
+/* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Мій рюкзак») */
 SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
 window.SKR=SKR;
 (window.SKRQ||[]).forEach(function(f){try{f(SKR)}catch(e){}});window.SKRQ={push:function(f){try{f(SKR)}catch(e){}}};

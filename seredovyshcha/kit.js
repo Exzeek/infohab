@@ -9,7 +9,7 @@ const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let C,setKey,S,timerI;
 const LVN=["","⭐ базовий рівень","⭐⭐ середній рівень","⭐⭐⭐ високий рівень"];
-function toast(m,ms){let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2200)}
+let QUIET=0;function toast(m,ms){if(QUIET)return;let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2200)}
 function set(){return C.sets[setKey]}
 function fresh(){return{t0:0,tEnd:0,done:{},sub:0,res:null,err:0}}
 function save(){ls.set("env-"+C.id+"-"+setKey,S)}
@@ -176,6 +176,14 @@ function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
   SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:cf.take,putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Скриня не відкрилась — онови сторінку"))}
 /* «▶ Відкрити» зі сторінки «Моя скриня»: адреса середовища з #skr=id → запис іде в take.fn середовища */
 function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>cf.take.fn(r),300)},()=>{})}
+/* 📄 Документ, презентація й таблиця самі потрапляють у «Мій рюкзак»: коли учень зупинився (20 с без дій) або пішов з вкладки */
+let lastIn=Date.now(),dirty=0,autoSz=-1,autoBusy=0;
+function autoFile(){const cf=C.skrynia||{};if(!dirty||autoBusy||!cf.putFile||!/^(dokument|prezentatsiia|tablytsi)$/.test(C.id)||document.documentElement.classList.contains("k-embed"))return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!document.hidden)return;if(document.querySelector("mark.find"))return;
+  autoBusy=1;dirty=0;QUIET=1;Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;if(!f||!f.file||f.file.size===autoSz)return;autoSz=f.file.size;return needSkr().then(()=>SKR.putAuto&&SKR.putAuto(Object.assign({},f,{from:C.id})))}).catch(()=>{}).then(()=>{QUIET=0;autoBusy=0})}
+["keydown","pointerdown","input","change"].forEach(ev=>document.addEventListener(ev,()=>{lastIn=Date.now();dirty=1},true));
+setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)autoFile()});
 /* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в скриню й візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
 function offerNext(){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;

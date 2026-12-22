@@ -610,7 +610,7 @@ SETS.sem9={name:"🎓 Семестр: звіт кав'ярні «Байт» (9 �
 /* SEM END */
 KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця (як Excel)",cls:8,sets:SETS,
  skrynia:{putFileLabel:"📗 цю таблицю",putFile:()=>{if(editing)commit();if(empty())return null;const name=OZIP.safeName($("#fName").value,"Книга1");return{kind:"doc",file:xlsxBlob(name),name,ext:".xlsx",open:"tablytsi"}},
-  take:{kinds:["doc"],ext:".xlsx",label:"Відкрити таблицю зі скрині",title:"🎒 Таблиця зі скрині",fn:r=>openXlsx(new File([r.blob],r.name+".xlsx",{type:r.mime||""}))}},onSet(k,fresh){
+  take:{kinds:["doc"],ext:".xlsx",label:"Відкрити таблицю з рюкзака",title:"🎒 Таблиця з рюкзака",fn:r=>openXlsx(new File([r.blob],r.name+".xlsx",{type:r.mime||""}))}},onSet(k,fresh){
   const d=!fresh&&KIT.load(null);
   if(d){sh=new Sheet();sh.raw=d.raw||{};sh.bold=d.bold||{};sh.st=d.st||{};sh.cw=d.cw||{};sh.mg=d.mg||[];chart=d.chart||null;$("#fName").value=d.name||"Книга1";st=d.s?{...{saved:false,savedName:"",opened:false},...d.s}:{saved:false,savedName:"",opened:false}}
   else{load(k);$("#fName").value=k==="zhurnal"?"Книга1":(SETS[k].name.split(/[(:]/)[0].trim());st={saved:false,savedName:"",opened:false}}

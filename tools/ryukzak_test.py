@@ -272,6 +272,7 @@ BARV_LAYOUT = """()=>{const W=document.documentElement.clientWidth,bad=[],vis=e=
 def barv_menus(t, name):
     """усі інструменти з розгорнутою панеллю: зразки в кілька стовпчиків, шапка вся на екрані"""
     pg = barv_blank(t); bad = []
+    pg.evaluate("()=>document.querySelectorAll('body>div').forEach(e=>{if(getComputedStyle(e).position==='fixed'&&e.innerText.includes('Надіслати собі посилання'))e.remove()})")   # підказка першого візиту закриває шапку
     for tool in pg.evaluate("[...document.querySelectorAll('#tools [data-tool]')].map(b=>b.dataset.tool)"):
         pg.evaluate("k=>document.querySelector(`#tools [data-tool='${k}']`).click()", tool); pg.wait_for_timeout(250)
         if pg.evaluate("document.querySelector('#tools').classList.contains('mini')"):

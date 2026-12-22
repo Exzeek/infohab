@@ -33,6 +33,14 @@ header.top::-webkit-scrollbar{display:none}
 #sp3{width:100%;height:100%;border-radius:20px;background:radial-gradient(circle at 50% 35%,#2f3360,#10121e);touch-action:none;cursor:crosshair;overflow:hidden;position:relative;box-shadow:inset 0 0 0 2px #ffffff14}
 #sp3 canvas{display:block}
 .chipbar{position:absolute;left:22px;top:20px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#chips{display:contents}.tc{pointer-events:auto;border:0;cursor:pointer;background:#ffd43b;color:#2a2350;border-radius:999px;padding:5px 12px;min-height:32px;font:800 14px/1.2 var(--f-body);text-align:left;max-width:min(430px,86%);touch-action:manipulation}.tc.on{background:#fff3bf;border-radius:14px}
+.ctx{position:absolute;z-index:4;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #0006;padding:5px;max-width:calc(100% - 36px);transition:opacity .15s}
+.ctx.dock{position:static;box-shadow:none;max-width:none;border-color:var(--c)}
+.cr{display:flex;flex-wrap:wrap;gap:3px}.cr.s{margin-top:4px;padding-top:5px;border-top:2px solid var(--line)}
+.ctx button{border:0;background:transparent;color:var(--ink);border-radius:11px;min-width:64px;min-height:50px;padding:3px 5px;font:800 13px/1.1 var(--f-body);cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;touch-action:manipulation}
+.ctx button i{font:normal 20px/1 var(--f-body)}.ctx button:hover{background:var(--surface-2)}.ctx button[aria-pressed=true]{background:var(--c-text);color:var(--on-c)}
+.ctx.dock .cr{display:grid;grid-template-columns:repeat(4,1fr)}.ctx.dock button{min-width:0}
+.cs{display:flex;align-items:center;gap:8px;padding:6px 8px 2px;font:800 14px var(--f-body)}.cs input{flex:1;min-width:120px;accent-color:var(--c);min-height:30px}.cs b{min-width:3.2em}
 .chipbar span{background:#ffffffe6;color:#2a2350;border-radius:999px;padding:4px 10px;font:800 13px var(--f-body)}
 .helper{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:center;pointer-events:none}
 .say{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:8px 14px;font:700 16px/1.35 var(--f-body);max-width:min(560px,100%);opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
@@ -91,7 +99,8 @@ header.top::-webkit-scrollbar{display:none}
 <div class="work">
  <section class="stagewrap" aria-label="Тривимірний простір для малювання">
   <div id="sp3" role="img" aria-label="Тривимірний простір. Малюй пальцем, мишкою чи стилусом."></div>
-  <div class="chipbar" id="chips" aria-hidden="true"></div>
+  <div class="chipbar"><button type="button" class="tc" id="bTask">🎯 Завдання</button><div id="chips" aria-hidden="true"></div></div>
+  <div class="ctx" id="ctx" role="toolbar" aria-label="Дії з вибраною фігурою" hidden></div>
   <div class="helper"><div class="say" id="say" role="status" aria-live="polite"></div></div>
  </section>
  <aside class="side" id="side" aria-label="Інструменти Простору 3D">
@@ -146,11 +155,12 @@ header.top::-webkit-scrollbar{display:none}
   <button class="b main" id="bToSkr">🎒 У рюкзак</button>
   <div class="row2"><button class="b" id="bGlb">⬇️ GLB</button><button class="b" id="bPng">⬇️ PNG</button></div>
   <button class="b" id="bStl">🖨️ STL для 3D-друку</button>
-  <p class="note">Робота сама зберігається на цьому пристрої. GLB відкривається в МультСтудії 3D, Blender і на телефоні в AR. STL — для 3D-принтера.</p>
+  <p class="note">Робота сама зберігається на цьому пристрої, разом з героями й картинками. GLB відкривається в МультСтудії 3D, Blender і на телефоні в AR. STL — для 3D-принтера.</p>
  </aside>
 </div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgH"><div id="dlgBox"></div></div>
 <script src="/barvynka/core.js"></script>
+<script src="hlyna.js"></script>
 <script src="app.js"></script>
 <script src="/site/xp.js" defer></script>
 <script src="/site/skrynia.js" defer></script>

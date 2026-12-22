@@ -10,7 +10,7 @@
         ...                                 # дії учня через Playwright
         t.check(умова, "що мало бути")      # провал — повідомлення в звіті
 Кожен сценарій отримує власний чистий браузер (context), тож сценарії не заважають один одному."""
-import os, sys, tempfile, traceback
+import math, os, sys, tempfile, traceback
 from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765").rstrip("/")
@@ -300,7 +300,7 @@ def _(t): barv_menus(t, "noutbuk")
 def _(t): barv_menus(t, "lezhachy")
 
 def ms_open(t, q=""):
-    pg = t.page("/seredovyshcha/multstudiia/" + q)
+    pg = t.page("/seredovyshcha/multstudiia/" + (q or "?q=0"))  # q=0 — проста графіка: на сервері немає відеокарти
     pg.wait_for_function("()=>window.__MS&&window.__MS.D", timeout=30000); pg.wait_for_timeout(1500)
     pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     return pg
@@ -314,6 +314,10 @@ def ms_hero(pg):
 # ширина синього героя на сцені, у пікселях полотна 1280×720
 REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getImageData(0,0,1280,720).data;let a=1e9,b=-1;for(let x=0;x<1280;x+=2){let n=0;for(let y=60;y<700;y+=6){const k=(y*1280+x)*4;if(d[k+2]>110&&d[k+2]>d[k]*2.4&&d[k+2]>d[k+1]*1.5)n++}if(n>5){a=Math.min(a,x);b=Math.max(b,x)}}return b<0?0:b-a}"""
 
+# кут, на який повернуто намальованого героя (радіани), і чи він об'ємний
+YAW = """()=>{const r=window.__MS.rig(0);return r?r.yaw:null}"""
+def turned(a, b): return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
+
 def slide(pg, sel, v):
     pg.evaluate("([s,v])=>{const e=document.querySelector(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}", [sel, v])
     pg.wait_for_timeout(900)
@@ -321,26 +325,28 @@ def slide(pg, sel, v):
 @scenario("МультСтудія: намальований герой повертається на будь-який кут і крутиться в програмі")
 def _(t):
     pg = ms_open(t); ms_hero(pg)
-    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})")
+    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})"); a0 = pg.evaluate(YAW)
+    t.check(pg.evaluate("()=>window.__MS.rig(0).vol"), "намальований герой не став об'ємним")
     t.shot(pg, "mult-kompiuter")
     slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW); t.shot(pg, "mult-povorot-65")
-    t.check(w1 < w0 * .75, f"повзунок не повернув героя: ширина {w0} → {w1}")
+    a1 = pg.evaluate(YAW); t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
     slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
+    w9 = pg.evaluate(REDW); t.check(w9 > w0 * .4, f"збоку герой плаский, як картка: ширина {w0} → {w9}")
     slide(pg, "#rotS", 0); w2 = pg.evaluate(REDW)
     t.check(abs(w2 - w0) < 12, f"на куті 0° герой має бути таким, як був: {w0} → {w2}")
     # сервер без відеокарти малює мало кадрів за секунду, тому крутимо довго й повільно
     pg.evaluate("()=>{const s=document.querySelector('#spd');s.value=.5;for(let i=0;i<4;i++)document.querySelector('#pal [data-a=\"spin\"]').click();document.querySelector('#pal [data-a=\"turn\"]').click()}")
     pg.evaluate("document.querySelector('#bPlay').click()")
-    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<8000){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", REDW)
-    t.check(min(ws) < w0 * .7, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {ws} з {w0}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
+    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<8000){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", YAW)
+    t.check(any(1.2 < turned(a, a0) < 1.95 for a in ws) and any(turned(a, a0) > 2.4 for a in ws), f"«Закрутитися» й «Обернутися» не обертають героя повністю: кути {ws[::6]}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
 
 @scenario("МультСтудія: у «Кадр за кадром» зберігаються поворот героя й ракурс, який накрутив учень")
 def _(t):
     pg = ms_open(t); ms_hero(pg)
     pg.click("#mFr"); pg.wait_for_timeout(400); pg.click("#bShot"); pg.wait_for_timeout(700)
-    w0 = pg.evaluate(REDW)
-    slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW)
-    t.check(w1 < w0 * .75, f"у режимі кадрів повзунок не повертає героя: {w0} → {w1}")
+    a0 = pg.evaluate(YAW)
+    slide(pg, "#rotS", 65); a1 = pg.evaluate(YAW)
+    t.check(.75 < turned(a1, a0) < 1.55, f"у режимі кадрів повзунок не повертає героя: {a0} → {a1}")
     b = pg.locator("#out").bounding_box()
     pg.mouse.move(b["x"] + 25, b["y"] + b["height"] * .5); pg.mouse.down(); pg.mouse.move(b["x"] + 145, b["y"] + b["height"] * .5, steps=8); pg.mouse.up(); pg.wait_for_timeout(1500)
     pg.click("#bShot"); pg.wait_for_timeout(700)
@@ -596,7 +602,7 @@ def _(t):
     r = t.page("/skrynia/")
     t.check(r.locator('#mn a[href="/skrynia/proekt/"]').count() == 1, "у меню рюкзака немає «Мій проєкт року»")
 
-if __name__ == "__main__":
+def main():
     bad = 0
     with sync_playwright() as p:
         # МультСтудії потрібне 3D: на сервері без відеокарти його малює SwiftShader
@@ -616,4 +622,7 @@ if __name__ == "__main__":
                 t.close()
         b.close()
     print(f"\nСценаріїв: {len(run)}, не пройшли: {bad}")
-    sys.exit(1 if bad else 0)
+    return 1 if bad else 0
+
+if __name__ == "__main__":
+    sys.exit(main())

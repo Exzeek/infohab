@@ -544,6 +544,8 @@ def inv_first(t, name):
     t.check(pg.locator("#g .cell[data-id]").count() == n, "не всі речі з рюкзака стоять у клітинках")
     t.check(pg.locator("#eq [data-eq]").count() == 5 and pg.locator("#chA").is_visible(), "немає героя чи слотів спорядження")
     t.check(pg.locator("#g a.cell.free").count() >= 1, "порожні клітинки не підказують, де взяти нові речі")
+    off = pg.evaluate("()=>[...document.querySelectorAll('#eq > div')].map(d=>{const b=d.querySelector('button').getBoundingClientRect(),s=d.querySelector('small').getBoundingClientRect();return Math.abs((b.left+b.right)/2-(s.left+s.right)/2)})")
+    t.check(max(off) <= 3, f"підписи слотів спорядження зсунуті від слотів: {[round(x) for x in off]}")
     # картка предмета: на ПК поруч, на телефоні знизу і закривається ✕
     pg.locator("#g .cell[data-id]").first.click(); pg.wait_for_timeout(500)
     d = pg.locator("#det"); db = d.bounding_box()

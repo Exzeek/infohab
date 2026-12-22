@@ -10,7 +10,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- стан ---------- */
 const KINDS={cat:{e:"🐱",n:"Котик"},robot:{e:"🤖",n:"Робот Біт"},fox:{e:"🦊",n:"Лисичка"},bug:{e:"🐞",n:"Бульбик"},bird:{e:"🐦",n:"Пташка"},dragon:{e:"🐲",n:"Дракончик"},ball:{e:"⚽",n:"М'ячик"},ufo:{e:"🛸",n:"НЛО"},alien:{e:"👽",n:"Прибулець"},snowman:{e:"⛄",n:"Сніговик",x:1},fir:{e:"🎄",n:"Ялинка",x:1},santa:{e:"🎅",n:"Миколай",x:1},deer:{e:"🦌",n:"Олень",x:1},gift:{e:"🎁",n:"Подарунок",x:1},hero:{e:"🎨",n:"Мій герой"}};
 const BGS={stage:{e:"🎭",n:"Сцена"},meadow:{e:"🌳",n:"Галявина"},space:{e:"🌌",n:"Космос"},kosmosB:{e:"🪐",n:"Космос із Барвинки",img:"fony/kosmos.jpg"},sea:{e:"🏝️",n:"Острів"},city:{e:"🏙️",n:"Місто"},winter:{e:"🎄",n:"Новорічна ніч"},xroom:{e:"🏠",n:"Святкова кімната"}};
-/* свої фони учня зі 🎒 скрині: D.myBgs=[{id,name,img(JPEG dataURL)}] → BGS["my"+id] */
+/* свої фони учня з 🎒 рюкзака: D.myBgs=[{id,name,img(JPEG dataURL)}] → BGS["my"+id] */
 function regMyBgs(){for(const k in BGS)if(k.startsWith("my"))delete BGS[k];((typeof D!=="undefined"&&D&&D.myBgs)||[]).forEach(b=>{BGS["my"+b.id]={e:"🖼️",n:b.name,img:b.img,layers:b.layers}})}
 const CAMS={wide:{e:"🎥",n:"Загальний план",p:[0,4.4,10],l:[0,.9,0]},close:{e:"🔍",n:"Ближче",p:[0,2.4,6.2],l:[0,1,0]},side:{e:"↗️",n:"Збоку",p:[7.5,3.4,6],l:[0,.8,0]},low:{e:"🦸",n:"Знизу (епічно)",p:[0,.7,6.8],l:[0,1.6,0]},top:{e:"🛸",n:"Згори",p:[0,10,3.2],l:[0,0,0]}};
 const MUS={fun:{e:"🥳",n:"Весела"},space:{e:"🚀",n:"Космічна"},calm:{e:"🌙",n:"Спокійна"},epic:{e:"🏆",n:"Пригодницька"},disco:{e:"🪩",n:"Диско 80-х"},xmas:{e:"🔔",n:"Щедрик (новорічна)"},none:{e:"🔇",n:"Без музики"}};
@@ -231,7 +231,7 @@ const HTEX={};
 function legBtn(){const a=D.actors[sel],h=a&&heroOf(a.hero),L=h&&(HTEX[h.id]||{userData:{}}).userData.legs;if(h&&h.cels&&h.cels.length>1)return"";return`<button class="tb" id="legsA" aria-pressed="${!!(L&&h.legs!==0)}" title="Ноги героя крокують, коли він іде чи танцює">🦵 Ноги: ${L?(h.legs===0?"стоять":"крокують"):"не знайдено"}</button>`}
 function heroOf(id){return(D.heroes||[]).find(h=>h.id===id)||(D.heroes||[])[0]}
 function heroTex(id){const h=heroOf(id),key=h?h.id:"none";if(HTEX[key])return HTEX[key];const c=document.createElement("canvas");c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;HTEX[key]=t;paintHero(t,h&&h.img);return t}
-/* герой із кадрів (Барвинка → «🎞️ Оживи героя» → скриня): кожна фаза — своя текстура; кадри вже вирівняні, тож не обрізаємо, щоб стрибок лишився стрибком */
+/* герой із кадрів (Барвинка → «🎞️ Оживи героя» → рюкзак): кожна фаза — своя текстура; кадри вже вирівняні, тож не обрізаємо, щоб стрибок лишився стрибком */
 function celTex(h,k){const key=h.id+":"+k;if(HTEX[key])return HTEX[key];const c=document.createElement("canvas");c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;HTEX[key]=t;
  const src=new Image();src.onload=()=>{const x=c.getContext("2d"),o=document.createElement("canvas");o.width=o.height=512;const ox=o.getContext("2d");
   for(let q=0;q<12;q++)ox.drawImage(src,Math.cos(q/12*TAU)*8,Math.sin(q/12*TAU)*8,512,512);ox.globalCompositeOperation="source-in";ox.fillStyle="#ffffff";ox.fillRect(0,0,512,512);
@@ -509,22 +509,22 @@ function fxPlay(b,fx){ac();const t=AC.currentTime,src=AC.createBufferSource();sr
 function playUser(id){const sd=sndOf(id);if(!sd||!AC)return;ubuf(sd).then(b=>fxPlay(b,sd.fx)).catch(()=>{})}
 /* діалог «🎙 Мої звуки»: onPick(id) — коли звук обрано для блока */
 function soundDlg(onPick,curId,forSay){ac();let mr=null,stream=null,chunks=[],tmp=null,tmpBuf=null,fx="none",timer=null,t0=0;
- const list=()=>(D.sounds||[]).map(sd=>`<div class="row" style="gap:6px;align-items:center"><button class="tb" data-pl="${sd.id}">▶</button><b style="flex:1">${FX[sd.fx||"none"][0]} ${esc(sd.name)}</b>${onPick?`<button class="tb${sd.id===curId?" play":""}" data-use="${sd.id}">${sd.id===curId?"✔ Обрано":"Обрати"}</button>`:""}<button class="tb" data-sk="${sd.id}" title="Покласти звук у 🎒 скриню" aria-label="у скриню">🎒</button><button class="tb" data-dl="${sd.id}" aria-label="видалити">🗑</button></div>`).join("")||`<p class="note" style="margin:0">Ще немає записів — запиши перший!</p>`;
+ const list=()=>(D.sounds||[]).map(sd=>`<div class="row" style="gap:6px;align-items:center"><button class="tb" data-pl="${sd.id}">▶</button><b style="flex:1">${FX[sd.fx||"none"][0]} ${esc(sd.name)}</b>${onPick?`<button class="tb${sd.id===curId?" play":""}" data-use="${sd.id}">${sd.id===curId?"✔ Обрано":"Обрати"}</button>`:""}<button class="tb" data-sk="${sd.id}" title="Покласти звук у 🎒 рюкзак" aria-label="у рюкзак">🎒</button><button class="tb" data-dl="${sd.id}" aria-label="видалити">🗑</button></div>`).join("")||`<p class="note" style="margin:0">Ще немає записів — запиши перший!</p>`;
  dlg(forSay?"🎙 Озвуч репліку своїм голосом":"🎙 Мої звуки",`<p class="note" style="margin:0">${forSay?"Скажи в мікрофон те, що герой каже в бульбашці, — і обери ефект голосу.":"Запиши будь-який звук: голос, плескання, «бум!», сміх. До 5 секунд."}</p>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="tb rec" id="sRec" style="min-width:150px">⏺ Записати</button><div style="flex:1;min-width:120px;height:12px;border-radius:9px;background:var(--line);overflow:hidden"><i id="sBar" style="display:block;height:100%;width:0;background:#e03131;transition:width .1s"></i></div><span id="sT" class="note">0.0 с</span></div>
  <div id="sNew" hidden style="display:grid;gap:8px"><div class="pick" id="sFx">${Object.entries(FX).map(([k,v])=>`<button data-fx="${k}" aria-pressed="${k==="none"}"><i>${v[0]}</i>${v[1]}</button>`).join("")}</div>
  <div class="row"><label class="note">Назва <input type="text" id="sName" maxlength="18" value="${forSay?"Мій голос":"Мій звук"} ${(D.sounds||[]).length+1}" style="font:800 15px var(--f-body);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label><button class="tb" id="sPlay">▶ Послухати</button><button class="tb play" id="sSave">💾 Зберегти${onPick?" й обрати":""}</button></div></div>
  ${curId&&forSay?`<button class="tb" id="sOff" style="align-self:flex-start">🚫 Прибрати голос з репліки</button>`:""}
- <h3 style="margin:4px 0 0;font:800 15px var(--f-body)">📼 Мої записи (${(D.sounds||[]).length}/8)</h3><div id="sList" style="display:grid;gap:6px">${list()}</div><button class="tb" id="sSkr" style="align-self:flex-start">📥 Звук зі скрині</button>`,b=>{
+ <h3 style="margin:4px 0 0;font:800 15px var(--f-body)">📼 Мої записи (${(D.sounds||[]).length}/8)</h3><div id="sList" style="display:grid;gap:6px">${list()}</div><button class="tb" id="sSkr" style="align-self:flex-start">📥 Звук з рюкзака</button>`,b=>{
   const stopRec=()=>{clearInterval(timer);if(mr&&mr.state!=="inactive")mr.stop();if(!$("#sRec"))return;$("#sRec").textContent="⏺ Записати ще раз";$("#sRec").classList.remove("on")};
   const bind=()=>{b.querySelectorAll("[data-pl]").forEach(x=>x.onclick=()=>playUser(+x.dataset.pl));
    b.querySelectorAll("[data-use]").forEach(x=>x.onclick=()=>{onPick(+x.dataset.use);closeDlg()});
-   b.querySelectorAll("[data-sk]").forEach(x=>x.onclick=async()=>{const sd=sndOf(+x.dataset.sk);if(!sd)return;if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}const bl=await (await fetch(sd.data)).blob();const ext="."+(((bl.type||"").match(/audio\/(\w+)/)||[0,"webm"])[1]).replace("mpeg","mp3").replace("x-wav","wav");SKR.putFileDialog({kind:"sound",file:bl,name:sd.name,ext,from:"multstudiia",open:"multstudiia"})});
+   b.querySelectorAll("[data-sk]").forEach(x=>x.onclick=async()=>{const sd=sndOf(+x.dataset.sk);if(!sd)return;if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}const bl=await (await fetch(sd.data)).blob();const ext="."+(((bl.type||"").match(/audio\/(\w+)/)||[0,"webm"])[1]).replace("mpeg","mp3").replace("x-wav","wav");SKR.putFileDialog({kind:"sound",file:bl,name:sd.name,ext,from:"multstudiia",open:"multstudiia"})});
    b.querySelectorAll("[data-dl]").forEach(x=>x.onclick=()=>{const id=+x.dataset.dl;D.sounds=D.sounds.filter(q=>q.id!==id);delete UBUF[id];D.actors.forEach(a=>a.script.forEach(q=>{if(q.v===id)delete q.v;if(q.s==="u"+id)q.s="boing"}));save();$("#sList").innerHTML=list();bind();drawScript()})};bind();
   if($("#sOff"))$("#sOff").onclick=()=>{onPick(null);closeDlg()};
-  /* 📥 звук зі скрині: запис з іншого уроку чи з МультСтудії на цьому пристрої */
-  $("#sSkr").onclick=async()=>{if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}if((D.sounds||[]).length>=8){KIT.toast("Уже 8 записів — видали якийсь 🗑");return}
-   const r=await SKR.pick({kinds:["sound"],title:"🎵 Звук зі скрині"});if(!r)return;if(r.blob.size>1.5*1048576){KIT.toast("Звук задовгий для мультика — до 1,5 МБ");return}
+  /* 📥 звук з рюкзака: запис з іншого уроку чи з МультСтудії на цьому пристрої */
+  $("#sSkr").onclick=async()=>{if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}if((D.sounds||[]).length>=8){KIT.toast("Уже 8 записів — видали якийсь 🗑");return}
+   const r=await SKR.pick({kinds:["sound"],title:"🎵 Звук з рюкзака"});if(!r)return;if(r.blob.size>1.5*1048576){KIT.toast("Звук задовгий для мультика — до 1,5 МБ");return}
    const data=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(r.blob)});let dur=0;try{ac();dur=(await AC.decodeAudioData(await r.blob.arrayBuffer())).duration}catch(e){KIT.toast("Цей звук не відкривається в браузері 😕");return}
    touch();D.sounds=D.sounds||[];const id=D.nid++;D.sounds.push({id,name:String(r.name||"Мій звук").slice(0,18),data,fx:"none",dur:+dur.toFixed(2)});L.ownSound=1;save();chk();$("#sList").innerHTML=list();bind();KIT.toast("🎵 «"+String(r.name||"Звук").slice(0,18)+"» у твоїх звуках!")};
   $("#sRec").onclick=async()=>{if(mr&&mr.state==="recording"){stopRec();return}
@@ -702,9 +702,9 @@ function shot(){pickedFrame=false;helperOff=performance.now()+400;if(!D.actors.l
 /* у кожному новому кадрі герой із кадрів переходить на наступну фазу руху */
 function celStep(i){const pf=D.frames[i-1];D.actors.forEach(a=>{const h=a.kind==="hero"&&heroOf(a.hero);if(!h||!h.cels||h.cels.length<2)return;const pc=pf&&pf.a[a.id]?pf.a[a.id].cel|0:-1;a.cel=(pc+1)%h.cels.length;liveEdit2(a)})}
 function liveEdit2(a){const o=ACTORS.get(a.id);if(o)o.s.cel=a.cel|0}
-/* 🎒 Кадри зі скрині: смужка кадрів із Барвинки стає героєм, що рухається, і стільки ж кадрів на плівці */
-async function framesFromSkr(rec){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
- const r=rec||await SKR.pick({kinds:["frames"],title:"🎒 Кадри зі скрині"});if(!r)return;
+/* 🎒 Кадри з рюкзака: смужка кадрів із Барвинки стає героєм, що рухається, і стільки ж кадрів на плівці */
+async function framesFromSkr(rec){if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}
+ const r=rec||await SKR.pick({kinds:["frames"],title:"🎒 Кадри з рюкзака"});if(!r)return;
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
  const n=Math.max(1,r.n|0||1);if(D.frames.length+n>60){KIT.toast("На плівці місця на "+(60-D.frames.length)+" кадрів, а тут "+n+". Видали кілька кадрів 🗑");return}
  let cels;try{cels=await cutCels(r.blob,n)}catch(e){KIT.toast("Не вдалося відкрити кадри 😢");return}
@@ -774,7 +774,7 @@ function propGrab(i,e){propSel=i;if(FLAT){const r=out.getBoundingClientRect(),o=
  drag={prop:i,pl,off};propUI();if(!L.propHint){L.propHint=1;hint("🌳 Тягни предмет фону. Під сценою: поворот, розмір, дзеркало, сховати.")}}
 function propMove(e){if(drag.flat){const r=out.getBoundingClientRect(),o=propEnt(drag.prop);o.x=clamp((e.clientX-r.left)/r.width+drag.ox,0,1);o.y=clamp((e.clientY-r.top)/r.height+drag.oy,0,1);drag.moved=1;return}ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(drag.pl,p))return;p.add(drag.off);const c=PROPS[drag.prop];if(!c)return;const o=propEnt(drag.prop);
  o.x=clamp(p.x,-16,16);o.z=clamp(p.z,-22,12);if(c.userData.pp.sky)o.y=clamp(p.y,.5,18);drag.moved=1;if(!L.propMoved){L.propMoved=1}}
-/* 🧩 фон із шарами (Барвинка → скриня): малюнок і наліпки окремо; наліпки малюємо поверх фону в одне полотно-текстуру, їх можна тягнути */
+/* 🧩 фон із шарами (Барвинка → рюкзак): малюнок і наліпки окремо; наліпки малюємо поверх фону в одне полотно-текстуру, їх можна тягнути */
 function flatLd(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 function flatSetup(k){const B=BGS[k],F=FLAT={k,ims:[],base:null,c:document.createElement("canvas"),sig:"",tex:null};PROPS=B.layers.slice(0,12).map((l,i)=>({flat:1,visible:true,userData:{pp:{i,l}}}));
  Promise.all([flatLd(B.img),...PROPS.map(p=>flatLd(p.userData.pp.l.img))]).then(a=>{if(FLAT!==F||!a[0])return;F.base=a[0];F.ims=a.slice(1);const w=Math.min(1280,F.base.naturalWidth||1280);F.c.width=w;F.c.height=Math.max(1,Math.round(w*(F.base.naturalHeight||9)/(F.base.naturalWidth||16)));
@@ -813,32 +813,32 @@ function closeDlg(){const d=$("#dlg");if(d.open)d.close()}
 $("#dlgX").onclick=closeDlg;$("#dlg").addEventListener("close",()=>{if(dlgOff){const f=dlgOff;dlgOff=null;f()}const v=$("#dlgB video");if(v)v.pause()});
 function choose(title,M,cur,cb){dlg(title,`<div class="pick">${Object.entries(M).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}"><i>${v.e}</i>${v.n}</button>`).join("")}</div>`,b=>b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{cb(x.dataset.k);closeDlg()}))}
 function applyBg(k){touch();D.bg=k;L.bgs[k]=1;useBg(k);perFrame("bg",k,BGS[k].e+" "+BGS[k].n);hud();drawScenes();save();chk()}
-$("#bBg").onclick=()=>{choose("Фон сцени",BGS,D.bg,applyBg);const p=$("#dlgB .pick");if(p){const b=document.createElement("button");b.innerHTML="<i>🎒</i>Свій фон зі скрині";b.onclick=()=>{closeDlg();pickBg()};p.appendChild(b)}};
-/* фон зі скрині: зменшуємо до 1024 px JPEG, щоб проєкт уміщався в пам'ять браузера */
+$("#bBg").onclick=()=>{choose("Фон сцени",BGS,D.bg,applyBg);const p=$("#dlgB .pick");if(p){const b=document.createElement("button");b.innerHTML="<i>🎒</i>Свій фон з рюкзака";b.onclick=()=>{closeDlg();pickBg()};p.appendChild(b)}};
+/* фон з рюкзака: зменшуємо до 1024 px JPEG, щоб проєкт уміщався в пам'ять браузера */
 function bgUsed(k){return D.bg===k||(D.scenes||[]).some(c=>c.bg===k)||(D.frames||[]).some(f=>f.bg===k)}
 async function skrUrl(r,max,type){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(r.blob)});
  const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas"),x=c.getContext("2d");
  if(type==="sq"){c.width=c.height=max;const k=Math.min(max/w,max/h)*.96;x.drawImage(im,(max-w*k)/2,max-h*k-4,w*k,h*k);return c.toDataURL("image/png")}
  const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8)}
-async function pickBg(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
- const r=await SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон або постер зі скрині"});if(!r)return;D.myBgs=D.myBgs||[];
+async function pickBg(){if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}
+ const r=await SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон або постер з рюкзака"});if(!r)return;D.myBgs=D.myBgs||[];
  let b=D.myBgs.find(x=>x.skr===r.id);
  if(!b){if(D.myBgs.length>=3){const old=D.myBgs.find(x=>!bgUsed("my"+x.id));if(!old){KIT.toast("У мультику вже 3 свої фони — заміни один у сценах");return}D.myBgs=D.myBgs.filter(x=>x!==old)}
   b={id:D.nid++,name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await skrUrl(Array.isArray(r.layers)&&r.layers.length&&r.base?{blob:await (await fetch(r.base)).blob()}:r,1024)};if(Array.isArray(r.layers)&&r.layers.length)b.layers=r.layers.slice(0,12).filter(l=>l&&typeof l.img==="string"&&l.img.startsWith("data:image/")).map(l=>({img:l.img,x:+l.x||.5,y:+l.y||.5,w:+l.w||.1,h:+l.h||.1,r:+l.r||0,f:l.f?1:0,name:String(l.name||"").slice(0,20)}));if(b.layers&&!b.layers.length)delete b.layers;D.myBgs.push(b);regMyBgs()}
  shownBg=null;applyBg("my"+b.id);KIT.toast(b.layers?"🖼️ Фон «"+b.name+"» на сцені! Наліпки з Барвинки можна тягнути":"🖼️ Фон «"+b.name+"» на сцені!")}
-/* герой або предмет зі скрині (намальований у Барвинці, Малювалці чи тут) */
-async function pickHero(){if(!window.SKR){KIT.toast("Скриня ще завантажується, спробуй за мить");return}
+/* герой або предмет з рюкзака (намальований у Барвинці, Малювалці чи тут) */
+async function pickHero(){if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- const r=await SKR.pick({kinds:["hero","item","frames"],title:"🎒 Герой, предмет чи кадри зі скрині"});if(!r)return;if(r.kind==="frames"){framesFromSkr(r);return}heroFromRec(r)}
-/* Барвинка: малюємо героя там (зручніші пензлі, Простір 3D), а готовий повертається сюди через скриню */
+ const r=await SKR.pick({kinds:["hero","item","frames"],title:"🎒 Герой, предмет чи кадри з рюкзака"});if(!r)return;if(r.kind==="frames"){framesFromSkr(r);return}heroFromRec(r)}
+/* Барвинка: малюємо героя там (зручніші пензлі, Простір 3D), а готовий повертається сюди через рюкзак */
 let barvAt=0;
 function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];
  const w=window.open(base+"/barvynka/?to=multstudiia","_blank");if(!w){location.href=base+"/barvynka/?to=multstudiia";return}
- KIT.toast("🖍️ Барвинка відкрилась у новій вкладці. Намалюй героя й натисни «🎒 У скриню» — він з'явиться тут.")}
+ KIT.toast("🖍️ Барвинка відкрилась у новій вкладці. Намалюй героя й натисни «🎒 У рюкзак» — він з'явиться тут.")}
 (window.SKRQ=window.SKRQ||[]).push(S=>{if(!S.onNew)return;S.onNew(r=>{if(!r||r.from==="multstudiia"||(r.kind!=="hero"&&r.kind!=="item"))return;
  const nm=String(r.name||"Мій герой").slice(0,24);
- if(Date.now()-barvAt>3600e3||(D.heroes||[]).length>=6){KIT.toast("🎒 У скрині новий герой «"+nm+"». Візьми його кнопкою «Зі скрині».");return}
- dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в скрині. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
+ if(Date.now()-barvAt>3600e3||(D.heroes||[]).length>=6){KIT.toast("🎒 У рюкзаку новий герой «"+nm+"». Візьми його кнопкою «З рюкзака».");return}
+ dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в рюкзаку. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
   b.querySelector("#nhNo").onclick=()=>closeDlg();b.querySelector("#nhYes").onclick=async()=>{closeDlg();const full=await S.get(r.id);if(full)heroFromRec(full)}})})});
 async function heroFromRec(r){if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
  touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,16);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
@@ -890,14 +890,14 @@ $("#bNew").onclick=()=>{if(recording&&!recording.done){KIT.toast("Спершу �
   b.querySelector("#newNo").onclick=closeDlg;
   b.querySelector("#newYes").onclick=()=>{closeDlg();cleanSheet(mode);sfx("ding");KIT.toast("📄 Чистий аркуш! Твої герої — у «🎨 Мій герой». Передумав — ↶ Скасувати");chk()}})};
 function cleanSheet(m){stopPlay(false);touch();const keep={heroes:D.heroes||[],sounds:D.sounds||[],myBgs:D.myBgs||[],nid:D.nid,vol:D.vol};D=Object.assign(freshD(),keep);setup(m,1);save()}
-/* з Барвинки «Зніми мультик із цих кадрів» (#kadry): одразу беремо найновіші кадри зі скрині */
+/* з Барвинки «Зніми мультик із цих кадрів» (#kadry): одразу беремо найновіші кадри з рюкзака */
 addEventListener("hashchange",()=>{if(location.hash==="#kadry"&&D){if(mode!=="fr")setMode("fr");kadryIn()}});
 function kadryIn(){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
  (window.SKRQ=window.SKRQ||[]).push(async S=>{let a=[];try{a=await S.list({kind:"frames"})}catch(e){}
-  if(!a.length){hint("У скрині ще немає кадрів. Оживи героя в Барвинці й поклади кадри в скриню.");return}
+  if(!a.length){hint("У рюкзаку ще немає кадрів. Оживи героя в Барвинці й поклади кадри в рюкзак.");return}
   const r=await S.get(a[0].id);if(!r)return;const nm=esc(r.name||"Мій герой");
   if(!D.actors.length&&!D.frames.length){framesFromSkr(r);return}
-  dlg("🎞️ Кадри «"+(r.name||"Мій герой")+"» готові",`${a[0].thumb?`<img src="${a[0].thumb}" alt="" style="display:block;max-width:100%;max-height:140px;margin:0 auto 10px;border-radius:12px;background:#f1f3f5">`:""}<p style="margin:0 0 12px">У МультСтудії вже є інший мультик. Що зробити з кадрами «${nm}»?</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><button class="tb play" id="kNew">📄 Новий мультик із цих кадрів</button><button class="tb" id="kAdd">➕ Додати в цей мультик</button>${a.length>1?'<button class="tb" id="kPick">🎒 Інші кадри зі скрині</button>':""}</div><p class="note" style="margin:10px 0 0">Старий мультик можна повернути кнопкою ↶ Скасувати.</p>`,b=>{
+  dlg("🎞️ Кадри «"+(r.name||"Мій герой")+"» готові",`${a[0].thumb?`<img src="${a[0].thumb}" alt="" style="display:block;max-width:100%;max-height:140px;margin:0 auto 10px;border-radius:12px;background:#f1f3f5">`:""}<p style="margin:0 0 12px">У МультСтудії вже є інший мультик. Що зробити з кадрами «${nm}»?</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><button class="tb play" id="kNew">📄 Новий мультик із цих кадрів</button><button class="tb" id="kAdd">➕ Додати в цей мультик</button>${a.length>1?'<button class="tb" id="kPick">🎒 Інші кадри з рюкзака</button>':""}</div><p class="note" style="margin:10px 0 0">Старий мультик можна повернути кнопкою ↶ Скасувати.</p>`,b=>{
    b.querySelector("#kNew").onclick=()=>{closeDlg();cleanSheet("fr");framesFromSkr(r)};
    b.querySelector("#kAdd").onclick=()=>{closeDlg();framesFromSkr(r)};
    const p=b.querySelector("#kPick");if(p)p.onclick=()=>{closeDlg();framesFromSkr()}})})}
@@ -938,7 +938,7 @@ function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#
   $("#ok").onclick=()=>{const d=x.getImageData(0,0,512,512).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<300){KIT.toast("Намалюй трохи більше — герой ще зовсім маленький 🙂");return}
    touch();const s2=document.createElement("canvas");s2.width=s2.height=384;s2.getContext("2d").drawImage(c,0,0,384,384);const img=s2.toDataURL("image/png"),nm=($("#hName").value||"").trim().slice(0,16)||"Мій герой";L.heroMade=1;L.heroes=Math.max(L.heroes||0,(D.heroes||[]).length+(ed?0:1));
    if(ed){ed.img=img;ed.name=nm;paintHero(heroTex(ed.id),img);if(ed.cels){delete ed.cels;D.actors.forEach(a=>{const o=a.hero===ed.id&&ACTORS.get(a.id);if(o)[o.P,o.G].forEach(P=>{P.cels=null;if(P.plane)P.plane.material.map=heroTex(ed.id)})})}closeDlg();drawActors();save();chk();KIT.toast("✨ Героя перемальовано!");return}
-   D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img});addActor("hero",id);closeDlg();save();chk();KIT.toast("✨ "+nm+" ожив і чекає в 🎒 скрині!");
+   D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img});addActor("hero",id);closeDlg();save();chk();KIT.toast("✨ "+nm+" ожив і чекає в 🎒 рюкзаку!");
    if(window.SKR)SKR.put({kind:"hero",name:nm,from:"multstudiia",img}).then(sid=>{const h=heroOf(id);if(h&&h.id===id){h.skr=sid;save()}}).catch(()=>{})}})}
 $("#bHero").onclick=()=>drawHero();if($("#bSkr"))$("#bSkr").onclick=()=>pickHero();if($("#bSnd"))$("#bSnd").onclick=()=>soundDlg(null,null,false);
 
@@ -972,7 +972,7 @@ async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,
  const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
  dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a><button class="tb" id="sh">📤 Поділитися</button></div>
  <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p><p class="note" style="margin:0">👨‍👩‍👧 TikTok, Instagram і Facebook — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. У кінці мультику вже є напис urokinfo.com.ua.</p>`,b=>{
-  /* 📤 вікно «Поділитися» скрині: меню телефона, завантаження, текст із посиланням і соцмережі urokinfo */
+  /* 📤 вікно «Поділитися» рюкзака: меню телефона, завантаження, текст із посиланням і соцмережі urokinfo */
   $("#sh").onclick=()=>{if(!window.SKR){KIT.toast("Зачекай секунду і спробуй ще раз");return}closeDlg();SKR.shareDialog({blob,name:D.title||"Мій мультик",env:"multstudiia",url:location.origin+"/seredovyshcha/multstudiia/"})}});
  sfx("tada");try{window.confetti&&confetti()}catch(e){}}
 
@@ -1072,13 +1072,13 @@ function setup(m0,keep){
 drawPal();drawPad();
 const VIEW=new URLSearchParams(location.search).get("view");
 if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)},
- /* 🎬 мультик у скриню: увесь проєкт (сцени, герої, фони, звуки) файлом .json; зі скрині — відкрити знову */
+ /* 🎬 мультик у рюкзак: увесь проєкт (сцени, герої, фони, звуки) файлом .json; з рюкзака — відкрити знову */
  skrynia:{putFileLabel:"🎬 цей мультик",putFile:()=>{if(!D||!D.actors.length&&!(D.scenes||[]).some(c=>(c.actors||[]).length)){KIT.toast("Спершу додай героя на сцену");return null}stopPlay(false);scSync();
    let th=null;try{const c=document.createElement("canvas");c.width=480;c.height=270;c.getContext("2d").drawImage(out,0,0,480,270);th=c.toDataURL("image/jpeg",.8)}catch(e){}
    return{kind:"film",file:new Blob([JSON.stringify({v:1,env:"multstudiia",mode:mode==="fr"?"fr":"dir",D})],{type:"application/json"}),name:(D.title||"Мій мультик").slice(0,40),ext:".json",thumb:th,open:"multstudiia"}},
-  take:{kinds:["film"],ext:".json",label:"Відкрити мультик зі скрині",title:"🎬 Мультик зі скрині",fn:async r=>{let o;try{o=JSON.parse(await r.blob.text())}catch(e){}if(!o||!o.D||!Array.isArray(o.D.actors)){KIT.toast("Це не мультик з МультСтудії 😕");return}
+  take:{kinds:["film"],ext:".json",label:"Відкрити мультик з рюкзака",title:"🎬 Мультик з рюкзака",fn:async r=>{let o;try{o=JSON.parse(await r.blob.text())}catch(e){}if(!o||!o.D||!Array.isArray(o.D.actors)){KIT.toast("Це не мультик з МультСтудії 😕");return}
    if(D&&(D.actors.length||(D.scenes||[]).length>1)&&!confirm("Відкрити «"+String(r.name||"мультик").slice(0,30)+"»? Поточний мультик заміниться (↶ Скасувати поверне його)."))return;
-   stopPlay(false);hist();touch();D=Object.assign(freshD(),o.D);setup(o.mode==="fr"?"fr":"dir",1);save();chk();KIT.toast("🎬 «"+String(r.name||"Мультик").slice(0,24)+"» відкрито зі скрині")}}}});
+   stopPlay(false);hist();touch();D=Object.assign(freshD(),o.D);setup(o.mode==="fr"?"fr":"dir",1);save();chk();KIT.toast("🎬 «"+String(r.name||"Мультик").slice(0,24)+"» відкрито з рюкзака")}}}});
 /* ---------- галерея: надіслати мультик ---------- */
 function galData(){scSync();const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;[C.actors,...(C.scenes||[]).map(x=>x.actors||[])].forEach(A=>A.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"})));return{v:1,mode,D:C}}
 function galGet(){if(!D.actors.length){KIT.toast("Спершу додай героя й зроби мультик");return null}

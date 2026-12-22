@@ -570,7 +570,7 @@ async function openXlsx(f){
       Object.entries(d.cw).forEach(([c,w])=>{if(+c<COLS)sh.cw[c]=w});sh.mg=d.mg.filter(m=>m.split(":").every(x=>{const p=parseRef(x);return p&&p.c<COLS&&p.r<ROWS}));chart=d.chart;
       if(skipped)KIT.toast("Частина даних за межами A1:Z100 не відкрита ("+skipped+" клітинок)",4500)}
     $("#fName").value=f.name.replace(/\.(xlsx|csv)$/i,"");st.opened=true;build();H.cur=snapOf();changed();KIT.toast("Відкрито: "+f.name)}catch(e){console.error(e);alert("Не вдалося відкрити файл: "+e.message)}}
-/* .xlsx як файл (для збереження і для 🎒 скрині) */
+/* .xlsx як файл (для збереження і для 🎒 рюкзака) */
 function xlsxBlob(name){const cells={};const refs=new Set([...Object.keys(sh.raw),...Object.keys(sh.st),...Object.keys(sh.bold)]);
     refs.forEach(ref=>{const p=parseRef(ref);if(!p)return;const s={...(sh.st[ref]||{})};if(sh.bold[ref])s.b=1;cells[ref]={raw:sh.get(ref),val:sh.value(ref),st:Object.keys(s).length?s:null}});
     let chartData=null;if(chart){chartData={lab:(rangeVals(chart.lab)||[]).map(v=>fmt(v)),val:(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0)}}

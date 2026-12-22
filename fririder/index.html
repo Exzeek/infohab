@@ -150,11 +150,11 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
   <div class="pane" id="pR"><div class="tiles" id="frm"></div><p class="desc" id="frmD"></p><div class="lbl">Колір рами</div><div class="sws" id="cF"></div><div class="lbl">Обідки коліс</div><div class="sws" id="cR"></div></div>
   <div class="pane" id="pH" hidden><div class="tiles" id="hel"></div><div class="lbl">Колір шолома</div><div class="sws" id="cH"></div></div>
   <div class="pane" id="pK" hidden><div class="lbl">Колір костюма</div><div class="sws" id="cS"></div><label class="chk"><input type="checkbox" id="cape"> Плащ</label><div class="lbl">Колір плаща</div><div class="sws" id="cC"></div></div>
-  <div class="pane" id="pN" hidden><p class="desc">Свій герой зі Скрині стає прапорцем на ровері: намалюй його в Барвинці, Малювалці чи Простір 3D.</p><div id="stk"></div><button type="button" class="btn sm" id="stkTake">🎒 Взяти героя зі скрині</button></div>
+  <div class="pane" id="pN" hidden><p class="desc">Свій герой з рюкзака стає прапорцем на ровері: намалюй його в Барвинці, Малювалці чи Простір 3D.</p><div id="stk"></div><button type="button" class="btn sm" id="stkTake">🎒 Взяти героя з рюкзака</button></div>
   <div class="pane" id="pS" hidden><p class="desc">Слід, який лишає заднє колесо.</p><div class="lbl">Колір сліду</div><div class="sws" id="cT"></div></div>
  </div>
  <aside id="side" class="pill"><div class="lbl" style="margin-bottom:8px">Характеристики рами</div><div id="st"></div><p class="desc">Шолом «Корона» відкривається за 3 золоті медалі у вільній їзді.</p></aside>
- <div id="edGo"><button class="btn ghost" id="rnd" type="button">🎲 Випадково</button><button class="btn ghost" id="skrEd" type="button">🎒 Скриня</button><button class="btn" type="button" id="edPlay">НА ТРАСУ ▶</button></div>
+ <div id="edGo"><button class="btn ghost" id="rnd" type="button">🎲 Випадково</button><button class="btn ghost" id="skrEd" type="button">🎒 Рюкзак</button><button class="btn" type="button" id="edPlay">НА ТРАСУ ▶</button></div>
 </section>
 
 <!-- конструктор -->
@@ -187,9 +187,9 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  <div class="tch" style="left:max(14px,env(safe-area-inset-left))"><button type="button" class="tb" data-k="left" aria-label="Нахил проти годинникової стрілки">⟲</button><button type="button" class="tb" data-k="right" aria-label="Нахил за годинниковою стрілкою">⟳</button><button type="button" class="tb turn" data-k="turn" aria-label="Розворот">⇄</button></div>
  <div class="tch" style="right:max(14px,env(safe-area-inset-right))"><button type="button" class="tb" data-k="brake"><small>ГАЛЬМО</small></button><button type="button" class="tb gas" data-k="gas"><small>ГАЗ</small></button></div>
  <div id="msg" class="card" hidden role="dialog" aria-labelledby="mH"><h2 id="mH"></h2><p id="mT"></p>
-  <div class="row"><button class="btn" id="mNext" type="button" hidden>Наступна траса ▶</button><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у скриню</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
+  <div class="row"><button class="btn" id="mNext" type="button" hidden>Наступна траса ▶</button><button class="btn" id="mAgain" type="button">↻ Ще раз</button><button class="btn" id="mReport" type="button">📋 Заповнити звіт</button><button class="btn ghost" id="mBuild" type="button">🛠 До конструктора</button><button class="btn ghost" id="mSkr" type="button">🎒 Роверист у рюкзак</button><button class="btn ghost" id="mMaps" type="button">До трас</button></div>
  </div>
 </section>
 <div id="toast" hidden role="status"></div>
-<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=4"></script>
+<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=5"></script>
 </body></html>

@@ -1,5 +1,5 @@
 /* Простір 3D — окреме середовище: об'ємні лінії, фігури, «Контур → 3D» (висота, закрутка, звуження, пузо),
-   3D-герой з Барвинки (через скриню й передачу GLB), GLB / STL / PNG, автозбереження на пристрої.
+   3D-герой з Барвинки (через рюкзак і передачу GLB), GLB / STL / PNG, автозбереження на пристрої.
    Рушій three — спільний файл сайту (/site/vendor/three.module.min.js), без збірки. window.P3 — для тестів. */
 (function(){
 "use strict";
@@ -67,7 +67,7 @@ function heroInflate(t){const M=220,k=Math.min(1,M/Math.max(t.width,t.height)),w
 function bleedTex(t){const W0=t.width,H0=t.height,b=mk(W0,H0),x=b.getContext("2d",{willReadFrequently:true}),n=Math.max(4,Math.ceil(Math.max(W0,H0)/220*2)+2);x.drawImage(t,0,0);x.globalCompositeOperation="destination-over";
   for(let r=1;r<=n;r++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])x.drawImage(t,dx*r,dy*r);
   const im=x.getImageData(0,0,W0,H0),dd=im.data;for(let i=3;i<dd.length;i+=4)if(dd[i])dd[i]=255;x.putImageData(im,0,0);return b}
-/* біле тло навколо малюнка → прозоре (якщо в скрині лежить герой із фоном) */
+/* біле тло навколо малюнка → прозоре (якщо в рюкзаку лежить герой із фоном) */
 function clearWhite(c){const w=c.width,h=c.height,x=c.getContext("2d",{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<16)tr++;if(tr>w*h*.05)return c;
   const seen=new Uint8Array(w*h),st=[];const white=p=>{const i=p*4;return d[i+3]<16||(d[i]>232&&d[i+1]>232&&d[i+2]>232)};for(let i=0;i<w;i++)st.push(i,(h-1)*w+i);for(let j=0;j<h;j++)st.push(j*w,j*w+w-1);
   while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!white(p))continue;d[p*4+3]=0;const px=p%w;if(px>0)st.push(p-1);if(px<w-1)st.push(p+1);if(p>=w)st.push(p-w);if(p<w*(h-1))st.push(p+w)}x.putImageData(im,0,0);return c}
@@ -225,7 +225,7 @@ async function start(){
     else if(!me.drag&&$("#spRot").checked&&!RM)me.ry+=.008;g.rotation.set(me.rx,me.ry,0);hg.rotation.copy(g.rotation);syncTurn();
     {const w=box.clientWidth,h=box.clientHeight;if(w&&h&&(w!==me.bw||h!==me.bh)){me.bw=w;me.bh=h;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}}r.render(sc,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);
   me.build=build;me.shape=shape;me.solid=solid;me.makeSolid=makeSolid;me.addO=addO;me.added=added;
-  /* ---------- автозбереження: лінії, фігури й об'єми (картинки й моделі — лише у скрині чи файлі) ---------- */
+  /* ---------- автозбереження: лінії, фігури й об'єми (картинки й моделі — лише у рюкзаку чи файлі) ---------- */
   const ser=o=>{const u=o.userData,b={p:o.position.toArray().map(v=>+v.toFixed(4)),s:+o.scale.x.toFixed(4),col:u.col};
     if(u.arr)Object.assign(b,{t:"l",arr:u.arr.map(p=>p.map(v=>+v.toFixed(4))),th:u.th,mir:u.mir});else if(u.shape)Object.assign(b,{t:"s",sh:u.shape,th:u.th,mir:u.mir,pos:u.pos});else if(u.solid)Object.assign(b,{t:"o",P:u.P,f:u.f,k:u.k});else return null;
     const kids=[];o.children.forEach(c=>{if(c.userData.host===o&&me.strokes.includes(c)){const x=ser(c);if(x)kids.push(x)}});if(kids.length)b.kids=kids;return b};
@@ -239,7 +239,7 @@ async function start(){
     history.replaceState(null,"",location.pathname+location.search);
     if(got){me.setPl("front");const o=await me.addModel(got.bytes.buffer?got.bytes.buffer.slice(got.bytes.byteOffset,got.bytes.byteOffset+got.bytes.byteLength):got.bytes,got.name||"Мій герой",{hero:true,size:1.1});
       if(o){me.setMode("draw");me.setPl("surf");say("«"+(got.name||"Твій герой")+"» тут! Домалюй йому лінії («🔵 На фігурі»), волосся («🌱 Від фігури») чи постав фігури.","ok",6000);xp("prostir:hero",15)}}
-    else say("Героя не знайшлося. Візьми його кнопкою «🎒 Зі скрині».","tip",4000)}
+    else say("Героя не знайшлося. Візьми його кнопкою «🎒 З рюкзака».","tip",4000)}
   else if(!me.strokes.length)say("Малюй пальцем у просторі. Спробуй «✍️ Контур → 3D»: обведи форму, і вона стане об'ємною.","tip",5000);
   window.P3=me;dispatchEvent(new Event("p3:ready"))}
 
@@ -256,7 +256,7 @@ function meshParts(){const me=sp,parts=[];let skipped=0;me.g.updateMatrixWorld(t
   me.strokes.forEach(s=>{if(s.userData.img){skipped++;return}s.traverse(o=>{if(!o.isMesh)return;let q=o;while(q&&!me.strokes.includes(q))q=q.parent;if(q!==s)return;const m=Array.isArray(o.material)?o.material[0]:o.material;
     parts.push({o,mw:o.matrixWorld.clone().premultiply(inv),col:"#"+(m&&m.color?m.color.getHexString():"ffffff"),map:m&&m.map?m.map:null})})});return{parts,skipped}}
 async function spaceGLB(){const me=sp;if(!me.strokes.length){say("Спершу намалюй щось у просторі.","tip");return}const{parts,skipped}=meshParts();
-  if(!parts.length){say("Картинки з комп'ютера в GLB не переносяться. Збережи PNG або поклади малюнок у скриню.","tip",4000);return}
+  if(!parts.length){say("Картинки з комп'ютера в GLB не переносяться. Збережи PNG або поклади малюнок у рюкзак.","tip",4000);return}
   /* кольорові деталі — смужка кольорів; текстура героя — поруч у тому самому атласі */
   const cols=[...new Set(parts.filter(p=>!p.map).map(x=>x.col))],maps=[...new Set(parts.filter(p=>p.map).map(p=>p.map))];
   const MS=512,aw=Math.max(16*cols.length,MS*maps.length,16),ah=maps.length?MS+16:16,tc=mk(aw,ah),x=tc.getContext("2d");cols.forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*16,0,16,16)});
@@ -279,7 +279,7 @@ function spaceSTL(){const me=sp;if(!me.strokes.length){say("Спершу нам�
     [nn[0]/l,nn[1]/l,nn[2]/l,...a,...b,...c].forEach(f=>{dv.setFloat32(o,f,true);o+=4});dv.setUint16(o,0,true);o+=2});
   download(new Blob([buf],{type:"model/stl"}),"prostir-3d-"+Date.now()+".stl");EV("stl");xp("prostir:stl",10);say("STL збережено (до 8 см). Його відкриває програма 3D-принтера. Тонкі лінії краще робити товщими.","ok",4200)}
 function spaceSkr(){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}
-  SKR.putDialog({img:t,imgs:{bg:spaceBg()},name:"Мій 3D-малюнок",from:"prostir",kinds:["hero","item","bg"],kind:"hero",clean:false}).then(id=>{if(id){EV("skr");xp("prostir:skr",10);whatNext("Твоя 3D-робота в скрині. Куди її візьмемо?",["film","game","pilot"])}})}
+  SKR.putDialog({img:t,imgs:{bg:spaceBg()},name:"Мій 3D-малюнок",from:"prostir",kinds:["hero","item","bg"],kind:"hero",clean:false}).then(id=>{if(id){EV("skr");xp("prostir:skr",10);whatNext("Твоя 3D-робота в рюкзаку. Куди її візьмемо?",["film","game","pilot"])}})}
 function fromSkr(){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}SKR.pick({kinds:["hero","item","bg"],title:"🎒 Взяти в Простір 3D"}).then(placeRec)}
 async function placeRec(r0){if(!r0||!sp.r)return;
   const u=URL.createObjectURL(r0.blob),name=r0.name||"Робота";
@@ -289,8 +289,8 @@ async function placeRec(r0){if(!r0||!sp.r)return;
     if(how==="flat"){await sp.addImage(u,name);setTimeout(()=>URL.revokeObjectURL(u),4000);return}
     const im=new Image();im.onload=async()=>{const c=mk(im.naturalWidth,im.naturalHeight);c.getContext("2d").drawImage(im,0,0);URL.revokeObjectURL(u);sp.setPl("front");const o=await sp.addHero(c,name);if(o){sp.setPl("surf");say("«"+name+"» тепер об'ємний! Домалюй лінії «🔵 На фігурі» чи «🌱 Від фігури».","ok",4200);xp("prostir:hero",15)}};im.src=u}}
 $("#bGlb").onclick=()=>spaceGLB();$("#bStl").onclick=()=>spaceSTL();$("#bToSkr").onclick=()=>spaceSkr();$("#bFromSkr").onclick=()=>fromSkr();
-$("#bPng").onclick=()=>{const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}t.toBlob(bl=>download(bl,"prostir-"+Date.now()+".png"));EV("png");whatNext("Картинку збережено. Поклади героя в скриню, і він оживе в мультику чи грі.",["film","game","box"])};
-$("#bSkr").onclick=()=>{if(!window.SKR){say("Скриня ще завантажується.","tip");return}SKR.menu({env:"prostir",title:"Простір 3D",put:()=>spaceShot(),putKinds:["hero","item","bg"],putName:"Мій 3D-малюнок",take:{kinds:["hero","item","bg"],title:"🎒 Взяти в Простір 3D",fn:r=>setTimeout(()=>placeRec(r),60)}})};
+$("#bPng").onclick=()=>{const t=spaceShot();if(!t){say("Спершу намалюй щось у просторі.","tip");return}t.toBlob(bl=>download(bl,"prostir-"+Date.now()+".png"));EV("png");whatNext("Картинку збережено. Поклади героя в рюкзак, і він оживе в мультику чи грі.",["film","game","box"])};
+$("#bSkr").onclick=()=>{if(!window.SKR){say("Рюкзак ще завантажується.","tip");return}SKR.menu({env:"prostir",title:"Простір 3D",put:()=>spaceShot(),putKinds:["hero","item","bg"],putName:"Мій 3D-малюнок",take:{kinds:["hero","item","bg"],title:"🎒 Взяти в Простір 3D",fn:r=>setTimeout(()=>placeRec(r),60)}})};
 /* ---------- шапка: звук, тема, довідка ---------- */
 const snd=()=>{$("#bSnd").textContent=SET.snd?"🔊":"🔈";$("#bSnd").setAttribute("aria-pressed",SET.snd)};snd();$("#bSnd").onclick=()=>{SET.snd=!SET.snd;saveSet();snd()};
 const thm=()=>{if(SET.theme)document.documentElement.dataset.theme=SET.theme;else delete document.documentElement.dataset.theme};thm();
@@ -300,7 +300,7 @@ $("#bHelp").onclick=()=>openDlg('<h3 id="dlgH">❔ Як працює Прост�
   '<li><b>✍️ Контур → 3D</b>: обведи замкнену форму, і вона стане об\'ємною. Повзунки міняють висоту, закрутку, ширину верху й «пузо». Є готові контури: коло, зірка, серце, шестикутник, квадрат.</li>'+
   '<li><b>🧱 Фігура</b>: куля, кубик, конус, циліндр, бублик. <b>🔵 На фігурі</b> ставить нову деталь прямо на поверхню, <b>🌱 Від фігури</b> вирощує з неї лінію, як волосся.</li>'+
   '<li><b>✋ Вибрати</b>: торкнись деталі, щоб посунути її чи змінити розмір. Порожнє місце крутить сцену. Клавіша Delete прибирає вибране.</li>'+
-  '<li><b>🎒 Зі скрині</b>: героя з Барвинки чи іншого середовища можна «надути» в 3D і домалювати. З Барвинки є кнопка «🧊 Допрацювати в Просторі 3D».</li>'+
-  '<li><b>Зберегти</b>: у скриню (для МультСтудії й ГраМайстерні), GLB (3D-світи, Blender), STL (3D-принтер), PNG.</li></ul><p class="note">Робота сама зберігається на цьому пристрої й чекає наступного разу.</p><div class="acts"><button class="b main" data-x>Зрозуміло</button></div>');
+  '<li><b>🎒 З рюкзака</b>: героя з Барвинки чи іншого середовища можна «надути» в 3D і домалювати. З Барвинки є кнопка «🧊 Допрацювати в Просторі 3D».</li>'+
+  '<li><b>Зберегти</b>: у рюкзак (для МультСтудії й ГраМайстерні), GLB (3D-світи, Blender), STL (3D-принтер), PNG.</li></ul><p class="note">Робота сама зберігається на цьому пристрої й чекає наступного разу.</p><div class="acts"><button class="b main" data-x>Зрозуміло</button></div>');
 start().catch(e=>{console.error(e);say("Щось пішло не так. Онови сторінку.","tip",5000)});
 })();

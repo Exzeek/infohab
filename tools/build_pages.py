@@ -138,7 +138,7 @@ def items(t):
     out.append(f'<li><span class="k">{E(r.get("kind",""))}</span><a href="{E(u)}"{" target=_blank rel=noopener" if ext else ""}>{E(clean(r.get("label") or r.get("kind")))}</a>{" <span class=t>вчителю</span>" if r.get("who")=="t" else ""}</li>')
   return out
 REMAP={(3,'2'):'p'}
-FB={(2,'a'):'Острови Карти року: уроки з Дослідиком',(5,'x'):'Підсумкові роботи',(7,'x'):'Підсумкові роботи'}
+FB={(2,'a'):'Острови Карти року: уроки з Піксиком',(5,'x'):'Підсумкові роботи',(7,'x'):'Підсумкові роботи'}
 pages=[]
 # «Про розділ»: окремий текст для сторінок розділів, де самих тем замало (site/rozdil_texts.json, ключ «клас-розділ»)
 RT=json.load(open(ROOT+'/site/rozdil_texts.json'))

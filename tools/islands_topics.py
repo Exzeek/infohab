@@ -6,7 +6,7 @@ import re
 
 R = '/home/claude/infohab/'
 P = R + 'index.html'
-MAPS = {2: ('N8nWk6s9qJxtMWec8NqHsV', 'Острів', 'Карта року з Дослідиком'),
+MAPS = {2: ('N8nWk6s9qJxtMWec8NqHsV', 'Острів', 'Карта року з Піксиком'),
         3: ('Uwp87XtSAtqkAf14gCRYmR', 'Сторінка', 'Щоденник відкриттів Тимка'),
         4: ('6Y1an4szqVVtwZXv39sRtr', 'Зала', 'Цифровий музей Сортика')}
 s = open(P, encoding='utf-8').read()

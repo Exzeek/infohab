@@ -220,7 +220,7 @@ function build(kind,ghost,hid){
   head.add(mesh(G.tor,y,[-.16,.1,0],[.16,.12,.16],[0,0,.5]),mesh(G.tor,y,[.16,.1,0],[.16,.12,.16],[0,0,-.5]),mesh(G.sph,y,[0,.04,0],.08));
   P.legL=mesh(G.sph,r,[-.25,.05,.15],[.14,.08,.18]);P.legR=mesh(G.sph,r,[.25,.05,.15],[.14,.08,.18]);body.add(P.legL,P.legR);}
  if(ghost)root.traverse(o=>{if(o.isMesh&&o!==P.shadow){o.material=o.material.map?new THREE.MeshBasicMaterial({map:o.material.map,transparent:true,opacity:.28,alphaTest:.3,depthWrite:false,side:THREE.DoubleSide}):GHOST}});
- if(ghost)P.shadow.visible=false;
+ if(ghost){P.shadow.visible=false;P.ghost=1}
  return P;
 }
 const GHOST=new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.28,depthWrite:false});
@@ -235,7 +235,7 @@ function heroTex(id){const h=heroOf(id),key=h?h.id:"none";if(HTEX[key])return HT
 function celTex(h,k){const key=h.id+":"+k;if(HTEX[key])return HTEX[key];const c=document.createElement("canvas");c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;HTEX[key]=t;
  const src=new Image();src.onload=()=>{const x=c.getContext("2d"),o=document.createElement("canvas");o.width=o.height=512;const ox=o.getContext("2d");
   for(let q=0;q<12;q++)ox.drawImage(src,Math.cos(q/12*TAU)*8,Math.sin(q/12*TAU)*8,512,512);ox.globalCompositeOperation="source-in";ox.fillStyle="#ffffff";ox.fillRect(0,0,512,512);
-  x.clearRect(0,0,512,512);x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(o,0,0);x.shadowBlur=0;x.drawImage(src,0,0,512,512);t.needsUpdate=true};src.src=h.cels[k];return t}
+  x.clearRect(0,0,512,512);x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(o,0,0);x.shadowBlur=0;x.drawImage(src,0,0,512,512);t.userData.ver=1;t.needsUpdate=true};src.src=h.cels[k];return t}
 function paintHero(tex,img){const c=tex.image,x=c.getContext("2d");x.clearRect(0,0,512,512);
  if(!img){x.font="300px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🎨",256,280);tex.needsUpdate=true;return}
  const src=new Image();src.onload=()=>{/* обрізаємо по малюнку й ставимо «на ноги» */
@@ -256,7 +256,28 @@ function findLegs(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data
  let top=-1,miss=0,gaps=[];for(let y=yB-2;y>yT+H*.35;y-=2){const r=runs(y);if(r.length>=2){top=y;miss=0;const c=(r[0][0]+r[r.length-1][1])/2;let best=null;for(let i=0;i+1<r.length;i++){const g=(r[i][1]+r[i+1][0])/2;if(!best||Math.abs(g-c)<Math.abs(best-c))best=g}gaps.push(best)}else if(top>0&&++miss>3)break;else if(top<0&&y<yB-H*.15)break}
  if(top<0||yB-top<H*.1)return null;gaps.sort((a,b)=>a-b);return{hip:Math.max(yT+H*.35,top-4),split:gaps[gaps.length>>1]}}
 /* ріже картку на тулуб і дві ноги (або склеює назад) */
-function cardLegs(P){const h=heroOf(P.hid),L=P.htex.userData.legs,on=!!(L&&!(h&&h.legs===0)&&!P.cels),ver=(P.htex.userData.ver||0)+"/"+on;if(P.legVer===ver)return;P.legVer=ver;
+/* намальований герой дивиться в бік руху: праворуч — як намалювали, ліворуч — дзеркально */
+function cardFlip(r){return Math.sin(r)<-.1?-1:1}
+/* 🔄 повороти картки в програмі: справжній 3D-оберт замість миттєвого «перевертання».
+   cf — бік, з якого почали; yx — додатковий кут. Наприкінці оберту на 180° видно дзеркальний бік — те саме, що й раніше. */
+function cardTurn(st,A,f,to,k,e){
+ if(A==="spin"||A==="tornado"||A==="tele"){st.cf=cardFlip(f.rot);st.yx=A==="tele"?k*TAU*2:e*TAU*(A==="spin"?1:4);return}
+ if(A!=="turn"&&A!=="left"&&A!=="right"&&A!=="meetTurn")return;const dr=to.rot-f.rot;if(Math.abs(dr)<.02)return;
+ const c0=cardFlip(f.rot),c1=cardFlip(to.rot),sg=Math.sign(dr);st.cf=c0;st.yx=sg*(c0!==c1?e*Math.PI:A==="turn"?e*TAU:Math.sin(k*Math.PI)*1.2)}
+/* 📦 товщина картки: коли героя повернуто боком, видно білий картонний край, а не порожнечу */
+const CARD_T=.05;
+function edgeGeo(cv,x0,x1,y0,y1,ox,oy){const n=128,q=512/n,d=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,512,512).data,on=(i,j)=>{const x=(i+.5)*q,y=(j+.5)*q;return x>=x0&&x<x1&&y>=y0&&y<y1&&d[((y|0)*512+(x|0))*4+3]>150},pos=[],nor=[],ix=[];
+ const X=i=>i*q/256-1-ox,Y=j=>2.02-j*q/256-oy,T=CARD_T,quad=(xa,ya,xb,yb,nx,ny)=>{const o=pos.length/3;pos.push(xa,ya,T,xb,yb,T,xb,yb,-T,xa,ya,-T);for(let z=0;z<4;z++)nor.push(nx,ny,0);ix.push(o,o+1,o+2,o,o+2,o+3)};
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!on(i,j))continue;if(!on(i-1,j))quad(X(i),Y(j),X(i),Y(j+1),-1,0);if(!on(i+1,j))quad(X(i+1),Y(j+1),X(i+1),Y(j),1,0);if(!on(i,j-1))quad(X(i+1),Y(j),X(i),Y(j),0,1);if(!on(i,j+1))quad(X(i),Y(j+1),X(i+1),Y(j+1),0,-1)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));g.setIndex(ix);return g}
+const EDGE=new THREE.MeshStandardMaterial({color:"#f8f9fa",roughness:.9,side:THREE.DoubleSide});
+function cardThick(P,on){if(P.ghost)return;const cel=P.cels?P.cels.indexOf(P.plane.material.map):-1,tex=cel>=0?P.cels[cel]:P.htex,key=cel+"/"+(tex.userData.ver||0)+"/"+(P.legVer||"");
+ if(on&&(!P.th||P.th.key!==key)){thickOff(P);const L=!P.cels&&P.cLegL?P.htex.userData.legs:null,c=tex.image,all=[],add=(par,src,geo)=>{const b=new THREE.Mesh(src.geometry,src.material);b.position.set(src.position.x,src.position.y,-CARD_T);const e=new THREE.Mesh(geo,EDGE);par.add(b,e);all.push([par,b,e])};
+  add(P.card,P.plane,edgeGeo(c,0,512,0,L?L.hip+4:512,0,0));
+  if(L)[[P.cLegL,0,L.split],[P.cLegR,L.split,512]].forEach(([g,a,b])=>add(g,g.children[0],edgeGeo(c,a,b,L.hip,512,g.position.x,g.userData.y)));P.th={key,all}}
+ if(P.th){P.th.all.forEach(([,b,e])=>b.visible=e.visible=on);P.plane.position.z=on?CARD_T:0;[P.cLegL,P.cLegR].forEach(g=>{if(g)g.children[0].position.z=on?CARD_T:0})}}
+function thickOff(P){if(!P.th)return;P.th.all.forEach(([par,b,e])=>{par.remove(b,e);e.geometry.dispose()});P.th=null}
+function cardLegs(P){const h=heroOf(P.hid),L=P.htex.userData.legs,on=!!(L&&!(h&&h.legs===0)&&!P.cels),ver=(P.htex.userData.ver||0)+"/"+on;if(P.legVer===ver)return;P.legVer=ver;thickOff(P);
  const g=P.card,uv=(geo,u0,u1,v0,v1)=>{const a=geo.attributes.uv;a.setXY(0,u0,v1);a.setXY(1,u1,v1);a.setXY(2,u0,v0);a.setXY(3,u1,v0);a.needsUpdate=true;return geo};
  if(P.cLegL){g.remove(P.cLegL,P.cLegR);P.cLegL=P.cLegR=null}
  if(!on){P.plane.geometry=new THREE.PlaneGeometry(2,2);P.plane.position.y=1.02;return}
@@ -373,7 +394,9 @@ function setBg(k){if(bgGroup){scene.remove(bgGroup)}bgAnim=[];PROPS=[];propSel=-
 
 /* ---------- актори ---------- */
 const ACTORS=new Map();
-function stateOf(a){return{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:0,pose:a.pose||"stand",say:"",t:0,bob:0,armL:0,armR:0,leg:0,tilt:0,spinX:0,flip:0,sq:0,cel:a.cel|0}}
+function stateOf(a){return{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:0,pose:a.pose||"stand",say:"",t:0,bob:0,armL:0,armR:0,leg:0,tilt:0,spinX:0,flip:0,sq:0,cel:a.cel|0,yaw:a.yaw||0}}
+/* стан героя в кадрі: у старих кадрах повороту картки (yaw) ще немає — тоді він лицем до камери, як було */
+function frSt(a,fs){return Object.assign(stateOf(a),{yaw:0},fs)}
 function syncActors(){
  const ids=new Set(D.actors.map(a=>a.id));
  for(const[id,o]of ACTORS)if(!ids.has(id)){scene.remove(o.P.root);if(o.G)scene.remove(o.G.root);ACTORS.delete(id)}
@@ -393,7 +416,7 @@ function apply(P,s,t){
   P.legL.position.y=yL+hl*.1;P.legR.position.y=yR+hr*.1;P.legL.rotation.x=-hl*.55;P.legR.rotation.x=-hr*.55}
  if(P.tail)P.tail.rotation.y=Math.sin(t*3)*.35*(RM?0:1);
  if(P.spinner)P.spinner.rotation.x=s.spinX;if(P.saucer){P.saucer.rotation.y=t*1.3;P.saucer.position.y=1.25+Math.sin(t*2.2)*.07*(RM?0:1)}
- if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1);P.card.scale.x=Math.sin(s.rot)<-.1?-1:1;/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025;cardLegs(P);if(P.cLegL){const l=lg||0,hl=s.lift?Math.max(0,l):0,hr=s.lift?Math.max(0,-l):0;P.card.position.x*=.4;P.cLegL.rotation.z=s.lift?-hl*.25:l*.32;P.cLegR.rotation.z=s.lift?hr*.25:l*.32;P.cLegL.position.y=P.cLegL.userData.y+(s.lift?hl*.22:Math.max(0,l)*.08);P.cLegR.position.y=P.cLegR.userData.y+(s.lift?hr*.22:Math.max(0,-l)*.08);P.cLegL.scale.y=1-hl*.2;P.cLegR.scale.y=1-hr*.2}}
+ if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;const yw=(s.yaw||0)+(s.yx||0);P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1)+yw;P.card.scale.x=s.cf||cardFlip(s.rot);/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025;cardLegs(P);if(P.cLegL){const l=lg||0,hl=s.lift?Math.max(0,l):0,hr=s.lift?Math.max(0,-l):0;P.card.position.x*=.4;P.cLegL.rotation.z=s.lift?-hl*.25:l*.32;P.cLegR.rotation.z=s.lift?hr*.25:l*.32;P.cLegL.position.y=P.cLegL.userData.y+(s.lift?hl*.22:Math.max(0,l)*.08);P.cLegR.position.y=P.cLegR.userData.y+(s.lift?hr*.22:Math.max(0,-l)*.08);P.cLegL.scale.y=1-hl*.2;P.cLegR.scale.y=1-hr*.2}cardThick(P,Math.abs(yw)>.04)}
  if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k}
 }
 
@@ -435,7 +458,7 @@ function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
  if(!cur){const last=plan.plan[plan.plan.length-1];Object.assign(st,last&&time>=plan.dur?last.to:{x:a.x,z:a.z,rot:a.rot,scale:a.scale});return{st,cur:null}}
  const k=(time-cur.t0)/cur.d,e=ease(k),f=cur.from,to=cur.to;
  st.x=f.x+(to.x-f.x)*e;st.z=f.z+(to.z-f.z)*e;st.rot=f.rot+(to.rot-f.rot)*e;st.scale=f.scale+(to.scale-f.scale)*e;
- const A=cur.b.a;
+ const A=cur.b.a;if(a.kind==="hero")cardTurn(st,A,f,to,k,e);
  if(A==="walk"){st.bob=Math.abs(Math.sin(k*TAU))*.14;st.leg=Math.sin(k*TAU*2)*.9;st.armL=Math.sin(k*TAU*2)*.6;st.armR=Math.sin(k*TAU*2)*.6;st.spinX=(f.spinX||0)+k*3}
  if(A==="jump"){st.y=Math.sin(k*Math.PI)*1.5;st.armL=1.8*Math.sin(k*Math.PI);st.armR=-1.8*Math.sin(k*Math.PI);st.bob=0}
  if(A==="fly"){st.y=Math.sin(k*Math.PI)*2.6;st.armL=Math.sin(k*TAU*4)*1.2+1;st.armR=-Math.sin(k*TAU*4)*1.2-1;st.rot=f.rot+Math.sin(k*TAU)*.3}
@@ -598,11 +621,11 @@ let camRec=null;
 function camPathAt(el){const P=D.camPath;if(!P||P.length<2)return;let i=0;while(i<P.length-2&&P[i+1][0]<el)i++;const a=P[i],b=P[i+1],k=clamp((el-a[0])/Math.max(.001,b[0]-a[0]),0,1);
  camT.p.set(a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k);camT.l.set(a[4]+(b[4]-a[4])*k,a[5]+(b[5]-a[5])*k,a[6]+(b[6]-a[6])*k)}
 function camRecStart(){if(mode!=="dir"){KIT.toast("Запис руху камери — у режимі «Режисер»");return}if(!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Спершу склади героям програму з блоків");return}
- delete D.camPath;camRec={pts:[],last:-1};const d=play();if(!playing){camRec=null;return}playing.onEnd=camRecEnd;camUI();hint("🎥 Запис руху камери: тягни по сцені й крути колесом, поки йде мультик.")}
-function camRecEnd(){if(!camRec)return;const P=camRec.pts;camRec=null;if(P.length>=2){D.camPath=P;L.camPath=(L.camPath||0)+1;KIT.toast("🎥 Рух камери записано! ▶ Грати чи ⏺ Зняти — і камера повторить його");save();chk()}else KIT.toast("Рух камери не записався — спробуй ще раз");camUI()}
-function camUI(){const b=$("#bCamRec"),x=$("#bCamDel");if(!b)return;b.textContent=camRec?"⏹ Зупинити запис камери":(D.camPath?"🎥 Перезаписати рух камери":"🎥 Записати рух камери");b.classList.toggle("on",!!camRec);x.style.display=!D.camPath||camRec?"none":""}
+ delete D.camPath;camRec={pts:[],last:-1};const d=play();if(!playing){camRec=null;return}playing.onEnd=camRecEnd;camUI();cpadUI();hint("🎥 Камера записує рух: тягни по сцені або тисни стрілки, поки йде мультик.")}
+function camRecEnd(){if(!camRec)return;const P=camRec.pts;camRec=null;if(P.length>=2){D.camPath=P;L.camPath=(L.camPath||0)+1;KIT.toast("🎥 Рух камери записано! Тисни ⏺ Зняти мультик — і камера повторить його",4200);save();chk()}else KIT.toast("Рух камери не записався — спробуй ще раз");camUI()}
+function camUI(){const b=$("#bCamRec"),x=$("#bCamDel");if(!b)return;b.innerHTML=camRec?"⏹ Зупинити<span class=\"lg\"> запис камери</span>":(D.camPath?"🎥 <span class=\"lg\">Перезаписати </span>Рух камери ✓":"🎥 <span class=\"lg\">Записати рух</span><span class=\"sm\">Рух</span> камери");b.classList.toggle("on",!!camRec);x.style.display=!D.camPath||camRec?"none":""}
 function render(){if(!D){requestAnimationFrame(render);return}const t=(performance.now()-clock0)/1000;
- if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;if(camRec){if(el-camRec.last>=.1){camRec.last=el;camRec.pts.push([+el.toFixed(2),...camT.p.toArray().map(v=>+v.toFixed(3)),...camT.l.toArray().map(v=>+v.toFixed(3))])}}else if(D.camPath&&!orb)camPathAt(el)}
+ if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;if(camRec){if(el-camRec.last>=.1){camRec.last=el;camRec.pts.push([+el.toFixed(2),...camT.p.toArray().map(v=>+v.toFixed(3)),...camT.l.toArray().map(v=>+v.toFixed(3))])}}else if(D.camPath&&!orb&&!(recording&&recording.cam!=="path"))camPathAt(el)}
  stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));propsTick();
  const says=[];let ph=null;
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
@@ -610,9 +633,9 @@ function render(){if(!D){requestAnimationFrame(render);return}const t=(performan
   hiBlock(el);
   if(el>=playing.dur+.4)stopPlay(true)}
  else if(playing&&playing.kind==="fr"){const n=D.frames.length;const el=(performance.now()-playing.t0)/1000;let i=Math.floor(el*D.fps);if(playing.loops&&i>=n*playing.loops){stopPlay(true)}else{i=i%n;showFrame(i,true)}}
- D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;if(!playing&&mode==="dir"&&curFrame<0){o.s=Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,y:o.s.y*.8,bob:0,tilt:0,armL:0,armR:0,leg:0,say:"",flip:0,sq:0,pose:a.pose||"stand"})}apply(o.P,o.s,t);
+ D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;if(!playing&&mode==="dir"&&curFrame<0){o.s=Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,yaw:a.yaw||0,yx:0,cf:0,y:o.s.y*.8,bob:0,tilt:0,armL:0,armR:0,leg:0,say:"",flip:0,sq:0,pose:a.pose||"stand"})}apply(o.P,o.s,t);
   /* калька попереднього кадру */
-  const showG=mode==="fr"&&!playing&&$("#onion").checked&&curFrame>0&&D.frames[curFrame-1];o.G.root.visible=!!showG;if(showG){const fs=D.frames[curFrame-1].a[a.id];if(fs){apply(o.G,Object.assign(stateOf(a),fs),t)}else o.G.root.visible=false}});
+  const showG=mode==="fr"&&!playing&&$("#onion").checked&&curFrame>0&&D.frames[curFrame-1];o.G.root.visible=!!showG;if(showG){const fs=D.frames[curFrame-1].a[a.id];if(fs){apply(o.G,frSt(a,fs),t)}else o.G.root.visible=false}});
  const sa=D.actors[sel],so=sa&&ACTORS.get(sa.id);selRing.visible=!!so&&!playing&&!recording;if(so){selRing.position.set(so.s.x,.03,so.s.z);selRing.scale.setScalar(so.s.scale);selRing.material.opacity=.6+Math.sin(t*5)*.3}
  {const pc=PROPS[propSel];propBox.visible=!!pc&&!pc.flat&&pc.visible&&!playing&&!(recording&&!recording.done)&&performance.now()>helperOff;if(propBox.visible)propBox.box.setFromObject(pc)}
  renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0,W,H);flatSel();
@@ -624,16 +647,32 @@ function render(){if(!D){requestAnimationFrame(render);return}const t=(performan
 
 /* ---------- інтерфейс ---------- */
 function hint(t){$("#hint").textContent=t}
+/* 🎥 стрілки камери просто на сцені: під час мультика й зйомки з'являються самі, інакше — кнопкою. Це HTML поверх сцени, у відео не потрапляє */
+let cpadOpen=false;
+function cpadUI(){const c=$("#cpad");if(!c)return;const live=!!playing&&playing.kind==="dir"||!!(recording&&!recording.done),off=!!(recording&&!recording.done&&(recording.cam==="still"||mode==="fr")),on=(live||cpadOpen)&&!off;
+ c.hidden=off;c.classList.toggle("on",on);c.classList.toggle("live",live);$("#cpT").setAttribute("aria-expanded",on);$("#cpN").textContent=camRec?"● Камера записує":recording&&!recording.done?"Крути камеру — усе потрапить у мультик":"Камера"}
+function cpadInit(){const c=$("#cpad");if(!c)return;const MV={l:()=>camOrbit(7,0),r:()=>camOrbit(-7,0),u:()=>camOrbit(0,6),d:()=>camOrbit(0,-6),i:()=>camZoom(1/1.025),o:()=>camZoom(1.025)};let t=null;
+ const stop=()=>{if(t){clearInterval(t);t=null;orb=null}};
+ c.querySelectorAll("[data-cm]").forEach(b=>{const f=MV[b.dataset.cm];b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();stop();orb={};f();t=setInterval(f,30);try{b.setPointerCapture(e.pointerId)}catch(x){}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();f();f()}}});
+ $("#cpT").onclick=()=>{cpadOpen=!$("#cpad").classList.contains("on");cpadUI()}}
+/* ❓ як зняти мультик: чотири кроки */
+function howFilm(){const st=(b,t)=>`<li><b>${b}</b> ${t}</li>`;
+ dlg("🎬 Як зняти мультик",`<ol style="margin:0;padding-left:22px;display:grid;gap:8px;font:600 16px/1.45 var(--f-body)">${mode==="dir"?st("Додай героя","і склади йому програму з кольорових блоків.")+st("▶ Грати","— подивись, як усе рухається.")+st("🎥 Рух камери","(якщо хочеш): мультик піде, а ти в цей час тягни пальцем по сцені чи тисни стрілки. Камера запам'ятає рух.")+st("⏺ Зняти мультик","— назва, «Мотор!» — і відео готове. Крутити камеру можна й під час самої зйомки."):st("Постав героя","і покрути камеру так, як треба: тягни пальцем по порожньому місці сцени.")+st("📸 Додати кадр","— кадр запам'ятає героя, поворот і камеру.")+st("Трохи зміни","— посунь чи поверни героя або камеру, і знову 📸.")+st("⏺ Зняти мультик","— кадри стануть відео.")}</ol><button class="tb play" id="hwOk" style="align-self:flex-end">Зрозуміло</button>`,b=>b.querySelector("#hwOk").onclick=closeDlg)}
 function hud(){$("#hud").innerHTML=(recording&&!recording.done?'<span class="rd">● REC</span>':"")+`<span>${BGS[D.bg].e} ${BGS[D.bg].n}</span><span>${MUS[D.music].e} ${MUS[D.music].n}</span>`+(mode==="fr"?`<span>🎞 ${D.frames.length} кадр.</span>`:"")}
 function drawActors(){const b=$("#actors");b.innerHTML=D.actors.map((a,i)=>`<button class="ac" data-i="${i}" aria-pressed="${i===sel}"><i>${KINDS[a.kind].e}</i>${esc(a.kind==="hero"&&heroOf(a.hero)?heroOf(a.hero).name:a.name||KINDS[a.kind].n)}</button>`).join("")+
- `<button class="tb" id="addA">＋ Додати героя</button>`+(D.actors.length?`<span class="tb" style="gap:4px;padding:4px 8px">📏 <button class="tb" id="szM" style="min-height:32px;padding:2px 10px" aria-label="менший">−</button><b id="szV" style="min-width:3.2em;text-align:center">${Math.round((D.actors[sel]||{scale:1}).scale*100)}%</b><button class="tb" id="szP" style="min-height:32px;padding:2px 10px" aria-label="більший">＋</button></span><button class="tb" id="rotA" title="Повернути">🔄 Повернути</button><label class="tb" style="gap:6px;padding:4px 10px" title="Повернути героя на будь-який кут">↻ <input type="range" id="rotS" min="-180" max="180" step="5" value="${Math.round(((((D.actors[sel]||{rot:0}).rot*180/Math.PI)%360)+540)%360-180)}" aria-label="Кут повороту героя" style="width:110px;accent-color:#7048e8"></label>${(D.actors[sel]||{}).kind==="hero"?'<button class="tb" id="redrawA">✏️ Перемалювати</button>'+legBtn():""}<button class="tb" id="delA">🗑 Прибрати</button>`:"");
+ `<button class="tb" id="addA">＋ Додати героя</button>`+(D.actors.length?`<span class="tb" style="gap:4px;padding:4px 8px">📏 <button class="tb" id="szM" style="min-height:32px;padding:2px 10px" aria-label="менший">−</button><b id="szV" style="min-width:3.2em;text-align:center">${Math.round((D.actors[sel]||{scale:1}).scale*100)}%</b><button class="tb" id="szP" style="min-height:32px;padding:2px 10px" aria-label="більший">＋</button></span>${isCard(D.actors[sel])?`<button class="tb" id="rotA" title="У який бік герой іде за командою «Іти»">🧭 Йде: <b id="rotD"></b></button>`:`<button class="tb" id="rotA" title="Повернути">🔄 Повернути</button>`}<label class="tb rotL" title="Повернути героя на будь-який кут">↻ Поворот <input type="range" id="rotS" min="-180" max="180" step="5" value="0" aria-label="Кут повороту героя"><b id="rotV"></b></label>${(D.actors[sel]||{}).kind==="hero"?'<button class="tb" id="redrawA">✏️ Перемалювати</button>'+legBtn():""}<button class="tb" id="delA">🗑 Прибрати</button>`:"");
  b.querySelectorAll(".ac").forEach(x=>x.onclick=()=>{sel=+x.dataset.i;drawActors();drawScript();drawPoses()});
  $("#addA").onclick=pickActor;if($("#delA"))$("#delA").onclick=()=>{const a=D.actors[sel];if(!a)return;D.actors.splice(sel,1);D.frames.forEach(f=>delete f.a[a.id]);sel=Math.max(0,sel-1);syncActors();drawActors();drawScript();save()};
  const sz=d=>{const a=D.actors[sel];if(!a)return;touch();a.scale=clamp(Math.round((a.scale+d)*10)/10,.4,2.5);liveEdit();$("#szV").textContent=Math.round(a.scale*100)+"%";save();chk()};
  if($("#szM")){$("#szM").onclick=()=>sz(-.1);$("#szP").onclick=()=>sz(.1)}
  if($("#redrawA"))$("#redrawA").onclick=()=>{const a=D.actors[sel];if(a)drawHero(a.hero)};
  if($("#legsA"))$("#legsA").onclick=()=>{const a=D.actors[sel],h=a&&heroOf(a.hero);if(!h)return;const L=(HTEX[h.id]||{userData:{}}).userData.legs;if(!L){KIT.toast("🦵 Ніг не знайшла. Намалюй героя з двома ногами, між ними має бути проміжок.",4200);return}touch();h.legs=h.legs===0?1:0;drawActors();save();KIT.toast(h.legs===0?"Ноги не рухаються":"🦵 Ноги крокують у ходьбі, танцях і «Місячній ході»")};
- if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);const r=$("#rotS");if(r)r.value=Math.round((((a.rot*180/Math.PI)%360)+540)%360-180);save()};if($("#rotS")){const r=$("#rotS");r.oninput=()=>{const a=D.actors[sel];if(!a)return;a.rot=+r.value*Math.PI/180};r.onchange=()=>{save();chk()}}}
+ if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;touch();a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);if(!playing)liveEdit();rotUI();save()};
+ if($("#rotS")){const r=$("#rotS");r.oninput=()=>{const a=D.actors[sel];if(!a)return;const q=+r.value*Math.PI/180;if(isCard(a))a.yaw=q;else a.rot=q;if(!playing)liveEdit();rotUI()};r.onchange=()=>{touch();save();chk()}}rotUI()}
+/* намальований герой: кут картки (yaw) окремо від напрямку ходи (rot); готові 3D-герої повертаються цілком (rot) */
+function isCard(a){return!!a&&a.kind==="hero"}
+function normA(r){return Math.atan2(Math.sin(r),Math.cos(r))}
+function rotUI(){const a=D.actors[sel],r=$("#rotS");if(!a||!r)return;const g=Math.round(normA(isCard(a)?a.yaw||0:a.rot)*180/Math.PI);r.value=g;$("#rotV").textContent=g+"°";const d=$("#rotD");if(d){const q=normA(a.rot);d.textContent=Math.abs(q)<.8?"⬇️":Math.abs(q)>2.35?"⬆️":q>0?"➡️":"⬅️"}}
 function pickActor(){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв — досить для одного мультика!");return}
  const own=(D.heroes||[]).map(h=>`<button data-h="${h.id}"><img src="${h.img}" alt="" style="width:56px;height:56px;object-fit:contain">${esc(h.name)}</button>`).join("");
  const kb=f=>Object.entries(KINDS).filter(([k,v])=>k!=="hero"&&!v.x===!f).map(([k,v])=>`<button data-k="${k}"><i>${v.e}</i>${v.n}</button>`).join("");
@@ -655,7 +694,7 @@ function drawPal(){let op;try{op=localStorage.getItem("ms-palg")}catch(e){}op=op
  $("#pal").innerHTML=PALG.map(([g,n])=>{const L=Object.entries(ACT).filter(([k,v])=>v.c===g);return L.length?`<details class="palg" data-g="${g}"${g===op?" open":""}><summary><i class="dot ${g}"></i>${n} <small>${L.length}</small></summary><div class="pal">${L.map(([k,v])=>`<button class="blk ${v.c}" data-a="${k}">${v.e} ${v.n}${k==="repeat"?" ×N":v.st?" N":""}</button>`).join("")}</div></details>`:""}).join("");
  $$("#pal details").forEach(d=>d.ontoggle=()=>{if(!d.open)return;$$("#pal details").forEach(x=>{if(x!==d)x.open=false});try{localStorage.setItem("ms-palg",d.dataset.g)}catch(e){}});
  $$("#pal .blk").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Спершу додай героя ＋");return}touch();const k=x.dataset.a,b={a:k};if(ACT[k].num)b.n=ACT[k].num;if(k==="repeat"){b.n=3;b.k=1}if(k==="say")b.t=ACT.say.txt;if(k==="sound")b.s=a.kind==="cat"?"meow":a.kind==="robot"?"beep":"boing";
-  if((a.script||[]).length>=24){KIT.toast("Максимум 24 блоки в програмі");return}if(k==="meet"){if(a.script.some(q=>q.a==="meet")){KIT.toast("🤝 Такий блок у героя вже є — він може бути лише один");return}if(D.actors.length<2)KIT.toast("🤝 Додай на сцену ще одного героя — щоб було з ким зустрітися",3500);else KIT.toast("🤝 Блоки ПІСЛЯ цього спрацюють, коли герой підійде до іншого героя",3500)}a.script.push(b);drawScript();save();chk()})}
+  if((a.script||[]).length>=24){KIT.toast("Максимум 24 блоки в програмі");return}if(k==="meet"){if(a.script.some(q=>q.a==="meet")){KIT.toast("🤝 Такий блок у героя вже є — він може бути лише один");return}if(D.actors.length<2)KIT.toast("🤝 Додай на сцену ще одного героя — щоб було з ким зустрітися",3500);else KIT.toast("🤝 Блоки ПІСЛЯ цього спрацюють, коли герой підійде до іншого героя",3500)}a.script.push(b);drawScript();const sc=$("#script");sc.scrollLeft=sc.scrollWidth;save();chk()})}
 function drawScript(){const a=D.actors[sel],el=$("#script");if(!a){el.innerHTML='<span class="note">Додай героя на сцену — і складай для нього програму з кольорових блоків.</span>';return}
  el.innerHTML=`<span class="start">▶ коли старт · ${KINDS[a.kind].e}</span>`+(a.script||[]).map((b,i)=>{const v=ACT[b.a];let inner=`${v.e} ${v.n}`;
   if(v.st)inner=`${v.e} ${v.n} <input type="number" min="1" max="10" value="${b.n||1}" data-i="${i}" data-f="n" aria-label="кроків"> крок.`;
@@ -676,8 +715,8 @@ function play(o){o=o&&!o.target?o:{};
  if(o.all){const S=scList();if(S.length<2)return play();if(!S.some(sc=>(sc.actors||[]).some(a=>a.script&&a.script.length))){KIT.toast("Додай героям блоки дій хоча б в одній сцені");return}stopPlay(false);const ch=S.map((_,i)=>i);scGo(ch.shift(),1);return play({chain:ch})}
  if(!o.chain){if(!D.actors.length){KIT.toast("Додай героя й склади йому програму");return}if(!D.actors.some(a=>a.script&&a.script.length)){KIT.toast("Додай героєві блоки дій із палітри");return}}
  touch();ac();if(!o.cont)stopPlay(false);curFrame=-1;const plans={};let dur=0;D.actors.forEach(a=>{(a.script||[]).forEach((b,i)=>b.__i=i);plans[a.id]=runPlan(a)});meetPass(plans);D.actors.forEach(a=>{dur=Math.max(dur,plans[a.id].dur)});preTV();if(o.chain)dur=Math.max(dur,1.5);
- const spd=+$("#spd").value;playing={kind:"dir",t0:performance.now(),plans,dur:dur,spd,map:1,chain:o.chain||null,all:!!o.chain};if(!o.cont)musicStart();hint(o.chain?"▶ Сцена "+(D.sc+1)+" з "+D.scenes.length+"…":"▶ Мультик іде…");return dur/spd}
-function stopPlay(done){if(!playing)return;const p=playing;playing=null;if(camRec&&!done){camRec=null;camUI();KIT.toast("Запис камери зупинено")}const more=done&&p.kind==="dir"&&p.chain&&p.chain.length;if(!more)musicStop();$$(".script .blk.on").forEach(x=>x.classList.remove("on"));
+ const spd=+$("#spd").value;playing={kind:"dir",t0:performance.now(),plans,dur:dur,spd,map:1,chain:o.chain||null,all:!!o.chain};if(!o.cont)musicStart();cpadUI();hint(o.chain?"▶ Сцена "+(D.sc+1)+" з "+D.scenes.length+"…":"▶ Мультик іде…");return dur/spd}
+function stopPlay(done){if(!playing)return;const p=playing;playing=null;setTimeout(cpadUI,0);if(camRec&&!done){camRec=null;camUI();KIT.toast("Запис камери зупинено")}const more=done&&p.kind==="dir"&&p.chain&&p.chain.length;if(!more)musicStop();$$(".script .blk.on").forEach(x=>x.classList.remove("on"));
  if(p.kind==="dir"&&done){L.played++;L.spd[String(p.spd)]=1;L.runs.push(snapshot(p));if(L.runs.length>12)L.runs.shift();if(more){scGo(p.chain[0],1);play({chain:p.chain.slice(1),cont:1});if(playing)playing.onEnd=p.onEnd;return}if(p.all)L.allPlayed=(L.allPlayed||0)+1;sfx("tada");burst(0,3,0,"confetti",60);save();chk();hint("Готово! Зніми мультик ⏺, щоб показати вдома 🍿")}
  if(p.kind==="fr"){if(done){L.framesPlayed.push({fps:D.fps,n:D.frames.length});if(L.framesPlayed.length>12)L.framesPlayed.shift();save();chk()}showFrame(Math.max(0,curFrame),false)}
  if(p.onEnd)p.onEnd()}
@@ -687,13 +726,13 @@ function snapshot(p){return{t:Date.now(),bg:D.bg,cam:D.cam,actors:D.actors.map(a
 const POSES={stand:"🧍 Стоїть",step:"🚶 Крок",up:"🙌 Руки вгору",wave:"👋 Махає",hug:"🤗 Обійми",jump:"⤴️ У стрибку"};
 function drawPoses(){const a=D.actors[sel];$("#poses").innerHTML=Object.entries(POSES).map(([k,v])=>`<button class="tb" data-p="${k}" aria-pressed="${a&&(a.pose||"stand")===k}">${v}</button>`).join("");
  $$("#poses [data-p]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a)return;a.pose=x.dataset.p;a.y=a.pose==="jump"?1:0;touch();liveEdit();drawPoses();save()})}
-function liveEdit(){const a=D.actors[sel];if(!a)return;const o=ACTORS.get(a.id);Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":a.pose,y:a.y||0})}
+function liveEdit(){const a=D.actors[sel];if(!a)return;const o=ACTORS.get(a.id);Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,yaw:a.yaw||0,yx:0,cf:0,pose:a.pose==="jump"?"up":a.pose,y:a.y||0})}
 function drawPad(){const B=[["","⬆️","up"],["↺","",""],["","",""]];const P=[["↺","rl"],["⬆️","u"],["↻","rr"],["⬅️","l"],["＋","big"],["➡️","r"],["－","small"],["⬇️","d"],["🔄","turn"]];
  $("#pad").innerHTML=P.map(([t,k])=>`<button data-m="${k}" aria-label="${k}">${t}</button>`).join("");
  $$("#pad [data-m]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Додай героя ＋");return}touch();const m=x.dataset.m,st=.5;
-  if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl")a.rot+=Math.PI/4;if(m==="rr")a.rot-=Math.PI/4;if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
-  a.x=clamp(a.x,-BOUND.x,BOUND.x);a.z=clamp(a.z,-BOUND.z,BOUND.z);if(a.kind==="ball"&&(m==="l"||m==="r"))a.spinX=(a.spinX||0)+(m==="r"?.9:-.9);liveEdit();const o=ACTORS.get(a.id);o.s.spinX=a.spinX||0;save()})}
-function frameState(){const f={a:{},bg:D.bg,cam:D.cam,p:JSON.parse(JSON.stringify((D.props||{})[D.bg]||{}))};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0};if(a.cel)f.a[a.id].cel=a.cel});return f}
+  if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl"||m==="rr"){const q=m==="rl"?Math.PI/4:-Math.PI/4;if(a.kind==="hero")a.yaw=normA((a.yaw||0)+q);else a.rot+=q}if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
+  a.x=clamp(a.x,-BOUND.x,BOUND.x);a.z=clamp(a.z,-BOUND.z,BOUND.z);if(a.kind==="ball"&&(m==="l"||m==="r"))a.spinX=(a.spinX||0)+(m==="r"?.9:-.9);liveEdit();const o=ACTORS.get(a.id);o.s.spinX=a.spinX||0;rotUI();save()})}
+function frameState(){const f={a:{},bg:D.bg,cam:D.cam,p:JSON.parse(JSON.stringify((D.props||{})[D.bg]||{}))};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0};if(a.cel)f.a[a.id].cel=a.cel;if(a.yaw)f.a[a.id].yaw=a.yaw});if(D.camFree)f.cf=JSON.parse(JSON.stringify(D.camFree));return f}
 const THUMBS=[];
 function thumb(i){const c=document.createElement("canvas");c.width=224;c.height=126;c.getContext("2d").drawImage(out,0,0,224,126);THUMBS[i]=c.toDataURL("image/jpeg",.7)}
 function shot(){pickedFrame=false;helperOff=performance.now()+400;if(!D.actors.length){KIT.toast("Додай героя на сцену");return}if(D.frames.length>=60){KIT.toast("Максимум 60 кадрів");return}touch();
@@ -726,8 +765,11 @@ async function cutCels(blob,n){const im=await new Promise((ok,no)=>{const i=new 
   let u=q.toDataURL("image/webp",.86);if(!u.startsWith("data:image/webp"))u=q.toDataURL("image/png");out.push(u)}
  return out}
 function flash(){const s=$("#screen");s.animate([{filter:"brightness(2)"},{filter:"none"}],{duration:220})}
-function showFrame(i,fromPlay){curFrame=i;const f=D.frames[i];if(!f)return;useBg(f.bg||D.bg);if(fromPlay)PV=f.p||null;else{PV=null;if(f.p){D.props=D.props||{};D.props[f.bg||D.bg]=JSON.parse(JSON.stringify(f.p))}}if(f.cam&&(fromPlay||f.cam!==D.cam))useCam(f.cam,fromPlay);if(!fromPlay){D.bg=f.bg||D.bg;D.cam=f.cam||D.cam;hud()}D.actors.forEach(a=>{const o=ACTORS.get(a.id),fs=f.a[a.id];if(!o)return;if(fs){Object.assign(o.s,stateOf(a),fs);o.P.root.visible=true}else o.P.root.visible=false;
-  if(!fromPlay&&fs){Object.assign(a,{x:fs.x,z:fs.z,rot:fs.rot,scale:fs.scale,pose:fs.y>0?"jump":fs.pose,y:fs.y,spinX:fs.spinX,cel:fs.cel|0})}});if(!fromPlay){drawFilm();drawPoses()}}
+function showFrame(i,fromPlay){curFrame=i;const f=D.frames[i];if(!f)return;useBg(f.bg||D.bg);if(fromPlay)PV=f.p||null;else{PV=null;if(f.p){D.props=D.props||{};D.props[f.bg||D.bg]=JSON.parse(JSON.stringify(f.p))}}if(f.cam&&(fromPlay||f.cam!==D.cam))useCam(f.cam,fromPlay);frCam(f,fromPlay);if(!fromPlay){D.bg=f.bg||D.bg;D.cam=f.cam||D.cam;hud()}D.actors.forEach(a=>{const o=ACTORS.get(a.id),fs=f.a[a.id];if(!o)return;if(fs){Object.assign(o.s,frSt(a,fs));o.P.root.visible=true}else o.P.root.visible=false;
+  if(!fromPlay&&fs){Object.assign(a,{x:fs.x,z:fs.z,rot:fs.rot,scale:fs.scale,pose:fs.y>0?"jump":fs.pose,y:fs.y,spinX:fs.spinX,cel:fs.cel|0,yaw:fs.yaw||0})}});if(!fromPlay){drawFilm();drawPoses();rotUI()}}
+/* ручний ракурс кадру (cf): як учень покрутив камеру перед 📸, так вона й стоїть у цьому кадрі */
+function frCam(f,cut){if(f.cf){camT.p.fromArray(f.cf.p);camT.l.fromArray(f.cf.l);if(cut){camera.position.copy(camT.p);camL.copy(camT.l)}else D.camFree=JSON.parse(JSON.stringify(f.cf))}
+ else if(!cut&&D.camFree&&D.frames.some(x=>x.cf)){delete D.camFree;useCam(f.cam||D.cam)}}
 function drawFilm(){const f=$("#film");if(!D.frames.length){f.innerHTML='<div class="empty">Тут з\'являться кадри. Постав героїв → 📸 Додати кадр → трохи посунь → ще кадр…</div>';return}
  f.innerHTML=D.frames.map((x,i)=>`<button data-f="${i}" class="${i===curFrame?"on":""}" aria-label="кадр ${i+1}">${THUMBS[i]?`<img src="${THUMBS[i]}" alt="">`:""}<b>${i+1}</b></button>`).join("");
  $$("#film [data-f]").forEach(x=>x.onclick=()=>{if(playing)return;pickedFrame=true;showFrame(+x.dataset.f,false)});const on=$("#film .on");if(on){/* лише плівку вбік, сторінку не смикаємо */const f=$("#film"),d=on.getBoundingClientRect(),c=f.getBoundingClientRect();if(d.left<c.left||d.right>c.right)f.scrollLeft+=d.left-c.left-8}$("#fpsV").textContent=D.fps}
@@ -742,14 +784,14 @@ const PTR=new Map();let orb=null,pinch=0;
 function camOrbit(dx,dy){const off=camT.p.clone().sub(camT.l),r=off.length();let az=Math.atan2(off.x,off.z),po=Math.acos(clamp(off.y/r,-1,1));az-=dx*.005;po=clamp(po-dy*.004,.12,1.52);camT.p.set(camT.l.x+r*Math.sin(po)*Math.sin(az),camT.l.y+r*Math.cos(po),camT.l.z+r*Math.sin(po)*Math.cos(az));camMoved()}
 function camZoom(k){const off=camT.p.clone().sub(camT.l),r=clamp(off.length()*k,2.2,22);off.setLength(r);camT.p.copy(camT.l).add(off);camMoved()}
 function camMoved(){D.camFree={p:camT.p.toArray(),l:camT.l.toArray()};if(!camRec&&!(playing&&playing.kind==="dir")){clearTimeout(camMoved.t);camMoved.t=setTimeout(save,400)}if(!L.camHand){L.camHand=1;hint("🖐 Ручна камера: тягни по сцені — крутиш, колесо миші чи два пальці — ближче/далі.")}}
-out.addEventListener("wheel",e=>{if(!D||mode!=="dir"&&mode!=="fr")return;e.preventDefault();camZoom(e.deltaY>0?1.1:1/1.1)},{passive:false});
+out.addEventListener("wheel",e=>{if(!D||mode!=="dir"&&mode!=="fr")return;e.preventDefault();if(recording&&recording.cam==="still")return;camZoom(e.deltaY>0?1.1:1/1.1)},{passive:false});
 out.addEventListener("pointerdown",e=>{PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PTR.size===2){drag=null;orb=null;const[a,b]=[...PTR.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}},true);
 out.addEventListener("pointermove",e=>{const q=PTR.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;
  if(PTR.size===2&&pinch){const[a,b]=[...PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0){camZoom(pinch/d);pinch=d}return}
  if(orb&&!drag)camOrbit(dx,dy)});
 const ptrUp=e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch=0;if(!PTR.size){orb=null;if(out.style.cursor==="move")out.style.cursor=""}};
 out.addEventListener("pointerup",ptrUp);out.addEventListener("pointercancel",ptrUp);
-out.addEventListener("pointerdown",e=>{if(PTR.size>1)return;if(playing||recording){orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move";return}ray.setFromCamera(ndc(e),camera);let hit=-1,best=1e9;
+out.addEventListener("pointerdown",e=>{if(PTR.size>1)return;if(playing||recording){if(recording&&recording.cam==="still")return;orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move";return}ray.setFromCamera(ndc(e),camera);let hit=-1,best=1e9;
  D.actors.forEach((a,i)=>{const o=ACTORS.get(a.id);if(!o)return;const h=ray.intersectObject(o.P.root,true).filter(x=>x.object!==o.P.shadow);if(h.length&&h[0].distance<best){best=h[0].distance;hit=i}});
  if(hit>=0){if(propSel>=0){propSel=-1;propUI()}sel=hit;drawActors();drawScript();drawPoses();drag={i:hit};out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}
  else{const pi=D.lockBg?-1:propPick(e);if(pi>=0){propGrab(pi,e);out.setPointerCapture(e.pointerId);out.style.cursor="grabbing"}else{orb={};out.setPointerCapture(e.pointerId);out.style.cursor="move"}}});
@@ -843,13 +885,13 @@ function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Ex
 async function heroFromRec(r){if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
  touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,16);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
  addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
-let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
+let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;if(f==="cam")delete D.frames[curFrame].cf;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
 $("#bCamRec").onclick=()=>{if(camRec){stopPlay(true);return}camRecStart()};$("#bCamDel").onclick=()=>{delete D.camPath;camUI();save();KIT.toast("Рух камери стерто")};
 $("#bCam").onclick=()=>choose("Ракурс камери",CAMS,D.cam,k=>{touch();D.cam=k;L.cams[k]=1;delete D.camFree;useCam(k);perFrame("cam",k,CAMS[k].e+" "+CAMS[k].n);save();chk()});
 $("#bMus").onclick=()=>choose("Музика для мультика",MUS,D.music,k=>{touch();D.music=k;hud();save();chk();if(k!=="none"){ac();musicStart();setTimeout(musicStop,3200)}});
 function setMode(m){mode=m;stopPlay(false);$("#mDir").setAttribute("aria-pressed",m==="dir");$("#mFr").setAttribute("aria-pressed",m==="fr");$("#pDir").hidden=m!=="dir";$("#pFr").hidden=m!=="fr";
  if(m==="dir"){curFrame=-1;D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(o)o.P.root.visible=true});hint("Обери героя й додавай блоки дій. ▶ Грати — подивитися мультик.")}
- else{if(D.frames.length){showFrame(Math.min(Math.max(curFrame,0),D.frames.length-1),false);regenThumbs()}else drawFilm();hint("Постав героїв → 📸 кадр → трохи посунь → ще кадр. Так знімають справжні мультики!")}hud();drawScenes()}
+ else{if(D.frames.length){showFrame(Math.min(Math.max(curFrame,0),D.frames.length-1),false);regenThumbs()}else drawFilm();hint("Постав героїв → 📸 кадр → трохи посунь → ще кадр. Так знімають справжні мультики!")}hud();drawScenes();$("#tpD").hidden=m!=="dir";$("#tpF").hidden=m!=="fr";document.documentElement.classList.toggle("ms-f",m==="fr");cpadUI();dockMode()}
 $("#mDir").onclick=()=>setMode("dir");$("#mFr").onclick=()=>setMode("fr");
 $("#bPlay").onclick=()=>play();$("#bStop").onclick=()=>stopPlay(false);$("#bReset").onclick=()=>{stopPlay(false)};
 $("#bShot").onclick=shot;if($("#bSkrF"))$("#bSkrF").onclick=()=>framesFromSkr();$("#bPlayF").onclick=()=>playFrames(2);$("#bStopF").onclick=()=>stopPlay(false);
@@ -950,22 +992,25 @@ $("#bRec").onclick=()=>{if(!window.MediaRecorder||!out.captureStream){KIT.toast(
  dlg("⏺ Зняти мультик",`<label class="note">Назва мультика<input type="text" id="rT" maxlength="40" value="${esc(D.title||"")}" placeholder="Напр. Пригоди котика в космосі"></label>
  <label class="note">Режисер (ім'я)<input type="text" id="rA" maxlength="30" value="${esc(who)}" placeholder="Напр. Софія"></label>
  <label class="row"><input type="checkbox" id="rMic"> 🎙 Озвучити своїм голосом (мікрофон)</label>
+ ${mode==="dir"?`<fieldset class="rcam"><legend>🎥 Камера під час зйомки</legend>${D.camPath?'<label><input type="radio" name="rCam" value="path" checked> 🔁 Повторить записаний рух</label>':""}<label><input type="radio" name="rCam" value="live"${D.camPath?"":" checked"}> 🖐 Кручу сам: тягну по сцені або тисну стрілки</label><label><input type="radio" name="rCam" value="still"> 📌 Стоїть на місці</label></fieldset>`:'<p class="note" style="margin:0">🎥 Камера стоятиме так, як у кожному кадрі.</p>'}
  <p class="note" style="margin:0">Буде: титри з назвою → ${mode==="dir"?"мультик за програмою героїв"+(scList().length>1?" ("+scList().length+" сцен)":""):"твої кадри ("+D.frames.length+" шт., "+D.fps+" кадр/с)"} → «Кінець». Музика: ${MUS[D.music].e} ${MUS[D.music].n}.</p>
- <button class="tb rec" id="rGo" style="align-self:flex-start">🎬 Мотор!</button>`,b=>{$("#rGo").onclick=async()=>{D.title=$("#rT").value.trim();const au=$("#rA").value.trim(),mic=$("#rMic").checked;closeDlg();save();await record(au,mic)}})};
-async function record(author,useMic){touch();ac();stopPlay(false);let micS=null,micNode=null;
+ <button class="tb rec" id="rGo" style="align-self:flex-start">🎬 Мотор!</button>`,b=>{$("#rGo").onclick=async()=>{D.title=$("#rT").value.trim();const au=$("#rA").value.trim(),mic=$("#rMic").checked,rc=b.querySelector("[name=rCam]:checked"),cam=rc?rc.value:"path";closeDlg();save();await record(au,mic,cam)}})};
+async function record(author,useMic,cam){touch();ac();stopPlay(false);const cam0={p:camT.p.toArray(),l:camT.l.toArray(),sc:D.sc|0,free:D.camFree};let micS=null,micNode=null;
  if(useMic){try{micS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){KIT.toast("Мікрофон не дозволено — запишемо без голосу")}}
  recDest=AC.createMediaStreamDestination();master.connect(recDest);if(micS){micNode=AC.createMediaStreamSource(micS);const g=AC.createGain();g.gain.value=1.4*VOL().v/100;micNode.connect(g).connect(recDest);musGain.gain.value=VOL().m/100*.5}
  const vs=out.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...recDest.stream.getAudioTracks()]),mime=recMime();
  const mr=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recording={author,done:false};hud();
+ recording={author,done:false,cam:cam||"path"};hud();cpadUI();try{if(document.documentElement.classList.contains("ms-dock"))$(".k-main").scrollTop=0}catch(e){}
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  /* відлік */
  for(const n of["3","2","1"]){$("#screen").insertAdjacentHTML("beforeend",`<div class="big" id="cd">${n}</div>`);sfx("beep");await wait(650);$("#cd").remove()}
  mr.start(250);const t0=performance.now();overlay=()=>{const e=(performance.now()-t0)/1000;card("title",e<1.9?1:clamp(1-(e-1.9)/.5,0,1))};sfx("tada");musicStart();await wait(2400);overlay=null;
- let dur=mode==="dir"?play({all:1}):playFrames(D.frames.length/D.fps<4?3:2);
+ let dur=mode==="dir"?play({all:1}):playFrames(D.frames.length/D.fps<4?3:2);if(mode==="dir"&&cam==="live")hint("🎥 Крути камеру: тягни по сцені або тисни стрілки");
  await new Promise(r=>{const iv=setInterval(()=>{if(!playing){clearInterval(iv);r()}},100)});
  musicStart();const t1=performance.now();overlay=()=>{const e=(performance.now()-t1)/1000;card("end",clamp(e/.5,0,1))};await wait(2600);
- mr.stop();await new Promise(r=>mr.onstop=r);musicStop();overlay=null;recording.done=true;
+ mr.stop();await new Promise(r=>mr.onstop=r);musicStop();overlay=null;recording.done=true;cpadUI();
+ /* камера вертається туди, звідки почали, щоб наступний дубль був таким самим */
+ if(mode==="dir"){if(cam0.free)D.camFree=cam0.free;else delete D.camFree;if((D.sc|0)===cam0.sc){camT.p.fromArray(cam0.p);camT.l.fromArray(cam0.l)}}
  try{master.disconnect(recDest)}catch(e){}if(micS)micS.getTracks().forEach(t=>t.stop());musGain.gain.value=VOL().m/100;
  const type=(mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),len=(performance.now()-t0)/1000;
  L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,scenes:mode==="dir"?scList().length:1,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
@@ -1063,6 +1108,38 @@ SETS.ny={name:"Новорічний мультик",cls:3,lvl:1,norm:15,story:"�
   {t:"<b>⏺ Зніми мультик</b> з назвою й музикою та збережи відео — подаруй рідним! 🎁",ok:()=>L.recorded>=1&&!!L.recMeta&&!!L.recMeta.title&&L.recMeta.music!=="none"}]};
 const XBG=["winter","xroom"];
 
+/* ---------- 📱 телефон і планшет: сцена завжди на екрані, під нею (або збоку) — бокове меню з командами ----------
+   Ті самі кнопки, що й на комп'ютері, лише переставлені: ліворуч вузьке меню, поруч панель зі своєю прокруткою.
+   «Завдання» виїжджають на місце цієї панелі й ховаються повторним дотиком. */
+const DOCK_MQ=matchMedia("(max-width:860px),(pointer:coarse) and (max-width:1400px)");let DK=null;
+const DSEC={dir:[["tsk","✅","Завдання"],["her","👥","Герої"],["mo","🚶","Рух"],["an","✨","Анімації"],["lo","🎭","Вигляд"],["so","🔔","Звуки"],["co","🔁","Керування"],["sc","🌄","Сцена"]],fr:[["tsk","✅","Завдання"],["her","👥","Герої"],["mov","🕹️","Рухай"],["sc","🌄","Сцена"]]};
+function dockTake(el,to){if(!el)return;const m=document.createComment("dock");el.before(m);to.append(el);DK.back.push([m,el])}
+function dockOn(){if(DK)return;const side=$(".k-side"),pane=$("#pane");DK={back:[],sec:"her",prev:"her",S:{}};
+ for(const k of["her","blk","sc","mov","tsk"]){const d=document.createElement("div");d.className="dsec";d.dataset.sec=k;pane.append(d);DK.S[k]=d}
+ dockTake($("#propBar"),pane);pane.prepend($("#propBar"));
+ dockTake($("#actors"),DK.S.her);dockTake($("#pal"),DK.S.blk);dockTake($("#script"),$("#strip"));dockTake($("#film"),$("#strip"));dockTake($("#pFr"),DK.S.mov);
+ dockTake($("#scn"),DK.S.sc);["bBg","bLockBg","bCam","bMus","bVol","bHero","bSkr","bSnd","bNew","bReset","spdL"].forEach(i=>dockTake($("#"+i),DK.S.sc));
+ if(side){dockTake(side,DK.S.tsk);side.classList.remove("min")}
+ document.documentElement.classList.add("ms-dock");dockMode();dockFit()}
+function dockOff(){if(!DK)return;const b=DK.back;DK=null;b.reverse().forEach(([m,el])=>{m.replaceWith(el)});$("#pane").innerHTML="";$("#rail").innerHTML="";$$("#pal details").forEach(d=>d.hidden=false);
+ document.documentElement.classList.remove("ms-dock","ms-land");$(".ms").style.height="";$("#screen").style.width=$("#screen").style.height="";const t=$("#kTog");if(t)t.textContent="згорнути ▾"}
+function dockMode(){if(!DK)return;const L=DSEC[mode];if(!L.some(x=>x[0]===DK.sec))DK.sec="her";
+ $("#rail").innerHTML=L.map(([k,e,n])=>`<button type="button" class="rl ${k}" data-ds="${k}"><i>${e}</i>${n}${k==="tsk"?'<b id="rlN"></b>':""}</button>`).join("");
+ $$("#rail [data-ds]").forEach(b=>b.onclick=()=>dockSec(b.dataset.ds));dockSec(DK.sec,1);dockCount()}
+function dockSec(k,keep){if(!DK)return;if(k==="tsk"&&DK.sec==="tsk"&&!keep)k=DK.prev;if(k!=="tsk")DK.prev=k;const was=DK.sec;DK.sec=k;const blk=PALG.some(g=>g[0]===k),sk=blk?"blk":k;
+ for(const q in DK.S)DK.S[q].hidden=q!==sk;if(blk)$$("#pal details").forEach(d=>{d.hidden=d.dataset.g!==k;if(!d.hidden)d.open=true});
+ $$("#rail [data-ds]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ds===k));if(!keep||was!==k)$("#pane").scrollTop=0}
+function dockCount(){const n=$("#rlN"),c=$("#kCount");if(n&&c){const t=(c.textContent.match(/\d+\s*(?:\/|з)\s*\d+/)||[""])[0].replace(/\s*з\s*/,"/");n.textContent=t;n.hidden=!t}}
+/* розмір сцени рахуємо самі: полотно має точно збігатися з рамкою, бо дотики перераховуються з його розміру */
+function dockFit(){if(!DK)return;const m=$(".k-main"),w=m.clientWidth,h=m.clientHeight;if(!w||!h)return;const land=w/h>1.15&&w>=600,R=document.documentElement;R.classList.toggle("ms-land",land);$(".ms").style.height=h+"px";const sc=$("#screen");let sw;
+ if(land){const col=w-Math.min(400,Math.max(290,w*.36))-26,rest=$(".ms>.bar").offsetHeight+$("#tp").offsetHeight+$("#strip").offsetHeight+36;sw=Math.min(col,(h-rest)*16/9)}else sw=Math.min(w-12,h*.4*16/9);
+ sw=Math.max(200,Math.floor(sw));sc.style.width=sw+"px";sc.style.height=Math.round(sw*9/16)+"px"}
+function dockInit(){const go=()=>{DOCK_MQ.matches?dockOn():dockOff();dockFit()};go();DOCK_MQ.addEventListener("change",go);
+ new ResizeObserver(()=>dockFit()).observe($(".k-main"));new ResizeObserver(()=>dockFit()).observe($("#strip"));const c=$("#kCount");if(c)new MutationObserver(dockCount).observe(c,{childList:true,characterData:true,subtree:true});
+ /* у меню заголовок «Завдання» не згортає список — для цього є кнопка меню; «Здати» й екскурсія самі відкривають завдання */
+ const h=$(".k-side h2");if(h)h.addEventListener("click",e=>{if(DK){e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener("click",e=>{if(DK&&e.target.closest&&e.target.closest("#kDone button,#kTourB"))dockSec("tsk",1)},true)}
+
 /* ---------- старт ---------- */
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?d.D:freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();/* з Барвинки «Зніми мультик із цих кадрів» (#kadry) → одразу «Кадр за кадром» */const kd=location.hash==="#kadry";setup(k==="m4"||kd?"fr":"dir");if(kd)kadryIn()}
 function setup(m0,keep){
@@ -1079,6 +1156,7 @@ if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтуд�
   take:{kinds:["film"],ext:".json",label:"Відкрити мультик з рюкзака",title:"🎬 Мультик з рюкзака",fn:async r=>{let o;try{o=JSON.parse(await r.blob.text())}catch(e){}if(!o||!o.D||!Array.isArray(o.D.actors)){KIT.toast("Це не мультик з МультСтудії 😕");return}
    if(D&&(D.actors.length||(D.scenes||[]).length>1)&&!confirm("Відкрити «"+String(r.name||"мультик").slice(0,30)+"»? Поточний мультик заміниться (↶ Скасувати поверне його)."))return;
    stopPlay(false);hist();touch();D=Object.assign(freshD(),o.D);setup(o.mode==="fr"?"fr":"dir",1);save();chk();KIT.toast("🎬 «"+String(r.name||"Мультик").slice(0,24)+"» відкрито з рюкзака")}}}});
+if(!VIEW)dockInit();cpadInit();$("#bHow").onclick=howFilm;
 /* ---------- галерея: надіслати мультик ---------- */
 function galData(){scSync();const C=JSON.parse(JSON.stringify(D));C.sounds=[];C.hero=null;[C.actors,...(C.scenes||[]).map(x=>x.actors||[])].forEach(A=>A.forEach(a=>(a.script||[]).forEach(b=>{delete b.v;if(b.s&&b.s[0]==="u")b.s="boing"})));return{v:1,mode,D:C}}
 function galGet(){if(!D.actors.length){KIT.toast("Спершу додай героя й зроби мультик");return null}

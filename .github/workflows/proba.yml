@@ -5,19 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  pravka:
+  zhyvyi:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        ref: ["d5691e742900ae8cc622b59fcb2058f9dcc373d9", "54d77d7e42542f132cf74cfa98a72b33dc9f24e0"]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: "${{ matrix.ref }}", path: old}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (cd old && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
-      - run: python tools/ryukzak_test.py http://localhost:8766 "нова заливка" || true
+      - run: python tools/zhyvyi.py urokinfo-e66957bda0
+      - run: python tools/ryukzak_test.py https://urokinfo.com.ua "нова заливка"

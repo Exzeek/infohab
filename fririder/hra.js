@@ -339,8 +339,9 @@ let mapsMode = "free", mapsTab = "maps";
 function mapOpen(i) { return i === 0 || i === N1 || passed(ALL[i - 1].id) || passed(ALL[i].id) }
 const TH = {};
 function thumb(m) { // силует траси на картці
-  if (TH[m.id]) return TH[m.id]; const B = build(m), x0 = B.x0 - 7, x1 = B.x1 + 7, y0 = B.y0 - 4, y1 = B.y1 + 6, f = ([x, y]) => (Math.max(x0 - 2, Math.min(x1 + 2, x)) - x0).toFixed(1) + " " + (y1 - Math.max(y0 - 2, Math.min(y1 + 2, y))).toFixed(1), ring = (q) => "M" + q.map(f).join("L") + "Z";
-  return TH[m.id] = `<svg class="th" viewBox="0 0 ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}" aria-hidden="true">${(B.grav || []).map((z) => `<rect x="${z[0] - x0}" y="${y1 - z[3]}" width="${z[2] - z[0]}" height="${z[3] - z[1]}" fill="#c23bd6" opacity=".45"/>`).join("")}${B.pieces.map((p) => `<path d="${ring(p.pts)}${(p.holes || []).map(ring).join("")}" fill-rule="evenodd" fill="${p.c}"/>`).join("")}${(B.loops || []).map((l) => `<circle cx="${l.x - x0}" cy="${y1 - l.y}" r="${l.R}" fill="none" stroke="#ffd98a" stroke-width="1"/>`).join("")}${B.shapes.map((s) => `<circle cx="${s.x - x0}" cy="${y1 - s.y}" r="1.1" fill="#ff5d7a"/>`).join("")}</svg>`;
+  if (TH[m.id]) return TH[m.id]; const B = build(m), x0 = B.x0 - 7, x1 = B.x1 + 7, y0 = B.y0 - 4, y1 = B.y1 + 6, w = x1 - x0, k = Math.max(1, Math.min(1.6, w / (y1 - y0) / 2.4)), h = (y1 - y0) * k, r = Math.max(1.1, w * .013); // довгі траси трохи витягуємо вгору, щоб форму було видно на малій картці
+  const f = ([x, y]) => (Math.max(x0 - 2, Math.min(x1 + 2, x)) - x0).toFixed(1) + " " + ((y1 - Math.max(y0 - 2, Math.min(y1 + 2, y))) * k).toFixed(1), ring = (q) => "M" + q.map(f).join("L") + "Z";
+  return TH[m.id] = `<svg class="th" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${(B.grav || []).map((z) => `<rect x="${z[0] - x0}" y="${(y1 - z[3]) * k}" width="${z[2] - z[0]}" height="${(z[3] - z[1]) * k}" fill="#c23bd6" opacity=".45"/>`).join("")}${B.pieces.map((p) => `<path d="${ring(p.pts)}${(p.holes || []).map(ring).join("")}" fill-rule="evenodd" fill="${p.c}"/>`).join("")}${(B.loops || []).map((l) => `<ellipse cx="${l.x - x0}" cy="${(y1 - l.y) * k}" rx="${l.R}" ry="${l.R * k}" fill="none" stroke="#ffd98a" stroke-width="${r.toFixed(1)}"/>`).join("")}${B.shapes.map((s) => `<circle cx="${s.x - x0}" cy="${((y1 - s.y) * k).toFixed(1)}" r="${r.toFixed(1)}" fill="#ff5d7a"/>`).join("")}</svg>`;
 }
 function drawMaps() {
   $("#mapsH").textContent = mapsMode === "bug" ? "🐞 Ловець багів: обери трасу" : "🚲 Вільна їзда: обери трасу";
@@ -355,7 +356,7 @@ function drawMaps() {
       const s = P.maps[m.id] || {}, bs = (s.bug || {})[P.grade];
       if (mapsMode !== "bug" && !mapOpen(i)) return `<button type="button" class="mc lock" data-lock="${i}">${th}<span class="mn">🔒</span><b>${esc(m.n)}</b><small>${m.k} клас</small><span class="ms">злови всіх багів на трасі ${i}</span></button>`;
       return `<button type="button" class="mc" data-i="${i}">${th}<span class="mn">${i + 1}</span><b>${esc(m.n)}</b><small>${m.k} клас</small>
-        <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}${con}` : passed(m.id) ? `${s.medal ? MED[s.medal].split(" ")[0] : "✅"} нова форма, новий рекорд${con}` : "ще не пройдено")}</span></button>`;
+        <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}${con}` : passed(m.id) ? `${s.medal ? MED[s.medal].split(" ")[0] : "✅"} траса оновлена${con}` : "ще не пройдено")}</span></button>`;
     }).join("");
   } else {
     const my = P.my || [];

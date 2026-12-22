@@ -1,0 +1,23 @@
+name: Проба головної на телефоні
+on:
+  push:
+    branches: [claude/holovna-telefon-proba]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: b}
+      - uses: actions/checkout@v4
+        with: {path: a, ref: 82d7fdc0eb4cee639215bd40c3f6a6b8579ba1f9}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium | tail -1
+      - run: |
+          (cd a && python -m http.server 8801 >/dev/null 2>&1 &) ; (cd b && python -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2; mkdir -p shots; python b/pv-test.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: shots, path: shots/, retention-days: 3}

@@ -1,0 +1,3 @@
+рівень 89737.90000000002 {'head': [0, 0, 0], 'armL': [0, 0, 0], 'armR': [0, 0, 0], 'vol': True, 'yaw': 0.0024610623592906666, 'cut': False, 'neck': {'y': 234, 'x': 255}, 'card': [0, 1.57, 0], 'say': ''}
+[[True, True, True, True], [True, False, False, True], [True, True, True, True], [True, False, False, False]]
+errs []

@@ -525,6 +525,75 @@ def _(t): ms_touch(t, "planshet", False)
 @scenario("МультСтудія на планшеті лежачи: сцена поруч з меню", w=1180, h=820, touch=True)
 def _(t): ms_touch(t, "planshet-lezhachy", True)
 
+# --- «Мій рюкзак» як інвентар RPG ---
+SEED_INV = """async()=>{const pic=(c,t)=>new Promise(r=>{const k=document.createElement('canvas');k.width=k.height=200;const x=k.getContext('2d');x.fillStyle=c;x.beginPath();x.arc(100,100,80,0,7);x.fill();x.font='90px serif';x.textAlign='center';x.fillText(t,100,130);k.toBlob(r)});
+ for(const a of [['hero','Кіт-ніндзя','#ff922b','🐱'],['item','Чарівний меч','#ffd43b','🗡️'],['bg','Ліс біля річки','#69db7c','🌲']])await SKR.put({kind:a[0],name:a[1],img:await pic(a[2],a[3]),from:'barvynka'});
+ localStorage.setItem('env-who',JSON.stringify({n:'Оля'}));return (await SKR.list()).length}"""
+
+def inv_page(t):
+    pg = t.page("/skrynia/"); n = pg.evaluate(SEED_INV); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    return pg, n
+
+def inv_first(t, name):
+    pg, n = inv_page(t); vw, vh = pg.viewport_size["width"], pg.viewport_size["height"]
+    t.shot(pg, f"ryukzak-{name}")
+    t.check(pg.locator("#pj, .tabs, .pjsw").count() == 0, "у рюкзаку лишився проєкт або ряд кнопок-вкладок")
+    t.check(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"), "сторінка ширша за екран")
+    b = pg.locator("#g .cell[data-id]").first.bounding_box()
+    t.check(b and b["y"] + b["height"] <= vh, f"на першому екрані не видно жодної клітинки інвентаря (низ клітинки {b and round(b['y']+b['height'])}, екран {vh})")
+    t.check(pg.locator("#g .cell[data-id]").count() == n, "не всі речі з рюкзака стоять у клітинках")
+    t.check(pg.locator("#eq [data-eq]").count() == 5 and pg.locator("#chA").is_visible(), "немає героя чи слотів спорядження")
+    t.check(pg.locator("#g a.cell.free").count() >= 1, "порожні клітинки не підказують, де взяти нові речі")
+    # картка предмета: на ПК поруч, на телефоні знизу і закривається ✕
+    pg.locator("#g .cell[data-id]").first.click(); pg.wait_for_timeout(500)
+    d = pg.locator("#det"); db = d.bounding_box()
+    t.check(d.locator("h3").is_visible() and d.locator("[data-a=eq]").count() == 1, "картка предмета не відкрилась або без «Спорядити»")
+    t.check(db["x"] >= -1 and db["x"] + db["width"] <= vw + 1 and db["y"] < vh, "картка предмета виходить за екран")
+    col = pg.evaluate("()=>{const e=document.querySelector('#det p');const c=getComputedStyle(e).color;return c}")
+    t.check(col.startswith("rgb(241") or col.startswith("rgb(255"), f"текст картки тьмяний: {col}")
+    t.shot(pg, f"ryukzak-{name}-kartka")
+    if vw < 1100:
+        pg.locator("#det .x").click(); pg.wait_for_timeout(400)
+        t.check(not pg.evaluate("()=>document.getElementById('det').classList.contains('open')"), "картка на телефоні не закривається")
+
+@scenario("Рюкзак-інвентар на малому телефоні: клітинки на першому екрані, без проєкту й вкладок", w=320, h=640, touch=True)
+def _(t): inv_first(t, "malyi")
+
+@scenario("Рюкзак-інвентар на телефоні", w=390, h=844, touch=True)
+def _(t): inv_first(t, "telefon")
+
+@scenario("Рюкзак-інвентар на планшеті", w=820, h=1180, touch=True)
+def _(t): inv_first(t, "planshet")
+
+@scenario("Рюкзак-інвентар на ПК: герой, клітинки й картка поруч", w=1366, h=860)
+def _(t): inv_first(t, "pk")
+
+@scenario("Спорядження: вибрана річ лишається після перезавантаження й їде у файл рюкзака; стара робота відкривається карткою")
+def _(t):
+    pg, n = inv_page(t)
+    pg.click('#eq [data-eq="item"]'); pg.wait_for_timeout(300)
+    t.check(pg.locator("#g .cell[data-id]").count() == 1, "у режимі слота «Предмет» показано не лише предмети")
+    pg.locator("#g .cell[data-id]").first.click(); pg.wait_for_timeout(300); pg.click("#det [data-a=eq]"); pg.wait_for_timeout(500)
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    t.check(pg.locator('#eq [data-eq="item"] img').count() == 1, "після перезавантаження слот «Предмет» порожній")
+    t.check(pg.evaluate("()=>'inv-eq' in SKR.progMake()"), "спорядження не потрапляє у файл рюкзака")
+    # стара робота без нових полів відкривається карткою
+    pg.evaluate("()=>new Promise(ok=>{const o=indexedDB.open('urokinfo-skrynia');o.onsuccess=()=>{const s=o.result.transaction('items','readwrite').objectStore('items');s.getAll().onsuccess=e=>{const r=e.target.result.find(x=>x.kind==='bg');delete r.used;delete r.fav;delete r.origin;s.put(r).onsuccess=()=>ok()}}})")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    pg.select_option("#f", "bg"); pg.wait_for_timeout(300); pg.locator("#g .cell[data-id]").first.click(); pg.wait_for_timeout(300)
+    t.check("Ліс біля річки" in pg.locator("#det h3").inner_text(), "стара робота не відкривається карткою")
+
+@scenario("Проєкт 5 класу переїхав: є на сторінці проєкту, посилання на сторінці 5 класу й у меню рюкзака")
+def _(t):
+    pg = t.page("/skrynia/proekt/?proekt=nabir")
+    t.check("Цифровий набір" in pg.locator("#pjH").inner_text() and pg.locator("#pjR .ps").count() == 6, "сторінка проєкту не показує «Цифровий набір»")
+    pg.click('[data-pj="hero"]'); pg.wait_for_timeout(400)
+    t.check("Мій герой" in pg.locator("#pjH").inner_text(), "не перемикається на «Мій герой»")
+    k = t.page("/5-klas/")
+    t.check(k.locator('a[href^="/skrynia/proekt/"]').count() >= 1, "на сторінці 5 класу немає посилання на проєкт")
+    r = t.page("/skrynia/")
+    t.check(r.locator('#mn a[href="/skrynia/proekt/"]').count() == 1, "у меню рюкзака немає «Мій проєкт року»")
+
 if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:

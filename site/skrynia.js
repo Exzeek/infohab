@@ -254,7 +254,7 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
 function PK(k){return k==="ih-xp"||k==="trofei"||/^env-/.test(k)}
 function PKOK(k){return PK(k)||PUPIL.test(k)}
 /* усе, що належить учневі (у файл рюкзака і в очищення «Новий учень»). Дані вчителя (Конструктор kb-*, Журнал zj-*, Пульт pult-*, відгуки ufb-*, форма uk-forma, клас РобоАрени arena-class, вибір Інфо-битви ib-sel) і налаштування пристрою (тема, звук, 3D) сюди не входять */
-var PUPIL=/^(env-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga)|^(ih-xp|ih-name|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
+var PUPIL=/^(env-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga)|^(ih-xp|ih-name|inv-eq|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
 SKR.PUPIL=PUPIL;
 /* бази браузера з роботами учня: малюнки й чернетки Барвинки, 3D-сцени Простору 3D */
 var IDBS=["barvynka","urokinfo-prostir"];

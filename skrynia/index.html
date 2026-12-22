@@ -7,62 +7,97 @@
 @media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#b4bac8;--line:#2c3040;--acc:#9775fa;--ok:#69db7c;--warn:#ff8787}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 main{max-width:1060px;margin:0 auto;padding:20px 14px 48px}h1{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;margin:0 0 6px}
-h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);margin:0;max-width:760px}
+h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px;scroll-margin-top:72px}.lead{color:var(--mut);margin:0;max-width:760px}
 .btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;min-height:44px}
 .btn.go{background:var(--acc);border-color:var(--acc);color:#fff}.btn:hover{border-color:var(--acc)}
-.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#efeafe,#fff4e6);border-radius:22px;padding:18px 20px;margin-bottom:16px}
-@media (prefers-color-scheme:dark){.hero{background:linear-gradient(120deg,#2a2250,#2b2418)}}
-.hero .ic{font-size:60px;line-height:1}.hero>div:not(.ic){flex:1;min-width:240px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:99px;padding:6px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;min-height:42px}
-.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.use{color:var(--mut);font-size:14.5px;margin-left:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.it{background:var(--s);border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.it .pic .play{position:absolute;width:56px;height:56px;border-radius:50%;border:0;background:#5b3cc4;color:#fff;font:800 24px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
-.it .pic{position:relative;height:150px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#f1f0f7 0 25%,#fff 0 50%) 0 0/20px 20px}
-.it .pic img{max-width:100%;max-height:150px;object-fit:contain}.it.k-bg .pic img{width:100%;height:150px;object-fit:cover;max-height:none}
-.it .tx{padding:8px 10px 4px}.it b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{color:var(--mut);font-size:13.5px}
-.it .act{display:flex;gap:4px;padding:6px 8px 10px;flex-wrap:wrap}.it .act button{flex:1;min-width:40px;border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:6px 4px;font:800 16px Nunito,sans-serif;cursor:pointer;min-height:42px}
-.it .act button:hover{border-color:var(--acc)}.it .act button.sure{background:var(--warn);border-color:var(--warn);color:#fff;font-size:13px}
-.pj{background:var(--s);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 14px}
-.pj h2{margin:0 0 4px}.pj .sub{color:var(--mut);margin:0 0 10px;font-size:15px}
-.pjr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media (max-width:760px){.pjr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ps{border:2px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
-.ps.ok{border-color:var(--ok)}.ps .n{font:800 14px Nunito,sans-serif;display:flex;gap:6px;align-items:center}.ps .n i{font-style:normal;font-size:20px}
-.ps .th{height:92px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(#f1f0f7 0 25%,#fff 0 50%) 0 0/16px 16px}.ps .th img{max-width:100%;max-height:92px;object-fit:contain}
-.ps .th.no{background:none;border:2px dashed var(--line);color:var(--mut);font:700 13.5px Nunito,sans-serif;text-align:center;padding:6px}
-.ps small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ps a,.ps button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:5px 8px;font:800 13.5px Nunito,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
-.ps a:hover,.ps button:hover{border-color:var(--acc)}.ps .sent{border-color:var(--ok);color:var(--ok)}
-.pjn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:700}.pjn a{background:var(--acc);color:#fff;border-radius:12px;padding:8px 14px;text-decoration:none;font:800 15px Nunito,sans-serif}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pjtop{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pjsw{display:flex;gap:6px;flex-wrap:wrap}.pjsw button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:99px;padding:5px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:40px}.pjsw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.isl{list-style:none;display:flex;margin:4px 0 12px;padding:0;gap:0;overflow-x:auto}.isl li{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;font:700 12.5px/1.2 Nunito,sans-serif;color:var(--mut);text-align:center}
-.isl li:before{content:"";position:absolute;top:21px;left:-50%;width:100%;height:4px;background:var(--line);z-index:0}.isl li:first-child:before{display:none}.isl li.ok:before,.isl li.nx:before{background:var(--ok)}
-.isl i{font-style:normal;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg);border:3px dashed var(--line);position:relative;z-index:1;filter:grayscale(1);opacity:.7}
-.isl li.ok i{border:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--s));filter:none;opacity:1}.isl li.ok{color:var(--ink)}.isl li.nx i{border:3px solid var(--acc);filter:none;opacity:1;animation:islP 1.6s ease-in-out infinite}.isl li.nx{color:var(--acc)}
-@keyframes islP{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){.isl li.nx i{animation:none}}
-.pjbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;flex:1;min-width:120px;max-width:260px}.pjbar i{display:block;height:100%;background:var(--ok)}
-.empty{border:2px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main{max-width:1240px}
+.inv{display:grid;grid-template-columns:300px minmax(0,1fr) 290px;gap:14px;align-items:start}
+@media (max-width:1099px){.inv{grid-template-columns:290px minmax(0,1fr)}.ch h1{font-size:19px}}
+@media (max-width:759px){.inv{grid-template-columns:minmax(0,1fr);gap:10px}}
+.pnl{background:linear-gradient(160deg,#2d2366,#1b1e33);color:#fff;border-radius:20px;padding:14px;box-shadow:inset 0 0 0 2px #4b3d99;min-width:0}
+.pnl h1,.pnl h2,.pnl h3{color:#fff}
+.ch{position:sticky;top:72px}@media (max-width:759px){.ch{position:static;padding:12px}}
+.ch-top{display:flex;gap:12px;align-items:center}
+.av{width:88px;height:88px;flex:none;border-radius:18px;border:3px solid var(--rc,#ffd43b);background:radial-gradient(circle at 50% 40%,#4a3d9a,#2a2260 75%);display:flex;align-items:center;justify-content:center;font-size:46px;overflow:hidden;cursor:pointer;padding:0}
+.av img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.ch h1{font-size:21px;margin:0}.ch-who{margin:2px 0 0;color:#e5dbff;font-weight:800;font-size:15px}
+.xp{margin:12px 0 0}.xp .rw{display:flex;justify-content:space-between;gap:8px;font:800 14.5px Nunito,sans-serif}.xp .rk{color:#ffd43b}
+.xp i{display:block;height:12px;border-radius:99px;background:#3a2f7a;overflow:hidden;margin:5px 0 2px}.xp i b{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#ff922b)}
+.xp small{color:#e5dbff;font-size:13.5px;font-weight:700}
+.ch-h{font:800 15px Unbounded,Nunito,sans-serif;margin:14px 0 8px}
+.eq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.eq button{position:relative;aspect-ratio:1;border-radius:12px;border:3px solid var(--rc,#5a4bb0);background:radial-gradient(circle at 50% 40%,#4a3d9a,#2a2260 75%);color:#fff;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;font-size:24px;min-width:0}
+.eq button.no{border-style:dashed;border-color:#7d6fd0}.eq button.no span{opacity:.55;filter:grayscale(.6)}
+.eq button img{width:100%;height:100%;object-fit:contain}.eq button:hover,.eq button:focus-visible{outline:3px solid #fff;outline-offset:1px}.eq button[aria-pressed=true]{outline:3px solid #ffd43b;outline-offset:2px}
+.eq small{display:block;text-align:center;font:800 11.5px/1.2 Nunito,sans-serif;letter-spacing:-.2px;color:#e5dbff;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.st button{border:2px solid #5a4bb0;background:#3a2f7a;color:#fff;border-radius:99px;padding:4px 10px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:36px}
+.mn{margin:12px 0 0;border-top:2px solid #3f3488;padding-top:8px}.mn summary{cursor:pointer;font:800 15px Nunito,sans-serif;list-style:none;padding:8px 2px;min-height:40px;display:flex;justify-content:space-between;align-items:center}.mn summary::-webkit-details-marker{display:none}.mn summary:after{content:"▾";color:#ffd43b}.mn[open] summary:after{content:"▴"}
+.mn a,.mn button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-radius:12px;background:transparent;color:#fff;text-decoration:none;font:800 15px Nunito,sans-serif;padding:8px 10px;min-height:42px;cursor:pointer}.mn a:hover,.mn button:hover,.mn a:focus-visible,.mn button:focus-visible{background:#3a2f7a}.mn a small{color:#e5dbff;font-weight:700}
+@media (max-width:759px){.ch .av{width:66px;height:66px;font-size:36px}.ch h1{font-size:19px}.ch-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.eq{margin-top:10px}.st{display:none}}
+.bag-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.bag-top h2{margin:0;font-size:18px;flex:1;min-width:140px}
+.flt select{font:800 15px Nunito,sans-serif;border-radius:12px;border:2px solid #ffd43b;background:#3a2f7a;color:#fff;padding:7px 10px;min-height:42px;max-width:100%}
+.cap{color:#e5dbff;font:800 14px Nunito,sans-serif}.cap b{color:#fff}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+@media (max-width:759px){.cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+.cell{position:relative;aspect-ratio:1;border-radius:14px;border:3px solid var(--rc,#5a4bb0);background:radial-gradient(circle at 50% 40%,#4a3d9a,#2a2260 75%);padding:6px 6px 24px;cursor:pointer;color:#fff;font:800 13px Nunito,sans-serif;display:block;width:100%;min-width:0;transition:transform .12s;text-decoration:none}
+.cell:hover,.cell:focus-visible{transform:translateY(-2px);outline:3px solid #fff;outline-offset:1px}.cell[aria-pressed=true]{outline:3px solid #ffd43b;outline-offset:2px}
+.cell img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}.cell.k-bg img{object-fit:cover;border-radius:8px}
+.cell .nm{position:absolute;left:4px;right:4px;bottom:4px;background:#fff;color:#1b1e28;border-radius:8px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;z-index:1}
+.cell .kd{position:absolute;top:3px;left:4px;font-size:14px;line-height:1;padding:3px;border-radius:8px;background:rgba(27,30,51,.75);z-index:1}.cell .fv{position:absolute;top:2px;right:5px;font-size:15px;z-index:1}.cell .ew{position:absolute;bottom:26px;right:4px;font-size:14px;z-index:1}
+.cell .nw{position:absolute;top:4px;right:4px;background:#ff6b6b;color:#fff;border-radius:999px;padding:0 6px;font-size:11.5px;z-index:1}
+.cell.legend{box-shadow:0 0 14px rgba(255,212,59,.7)}.cell.epic{box-shadow:0 0 10px rgba(177,151,252,.55)}
+.cell.lock{border-style:dashed;border-color:#7d6fd0}.cell.lock img{filter:brightness(0) invert(1) opacity(.22)}.cell.lock .nm{background:#3a2f7a;color:#e5dbff}
+.cell.free{border:2px dashed #5a4bb0;background:rgba(255,255,255,.04);cursor:default}.cell.free:hover{transform:none;outline:0}
+a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;color:#e5dbff;font:800 12.5px/1.15 Nunito,sans-serif}a.cell.free i{font-style:normal;font-size:22px;opacity:.85}a.cell.free:hover,a.cell.free:focus-visible{border-color:#ffd43b;color:#fff;outline:0}
+@media (max-width:420px){.cell .nw{font-size:0;width:11px;height:11px;padding:0;top:5px;right:5px;border:2px solid #fff}.cell .kd{font-size:11px;padding:2px}.cell{padding:4px 4px 21px}.cell .nm{font-size:11.5px}a.cell.free{font-size:11px}a.cell.free i{font-size:18px}}
+.empty{grid-column:1/-1;border:2px dashed #5a4bb0;border-radius:16px;padding:16px;text-align:center;color:#fff;font-weight:700}
+.rl{margin:10px 0 0;color:#e5dbff;font:700 14px/1.4 Nunito,sans-serif}.rl b{color:#fff}
+.det{position:sticky;top:72px}
+.det .x{display:none;position:absolute;top:8px;right:8px;width:42px;height:42px;border-radius:12px;border:2px solid #5a4bb0;background:#3a2f7a;color:#fff;font:800 20px Nunito,sans-serif;cursor:pointer}
+.dp{aspect-ratio:1;max-height:230px;width:100%;border-radius:16px;border:3px solid var(--rc,#adb5bd);display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#f3f1fb 0 25%,#fff 0 50%) 0 0/18px 18px;overflow:hidden}.dp img{max-width:100%;max-height:100%;object-fit:contain}
+.det h3{margin:10px 0 4px;font:800 18px/1.25 Unbounded,Nunito,sans-serif;overflow-wrap:anywhere}.det p{margin:3px 0;color:#f1edff;font-size:15px}
+.rar{display:inline-block;padding:2px 10px;border-radius:999px;font:800 14px Nunito,sans-serif;color:#1b1e28;background:var(--rc)}
+.ab-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.ab{border:2px solid #5a4bb0;background:#3a2f7a;color:#fff;border-radius:12px;padding:8px 8px;font:800 14.5px Nunito,sans-serif;cursor:pointer;min-height:44px;text-align:center}.ab:hover,.ab:focus-visible{border-color:#ffd43b}.ab.y{background:#ffd43b;border-color:#ffd43b;color:#1b1e28;grid-column:1/-1}.ab.sure{background:#e03131;border-color:#e03131}
+.dh{color:#e5dbff;font-weight:700}.dh b{color:#fff}
+.shbg{display:none}
+@media (max-width:1099px){.det{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;max-height:82vh;overflow:auto;transform:translateY(110%);transition:transform .2s;visibility:hidden;padding-top:16px}.det.open{transform:none;visibility:visible}.det .x{display:block}.dp{max-height:180px;max-width:180px;margin:0 auto}
+ .shbg{display:block;position:fixed;inset:0;background:rgba(10,8,30,.55);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s}.shbg.open{opacity:1;pointer-events:auto}.det .dh0{display:none}}
+@media (prefers-reduced-motion:reduce){.cell,.det,.shbg{transition:none}}
 .ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .way{background:var(--s);border:2px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:flex-start}
 .way:hover{border-color:var(--acc)}.way i{font-style:normal;font-size:30px;line-height:1}.way span{color:var(--mut);font-size:14.5px;display:block}
 .note{color:var(--mut);font-size:14.5px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
-<div class="hero"><div class="ic" aria-hidden="true">🎒</div><div><h1>Мій рюкзак</h1><p class="lead">Усе твоє з усіх середовищ: герої, предмети, фони, постери, документи, таблиці, презентації, ігри, 🏆 трофеї й ⭐ прогрес. Кнопка 🎒 угорі є в кожному середовищі. <a href="#progres">⭐ Мій прогрес і трофеї ↓</a></p></div></div>
-<section class="pj" id="pj" aria-labelledby="pjH"><div class="pjtop"><h2 id="pjH">🧩 Мій проєкт: «Мій герой і його світ»</h2><div class="pjsw" role="group" aria-label="Який проєкт"><button data-pj="hero" aria-pressed="true">🧑‍🎨 Мій герой</button><button data-pj="nabir" aria-pressed="false">🎁 Цифровий набір · 5 кл</button></div></div><p class="sub" id="pjS">Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твого рюкзака.</p><ol class="isl" id="pjM" aria-label="Карта проєкту"></ol><div class="pjr" id="pjR"></div><div class="pjn" id="pjN"></div></section>
-<div class="bar"><div class="tabs" role="group" aria-label="Що показати"><button data-k="" aria-pressed="true">Усе</button><button data-k="hero" aria-pressed="false">🧑‍🎨 Герої</button><button data-k="item" aria-pressed="false">🎁 Предмети</button><button data-k="bg" aria-pressed="false">🖼️ Фони</button><button data-k="frames" aria-pressed="false">🎞️ Кадри</button><button data-k="poster" aria-pressed="false">🪧 Постери</button><button data-k="sound" aria-pressed="false">🎵 Звуки</button><button data-k="doc" aria-pressed="false">📄 Файли</button><button data-k="game" aria-pressed="false">🎮 Ігри</button><button data-k="film" aria-pressed="false">🎬 Мультики</button></div><span class="use" id="use"></span></div>
-<div class="grid" id="g" aria-live="polite"></div>
+<div class="inv" id="inv">
+<aside class="pnl ch" aria-labelledby="chN"><div class="ch-top"><button class="av" id="chA" type="button" aria-label="Мій герой: вибрати">🎒</button><div><h1 id="chN">Мій рюкзак</h1><p class="ch-who" id="chW">Учень</p></div></div>
+<div class="xp" id="chX"></div>
+<h2 class="ch-h">⚔️ Спорядження</h2><div class="eq" id="eq" role="group" aria-label="Спорядження героя"></div>
+<div class="st" id="chS"></div>
+<details class="mn" id="mn"><summary>☰ Меню рюкзака</summary>
+<a href="#progres">⭐ Прогрес, трофеї, значки</a>
+<a href="#ways">🗺️ Де взяти нові предмети</a>
+<a href="#save">💾 Зберегти чи відновити рюкзак</a>
+<button type="button" data-go="add">➕ Додати картинку з пристрою</button>
+<button type="button" data-go="np">🧑‍🎓 Новий учень на цьому комп'ютері</button>
+<a href="/skrynia/proekt/">🧩 Мій проєкт року <small>2–5 клас</small></a>
+</details></aside>
+<section class="pnl bag" aria-labelledby="bagH"><div class="bag-top"><h2 id="bagH">🎒 Інвентар</h2><label class="flt"><span class="vh">Що показати</span><select id="f" aria-label="Що показати"></select></label><span class="cap" id="cap"></span></div>
+<div class="cells" id="g" aria-live="polite"></div>
+<p class="rl">Рідкість росте, коли річ побуває в інших середовищах: <b>⚪ звичайна</b> → <b style="color:#74c0fc">🔵 рідкісна</b> → <b style="color:#d0bfff">🟣 епічна</b> → <b style="color:#ffd43b">🟡 легендарна</b>. <span id="use"></span></p></section>
+<div class="shbg" id="shbg"></div>
+<section class="pnl det" id="det" aria-label="Картка предмета" aria-live="polite"></section>
+</div>
 <section class="pg" id="progres" aria-labelledby="pgH"><h2 id="pgH">⭐ Мій прогрес</h2><div id="pgL" class="pg-l"></div><div id="pgW" class="pg-w"></div><h3>🏆 Трофеї <span id="pgTn"></span></h3><div id="pgT" class="pg-t"></div><h3>🏅 Значки</h3><div id="pgB" class="pg-b"></div><h3>🧩 Середовища, які ти почав</h3><div id="pgE" class="pg-e"></div>
 <h3>🕘 Нещодавно відкриті</h3><ul id="pgH2" class="pg-h"></ul><button type="button" class="pg-btn" id="pgClr">🧹 Очистити список</button>
 <h3>📋 Код прогресу</h3><p class="lead2">Без файлу: скопіюй код і встав його на іншому пристрої в «📂 Відновити рюкзак з файлу» (або збережи код файлом .txt).</p><div class="pg-row"><button type="button" class="pg-btn y" id="pgCp">📋 Скопіювати код прогресу</button><button type="button" class="pg-btn" id="pgIn">📥 Вставити код</button></div><div id="pgBox" hidden><textarea id="pgTa" rows="3" spellcheck="false" placeholder="IHP1.…" aria-label="Код прогресу"></textarea><button type="button" class="pg-btn y" id="pgGo">Перенести</button></div><p id="pgMsg" class="pg-msg" role="status" aria-live="polite"></p></section>
-<h2>Куди взяти свої роботи</h2>
+<h2 id="ways">Де взяти нові предмети</h2>
 <div class="ways">
 <a class="way" href="/seredovyshcha/multstudiia/"><i>🎬</i><div><b>МультСтудія 3D</b><span>Кнопка «🎒 З рюкзака» додає героя на сцену, а в «🌄 Фон» є «Свій фон з рюкзака».</span></div></a>
 <a class="way" href="/kosmos/"><i>🚀</i><div><b>Космодиспетчер</b><span>Кнопка «🧑‍🚀 Пілот» садить твого героя в марсохід.</span></div></a>
 <a class="way" href="/barvynka/"><i>🖍️</i><div><b>Барвинка</b><span>Твої герої з рюкзака є в наліпках → «Мої персонажі».</span></div></a>
 </div>
-<h2>Зберегти рюкзак на пристрій</h2>
+<h2 id="save">Зберегти рюкзак на пристрій</h2>
 <p class="note">Рюкзак зберігається лише в цьому браузері. Збережи його одним файлом: там будуть роботи, документи, XP, значки й трофеї. Так нічого не загубиться, і все можна перенести на інший комп'ютер, планшет чи телефон або здати вчителю. Старий файл чи код прогресу теж можна відкрити тут. На телефоні й планшеті відкриється меню, де можна вибрати «Зберегти у Файли» чи Google Диск.</p><p class="note" id="sv"></p>
 <div class="bar"><button class="btn go" id="ex">💾 Зберегти рюкзак на пристрій</button><button class="btn" id="im">📂 Відновити рюкзак з файлу</button><button class="btn" id="add">➕ Додати картинку з пристрою</button><button class="btn" id="np">🧑‍🎓 Новий учень</button></div><p class="note">🧑‍🎓 <b>Новий учень</b> на спільному комп'ютері: зберігає рюкзак файлом і відкриває порожній, щоб наступний учень не бачив чужих робіт.</p>
 <input type="file" id="fz" accept=".zip,application/zip,.txt,text/plain" hidden><input type="file" id="fi" accept="image/png,image/jpeg,image/webp" hidden>
@@ -96,47 +131,91 @@ function pg(){var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,fu
 pg();
 </script>
 <script>
-(function(){var $=function(s){return document.querySelector(s)},cur="",K=SKR.KINDS;
+(function(){var $=function(s){return document.querySelector(s)},K=SKR.KINDS,E=SKR.esc,cur="",sel=null,eqMode=null,ALL=[],wide=matchMedia("(min-width:1100px)");
+/* ⚔️ спорядження: id робіт у localStorage "inv-eq" (дані учня, їде з рюкзаком у файл) */
+var SLOTS=[{k:"hero",e:"🧑‍🎨",n:"Герой",kinds:["hero"]},{k:"svit",e:"🖼️",n:"Світ",kinds:["bg"]},{k:"item",e:"🎁",n:"Предмет",kinds:["item"]},{k:"trof",e:"🏆",n:"Трофей",trof:1},{k:"star",e:"🌟",n:"Шедевр",kinds:["film","game","poster","frames","doc","sound"]}];
+/* підказки в порожніх клітинках: де взяти річ такого виду */
+var HINT={hero:[["🖍️","Герой у Барвинці","/barvynka/"]],item:[["🖍️","Предмет у Барвинці","/barvynka/"],["🎣","Трофей у Рибалці","/rybalka/"]],bg:[["🖍️","Фон у Барвинці","/barvynka/"],["📷","Фон у ФотоЛабі","/seredovyshcha/fotolab/"]],frames:[["🎞️","Оживи героя","/barvynka/"]],poster:[["🪧","Постер у ДизайнЛабі","/seredovyshcha/dyzain/"]],sound:[["🎵","Звук у МультСтудії","/seredovyshcha/multstudiia/"]],doc:[["📄","Документ","/seredovyshcha/dokument/"],["📊","Таблиця","/seredovyshcha/tablytsi/"],["🖥️","Презентація","/seredovyshcha/prezentatsiia/"]],game:[["🎮","Гра в ГраМайстерні","/hramaisternia/"]],film:[["🎬","Мультик","/seredovyshcha/multstudiia/"]],
+ "":[["🖍️","Герой у Барвинці","/barvynka/"],["🎬","Мультик","/seredovyshcha/multstudiia/"],["🎮","Своя гра","/hramaisternia/"],["📄","Документ","/seredovyshcha/dokument/"],["🎣","Трофей у Рибалці","/rybalka/"],["🏰","Трофей у Фортеці","/fortetsia/"]],
+ trof:[]};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function eqGet(){var o=ls("inv-eq");return o&&typeof o==="object"?o:{}}
+function trips(r){var u=(r.used||[]).filter(function(e){return e!==r.from});return u.filter(function(e,i){return u.indexOf(e)===i})}
+function slotFor(r){if(r.trophy)return"trof";for(var i=0;i<SLOTS.length;i++)if(SLOTS[i].kinds&&SLOTS[i].kinds.indexOf(r.kind)>=0)return SLOTS[i].k;return null}
+function byId(id){return ALL.filter(function(r){return r.id===id})[0]}
 function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" КБ":(n/1048576).toFixed(1)+" МБ"}
-function draw(){var g=$("#g");SKR.list(cur?{kind:cur}:{}).then(function(a){
- SKR.usage().then(function(u){$("#use").textContent=u.n?u.n+" "+(u.n%10===1&&u.n%100!==11?"робота":u.n%10>=2&&u.n%10<=4&&(u.n%100<10||u.n%100>=20)?"роботи":"робіт")+" · "+kb(u.bytes):""});
- if(!a.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(cur==="frames"?"Тут поки порожньо. У Барвинці оживи героя й натисни «🎒 Кадри в рюкзак».":(cur?"Тут поки порожньо.":"Рюкзак поки порожній.")+" Намалюй щось у Барвинці й натисни «🎒 У рюкзак».")+"</div>";return}
- g.innerHTML=a.map(function(r){return'<div class="it k-'+r.kind+'" data-id="'+r.id+'"><div class="pic"><img alt="'+SKR.esc(r.name)+'" src="'+r.thumb+'">'+(r.kind==="sound"?'<button class="play" data-a="pl" aria-label="Послухати">▶</button>':"")+'</div><div class="tx"><b>'+K[r.kind].e+" "+SKR.esc(r.name)+'</b><small>'+K[r.kind].n+(SKR.ENVN[r.from]?" · "+SKR.ENVN[r.from]:"")+" · "+new Date(r.t).toLocaleDateString("uk-UA")+'</small></div><div class="act">'+(SKR.OPEN[r.open]&&r.kind!=="sound"?'<button data-a="op" title="Відкрити в середовищі">▶ Відкрити</button>':"")+(K[r.kind].file?"":'<button data-a="sh" aria-label="Поділитися" title="Поділитися">📤</button>')+'<button data-a="dl" aria-label="Завантажити" title="Завантажити">💾</button><button data-a="rn" aria-label="Перейменувати" title="Перейменувати">✏️</button><button data-a="del" aria-label="Видалити" title="Видалити">🗑</button></div></div>'}).join("")
-},function(){g.innerHTML='<div class="empty" style="grid-column:1/-1">Цей браузер не дає зберігати рюкзак. Можливо, відкрито приватне вікно — відкрий сайт у звичайному.</div>'})}
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){cur=b.dataset.k;document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});
-$("#g").addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var id=b.closest("[data-id]").dataset.id,a=b.dataset.a;
- if(a==="del"){if(b.classList.contains("sure")){SKR.del(id).then(draw)}else{b.classList.add("sure");b.textContent="Точно?";setTimeout(function(){if(b.isConnected){b.classList.remove("sure");b.textContent="🗑"}},3000)}return}
+function num(n,a,b,c){var m=n%10,h=n%100;return n+" "+(m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c)}
+function inF(r){return cur==="trof"?!!r.trophy:!cur||r.kind===cur}
+/* ---------- герой ---------- */
+function drawHero(){var EQ=eqGet(),who=ls("env-who"),nm=who&&who.n?String(who.n).slice(0,40):"";
+ var h=byId(EQ.hero)||ALL.filter(function(r){return r.kind==="hero"})[0],A=$("#chA");
+ A.innerHTML=h?'<img src="'+h.thumb+'" alt="">':"🎒";A.style.setProperty("--rc",h?SKR.rarity(h).c:"#ffd43b");A.setAttribute("aria-label",h?"Мій герой: «"+h.name+"». Відкрити картку":"Вибрати героя з рюкзака");A.dataset.id=h?h.id:"";
+ if(window.XP){var o=XP.get(),t=o.t||0,L=XP.level(t),RK=XP.rank?XP.rank(t):null,pc=L.to?Math.round(100*(t-L.from)/(L.to-L.from)):100,b=o.b||{},nb=XP.badges.filter(function(x){return b[x.id]}).length;
+  $("#chW").textContent=(nm?nm+" · ":"")+"⭐ Рівень "+L.n;
+  $("#chX").innerHTML='<div class="rw"><span>'+(RK?RK.e+" "+E(RK.n):"Новачок")+'</span><span class="rk">'+t+' XP</span></div><i><b style="width:'+pc+'%"></b></i><small>'+(L.to?"До рівня "+(L.n+1)+" ще "+(L.to-t)+" XP":"Найвищий рівень!")+'</small>';
+ }else{$("#chW").textContent=nm||"Учень";$("#chX").innerHTML=""}
+ var tg=0,tn=window.TROF?TROF.list.length:10,seen={};ALL.forEach(function(r){if(r.trophy&&!seen[r.trophy]){seen[r.trophy]=1;tg++}});
+ $("#chS").innerHTML='<button type="button" data-f="">🎒 '+num(ALL.length,"річ","речі","речей")+'</button><button type="button" data-f="trof">🏆 '+tg+" / "+tn+'</button>'+(window.XP?'<button type="button" data-go="#progres">🏅 '+num(XP.badges.filter(function(x){return(XP.get().b||{})[x.id]}).length,"значок","значки","значків")+"</button>":"");
+ $("#eq").innerHTML=SLOTS.map(function(S){var r=byId(EQ[S.k]);return'<div><button type="button" data-eq="'+S.k+'" class="'+(r?"":"no")+'" aria-pressed="'+(eqMode===S.k)+'" style="--rc:'+(r?SKR.rarity(r).c:"#7d6fd0")+'" aria-label="'+S.n+": "+(r?"«"+E(r.name)+"»":"порожньо, вибрати")+'" title="'+S.n+(r?": "+E(r.name):"")+'">'+(r?'<img src="'+r.thumb+'" alt="">':"<span>"+S.e+"</span>")+'</button><small>'+S.n+"</small></div>"}).join("")}
+/* ---------- фільтр ---------- */
+function drawF(){var c={"":ALL.length,trof:0};ALL.forEach(function(r){c[r.kind]=(c[r.kind]||0)+1;if(r.trophy)c.trof++});
+ var o=[["","🎒","Усе"]].concat(Object.keys(K).map(function(k){return[k,K[k].e,K[k].many]})).concat([["trof","🏆","Трофеї"]]);
+ $("#f").innerHTML=o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+">"+x[1]+" "+x[2]+" ("+(c[x[0]]||0)+")</option>"}).join("")}
+/* ---------- клітинки ---------- */
+function cell(r){var R=SKR.rarity(r),EQ=eqGet(),on=Object.keys(EQ).some(function(k){return EQ[k]===r.id}),nw=!trips(r).length&&Date.now()-r.t<3*864e5;
+ return'<button type="button" class="cell '+R.k+" k-"+r.kind+'" style="--rc:'+R.c+'" data-id="'+r.id+'" aria-pressed="'+(sel===r.id)+'" aria-label="'+E(r.name)+", "+(r.trophy?"трофей":K[r.kind].n)+", "+R.n+(on?", у спорядженні":"")+'" title="'+E(r.name)+" · "+R.n+'"><span class="kd">'+(r.trophy?"🏆":K[r.kind].e)+"</span>"+(r.fav?'<span class="fv">⭐</span>':nw?'<span class="nw">нове</span>':"")+(on?'<span class="ew" aria-hidden="true">⚔️</span>':"")+'<img src="'+r.thumb+'" alt=""><span class="nm">'+E(r.name)+"</span></button>"}
+function drawG(){var g=$("#g"),a=ALL.filter(inF);
+ if(eqMode){var S=SLOTS.filter(function(x){return x.k===eqMode})[0];a=ALL.filter(function(r){return S.trof?!!r.trophy:S.kinds.indexOf(r.kind)>=0&&!r.trophy})}
+ a=a.slice().sort(function(x,y){return(y.fav?1:0)-(x.fav?1:0)||y.t-x.t});
+ if(cur==="trof"&&!eqMode&&window.TROF){var mine={};a.forEach(function(r){if(!mine[r.trophy])mine[r.trophy]=r});
+  $("#cap").innerHTML="🏆 <b>"+Object.keys(mine).length+"</b> / "+TROF.list.length;
+  g.innerHTML=TROF.list.map(function(t){var r=mine[t.k];return r?cell(r):'<button type="button" class="cell lock" data-lock="'+t.k+'" aria-label="'+E(t.n)+', ще не здобуто"><span class="kd">🔒</span><img src="'+TROF.url(t.k)+'" alt=""><span class="nm">???</span></button>'}).join("");return}
+ var cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(" ").length),cap=Math.ceil(Math.max(16,a.length+4)/cols)*cols,free=cap-a.length,H=(HINT[eqMode?(SLOTS.filter(function(x){return x.k===eqMode})[0].kinds||["item"])[0]:cur]||[]).slice(0,free);
+ $("#cap").innerHTML="Клітинки: <b>"+a.length+"</b> / "+cap;
+ var head=eqMode?'<p class="empty">'+(a.length?"Вибери, що вдягнути в слот «"+SLOTS.filter(function(x){return x.k===eqMode})[0].n+"», і натисни «⚔️ Спорядити».":"Тут поки нічого немає для цього слота. Зроби річ у середовищі з підказки нижче.")+' <button type="button" class="ab" data-eqoff style="margin-left:6px">✖ Скасувати</button></p>':!a.length?'<p class="empty">'+(cur?"Тут поки порожньо.":"Рюкзак поки порожній.")+" Зроби щось у середовищі з підказки й натисни «🎒 У рюкзак».</p>":"";
+ g.innerHTML=head+a.map(cell).join("")+H.map(function(h){return'<a class="cell free" href="'+SKR.href(h[2])+'"><i aria-hidden="true">'+h[0]+"</i>"+E(h[1])+"</a>"}).join("")+new Array(free-H.length+1).join('<span class="cell free" aria-hidden="true"></span>')}
+/* ---------- картка предмета ---------- */
+function shut(){$("#det").classList.remove("open");$("#shbg").classList.remove("open")}
+function show(){if(!wide.matches){$("#det").classList.add("open");$("#shbg").classList.add("open");var x=$("#det .x");if(x)x.focus()}}
+function hintCard(){$("#det").innerHTML='<button class="x" type="button" aria-label="Закрити">✕</button><p class="dh dh0"><b>Картка предмета</b></p><p class="dh">Натисни на будь-яку клітинку, і тут з\'явиться її картка: рідкість, де вона побувала, і кнопки «Відкрити», «Спорядити», «Поділитися».</p><p class="dh">Порожні клітинки з підказками ведуть туди, де можна зробити нову річ.</p>'}
+function card(r){var R=SKR.rarity(r),tr=trips(r).map(function(e){return SKR.ENVN[e]||e}),S=slotFor(r),EQ=eqGet(),on=S&&EQ[S]===r.id,SN=S&&SLOTS.filter(function(x){return x.k===S})[0];
+ $("#det").innerHTML='<button class="x" type="button" aria-label="Закрити">✕</button><div class="dp" style="--rc:'+R.c+'"><img src="'+r.thumb+'" alt="'+E(r.name)+'"></div><h3>'+E(r.name)+'</h3><p><span class="rar" style="--rc:'+R.c+'">'+(r.trophy?"Легендарний трофей":R.n)+"</span> "+(r.trophy?"🏆 Трофей":K[r.kind].e+" "+K[r.kind].n)+"</p><p>Створено: "+E(SKR.ENVN[r.from]||r.from||"—")+" · "+new Date(r.t).toLocaleDateString("uk-UA")+"</p><p>Побувала: "+(tr.length?E(tr.join(", ")):"ще ніде. Візьми її в гру, мультик чи документ, і вона стане рідкіснішою.")+"</p>"+(r.size?"<p>Розмір: "+kb(r.size)+"</p>":"")+
+  '<div class="ab-g">'+(SKR.OPEN[r.open]&&r.kind!=="sound"?'<button class="ab y" data-a="op">▶ Відкрити в середовищі</button>':"")+(r.kind==="sound"?'<button class="ab y" data-a="pl">▶ Послухати</button>':"")+
+  (S?'<button class="ab'+(eqMode?" y":"")+'" data-a="eq">'+(on?"✖ Зняти зі слота":"⚔️ Спорядити"+(SN?" як «"+SN.n+"»":""))+"</button>":"")+'<button class="ab" data-a="fv">'+(r.fav?"☆ Не улюблене":"⭐ Улюблене")+"</button>"+(K[r.kind].file?"":'<button class="ab" data-a="sh">📤 Поділитися</button>')+'<button class="ab" data-a="dl">💾 Завантажити</button><button class="ab" data-a="rn">✏️ Перейменувати</button><button class="ab" data-a="del">🗑 Видалити</button></div>'}
+function lockCard(k){var t=TROF.by(k);$("#det").innerHTML='<button class="x" type="button" aria-label="Закрити">✕</button><div class="dp" style="--rc:#5a4bb0"><img src="'+TROF.url(k)+'" alt="" style="filter:brightness(0) invert(1) opacity(.3)"></div><h3>🔒 '+E(t.n)+'</h3><p><span class="rar" style="--rc:#ffd43b">Легендарний трофей</span></p><p><b>Як здобути:</b> '+E(t.how)+" ("+E(t.env)+").</p>"}
+function pick(id){sel=id;[].forEach.call(document.querySelectorAll("#g .cell"),function(x){x.setAttribute("aria-pressed",String(x.dataset.id===id||x.dataset.lock===id))})}
+/* ---------- малювання ---------- */
+function draw(){return SKR.list({}).then(function(a){ALL=a;drawHero();drawF();drawG();var r=sel&&byId(sel);if(r)card(r);else if(wide.matches||!$("#det").classList.contains("open"))hintCard();
+ SKR.usage().then(function(u){$("#use").textContent=u.n?"У рюкзаку "+num(u.n,"річ","речі","речей")+" · "+kb(u.bytes)+".":""})},
+ function(){$("#g").innerHTML='<p class="empty">Цей браузер не дає зберігати рюкзак. Можливо, відкрито приватне вікно — відкрий сайт у звичайному.</p>'})}
+$("#f").onchange=function(){cur=this.value;eqMode=null;sel=null;drawHero();drawG();hintCard();shut()};
+$("#chS").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.go){location.hash=b.dataset.go;return}cur=b.dataset.f;eqMode=null;drawF();drawG();$("#g").scrollIntoView({block:"nearest"})});
+$("#eq").addEventListener("click",function(e){var b=e.target.closest("[data-eq]");if(!b)return;var r=byId(eqGet()[b.dataset.eq]);
+ if(r&&eqMode!==b.dataset.eq){eqMode=null;pick(r.id);card(r);show();drawHero();return}
+ eqMode=eqMode===b.dataset.eq?null:b.dataset.eq;cur="";drawF();drawHero();drawG();if(eqMode)$("#g").scrollIntoView({block:"nearest",behavior:"smooth"})});
+$("#chA").onclick=function(){var r=byId(this.dataset.id);if(r){pick(r.id);card(r);show()}else{eqMode="hero";drawHero();drawG()}};
+$("#mn").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)$("#"+b.dataset.go).click()});
+if(innerWidth>=1100)$("#mn").open=true;
+$("#g").addEventListener("click",function(e){var b=e.target.closest(".cell[data-id],.cell[data-lock],[data-eqoff]");if(!b)return;
+ if(b.hasAttribute("data-eqoff")){eqMode=null;drawHero();drawG();return}
+ if(b.dataset.lock){pick(b.dataset.lock);lockCard(b.dataset.lock);show();return}var r=byId(b.dataset.id);if(!r)return;pick(r.id);card(r);show()});
+$("#shbg").onclick=shut;addEventListener("keydown",function(e){if(e.key==="Escape"&&$("#det").classList.contains("open"))shut()});
+$("#det").addEventListener("click",function(e){if(e.target.closest(".x")){shut();return}var b=e.target.closest("button[data-a]");if(!b||!sel)return;var a=b.dataset.a,id=sel;
+ if(a==="del"){if(b.classList.contains("sure")){var EQ=eqGet();Object.keys(EQ).forEach(function(k){if(EQ[k]===id)delete EQ[k]});ls("inv-eq",EQ);SKR.del(id).then(function(){sel=null;shut();draw()})}else{b.classList.add("sure");b.textContent="Точно видалити?";setTimeout(function(){if(b.isConnected){b.classList.remove("sure");b.textContent="🗑 Видалити"}},3000)}return}
+ if(a==="eq"){var r0=byId(id),S=slotFor(r0),Q=eqGet();if(!S)return;if(Q[S]===id)delete Q[S];else Q[S]=id;ls("inv-eq",Q);var was=eqMode;eqMode=null;SKR.toast(Q[S]===id?"⚔️ «"+r0.name+"» у спорядженні":"Слот звільнено");drawHero();drawG();card(r0);if(was)shut();return}
+ if(a==="fv"){var rf=byId(id);SKR.fav(id,!rf.fav).then(draw);return}
  SKR.get(id).then(function(r){if(!r)return;
   if(a==="pl"){var au=new Audio(URL.createObjectURL(r.blob));au.play().catch(function(){SKR.toast("Цей браузер не відтворює такий звук")});return}
   if(a==="op"){location.href=SKR.href(SKR.OPEN[r.open])+"#skr="+r.id;return}
   if(a==="dl"){var l=document.createElement("a");l.href=URL.createObjectURL(r.blob);l.download=r.name+(K[r.kind].file?(r.ext||""):/jpeg/.test(r.blob.type)?".jpg":".png");document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(l.href);l.remove()},1500)}
   if(a==="rn"){var n=prompt("Нова назва:",r.name);if(n&&n.trim())SKR.rename(id,n).then(draw)}
   if(a==="sh")SKR.shareDialog({img:r.blob,name:r.name,env:r.from,url:location.origin+(r.from==="barvynka"?"/barvynka/":r.from==="multstudiia"?"/seredovyshcha/multstudiia/":r.from==="maliuvalka"?"/seredovyshcha/maliuvalka/":"/skrynia/")})})});
+wide.addEventListener&&wide.addEventListener("change",function(){shut();var r=sel&&byId(sel);if(r)card(r);else hintCard()});
 function sv(){var v=SKR.saved(),d=v?Math.floor((Date.now()-v.t)/864e5):-1;$("#sv").textContent=v?"💾 Востаннє збережено на пристрій "+(d<1?"сьогодні":d===1?"вчора":d+" дн. тому")+(d>=7?". Час зберегти ще раз.":"."):"Ти ще не зберігав рюкзак на пристрій."}sv();
 $("#ex").onclick=function(){SKR.exportZip().then(function(n){sv();SKR.toast(!n?"Рюкзак порожній — нема що зберігати":SKR.lastHow==="share"?"💾 Рюкзак збережено":"💾 Файл рюкзака завантажено. Шукай його в «Завантаженнях».")},function(e){if(!e||e.name!=="AbortError")SKR.toast("Не вдалося зберегти файл")})};
 $("#im").onclick=function(){$("#fz").click()};$("#fz").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importAny(f).then(function(r){SKR.toast(SKR.importMsg(r));draw();pg()},function(){SKR.toast("Це не файл рюкзака urokinfo")})};
 $("#np").onclick=function(){SKR.newPupil()};$("#add").onclick=function(){$("#fi").click()};$("#fi").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.putDialog({img:f,name:f.name.replace(/\.[^.]+$/,"").slice(0,40),from:"import",kinds:["hero","item","bg","poster"]}).then(function(id){if(id)draw()})};
-/* ---------- 🧩 Мій проєкт ---------- */
-var PJK=SKR.projKey(),PJ=SKR.PROJS[PJK].steps,ls=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-function stepRec(s,a){return SKR.stepRec(s,a)}
-function pjHead(){var P=SKR.PROJS[PJK];$("#pjH").textContent="🧩 Мій проєкт: «"+P.n+"»";$("#pjS").textContent=P.sub;$("#pjR").style.gridTemplateColumns=innerWidth>760?"repeat("+PJ.length+",minmax(0,1fr))":"";
- [].forEach.call(document.querySelectorAll("[data-pj]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.pj===PJK))})}
-document.querySelector(".pjsw").addEventListener("click",function(e){var b=e.target.closest("[data-pj]");if(!b||b.dataset.pj===PJK)return;PJK=b.dataset.pj;SKR.setProj(PJK);PJ=SKR.PROJS[PJK].steps;pjHead();pjDraw()});
-addEventListener("resize",function(){pjHead()});pjHead();
-function pjDraw(){SKR.list({}).then(function(a){var me=window.LIVE&&LIVE.me&&LIVE.me(),sent=me?(ls("proj-sent-"+me.code)||{}):{},done=0,next=null;
- $("#pjR").innerHTML=PJ.map(function(s,i){var r=stepRec(s,a);if(r)done++;else if(!next)next=s;
-  return'<div class="ps'+(r?" ok":"")+'" data-s="'+s.k+'"><div class="n"><i>'+s.e+'</i>'+(i+1)+". "+s.n+'</div>'+(r?'<div class="th"><img alt="'+SKR.esc(r.name)+'" src="'+r.thumb+'"></div><small title="'+SKR.esc(r.name)+'">'+SKR.esc(r.name)+'</small><button data-p="send" class="'+(sent[s.k]===r.id?"sent":"")+'">'+(sent[s.k]===r.id?"✓ Здано вчителю":"📤 Здати вчителю")+'</button><button data-p="pick">🔄 Інша робота</button>':'<div class="th no">'+s.d+'</div><small>'+s.env+'</small><a href="'+SKR.href(s.h)+'">Зробити →</a>')+'</div>'}).join("");
- var nx=0;$("#pjM").innerHTML=PJ.map(function(s){var r=stepRec(s,a),c=r?"ok":(!nx++?"nx":"");return'<li class="'+c+'"><i aria-hidden="true">'+s.e+'</i>'+(s.r?s.r:s.n)+'<span class="vh"> — '+(r?"готово":c?"наступний":"попереду")+'</span></li>'}).join("");
- var V=SKR.PROJS[PJK].vit;$("#pjN").innerHTML='<span>Зроблено '+done+" з "+PJ.length+'</span><span class="pjbar" aria-hidden="true"><i style="width:'+Math.round(done/PJ.length*100)+'%"></i></span>'+(V?'<a href="'+SKR.href(V)+'">🌐 Моя Вітрина</a>':"")+(next?'<a href="'+SKR.href(next.h)+'">✨ Що далі: '+next.e+" "+next.n+" →</a>":"<span>🎉 Проєкт готовий! Покажи його класу.</span>")})}
-/* мініатюра кроку в Пульт учителя: JPEG до 256 px, повна робота лишається в рюкзаку */
-function smallJpg(src){return new Promise(function(ok){var i=new Image();i.onload=function(){var k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.78))};i.onerror=function(){ok(null)};i.src=src})}
-$("#pjR").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(!b)return;var k=b.closest("[data-s]").dataset.s,s=PJ.filter(function(x){return x.k===k})[0];
- if(b.dataset.p==="pick"){SKR.pick({kinds:s.kinds,title:s.e+" "+s.n+": яка робота?",ext:s.ext}).then(function(r){if(!r)return;var P=ls("proj-pick")||{};P[k]=r.id;ls("proj-pick",P);pjDraw()});return}
- var me=window.LIVE&&LIVE.me&&LIVE.me();if(!me){SKR.toast("Щоб здати крок, увійди в урок: urokinfo.com.ua/klas і код від учителя");return}
- SKR.list({}).then(function(a){var r=stepRec(s,a);if(!r)return;b.disabled=true;smallJpg(r.thumb).then(function(th){if(!th)throw 0;
-  return LIVE.token().then(function(t){return LIVE.api("s/"+me.code+"/st/"+t.uid+"/pj/"+k,"PUT",{th:th,nm:String(r.name||"").slice(0,40),o:r.origin||"own",kd:r.kind,t:{".sv":"timestamp"}})})}).then(function(){var S=ls("proj-sent-"+me.code)||{};S[k]=r.id;ls("proj-sent-"+me.code,S);SKR.toast("📤 «"+s.n+"» здано вчителю!");pjDraw()},function(){b.disabled=false;SKR.toast("Не вдалося здати: урок завершено або немає інтернету")})})});
-addEventListener("skrynia",function(){pjDraw()});addEventListener("load",function(){pjDraw()});pjDraw();
-addEventListener("skrynia",draw);draw();
+addEventListener("skrynia",draw);addEventListener("storage",function(e){if(e.key==="inv-eq"||e.key==="ih-xp")draw()});draw();
 })();
 </script><script src="/site/live.js" id="liveJs" defer></script><script src="/site/nav.js" defer></script><script src="/site/xp.js"></script>
 </body></html>

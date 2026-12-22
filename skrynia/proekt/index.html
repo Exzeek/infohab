@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧩 Мій проєкт року — urokinfo</title><meta name="description" content="Річний проєкт учня: «Мій герой і його світ» (2–4 клас) і «Цифровий набір для молодших» (5 клас). Кожен крок береться з рюкзака й здається вчителю.">
+<link rel="canonical" href="https://urokinfo.com.ua/skrynia/proekt/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#4f5668;--line:#e3e6ee;--acc:#5b3cc4;--ok:#276b2b;--warn:#c92a2a}
+@media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#b4bac8;--line:#2c3040;--acc:#9775fa;--ok:#69db7c;--warn:#ff8787}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:20px 14px 48px}h1{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;margin:0 0 6px}
+h2{font:800 18px Unbounded,sans-serif;margin:28px 0 10px}.lead{color:var(--mut);margin:0;max-width:760px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;min-height:44px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}.btn:hover{border-color:var(--acc)}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#efeafe,#fff4e6);border-radius:22px;padding:18px 20px;margin-bottom:16px}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(120deg,#2a2250,#2b2418)}}
+.hero .ic{font-size:60px;line-height:1}.hero>div:not(.ic){flex:1;min-width:240px}
+.pj{background:var(--s);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 14px}
+.pj h2{margin:0 0 4px}.pj .sub{color:var(--mut);margin:0 0 10px;font-size:15px}
+.pjr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media (max-width:760px){.pjr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ps{border:2px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ps.ok{border-color:var(--ok)}.ps .n{font:800 14px Nunito,sans-serif;display:flex;gap:6px;align-items:center}.ps .n i{font-style:normal;font-size:20px}
+.ps .th{height:92px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(#f1f0f7 0 25%,#fff 0 50%) 0 0/16px 16px}.ps .th img{max-width:100%;max-height:92px;object-fit:contain}
+.ps .th.no{background:none;border:2px dashed var(--line);color:var(--mut);font:700 13.5px Nunito,sans-serif;text-align:center;padding:6px}
+.ps small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps a,.ps button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:5px 8px;font:800 13.5px Nunito,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.ps a:hover,.ps button:hover{border-color:var(--acc)}.ps .sent{border-color:var(--ok);color:var(--ok)}
+.pjn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:700}.pjn a{background:var(--acc);color:#fff;border-radius:12px;padding:8px 14px;text-decoration:none;font:800 15px Nunito,sans-serif}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pjtop{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pjsw{display:flex;gap:6px;flex-wrap:wrap}.pjsw button{border:2px solid var(--line);background:var(--s);color:var(--ink);border-radius:99px;padding:5px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:40px}.pjsw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.isl{list-style:none;display:flex;margin:4px 0 12px;padding:0;gap:0;overflow-x:auto}.isl li{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;font:700 12.5px/1.2 Nunito,sans-serif;color:var(--mut);text-align:center}
+.isl li:before{content:"";position:absolute;top:21px;left:-50%;width:100%;height:4px;background:var(--line);z-index:0}.isl li:first-child:before{display:none}.isl li.ok:before,.isl li.nx:before{background:var(--ok)}
+.isl i{font-style:normal;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg);border:3px dashed var(--line);position:relative;z-index:1;filter:grayscale(1);opacity:.7}
+.isl li.ok i{border:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--s));filter:none;opacity:1}.isl li.ok{color:var(--ink)}.isl li.nx i{border:3px solid var(--acc);filter:none;opacity:1;animation:islP 1.6s ease-in-out infinite}.isl li.nx{color:var(--acc)}
+@keyframes islP{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){.isl li.nx i{animation:none}}
+.pjbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;flex:1;min-width:120px;max-width:260px}.pjbar i{display:block;height:100%;background:var(--ok)}
+.back{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"></head><body><main>
+<div class="hero"><div class="ic" aria-hidden="true">🧩</div><div><h1>Мій проєкт року</h1><p class="lead">Один великий проєкт на весь рік. Кожен крок ти робиш у середовищі, кладеш у рюкзак, а тут бачиш, що вже готово, і здаєш крок учителю.</p></div></div>
+<section class="pj" id="pj" aria-labelledby="pjH"><div class="pjtop"><h2 id="pjH">🧩 Мій проєкт: «Мій герой і його світ»</h2><div class="pjsw" role="group" aria-label="Який проєкт"><button data-pj="hero" aria-pressed="true">🧑‍🎨 Мій герой</button><button data-pj="nabir" aria-pressed="false">🎁 Цифровий набір · 5 кл</button></div></div><p class="sub" id="pjS">Один герой за рік: малюнок, світ, мультик, гра й афіша. Кожен крок береться з твого рюкзака.</p><ol class="isl" id="pjM" aria-label="Карта проєкту"></ol><div class="pjr" id="pjR"></div><div class="pjn" id="pjN"></div></section>
+<div class="back"><a class="btn go" href="/skrynia/">🎒 Мій рюкзак</a><a class="btn" href="/5-klas/">📚 Уроки 5 класу</a></div>
+</main>
+<script src="/site/skrynia.js"></script>
+<script>
+(function(){var $=function(s){return document.querySelector(s)};
+/* ---------- 🧩 Мій проєкт ---------- */
+var PJK=SKR.projKey(),PJ=SKR.PROJS[PJK].steps,ls=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+function stepRec(s,a){return SKR.stepRec(s,a)}
+function pjHead(){var P=SKR.PROJS[PJK];$("#pjH").textContent="🧩 Мій проєкт: «"+P.n+"»";$("#pjS").textContent=P.sub;$("#pjR").style.gridTemplateColumns=innerWidth>760?"repeat("+PJ.length+",minmax(0,1fr))":"";
+ [].forEach.call(document.querySelectorAll("[data-pj]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.pj===PJK))})}
+document.querySelector(".pjsw").addEventListener("click",function(e){var b=e.target.closest("[data-pj]");if(!b||b.dataset.pj===PJK)return;PJK=b.dataset.pj;SKR.setProj(PJK);PJ=SKR.PROJS[PJK].steps;pjHead();pjDraw()});
+addEventListener("resize",function(){pjHead()});pjHead();
+function pjDraw(){SKR.list({}).then(function(a){var me=window.LIVE&&LIVE.me&&LIVE.me(),sent=me?(ls("proj-sent-"+me.code)||{}):{},done=0,next=null;
+ $("#pjR").innerHTML=PJ.map(function(s,i){var r=stepRec(s,a);if(r)done++;else if(!next)next=s;
+  return'<div class="ps'+(r?" ok":"")+'" data-s="'+s.k+'"><div class="n"><i>'+s.e+'</i>'+(i+1)+". "+s.n+'</div>'+(r?'<div class="th"><img alt="'+SKR.esc(r.name)+'" src="'+r.thumb+'"></div><small title="'+SKR.esc(r.name)+'">'+SKR.esc(r.name)+'</small><button data-p="send" class="'+(sent[s.k]===r.id?"sent":"")+'">'+(sent[s.k]===r.id?"✓ Здано вчителю":"📤 Здати вчителю")+'</button><button data-p="pick">🔄 Інша робота</button>':'<div class="th no">'+s.d+'</div><small>'+s.env+'</small><a href="'+SKR.href(s.h)+'">Зробити →</a>')+'</div>'}).join("");
+ var nx=0;$("#pjM").innerHTML=PJ.map(function(s){var r=stepRec(s,a),c=r?"ok":(!nx++?"nx":"");return'<li class="'+c+'"><i aria-hidden="true">'+s.e+'</i>'+(s.r?s.r:s.n)+'<span class="vh"> — '+(r?"готово":c?"наступний":"попереду")+'</span></li>'}).join("");
+ var V=SKR.PROJS[PJK].vit;$("#pjN").innerHTML='<span>Зроблено '+done+" з "+PJ.length+'</span><span class="pjbar" aria-hidden="true"><i style="width:'+Math.round(done/PJ.length*100)+'%"></i></span>'+(V?'<a href="'+SKR.href(V)+'">🌐 Моя Вітрина</a>':"")+(next?'<a href="'+SKR.href(next.h)+'">✨ Що далі: '+next.e+" "+next.n+" →</a>":"<span>🎉 Проєкт готовий! Покажи його класу.</span>")})}
+/* мініатюра кроку в Пульт учителя: JPEG до 256 px, повна робота лишається в рюкзаку */
+function smallJpg(src){return new Promise(function(ok){var i=new Image();i.onload=function(){var k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.78))};i.onerror=function(){ok(null)};i.src=src})}
+$("#pjR").addEventListener("click",function(e){var b=e.target.closest("button[data-p]");if(!b)return;var k=b.closest("[data-s]").dataset.s,s=PJ.filter(function(x){return x.k===k})[0];
+ if(b.dataset.p==="pick"){SKR.pick({kinds:s.kinds,title:s.e+" "+s.n+": яка робота?",ext:s.ext}).then(function(r){if(!r)return;var P=ls("proj-pick")||{};P[k]=r.id;ls("proj-pick",P);pjDraw()});return}
+ var me=window.LIVE&&LIVE.me&&LIVE.me();if(!me){SKR.toast("Щоб здати крок, увійди в урок: urokinfo.com.ua/klas і код від учителя");return}
+ SKR.list({}).then(function(a){var r=stepRec(s,a);if(!r)return;b.disabled=true;smallJpg(r.thumb).then(function(th){if(!th)throw 0;
+  return LIVE.token().then(function(t){return LIVE.api("s/"+me.code+"/st/"+t.uid+"/pj/"+k,"PUT",{th:th,nm:String(r.name||"").slice(0,40),o:r.origin||"own",kd:r.kind,t:{".sv":"timestamp"}})})}).then(function(){var S=ls("proj-sent-"+me.code)||{};S[k]=r.id;ls("proj-sent-"+me.code,S);SKR.toast("📤 «"+s.n+"» здано вчителю!");pjDraw()},function(){b.disabled=false;SKR.toast("Не вдалося здати: урок завершено або немає інтернету")})})});
+addEventListener("skrynia",function(){pjDraw()});addEventListener("load",function(){pjDraw()});pjDraw();
+})();
+</script><script src="/site/live.js" id="liveJs" defer></script><script src="/site/nav.js" defer></script>
+</body></html>

@@ -1,40 +1,14 @@
 name: Проба (лише для пробної гілки)
-on:
-  push:
-    branches: ["claude/bm-proba"]
-permissions:
-  contents: read
+on: {push: {branches: ["claude/bm-proba"]}}
+permissions: {contents: read}
 jobs:
-  nove:
+  dbg:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        only: ["барвинка", "мультстудія:", "мультстудія на"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots
-      - run: SHOTS=/tmp/shots python tools/ryukzak_test.py http://localhost:8765 "${{ matrix.only }}"
-      - if: always()
-        run: for f in /tmp/shots/*.jpg; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; true
-  stare:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        only: ["барвинка", "мультстудія:", "мультстудія на"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: {ref: 58efc0ed5ad49afa2837f7589de109dd6b000152, path: old}
-        continue-on-error: true
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (cd old && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
-      - run: python tools/ryukzak_test.py http://localhost:8766 "${{ matrix.only }}" || true
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) ; (cd old && python -m http.server 8766 >/dev/null 2>&1 &) ; sleep 2; echo "DBG NEW"; python tools/dbg.py http://localhost:8765; echo "DBG OLD"; python tools/dbg.py http://localhost:8766

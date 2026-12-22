@@ -14,7 +14,7 @@
    'radial-gradient(circle at 50% 70%,#51cf66 0 3.2px,transparent 3.8px) 36px 0/72px 12px repeat-x,radial-gradient(circle at 50% 70%,#4dabf7 0 3.2px,transparent 3.8px) 54px 0/72px 12px repeat-x,'+
    'linear-gradient(#0000 2px,#8a8f9e55 2px 3px,#0000 3px)}'+
    '@media (prefers-reduced-motion:no-preference){.un.xm:after{animation:xmTw 2.4s steps(2) infinite}}@keyframes xmTw{50%{filter:brightness(.62) saturate(.7)}}'+
-   '@media(max-width:640px){.un.xm:after{background-color:var(--bg,transparent)}}'+ /* телефон: рядок тексту під гірляндою не просвічує */
+   '@media(max-width:640px){.un.xm{box-shadow:0 9px 0 var(--bg,transparent)}}'+ /* телефон: рядок тексту під гірляндою не просвічує */
    '.un .b .xt{font-size:.95em;margin-right:3px}.un .ux.xs{padding:6px 8px}'+
    '#xmSnow{position:fixed;inset:0;pointer-events:none;z-index:40}'+
    '.xmb{margin:18px 0 8px;border-radius:22px;padding:18px 20px;color:#fff;background:linear-gradient(135deg,#0b3d2e,#145c43 55%,#1f7a55);position:relative;overflow:hidden;box-shadow:0 12px 30px #0b3d2e33}'+

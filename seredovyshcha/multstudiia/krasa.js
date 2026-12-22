@@ -10,8 +10,10 @@ export const Q={level:2,forced:false,on:null};
  else{try{const s=JSON.parse(localStorage.getItem("ms-q")||"null");if(s&&Date.now()-s.t<14*864e5)Q.level=s.l}catch(e){}const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;if(Q.level===2&&((m&&m<=2)||(c&&c<=2)||matchMedia("(pointer: coarse)").matches))Q.level=1}}
 /* міряємо кадри: якщо сцена йде ривками (менше 24 кадрів за секунду), вимикаємо найважче й запам'ятовуємо */
 let fr=[],lastF=0,wait=performance.now()+3500;
-export function measure(){const n=performance.now(),d=n-lastF;lastF=n;if(Q.forced||!Q.level||document.hidden||n<wait||d>600){if(d>600)fr.length=0;return}fr.push(d);if(fr.length<70)return;fr.sort((a,b)=>a-b);const m=fr[35];fr.length=0;
- if(m>42){Q.level--;wait=n+4000;try{localStorage.setItem("ms-q",JSON.stringify({l:Q.level,t:Date.now()}))}catch(e){}if(Q.on)Q.on()}}
+export function measure(){const n=performance.now(),d=n-lastF;lastF=n;if(Q.forced||!Q.level||document.hidden||n<wait||d>4000){if(d>4000)fr.length=0;return}fr.push(d);
+ /* зовсім слабкий пристрій видно вже за 10 кадрів — одразу найпростіша графіка */
+ const mid=()=>[...fr].sort((a,b)=>a-b)[fr.length>>1];let slow=fr.length===10&&mid()>160;if(!slow&&fr.length<70)return;const m=mid();fr.length=0;
+ if(m>42){Q.level=slow?0:Q.level-1;wait=n+4000;try{localStorage.setItem("ms-q",JSON.stringify({l:Q.level,t:Date.now()}))}catch(e){}if(Q.on)Q.on()}}
 export function pause(ms){wait=Math.max(wait,performance.now()+ms)}
 
 /* ---------- текстури, намальовані кодом ---------- */

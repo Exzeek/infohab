@@ -127,7 +127,7 @@ export function start(box,opt){
  cv.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();zT=Math.min(2.2,Math.max(.8,zT*(1-e.deltaY*.002)))},{passive:false});
  const focus=i=>{if(i==null){cT.set(0,0,0);zT=1;return}yawT=Math.round(yawT/6.2832)*6.2832;cT.copy(pos[i]).multiplyScalar(.9);cT.y=1.4;zT=w/h<.9?2.1:1.9;go(i)};
  const lab=opt.labels||[],tmp=V();let vis=true,last=0,slow=0,fr=0;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(box);
- function frame(now){requestAnimationFrame(frame);if(!vis||document.hidden||now-last<(slow?48:30))return;const dt=Math.min(.1,(now-last)/1000);last=now;const t=RM?0:now/1000;
+ function frame(now){requestAnimationFrame(frame);if(now-last<(slow?48:30))return;if(!vis){while(tw.length){const q=tw.pop();if(q.s<=now||RM){q.f(1);q.done&&q.done()}}last=now;return}/* сцени не видно — не малюємо, але рух не зависає */const dt=Math.min(.1,(now-last)/1000);last=now;const t=RM?0:now/1000;
   for(let i=tw.length-1;i>=0;i--){const q=tw[i],x=Math.min(1,(now-q.s)/q.ms);if(x<0)continue;q.f(x);if(x===1){tw.splice(i,1);q.done&&q.done()}}
   anim.forEach(f=>f(t));
   if(to&&to.length){const d=to[0].clone().sub(at),l=d.length();if(l<.12){to.shift()}else{d.multiplyScalar(Math.min(1,dt*3.4/l));at.add(d);const a=Math.atan2(d.x,d.z);let q=a-H.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));H.rotation.y+=q*.25}H.userData.leg.forEach((m,i)=>m.rotation.x=Math.sin(now/70+i*2)*.5);H.userData.b.position.y=Math.abs(Math.sin(now/110))*.09;H.position.copy(at)}else{H.userData.b.position.y=RM?0:Math.sin(now/500)*.03;let q=-yaw-H.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));H.rotation.y+=q*.06}

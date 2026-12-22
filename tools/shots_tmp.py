@@ -30,5 +30,5 @@ with sync_playwright() as p:
         except Exception as e: print("❌",n,str(e)[:300])
         if t.errs: print("JavaScript:",n,t.errs[:3])
         t.close()
-    t=m.T(b,390,844,True);pg=m.barv_blank(t);pg.evaluate("document.querySelector('[data-tool=line]').click()");pg.wait_for_timeout(500);t.shot(pg,"x-barv-tel");t.close()
+    t=m.T(b,390,844,True);pg=t.page("/barvynka/");pg.wait_for_timeout(1500);pg.evaluate("document.querySelector('#mBlank').click()");pg.wait_for_timeout(1200);pg.evaluate("document.querySelector('[data-tool=line]').click()");pg.wait_for_timeout(500);t.shot(pg,"x-barv-tel");t.close()
     b.close()

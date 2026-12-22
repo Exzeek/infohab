@@ -10,4 +10,5 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
       - run: (python -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2; mkdir -p /tmp/shots; SHOTS=/tmp/shots python tools/shots_tmp.py http://localhost:8765
-      - run: for f in /tmp/shots/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
+      - if: always()
+        run: for f in /tmp/shots/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done

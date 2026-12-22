@@ -194,11 +194,12 @@ header.top::-webkit-scrollbar{display:none}
  .tools .sec.keep,.tools .sec.wide{display:block}
  .grid3{grid-template-columns:repeat(7,minmax(64px,1fr))}
  .paints{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+ .stk{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
  .pal{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
  .logo small{display:none}
 }
 @media (max-width:1000px) and (orientation:landscape) and (max-height:700px),(pointer:coarse) and (orientation:landscape) and (max-width:1400px){
- .work{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr)}.tools{max-height:none;border-top:0;border-left:2px solid var(--line)}.grid3{grid-template-columns:repeat(3,1fr)}
+ .work{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr)}.tools{max-height:none;border-top:0;border-left:2px solid var(--line)}.grid3{grid-template-columns:repeat(3,1fr)}.paints,.stk{grid-template-columns:repeat(3,minmax(0,1fr))}.paint{font-size:12px;overflow-wrap:anywhere}
 }
 @media (pointer:coarse) and (orientation:portrait) and (min-width:700px) and (max-width:1100px){.tools{max-height:32dvh}}
 @media (max-width:560px){.logo b{font-size:16px}.logo svg{width:34px;height:34px}.modes button{padding:6px 8px;font-size:14px}.zoom output{display:none}}
@@ -231,6 +232,10 @@ html.bv-task .k-tasks b{color:var(--ink)}
 <style>.top a.ub-l{font:800 15px/1 Unbounded,Nunito,system-ui,sans-serif;letter-spacing:-.01em;color:#1b1e28;text-decoration:none;white-space:nowrap}.top a.ub-l span{color:#c2255c}html[data-theme=dark] .top a.ub-l{color:#eef0f5}html[data-theme=dark] .top a.ub-l span{color:#f783ac}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .top a.ub-l{color:#eef0f5}html:not([data-theme=light]) .top a.ub-l span{color:#f783ac}}</style>
 <style>/* телефон без прокрутки вбік (20.12): шапка вміщується, 9 інструментів у 2 ряди */@media (max-width:640px){header.top{gap:4px;padding:6px 8px}header.top .logo svg{display:none}.top .logo b{font-size:15px}.tools .sec{display:block}.tools .grid3{grid-template-columns:repeat(5,minmax(0,1fr))}.tools .paints{grid-template-columns:repeat(4,minmax(0,1fr))}.paint{min-width:0;overflow-wrap:anywhere}
 /* шапка: кнопки не стискаються і не виїжджають, коротшає лише назва */header.top>.sp{display:none}header.top .b.ic{flex:none;min-width:42px;padding:4px}header.top .logo{flex:1 1 0;min-width:0}header.top .logo span,header.top .logo b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* планшет і невеликий ноутбук: рідкісні кнопки (звуки, музика, значки, тема, довідка) живуть у ☰, щоб нічого не ховалося за краєм */
+@media (min-width:641px) and (max-width:1540px){#bSnd,#bMus,#bBadge,#bTheme,#bHelp{display:none}#bMenu{display:inline-flex}header.top .b,.modes{flex:none}.zoom{flex:none;gap:2px}}
+@media (min-width:641px) and (max-width:1270px){header.top{gap:6px;padding:6px 8px}header.top .logo svg,.logo small,.zoom output{display:none}.modes{gap:2px}.modes button{padding:6px 8px;font-size:14px}}
+@media (min-width:641px) and (max-width:1000px){header.top{flex-wrap:wrap}.modes{order:9;flex:1 0 100%;justify-content:center}.modes button{flex:1 1 0;font-size:15px}}
 @media (max-width:374px){.top .logo b{font-size:13.5px}.tools .paints{gap:5px;padding:0 8px}.paint{font-size:12px}}</style>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/c615b7d27f47.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <header class="top">

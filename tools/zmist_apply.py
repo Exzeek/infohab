@@ -47,6 +47,10 @@ for p in sorted(glob.glob(str(R / "a/*/index.html"))):
             k += len("</script>")
             d = json.dumps({x: c[x] for x in ("e", "h", "v", "learned", "reflect")}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
             s = s[:k] + '<script id="ihZm">' + SET + d + ")</script>" + s[k:]
+    # зручний урок: шапка в рядок, вправи по одній (site/lesson-focus.js)
+    LF = '<script src="/site/lesson-focus.js" defer></script>'
+    if LF not in s and 'class:"tabs"' in s and "gx-hud{" not in s:
+        s = s.replace('<script src="/site/app.js" defer></script>', '<script src="/site/app.js" defer></script>' + LF, 1)
     if s != o:
         open(p, "w", encoding="utf-8").write(s)
         n += 1

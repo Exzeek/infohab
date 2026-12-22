@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/holovna-telefon-proba]
 permissions:
-  contents: read
+  contents: write
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -19,5 +19,9 @@ jobs:
       - run: |
           (cd a && python -m http.server 8801 >/dev/null 2>&1 &) ; (cd b && python -m http.server 8802 >/dev/null 2>&1 &) ; sleep 2; mkdir -p shots; python b/pv-test.py
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: shots, path: shots/, retention-days: 3}
+        run: |
+          pip install -q pillow; python -c "
+          import glob
+          from PIL import Image
+          for f in glob.glob('shots/*.png'): Image.open(f).convert('RGB').save(f[:-3]+'jpg',quality=82)"
+          rm shots/*.png; cd b; rm -rf pv-shots; mv ../shots pv-shots; git config user.name proba; git config user.email actions@users.noreply.github.com; git add pv-shots; git commit -qm "Знімки перевірки"; git push -q origin HEAD:claude/holovna-telefon-proba

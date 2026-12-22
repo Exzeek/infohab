@@ -328,8 +328,9 @@ window.G = {"id": "2-T27", "year": "index.html", "cls": "2 клас · Т27", "t
 (function(){const R=n=>Math.floor(Math.random()*n),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 window.G.stages.forEach(s=>{if(s.vars){Object.assign(s,s.vars[R(s.vars.length)]);delete s.vars}
  const k=s.items?"items":s.rounds?"rounds":s.asks?"asks":"levels";if(s.pick&&s[k])s[k]=sh(s[k]).slice(0,s.pick);});})();
-window.AUD = {};
+window.AUD={};window.AUDwait=2;setTimeout(function(){window.AUDwait=0},8000);
 </script>
+<script class="ozv" src="/ozvuchka/2/spilne.js?v=cf06cd1f" async onload="window.AUDwait--" onerror="window.AUDwait--"></script><script class="ozv" src="/ozvuchka/2/t27.js?v=545cfbe1" async onload="window.AUDwait--" onerror="window.AUDwait--"></script>
 <script>
 (function(){
 "use strict";
@@ -386,6 +387,7 @@ function speak0(t,force){
   if(curA){curA.pause();curA=null;} if('speechSynthesis' in window)speechSynthesis.cancel();
   const L=(Array.isArray(t)?t:[t]).filter(Boolean);const my=++spSeq;
   const play=i=>{if(i>=L.length||my!==spSeq)return;const b=AUD[L[i]];
+    if(!b&&window.AUDwait>0){setTimeout(()=>play(i),120);return} /* записи ще завантажуються */
     if(b){curA=new Audio('data:audio/mpeg;base64,'+b);curA.onended=()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)};curA.play().catch(()=>{});}
     else{speakTTS(L[i],force);}};
   play(0);}

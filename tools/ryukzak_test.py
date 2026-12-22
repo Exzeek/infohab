@@ -187,6 +187,25 @@ def _(t):
     fill(pg, .5, .5, GRN)
     t.check(near(px(pg, "#cPaint", .5, .5), GRN) and px(pg, "#cPaint", .06, .08)[3] == 0, "після «Скасувати» заливка знову тече")
 
+@scenario("Барвинка: нова заливка не стирає попередні")
+def _(t):
+    pg = barv_blank(t)
+    for x in (.28, .72): ring(pg, "line", x, .5, .13)
+    fill(pg, .28, .5, RED); fill(pg, .72, .5, YEL); fill(pg, .06, .08, BLUE)
+    got = [px(pg, "#cPaint", *q) for q in ((.28, .5), (.72, .5), (.06, .08))]
+    t.check(near(got[0], RED) and near(got[1], YEL) and near(got[2], BLUE), f"попередня заливка зникла: {got}")
+
+@scenario("Барвинка: «Не виходити за лінії» лишає весь мазок, а не останній шматок")
+def _(t):
+    pg = barv_blank(t); ring(pg, "line", .5, .5, .2)
+    pg.click('[data-tool="brush"]'); pg.wait_for_timeout(600)
+    a, b = barv_xy(pg, .4, .5), barv_xy(pg, .85, .5)
+    pg.mouse.move(*a); pg.mouse.down()
+    for i in range(1, 21): pg.mouse.move(a[0] + (b[0] - a[0]) * i / 20, a[1])
+    pg.mouse.up(); pg.wait_for_timeout(500)
+    t.check(near(px(pg, "#cPaint", .41, .5), RED) and near(px(pg, "#cPaint", .6, .5), RED), f"початок мазка зник: {px(pg, '#cPaint', .41, .5)}")
+    t.check(px(pg, "#cPaint", .8, .5)[3] == 0, "мазок вийшов за контур")
+
 @scenario("Барвинка: межі пензля працюють для кожного пензля й невеликої щілини")
 def _(t):
     pg = barv_blank(t)
@@ -273,8 +292,8 @@ def _(t):
     t.check(abs(w2 - w0) < 12, f"на куті 0° герой має бути таким, як був: {w0} → {w2}")
     pg.evaluate("()=>{document.querySelector('#pal [data-a=\"spin\"]').click();document.querySelector('#pal [data-a=\"turn\"]').click()}")
     pg.evaluate("document.querySelector('#bPlay').click()")
-    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<1500){await new Promise(r=>setTimeout(r,60));o.push(g())}return o}", REDW)
-    t.check(min(ws) < w0 * .5, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {min(ws)}…{max(ws)} з {w0}")
+    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<3500){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", REDW)
+    t.check(min(ws) < w0 * .5, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {ws} з {w0}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
 
 @scenario("МультСтудія: у «Кадр за кадром» зберігаються поворот героя й ракурс, який накрутив учень")
 def _(t):

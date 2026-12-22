@@ -231,7 +231,7 @@ const SHAPE={
  sudak:{d:.25,hump:.08,snout:.70,th:.40,tail:"fork",eye:"#bfc7c0",fin:"#7d8574",dors:[.25,.72,.22],spiny:1,anal:[.16,.30,.12],pel:1,stripes:8,spotsFin:1},
  shchuka:{d:.19,hump:.02,snout:.95,th:.50,tail:"fork",eye:"#e8c547",fin:"#8a6a2a",dors:[.10,.28,.18],anal:[.10,.26,.14],pel:1,spots:1,duck:1},
  som:{d:.22,hump:.04,snout:.20,th:.72,tail:"round",eye:"#d4b04a",fin:"#3b362a",dors:[.62,.70,.10],anal:[.04,.58,.10],pel:1,barb:6,flatHead:1},
- zolota:{d:.46,hump:.16,snout:.40,th:.40,tail:"veil",eye:"#1b1e28",fin:"#ff922b",dors:[.30,.66,.24],anal:[.18,.30,.14],pel:1,gold:1}
+ zolota:{d:.46,hump:.16,snout:.40,th:.40,tail:"veil",eye:"#f3e6c0",fin:"#ff922b",dors:[.30,.66,.24],anal:[.18,.30,.14],pel:1,gold:1}
 };
 function fishTex(F,S){ const c=document.createElement("canvas"); c.width=512; c.height=256; const g=c.getContext("2d");
  const gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,F.c[0]); gr.addColorStop(.38,F.c[0]); gr.addColorStop(.62,F.c[1]); gr.addColorStop(1,"#fbfaf4"); g.fillStyle=gr; g.fillRect(0,0,512,256);
@@ -376,11 +376,12 @@ function showCard(F,w,cpm,isRec,isNew,up,fin){
 function showJunk(J){ cardShow(`<div class="ct">Ой! Це не риба…</div><div class="cn">${J.e} ${J.n}</div><div class="cs">${J.note?"У пляшці записка: «"+NOTES[Math.floor(Math.random()*NOTES.length)]+"»":J.joke}</div><div class="cx"><button type="button" class="sec" id="cJunk">🎒 У рюкзак як предмет</button></div>`); $("#cJunk").onclick=()=>junkToBag(J); }
 
 /* ================== ВВІД ================== */
-function onChar(ch,code){ if(state==="wait"){ const need=bait[baitPos]; const ok=ch.toLowerCase()===need; stat(need,ok); flashKey(ok);
+function tFrac(){ return isFinite(tMax)&&tMax>0?tLeft/tMax:1; } /* у вільному режимі часу без меж: вудка не гнеться від «таймера» */
+function onChar(ch,code){ if(state==="wait"){ if(baitPos>=bait.length) return; /* приманку набрано, риба ось-ось клюне: зайву швидку літеру пропускаємо */ const need=bait[baitPos]; const ok=ch.toLowerCase()===need; stat(need,ok); flashKey(ok);
    if(ok){ baitPos++; nibble=1; SFX.nibble(); paintTarget(bait,baitPos,"bait"); shadow.material.opacity=Math.min(.42,.12+baitPos/bait.length*.3); if(baitPos>=bait.length) setTimeout(startReel,350); else say("Поплавець смикнувся… ще!"); }
    else { say("Риба принюхується… Шукай літеру "+need.toUpperCase(),true); }
    return; }
- if(state==="reel"){ const need=text[pos]; const ok=ch===need; stat(need,ok); flashKey(ok);
+ if(state==="reel"){ if(pos>=text.length) return; const need=text[pos]; const ok=ch===need; stat(need,ok); flashKey(ok);
    if(ok){ pos++; SFX.click(); paintTarget(text,pos,"reel"); if(pos>=text.length){ if(phase<phases.length-1) nextPhase(); else caught(); } }
    else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(4,Math.round((typedAll+text.length)*diff().errK*(isFree()?1.6:1)))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
  } }
@@ -503,7 +504,7 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  if(state!=="cast"){ const h=W(bobPos.x,bobPos.z,t); let dip=0;
    if(state==="wait"){ nibble=Math.max(0,nibble-dt*3); dip=-Math.sin(nibble*Math.PI)*.12; shadow.position.lerp(tmpV.set(bobPos.x+.4,-.04,bobPos.z),dt*.4*(1+baitPos)); }
    if(state==="reel"){ const pr=pos/text.length; dip=-.14-Math.sin(t*14)*.04; const from=bobTarget, to=tmpV.set(0,0,3.2); bobPos.x+= ((from.x+(to.x-from.x)*pr*.8)-bobPos.x)*dt*3; bobPos.z+=((from.z+(to.z-from.z)*pr*.8)-bobPos.z)*dt*3;
-     if(!isFree()) tLeft-=dt; ui.barI.style.width=Math.max(0,tLeft/tMax*100)+"%"; ui.barI.style.background=tLeft/tMax>.5?"#40c057":tLeft/tMax>.25?"#fab005":"#fa5252"; if(tLeft<=0) lost("Не встиг — риба зірвалася з гачка! 🐟💨"); }
+     if(!isFree()) tLeft-=dt; ui.barI.style.width=Math.max(0,tFrac()*100)+"%"; ui.barI.style.background=tFrac()>.5?"#40c057":tFrac()>.25?"#fab005":"#fa5252"; if(tLeft<=0) lost("Не встиг — риба зірвалася з гачка! 🐟💨"); }
    bob.position.set(bobPos.x,h+dip+.02,bobPos.z); bob.rotation.z=Math.sin(t*2)*.08; bob.visible = !(state==="jump"||state==="card");
    if(state==="idle"||state==="done"){ bob.visible=state==="done"&&false; } }
  else { bob.position.copy(bobPos); bob.visible=true; }
@@ -516,7 +517,7 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
    if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=camera.aspect<1?new THREE.Vector3(0,1.5,4.2):new THREE.Vector3(-.1,2.6,3.6); /* на телефоні картка вгорі, тож рибу тримаємо нижче */ fish.scale.setScalar((fish.userData.s||1)*(1-k*(fish.userData.boss?.6:.35))); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; const face=Math.atan2(camera.position.x-fish.position.x,camera.position.z-fish.position.z); /* боком до камери: у профіль видно одне око */ fish.rotation.set(0,face*k+fishRot+(fishDrag?0:.15*Math.sin(t*1.5))*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
    if(state==="lose"){ const k=Math.min(fishT/1.2,1); fish.position.y=-.3+Math.sin(k*Math.PI)*1.4; fish.position.z-=dt*3; fish.rotation.z=k*3; if(k>=1) clearFish(); } }
  // вудка гнеться
- const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tLeft/tMax)*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
+ const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tFrac())*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
  reel.rotation.x += state==="reel"&&pos>0 ? dt*18 : 0;
  // волосінь
  tip.getWorldPosition(tipW); const held=(state==="jump"||state==="card")&&fish, end = held ? (fish.userData.mouth?fish.userData.mouth.getWorldPosition(mouthW):fish.position) : bob.position, yo=held?0:.16; const lp=line.geometry.attributes.position; const sag = state==="reel"?.05: state==="cast"?.2:.7;

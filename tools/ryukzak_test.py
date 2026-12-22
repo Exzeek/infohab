@@ -697,6 +697,34 @@ def _(t):
     ryb_catch(pg)
     t.check(ryb_save(pg).get("total") == 5 and ryb_save(pg)["caught"]["karas"]["n"] >= 3, "новий улов зіпсував старе збереження")
 
+@scenario("Рибалка: швидка літера одразу після приманки чи тексту не ламає гру й не пише учневі зайвої помилки")
+def _(t):
+    pg = ryb_open(t); pg.click('.mode [data-m="0"]')
+    pg.wait_for_function("()=>__ryb.state==='wait'", timeout=15000)
+    for ch in pg.evaluate("()=>__ryb.bait"): pg.evaluate("c=>__ryb.onChar(c)", ch)
+    bad0 = pg.evaluate("()=>(GL.calc().e)")
+    pg.evaluate("()=>{__ryb.onChar('ф');__ryb.onChar('і')}")
+    pg.wait_for_function("()=>__ryb.state==='reel'", timeout=5000)
+    t_ = pg.evaluate("()=>__ryb.text")
+    for ch in t_: pg.evaluate("c=>__ryb.onChar(c)", ch)
+    pg.evaluate("()=>{__ryb.onChar('ф');__ryb.onChar(' ')}")
+    pg.wait_for_timeout(1500)
+    t.check(not t.errs, f"помилка JavaScript після швидкого введення: {t.errs[:2]}")
+    t.check(pg.evaluate("()=>GL.calc().e") == bad0, "зайва літера записалася учневі як помилка")
+    t.check(pg.evaluate("()=>__ryb.state") in ("jump", "card"), "риба не спіймалась після правильного тексту")
+
+@scenario("Мишка й клавіатура: подія без клавіші (автозаповнення Android) і літера після останнього рядка не ламають тренажер")
+def _(t):
+    pg = t.page("/seredovyshcha/myshka-klaviatura/?set=kb1"); pg.wait_for_timeout(800)
+    pg.evaluate("()=>document.dispatchEvent(new Event('keydown'))"); pg.wait_for_timeout(200)
+    t.check(not t.errs, f"подія без клавіші зламала тренажер: {t.errs[:1]}")
+    pg.get_by_role("button", name="Слова").first.click(); pg.wait_for_timeout(500)
+    seq = pg.evaluate("()=>LV.words.seq")
+    for line in seq:
+        pg.keyboard.type(line, delay=5); pg.wait_for_timeout(150)
+    pg.keyboard.type("ааа", delay=20); pg.wait_for_timeout(500)
+    t.check(not t.errs, f"літера після останнього рядка зламала тренажер: {t.errs[:1]}")
+
 if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:

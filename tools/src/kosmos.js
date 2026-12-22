@@ -285,7 +285,7 @@ function updCount(){ const n=count(prog); const lim=L?limitOf(L):Infinity; const
 function chalChip(){ let b=$("#chal"); const par=L&&L.sol&&!L.own&&mode!=="predict"?count(parse(L.sol)):0;
  if(!par){ if(b) b.hidden=true; return; }
  if(!b){ b=document.createElement("button"); b.type="button"; b.id="chal"; b.className="chal"; $("#cnt").after(b);
-  b.onclick=()=>{ if(running) return; chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${blk(count(parse(L.sol)))}. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
+  b.onclick=()=>{ if(running) return; if(!L||!L.sol||L.own){ chal=false; chalChip(); return; } chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${blk(count(parse(L.sol)))}. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
  b.hidden=false; b.setAttribute("aria-pressed",chal?"true":"false"); b.title="Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.";
  b.textContent=chal?`🎯 Виклик: ≤ ${blk(par)} ✓`:`🎯 Прийняти виклик: ≤ ${blk(par)}`; }
 function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {list:x.b,idx:0} : {list:target.list,idx:target.idx+1}; renderScript(); SFX.click(); }

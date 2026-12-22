@@ -713,6 +713,18 @@ def _(t):
     t.check(pg.evaluate("()=>GL.calc().e") == bad0, "зайва літера записалася учневі як помилка")
     t.check(pg.evaluate("()=>__ryb.state") in ("jump", "card"), "риба не спіймалась після правильного тексту")
 
+@scenario("Мишка й клавіатура: подія без клавіші (автозаповнення Android) і літера після останнього рядка не ламають тренажер")
+def _(t):
+    pg = t.page("/seredovyshcha/myshka-klaviatura/?set=kb1"); pg.wait_for_timeout(800)
+    pg.evaluate("()=>document.dispatchEvent(new Event('keydown'))"); pg.wait_for_timeout(200)
+    t.check(not t.errs, f"подія без клавіші зламала тренажер: {t.errs[:1]}")
+    pg.get_by_role("button", name="Слова").first.click(); pg.wait_for_timeout(500)
+    seq = pg.evaluate("()=>LV.words.seq")
+    for line in seq:
+        pg.keyboard.type(line, delay=5); pg.wait_for_timeout(150)
+    pg.keyboard.type("ааа", delay=20); pg.wait_for_timeout(500)
+    t.check(not t.errs, f"літера після останнього рядка зламала тренажер: {t.errs[:1]}")
+
 if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:

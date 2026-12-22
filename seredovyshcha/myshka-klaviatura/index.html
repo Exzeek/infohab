@@ -94,7 +94,7 @@ function mouse(k,a){const s=stage(a);const W=()=>s.clientWidth,H=()=>s.clientHei
 }
 function kbHTML(){return`<div class="kb" id="kb">${ROWS.map(r=>`<div class="r">${[...r].map(c=>`<span data-c="${c}">${c.toUpperCase()}</span>`).join("")}</div>`).join("")}<div class="r"><span class="mid" data-c="shift">Shift</span><span class="wide" data-c=" ">пробіл</span><span class="mid" data-c="bs" aria-label="Backspace">←</span></div></div>`}
 function hi(ch){document.querySelectorAll("#kb .hi").forEach(e=>e.classList.remove("hi"));if(ch==null)return;const low=ch.toLowerCase();const e=document.querySelector(`#kb [data-c="${CSS.escape(low)}"]`);if(e)e.classList.add("hi");if(ch!==low&&ch.toUpperCase()===ch)document.querySelector('#kb [data-c="shift"]').classList.add("hi")}
-function keyChar(e){let k=e.key;if(k.length!==1)return null;if(/[ʼ’`]/.test(k))k="'";if(/[a-z]/i.test(k)&&MAP[e.code]){$("#lay").textContent="Перемкни розкладку на УКР (Alt+Shift або Win+Пробіл)";let c=MAP[e.code];return e.shiftKey?c.toUpperCase():c}
+function keyChar(e){let k=e.key;if(!k||k.length!==1)return null;if(/[ʼ’`]/.test(k))k="'";if(/[a-z]/i.test(k)&&MAP[e.code]){$("#lay").textContent="Перемкни розкладку на УКР (Alt+Shift або Win+Пробіл)";let c=MAP[e.code];return e.shiftKey?c.toUpperCase():c}
   if(/[а-яіїєґ']/i.test(k))$("#lay").textContent="";return k}
 function kb(k,a){const L=LV[k];let item=0,pos=0,errs=0,t0=0;
  a.innerHTML=`<div class="typ"><div class="target" id="tg"></div><div class="stats" id="stx"></div><div class="lay" id="lay"></div></div>${kbHTML()}`;
@@ -104,7 +104,7 @@ function kb(k,a){const L=LV[k];let item=0,pos=0,errs=0,t0=0;
    $("#stx").textContent=(L.letters?"Літера ":"Рядок ")+(item+1)+" з "+L.seq.length+(errs?" · помилок: "+errs:"")+(L.speed&&t0?" · "+Math.round((Date.now()-t0)/1000)+" с":"")}
  function next(){item++;pos=0;if(item>=L.seq.length){hi(null);tg.textContent="✓";if(L.speed){const s=(Date.now()-t0)/1000;if(s>L.speed||errs>0){say(`Час ${Math.round(s)} с, помилок ${errs}. Спробуй ще раз — без помилок і швидше ніж ${L.speed} с!`);item=0;errs=0;t0=0;setTimeout(paint,600);return}}win();return}paint()}
  function onKey(e){if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1))return;const c=keyChar(e);if(c==null)return;e.preventDefault();KIT.touch();if(!t0)t0=Date.now();
-   const s=cur();const need=L.letters?s:s[pos];
+   const s=cur();if(s==null||pos>=s.length&&!L.letters)return;const need=L.letters?s:s[pos];
    if(c===need){if(L.letters){next();return}pos++;if(pos>=s.length)next();else paint()}else{errs++;tg.classList.remove("shake");void tg.offsetWidth;paint();const sp=tg.querySelector(".c");sp&&sp.classList.add("e")}}
  document.addEventListener("keydown",onKey);cleanup=()=>document.removeEventListener("keydown",onKey);
  mobileInput(onKey);paint();

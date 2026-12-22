@@ -1175,8 +1175,8 @@ function dockSec(k,keep){if(!DK)return;if(k==="tsk"&&DK.sec==="tsk"&&!keep)k=DK.
 function dockCount(){const n=$("#rlN"),c=$("#kCount");if(n&&c){const t=(c.textContent.match(/\d+\s*(?:\/|з)\s*\d+/)||[""])[0].replace(/\s*з\s*/,"/");n.textContent=t;n.hidden=!t}}
 /* розмір сцени рахуємо самі: полотно має точно збігатися з рамкою, бо дотики перераховуються з його розміру */
 function dockFit(){if(!DK)return;const m=$(".k-main"),w=m.clientWidth,h=m.clientHeight;if(!w||!h)return;const land=w/h>1.15&&w>=500,R=document.documentElement;R.classList.toggle("ms-land",land);$(".ms").style.height=h+"px";const sc=$("#screen");let sw;
- if(land){const col=w-Math.min(400,Math.max(290,w*.36))-26,rest=$(".ms>.bar").offsetHeight+$("#tp").offsetHeight+$("#strip").offsetHeight+36;sw=Math.min(col,(h-rest)*16/9)}else sw=Math.min(w-12,h*.4*16/9);
- sw=Math.max(200,Math.floor(sw));sc.style.width=sw+"px";sc.style.height=Math.round(sw*9/16)+"px"}
+ if(land){const col=w-Math.min(400,Math.max(290,w*.36))-26,rest=$(".ms>.bar").offsetHeight+$("#tp").offsetHeight+$("#strip").offsetHeight+36;sw=Math.min(col,(h-rest)*16/9)}else{/* низький екран (відкрита клавіатура): сцена поступається, щоб команди лишалися видні */const rest=$(".ms>.bar").offsetHeight+$("#tp").offsetHeight+$("#strip").offsetHeight+30;sw=Math.min(w-12,h*.4*16/9,Math.max(160,(h-rest-120)*16/9))}
+ sw=Math.max(land?200:160,Math.floor(sw));sc.style.width=sw+"px";sc.style.height=Math.round(sw*9/16)+"px"}
 function dockInit(){const go=()=>{DOCK_MQ.matches?dockOn():dockOff();dockFit()};go();DOCK_MQ.addEventListener("change",go);
  new ResizeObserver(()=>dockFit()).observe($(".k-main"));new ResizeObserver(()=>dockFit()).observe($("#strip"));const c=$("#kCount");if(c)new MutationObserver(dockCount).observe(c,{childList:true,characterData:true,subtree:true});
  /* у меню заголовок «Завдання» не згортає список — для цього є кнопка меню; «Здати» й екскурсія самі відкривають завдання */

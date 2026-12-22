@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Перевірки «Мого рюкзака» так, як робить учень: написав, зберіг, відкрив, очистив, відновив.
-Запуск: python3 tools/ryukzak_test.py [base_url]   (за замовчуванням http://localhost:8765)
+"""Перевірки «Мого рюкзака», Барвинки й МультСтудії так, як робить учень: намалював, залив, зберіг, відкрив, зняв.
+Запуск: python3 tools/ryukzak_test.py [base_url] [слово з назви]   (за замовчуванням http://localhost:8765, усі сценарії)
 Код виходу 1, якщо якийсь сценарій не пройшов.
 
 Як додати сценарій (наприклад, для Барвинки чи МультСтудії):
     @scenario("Барвинка: малюнок лишається після перезавантаження")
-    def _(t):
+    def _(t):                            # @scenario("…", w=390, h=844, touch=True) — телефон
         pg = t.page("/barvynka/")          # нова вкладка з чистим браузером (рюкзак порожній)
         ...                                 # дії учня через Playwright
         t.check(умова, "що мало бути")      # провал — повідомлення в звіті
@@ -14,20 +14,22 @@ import os, sys, tempfile, traceback
 from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765").rstrip("/")
+ONLY = sys.argv[2].lower() if len(sys.argv) > 2 else ""
+SHOTS = os.environ.get("SHOTS")          # тека для знімків екрана (необов'язково)
 CHROME = os.environ.get("CHROME_PATH") or None
 SCEN = []
 
-def scenario(name):
+def scenario(name, **kw):
     def deco(fn):
-        SCEN.append((name, fn)); return fn
+        SCEN.append((name, fn, kw)); return fn
     return deco
 
 class Fail(Exception):
     pass
 
 class T:
-    def __init__(self, browser, w=1280, h=860):
-        self.ctx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
+    def __init__(self, browser, w=1280, h=860, touch=False):
+        self.ctx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True, has_touch=touch, is_mobile=touch)
         self.errs = []
     def page(self, url):
         pg = self.ctx.new_page()
@@ -40,6 +42,9 @@ class T:
     def check(self, ok, msg):
         if not ok:
             raise Fail(msg)
+    def shot(self, pg, name):
+        if SHOTS:
+            pg.screenshot(path=os.path.join(SHOTS, name + ".jpg"), type="jpeg", quality=62)
     def close(self):
         self.ctx.close()
 
@@ -125,12 +130,262 @@ def _(t):
     msg = r.evaluate("(document.getElementById('skrNPm')||{}).textContent||''")
     t.check("нічого не очищено" in msg, f"немає повідомлення, що нічого не очищено: «{msg}»")
 
+# --- Барвинка: заливка й контур ---
+def barv_blank(t):
+    pg = t.page("/barvynka/")
+    pg.wait_for_function("()=>window.Barvynka", timeout=15000); pg.wait_for_timeout(1500)
+    pg.click("#mBlank"); pg.wait_for_timeout(1200)
+    return pg
+
+def barv_xy(pg, fx, fy):
+    """точка аркуша в частках (0…1) → координати на екрані"""
+    r = pg.evaluate("()=>{const r=document.querySelector('#cPaint').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+    return r[0] + r[2] * fx, r[1] + r[3] * fy
+
+def ring(pg, tool, fx=.5, fy=.5, rad=.16, gap=0.0):
+    """учень обводить коло: інструмент tool, радіус у частках ширини аркуша; gap — недомальована частина кола"""
+    import math
+    pg.click(f'[data-tool="{tool}"]'); pg.wait_for_timeout(250)
+    w = pg.evaluate("()=>document.querySelector('#cPaint').getBoundingClientRect().width")
+    cx, cy = barv_xy(pg, fx, fy); n = 40; end = 2 * math.pi * (1 - gap)
+    pt = lambda i: (cx + math.cos(end * i / n) * rad * w, cy + math.sin(end * i / n) * rad * w)
+    pg.mouse.move(*pt(0)); pg.mouse.down()
+    for i in range(1, n + 1): pg.mouse.move(*pt(i))
+    pg.mouse.up(); pg.wait_for_timeout(250)
+
+def color(pg, hx):
+    pg.click(f'#tools .pal [data-col="{hx}"]'); pg.wait_for_timeout(150)
+
+def fill(pg, fx, fy, hx):
+    pg.click('[data-tool="fill"]'); pg.wait_for_timeout(200); color(pg, hx)
+    pg.mouse.click(*barv_xy(pg, fx, fy)); pg.wait_for_timeout(1500)
+
+def px(pg, layer, fx, fy):
+    return pg.evaluate("([l,x,y])=>{const c=document.querySelector(l);return[...c.getContext('2d').getImageData(Math.round(c.width*x),Math.round(c.height*y),1,1).data]}", [layer, fx, fy])
+
+RED, BLUE, YEL, GRN = "#e03131", "#4263eb", "#fcc419", "#40c057"
+def near(p, hx, d=40):
+    return p[3] > 200 and all(abs(p[i] - int(hx[1 + i * 2:3 + i * 2], 16)) <= d for i in range(3))
+
+@scenario("Барвинка: заливка всередині лінії пензля не тече на аркуш")
+def _(t):
+    pg = barv_blank(t)
+    ring(pg, "brush"); o0 = px(pg, "#cPaint", .5 + 238 / 1440, .5)
+    fill(pg, .5, .5, YEL); o1 = px(pg, "#cPaint", .5 + 238 / 1440, .5)
+    t.check(near(px(pg, "#cPaint", .5, .5), YEL), f"усередині кола немає заливки: {px(pg, '#cPaint', .5, .5)}")
+    t.check(px(pg, "#cPaint", .06, .08)[3] == 0, f"заливка витекла на весь аркуш: у кутку {px(pg, '#cPaint', .06, .08)}")
+    t.check(near(px(pg, "#cPaint", .66, .5), RED, 60), f"заливка зафарбувала саму лінію пензля: {px(pg, '#cPaint', .66, .5)}")
+    fill(pg, .06, .08, BLUE)
+    t.check(near(px(pg, "#cPaint", .06, .08), BLUE) and near(px(pg, "#cPaint", .5, .5), YEL), "фон і коло мають бути різних кольорів")
+    o2 = px(pg, "#cPaint", .5 + 238 / 1440, .5); t.check(near(o2, RED), f"зовнішній край лінії пензля зник: {o0} → {o1} → {o2}")
+    # без білої облямівки між лінією й заливкою
+    row = [px(pg, "#cPaint", .5 + i / 1440, .5) for i in range(196, 226)]
+    t.check(all(p[3] == 255 and min(p[:3]) < 200 for p in row), "між лінією й фарбою лишилась світла облямівка")
+    t.shot(pg, "barvynka-zalyvka")
+    pg.click("#bUndo"); pg.wait_for_timeout(400); pg.click("#bUndo"); pg.wait_for_timeout(700)
+    t.check(px(pg, "#cPaint", .5, .5)[3] == 0, "«Скасувати» не прибрало заливку")
+    fill(pg, .5, .5, GRN)
+    t.check(near(px(pg, "#cPaint", .5, .5), GRN) and px(pg, "#cPaint", .06, .08)[3] == 0, "після «Скасувати» заливка знову тече")
+
+@scenario("Барвинка: нова заливка не стирає попередні")
+def _(t):
+    pg = barv_blank(t)
+    for x in (.28, .72): ring(pg, "line", x, .5, .13)
+    fill(pg, .28, .5, RED); fill(pg, .72, .5, YEL); fill(pg, .06, .08, BLUE)
+    got = [px(pg, "#cPaint", *q) for q in ((.28, .5), (.72, .5), (.06, .08))]
+    t.check(near(got[0], RED) and near(got[1], YEL) and near(got[2], BLUE), f"попередня заливка зникла: {got}")
+
+@scenario("Барвинка: «Не виходити за лінії» лишає весь мазок, а не останній шматок")
+def _(t):
+    pg = barv_blank(t); ring(pg, "line", .5, .5, .2)
+    pg.click('[data-tool="brush"]'); pg.wait_for_timeout(600)
+    a, b = barv_xy(pg, .4, .5), barv_xy(pg, .85, .5)
+    pg.mouse.move(*a); pg.mouse.down()
+    for i in range(1, 21): pg.mouse.move(a[0] + (b[0] - a[0]) * i / 20, a[1])
+    pg.mouse.up(); pg.wait_for_timeout(500)
+    t.check(near(px(pg, "#cPaint", .41, .5), RED) and near(px(pg, "#cPaint", .6, .5), RED), f"початок мазка зник: {px(pg, '#cPaint', .41, .5)}")
+    t.check(px(pg, "#cPaint", .8, .5)[3] == 0, "мазок вийшов за контур")
+
+@scenario("Барвинка: межі пензля працюють для кожного пензля й невеликої щілини")
+def _(t):
+    pg = barv_blank(t)
+    for b in ["marker", "pencil", "water", "chalk", "glitter", "rainbow"]:
+        pg.click('[data-tool="brush"]'); pg.wait_for_timeout(150); pg.click(f'[data-brush="{b}"]'); pg.wait_for_timeout(150)
+        ring(pg, "brush", gap=.004 if b == "marker" else 0); fill(pg, .5, .5, YEL)
+        t.check(near(px(pg, "#cPaint", .5, .5), YEL), f"{b}: усередині немає заливки")
+        t.check(px(pg, "#cPaint", .06, .08)[3] == 0, f"{b}: заливка витекла на весь аркуш")
+        pg.click("#mBlank"); pg.wait_for_timeout(1200)
+
+@scenario("Барвинка: після перезавантаження заливка далі бачить лінію пензля, герой вирізається")
+def _(t):
+    pg = barv_blank(t)
+    ring(pg, "brush"); fill(pg, .5, .5, YEL); pg.wait_for_timeout(4500)
+    q = t.page("/barvynka/"); q.wait_for_timeout(2500)
+    t.check(near(px(q, "#cPaint", .5, .5), YEL), "малюнок не відновився")
+    fill(q, .5, .5, GRN)
+    t.check(near(px(q, "#cPaint", .5, .5), GRN) and px(q, "#cPaint", .06, .08)[3] == 0, "після перезавантаження заливка тече на весь аркуш")
+    fill(q, .06, .08, BLUE)
+    q.evaluate("document.querySelector('[data-act=hero]').click()"); q.wait_for_timeout(1500)
+    n = q.evaluate("""async()=>{const i=[...document.querySelectorAll('#dlg img')].pop();if(!i)return null;await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
+      return{w:c.width,h:c.height,mid:[...x.getImageData(c.width/2,c.height/2,1,1).data],cor:[...x.getImageData(2,2,1,1).data]}}""")
+    t.check(n, "намальований пензлем герой не вирізався («Аркуш порожній»)")
+    t.check(near(n["mid"], GRN) and n["cor"][3] < 30 and n["w"] < 800, f"герой вирізався разом з тлом: {n}")
+
+@scenario("Барвинка: стара робота без запису мазків відкривається такою самою, заливка тримається лінії")
+def _(t):
+    pg = barv_blank(t)
+    ring(pg, "brush"); pg.wait_for_timeout(4500)
+    old = pg.evaluate("""()=>new Promise((ok,no)=>{const r=indexedDB.open('barvynka',2);r.onerror=no;r.onsuccess=()=>{const s=r.result.transaction('state','readwrite').objectStore('state'),g=s.get('cur');g.onsuccess=()=>{const v=g.result;delete v.ink;s.put(v,'cur').onsuccess=()=>ok(true)}}})""")
+    before = pg.evaluate("()=>document.querySelector('#cPaint').toDataURL()")
+    q = t.page("/barvynka/"); q.wait_for_timeout(2500)
+    t.check(old and q.evaluate("()=>document.querySelector('#cPaint').toDataURL()") == before, "стара робота відкрилась інакше")
+    fill(q, .5, .5, YEL)
+    t.check(near(px(q, "#cPaint", .5, .5), YEL) and px(q, "#cPaint", .06, .08)[3] == 0, "у старій роботі заливка тече на весь аркуш")
+
+@scenario("Барвинка: контур малює обраним кольором і тримає заливку")
+def _(t):
+    pg = barv_blank(t)
+    ring(pg, "line", .28, .5, .13)
+    p = px(pg, "#cLine", .41, .5); t.check(p[3] > 200 and max(p[:3]) < 60, f"спершу контур має бути чорний: {p}")
+    color(pg, BLUE); ring(pg, "line", .72, .5, .13)
+    p = px(pg, "#cLine", .85, .5); t.check(near(p, BLUE), f"контур не став синім: {p}")
+    color(pg, "#ffec99"); ring(pg, "line", .5, .2, .09)
+    t.check(near(px(pg, "#cLine", .59, .2), "#ffec99"), "контур не став світло-жовтим")
+    pg.click('[data-tool="fill"]'); pg.wait_for_timeout(150)
+    t.check(pg.evaluate("()=>document.querySelector('#tools .now').style.background").replace(" ", "") == "rgb(224,49,49)", "колір контуру змінив і колір фарби")
+    fill(pg, .72, .5, YEL); fill(pg, .5, .2, GRN)
+    t.check(near(px(pg, "#cPaint", .72, .5), YEL) and near(px(pg, "#cPaint", .5, .2), GRN), f"кольоровий контур не заливається всередині: {px(pg, '#cPaint', .72, .5)}, {px(pg, '#cPaint', .5, .2)}")
+    t.check(px(pg, "#cPaint", .06, .08)[3] == 0, "заливка витекла крізь кольоровий контур")
+    pg.click('[data-tool="line"]'); pg.wait_for_timeout(200); t.shot(pg, "barvynka-kontur")
+    pg.wait_for_timeout(4500); q = t.page("/barvynka/"); q.wait_for_timeout(2500)
+    t.check(near(px(q, "#cLine", .85, .5), BLUE), "після перезавантаження кольоровий контур зник")
+
+# --- МультСтудія 3D ---
+def ms_open(t, q=""):
+    pg = t.page("/seredovyshcha/multstudiia/" + q)
+    pg.wait_for_function("()=>window.__MS&&window.__MS.D", timeout=30000); pg.wait_for_timeout(1500)
+    pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    return pg
+
+def ms_hero(pg):
+    """учень малює синього героя й ставить на сцену"""
+    pg.evaluate("document.querySelector('#bHero').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("""()=>{const x=document.querySelector('#drawCv').getContext('2d');x.fillStyle='#0033ff';x.fillRect(120,40,270,440)}""")
+    pg.evaluate("document.querySelector('#ok').click()"); pg.wait_for_timeout(2500)
+
+# ширина синього героя на сцені, у пікселях полотна 1280×720
+REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getImageData(0,0,1280,720).data;let a=1e9,b=-1;for(let x=0;x<1280;x+=2){let n=0;for(let y=60;y<700;y+=6){const k=(y*1280+x)*4;if(d[k+2]>110&&d[k+2]>d[k]*2.4&&d[k+2]>d[k+1]*1.5)n++}if(n>5){a=Math.min(a,x);b=Math.max(b,x)}}return b<0?0:b-a}"""
+
+def slide(pg, sel, v):
+    pg.evaluate("([s,v])=>{const e=document.querySelector(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}", [sel, v])
+    pg.wait_for_timeout(900)
+
+@scenario("МультСтудія: намальований герой повертається на будь-який кут і крутиться в програмі")
+def _(t):
+    pg = ms_open(t); ms_hero(pg)
+    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})")
+    t.shot(pg, "mult-kompiuter")
+    slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW); t.shot(pg, "mult-povorot-65")
+    t.check(w1 < w0 * .75, f"повзунок не повернув героя: ширина {w0} → {w1}")
+    slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
+    slide(pg, "#rotS", 0); w2 = pg.evaluate(REDW)
+    t.check(abs(w2 - w0) < 12, f"на куті 0° герой має бути таким, як був: {w0} → {w2}")
+    pg.evaluate("()=>{document.querySelector('#pal [data-a=\"spin\"]').click();document.querySelector('#pal [data-a=\"turn\"]').click()}")
+    pg.evaluate("document.querySelector('#bPlay').click()")
+    ws = pg.evaluate("async f=>{const g=eval(f),o=[];const t=performance.now();while(performance.now()-t<3500){await new Promise(r=>setTimeout(r,40));o.push(g())}return o}", REDW)
+    t.check(min(ws) < w0 * .5, f"«Закрутитися» й «Обернутися» лише перевертають героя: ширина {ws} з {w0}; {pg.evaluate("()=>[window.__MS.D.actors[0].script.map(b=>b.a).join(),window.__MS.L.played]")}")
+
+@scenario("МультСтудія: у «Кадр за кадром» зберігаються поворот героя й ракурс, який накрутив учень")
+def _(t):
+    pg = ms_open(t); ms_hero(pg)
+    pg.click("#mFr"); pg.wait_for_timeout(400); pg.click("#bShot"); pg.wait_for_timeout(700)
+    w0 = pg.evaluate(REDW)
+    slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW)
+    t.check(w1 < w0 * .75, f"у режимі кадрів повзунок не повертає героя: {w0} → {w1}")
+    b = pg.locator("#out").bounding_box()
+    pg.mouse.move(b["x"] + 25, b["y"] + b["height"] * .5); pg.mouse.down(); pg.mouse.move(b["x"] + 145, b["y"] + b["height"] * .5, steps=8); pg.mouse.up(); pg.wait_for_timeout(1500)
+    pg.click("#bShot"); pg.wait_for_timeout(700)
+    f = pg.evaluate("()=>window.__MS.D.frames.map(f=>({y:Object.values(f.a)[0].yaw||0,c:f.cf?f.cf.p:null}))")
+    t.check(len(f) == 2 and not f[0]["y"] and f[1]["y"] > 1, f"поворот не записався в кадр: {f}")
+    t.check(f[1]["c"] and abs(f[1]["c"][0]) > 1, f"ракурс, який накрутив учень, не записався в кадр: {f}")
+
+@scenario("МультСтудія: старий мультик без нових полів відкривається й виглядає так само")
+def _(t):
+    pg = ms_open(t); ms_hero(pg); w0 = pg.evaluate(REDW)
+    pg.evaluate("()=>{const D=window.__MS.D,a=D.actors[0];if('yaw' in a)throw 1}")
+    pg.wait_for_timeout(800); q = ms_open(t); q.wait_for_timeout(1500)
+    t.check(q.evaluate("()=>window.__MS.D.actors.length") == 1 and abs(q.evaluate(REDW) - w0) < 12, "мультик відкрився інакше")
+
+@scenario("МультСтудія: учень знімає мультик і крутить камеру під час зйомки")
+def _(t):
+    pg = ms_open(t); pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(400)
+    pg.evaluate("()=>{for(let i=0;i<2;i++)document.querySelector('#pal [data-a=\"dance\"]').click()}")
+    s, r = pg.locator("#screen").bounding_box(), pg.locator("#bRec").bounding_box()
+    t.check(0 <= r["y"] - (s["y"] + s["height"]) < 90, "кнопка «Зняти мультик» не під сценою")
+    pg.click("#bRec"); pg.wait_for_timeout(300)
+    t.check(pg.locator("[name=rCam]").count() >= 2, "у вікні зйомки немає вибору камери"); t.shot(pg, "mult-vikno-ziomky")
+    pg.fill("#rT", "Танець"); pg.click("#rGo")
+    pg.wait_for_function("()=>document.querySelector('#hint').textContent.includes('Крути камеру')", timeout=20000)
+    t.check(pg.locator('#cpad [data-cm="l"]').is_visible(), "під час зйомки не видно стрілок камери"); t.shot(pg, "mult-ziomka")
+    b = pg.locator('#cpad [data-cm="l"]').bounding_box(); pg.mouse.move(b["x"] + 9, b["y"] + 9); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up()
+    c = pg.evaluate("()=>(window.__MS.D.camFree||{p:[0]}).p[0]"); t.check(abs(c) > 2, f"стрілка не повернула камеру: {c}")
+    pg.wait_for_selector("#dlg video", timeout=40000)
+    t.check(pg.evaluate("()=>window.__MS.L.recorded") == 1, "відео не записалось")
+    t.check(not pg.evaluate("()=>window.__MS.D.camFree"), "після зйомки камера не повернулась на місце")
+
+@scenario("МультСтудія: записаний рух камери повторюється в мультику")
+def _(t):
+    pg = ms_open(t); pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{for(let i=0;i<2;i++)document.querySelector('#pal [data-a=\"dance\"]').click()}")
+    pg.click("#bCamRec"); pg.wait_for_timeout(500)
+    b = pg.locator('#cpad [data-cm="r"]').bounding_box(); pg.mouse.move(b["x"] + 9, b["y"] + 9); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up()
+    pg.wait_for_function("()=>window.__MS.D.camPath&&window.__MS.D.camPath.length>5", timeout=15000)
+    P = pg.evaluate("()=>window.__MS.D.camPath"); t.check(abs(P[-1][1] - P[0][1]) > 1, "рух камери записався нерухомим")
+    pg.click("#bRec"); pg.wait_for_timeout(300)
+    t.check(pg.locator('[name=rCam][value=path]').is_checked(), "зйомка не пропонує повторити записаний рух")
+
+def ms_touch(t, name, land):
+    pg = ms_open(t); vw, vh = pg.viewport_size["width"], pg.viewport_size["height"]
+    box = lambda s: pg.locator(s).first.bounding_box()
+    ins = lambda b: b and b["x"] >= -1 and b["y"] >= -1 and b["x"] + b["width"] <= vw + 1 and b["y"] + b["height"] <= vh + 1
+    pg.evaluate("()=>window.__MS.addActor('cat')"); pg.wait_for_timeout(500)
+    t.check(pg.locator("#rail").is_visible(), "немає бокового меню")
+    pg.tap('[data-ds="mo"]'); pg.wait_for_timeout(400); t.shot(pg, f"mult-{name}-ruh")
+    t.check(ins(box("#out")) and ins(box('#pal [data-a="walk"]')) and ins(box("#bPlay")) and ins(box("#bRec")), "сцена, команди, «Грати» і «Зняти» не вміщаються на одному екрані")
+    pg.tap('#pal [data-a="walk"]'); pg.tap('#pal [data-a="jump"]'); pg.wait_for_timeout(300)
+    t.check(pg.evaluate("()=>window.__MS.D.actors[0].script.map(b=>b.a).join()") == "walk,jump", "команди з бокового меню не додались")
+    y = pg.evaluate("()=>{const p=document.querySelector('#pane'),m=document.querySelector('.k-main');p.scrollTop=400;return[p.scrollHeight>p.clientHeight?p.scrollTop:1,m.scrollTop]}")
+    t.check(y[0] > 0 and y[1] == 0, f"команди мають гортатися окремо, а сцена стояти: {y}")
+    t.check(not pg.locator("#kTasks").is_visible(), "завдання мають бути сховані, поки їх не відкрили")
+    pg.tap('[data-ds="tsk"]'); pg.wait_for_timeout(500); t.shot(pg, f"mult-{name}-zavdannia")
+    t.check(pg.locator("#kTasks li").first.is_visible() and not pg.locator("#pal").is_visible(), "завдання не стали на місце панелі команд")
+    t.check(ins(box("#out")), "із завданнями сцени не видно")
+    pg.tap('[data-ds="tsk"]'); pg.wait_for_timeout(400)
+    t.check(pg.locator("#pal").is_visible() and not pg.locator("#kTasks").is_visible(), "повторний дотик не сховав завдання")
+    pg.tap('[data-ds="her"]'); pg.wait_for_timeout(300); t.shot(pg, f"mult-{name}-heroi")
+    s = box("#screen"); t.check((s["x"] + s["width"] < box("#pane")["x"] + 1) if land else (s["y"] + s["height"] < box("#pane")["y"]), "меню не там, де має бути")
+    # у режимі кадрів — те саме меню
+    pg.tap("#mFr"); pg.wait_for_timeout(500); pg.tap('[data-ds="mov"]'); pg.wait_for_timeout(300); pg.tap("#bShot"); pg.wait_for_timeout(700); t.shot(pg, f"mult-{name}-kadry")
+    t.check(ins(box("#out")) and ins(box("#pad")) and pg.locator("#film [data-f]").count() == 1, "режим «Кадр за кадром» не вміщається")
+
+@scenario("МультСтудія на телефоні: бокове меню, окрема прокрутка, завдання виїжджають", w=390, h=844, touch=True)
+def _(t): ms_touch(t, "telefon", False)
+
+@scenario("МультСтудія на планшеті стоячи: бокове меню й завдання", w=820, h=1180, touch=True)
+def _(t): ms_touch(t, "planshet", False)
+
+@scenario("МультСтудія на планшеті лежачи: сцена поруч з меню", w=1180, h=820, touch=True)
+def _(t): ms_touch(t, "planshet-lezhachy", True)
+
 if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]) if CHROME else p.chromium.launch()
-        for name, fn in SCEN:
-            t = T(b)
+        # МультСтудії потрібне 3D: на сервері без відеокарти його малює SwiftShader
+        gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"]
+        b = p.chromium.launch(executable_path=CHROME, args=gl + (["--no-sandbox"] if CHROME else []))
+        run = [x for x in SCEN if ONLY in x[0].lower()]
+        for name, fn, kw in run:
+            t = T(b, **kw)
             try:
                 fn(t); print("✅", name)
             except Fail as e:
@@ -141,5 +396,5 @@ if __name__ == "__main__":
                 if t.errs: print("   помилки JavaScript:", t.errs[:3])
                 t.close()
         b.close()
-    print(f"\nСценаріїв: {len(SCEN)}, не пройшли: {bad}")
+    print(f"\nСценаріїв: {len(run)}, не пройшли: {bad}")
     sys.exit(1 if bad else 0)

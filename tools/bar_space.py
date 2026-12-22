@@ -10,10 +10,12 @@ OLD = re.compile(r'<style id="ihSp">.*?</style><script id="ihSpJ">.*?</script>')
 JS = '<script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script>'
 APP = '<style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style>' + JS  # вкладки: ті самі правила, що в #ubCss (site/app.js)
 NAV = '<style id="ihSp">@media screen{html.ub-w body{border-top:51px solid transparent}}@media screen and (max-width:560px){html.ub-w body{border-top:50px solid transparent}}</style>' + JS
+# теки, які зараз ведуть інші чати (22.12.2026): не змінюємо, щоб гілки зливалися без конфліктів. Після спільного викладення прибрати
+CHUZHI = ("skrynia/", "progres/", "galereia/", "barvynka/", "prostir-3d/", "rozmalovky/")
 n = 0
 for f in subprocess.run(["git", "ls-files", "*.html"], cwd=R, capture_output=True, text=True).stdout.split():
     p = R / f
-    if f.startswith("tools/") or not p.is_file():
+    if f.startswith(("tools/",) + CHUZHI) or not p.is_file():
         continue
     t = p.read_text(encoding="utf-8")
     snip = ""

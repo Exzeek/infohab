@@ -71,7 +71,7 @@ async function buildObj(o){const im=await imgOf(o.img),S=Math.max(im.naturalWidt
 let needCore=null;function core(){return window.BVCore?Promise.resolve():needCore||(needCore=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/barvynka/core.js";s.onload=ok;s.onerror=no;document.head.append(s)}))}
 async function syncObjs(){const ids=new Set((D.objs||[]).map(o=>o.id));
  for(const [id,m] of OM)if(!ids.has(id)){scene.remove(m.g);m.geo.dispose();m.tex.dispose();m.mat.dispose();OM.delete(id)}
- for(const o of D.objs||[]){if(OM.has(o.id)||o._busy)continue;o._busy=1;try{await core();const m=await buildObj(o);if(m&&(D.objs||[]).includes(o)&&!OM.has(o.id)){OM.set(o.id,m);scene.add(m.g);place(o.id)}else if(!m){KIT.toast("Не вийшло зробити «"+o.name+"» об'ємним — спробуй картинку з чіткими краями")}}catch(e){KIT.toast("Не вийшло відкрити картинку зі скрині")}delete o._busy}
+ for(const o of D.objs||[]){if(OM.has(o.id)||o._busy)continue;o._busy=1;try{await core();const m=await buildObj(o);if(m&&(D.objs||[]).includes(o)&&!OM.has(o.id)){OM.set(o.id,m);scene.add(m.g);place(o.id)}else if(!m){KIT.toast("Не вийшло зробити «"+o.name+"» об'ємним — спробуй картинку з чіткими краями")}}catch(e){KIT.toast("Не вийшло відкрити картинку з рюкзака")}delete o._busy}
  drawObar()}
 /* ↶ ↷ для сцени */
 const stOf=()=>({sub:{...D.sub},objs:(D.objs||[]).map(o=>({...o})),sel:selId});
@@ -93,7 +93,7 @@ $("#oFlip").onclick=()=>{const t=tgt();push();t.flip=!t.flip;place(selId);drawOb
 $("#oCopy").onclick=()=>{const t=tgt();if(selId==="subj"||!t)return;if(D.objs.length>=MAXO){KIT.toast("У кадрі вже "+MAXO+" своїх героїв");return}push();const c={...t,id:D.nid++,x:clamp(t.x+.7,-3.5,3.5),z:clamp(t.z+.3,-3,2.5)};delete c._busy;D.objs.push(c);selId=c.id;syncObjs();save()};
 $("#oDel").onclick=()=>{if(selId==="subj")return;push();D.objs=D.objs.filter(o=>o.id!==selId);selId="subj";syncObjs();save()};
 $("#oUndo").onclick=undo;$("#oRedo").onclick=redo;
-/* зі скрині */
+/* з рюкзака */
 function needSkr(){return window.SKR?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="/site/skrynia.js";s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function recUrl(r,max,type){const u=URL.createObjectURL(r.blob);try{const im=await imgOf(u),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas"),x=c.getContext("2d");
  if(type==="png"){const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/png")}
@@ -106,8 +106,8 @@ function setBack(){if(backM){scene.remove(backM);backM.geometry.dispose();backM.
   const a=im.naturalWidth/im.naturalHeight||16/9,h=14,w=Math.max(26,h*a);backM=new THREE.Mesh(new THREE.PlaneGeometry(w,w/a),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));backM.position.set(0,w/a/2-.02,-5);scene.add(backM);drawObar()},()=>{});drawObar()}
 async function takeBg(r){touch();D.back={name:(r.name||"Мій фон").slice(0,20),skr:r.id,img:await recUrl(r,1280)};L.back=1;setBack();save();chk();KIT.toast("🖼️ Фон «"+D.back.name+"» у студії")}
 function takeRec(r){if(!r)return;(r.kind==="bg"||r.kind==="poster"?takeBg:addObj)(r)}
-$("#oAdd").onclick=()=>needSkr().then(()=>SKR.pick({kinds:["hero","item"],title:"🎒 Герой або предмет у студію"})).then(r=>r&&addObj(r),()=>KIT.toast("Скриня не відкрилась — онови сторінку"));
-$("#oBg").onclick=()=>needSkr().then(()=>SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон у студію"})).then(r=>r&&takeBg(r),()=>KIT.toast("Скриня не відкрилась — онови сторінку"));
+$("#oAdd").onclick=()=>needSkr().then(()=>SKR.pick({kinds:["hero","item"],title:"🎒 Герой або предмет у студію"})).then(r=>r&&addObj(r),()=>KIT.toast("Рюкзак не відкрився — онови сторінку"));
+$("#oBg").onclick=()=>needSkr().then(()=>SKR.pick({kinds:["bg","poster"],title:"🎒 Свій фон у студію"})).then(r=>r&&takeBg(r),()=>KIT.toast("Рюкзак не відкрився — онови сторінку"));
 $("#oBgX").onclick=()=>{D.back=null;setBack();save()};
 /* пальцем по кадру: герой — тягнемо по підлозі, порожнє місце — камера, два пальці — зум */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),flr=new THREE.Plane(new THREE.Vector3(0,1,0),0),hp=new THREE.Vector3(),pts=new Map();let go=null;
@@ -214,7 +214,7 @@ addEventListener("pointerup",()=>paint=false);
 $("#aClr").onclick=()=>{const n=D.artN;aPush();Object.keys(D.art).forEach(k=>{if(k.startsWith(n+":"))delete D.art[k]});drawArt();save()};
 $("#aFill").onclick=()=>{fillM=!fillM;$("#aFillV").textContent=fillM?"так":"ні";$("#aFill").setAttribute("aria-pressed",fillM)};
 $("#aDl").onclick=()=>{const n=D.artN,k=Math.floor(512/n),c=document.createElement("canvas");c.width=c.height=n*k;const x=c.getContext("2d");for(let i=0;i<n*n;i++){x.fillStyle=D.art[n+":"+i]||"#ffffff";x.fillRect((i%n)*k,(i/n|0)*k,k,k)}const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`піксель-арт_${n}x${n}.png`;a.click();L.artDl=1;save();chk()};
-/* ↶ ↷, дзеркальне малювання, зсув і «У скриню» для піксель-арту */
+/* ↶ ↷, дзеркальне малювання, зсув і «У рюкзак» для піксель-арту */
 let AH=[],AJ=[],symM=false;
 const artOf=()=>({...D.art});
 function aPush(){AH.push(artOf());if(AH.length>60)AH.shift();AJ=[];aUI()}
@@ -228,7 +228,7 @@ $$("[data-sh]").forEach(b=>b.onclick=()=>{const[dx,dy]=b.dataset.sh.split(",").m
  Object.keys(D.art).forEach(key=>{if(!key.startsWith(k)){nw[key]=D.art[key];return}const i=+key.slice(k.length),x=(i%n+dx+n)%n,y=((i/n|0)+dy+n)%n;nw[k+(y*n+x)]=D.art[key]});D.art=nw;drawArt();save()});
 function artCanvas(px,clear){const n=D.artN,k=Math.floor(px/n),c=document.createElement("canvas");c.width=c.height=n*k;const x=c.getContext("2d");for(let i=0;i<n*n;i++){const v=D.art[n+":"+i]||"#ffffff";if(clear&&v==="#ffffff")continue;x.fillStyle=v;x.fillRect((i%n)*k,(i/n|0)*k,k,k)}return c}
 $("#aSkr").onclick=()=>{const n=D.artN,cells=Object.keys(D.art).filter(k=>k.startsWith(n+":")&&D.art[k]!=="#ffffff").length;if(cells<4){KIT.toast("Спершу намалюй щось ✏️");return}
- needSkr().then(()=>SKR.putDialog({img:artCanvas(512,true),from:"fotolab",kinds:["item","hero","poster"],name:"Піксель-арт"})).then(id=>{if(id){L.artSkr=1;save();KIT.toast("🎒 Піксель-арт у скрині. Його можна поставити в студію як героя")}},()=>KIT.toast("Скриня не відкрилась — онови сторінку"))};
+ needSkr().then(()=>SKR.putDialog({img:artCanvas(512,true),from:"fotolab",kinds:["item","hero","poster"],name:"Піксель-арт"})).then(id=>{if(id){L.artSkr=1;save();KIT.toast("🎒 Піксель-арт у рюкзаку. Його можна поставити в студію як героя")}},()=>KIT.toast("Рюкзак не відкрився — онови сторінку"))};
 function drawPal(){$("#apal").innerHTML=PAL.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="колір ${c}"></button>`).join("");$$("#apal [data-c]").forEach(b=>b.onclick=()=>{const h=b.dataset.c;setCol([1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))})}
 function drawRef(){$("#refBox").innerHTML=SET&&SET.heart?`<p class="note" style="margin:0 0 4px">Зразок для 8×8:</p><div class="ref" style="grid-template-columns:repeat(8,1fr)">${HEART.join("").split("").map(v=>`<div style="background:${v==="1"?"#e03131":"#fff"}"></div>`).join("")}</div>`:""}
 

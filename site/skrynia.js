@@ -19,8 +19,8 @@
 var DB="urokinfo-skrynia",ST="items";
 var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁",n:"Предмет",many:"Предмети"},bg:{e:"🖼️",n:"Фон",many:"Фони"},frames:{e:"🎞️",n:"Кадри",many:"Кадри"},poster:{e:"🪧",n:"Постер",many:"Постери"},sound:{e:"🎵",n:"Звук",many:"Звуки",file:1},doc:{e:"📄",n:"Документ",many:"Документи",file:1},game:{e:"🎮",n:"Гра",many:"Ігри",file:1},film:{e:"🎬",n:"Мультик",many:"Мультики",file:1}};
 /* звідки відкривати файл з рюкзака: середовище → адреса (#skr=id відкриває запис) */
-var OPEN={vitryna:"/skrynia/vitryna/",dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
-var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Збережи документ, презентацію чи таблицю: кнопка 🎒 угорі → «Покласти в рюкзак».",game:"У ГраМайстерні натисни «🎒 Гру в рюкзак».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в рюкзак цей мультик»."};
+var OPEN={kodstudiia:"/seredovyshcha/kodstudiia/",vitryna:"/skrynia/vitryna/",dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
+var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Документи, презентації, таблиці й код потрапляють сюди самі, щойно ти попрацюєш у середовищі.",game:"У ГраМайстерні натисни «🎒 Гру в рюкзак».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в рюкзак цей мультик»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
 var ENVN={vitryna:"Вітрина проєкту",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Мій рюкзак",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
@@ -68,7 +68,7 @@ function strip(r){var o={};for(var k in r)if(k!=="blob"&&k!=="base"&&k!=="layers
 function b2u(b){return new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)})}
 var SKR={KINDS:KINDS,ENVN:ENVN,
  ok:function(){return db().then(function(){return true},function(){return false})},
- put:function(o){var kind=KINDS[o.kind]?o.kind:"hero",LY=kind==="bg"&&o.base&&Array.isArray(o.layers)&&o.layers.length?o.layers.slice(-12):null;return(KINDS[kind].file?prepFile(o,kind):prepare(o.img,kind,o.clean,o.n)).then(function(p){return LY?prepare(o.base,"bg").then(function(q){return b2u(q.blob)}).then(function(u){p.base=u;return p},function(){return p}):p}).then(function(p){persist();
+ put:function(o){if(SKR.resetting)return Promise.reject(new Error("reset"));var kind=KINDS[o.kind]?o.kind:"hero",LY=kind==="bg"&&o.base&&Array.isArray(o.layers)&&o.layers.length?o.layers.slice(-12):null;return(KINDS[kind].file?prepFile(o,kind):prepare(o.img,kind,o.clean,o.n)).then(function(p){return LY?prepare(o.base,"bg").then(function(q){return b2u(q.blob)}).then(function(u){p.base=u;return p},function(){return p}):p}).then(function(p){persist();
   var r={id:uid(),kind:kind,name:String(o.name||KINDS[kind].n).trim().slice(0,40)||KINDS[kind].n,from:o.from||"",origin:o.origin||"own",blob:p.blob,thumb:p.thumb,w:p.w,h:p.h,size:p.blob.size,t:o.t||Date.now()};if(p.n)r.n=p.n;if(KINDS[kind].file){r.ext=p.ext;r.mime=p.mime;r.open=p.open}if(LY&&p.base){r.base=p.base;r.layers=LY}if(o.trophy){r.trophy=String(o.trophy).slice(0,20);r.origin="reward"}
   return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}try{bc()&&bc().postMessage({id:r.id,kind:r.kind,name:r.name,from:r.from,t:r.t})}catch(e){}return r.id})})},
  list:function(f){f=f||{};return tx("readonly",function(s){return s.getAll()}).then(function(a){a=(a||[]).map(strip);if(f.kind)a=a.filter(function(r){return(Array.isArray(f.kind)?f.kind:[f.kind]).indexOf(r.kind)>=0});return a.sort(function(x,y){return y.t-x.t})})},
@@ -197,7 +197,7 @@ SKR.putFileDialog=function(o){o=o||{};var kind=KINDS[o.kind]&&KINDS[o.kind].file
   '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію 3D":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом з рюкзаком.</p>',
   {open:function(d,close){var nm=d.querySelector("#skrN");d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;
     SKR.put({kind:kind,file:o.file,name:nm.value,from:o.from,ext:o.ext,thumb:o.thumb,open:o.open}).then(function(id){toast("🎒 «"+(nm.value||KINDS[kind].n)+"» тепер у рюкзаку!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="big"?"Файл завеликий для рюкзака (понад 12 МБ)":e&&e.message==="empty"?"Тут поки нічого зберігати 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни рюкзак або збережи файл.")})}},close:res})})};
-/* ---------- 🎒 меню скрині в будь-якому середовищі (кнопка в шапці kit.js) ----------
+/* ---------- 🎒 меню рюкзака в будь-якому середовищі (кнопка в шапці kit.js) ----------
    SKR.menu({env, title, put:()=>canvas|null, putKinds, take:{kinds,title,fn(record)}}) */
 function nw(n){var a=n%10,b=n%100;return a===1&&b!==11?"робота":a>=2&&a<=4&&(b<12||b>14)?"роботи":"робіт"}
 function mb(b){return b<1048576?Math.max(1,Math.round(b/1024))+" КБ":(b/1048576).toFixed(1).replace(".",",")+" МБ"}
@@ -207,7 +207,7 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
   (o.take?'<button class="skr-b go" data-m="take">📥 '+esc(o.take.label||"Взяти з рюкзака")+'</button>':"")+
   (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в рюкзак те, що на екрані</button>':"")+(o.putFile?'<button class="skr-b'+(o.take||o.put?"":" go")+'" data-m="putf">🎒 Покласти в рюкзак '+esc(o.putFileLabel||"цю роботу")+'</button>':"")+
   '<button class="skr-b" data-m="save">💾 Зберегти рюкзак на пристрій</button><button class="skr-b" data-m="load">📂 Відновити рюкзак з файлу</button>'+
-  '<a class="skr-b" data-m="all" href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener" style="text-decoration:none">🗂 Відкрити весь рюкзак</a><a class="skr-b" href="'+SKR.href("/skrynia/#progres")+'" target="_blank" rel="noopener" style="text-decoration:none">⭐ Мій прогрес і трофеї</a></div>'+
+  '<a class="skr-b" data-m="all" href="'+SKR.href("/skrynia/")+'" target="_blank" rel="noopener" style="text-decoration:none">🗂 Відкрити весь рюкзак</a><a class="skr-b" href="'+SKR.href("/skrynia/#progres")+'" target="_blank" rel="noopener" style="text-decoration:none">⭐ Мій прогрес і трофеї</a><button class="skr-b" data-m="np">🧑‍🎓 Новий учень</button></div>'+
   '<input type="file" id="skrF" accept=".zip,application/zip,.txt,text/plain" hidden><p class="skr-note">Рюкзак спільний для всіх середовищ сайту: герої, фони, предмети, постери, звуки, документи, таблиці, презентації, ігри, трофеї й твій прогрес. Документи, презентації й таблиці потрапляють сюди самі. Без акаунта й без інтернету, нічого нікуди не надсилається.</p>',
  {open:function(d,close){var st=d.querySelector("#skrSt");
   function stat(){SKR.usage().then(function(u){var sv=SKR.saved(),days=sv?Math.floor((Date.now()-sv.t)/864e5):-1;
@@ -220,6 +220,7 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
    if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
    if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в рюкзак 🙂");return}f.from=f.from||env;SKR.putFileDialog(f)},function(){toast("Не вдалося підготувати файл")});return}
    if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Рюкзак порожній — нема що зберігати":SKR.lastHow==="share"?"💾 Рюкзак збережено":"💾 Файл рюкзака завантажено. Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
+   if(m==="np"){close("np");SKR.newPupil();return}
    if(m==="load"){d.querySelector("#skrF").click()}}});
   d.querySelector("#skrF").onchange=function(){var f=this.files[0];this.value="";if(!f)return;SKR.importAny(f).then(function(r){toast(SKR.importMsg(r));stat()},function(){toast("Це не файл рюкзака urokinfo (потрібен .zip рюкзака або .txt з кодом прогресу)")})}},close:res})})};
 /* ---------- позначка «Зроблено на urokinfo.com.ua» ---------- */
@@ -259,15 +260,38 @@ SKR.progApply=function(o){return needXP().then(function(){var n=0,xp=0;if(!o||ty
   if(k==="ih-xp"){try{xp=window.XP&&XP.merge?XP.merge(JSON.parse(v))||0:0}catch(e){}return}
   if(k==="trofei"){try{var a=JSON.parse(v)||{},b=JSON.parse(localStorage.getItem("trofei")||"{}")||{};Object.keys(a).forEach(function(t){if(!b[t]){b[t]=a[t];n++}});localStorage.setItem("trofei",JSON.stringify(b))}catch(e){}return}
   var cur=localStorage.getItem(k);if(cur==null||doneN(v)>doneN(cur)){try{localStorage.setItem(k,v);n++}catch(e){}}});return{n:n,xp:xp}})};
+SKR.progCodeMake=function(){var b=new TextEncoder().encode(JSON.stringify(SKR.progMake())),s="";b.forEach(function(c){s+=String.fromCharCode(c)});return"IHP1."+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 SKR.progCode=function(code){code=String(code||"").replace(/\s+/g,"");if(!/^IHP1\.[A-Za-z0-9_-]+$/.test(code))return null;try{var s=atob(code.slice(5).replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,function(c){return c.charCodeAt(0)})))}catch(e){return null}};
 /* будь-який файл рюкзака: .zip (роботи + прогрес) або старий .txt з кодом прогресу → {n робіт, p наборів, xp} */
 SKR.importAny=function(f){return f.slice(0,5).text().then(function(h){if(h==="IHP1."||/\.txt$/i.test(f.name||""))return f.text().then(function(t){var o=SKR.progCode(t);if(!o)throw new Error("not-skrynia");return SKR.progApply(o).then(function(r){return{n:0,p:r.n,xp:r.xp}})});
  return SKR.importZip(f).then(function(n){var r=SKR._lastProg||{n:0,xp:0};return{n:n,p:r.n,xp:r.xp}})})};
 SKR.importMsg=function(r){var a=[];if(r.n)a.push(r.n+" "+nw(r.n));if(r.xp)a.push("+"+r.xp+" XP");if(r.p)a.push("прогрес (наборів і трофеїв: "+r.p+")");return a.length?"📂 Повернуто в рюкзак: "+a.join(", "):"Усе з цього файлу вже є в рюкзаку"};
-/* 📄 автозбереження файлу середовища (документ, презентація, таблиця): один запис на середовище, оновлюється сам */
-SKR.putAuto=function(o){var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc";return prepFile(o,kind).then(function(p){var r={id:"auto-"+String(o.from||"x").replace(/[^a-z0-9]/g,""),kind:kind,name:String(o.name||KINDS[kind].n).slice(0,40),from:o.from||"",origin:"own",auto:1,blob:p.blob,thumb:p.thumb,w:0,h:0,size:p.blob.size,t:Date.now(),ext:p.ext,mime:p.mime,open:p.open};
- return SKR.get(r.id).then(function(old){if(old){r.used=old.used;r.fav=old.fav}return tx("readwrite",function(s){return s.put(r)})}).then(function(){return r.id})})};
-/* ---------- файл скрині: ZIP із картинками + skrynia.json ---------- */
+/* 📄 автозбереження файлів середовищ: кожен файл (за назвою) — свій запис у рюкзаку; той самий файл оновлюється, якщо змінився вміст */
+function hs(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
+function digest(b){return b.arrayBuffer().then(function(a){if(window.crypto&&crypto.subtle)return crypto.subtle.digest("SHA-1",a).then(function(d){return Array.from(new Uint8Array(d)).map(function(x){return(x<16?"0":"")+x.toString(16)}).join("")});var u=new Uint8Array(a),h=5381;for(var i=0;i<u.length;i++)h=((h<<5)+h+u[i])|0;return String(h>>>0)})}
+SKR.putAuto=function(o){if(SKR.resetting)return Promise.resolve(null);var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc",env=String(o.from||"x").replace(/[^a-z0-9]/g,""),name=String(o.name||KINDS[kind].n).slice(0,40),id="auto-"+env+"-"+hs(name.toLowerCase()+"|"+(o.ext||""));
+ if(!(o.file instanceof Blob)||!o.file.size)return Promise.resolve(null);
+ return Promise.all([digest(o.file),SKR.get(id).catch(function(){return null})]).then(function(a){var sum=a[0],old=a[1];if(old&&old.sum===sum)return id;
+  return prepFile(o,kind).then(function(p){var r={id:id,kind:kind,name:name,from:o.from||"",origin:"own",auto:1,sum:sum,blob:p.blob,thumb:p.thumb,w:0,h:0,size:p.blob.size,t:Date.now(),ext:p.ext,mime:p.mime,open:p.open};if(old){r.used=old.used;r.fav=old.fav}
+   return tx("readwrite",function(s){return s.put(r)}).then(function(){try{dispatchEvent(new CustomEvent("skrynia",{detail:strip(r)}))}catch(e){}return id})})})};
+/* середовище без kit.js (ГраМайстерня): SKR.autoWatch(fn → {kind,file,name,ext,thumb,from,open}) — зберігає, коли учень зупинився на 20 с або пішов з вкладки */
+SKR.autoWatch=function(fn){var last=Date.now(),dirty=0,busy=0;function go(){if(!dirty||busy)return;busy=1;dirty=0;Promise.resolve().then(fn).then(function(f){return f&&SKR.putAuto(f)}).catch(function(){}).then(function(){busy=0})}
+ ["keydown","pointerup","input","change"].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now();dirty=1},true)});setInterval(function(){if(Date.now()-last>20000)go()},10000);document.addEventListener("visibilitychange",function(){if(document.hidden)go()})};
+/* 🧑‍🎓 «Новий учень» на спільному комп'ютері: зберегти рюкзак файлом, потім очистити роботи, прогрес, ім'я, історію й чернетки.
+   Налаштування пристрою (тема, звук, 3D, Пульт учителя) лишаються. Інші відкриті вкладки сайту перезавантажуються, щоб не повернути старе. */
+/* після очищення ця сторінка вже нічого не записує, поки не перезавантажиться */
+function freeze(){try{Storage.prototype.setItem=function(){}}catch(e){}}
+var KEEP=/(^|-)(theme|sound|mute|3d)$|^pult-|^off-saved$|^infohab-theme$|^ih-reset$/;
+SKR.resetting=0;
+function wipe(){SKR.resetting=1;var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!KEEP.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});sessionStorage.clear();localStorage.setItem("ih-reset",String(Date.now()))}catch(e){}freeze();
+ try{bc()&&bc().postMessage({reset:Date.now()})}catch(e){}
+ var gone=function(n){return new Promise(function(res){try{var r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=r.onblocked=function(){res()}}catch(e){res()}setTimeout(res,3000)})};
+ return tx("readwrite",function(s){return s.clear()}).catch(function(){}).then(function(){return Promise.all(["barvynka","urokinfo-prostir"].map(gone))}).then(function(){return ks.length})}
+SKR.newPupil=function(){return new Promise(function(res){dlg("🧑‍🎓 Новий учень",'<p class="skr-note" style="font-size:16px;color:inherit"><b>Для спільного комп\'ютера.</b> Спершу рюкзак збережеться файлом на пристрій (роботи, документи, XP, значки, трофеї). Потім цей браузер очиститься, щоб наступний учень почав з порожнього рюкзака.</p><p class="skr-warn">⚠️ Очищення не можна скасувати. Відновити роботи можна лише з файлу, тому перевір, що він збережеться.</p><div class="skr-row"><button class="skr-b go" id="skrNP">💾 Зберегти файл і очистити</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note" id="skrNPm" role="status"></p>',
+ {open:function(d,close){var b=d.querySelector("#skrNP"),m=d.querySelector("#skrNPm");b.onclick=function(){b.disabled=true;m.textContent="Готую файл рюкзака…";
+   SKR.exportZip().then(function(n){m.textContent=n?"💾 Файл збережено. Очищаю…":"Рюкзак порожній. Очищаю…";return wipe()}).then(function(){m.textContent="✅ Готово! Відкриваю порожній рюкзак…";setTimeout(function(){close(true);location.reload()},1200)},
+    function(e){b.disabled=false;m.textContent=e&&e.name==="AbortError"?"Файл не збережено, тому нічого не очищено.":"Не вдалося зберегти файл, тому нічого не очищено."})}},close:res})})};
+/* ---------- файл рюкзака: ZIP із картинками + skrynia.json ---------- */
 function needZip(){return window.OZIP?Promise.resolve(window.OZIP):new Promise(function(res,rej){var s=document.createElement("script");s.src="/seredovyshcha/zip.js";s.onload=function(){res(window.OZIP)};s.onerror=rej;document.head.appendChild(s)})}
 SKR.exportZip=function(){return Promise.all([needZip(),tx("readonly",function(s){return s.getAll()})]).then(function(a){var Z=a[0],all=a[1]||[],PG=SKR.progMake();if(!all.length&&!Object.keys(PG).length)return 0;
  return Promise.all(all.map(function(r){return r.blob.arrayBuffer().then(function(b){return{r:r,b:new Uint8Array(b)}})})).then(function(F){
@@ -350,6 +374,9 @@ SKR.stepRec=function(s,a){var P={};try{P=JSON.parse(localStorage.getItem("proj-p
  return a.filter(function(r){return r.id===P[s.k]&&ok(r)})[0]||a.filter(ok)[0]||null};
 /* середовище відкрило сторінку з #skr=id: віддаємо запис (для «Відкрити» на сторінці «Мій рюкзак») */
 SKR.fromHash=function(){var m=location.hash.match(/[#&]skr=([a-z0-9]+)/);if(!m)return Promise.resolve(null);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return SKR.get(m[1]).then(function(r){return r||null},function(){return null})};
+/* інша вкладка натиснула «Новий учень»: не зберігати старе й перезавантажитись */
+(function(){var on=function(){if(SKR.resetting)return;SKR.resetting=1;freeze();toast("🧑‍🎓 Новий учень: сторінка оновлюється");setTimeout(function(){location.reload()},400)};
+ var c=bc();if(c)c.addEventListener("message",function(e){if(e.data&&e.data.reset)on()});addEventListener("storage",function(e){if(e.key==="ih-reset"&&e.newValue)on()})})();
 window.SKR=SKR;
 (window.SKRQ||[]).forEach(function(f){try{f(SKR)}catch(e){}});window.SKRQ={push:function(f){try{f(SKR)}catch(e){}}};
 })();

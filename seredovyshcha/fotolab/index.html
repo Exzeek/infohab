@@ -60,7 +60,7 @@ body{font-size:16px}[hidden]{display:none!important}
   <div><div class="screen"><canvas id="out" width="1280" height="720" aria-label="Видошукач фотокамери: тягни героя пальцем, тягни порожнє місце, щоб обійти камерою"></canvas></div>
    <div class="obar" id="obar"><h3>🧸 Хто в кадрі</h3>
     <div class="chips" id="olist" aria-label="Обери, кого рухати"></div>
-    <div class="row"><button class="tb" id="oAdd">🎒 Свій герой зі скрині</button><button class="tb" id="oBg">🖼️ Фон зі скрині</button><button class="tb" id="oBgX" hidden>✖ Без свого фону</button></div>
+    <div class="row"><button class="tb" id="oAdd">🎒 Свій герой з рюкзака</button><button class="tb" id="oBg">🖼️ Фон з рюкзака</button><button class="tb" id="oBgX" hidden>✖ Без свого фону</button></div>
     <div class="ctl"><span>↔ Поворот</span><input type="range" id="oRy" min="-180" max="180" step="1" aria-label="Повернути вліво чи вправо"><b id="oRyV"></b></div>
     <div class="ctl"><span>↕ Нахил</span><input type="range" id="oRx" min="-180" max="180" step="1" aria-label="Нахилити вперед чи назад"><b id="oRxV"></b></div>
     <div class="ctl"><span>📏 Розмір</span><input type="range" id="oS" min="0.4" max="2.2" step="0.05" aria-label="Розмір"><b id="oSV"></b></div>
@@ -97,7 +97,7 @@ body{font-size:16px}[hidden]{display:none!important}
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="artT">✏️ Піксель-арт</h3><div class="chips" id="asz"></div></div>
    <div class="art" id="art"></div>
    <div class="row" style="margin-top:8px"><button class="tb" id="aClr">🗑 Очистити</button><button class="tb" id="aFill">🪣 Заливка: <span id="aFillV">ні</span></button><button class="tb" id="aDl">⬇ Зберегти</button></div>
-   <div class="row" style="margin-top:6px"><button class="tb ic1" id="aUndo" aria-label="Назад">↶</button><button class="tb ic1" id="aRedo" aria-label="Вперед">↷</button><button class="tb" id="aSym" aria-pressed="false">🪞 Дзеркально: <span id="aSymV">ні</span></button><button class="tb" id="aSkr">🎒 У скриню</button></div>
+   <div class="row" style="margin-top:6px"><button class="tb ic1" id="aUndo" aria-label="Назад">↶</button><button class="tb ic1" id="aRedo" aria-label="Вперед">↷</button><button class="tb" id="aSym" aria-pressed="false">🪞 Дзеркально: <span id="aSymV">ні</span></button><button class="tb" id="aSkr">🎒 У рюкзак</button></div>
    <div class="row" style="margin-top:6px"><span class="note">Посунути малюнок:</span><button class="tb ic1" data-sh="-1,0" aria-label="Вліво">⬅</button><button class="tb ic1" data-sh="1,0" aria-label="Вправо">➡</button><button class="tb ic1" data-sh="0,-1" aria-label="Вгору">⬆</button><button class="tb ic1" data-sh="0,1" aria-label="Вниз">⬇</button></div></div>
   <div class="panel"><h3>🎨 Колір пензлика</h3><div class="row" id="apal"></div>
    <div class="ctl"><span style="color:#e03131">R червоний</span><input type="range" id="cR" min="0" max="255"><b id="cRV"></b></div>

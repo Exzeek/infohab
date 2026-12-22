@@ -49,6 +49,8 @@ python3 /home/claude/infohab/tools/og_pages.py
 python3 /home/claude/infohab/tools/sitemap_lastmod.py
 # останнім: canonical на саму сторінку + опис для пошуку там, де їх немає (Search Console, 3.12.2026)
 python3 /home/claude/infohab/tools/seo_canon.py
+# «чому», підказки після помилки, «Що ми вивчили» (ігрова біблія, правила 1, 3, 9)
+python3 /home/claude/infohab/tools/zmist_apply.py
 # сигналізація поломок: буфер ранніх помилок у <head> (до site/err.js)
 python3 /home/claude/infohab/tools/err_apply.py
 # місце під шапку, щоб сторінка не стрибала, коли шапка з'являється

@@ -158,7 +158,7 @@ norm:{ex:12,mission:10},
 warm:[
  {type:"choice",q:"Що станеться з оригіналом після «Вирізати → Вставити»?",o:["Зникне зі старого місця","Залишиться на старому місці","Видалиться назавжди","Стане ярликом"],a:0,from:"Тема 3"},
  {type:"input",q:"Яка клавіша перейменовує виділений файл?",a:["f2"],from:"Тема 3"},
- {type:"choice",q:"Як називається режим енергозбереження Windows?",o:["Сон","Блокування","Вихід","Пауза"],a:0,from:"Тема 2"}],
+ {type:"choice",q:"Як називається режим енергозбереження Windows?",o:["Сон","Замок","Вихід","Пауза"],a:0,from:"Тема 2"}],
 ex:[
  {type:"choice",lv:1,q:"Для кого корисно змінити основну кнопку миші на праву?",o:["Для людей, які працюють лівою рукою","Для тих, хто працює лише з клавіатурою","Для комп'ютерів без операційної системи","Для тих, хто вимикає монітор на ніч"],a:0,hw:["шульга","домінуюча рука"]},
  {type:"order",lv:1,q:"Як відкрити налаштування миші? Розстав кроки.",items:["Натиснути Пуск","Натиснути Настройки","Обрати Пристрої","Обрати Миша"]},
@@ -288,7 +288,7 @@ root.append(
           el("div",{class:"f"},el("input",{type:"text",id:"jName",placeholder:"Прізвище та ім'я",autocomplete:"off","aria-label":"Прізвище та ім'я"}),el("input",{type:"text",id:"jCls",placeholder:"Клас, 5-А",maxlength:"6",autocomplete:"off","aria-label":"Клас"})),
           el("div",{},el("a",{class:"sendgo",id:"jSend",href:"#",target:"_blank",rel:"noopener"},"Надіслати вчителю")),
           el("div",{class:"muted",id:"jMsg"},"Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен."))),
-      el("div",{class:"card"},
+      el("div",{class:"card",hidden:true},
         el("h2",{},"Рейтинг класу"),
         el("p",{class:"muted",style:"margin:0"},"Введи нікнейм або код від учителя (не прізвище) і збережи свій XP."),
         el("div",{class:"actions"},el("input",{type:"text",id:"nick",maxlength:"16",placeholder:"Напр. Біт_5А",style:"max-width:220px","aria-label":"Нікнейм"}),el("button",{class:"btn",id:"saveRank",type:"button"},"Зберегти"),el("span",{id:"rankMsg",class:"muted"})),
@@ -345,7 +345,7 @@ function buildTask(ex, st, onDone, opts){
     Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
     Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||st.done) return; if(!sel){ fb.className="fb info"; fb.textContent="Спершу обери картку ліворуч."; return; }
       if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.remove("sel"); sel.classList.add("paired"); sel=null; ok++; }
-      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить. Спробуй іншу!"; } });
+      else { hurt(b); hurt(sel); st.tries++; fb.className="fb bad"; fb.textContent="Ця пара не підходить."+(ex.hint?" 👀 "+ex.hint:" Спробуй іншу!"); } });
     body.append(el("div",{class:"match"},Lc,Rc)); get=()=>ok===ex.pairs.length; }
   else if(ex.type==="order"){ let built=[]; const seq=el("div",{class:"seq"}), bank=el("div",{class:"chips"});
     const draw=()=>{ seq.innerHTML=""; bank.innerHTML="";
@@ -360,9 +360,9 @@ function buildTask(ex, st, onDone, opts){
   if(ex.hw){ const box=el("div",{class:"hints"}); const b=el("button",{class:"hintbtn",type:"button"},"💡 Слова-підказки"); b.addEventListener("click",()=>{ b.remove(); ex.hw.forEach(w=>box.append(el("span",{class:"hw"},w))); }); box.append(b); card.append(box); }
   btn.addEventListener("click",()=>{ if(st.done||S.frozen) return; start();
     if(get()){ st.done=true; st.pts=st.tries===0?1:(st.tries===1?0.5:0); const gain=opts.warm?5:(st.tries===0?10:5); S.xp+=gain;
-      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); }
-    else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} fb.className="fb bad"; fb.textContent="Ще не так. Спробуй ще раз!"+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); hurt(card); hud(); skipIf(); } });
-  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. Розбери його з учителем або повернись пізніше."; onDone(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
+      fb.className="fb ok"; fb.textContent=(opts.warm?"Так! ":"Молодець! ")+(opts.warm?"+"+gain+" XP":(st.pts===1?"+1 бал":st.pts?"+0,5 бала":"Тепер правильно (0 балів)"))+(ex.e?" 💡 "+ex.e:""); card.classList.add("done"); btn.disabled=true; floatAt(btn,"+"+gain+" XP"); onDone(); }
+    else { st.tries++; try{if(!opts.warm){const v=card.querySelector("input[type=text],input:not([type]),textarea"),s=card.querySelector('.opt[aria-pressed="true"],.chip[aria-pressed="true"],.opt.sel,.chip.sel');(window.__WR=window.__WR||[]).push({c:"В"+((String(opts.label||"").match(/\d+/)||[""])[0]),a:String(v&&v.value?v.value:(s?s.textContent:"")).replace(/\s+/g," ").trim().slice(0,70)})}}catch(e){} fb.className="fb bad"; fb.textContent="Ще не так."+(ex.hint?" 👀 "+ex.hint:" Спробуй ще раз!")+(st.tries>=2&&ex.hw?" Натисни «💡 Слова-підказки».":""); hurt(card); hud(); skipIf(); } });
+  function skipIf(){ if(st.done||st.tries<2||card.querySelector(".skipb")) return; const sb=el("button",{class:"btn ghost small skipb",type:"button",style:"margin-left:auto"},"⏭ Пропустити (0 балів)"); sb.addEventListener("click",()=>{ if(st.done) return; st.done=true; st.pts=0; st.skip=true; card.classList.add("done"); btn.disabled=true; sb.remove(); fb.className="fb info"; fb.textContent="⏭ Завдання пропущено. "+(ex.e?"💡 "+ex.e:"Розбери його з учителем або повернись пізніше."); onDone(); }); const a=card.querySelector(".actions"); (a||card).append(sb); }
   if(st.done){ btn.disabled=true; fb.className="fb ok"; fb.textContent="Виконано ✓"; }
   card.append(el("div",{class:"actions"},btn),fb); if(!st.done&&st.tries>=2) setTimeout(skipIf,0);
   return card;

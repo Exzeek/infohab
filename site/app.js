@@ -217,3 +217,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* 💻 м'яка підказка «на комп'ютері ще зручніше» на телефоні (сторінки перелічено в pc-tip.js) */
 (function(){try{if(window.__pcTipL)return;window.__pcTipL=1;var s=document.createElement("script");s.src="/site/pc-tip.js";s.defer=true;document.head.appendChild(s)}catch(e){}})();
+
+/* Кінець місії за ігровою біблією (правило 9): «📚 Що ми вивчили» + одне питання на рефлексію. Дані — finale.learned / finale.reflect
+   (tools/zmist_apply.py). Відповідь нікуди не надсилається. */
+window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+ if(F.learned&&F.learned.length){var h=mk("h4","","📚 Що ми вивчили"),u=mk("ul");h.style.cssText="margin:14px 0 4px;font-size:18px";u.style.cssText="margin:0;padding-left:22px;display:grid;gap:4px;font-size:17px;line-height:1.45";F.learned.forEach(function(x){u.append(mk("li","",x))});out.push(h,u)}
+ if(F.reflect){var q=mk("h4","","🤔 "+F.reflect),r=mk("div"),m=mk("p");q.style.cssText="margin:16px 0 6px;font-size:18px";r.style.cssText="display:flex;gap:8px;flex-wrap:wrap";m.setAttribute("aria-live","polite");m.style.cssText="margin:8px 0 0;font-size:16px";
+  [["💬 Розповім сусідові","Чудово: пояснюючи, запам'ятовуєш найкраще."],["🙋 Скажу класу","Підніми руку, коли вчитель запитає."],["🤫 Подумаю сам","Добре. Повернись до цієї думки наступного уроку."]].forEach(function(z){var b=mk("button","btn ghost",z[0]);b.type="button";b.onclick=function(){m.textContent=z[1]};r.append(b)});out.push(q,r,m)}
+ return out};

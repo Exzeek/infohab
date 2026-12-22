@@ -596,6 +596,135 @@ def _(t):
     r = t.page("/skrynia/")
     t.check(r.locator('#mn a[href="/skrynia/proekt/"]').count() == 1, "у меню рюкзака немає «Мій проєкт року»")
 
+# --- Рибалка: гарніша риба, вільний режим, рюкзак, акваріум, «Спробуй ще» ---
+def ryb_open(t, q="?k=3"):
+    pg = t.page("/rybalka/" + q); pg.wait_for_timeout(3000); return pg
+
+def ryb_catch(pg, force=None):
+    if force: pg.evaluate("f=>{window.__ryb.force=f}", force)
+    if pg.evaluate("()=>__ryb.state") in ("idle", "done"): pg.keyboard.press("Space")
+    for _ in range(60):
+        st = pg.evaluate("()=>__ryb.state")
+        if st == "wait":
+            for ch in pg.evaluate("()=>__ryb.bait")[pg.evaluate("()=>0"):]: pg.evaluate("c=>__ryb.onChar(c)", ch)
+        elif st == "reel":
+            t_, p_ = pg.evaluate("()=>[__ryb.text,__ryb.pos]")
+            for ch in t_[p_:]: pg.evaluate("c=>__ryb.onChar(c)", ch)
+        elif st in ("card",): break
+        pg.wait_for_timeout(400)
+    pg.wait_for_timeout(1500)
+
+def ryb_save(pg):
+    return pg.evaluate("()=>JSON.parse(localStorage.getItem('ryb-save')||'{}')")
+
+@scenario("Рибалка на телефоні: на старті лише вибір «Місії» чи «Вільно», під час гри нових кнопок немає, «Вчителю» нічого не закриває, волосінь іде до рота", w=390, h=844, touch=True)
+def _(t):
+    pg = ryb_open(t)
+    t.check(pg.locator(".mode button").count() == 2 and pg.locator(".mode").is_visible(), "на старті немає вибору «Місії» / «Вільно»")
+    t.check(not pg.locator("#cast").is_visible(), "поруч із вибором режиму видно ще й кнопку «Закинути вудку»")
+    t.shot(pg, "rybalka-start")
+    pg.click('.mode [data-m="1"]'); pg.wait_for_timeout(2500)
+    vis = pg.evaluate("()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.className||b.textContent.trim().slice(0,12))")
+    t.check(not any(x in ("cPhoto", "cJunk", "colA") for x in vis) and pg.locator(".mode").is_hidden(), f"під час гри видно зайві кнопки: {vis}")
+    t.shot(pg, "rybalka-gra")
+    ov = pg.evaluate("()=>{const f=document.getElementById('glFab');if(!f||!f.offsetParent)return 0;const a=f.getBoundingClientRect();return ['#msg','#tgt','#hint'].map(s=>document.querySelector(s).getBoundingClientRect()).filter(b=>b.width&&!(b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom)).length}")
+    t.check(ov == 0, "кнопка «Вчителю» закриває підказку чи текст для набору")
+    ryb_catch(pg, "shchuka")
+    gap, sag = pg.evaluate("()=>[__ryb.lineGap,__ryb.sag]")
+    t.check(0 <= gap < .05, f"волосінь не йде до рота риби (відстань {gap:.2f})")
+    t.check(sag < .15, f"волосінь провисає петлею під рибою ({sag:.2f})")
+
+@scenario("Рибалка, вільний режим: без таймера, риба не зривається через повільність, улов не йде в залік і рекорди")
+def _(t):
+    pg = ryb_open(t); pg.click('.mode [data-m="1"]')
+    pg.wait_for_function("()=>__ryb.state==='wait'", timeout=15000)
+    for ch in pg.evaluate("()=>__ryb.bait"): pg.evaluate("c=>__ryb.onChar(c)", ch)
+    pg.wait_for_timeout(1500)
+    t.check(pg.evaluate("()=>__ryb.state") == "reel", "риба не клюнула")
+    t.check(pg.locator("#bar").is_hidden(), "у вільному режимі видно смужку часу")
+    pg.wait_for_timeout(9000)
+    t.check(pg.evaluate("()=>__ryb.state") == "reel", "у вільному режимі риба зірвалася, поки учень думав")
+    ryb_catch(pg)
+    sv = ryb_save(pg); gl = pg.evaluate("()=>window.GL&&GL.calc()")
+    t.check(pg.evaluate("()=>__ryb.state") == "card" and sv.get("total") == 1, "рибу не спіймано")
+    t.check(not (sv.get("best") or {}).get("cpm") and not sv.get("xp"), f"вільний улов змінив рекорд швидкості чи рівень: {sv.get('best')}, xp {sv.get('xp')}")
+    t.check(not gl or gl.get("d", 0) == 0, f"вільний улов пішов у залік учителю: {gl}")
+
+@scenario("Рибалка, місії: улов іде в залік і рекорд, після 10-ї рибки «Спробуй ще» з порадою")
+def _(t):
+    pg = ryb_open(t); pg.click('.mode [data-m="0"]'); pg.wait_for_timeout(500)
+    ryb_catch(pg, "karas")
+    sv = ryb_save(pg); gl = pg.evaluate("()=>GL.calc()")
+    t.check((sv.get("best") or {}).get("cpm", 0) > 0 and gl["d"] == 1, f"улов місії не зараховано: {sv.get('best')}, {gl}")
+    t.check("знаків/хв" in pg.locator("#card").inner_text(), "на картці місії немає швидкості")
+    pg.click("#cNext"); pg.wait_for_timeout(300); pg.evaluate("()=>GL.cnt('fish',8)")
+    ryb_catch(pg, "plitka")
+    txt = pg.locator("#card").inner_text()
+    t.check("Спробуй ще" in txt and pg.locator('#card a[href="/seredovyshcha/klaviatura/"]').count() == 1, f"після 10-ї рибки немає «Спробуй ще» з однією порадою: {txt[:160]}")
+    t.shot(pg, "rybalka-final")
+
+@scenario("Рибалка: знімок улову й мотлох ідуть у рюкзак, риба крутиться пальцем, акваріум показує спійманих і дає фон", w=390, h=844, touch=True)
+def _(t):
+    pg = ryb_open(t); pg.click('.mode [data-m="1"]'); pg.wait_for_timeout(500)
+    ryb_catch(pg, "shchuka")
+    t.check(pg.evaluate("()=>{const c=document.getElementById('gl');return c.offsetHeight>0}"), "немає 3D-полотна")
+    pg.mouse.move(195, 600); pg.mouse.down(); pg.mouse.move(320, 600, steps=6); pg.mouse.up()
+    pg.click("#cPhoto"); pg.wait_for_timeout(2500)
+    t.shot(pg, "rybalka-ryba-telefon")
+    pg.click("#cNext"); pg.wait_for_timeout(300)
+    ryb_catch(pg, "junk")
+    t.check(pg.locator("#cJunk").count() == 1, "на картці мотлоху немає «У рюкзак»")
+    pg.click("#cJunk"); pg.wait_for_timeout(2500)
+    bag = pg.evaluate("()=>SKR.list().then(a=>a.map(r=>[r.kind,r.name,r.from]))")
+    t.check(any(k == "poster" and "Щука" in n and f == "rybalka" for k, n, f in bag), f"знімок щуки не потрапив у рюкзак: {bag}")
+    t.check(any(k == "item" and f == "rybalka" for k, n, f in bag), f"мотлох не потрапив у рюкзак: {bag}")
+    pg.click("#cNext"); pg.wait_for_timeout(300); pg.evaluate("()=>{document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}")
+    pg.click("#col"); pg.wait_for_timeout(300); pg.click("#colA"); pg.wait_for_timeout(2500)
+    t.check(pg.locator(".ov.aq canvas").is_visible(), "акваріум не відкрився")
+    t.shot(pg, "rybalka-akvarium")
+    pg.click("#aqBg"); pg.wait_for_timeout(2500)
+    bag = pg.evaluate("()=>SKR.list().then(a=>a.map(r=>[r.kind,r.name]))")
+    t.check(["bg", "Мій акваріум"] in bag, f"акваріум не ліг у рюкзак фоном: {bag}")
+
+@scenario("Рибалка: старе збереження (улов, рекорди, трофеї) лишається після оновлення гри")
+def _(t):
+    pg = ryb_open(t)
+    pg.evaluate("""()=>{localStorage.setItem('ryb-save',JSON.stringify({caught:{karas:{n:3,best:.7},shchuka:{n:1,best:5.2}},total:4,lost:2,best:{cpm:140},xp:4,junk:{boot:1},trophy:{},bossCD:0}));sessionStorage.setItem('ryb-mode','0')}""")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(3000)
+    t.check(pg.locator("#cnt").inner_text().strip() == "4", "лічильник улову скинувся")
+    pg.click("#col"); pg.wait_for_timeout(300); txt = pg.locator("#colm").inner_text()
+    t.check("Карась" in txt and "Щука" in txt and "140" in txt, f"у садку зникли старі рибини чи рекорд: {txt[:200]}")
+    ryb_catch(pg)
+    t.check(ryb_save(pg).get("total") == 5 and ryb_save(pg)["caught"]["karas"]["n"] >= 3, "новий улов зіпсував старе збереження")
+
+@scenario("Рибалка: швидка літера одразу після приманки чи тексту не ламає гру й не пише учневі зайвої помилки")
+def _(t):
+    pg = ryb_open(t); pg.click('.mode [data-m="0"]')
+    pg.wait_for_function("()=>__ryb.state==='wait'", timeout=15000)
+    for ch in pg.evaluate("()=>__ryb.bait"): pg.evaluate("c=>__ryb.onChar(c)", ch)
+    bad0 = pg.evaluate("()=>(GL.calc().e)")
+    pg.evaluate("()=>{__ryb.onChar('ф');__ryb.onChar('і')}")
+    pg.wait_for_function("()=>__ryb.state==='reel'", timeout=5000)
+    t_ = pg.evaluate("()=>__ryb.text")
+    for ch in t_: pg.evaluate("c=>__ryb.onChar(c)", ch)
+    pg.evaluate("()=>{__ryb.onChar('ф');__ryb.onChar(' ')}")
+    pg.wait_for_timeout(1500)
+    t.check(not t.errs, f"помилка JavaScript після швидкого введення: {t.errs[:2]}")
+    t.check(pg.evaluate("()=>GL.calc().e") == bad0, "зайва літера записалася учневі як помилка")
+    t.check(pg.evaluate("()=>__ryb.state") in ("jump", "card"), "риба не спіймалась після правильного тексту")
+
+@scenario("Мишка й клавіатура: подія без клавіші (автозаповнення Android) і літера після останнього рядка не ламають тренажер")
+def _(t):
+    pg = t.page("/seredovyshcha/myshka-klaviatura/?set=kb1"); pg.wait_for_timeout(800)
+    pg.evaluate("()=>document.dispatchEvent(new Event('keydown'))"); pg.wait_for_timeout(200)
+    t.check(not t.errs, f"подія без клавіші зламала тренажер: {t.errs[:1]}")
+    pg.get_by_role("button", name="Слова").first.click(); pg.wait_for_timeout(500)
+    seq = pg.evaluate("()=>LV.words.seq")
+    for line in seq:
+        pg.keyboard.type(line, delay=5); pg.wait_for_timeout(150)
+    pg.keyboard.type("ааа", delay=20); pg.wait_for_timeout(500)
+    t.check(not t.errs, f"літера після останнього рядка зламала тренажер: {t.errs[:1]}")
+
 if __name__ == "__main__":
     bad = 0
     with sync_playwright() as p:

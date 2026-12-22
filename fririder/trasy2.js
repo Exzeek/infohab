@@ -24,7 +24,7 @@ export function round(p) {
     const bx = ua[0] + ub[0], by = ua[1] + ub[1], bl = Math.hypot(bx, by), d = rr / Math.sin(th / 2), cx = x + bx / bl * d, cy = y + by / bl * d;
     let a0 = Math.atan2(y + ua[1] * t - cy, x + ua[0] * t - cx), a1 = Math.atan2(y + ub[1] * t - cy, x + ub[0] * t - cx), da = a1 - a0;
     while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    const m = Math.max(2, Math.ceil(Math.abs(da) / (9 * D2)));
+    /* −1e-6: кут рівно 90° в усіх браузерах ділиться на однакові відрізки */ const m = Math.max(2, Math.ceil(Math.abs(da) / (9 * D2) - 1e-6));
     for (let k = 0; k <= m; k++) out.push([+(cx + rr * Math.cos(a0 + da * k / m)).toFixed(3), +(cy + rr * Math.sin(a0 + da * k / m)).toFixed(3)]);
   }
   return out.filter((q, i) => { const z = out[(i + 1) % out.length]; return Math.hypot(q[0] - z[0], q[1] - z[1]) > .02 });

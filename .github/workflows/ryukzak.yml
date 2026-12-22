@@ -23,8 +23,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Запустити локальний сервер
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - name: Сценарії учня
-        run: python tools/ryukzak_test.py http://localhost:8765
       - name: Фрірайдер (траси, прапорець, Ловець багів, телефон)
-        if: always()
         run: python tools/fririder_test.py http://localhost:8765
+      - name: Сценарії учня
+        if: always()
+        run: python tools/ryukzak_test.py http://localhost:8765

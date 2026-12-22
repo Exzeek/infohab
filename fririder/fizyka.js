@@ -12,7 +12,10 @@ export const TRICK = { T: .9, LG: 4, KD: 4, VOLT: 1.9, REV: .4, TURN: .28, AF: .
 /* очки за трюки: база × комбо (до ×5, якщо між трюками менш як 4 с) */
 export const TPTS = { flip: 200, wheel: 80, wheel2: 40, fly: 120, clean: 60, loop: 200, ceil: 100 };
 
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/* Браузери рахують sin, cos, atan2 і hypot трохи по-різному (останній розряд), і за кілька секунд їзди це вже інша траєкторія.
+   Тому довжину беремо через sqrt (він усюди однаковий), а кути й контури округлюємо: заїзд однаковий у будь-якому браузері. */
+const hyp = (x, y) => Math.sqrt(x * x + y * y), at2 = (y, x) => Math.round(Math.atan2(y, x) * 1e9) / 1e9, q6 = (v) => Math.round(v * 1e6) / 1e6;
+const dist = (a, b) => hyp(a.x - b.x, a.y - b.y);
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a };
 function closest(px, py, s) {
   const x1 = s[0], y1 = s[1], dx = s[2] - x1, dy = s[3] - y1, l = dx * dx + dy * dy;
@@ -31,6 +34,7 @@ export function coll(B, sink = -1) {
     const N = 48, q = (k) => { const a = -Math.PI / 2 + k / N * 2 * Math.PI; return [l.x + l.R * Math.cos(a), l.y + l.R * Math.sin(a)] };
     for (let k = 0; k < N; k++) segs.push([...q(k), ...q(k + 1), i, k < N / 4 ? 0 : k >= N * 3 / 4 ? 1 : 2]);
   });
+  for (const s of segs) for (let i = 0; i < 4; i++) s[i] = q6(s[i]);
   const cells = new Map(), CS = 4;
   if (B.free) {
     segs.forEach((s) => {
@@ -67,7 +71,7 @@ export function doVolt(S, k) { if (S && !S.over) S.volt += k === "left" ? 1 : -1
 /* Один крок. ev: {crash(text, point), shape(i), fin(), trick(kind, n, pts, combo)} */
 export function step(T, S, keys, bug, ev) {
   const B = T.B, [r, f, h] = S.pts, F = S.F, dir = S.dir, D = dir > 0 ? r : f;
-  const bl = dist(r, f) || 1, ux = (f.x - r.x) / bl, uy = (f.y - r.y) / bl, ang = Math.atan2(uy, ux);
+  const bl = dist(r, f) || 1, ux = (f.x - r.x) / bl, uy = (f.y - r.y) / bl, ang = at2(uy, ux);
   const vAlong = dir * ((r.x - r.px + f.x - f.px) * ux + (r.y - r.py + f.y - f.py) * uy) / 2 / DT;
   if (!keys.brake) S.rev = false;
   if (keys.gas || (keys.brake && bug("brake"))) { const wk = dir < 0 && bug("turn") ? .22 : 1; D.s = dir * Math.min(F.max * (wk < 1 ? .3 : 1), dir * D.s + F.acc * wk * DT) }
@@ -110,7 +114,7 @@ export function step(T, S, keys, bug, ev) {
     tr = collideWheel(T, S, r, F.grip) || tr; tf = collideWheel(T, S, f, F.grip) || tf;
   }
   const wasAir = S.air; S.air = !(tr || tf); S.tr = tr; S.tf = tf; S.gr = tr ? 0 : S.gr + DT; S.gf = tf ? 0 : S.gf + DT; const onR = S.gr < .09, onF = S.gf < .09; // дотик мерехтить, тому пам'ятаємо його 0,09 с
-  if (!S.air) { const w = tr && tf ? null : tr ? r : f; S.slope = w ? Math.atan2(-w.nx, w.ny) : ang }
+  if (!S.air) { const w = tr && tf ? null : tr ? r : f; S.slope = w ? at2(-w.nx, w.ny) : ang }
   tricks(S, wasAir, dir > 0 ? onR : onF, dir > 0 ? onF : onR, om, ang, ev, tr ? r : f);
   for (const s of T.near(h.x, h.y)) { if (s.length > 4 && off(S, s)) continue; const [qx, qy] = closest(h.x, h.y, s); if ((h.x - qx) ** 2 + (h.y - qy) ** 2 < HR * HR) return ev.crash("Вершник торкнувся траси головою.", h) }
   const kill = B.kill != null ? B.kill : B.minY - 5;
@@ -118,8 +122,8 @@ export function step(T, S, keys, bug, ev) {
   if (B.top != null && h.y > B.top) return ev.crash("Ти вилетів за межі траси.", h);
   const ws = bug("wheel") ? -1 : 1; for (const w of [r, f]) w.a -= ws * w.s * DT / WR;
   S.t += DT; if (!(bug("timer") && S.air)) S.shown += DT;
-  if (++S.steps % 8 === 0) S.rec.push(+cx.toFixed(2), +((r.y + f.y) / 2).toFixed(2), +Math.atan2(f.y - r.y, f.x - r.x).toFixed(3));
-  const sh = B.shapes; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { const s = sh[i]; if (S.pts.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; if (B.free) S.cp = { i, dir: S.dir, lay: S.lay, lp: S.lp.slice(), lpR: S.lpR.slice(), ar: S.ar }; ev.shape(i) } }
+  if (++S.steps % 8 === 0) S.rec.push(+cx.toFixed(2), +((r.y + f.y) / 2).toFixed(2), +at2(f.y - r.y, f.x - r.x).toFixed(3));
+  const sh = B.shapes; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { const s = sh[i]; if (S.pts.some((p) => hyp(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; if (B.free) S.cp = { i, dir: S.dir, lay: S.lay, lp: S.lp.slice(), lpR: S.lpR.slice(), ar: S.ar }; ev.shape(i) } }
   if (Math.abs(cx - B.fin.x) < 1.2 && (!B.free || (B.fin.inv ? cy < B.fin.y + .5 && cy > B.fin.y - 5 : cy > B.fin.y - .5 && cy < B.fin.y + 5))) {
     if (S.got.every(Boolean) || bug("gate")) return ev.fin();
     if (!S.warned) { S.warned = true; ev.early() }
@@ -127,7 +131,7 @@ export function step(T, S, keys, bug, ev) {
 }
 function loops(B, S, cx, cy, ev) {
   B.loops.forEach((l, i) => {
-    const d = Math.hypot(cx - l.x, cy - l.y), left = cx < l.x;
+    const d = hyp(cx - l.x, cy - l.y), left = cx < l.x;
     if (d < l.R && cy > l.y) { const k = left ? 1 : 0; if (k !== S.lp[i]) { S.lp[i] = k; S.lpR[i] = true } } // верхню точку пройдено
     else if (d > l.R + 1.4) { if (S.lpR[i] && (S.lp[i] === 1) !== left) trick(S, "loop", 1, ev); S.lpR[i] = false; S.lp[i] = left ? 0 : 1 }
   });
@@ -144,7 +148,7 @@ function tricks(S, wasAir, back, front, om, ang, ev, w) {
   if (wasAir && S.airT > .3) {
     const n = Math.floor((Math.abs(S.spinA) + .5) / (2 * Math.PI)); if (n) trick(S, "flip", n, ev);
     if (S.airT > 1.15) trick(S, "fly", 1, ev);
-    if (S.airT > .75) S.land = { t: 0, ok: Math.abs(wrap(ang - Math.atan2(-w.nx, w.ny))) < .3 };
+    if (S.airT > .75) S.land = { t: 0, ok: Math.abs(wrap(ang - at2(-w.nx, w.ny))) < .3 };
   }
   S.airT = 0; S.spinA = 0;
   if (S.land) { S.land.t += DT; if (S.land.t > .3) { const ok = S.land.ok && back && front; S.land = null; if (ok) trick(S, "clean", 1, ev) } }
@@ -152,7 +156,7 @@ function tricks(S, wasAir, back, front, om, ang, ev, w) {
   if (back && !front) { S.wh += DT; if (S.wh > S.st.wheelT || !S.st.wheelT) S.st.wheelT = S.wh; if (S.wh > 1.2 && !S.whShown) { S.whShown = true; S.whN = 1; trick(S, "wheel", 1, ev) } else if (S.whShown && S.wh > 1.2 + S.whN && S.whN < 8) { S.whN++; trick(S, "wheel2", S.whN, ev) } }
   else if (back && front) { S.wh = 0; S.whShown = false }
 }
-function con(a, b, L) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, k = (d - L) / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k }
+function con(a, b, L) { const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-6, k = (d - L) / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k }
 function collideWheel(T, S, w, grip) {
   let hit = false;
   for (const s of T.near(w.x, w.y)) {
@@ -173,15 +177,15 @@ function collideWheel(T, S, w, grip) {
    Спіймані баги лишаються, час іде далі, +3 с. */
 export function fromFlag(T, S, frame) {
   const c = S.cp, B = T.B; if (!c || !B.rt) return null; const b = B.shapes[c.i], R = []; let j = 0, bd = 1e9;
-  for (let i = 1; i < B.rt.length; i++) { const p = B.rt[i - 1], q = B.rt[i], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n, d = Math.hypot(x - b.x, y - b.y); if (d < bd) { bd = d; j = R.length } R.push([x, y]) } }
+  for (let i = 1; i < B.rt.length; i++) { const p = B.rt[i - 1], q = B.rt[i], n = Math.max(1, Math.round(hyp(q[0] - p[0], q[1] - p[1]) / 1.5)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n, d = hyp(x - b.x, y - b.y); if (d < bd) { bd = d; j = R.length } R.push([x, y]) } }
   const ev = { crash() { n.over = true }, fin() { }, shape() { }, early() { }, trick() { } }, K = { gas: 0, brake: 0, left: 0, right: 0 }; let n = null;
   for (let q = 0; q <= 60; q++) {
     const i = j + (q % 3 === 2 ? 1 : -1) * Math.ceil(q * 2 / 3) * (q ? 1 : 0); if (q < 60 && (i < 0 || i >= R.length)) continue; const [x, y] = q < 60 ? R[i] : [B.start.x, B.start.y + 1]; // останній варіант — старт
     n = newState({ ...B, start: { x, y: y - .5 } }, frame); n.got = S.got.slice(); n.lay = c.lay; n.lp = c.lp.slice(); n.lpR = c.lpR.slice(); let up = 0;
     for (let k = 0; k < 420 && !n.over; k++) { step(T, n, K, () => false, ev); n.pts.forEach((p) => { p.px += (p.x - p.px) * .06; if (p.s) p.s *= .9 }); up = Math.max(up, Math.abs(n.pts[0].x + n.pts[1].x - 2 * x) / 2) }
-    const [w, f] = n.pts, a = Math.atan2(f.y - w.y, f.x - w.x); if (n.over || n.g < 0 || Math.abs(a) > .45 || n.gr > .1 || n.gf > .1 || up > 3 || Math.hypot(w.x - w.px, w.y - w.py) / DT > .8) continue;
+    const [w, f] = n.pts, a = at2(f.y - w.y, f.x - w.x); if (n.over || n.g < 0 || Math.abs(a) > .45 || n.gr > .1 || n.gf > .1 || up > 3 || hyp(w.x - w.px, w.y - w.py) / DT > .8) continue;
     for (const p of n.pts) { p.px = p.x; p.py = p.y; if (p.s != null) p.s = 0 }
-    if (c.dir < 0) { const t = n.L[1]; n.dir = -1; const h = n.pts[2], m = (w.x + f.x) / 2, my = (w.y + f.y) / 2, ux = Math.cos(a), uy = Math.sin(a), d = (h.x - m) * ux + (h.y - my) * uy; h.x -= 2 * d * ux; h.y -= 2 * d * uy; h.px = h.x; h.py = h.y; n.L[1] = n.L[2]; n.L[2] = t }
+    if (c.dir < 0) { const t = n.L[1]; n.dir = -1; const h = n.pts[2], m = (w.x + f.x) / 2, my = (w.y + f.y) / 2, ux = q6(Math.cos(a)), uy = q6(Math.sin(a)), d = (h.x - m) * ux + (h.y - my) * uy; h.x -= 2 * d * ux; h.y -= 2 * d * uy; h.px = h.x; h.py = h.y; n.L[1] = n.L[2]; n.L[2] = t }
     return Object.assign(n, { t: S.t + 3, shown: S.shown + 3, rec: S.rec, steps: S.steps, falls: (S.falls || 0) + 1, cp: c, ar: c.ar, run: false, over: false, volt: 0, airT: 0, spinA: 0, ry: c.dir < 0 ? Math.PI : 0, cam: 4 * c.dir, tp: S.tp >> 1, st: { ...S.st }, lastT: -9 });
   }
   return null;

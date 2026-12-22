@@ -763,6 +763,7 @@ function frame(now) {
   if (camSnap) { gcam.position.copy(v3); camSnap = false }
   else if (bug("cam")) { gcam.position.lerp(v3, Math.min(1, dt * .7)); gcam.position.x += (Math.random() - .5) * .25 }
   else gcam.position.lerp(v3, Math.min(1, dt * 4));
+  { const hh = dz * .384, hw = hh * gcam.aspect * (bug("cam") ? .92 : .6), g = gcam.position; g.x = Math.max(cx - hw, Math.min(cx + hw, g.x)); g.y = Math.max(cy - hh * .3, Math.min(cy + hh * .85, g.y)) } // байк завжди в кадрі, навіть на вузькому екрані
   gcam.lookAt(gcam.position.x - S.cam / 4, gcam.position.y - 3.2, 0);
   { const sy = T.B.free ? cy : 0; sun.position.set(cx - 12, sy + 20, 14); sun.target.position.set(cx, sy, 0) }
   if (S.run && !S.over) hud();

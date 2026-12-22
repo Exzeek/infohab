@@ -1,5 +1,7 @@
 /* Фрірайдер NY — траси, побудова траси з відрізків і банк багів для «Ловця багів». */
 
+import { buildFree } from "./trasy2.js?v=1";
+
 /* Види відрізків. p — параметри: [ключ, підпис, мін, макс, крок, за замовчуванням] */
 export const SEG = {
   flat: { n: "Рівно", e: "➖", p: [["L", "довжина, м", 2, 40, 1, 10]] },
@@ -35,6 +37,7 @@ const PAL = ["#7fd1ff", "#b8a6ff", "#8ef0c8", "#ffb3c7", "#ffd98a"];
 
 /* Будує трасу: { pieces:[{pts,c,seg}], labels, shapes, start, fin, minY, bottom, len } */
 export function build(track) {
+  if (track.free) return buildFree(track);
   let x = 0, y = 0, ci = 0, rampTop = null;
   const tops = [], labels = [], shapes = [], cyc = () => PAL[(ci++) % PAL.length];
   const push = (top, c, seg, extra) => tops.push({ top, c, seg, ...extra });
@@ -162,4 +165,4 @@ export function clampSeg(x) {
   if (x.s) o.s = 1; const r = Math.round(+x.rep || 1); if (r > 1) o.rep = Math.min(10, r);
   return o;
 }
-export function hashTrack(t) { let h = 2166136261; const s = JSON.stringify(t.seg); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
+export function hashTrack(t) { let h = 2166136261; const s = JSON.stringify(t.seg || t.id); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }

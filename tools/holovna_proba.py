@@ -18,7 +18,7 @@ with sync_playwright() as p:
     box=lambda s:g.evaluate(B,s)
     ov=lambda:g.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
     ck("не ширше за екран",ov()<=0,ov())
-    ck("сніг за текстом",g.evaluate("document.getElementById('xmSnow')&&getComputedStyle(document.getElementById('xmSnow')).zIndex")=="-1")
+    ck("сніг за текстом",g.evaluate("(()=>{const s=document.getElementById('xmSnow'),z=getComputedStyle(s).zIndex;return z=='-1'||z=='0'&&document.body.firstElementChild===s&&getComputedStyle(document.querySelector('.wrap')).position=='relative'})()"))
     d=box(".doors")
     if w>=1024 and h>=768 and not t: ck("обидва входи без прокрутки",d["y"]+d["h"]<=h,round(d["y"]+d["h"]))
     n,v,x,c=box("#nov"),box("#nov .nvv"),box("#nov .nvt"),box("#nov .nvc")

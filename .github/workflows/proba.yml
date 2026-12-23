@@ -11,12 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        j: [ipad]
+        j: [pk, pkt, monitor, tel, tel360, plan, plan2, iphone, ipad, ff, umovy, chas]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps ${{ (matrix.j == 'iphone' || matrix.j == 'ipad') && 'webkit' || matrix.j == 'ff' && 'firefox' || 'chromium' }} >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots && python -u tools/fps_proba.py
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots && { r=0; python -u tools/snih_proba.py ${{ matrix.j }} || r=1; python -u tools/holovna_proba.py ${{ matrix.j }} || r=1; [ "${{ matrix.j }}" != ipad ] || python -u tools/fps_proba.py; exit $r; }
       - if: always()
         run: for f in /tmp/shots/*.jpg; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; true

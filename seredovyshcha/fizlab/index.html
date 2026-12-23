@@ -70,12 +70,12 @@ const SETS={
  f1:{name:"Постріл у ціль",cls:5,lvl:1,norm:10,ops:["set","shot"],tgt:"pick",story:"Катапульта на шкільному подвір'ї. Задай кут і силу, запусти програму й влуч у кошики на різній відстані. Журнал підкаже, на скільки метрів недоліт або переліт.",
   prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:10},{op:"shot"}],
   tasks:[{t:"Запусти програму: натисни <b>▶ Запустити</b>.",ok:()=>D.log.shots>=1},
-   {t:"Влучи в <b>близький</b> кошик (14 м).",hint:"Обери кошик над програмою, змінюй силу на 1–2",ok:()=>!!D.log.hit.near},
-   {t:"Влучи в <b>середній</b> кошик (22,5 м).",ok:()=>!!D.log.hit.mid},
-   {t:"Влучи в <b>далекий</b> кошик (32 м).",ok:()=>!!D.log.hit.far},
+   {t:"Влучи в <b>близький</b> кошик (11 м).",hint:"Обери кошик над програмою, змінюй силу на 1–2",ok:()=>!!D.log.hit.near},
+   {t:"Влучи в <b>середній</b> кошик (19,5 м).",ok:()=>!!D.log.hit.mid},
+   {t:"Влучи в <b>далекий</b> кошик (29 м).",ok:()=>!!D.log.hit.far},
    {t:"Влучи в середній кошик під кутом <b>30° або менше</b>.",ok:()=>!!D.log.lowMid},
    {t:"Влучи в далекий кошик під кутом <b>60° або більше</b>: висока дуга.",ok:()=>!!D.log.highFar}]},
- f2:{name:"Повторення: серія пострілів",cls:5,lvl:2,norm:12,ops:["set","chg","shot","rep"],tgt:520,story:"Кошик стоїть на 26 м. Не натискай «постріл» десять разів, а склади коротку програму з повторенням.",
+ f2:{name:"Повторення: серія пострілів",cls:5,lvl:2,norm:12,ops:["set","chg","shot","rep"],tgt:520,story:"Кошик стоїть на 23 м. Не натискай «постріл» десять разів, а склади коротку програму з повторенням.",
   prog:()=>[{op:"set",v:"a",n:45},{op:"set",v:"p",n:14},{op:"shot"}],
   tasks:[{t:"Додай у програму команду <b>🔁 повторити</b>.",ok:()=>FSIM.has(D.prog,c=>c.op==="rep")},
    {t:"Програма робить <b>5 пострілів</b> за один запуск.",ok:()=>!!D.log.rep5},
@@ -128,7 +128,7 @@ function fire(a,p,s){return new Promise(ok=>{const X=tx(),r=FSIM.shot(a,p,X),P=r
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){fin();return}
  let i=0;const step=()=>{i+=fast?8:2;if(i>=P.length)return fin();const t=trails[trails.length-1];trails[trails.length-1]=P.slice(0,i);draw(P[i],a);trails[trails.length-1]=t;requestAnimationFrame(step)};step()})}
 function logShot(s,a,p,r){if(shotBuf)shotBuf.push([r.x,r.res[0]]);const li=document.createElement("li");const lbl=r.res==="hit"?"влучив 🎯":RES[r.res]+" "+num(r.d)+" м";
- li.innerHTML=`кут ${a}°, сила ${p} → <span class="r-${r.res}">${lbl}</span>`;$("#lg").append(li);li.scrollIntoView({block:"nearest"});
+ li.innerHTML=`кут ${a}°, сила ${p} → <span class="r-${r.res}">${lbl}</span>`;const L=$("#lg");L.append(li);L.scrollTop=L.scrollHeight;/* гортаємо лише журнал: сцена лишається на екрані */
  cv().setAttribute("aria-label","Постріл "+s.shots+": "+lbl);hud(s)}
 
 /* ---------- програма ---------- */
@@ -161,7 +161,7 @@ function msg(t,k){const m=$("#msg");m.className="fz-msg "+(k||"inf");m.innerHTML
 
 async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здано. Щоб стріляти знову, почни набір заново.","inf");return}
  if(VIEW){VIEW=null;drawRepBox()}
- busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];shotBuf=[];
+ busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];shotBuf=[];KIT.reveal(cv());
  document.querySelectorAll(".cm.run").forEach(x=>x.classList.remove("run"));
  let s;try{s=await FSIM.run(D.prog,fire,(st)=>hud(st))}catch(e){busy=false;$("#go").disabled=false;msg("⚠ Програма зламалася: "+esc(e.message||e),"bad");return}
  D.runs=(D.runs||0)+1;const L=D.log;L.shots+=s.shots;
@@ -284,7 +284,7 @@ KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",su
  if(!$("#cv"))$("#app").innerHTML=`<div class="fz">
   <div class="box fz-scene"><canvas id="cv" width="800" height="420" role="img" aria-label="Поле з катапультою й кошиком"></canvas><div class="fz-hud" id="hud"></div></div>
   <div class="fz-row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="fast" aria-pressed="false">⏩ Швидко</button>
-   <label id="tgtW">Кошик <select id="tgt"><option value="near">близький · 14 м</option><option value="mid">середній · 22,5 м</option><option value="far">далекий · 32 м</option></select></label></div>
+   <label id="tgtW">Кошик <select id="tgt"><option value="near">близький · 11 м</option><option value="mid">середній · 19,5 м</option><option value="far">далекий · 29 м</option></select></label></div>
   <div id="msg" class="fz-msg" role="status" aria-live="polite"></div>
   <div class="box ch" id="chBox" hidden></div>
   <div class="fz-cols"><div class="box"><h3>Програма катапульти</h3><ol class="pg" id="pg"></ol><div class="fz-pal" id="pal"></div><p class="note" id="note"></p></div>

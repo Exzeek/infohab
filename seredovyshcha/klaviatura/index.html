@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#0b7285;--u:min(46px,calc((100vw - 34px)/15.6));--fp:#ffb3c6;--fr:#ffd8a8;--fm:#fff3a3;--fli:#b2f2bb;--fri:#a5d8ff;--fth:#e9ecef}
+:root{--acc:#0b7285;--u:min(46px,calc((100vw - 34px)/15.6));--g:calc(var(--u)*.1);--h:var(--u);--fp:#ffb3c6;--fr:#ffd8a8;--fm:#fff3a3;--fli:#b2f2bb;--fri:#a5d8ff;--fth:#e9ecef}
 @media (prefers-color-scheme:dark){:root{--acc:#66d9e8}}
 body{font-size:18px}
 .lvbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
@@ -22,11 +22,11 @@ body{font-size:18px}
 .tools button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 12px;font:700 14px var(--f-body)}
 .tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .kbw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px auto 18px;user-select:none;-webkit-user-select:none}
-.kb{display:flex;flex-direction:column;gap:calc(var(--u)*.1)}
-.kr{display:flex;gap:calc(var(--u)*.1)}
-.k{width:calc(var(--u)*var(--w,1) + var(--u)*.1*(var(--w,1) - 1));height:var(--u);border-radius:calc(var(--u)*.18);background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 calc(var(--u)*.36) var(--f-body);color:var(--ink);position:relative;cursor:pointer;line-height:1.05;padding:0 2px;text-align:center;transition:transform .08s}
+.kb{display:flex;flex-direction:column;gap:var(--g)}
+.kr{display:flex;gap:var(--g)}
+.k{width:calc(var(--u)*var(--w,1) + var(--g)*(var(--w,1) - 1));height:var(--h);border-radius:calc(var(--u)*.18);background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 calc(var(--u)*.36) var(--f-body);color:var(--ink);position:relative;cursor:pointer;line-height:1.05;padding:0 2px;text-align:center;transition:transform .08s}
 .k small{font-size:.62em;color:var(--muted);font-weight:700}.k .en{position:absolute;right:3px;top:1px;font-size:.5em;color:var(--muted)}
-.k.sm{height:calc(var(--u)*.7);font-size:calc(var(--u)*.28)}
+.k.sm{height:calc(var(--h)*.7);font-size:calc(var(--u)*.28)}
 .k.bump::after{content:"";position:absolute;bottom:4px;width:30%;height:2px;border-radius:2px;background:currentColor;opacity:.6}
 .k.hi{background:#ffd43b;border-color:#f08c00;color:#222;animation:bl 1s infinite}.k.hi small,.k.hi .en{color:#5c4400}
 .k.down{transform:translateY(2px);border-color:var(--acc)}
@@ -55,6 +55,21 @@ body{font-size:18px}
 .hands{display:flex;justify-content:center;gap:28px;margin:4px 0;font-size:14px;font-weight:800}.hands div{display:flex;gap:4px;align-items:flex-end}.hands i{display:block;width:22px;border-radius:10px 10px 6px 6px}
 .k.long{font-size:calc(var(--u)*.25)}
 .kbw{padding-bottom:64px}
+/* «Кульки»: поле й клавіатура разом на екрані */
+#app[data-kind=balloons] .fn{display:none}
+#app[data-kind=balloons] .stage{height:clamp(190px,calc(100dvh - 510px),330px)}
+/* телефон: клавіші на всю ширину й вищі, підписи читабельні; для літерних рівнів — лише літери */
+@media (max-width:700px){
+ :root{--g:2px;--h:42px;--u:calc((100vw - 10px)/15 - 2px)}
+ .kbw{margin:6px auto 10px;gap:12px}.kbw.let{--g:3px;--h:50px;--u:calc((100vw - 9px)/13 - 3px)}
+ .kbw.let .kr{justify-content:center}
+ .k{font-size:16px;border-width:1.5px;border-radius:6px;padding:0}.k small{font-size:10px}.k .en{display:none}.kbw.let .k{font-size:20px;border-radius:8px}.kbw.let .k small{font-size:12px}
+ .k.srv,.k.long{font-size:11px}.k.sm{font-size:10px;height:32px}.kbw.let .k.srv{font-size:13px}
+ .nav{--u:52px;--g:4px;--h:40px}.nav .k{font-size:14px}
+ .task{padding:8px 10px 0;font-size:17px}.lvbar{padding:6px 8px;gap:5px}.lvbar button{font-size:14px;padding:5px 10px}
+ #app[data-kind=balloons] .task small{display:none}
+ #app[data-kind=balloons] .stage{height:clamp(180px,calc(100dvh - 530px),330px)}
+}
 @media (max-width:900px){main{flex:none;overflow:visible}}
 .inp{position:absolute;opacity:0;pointer-events:none;left:0;top:0}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -106,10 +121,19 @@ function explain(c,shift){const f=FG[c];let head,what;
  else{head=NAME[c]||(/^F\d+$/.test(c)?c:label(c).replace(/<[^>]+>/g,""));what=WHAT[c]||(/^F\d+$/.test(c)?"Функціональна клавіша: у кожній програмі своя дія.":"")}
  return{head,what,f:f?FING[f]:"",z:zone(c)}}
 function showInfo(c){if(!c)return;const x=explain(c);$("#ik").innerHTML=label(c);$("#it").innerHTML=`<b>${x.head} · ${x.z}</b>${x.what}${x.f?`<small> Палець: ${x.f}.</small>`:""}`}
+/* рівні, де друкують літери: клавіатура одразу під завданням, а на телефоні — лише літерні ряди (місця клавіш ті самі) */
+const LETK=["balloons","drill","learn","type","race"],PHONE=matchMedia("(max-width:700px)");
+const ROWS_L=[[["KeyQ"],["KeyW"],["KeyE"],["KeyR"],["KeyT"],["KeyY"],["KeyU"],["KeyI"],["KeyO"],["KeyP"],["BracketLeft"],["BracketRight"],["Backslash"]],
+ [["KeyA"],["KeyS"],["KeyD"],["KeyF"],["KeyG"],["KeyH"],["KeyJ"],["KeyK"],["KeyL"],["Semicolon"],["Quote"]],
+ [["ShiftLeft",1.5],["KeyZ"],["KeyX"],["KeyC"],["KeyV"],["KeyB"],["KeyN"],["KeyM"],["Comma"],["Period"],["Slash"],["ShiftRight",1.5]],[["Space",10],["Backspace",3]]];
+const DIG=[["Backquote"],["Digit1"],["Digit2"],["Digit3"],["Digit4"],["Digit5"],["Digit6"],["Digit7"],["Digit8"],["Digit9"],["Digit0"],["Minus"],["Equal"]];
+const SHORT={Backspace:"← Back",CapsLock:"Caps",Tab:"Tab",Enter:"Enter",ShiftLeft:"Shift",ShiftRight:"Shift",PrintScreen:"Prt",Delete:"Del"};
 let fing=false,heat=false;
 function keyHTML(c,w,sm){if(!c)return`<span style="width:calc(var(--u));visibility:hidden" class="k"></span>`;const f=FG[c];
- const lb=label(c).replace(/<[^>]+>/g,"");return`<span class="k${sm?" sm":""}${!UA[c]&&lb.length>4?" long":""}${c==="KeyF"||c==="KeyJ"?" bump":""}" data-c="${c}" style="--w:${w||1}${fing&&f?`;background:var(${FCOL[f]})`:""}" role="button" aria-label="${(explain(c).head)}">${label(c)}${EN[c]?`<span class="en">${EN[c]}</span>`:""}</span>`}
-function drawKB(){$("#kbw").innerHTML=`<div class="kb${fing?" fing":""}" id="kb">${ROWS.map((r,i)=>`<div class="kr">${r.map(([c,w])=>keyHTML(c,w,i===0)).join("")}</div>`).join("")}</div><div class="nav">${NAV.map(r=>`<div class="kr">${r.map(([c])=>keyHTML(c,1)).join("")}</div>`).join("")}</div>`;if(heat)paintHeat();hi(hiNow)}
+ const sv=!UA[c]||c==="Space",tx=PHONE.matches&&SHORT[c]||label(c),lb=tx.replace(/<[^>]+>/g,"");return`<span class="k${sm?" sm":""}${sv?" srv":""}${!UA[c]&&lb.length>4?" long":""}${c==="KeyF"||c==="KeyJ"?" bump":""}" data-c="${c}" style="--w:${w||1}${fing&&f?`;background:var(${FCOL[f]})`:""}" role="button" aria-label="${(explain(c).head)}">${tx}${EN[c]?`<span class="en">${EN[c]}</span>`:""}</span>`}
+function drawKB(){const kind=curKind(),let_=PHONE.matches&&LETK.includes(kind),RW=let_?(kind==="type"?[DIG,...ROWS_L]:ROWS_L):ROWS;$("#app").dataset.kind=kind;$("#kbw").classList.toggle("let",let_);
+ $("#kbw").innerHTML=`<div class="kb${fing?" fing":""}" id="kb">${RW.map((r,i)=>`<div class="kr${!let_&&i===0?" fn":""}">${r.map(([c,w])=>keyHTML(c,w,!let_&&i===0)).join("")}</div>`).join("")}</div>`+(let_?"":`<div class="nav">${NAV.map(r=>`<div class="kr">${r.map(([c])=>keyHTML(c,1)).join("")}</div>`).join("")}</div>`);if(heat)paintHeat();hi(hiNow)}
+PHONE.addEventListener("change",()=>drawKB());
 /* ===== Статистика по клавішах (як у keybr): точність кожної клавіші ===== */
 const ST=KIT.ls.get("kbd-stat",{});function stat(c,ok){if(!c)return;const s=ST[c]||(ST[c]={n:0,e:0});s.n++;if(!ok)s.e++;KIT.ls.set("kbd-stat",ST)}
 function acc(c){const s=ST[c];return s&&s.n?1-s.e/s.n:null}
@@ -118,7 +142,7 @@ function weakest(n){return Object.keys(ST).filter(c=>UA[c]&&/[а-яіїєґ]/.te
 let hiNow=null;
 function hi(ch){hiNow=ch;document.querySelectorAll("#kbw .hi").forEach(e=>e.classList.remove("hi"));if(ch==null)return;const t=codeFor(ch);if(!t)return;
  const e=document.querySelector(`#kbw [data-c="${t.c}"]`);if(e)e.classList.add("hi");if(t.sh){const f=FG[t.c],side=f&&f[0]==="l"?"ShiftRight":"ShiftLeft";const s=document.querySelector(`#kbw [data-c="${side}"]`);s&&s.classList.add("hi")}}
-function codeFor(ch){if(ch==null)return null;const low=ch.toLowerCase();for(const c in UA)if(UA[c]===ch)return{c,sh:false};for(const c in SH)if(SH[c]===ch)return{c,sh:true};for(const c in UA)if(UA[c]===low&&low!==ch)return{c,sh:true};return null}
+function codeFor(ch){if(ch==null)return null;if(ch==="—")ch="-";/* тире набирають клавішею «-» */const low=ch.toLowerCase();for(const c in UA)if(UA[c]===ch)return{c,sh:false};for(const c in SH)if(SH[c]===ch)return{c,sh:true};for(const c in UA)if(UA[c]===low&&low!==ch)return{c,sh:true};return null}
 function flash(c,cls){const e=document.querySelector(`#kbw [data-c="${c}"]`);if(!e)return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),280)}
 /* ===== Ввід: справжня клавіатура + екранна (з «липкими» Shift/Ctrl/Alt/Win) ===== */
 let sticky=new Set(),handler=null;
@@ -185,7 +209,7 @@ const curKind=()=>cur?LV[cur].kind:"";
 function lvbar(){const s=SETS[KIT.set];$("#lvbar").innerHTML=s.lv.map((k,i)=>`<button data-k="${k}" class="${done[k]?"done":""} ${k===cur?"cur":""}">${i+1}. ${LV[k].name}</button>`).join("")}
 $("#lvbar").onclick=e=>{const b=e.target.closest("button");if(b)load(b.dataset.k)};
 function win(msg){if(!done[cur]){done[cur]=1;KIT.store(Object.assign(KIT.load({}),{done}));KIT.refresh()}lvbar();say(msg||"Молодець! Рівень пройдено 🎉");const s=SETS[KIT.set];const nx=s.lv.find(k=>!done[k]);const was=cur;if(nx)setTimeout(()=>{if(cur===was)load(nx)},1800)}
-function load(k){if(cleanup){cleanup();cleanup=null}handler=null;cur=k;lvbar();say("");hi(null);const L=LV[k];$("#task").innerHTML=L.t+(L.kind==="editor"?"":"<small>Друкуй на клавіатурі або торкайся екранної</small>");
+function load(k){if(cleanup){cleanup();cleanup=null}handler=null;cur=k;lvbar();say("");hi(null);const L=LV[k];(LETK.includes(L.kind)?$("#area"):$("#app .tools")).after($("#kbw"));drawKB();$("#task").innerHTML=L.t+(L.kind==="editor"?"":"<small>Друкуй на клавіатурі або торкайся екранної</small>");
  const a=$("#area");a.innerHTML="";({explore,find,zones,balloons,drill,learn,type,combo,editor,race})[L.kind](L,a);focusMob()}
 /* — Дослідник — */
 function explore(L,a){const seen=new Set();const must=()=>L.must.every(m=>[...seen].some(c=>c.startsWith(m)));
@@ -222,7 +246,7 @@ function typer(a,lines,opt){let item=0,pos=0,err=0,ok=0,t0=0,botT=0;opt=opt||{};
   const sec=t0?(Date.now()-t0)/1000:0;$("#sx").textContent=`Рядок ${item+1} з ${lines.length} · точність ${ok+err?Math.round(ok/(ok+err)*100):100}%`+(sec>2?` · ${Math.round(doneCh()/sec*60)} знаків/хв`:"")+(opt.extra?opt.extra():"");
   if(opt.race){$("#me").style.left=`calc(${doneCh()/total()*88}% + 4px)`}}
  if(opt.race)tm=setInterval(()=>{if(!t0)return;const p=Math.min(1,((Date.now()-t0)/60000*opt.race)/total());$("#bot").style.left=`calc(${p*88}% + 4px)`;if(p>=1&&!opt.fin){opt.fin=1;clearInterval(tm);say("Біт фінішував першим! Спробуй ще раз — ти зможеш 💪",true);setTimeout(()=>load(cur),2200)}},200);
- handler=ev=>{if(opt.fin)return;if(ev.code==="Backspace"||!ev.ch)return;if(!t0)t0=Date.now();const need=lines[item][pos];const good=ev.ch===need;const nc=codeFor(need);stat(nc&&nc.c,good);
+ handler=ev=>{if(opt.fin)return;if(ev.code==="Backspace"||!ev.ch)return;if(!t0)t0=Date.now();const need=lines[item][pos];const good=ev.ch===need||(need==="—"&&ev.ch==="-");const nc=codeFor(need);stat(nc&&nc.c,good);
   if(good){ok++;flash(ev.code,"ok");pos++;if(pos>=lines[item].length){item++;pos=0;if(item>=lines.length){hi(null);clearInterval(tm);opt.fin=1;tg.textContent="✓";opt.done({acc:ok/(ok+err),cpm:Math.round(total()/((Date.now()-t0)/60000))});return}}}else{err++;flash(ev.code,"no");tg.classList.remove("shake");void tg.offsetWidth;tg.classList.add("shake")}
   paint()};cleanup=()=>{clearInterval(tm)};paint()}
 function drill(L,a){const ks=[...L.keys];const seq=[];for(let i=0;i<L.len;i++)seq.push(ks[Math.floor(Math.random()*ks.length)]);const lines=[];for(let i=0;i<seq.length;i+=8)lines.push(seq.slice(i,i+8).join(" "));

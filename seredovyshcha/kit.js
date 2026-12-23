@@ -61,8 +61,13 @@ function submit(){
   /* 🏆 трофей у рюкзак за повне проходження набору (site/trofei.js) */
   if(S.res&&S.res.n===S.res.tot&&!document.documentElement.classList.contains("k-embed"))setTimeout(()=>{(window.TROF?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="/site/trofei.js";s.onload=res;s.onerror=rej;document.head.append(s)})).then(()=>TROF.award(C.id),()=>{})},3200);
   setTimeout(offerNext,2500);
-  $("#kRes").scrollIntoView({behavior:"smooth",block:"nearest"});
+  sd.scrollTop=0;reveal($("#kRes"));
 }
+/* показати елемент, якщо його не видно (телефон: результат був нижче екрана або під панеллю «Завдання») */
+function reveal(el){if(!el)return;setTimeout(()=>{const r=el.getBoundingClientRect(),h=document.querySelector(".k-top"),s=document.querySelector(".k-side");if(!r.height)return;
+  let t=h?Math.max(0,h.getBoundingClientRect().bottom):0,b=innerHeight;if(s&&!s.contains(el)&&matchMedia("(max-width:860px)").matches){const y=s.getBoundingClientRect().top;if(y>innerHeight*.3)b=Math.min(b,y)}
+  if(r.top>=t-1&&r.bottom<=b+1)return;
+  el.style.scrollMarginTop=(t>0?8:0)+"px";el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:r.height>b-t-16||r.top<t?"start":"center"})},60)}
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
 const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],barvynka:["/seredovyshcha/multstudiia/","🎬 Оживи свого героя в МультСтудії 3D"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
  kibershchyt:["/fortetsia/","🏰 Захисти Кібер-фортецю від атак"],poshta:["/fortetsia/","🎣 Переможи боса-фішера в Кібер-фортеці"],klaviatura:["/rybalka/","🎣 Потренуй пальці в Рибалці"],
@@ -85,6 +90,7 @@ function celebrate(r){if(!r||!r.stars||document.documentElement.classList.contai
   if(window.IHFX)return go();if(document.getElementById("ihfxJs"))return;const x=document.createElement("script");x.id="ihfxJs";x.src="/site/fx.js?v=1";x.onload=go;document.head.appendChild(x)}
 function renderRes(){
   const box=$("#kRes"),st=set();
+  const sd=document.querySelector(".k-side");if(sd)sd.classList.toggle("res",!!S.res);
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
@@ -204,7 +210,9 @@ function offerNext(){if(document.documentElement.classList.contains("k-embed"))r
   needSkr().then(()=>{if(!SKR.next)return;const cf=C.skrynia||{};
     SKR.next({env:C.id,text:"Гарна робота! Поклади її в рюкзак, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
       put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}
-        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}})},()=>{})}
+        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}});
+    /* після здачі картка стає в панель під результатом, щоб не закривати «Надіслати вчителю» */
+    if(S&&S.res){const d=document.querySelector(".skr-nx");if(d)$("#kRes").after(d)}},()=>{})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,a");if(!b||b.closest(".skr-dlg,.skr-nx,.k-top"))return;
   if(/PNG|Зберегти малюнок|Зберегти зображення/.test(b.textContent||""))setTimeout(offerNext,1500)},true);
 
@@ -223,7 +231,7 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
   if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}
 function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.origin+"/")&&(new URL(document.referrer).pathname.match(/^\/(\d+)(?:-11)?-klas\//)||[])[1])||sessionStorage.getItem("ui-cls")||localStorage.getItem("vse-k")||""}catch(e){}
   if(!n)return null;return keys.filter(k=>String(C.sets[k].cls)===n).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null}
-window.KIT={openSets:()=>openSets(),line:(n,c)=>line(n,c),
+window.KIT={reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */

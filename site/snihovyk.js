@@ -119,7 +119,7 @@
     if(M.st==="toss"){if(M.t>=.33&&M.load)toss();if(M.t>.72)plan();return}
     if(M.st==="jump"){M.x=lerp(M.ja,M.jb,Math.min(1,M.t/M.jt));if(M.t>=M.jt)plan();return}
     if(M.st==="rest"){M.gone+=dt;
-      if(M.left>0)for(i=0;i<A.length;i++)if(Math.abs(i*ST-M.x)>26*K){p=cap(i*ST);if(A[i]<11*p)A[i]+=dt*.45*p*(.8+.4*Math.sin(i*.7)+.3*Math.sin(i*.23))}
+      if(M.left>0)for(i=0;i<A.length;i++)if(Math.abs(i*ST-M.x)>26*K){p=cap(i*ST);if(A[i]<11*p)A[i]+=dt*.45*p*(.85+.2*Math.sin(i*.28)+.16*Math.sin(i*.76+1))}
       if(M.poke&&M.t>.45||M.left>0&&M.gone>22){M.poke=0;if(excess(1)>14||excess(-1)>14){bubble("");plan()}}return}
     if(M.st==="go"){
       var pl=plat(M.x)||PL[0],v=(66-Math.min(22,M.load*.03))*K;M.walk+=dt*v*.19;nx=M.x+M.d*v*dt;

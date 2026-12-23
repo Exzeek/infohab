@@ -284,6 +284,97 @@ def barv_menus(t, name):
             pg.wait_for_timeout(150); t.shot(pg, f"barv-{name}-{tool}")
     t.check(not bad, "; ".join(bad[:6]))
 
+# --- Барвинка: справжні дотики пальцями (через протокол браузера, а не мишею) ---
+class Fingers:
+    def __init__(self, pg):
+        self.pg = pg; self.c = pg.context.new_cdp_session(pg)
+    def send(self, kind, *pts):
+        self.c.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+    def tap(self, p, ms=40):
+        self.send("touchStart", p); self.pg.wait_for_timeout(ms); self.send("touchEnd")
+    def twice(self, p, pause=70):
+        self.tap(p); self.pg.wait_for_timeout(pause); self.tap(p); self.pg.wait_for_timeout(900)
+    def pinch(self, c, d0, d1, late=0, n=12):
+        """два пальці: другий торкається на late мс пізніше; відстань між ними змінюється з d0 до d1"""
+        at = lambda d: ((c[0] - d / 2, c[1]), (c[0] + d / 2, c[1]))
+        if late: self.send("touchStart", at(d0)[0]); self.pg.wait_for_timeout(late)
+        self.send("touchStart", *at(d0)); self.pg.wait_for_timeout(90)
+        for i in range(1, n + 1): self.send("touchMove", *at(d0 + (d1 - d0) * i / n)); self.pg.wait_for_timeout(16)
+        return at(d1)
+
+ZOOM = "()=>({sheet:parseInt(document.querySelector('#zv').textContent),page:+visualViewport.scale.toFixed(2)})"
+INKED = "()=>{const d=document.querySelector('#cPaint').getContext('2d').getImageData(0,0,document.querySelector('#cPaint').width,document.querySelector('#cPaint').height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n}"
+CLOSE_TIP = "()=>document.querySelectorAll('body>div').forEach(e=>{if(getComputedStyle(e).position==='fixed'&&e.innerText.includes('Надіслати собі посилання'))e.remove()})"
+
+def barv_touch(t, name):
+    pg = barv_blank(t); pg.evaluate(CLOSE_TIP); f = Fingers(pg); pick = lambda k: (pg.evaluate("k=>document.querySelector(`#tools [data-tool='${k}']`).click()", k), pg.wait_for_timeout(250))
+    z0 = pg.evaluate(ZOOM); t.check(z0["sheet"] == 100, f"спочатку аркуш не цілий: {z0}"); home = barv_xy(pg, 0, 0)
+    # швидкі подвійні дотики — звичайні дотики
+    pick("brush"); f.twice(barv_xy(pg, .3, .4)); a = pg.evaluate(INKED); f.twice(barv_xy(pg, .7, .4)); b = pg.evaluate(INKED)
+    t.check(pg.evaluate(ZOOM) == z0, f"подвійний дотик пензлем змінив масштаб: {pg.evaluate(ZOOM)}"); t.check(a > 0 and b > a, f"швидкі дотики пензлем не малюють: {a}, {b}")
+    pick("fill"); pg.evaluate("h=>document.querySelector(`#tools .pal [data-col='${h}']`).click()", YEL); pg.wait_for_timeout(200); f.twice(barv_xy(pg, .5, .8)); pg.wait_for_timeout(700)
+    t.check(pg.evaluate(ZOOM) == z0 and near(px(pg, "#cPaint", .5, .8), YEL), f"подвійний дотик заливкою: масштаб {pg.evaluate(ZOOM)}, колір {px(pg, '#cPaint', .5, .8)}")
+    # палець дав два дотики впритул, вони розійшлися: це не щипок
+    c = barv_xy(pg, .5, .5); f.pinch(c, 14, 70); f.send("touchEnd"); pg.wait_for_timeout(300)
+    t.check(pg.evaluate(ZOOM) == z0, f"один палець із подвійним контактом змінив масштаб: {pg.evaluate(ZOOM)}")
+    # система забрала дотик без pointerup: далі все працює
+    pg.evaluate("([x,y])=>{const w=document.querySelector('#wrap');w.setPointerCapture=()=>{};w.dispatchEvent(new PointerEvent('pointerdown',{pointerId:77,pointerType:'touch',isPrimary:false,clientX:x,clientY:y,bubbles:true}));delete w.setPointerCapture}", [c[0] - 120, c[1]])
+    pick("brush"); n = pg.evaluate(INKED); f.send("touchStart", c); pg.wait_for_timeout(60)
+    for i in range(1, 9): f.send("touchMove", (c[0] + i * 9, c[1])); pg.wait_for_timeout(16)
+    f.send("touchEnd"); pg.wait_for_timeout(300); t.check(pg.evaluate(ZOOM) == z0, f"після загубленого дотику один палець змінює масштаб: {pg.evaluate(ZOOM)}")
+    # щипок пензлем: масштаб є, мазків немає
+    before = pg.evaluate("()=>document.querySelector('#cPaint').toDataURL().length"); same = pg.evaluate("()=>document.querySelector('#cPaint').toDataURL()")
+    e = f.pinch(c, 110, 300, late=130); pg.wait_for_timeout(50); f.send("touchEnd", e[1])
+    for i in range(1, 7): f.send("touchMove", (e[1][0] - i * 8, e[1][1] + i * 6)); pg.wait_for_timeout(16)
+    f.send("touchEnd"); pg.wait_for_timeout(400); z = pg.evaluate(ZOOM); t.shot(pg, f"dotyk-{name}-zbilsheno")
+    t.check(z["sheet"] > 180 and z["page"] == z0["page"], f"два пальці не збільшили аркуш: {z}")
+    t.check(pg.evaluate("()=>document.querySelector('#cPaint').toDataURL()") == same, "щипок лишив мазок на малюнку")
+    # повернення: кнопкою, що є лише поки збільшено, і зведенням пальців
+    t.check(pg.locator("#vFit").is_visible(), "немає кнопки «Увесь малюнок»"); q = pg.locator("#vFit").bounding_box(); f.tap((q["x"] + q["width"] / 2, q["y"] + q["height"] / 2)); pg.wait_for_timeout(500)
+    h = barv_xy(pg, 0, 0); t.check(pg.evaluate(ZOOM) == z0 and abs(h[0] - home[0]) < 2 and abs(h[1] - home[1]) < 2, f"кнопка не повернула весь малюнок: {pg.evaluate(ZOOM)}"); t.check(not pg.locator("#vFit").is_visible(), "кнопка лишилася, хоч малюнок цілий")
+    f.pinch(c, 110, 300); f.send("touchEnd"); pg.wait_for_timeout(300); f.pinch(c, 330, 105); f.send("touchEnd"); pg.wait_for_timeout(400)
+    h = barv_xy(pg, 0, 0); t.check(pg.evaluate(ZOOM) == z0 and abs(h[0] - home[0]) < 2 and abs(h[1] - home[1]) < 2, f"зведені пальці не повернули весь малюнок: {pg.evaluate(ZOOM)}, {h} замість {home}")
+    t.check(pg.evaluate("()=>document.querySelector('#cPaint').toDataURL()") == same, "зведення пальців лишило мазок"); t.shot(pg, f"dotyk-{name}-tsilyi")
+    # швидкий тап двома пальцями далі скасовує
+    f.pinch(c, 110, 112, n=1); f.send("touchEnd"); pg.wait_for_timeout(400); t.check(pg.evaluate("()=>document.querySelector('#cPaint').toDataURL()") != same and pg.evaluate(ZOOM) == z0, "тап двома пальцями більше не скасовує крок")
+    t.check(not t.errs, f"помилки: {t.errs[:2]}")
+
+@scenario("Барвинка, дотики на планшеті стоячи: подвійний не збільшує, два пальці збільшують і повертають", w=820, h=1180, touch=True)
+def _(t): barv_touch(t, "stoiachy")
+
+@scenario("Барвинка, дотики на планшеті лежачи: подвійний не збільшує, два пальці збільшують і повертають", w=1180, h=820, touch=True)
+def _(t): barv_touch(t, "lezhachy")
+
+@scenario("Барвинка, дотики на телефоні: подвійний не збільшує, два пальці збільшують і повертають", w=390, h=844, touch=True)
+def _(t): barv_touch(t, "telefon")
+
+def loose(t, vp):
+    """браузер, що не зважає на заборону масштабу в сторінці (так робить Safari на iPad)"""
+    def h(r):
+        if r.request.resource_type != "document": return r.continue_()
+        x = r.fetch(); r.fulfill(response=x, body=x.text().replace("width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no", vp, 1))
+    t.ctx.route("**/*", h)
+
+@scenario("Барвинка, дотики: браузер дозволяє масштаб сторінки, а подвійний дотик і щипок її не збільшують", w=820, h=1180, touch=True)
+def _(t):
+    loose(t, "width=1000"); pg = barv_blank(t); pg.evaluate(CLOSE_TIP); f = Fingers(pg); s0 = pg.evaluate(ZOOM)["page"]; bad = []
+    B = lambda s: (lambda b: (b["x"] + b["width"] / 2, b["y"] + b["height"] / 2))(pg.locator(s).first.bounding_box())
+    k = pg.evaluate("()=>visualViewport.scale"); sc = lambda p: (p[0] * k, p[1] * k)
+    for nm, p in (("аркуш", barv_xy(pg, .5, .5)), ("поле біля аркуша", (lambda q: (q[0] + 4, q[1] - 14))(barv_xy(pg, 0, 0))), ("заголовок панелі", B("#tools h2")), ("назва", B("header .logo b"))):
+        if nm == "назва": pg.evaluate("document.querySelector('header .logo').removeAttribute('href')")
+        f.twice(sc(p)); z = pg.evaluate(ZOOM)["page"]
+        if abs(z - s0) > .03: bad.append(f"подвійний дотик, {nm}: {s0} → {z}"); break
+    f.pinch(sc(B("#tools h2")), 60, 260); f.send("touchEnd"); pg.wait_for_timeout(400); z = pg.evaluate(ZOOM)["page"]
+    if abs(z - s0) > .03: bad.append(f"щипок по панелі: {s0} → {z}")
+    t.check(not bad, "; ".join(bad))
+
+@scenario("Барвинка, дотики: якщо сторінка все ж збільшена, вона повертається сама", w=820, h=1180, touch=True)
+def _(t):
+    loose(t, "width=device-width,initial-scale=1"); pg = barv_blank(t); c = pg.context.new_cdp_session(pg); c.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 1.8}); pg.wait_for_timeout(200)
+    z = pg.evaluate("()=>visualViewport.scale"); t.check(z > 1.5, f"не вдалося збільшити сторінку для перевірки: {z}")
+    pg.wait_for_timeout(2600); z = pg.evaluate("()=>visualViewport.scale"); t.check(z < 1.03, f"сторінка лишилася збільшеною: {z}")
+    a = barv_xy(pg, .5, .5); f = Fingers(pg); pg.evaluate("document.querySelector('#tools [data-tool=brush]').click()"); f.tap(a); pg.wait_for_timeout(300); t.check(pg.evaluate(INKED) > 0, "після повернення не малюється")
+
 @scenario("Барвинка на телефоні: у розгорнутих меню зразки не розтягуються, кнопка ☰ видна", w=360, h=740, touch=True)
 def _(t): barv_menus(t, "telefon")
 

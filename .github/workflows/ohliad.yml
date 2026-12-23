@@ -21,7 +21,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Чекати, поки сайт віддає нову версію
         run: |
-          for i in $(seq 1 60); do curl -s "https://urokinfo.com.ua/sw.js?$RANDOM" | grep -q "$(grep -o 'urokinfo-[0-9a-f]*' sw.js | head -1)" && break; sleep 5; done
+          for i in $(seq 1 72); do curl -s "https://urokinfo.com.ua/sw.js?$RANDOM" | grep -q "$(grep -o 'urokinfo-[0-9a-f]*' sw.js | head -1)" && break; sleep 5; done
           for f in index.html vchyteliu/index.html site/nav.js sw.js; do curl -s "https://urokinfo.com.ua/$f?$RANDOM" | cmp - $f && echo "$f той самий"; done
       - name: Огляд
         run: python -u tools/ohliad/pol.py ${{ matrix.part }} 5 '9-'

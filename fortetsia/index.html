@@ -16,14 +16,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070b1f;font-family:Nu
 .hud{padding:7px 14px;font-weight:800;gap:8px}
 .card{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(680px,95vw);z-index:6;background:rgba(10,18,44,.92);backdrop-filter:blur(12px);border:1px solid rgba(126,224,255,.4);border-radius:20px;box-shadow:0 12px 40px #000a;padding:14px 16px 12px;color:#e9f1ff}
 .card .hdr{display:flex;align-items:center;gap:10px}.card .ch{font-size:30px;line-height:1}
-.card .from{font-weight:800;font-size:17px}.card .addr{font:600 13px "JetBrains Mono",monospace;color:#ffd43b;word-break:break-all}.card .addr.hid{color:#8aa0c8;font-family:Nunito,sans-serif}
+.card .from{font-weight:800;font-size:17px}.card .addr{font:600 13px "JetBrains Mono",monospace;color:#ffd43b;word-break:break-all}.card .addr.hid{color:#8aa0c8;font-family:Nunito,sans-serif;word-break:normal;overflow-wrap:normal}.card .hdr>span:last-child{white-space:nowrap;align-self:flex-start}
 .card .subj{font-weight:800;margin-top:8px;font-size:16px}.card .txt{margin:6px 0;font-size:16.5px;line-height:1.4}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:6px 10px;background:#1b2a5c;border:1px solid #3a5aa8;font-weight:700;font-size:14px;cursor:pointer;color:#cfe3ff}
 .chip.lnk{color:#74c0fc;text-decoration:underline}.chip .real{font:600 12.5px "JetBrains Mono",monospace;color:#ffd43b;text-decoration:none;word-break:break-all}
 .timer{height:7px;border-radius:9px;background:#1b2a5c;overflow:hidden;margin:8px 0 10px}.timer i{display:block;height:100%;background:linear-gradient(90deg,#40c057,#fab005,#fa5252);width:100%}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1;min-width:120px;font:800 17px Nunito,sans-serif;border:0;border-radius:14px;padding:12px 10px;cursor:pointer;color:#fff}
-.bOk{background:#2b8a3e;box-shadow:0 4px 0 #1b5e2a}.bNo{background:#c92a2a;box-shadow:0 4px 0 #7f1d1d}.bLook{background:#364fc7;box-shadow:0 4px 0 #233494;flex:.7!important}
+.bOk{background:#2b8a3e;box-shadow:0 4px 0 #1b5e2a}.bNo{background:#c92a2a;box-shadow:0 4px 0 #7f1d1d}.bLook{background:#364fc7;box-shadow:0 4px 0 #233494}@media (min-width:641px){.bLook{flex:.7!important}}
 .acts button:active{transform:translateY(2px)}
 .res{border-radius:14px;padding:10px 12px;margin-top:4px}.res.ok{background:#0f3d24;border:1px solid #2f9e44}.res.bad{background:#4a1111;border:1px solid #e03131}
 .res b.t{font-size:18px}.sgn{display:inline-flex;gap:6px;align-items:center;background:#ffffff18;border-radius:99px;padding:3px 10px;font-weight:800;margin:6px 0;font-size:14px}
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070b1f;font-family:Nu
 @media (min-width:900px){.card{left:16px;transform:none;width:460px}}
 @media (max-width:420px){.top button,.top select{padding:5px 6px!important}.hud{padding:5px 8px!important}}
 @media (max-width:640px){.top{padding:6px 8px;gap:5px}.top h1{display:none}.top a.home{font-size:0;padding:7px 12px}.top a.home::before{content:"←";font-size:17px}.top select,.top button{padding:6px 8px;font-size:14px}.hud{padding:6px 10px}
- .card{padding:10px 12px;border-radius:16px}.card .txt{font-size:15px}.acts button{min-width:90px;font-size:15px;padding:10px 6px}.ck{columns:1}}
+ .card{padding:10px 12px;border-radius:16px}.card .txt{font-size:15px}.acts button{flex:1 1 0;min-width:0;font-size:clamp(13px,3.6vw,15px);padding:10px 4px;word-break:keep-all;overflow-wrap:normal;line-height:1.25}.ck{columns:1}}
 @media (pointer:coarse){.pwov{place-items:start center;padding-top:calc(56px + env(safe-area-inset-top))}}
 @media (prefers-reduced-motion:reduce){.cd{animation:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/no3d.js?v=1" data-mode="block" data-what="захищати фортецю" data-alt="/seredovyshcha/kibershchyt/" data-alt-t="🛡 Кібербезпека в КіберЩиті"></script>

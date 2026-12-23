@@ -878,7 +878,9 @@ def _(t):
 def _(t):
     pg = ft_open(t)
     b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
-    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]')
+    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]'); ft_walk(pg)
+    fit = pg.evaluate("()=>[...document.querySelectorAll('#card .acts button')].every(b=>b.scrollWidth<=b.clientWidth+1)")
+    t.check(fit, "напис на кнопці гінця не вміщається («Розглянути»)")
     for _ in range(8):
         ft_walk(pg)
         if pg.evaluate("()=>!!window.__fort.cur.bad"): break

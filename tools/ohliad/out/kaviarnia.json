@@ -1,0 +1,112 @@
+{
+ "tel": {
+  "vkhid": [],
+  "start": {
+   "vw": 390,
+   "vh": 844,
+   "sw": 390,
+   "sh": 3673,
+   "over": [],
+   "small": {},
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.back \u00ab\u2190 \u0421\u0435\u0440\u0435\u0434\u043e\u0432\u0438\u0449\u0430\u00bb 117\u00d722"
+   ],
+   "cover": [],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: .lock:nth-child(2) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041e\u043a\u0441\u0430\u043d\u0430, \u043c\u0435\u043d\u0435\u0434\u0436\u0435\u0440\u043a\u0430 \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</s",
+    "color-contrast: .lock:nth-child(2) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(2) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0424\u043e\u0440\u043c\u0443\u043b\u0438, \u0421\u0423\u041c, \u0432\u0456\u0434\u0441\u043e\u0442\u043a\u0438, \u0444\u043e\u0440\u043c\u0430\u0442 \u0433\u0440\u043e\u0448\u0435\u0439</p>",
+    "color-contrast: .lock:nth-child(2) > div > .nt 2.8 <p class=\"nt\">\u0423 \u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0456 \u2014 \u043a\u043e\u0448\u0442\u043e\u0440\u0438\u0441 \u0435\u043a\u0441\u043a\u0443\u0440\u0441\u0456\u0457: \u0444\u043e\u0440\u043c\u0443\u043b\u0438 \u0442\u0456 \u0441\u0430\u043c\u0456, \u0449\u043e \u0434\u043b\u044f \u0437\u0430\u043a\u0443\u043f\u0456\u0432\u043b",
+    "color-contrast: .lock:nth-child(2) > div > .row > .tag 2.8 <span class=\"tag\">\ud83d\udd12 \u0412\u0456\u0434\u043a\u0440\u0438\u0454\u0442\u044c\u0441\u044f \u043f\u0456\u0441\u043b\u044f \u0440\u043e\u0437\u0434\u0456\u043b\u0443 1</span>",
+    "color-contrast: .lock:nth-child(3) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041f\u0430\u043d\u0456 \u041b\u0456\u043d\u0430, \u0432\u043b\u0430\u0441\u043d\u0438\u0446\u044f \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</",
+    "color-contrast: .lock:nth-child(3) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(3) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0421\u0423\u041c, \u0421\u0415\u0420\u0417\u041d\u0410\u0427, \u042f\u041a\u0429\u041e, \u0441\u043e\u0440\u0442\u0443\u0432\u0430\u043d\u043d\u044f, \u0434\u0456\u0430\u0433\u0440\u0430\u043c\u0430</p>"
+   ]
+  },
+  "errs": []
+ },
+ "sets": [],
+ "plan": {
+  "vkhid": [],
+  "start": {
+   "vw": 820,
+   "vh": 1180,
+   "sw": 820,
+   "sh": 2387,
+   "over": [],
+   "small": {},
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unSh.ux \u00ab\ud83d\udce4\u00bb 39\u00d733",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button#unFs.ux \u00ab\u26f6\u00bb 32\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.back \u00ab\u2190 \u0421\u0435\u0440\u0435\u0434\u043e\u0432\u0438\u0449\u0430\u00bb 117\u00d722"
+   ],
+   "cover": [],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: .lock:nth-child(2) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041e\u043a\u0441\u0430\u043d\u0430, \u043c\u0435\u043d\u0435\u0434\u0436\u0435\u0440\u043a\u0430 \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</s",
+    "color-contrast: .lock:nth-child(2) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(2) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0424\u043e\u0440\u043c\u0443\u043b\u0438, \u0421\u0423\u041c, \u0432\u0456\u0434\u0441\u043e\u0442\u043a\u0438, \u0444\u043e\u0440\u043c\u0430\u0442 \u0433\u0440\u043e\u0448\u0435\u0439</p>",
+    "color-contrast: .lock:nth-child(2) > div > .nt 2.8 <p class=\"nt\">\u0423 \u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0456 \u2014 \u043a\u043e\u0448\u0442\u043e\u0440\u0438\u0441 \u0435\u043a\u0441\u043a\u0443\u0440\u0441\u0456\u0457: \u0444\u043e\u0440\u043c\u0443\u043b\u0438 \u0442\u0456 \u0441\u0430\u043c\u0456, \u0449\u043e \u0434\u043b\u044f \u0437\u0430\u043a\u0443\u043f\u0456\u0432\u043b",
+    "color-contrast: .lock:nth-child(2) > div > .row > .tag 2.8 <span class=\"tag\">\ud83d\udd12 \u0412\u0456\u0434\u043a\u0440\u0438\u0454\u0442\u044c\u0441\u044f \u043f\u0456\u0441\u043b\u044f \u0440\u043e\u0437\u0434\u0456\u043b\u0443 1</span>",
+    "color-contrast: .lock:nth-child(3) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041f\u0430\u043d\u0456 \u041b\u0456\u043d\u0430, \u0432\u043b\u0430\u0441\u043d\u0438\u0446\u044f \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</",
+    "color-contrast: .lock:nth-child(3) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(3) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0421\u0423\u041c, \u0421\u0415\u0420\u0417\u041d\u0410\u0427, \u042f\u041a\u0429\u041e, \u0441\u043e\u0440\u0442\u0443\u0432\u0430\u043d\u043d\u044f, \u0434\u0456\u0430\u0433\u0440\u0430\u043c\u0430</p>"
+   ]
+  },
+  "errs": []
+ },
+ "nout": {
+  "vkhid": [],
+  "start": {
+   "vw": 1366,
+   "vh": 768,
+   "sw": 1366,
+   "sh": 2058,
+   "over": [],
+   "small": {},
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unSh.ux \u00ab\ud83d\udce4\u00bb 39\u00d733",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button#unFs.ux \u00ab\u26f6\u00bb 32\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.back \u00ab\u2190 \u0421\u0435\u0440\u0435\u0434\u043e\u0432\u0438\u0449\u0430\u00bb 117\u00d722"
+   ],
+   "cover": [],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: .lock:nth-child(2) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041e\u043a\u0441\u0430\u043d\u0430, \u043c\u0435\u043d\u0435\u0434\u0436\u0435\u0440\u043a\u0430 \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</s",
+    "color-contrast: .lock:nth-child(2) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(2) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0424\u043e\u0440\u043c\u0443\u043b\u0438, \u0421\u0423\u041c, \u0432\u0456\u0434\u0441\u043e\u0442\u043a\u0438, \u0444\u043e\u0440\u043c\u0430\u0442 \u0433\u0440\u043e\u0448\u0435\u0439</p>",
+    "color-contrast: .lock:nth-child(2) > div > .nt 2.8 <p class=\"nt\">\u0423 \u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0456 \u2014 \u043a\u043e\u0448\u0442\u043e\u0440\u0438\u0441 \u0435\u043a\u0441\u043a\u0443\u0440\u0441\u0456\u0457: \u0444\u043e\u0440\u043c\u0443\u043b\u0438 \u0442\u0456 \u0441\u0430\u043c\u0456, \u0449\u043e \u0434\u043b\u044f \u0437\u0430\u043a\u0443\u043f\u0456\u0432\u043b",
+    "color-contrast: .lock:nth-child(2) > div > .row > .tag 2.8 <span class=\"tag\">\ud83d\udd12 \u0412\u0456\u0434\u043a\u0440\u0438\u0454\u0442\u044c\u0441\u044f \u043f\u0456\u0441\u043b\u044f \u0440\u043e\u0437\u0434\u0456\u043b\u0443 1</span>",
+    "color-contrast: .lock:nth-child(3) > div > .who 2.8 <div class=\"who\">\ud83d\udcca \u041f\u0430\u043d\u0456 \u041b\u0456\u043d\u0430, \u0432\u043b\u0430\u0441\u043d\u0438\u0446\u044f \u00b7 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</",
+    "color-contrast: .lock:nth-child(3) > div > .who > .tag 2.8 <span class=\"tag\">\u0422\u0430\u0431\u043b\u0438\u0446\u0456\u041b\u0430\u0431 (Excel)</span>",
+    "color-contrast: .lock:nth-child(3) > div > .sk 2.8 <p class=\"sk\">\ud83c\udfaf \u041d\u0430\u0432\u0438\u0447\u043a\u0438: \u0421\u0423\u041c, \u0421\u0415\u0420\u0417\u041d\u0410\u0427, \u042f\u041a\u0429\u041e, \u0441\u043e\u0440\u0442\u0443\u0432\u0430\u043d\u043d\u044f, \u0434\u0456\u0430\u0433\u0440\u0430\u043c\u0430</p>"
+   ]
+  },
+  "errs": []
+ }
+}

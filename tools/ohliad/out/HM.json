@@ -1,0 +1,146 @@
+{
+ "tel": {
+  "vkhid": [],
+  "start": {
+   "vw": 390,
+   "vh": 844,
+   "sw": 390,
+   "sh": 5176,
+   "over": [],
+   "small": {
+    "11.7": [
+     "small \u00ab\u00b7 4\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 4\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20136 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 8\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u041d\u0430\u0432\u0456\u0449\u043e \u0446\u0435\u0439 \u043e\u0431'\u0454\u043a\u0442 \u0443 \u0433\u0440\u0456?\u00bb"
+    ],
+    "9.0": [
+     "button.tool \u00ab\ud83e\uddf1\u0421\u0442\u0456\u043d\u0430\u00bb",
+     "button.tool \u00ab\ud83d\ude42\u0413\u0435\u0440\u043e\u0439\u00bb",
+     "button.tool \u00ab\ud83e\ude99\u041c\u043e\u043d\u0435\u0442\u0430\u00bb",
+     "button.tool \u00ab\ud83d\udd11\u041a\u043b\u044e\u0447\u00bb",
+     "button.tool \u00ab\ud83d\udeaa\u0414\u0432\u0435\u0440\u0456\u00bb",
+     "button.tool \u00ab\ud83d\udd3a\u0428\u0438\u043f\u0438\u00bb"
+    ]
+   },
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.bk \u00ab\u2190 \u0406\u0433\u0440\u0438\u00bb 50\u00d723",
+    "button#glFab.glfab \u00ab\ud83d\udce4 \u0412\u0447\u0438\u0442\u0435\u043b\u044e\u00bb 99\u00d732"
+   ],
+   "cover": [
+    "button#bPlay.btn.or \u00ab\u25b6 \u041f\u0440\u043e\u0439\u0442\u0438 \u0433\u0440\u0443\u00bb \u043f\u0456\u0434 a \u00ab\ud83d\udcd8\u0423\u0440\u043e\u043a\u0438\u00bb",
+    "button#glFab.glfab \u00ab\ud83d\udce4 \u0412\u0447\u0438\u0442\u0435\u043b\u044e\u00bb \u043f\u0456\u0434 i \u00ab\u2630\u00bb"
+   ],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: #bPlay 3.58 <button class=\"btn or\" id=\"bPlay\" type=\"button\">\u25b6 \u041f\u0440\u043e\u0439\u0442\u0438 \u0433\u0440\u0443</button>"
+   ]
+  },
+  "errs": []
+ },
+ "sets": [],
+ "plan": {
+  "vkhid": [],
+  "start": {
+   "vw": 820,
+   "vh": 1180,
+   "sw": 820,
+   "sh": 5084,
+   "over": [],
+   "small": {
+    "11.7": [
+     "small \u00ab\u00b7 4\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 4\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20136 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 8\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u041d\u0430\u0432\u0456\u0449\u043e \u0446\u0435\u0439 \u043e\u0431'\u0454\u043a\u0442 \u0443 \u0433\u0440\u0456?\u00bb"
+    ],
+    "10.5": [
+     "button.tool \u00ab\ud83e\uddf1\u0421\u0442\u0456\u043d\u0430\u00bb",
+     "button.tool \u00ab\ud83d\ude42\u0413\u0435\u0440\u043e\u0439\u00bb",
+     "button.tool \u00ab\ud83e\ude99\u041c\u043e\u043d\u0435\u0442\u0430\u00bb",
+     "button.tool \u00ab\ud83d\udd11\u041a\u043b\u044e\u0447\u00bb",
+     "button.tool \u00ab\ud83d\udeaa\u0414\u0432\u0435\u0440\u0456\u00bb",
+     "button.tool \u00ab\ud83d\udd3a\u0428\u0438\u043f\u0438\u00bb"
+    ]
+   },
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unSh.ux \u00ab\ud83d\udce4\u00bb 39\u00d733",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button#unFs.ux \u00ab\u26f6\u00bb 32\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.bk \u00ab\u2190 \u0406\u0433\u0440\u0438\u00bb 50\u00d723"
+   ],
+   "cover": [],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: #bPlay 3.58 <button class=\"btn or\" id=\"bPlay\" type=\"button\">\u25b6 \u041f\u0440\u043e\u0439\u0442\u0438 \u0433\u0440\u0443</button>"
+   ]
+  },
+  "errs": []
+ },
+ "nout": {
+  "vkhid": [],
+  "start": {
+   "vw": 1366,
+   "vh": 768,
+   "sw": 1366,
+   "sh": 3969,
+   "over": [],
+   "small": {
+    "11.7": [
+     "small \u00ab\u00b7 4\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 4\u20137 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 5\u20136 \u043a\u043b\u00bb",
+     "small \u00ab\u00b7 8\u20139 \u043a\u043b\u00bb",
+     "small \u00ab\u041d\u0430\u0432\u0456\u0449\u043e \u0446\u0435\u0439 \u043e\u0431'\u0454\u043a\u0442 \u0443 \u0433\u0440\u0456?\u00bb"
+    ],
+    "10.5": [
+     "button.tool \u00ab\ud83e\uddf1\u0421\u0442\u0456\u043d\u0430\u00bb",
+     "button.tool \u00ab\ud83d\ude42\u0413\u0435\u0440\u043e\u0439\u00bb",
+     "button.tool \u00ab\ud83e\ude99\u041c\u043e\u043d\u0435\u0442\u0430\u00bb",
+     "button.tool \u00ab\ud83d\udd11\u041a\u043b\u044e\u0447\u00bb",
+     "button.tool \u00ab\ud83d\udeaa\u0414\u0432\u0435\u0440\u0456\u00bb",
+     "button.tool \u00ab\ud83d\udd3a\u0428\u0438\u043f\u0438\u00bb"
+    ]
+   },
+   "tiny": [
+    "a.b \u00ab\ud83c\udf84urokinfo\u00bb 103\u00d719",
+    "button#unSh.ux \u00ab\ud83d\udce4\u00bb 39\u00d733",
+    "button#unPj.ux \u00ab\ud83d\udd06\u00bb 39\u00d733",
+    "button#unFs.ux \u00ab\u26f6\u00bb 32\u00d733",
+    "button.ux.xs \u00ab\u2744\u0338\u00bb 30\u00d733",
+    "a.bk \u00ab\u2190 \u0406\u0433\u0440\u0438\u00bb 50\u00d723"
+   ],
+   "cover": [],
+   "app": null,
+   "side": null,
+   "top": null,
+   "task": null,
+   "appScroll": null,
+   "dlg": [],
+   "axe": [
+    "color-contrast: #bPlay 3.58 <button class=\"btn or\" id=\"bPlay\" type=\"button\">\u25b6 \u041f\u0440\u043e\u0439\u0442\u0438 \u0433\u0440\u0443</button>"
+   ]
+  },
+  "errs": []
+ }
+}

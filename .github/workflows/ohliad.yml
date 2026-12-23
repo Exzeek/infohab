@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +21,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Огляд
-        run: python -u tools/ohliad/pol.py ${{ matrix.part }} 16
+        run: python -u tools/ohliad/pol.py ${{ matrix.part }} 5 '9-'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [smoke, smoke_proof, ryukzak_test]
+        t: [ihry_test]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
           name: ohliad-dym-${{ matrix.t }}
           path: out/
   zibraty:
-    needs: [ohliad, dym]
+    needs: ohliad
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -65,4 +65,4 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git push
+          git pull -q --rebase; git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git push

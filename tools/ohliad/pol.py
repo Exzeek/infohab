@@ -141,6 +141,7 @@ def _(x):
     for w in (1100, 1200, 1280, 1366, 1536, 1745, 1920):
         x.pg.set_viewport_size({"width": w, "height": 800}); x.go("/skrynia/", 700); x.say(str(w), x.ev(NAV))
 
+if len(sys.argv) > 3: SC = [q for q in SC if re.match(sys.argv[3], q[0])]
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     for i, (name, w, h, t, f) in enumerate(SC):

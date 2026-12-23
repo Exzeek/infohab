@@ -22,8 +22,12 @@ try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ $("#n
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1;
 const scene=new THREE.Scene(); const SKY_D=new THREE.Color("#a5d8ff"), SKY_N=new THREE.Color("#0b1a33"), SKY_HOT=new THREE.Color("#ffd8a8"); scene.background=SKY_D.clone(); scene.fog=new THREE.Fog(SKY_D.clone(),18,60);
 const camera=new THREE.PerspectiveCamera(45,1,.05,200);
-const hemi=new THREE.HemisphereLight("#ffffff","#7a9a6a",1.1); scene.add(hemi);
-const sun=new THREE.DirectionalLight("#fff4e0",2.2); sun.position.set(6,10,5); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6}); scene.add(sun);
+const hemi=new THREE.HemisphereLight("#fff1d6","#8a7a52",1.25); scene.add(hemi);
+const sun=new THREE.DirectionalLight("#ffd9a0",2.4); sun.position.set(6,10,5); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005; Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6}); scene.add(sun);
+// тепле світло всередині: лампочки-гірлянда під дахом і м'яке заповнення
+const warmFill=new THREE.PointLight("#ffb766",6,9,1.4); warmFill.position.set(0,3.4,1.6); scene.add(warmFill);
+const bulbs=[]; { const bm=new THREE.MeshBasicMaterial({color:"#ffd08a",toneMapped:false}); for(let z=-3.6;z<=3.6;z+=.9){ for(const x of [-1.2,1.2]){ const b=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),bm); b.position.set(x,3.55-Math.abs(x)*.12,z); scene.add(b); bulbs.push(b); } }
+ const wire=new THREE.Mesh(new THREE.BoxGeometry(.01,.01,7.4),new THREE.MeshBasicMaterial({color:"#3b3b3b"})); [-1.2,1.2].forEach(x=>{ const w=wire.clone(); w.position.set(x,3.6-Math.abs(x)*.12,0); scene.add(w); }); }
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
 function tex(draw,w=256,h=256,rep){ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep,rep); } return t; }
 // трава надворі й підлога
@@ -57,10 +61,15 @@ for(let i=0;i<TRAYS;i++){ const y=SHELF_Y[Math.floor(i/2)], x=TX[i%2]; const g=n
 SHELF_Y.forEach((y,k)=>{ const top=y+.78; const lb=new THREE.Mesh(new THREE.BoxGeometry(2.8,.04,.12),new THREE.MeshStandardMaterial({color:"#495057",emissive:"#ff5fd2",emissiveIntensity:0})); lb.position.set(0,top,0); rack.add(lb); lamps.push(lb);
  const L=new THREE.PointLight("#ff7ad9",0,3,1.5); L.position.set(0,top-.1,0); rack.add(L); lampLights.push(L); });
 // паростки (інстансинг)
-const PER=36, stemG=new THREE.CylinderGeometry(.006,.008,1,4); stemG.translate(0,.5,0); const leafG=new THREE.SphereGeometry(.035,6,4); leafG.scale(1,.25,.6);
-const stems=new THREE.InstancedMesh(stemG,M("#d8f5a2",{roughness:.8}),TRAYS*PER), leaves=new THREE.InstancedMesh(leafG,M("#ffffff",{roughness:.6}),TRAYS*PER*2);
+const PER=42, stemG=new THREE.CylinderGeometry(.007,.01,1,5); stemG.translate(0,.5,0);
+/* листок-сім'ядоля: округлий з виїмкою на кінчику й жилкою, трохи вигнутий човником; основа в (0,0), листок тягнеться вздовж +X */
+const leafG=(()=>{ const sh=new THREE.Shape(); sh.moveTo(0,0); sh.bezierCurveTo(.012,.026,.05,.034,.072,.02); sh.quadraticCurveTo(.078,.008,.07,0); sh.quadraticCurveTo(.078,-.008,.072,-.02); sh.bezierCurveTo(.05,-.034,.012,-.026,0,0);
+ const g=new THREE.ShapeGeometry(sh,8); const p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i); p.setZ(i,Math.abs(y)*Math.abs(y)*18+x*x*1.2); } g.rotateX(-Math.PI/2); g.computeVertexNormals(); return g; })();
+const stems=new THREE.InstancedMesh(stemG,M("#d8f5a2",{roughness:.8}),TRAYS*PER), leaves=new THREE.InstancedMesh(leafG,new THREE.MeshStandardMaterial({color:"#ffffff",roughness:.5,side:THREE.DoubleSide,emissive:"#1f3a10",emissiveIntensity:.35}),TRAYS*PER*3);
 stems.castShadow=leaves.castShadow=true; rack.add(stems,leaves);
-const seeds=[]; for(let i=0;i<TRAYS;i++) for(let j=0;j<PER;j++) seeds.push({x:(j%9)/8*1.1-.55+rnd(-.04,.04), z:Math.floor(j/9)/3*.48-.24+rnd(-.04,.04), r:rnd(0,6.28), s:rnd(.8,1.2)});
+const seeds=[]; for(let i=0;i<TRAYS;i++) for(let j=0;j<PER;j++) seeds.push({x:(j%7)/6*1.1-.55+rnd(-.05,.05), z:Math.floor(j/7)/5*.5-.25+rnd(-.03,.03), r:rnd(0,6.28), s:rnd(.8,1.2), b:rnd(.85,1.12)});
+/* форма листя за культурою: [довжина, ширина, колір стебла] */
+const LEAF={redys:[1.7,1.9,"#e0679b","#4f9a2a"],goroh:[1.8,1.6,"#cde8a0","#3f8f2a"],sonyah:[2.3,1.4,"#e4eec0","#7bb83a"],brokoli:[1.6,1.8,"#c9dca8","#2f7d3a"]};
 const mouldG=new THREE.Group(); rack.add(mouldG);
 // вентилятор, туман, обігрівач, генератор
 const fan=new THREE.Group(); fan.position.set(0,2.4,-3.9); scene.add(fan); { const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,8,24),frameM); fan.add(ring); const bl=new THREE.Group(); for(let i=0;i<4;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.02),M("#74c0fc")); b.position.x=.22; const p=new THREE.Group(); p.add(b); p.rotation.z=i*Math.PI/2; bl.add(p); } fan.add(bl); fan.userData.bl=bl; }
@@ -88,20 +97,30 @@ const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e3=new THREE.Euler(), v3
 let shownG=new Array(TRAYS).fill(0);
 function drawPlants(gs){ let k=0, kl=0;
  for(let i=0;i<TRAYS;i++){ const t=st?st.trays[i]:null; const g=gs?gs[i]:shownG[i]; const tp=trays[i].g.position;
-  const alive=t&&t.crop; const dead=t&&t.dead; const H=alive?Math.min(1.15,g)*.32+.02:0; const h=t?t.h/100:1;
-  for(let j=0;j<PER;j++){ const s=seeds[i*PER+j]; const hh=alive?H*s.s:0.0001; const lean=dead?1.1:(1-h)*.6;
+  const alive=t&&t.crop; const dead=t&&t.dead; const lampNow=set().lamp, leggy=alive&&lampNow<10?1+(10-lampNow)*.05:1, dry=t?Math.max(0,Math.min(1,(32-t.m)/22)):0;
+  const H=alive?(Math.min(1.15,g)*.24+.02)*leggy:0; const h=t?t.h/100:1; const LF=alive?LEAF[t.crop]||[1,1,"#d8f5a2"]:[1,1,"#d8f5a2"];
+  for(let j=0;j<PER;j++){ const s=seeds[i*PER+j]; const hh=alive?H*s.s:0.0001; const lean=dead?1.1:(1-h)*.6+dry*.55;
    e3.set(Math.sin(s.r)*lean*.5,s.r,Math.cos(s.r)*lean*.5); q.setFromEuler(e3); m4.compose(v3.set(tp.x+s.x,tp.y+.14,tp.z+s.z),q,sc.set(1,hh,1)); stems.setMatrixAt(k,m4);
-   col.set(dead?"#8d6e4a":"#d8f5a2").lerp(new THREE.Color("#c9b458"),dead?0:(1-h)*.8); stems.setColorAt(k,col); k++;
+   col.set(dead?"#8d6e4a":LF[2]).lerp(new THREE.Color("#c9b458"),dead?0:(1-h)*.8); if(leggy>1) col.lerp(new THREE.Color("#f1f3c8"),.35); stems.setColorAt(k,col); k++;
    const top=new THREE.Vector3(0,hh,0).applyQuaternion(q); const C=alive?CROPS[t.crop]:null;
-   for(let l=0;l<2;l++){ const a=s.r+l*Math.PI; e3.set(0,a,0); const ql=new THREE.Quaternion().setFromEuler(e3); const ls2=alive?Math.min(1,g*1.3+.2)*(dead?.6:1):0.0001;
-    m4.compose(v3.set(tp.x+s.x+top.x+Math.cos(a)*.03*ls2,tp.y+.14+top.y,tp.z+s.z+top.z+Math.sin(a)*.03*ls2),ql,sc.set(ls2,ls2,ls2)); leaves.setMatrixAt(kl,m4);
-    col.set(dead?"#6b4f2a":(C?C.col:"#2b8a3e")).lerp(new THREE.Color("#5c940d"),.5).lerp(new THREE.Color("#c9b458"),dead?0:(1-h)*.7); leaves.setColorAt(kl,col); kl++; } } }
+   /* сім'ядолі розкриваються з ростом; у сухому ґрунті никнуть донизу; при g>0.8 з'являється справжній листок */
+   const open=alive?Math.min(1,g*1.6+.1):0, lift=.12+(1-open)*1.2-dry*.95-(dead?1:0), nL=alive&&g>.8&&!dead?3:2;
+   for(let l=0;l<3;l++){ if(l>=nL){ m4.makeScale(0,0,0); leaves.setMatrixAt(kl++,m4); continue; }
+    const tr=l===2, a=s.r+(tr?Math.PI/2:l*Math.PI); e3.set(0,-a,tr?.95:lift,"YZX"); const ql=new THREE.Quaternion().setFromEuler(e3);
+    const ls2=alive?(tr?Math.min(1,(g-.8)*3)*.7:Math.min(1,g*1.3+.25))*(dead?.6:1)*s.b:0.0001;
+    m4.compose(v3.set(tp.x+s.x+top.x,tp.y+.14+top.y+(tr?.004:0),tp.z+s.z+top.z),ql,sc.set(ls2*LF[0],ls2,ls2*LF[1])); leaves.setMatrixAt(kl,m4);
+    col.set(dead?"#6b4f2a":LF[3]||"#3f8f2a").lerp(new THREE.Color("#8fd14f"),tr?.15:.35).multiplyScalar(s.b).lerp(new THREE.Color("#c9b458"),dead?0:(1-h)*.7+dry*.25); if(leggy>1) col.lerp(new THREE.Color("#e9f5a0"),.3); leaves.setColorAt(kl,col); kl++; } } }
  stems.instanceMatrix.needsUpdate=leaves.instanceMatrix.needsUpdate=true; if(stems.instanceColor) stems.instanceColor.needsUpdate=true; if(leaves.instanceColor) leaves.instanceColor.needsUpdate=true;
  // цвіль
  mouldG.clear(); if(st) st.trays.forEach((t,i)=>{ if(t.mould>=2&&t.crop){ const tp=trays[i].g.position; for(let n=0;n<10;n++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:"#f1f3f5",transparent:true,opacity:.85})); s.scale.setScalar(rnd(.12,.24)); s.position.set(tp.x+rnd(-.5,.5),tp.y+.2+rnd(0,.15),tp.z+rnd(-.25,.25)); mouldG.add(s); } } });
  // світлодіоди датчиків і виділення
+ drawTags();
  trays.forEach((T,i)=>{ const t=st?st.trays[i]:null; const c=!t||!t.crop?"#adb5bd":t.dead?"#212529":t.mould>=2||t.h<40||t.m<20?"#fa5252":t.h<75||t.m<35||t.m>85?"#fab005":"#40c057"; T.led.material.color.set(c); T.outline.visible=i===selTray; });
 }
+/* датчики над лотками: вологість ґрунту, колір як у пульті */
+const tags=trays.map((T,i)=>{ const c=document.createElement("canvas"); c.width=160; c.height=64; const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); sp.scale.set(.34,.136,1); sp.position.set(.56,.42,.3); sp.renderOrder=5; T.g.add(sp); return {c,tx,sp,v:null}; });
+function drawTags(){ tags.forEach((G,i)=>{ const t=st?st.trays[i]:null; const v=t?Math.round(t.fakeSensor?140:t.m):null; G.sp.visible=!!(t&&(t.crop||t.m<45)); if(v===G.v) return; G.v=v; const x=G.c.getContext("2d"); x.clearRect(0,0,160,64); if(v==null) return;
+ const bad=v<25||v>85, warn=v<40||v>80; x.fillStyle=bad?"#e03131":warn?"#f08c00":"#1971c2"; x.beginPath(); x.roundRect?x.roundRect(4,6,152,52,26):x.rect(4,6,152,52); x.fill(); x.fillStyle="#fff"; x.font="bold 34px Nunito,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("💧 "+v+"%",80,33); G.tx.needsUpdate=true; }); }
 let dayT=.5, power=true, heat=0; // dayT: 0..1 — час доби для неба
 function applyEnv(){ const s=set(); lamps.forEach((l,k)=>l.material.emissiveIntensity=power&&s.lamp>0?2.2:0); lampLights.forEach(L=>L.intensity=power&&s.lamp>0?1.6:0);
  heater.material.emissiveIntensity=s.heat?1.2:0; gen.visible=!!(mis&&mis.power); }
@@ -114,20 +133,47 @@ function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=n
  // небо
  const day=Math.sin(dayT*Math.PI); const bg=SKY_N.clone().lerp(heat>0?SKY_D.clone().lerp(SKY_HOT,heat):SKY_D,Math.max(0,day)); scene.background=bg; scene.fog.color.copy(bg);
  sun.intensity=2.4*Math.max(0,day); hemi.intensity=.35+.8*Math.max(0,day); const a=dayT*Math.PI; sunDisc.position.set(Math.cos(a)*-30,Math.sin(a)*22-2,-25); sun.position.set(Math.cos(a)*-8,Math.max(1,Math.sin(a)*10),5);
- placeCam(); renderer.render(scene,camera); requestAnimationFrame(frame); }
+ warmFill.intensity=4+3*(1-Math.max(0,day)); bulbs.forEach((b,i)=>b.scale.setScalar(1+Math.sin(t*2+i)*.08));
+ if(FLY){ FLY.t+=dt; const k=Math.min(1,FLY.t/FLY.d), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; yaw=FLY.y0+e*Math.PI*2*.92; pitch=.18+Math.sin(k*Math.PI)*.42; dist=FLY.d0+Math.sin(k*Math.PI)*1.6; if(k>=1){ const f=FLY; FLY=null; f.done(); setTimeout(()=>{ if(!FLY){ yaw=f.y0; pitch=f.p0; dist=f.d0; } },60); } }
+ placeCam(); renderer.render(scene,camera); if(SNAP){ const f=SNAP; SNAP=null; try{ f(renderer.domElement) }catch(e){ f(null) } } requestAnimationFrame(frame); }
+/* 📸 камера облітає ферму, а наприкінці робить знімок */
+let FLY=null, SNAP=null;
+function flyPhoto(){ return new Promise(ok=>{ if(FLY) return ok(null); selTray=null; drawPlants(); FLY={t:0,d:matchMedia("(prefers-reduced-motion: reduce)").matches?.2:4.2,y0:yaw,p0:pitch,d0:dist,done:()=>{ yaw=.18; pitch=.26; dist=camera.aspect<1.1?7.4:6.3; tags.forEach(G=>G.sp.visible=false); SNAP=cv=>{ drawTags();  if(!cv) return ok(null); const c=document.createElement("canvas"); const W=1280, H=Math.round(1280*cv.height/cv.width); c.width=W; c.height=H; const x=c.getContext("2d"); x.drawImage(cv,0,0,W,H);
+ x.fillStyle="rgba(20,40,20,.55)"; x.fillRect(0,H-64,W,64); x.fillStyle="#fff"; x.font="bold 30px Nunito,sans-serif"; x.fillText("🌱 Моя цифрова ферма · день "+(dIdx+1)+" · urokinfo",24,H-22); ok(c); }; }}; FXF.fly++; }); }
+async function photoToBag(){ const c=await flyPhoto(); if(!c){ toast("Знімок не вийшов, спробуй ще раз"); return; } FXF.photo++;
+ if(window.SKR&&SKR.put){ try{ await SKR.put({kind:"poster",name:"Моя ферма, день "+(dIdx+1),img:c,from:"ferma"}); toast("📸 Знімок ферми в рюкзаку!",3200); return; }catch(e){} }
+ const a=document.createElement("a"); a.download="moya-ferma.png"; a.href=c.toDataURL("image/png"); a.click(); toast("📸 Знімок ферми збережено файлом",3200); }
+const FXF={fly:0,photo:0,unlock:0};
 
 /* ================== ГРА ================== */
+/* 🌿 Вільно: без місій і без кінця; автоматика відкривається за зібрані врожаї */
+let FREE=false; const AUTO=[{n:2,k:"water",e:"💧",t:"Автополив",d:"Щоранку ферма сама поливає лотки, де ґрунт сухіший за 45 %."},{n:5,k:"fan",e:"🌀",t:"Розумний вентилятор",d:"Коли в теплиці понад 26°, вмикається вентилятор, а в спеку понад 30° ще й туман."},{n:9,k:"light",e:"💡",t:"Розумне світло й обігрів",d:"Світло 14 год, у спеку 11 год. Коли холодно (менше 17°), сам вмикається обігрів."},{n:14,k:"harv",e:"✂️",t:"Автозбір і продаж",d:"Готові лотки ферма збирає й продає сама, а ти лише сієш нове."},{n:20,k:"sow",e:"🌱",t:"Автопосів",d:"Порожній лоток ферма засіває тією культурою, що росла там раніше."}];
+const FREE_MIS={id:"free",n:"Вільна ферма",e:"🌿",k:"grow",days:Infinity,goal:{},say:"Вирощуй що хочеш, скільки хочеш. Без місій і без поспіху."};
+let autoOn=new Set(), lastCrop=[];
+function freeOut(d){ return Math.round(21+Math.sin(d*.55)*6+(d%7===5?6:0)+rnd(-1.5,1.5)); }
+function startFree(){ FREE=true; try{ sessionStorage.setItem("ferma-mode","1") }catch(e){} mis=FREE_MIS; st=newState(); dIdx=0; selTray=null; deaths=0; harvested=0; delivered=false; auto=false; errs=0; heat=0; power=true; dayT=.45; autoOn=new Set(); lastCrop=[]; tab="pult";
+ today=defaultSet(); shownG=st.trays.map(t=>t.g); $("#msb").innerHTML="🌿 ∞"; $("#tkind").textContent=`Вільний режим · без місій · ${K} клас`; $("#tname").textContent="🌿 Вільна ферма"; $("#tsay").textContent=FREE_MIS.say;
+ drawPlants(); applyEnv(); render();
+ showOv(`<div style="font-size:52px">🌿</div><h2>Вільна ферма</h2><p>Тут немає місій і кінця. Сій, поливай, збирай і продавай.</p><p style="font-size:14.5px;color:#5c6f62">Що більше врожаїв збереш, то більше автоматики відкриється: автополив, розумний вентилятор, світло, автозбір і автопосів.</p><div class="row"><button class="pr" data-a="go">Почати</button></div>`); }
+function freeAuto(s){ const o=outTemp(dIdx), pre=climate(st,s,o);
+ if(autoOn.has("water")) st.trays.forEach((t,i)=>{ if(t.m<45&&!s.water.has(i)){ s.water.add(i); water(i); } });
+ if(autoOn.has("fan")){ if(pre.T>26) s.fan=true; if(pre.T>30) s.mist=true; }
+ if(autoOn.has("light")){ s.lamp=pre.T>29?11:14; if(pre.T<17) s.heat=true; } }
+function freeAfter(){ if(autoOn.has("harv")){ const L=st.trays.map((t,i)=>i).filter(i=>st.trays[i].crop&&!st.trays[i].dead&&st.trays[i].g>=1); if(L.length){ L.forEach(i=>lastCrop[i]=st.trays[i].crop); doHarvest(L); let sum=0; Object.entries(st.stock).forEach(([k,v])=>{ sum+=v*CROPS[k].price; }); st.money+=Math.round(sum); st.stock={}; } }
+ if(autoOn.has("sow")) st.trays.forEach((t,i)=>{ if(!t.crop&&lastCrop[i]) sow(st,i,lastCrop[i]); });
+ const nx=AUTO.find(a=>!autoOn.has(a.k)&&harvested>=a.n); if(nx){ autoOn.add(nx.k); FXF.unlock++; render();
+  showOv(`<div style="font-size:52px">🔓</div><h2>${nx.e} ${nx.t}</h2><p>${nx.d}</p><p style="font-size:14.5px;color:#5c6f62">Відкрито, бо ти зібрав уже ${harvested} врожаїв.</p><div class="row"><button data-a="photo">📸 Облетіти ферму й зняти</button><button class="pr" data-a="go">Далі</button></div>`,a=>{ if(a==="photo") photoToBag(); }); } }
 let mis=null, st=null, dIdx=0, selTray=null, tab="pult", today=null, quizOk=0, quizN=0, auto=false, busyDay=false, mistOn=false, deaths=0, harvested=0, delivered=false, sheetState=null, rules=[], pickedCards=new Set(), errs=0;
 function set(){ return today||{lamp:12,fan:false,heat:false,mist:false,water:new Set()}; }
 function newState(){ return {day:0,money:500,trays:Array.from({length:TRAYS},newTray),hist:[],stock:{},last:{T:22,H:60}}; }
-function outTemp(i){ return mis.out? mis.out[Math.min(i,mis.out.length-1)] : Math.round(rnd(18,25)); }
+function outTemp(i){ return FREE? freeOut(i) : mis.out? mis.out[Math.min(i,mis.out.length-1)] : Math.round(rnd(18,25)); }
 function defaultSet(){ return {lamp:14,fan:false,heat:false,mist:false,water:new Set()}; }
 function prefill(n,crops){ // попередні дні з історією
  (crops||["goroh","redys","sonyah","brokoli","goroh","redys"]).forEach((c,i)=>{ if(c) sow(st,i,c); }); st.money=500;
  for(let d=0;d<n;d++){ const s=defaultSet(); st.trays.forEach((t,i)=>{ if(t.m<50) s.water.add(i); }); const o=Math.round(rnd(17,25)); const c=climate(st,s,o); if(c.T>25) s.fan=true; s.lamp=Math.round(rnd(10,16)); step(st,s,o); }
  const ms=shuffle([31,38,46,53,61,69]); st.trays.forEach((t,i)=>{ t.h=Math.max(t.h,90); t.m=ms[i]+Math.round(rnd(-2,2)); }); }
 function order(){ const o=Object.assign({},mis.order); if(K<=6){ o.goroh=1.4; o.redys=.9; } return o; }
-function startMission(i){ MI=i; lastKinds=[]; const c=ls.get("ferma-cur",{}); c[K]=i; ls.set("ferma-cur",c); ls.set("ferma-k",K); mis=MISSIONS[i];
+function startMission(i){ FREE=false; try{ sessionStorage.setItem("ferma-mode","0") }catch(e){} if(!$("#msn")) $("#msb").innerHTML='🗺️ <span id="msn">1</span>/8'; MI=i; lastKinds=[]; const c=ls.get("ferma-cur",{}); c[K]=i; ls.set("ferma-cur",c); ls.set("ferma-k",K); mis=MISSIONS[i];
  st=newState(); dIdx=0; selTray=null; quizOk=0; quizN=0; deaths=0; harvested=0; delivered=false; auto=false; errs=0; heat=0; power=true; dayT=.45;
  if(mis.humid) st.humid=mis.humid;
  if(mis.k==="sheet"){ tab="sheet"; sheetState=makeSheet(); }
@@ -144,6 +190,7 @@ function startMission(i){ MI=i; lastKinds=[]; const c=ls.get("ferma-cur",{}); c[
  showOv(`<div style="font-size:52px">${mis.e}</div><h2>${mis.boss?"⚡ ":""}${mis.n}</h2><p>${esc($("#tsay").textContent)}</p>${i===0?`<p style="font-size:14.5px;color:#5c6f62">Обери лоток (у списку або на 3D-стелажі) → «Посіяти». Налаштуй світло й полив, тоді тисни «☀️ Наступний день». Рослини люблять 18–26 °C, вологість ґрунту 40–80 % і 12–16 год світла.</p>`:""}<div class="row"><button class="pr" data-a="go">Почати</button></div>`,()=>{ if(mis.id==="mould") investigate(); else if(mis.quiz) morningQuiz(); });
 }
 function goalsHTML(){ if(!mis) return ""; const g=mis.goal||{}; const out=[]; const alive=st.trays.filter(t=>t.crop&&!t.dead).length;
+ if(FREE){ const nx=AUTO.find(a=>!autoOn.has(a.k)); return [`🌿 вільно`,`✂️ зібрано ${harvested}`,autoOn.size?`🤖 ${AUTO.filter(a=>autoOn.has(a.k)).map(a=>a.e).join("")}`:"",nx?`🔓 ${nx.e} після ${nx.n} врожаїв`:"🏆 уся автоматика"].filter(Boolean).map(x=>`<span>${x}</span>`).join(""); }
  if(mis.days&&mis.k!=="rules") out.push(`📅 день ${dIdx}/${mis.days}`);
  if(g.harvest) out.push(`✂️ зібрано ${harvested}/${g.harvest}`);
  if(g.quiz) out.push(`❓ відповідей ${quizOk}/${g.quiz}`);
@@ -154,7 +201,7 @@ function goalsHTML(){ if(!mis) return ""; const g=mis.goal||{}; const out=[]; co
 
 /* ---------- панель ---------- */
 let fmBest=500;
-function render(){ if(st&&st.money>fmBest&&mis&&mis.k!=="sheet"){ fmBest=st.money; try{ window.LIVE&&LIVE.report&&LIVE.report({fm:Math.round(fmBest)}); }catch(e){} } $("#hday").textContent=mis&&mis.k!=="sheet"?`День ${dIdx+1}`:"📊"; $("#hmon").textContent="💰 "+Math.round(st.money); $("#tgoal").innerHTML=goalsHTML();
+function render(){ if(!FREE&&st&&st.money>fmBest&&mis&&mis.k!=="sheet"){ fmBest=st.money; try{ window.LIVE&&LIVE.report&&LIVE.report({fm:Math.round(fmBest)}); }catch(e){} } $("#hday").textContent=mis&&mis.k!=="sheet"?`День ${dIdx+1}`:"📊"; $("#hmon").textContent="💰 "+Math.round(st.money); $("#tgoal").innerHTML=goalsHTML();
  const T=[]; if(mis.k==="sheet") T.push(["sheet","📊 Журнал"]); else { if(mis.k==="rules") T.push(["rules","🤖 Правила"]); T.push(["pult","🎛️ Пульт"],["data","📈 Дані"]); }
  $("#tabs").innerHTML=T.map(([k,n])=>`<button type="button" data-t="${k}" class="${tab===k?"on":""}">${n}</button>`).join("");
  const B=$("#body"); document.body.classList.toggle("sheetmode",mis.k==="sheet");
@@ -216,7 +263,9 @@ document.addEventListener("click",e=>{
 /* ---------- наступний день ---------- */
 $("#nx").onclick=async()=>{ if(mis.k==="sheet") return checkSheet(); if(mis.k==="rules") return runAuto(); if(busyDay) return;
  if(dIdx>=mis.days) return endMission();
+ if(FREE) freeAuto(today);
  await nextDay(today); today=Object.assign(defaultSet(),{lamp:today.lamp,fan:today.fan,mist:false,heat:false});
+ if(FREE){ freeAfter(); render(); return; }
  if(dIdx>=mis.days) return endMission();
  if(mis.quiz&&quizOk<mis.goal.quiz) morningQuiz(); };
 async function nextDay(s,fast){ busyDay=true; render(); const o=outTemp(dIdx); if(mis.id==="heat") heat=Math.min(1,Math.max(0,(o-26)/10)); if(mis.power) power=false;
@@ -230,7 +279,7 @@ async function nextDay(s,fast){ busyDay=true; render(); const o=outTemp(dIdx); i
 function doHarvest(list){ let kg=0,n=0; list.forEach(i=>{ const r=harvest(st,i); if(r){ n++; kg+=r.kg; harvested++; } }); if(n) toast(`✂️ Зібрано ${n} лот. — ${fmt(kg)} кг. Урожай на складі, його можна продати.`,3500); render(); checkWin(); }
 function why(rec,t){ if(rec.T>32) return "перегрів (понад 32°)"; if(t.m<15) return "пересохла земля"; if(t.mould>=2) return "цвіль"; if(rec.lamp<6) return "замало світла"; return "поганий догляд"; }
 function aliveN(){ return st.trays.filter(t=>t.crop&&!t.dead).length; }
-function checkWin(){ const g=mis.goal; if(g.harvest&&harvested>=g.harvest) endMission(); if(g.order&&delivered&&dIdx>0&&st.money>=g.money) endMission(); }
+function checkWin(){ if(FREE) return; const g=mis.goal; if(g.harvest&&harvested>=g.harvest) endMission(); if(g.order&&delivered&&dIdx>0&&st.money>=g.money) endMission(); }
 function endMission(){ const g=mis.goal||{}; let ok=true, why2=[];
  if(g.harvest&&harvested<g.harvest){ ok=false; why2.push(`зібрано лише ${harvested} з ${g.harvest}`); }
  if(g.quiz&&quizOk<g.quiz){ ok=false; why2.push(`правильних відповідей ${quizOk} з ${g.quiz} — дні скінчились`); }
@@ -244,8 +293,8 @@ const glInit=()=>window.GL&&GL.init({id:"ferma",title:"Цифрова ферма
 function finish(ok,why2,extra){ auto=false; let s=0; if(ok){ s=3; if(deaths>0) s--; if(deaths>1||errs>2) s--; if(mis.quiz){ const wrong=quizN-quizOk; s=wrong===0?3:wrong===1?2:1; if(deaths) s=Math.max(1,s-1); } s=Math.max(1,s); const a=starsOf(K); a[MI]=Math.max(a[MI]||0,s); ls.set("ferma-save",SAVE); }
  { const qw=mis.quiz?Math.max(0,quizN-quizOk):0, W={}; if(deaths) W["загинули лотки"]=deaths; if(qw) W["хибна відповідь на планірці"]=qw; if(errs) W["помилка в розрахунках"]=errs; if(!ok) (why2||[]).forEach(t=>{ t=String(t).replace(/[|~,:]/g," ").slice(0,50); W[t]=(W[t]||0)+1; });
   window.GL&&GL.lv(MI,{ok,s,e:deaths+qw+errs+(ok?0:1),w:W}); }
- showOv(ok?`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${mis.boss?"🏆 Випробування пройдено!":"Місію виконано!"}</h2>${extra||""}<p>На рахунку: <b>${Math.round(st.money)} грн</b>${deaths?` · загинуло лотків: ${deaths}`:""}</p>${MI===7?`<p>🎉 Ти пройшов усі місії ${K} класу — справжній агро-інженер!</p>`:""}<div class="row"><button data-a="again">🔁 Ще раз</button>${MI<7?`<button class="pr" data-a="next">Далі ▶</button>`:""}</div>`
-  :`<div style="font-size:48px">🥀</div><h2>Не вийшло</h2>${extra||""}<p>${why2.map(esc).join("<br>")}</p><p style="font-size:14.5px;color:#5c6f62">${tipFor()}</p><div class="row"><button class="pr" data-a="again">🔁 Спробувати ще</button></div>`,a=>{ if(a==="next") startMission(MI+1); else startMission(MI); }); }
+ showOv(ok?`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${mis.boss?"🏆 Випробування пройдено!":"Місію виконано!"}</h2>${extra||""}<p>На рахунку: <b>${Math.round(st.money)} грн</b>${deaths?` · загинуло лотків: ${deaths}`:""}</p>${MI===7?`<p>🎉 Ти пройшов усі місії ${K} класу — справжній агро-інженер!</p>`:""}<div class="row"><button data-a="photo">📸 Облетіти ферму й зняти</button><button data-a="again">🔁 Спробуй ще</button>${MI<7?`<button class="pr" data-a="next">Далі ▶</button>`:""}</div>`
+  :`<div style="font-size:48px">🥀</div><h2>Не вийшло</h2>${extra||""}<p>${why2.map(esc).join("<br>")}</p><p style="font-size:14.5px;color:#5c6f62">${tipFor()}</p><div class="row"><button class="pr" data-a="again">🔁 Спробуй ще</button></div>`,a=>{ if(a==="photo"){ const ov=$("#ov"), keep=ov.innerHTML, cb=ov.onclick; photoToBag().then(()=>{ ov.innerHTML=keep; ov.onclick=cb; ov.hidden=false; }); return; } if(a==="next") startMission(MI+1); else startMission(MI); }); }
 function tipFor(){ return {heat:"💡 У спеку вмикай вентилятор і туман, зменш світло до 10–12 год і поливай щодня.",mould:"💡 Цвіль любить вологе повітря й мокру землю: вентилятор щодня і полив лише тих лотків, де земля нижче 45 %.",power:"💡 Найбільше енергії їсть світло. Скороти години світла, а вентилятор вмикай лише в теплі дні.",order:"💡 Горох посій одразу (3 лотки), редиску — до 5-го дня (2–3 лотки). Не забувай поливати й збирати.",auto:"💡 Потрібні правила на спеку (вентилятор, туман), на сухий ґрунт (полив) і на холод (обігрів).",data:"💡 Відповідь шукай у вкладці «📈 Дані»: там графіки й таблиця по днях."}[mis.id]||"💡 Тримай 18–26 °C, ґрунт 40–80 % і 12–16 год світла."; }
 
 /* ---------- вкладка «Дані» ---------- */
@@ -362,10 +411,14 @@ function checkSheet(){ const S=sheetState; S.res=S.tasks.map((t,i)=>{ const R=10
 
 /* ---------- оверлеї й навігація ---------- */
 function showOv(html,cb,opt){ const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button[data-a],button[data-m]"); if(!b) return; ov.hidden=true; cb&&cb(b.dataset.a||"",b.dataset.m); }; }
-function openMissions(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Місії · ${K} клас</h2><div class="mis">${MISSIONS.map((m,i)=>`<button type="button" data-m="${i}" class="${m.boss?"boss":""} ${i===MI?"cur":""}" ${i>u?"disabled":""}><i>${i>u?"🔒":m.e}</i><span><b>${i+1}. ${m.n}</b><br><small>${a[i]?"⭐".repeat(a[i]):m.boss?"⚡ випробування":""}</small></span></button>`).join("")}</div><div class="row"><button data-a="close">Закрити</button></div>`,(x,m)=>{ if(m!=null) startMission(+m); }); }
+function openMissions(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Місії · ${K} клас</h2><div class="row" style="margin:0 0 6px"><button type="button" data-a="free">🌿 Вільно: без місій</button></div><div class="mis">${MISSIONS.map((m,i)=>`<button type="button" data-m="${i}" class="${m.boss?"boss":""} ${i===MI?"cur":""}" ${i>u?"disabled":""}><i>${i>u?"🔒":m.e}</i><span><b>${i+1}. ${m.n}</b><br><small>${a[i]?"⭐".repeat(a[i]):m.boss?"⚡ випробування":""}</small></span></button>`).join("")}</div><div class="row"><button data-a="close">Закрити</button></div>`,(x,m)=>{ if(x==="free") startFree(); else if(m!=null) startMission(+m); }); }
 $("#msb").onclick=()=>{ if(!auto&&!busyDay) openMissions(); };
-const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ if(auto||busyDay){ ks.value=K; return; } K=+ks.value; ls.set("ferma-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); cardOrder=null; glInit(); startMission(Math.min(ls.get("ferma-cur",{})[K]||0,unlocked())); };
+const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ if(auto||busyDay){ ks.value=K; return; } K=+ks.value; ls.set("ferma-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); cardOrder=null; glInit(); if(FREE) startFree(); else startMission(Math.min(ls.get("ferma-cur",{})[K]||0,unlocked())); };
 
-window.__ferma={ get st(){return st}, get mis(){return mis}, get day(){return dIdx}, start(i){ startMission(i); }, today(){ return today; }, next(){ return $("#nx").click(); }, sheet(){ return sheetState; }, quiz(){ return {quizOk,quizN}; } };
+window.__ferma={ free(){ startFree(); }, get isFree(){ return FREE }, get autoOn(){ return [...autoOn] }, get harvested(){ return harvested }, get FXF(){ return FXF }, photo(){ return photoToBag(); }, get leafN(){ let n=0; const m=new THREE.Matrix4(); for(let i=0;i<leaves.count;i++){ leaves.getMatrixAt(i,m); if(Math.abs(m.elements[0])+Math.abs(m.elements[10])>1e-3) n++; } return n; }, get st(){return st}, get mis(){return mis}, get day(){return dIdx}, start(i){ startMission(i); }, today(){ return today; }, next(){ return $("#nx").click(); }, sheet(){ return sheetState; }, quiz(){ return {quizOk,quizN}; } };
 
-resize(); requestAnimationFrame(frame); glInit(); startMission(MI);
+resize(); requestAnimationFrame(frame); glInit(); modeAsk();
+function modeAsk(){ let pre=null; try{ pre=sessionStorage.getItem("ferma-mode") }catch(e){}
+ startMission(MI); $("#ov").hidden=true;
+ showOv(`<div style="font-size:52px">🌱</div><h2>Цифрова ферма</h2><p>Як граємо?</p><div class="modes"><button type="button" class="pr ${pre==="1"?"":"sel"}" data-a="mis"><b>🎯 Місії</b><small>8 місій: спека, цвіль, автопілот, замовлення. Йде в залік учителю.</small></button><button type="button" class="${pre==="1"?"sel":""}" data-a="free"><b>🌿 Вільно</b><small>Без місій і без кінця. Автоматика відкривається за врожаї.</small></button></div>`,
+  a=>{ if(a==="free") startFree(); else startMission(MI); }); }

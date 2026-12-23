@@ -14,7 +14,7 @@ BASE = (args[0] if args else "http://localhost:8765").rstrip("/")
 OUT = os.path.join(ROOT, "tools/out/a11y")
 os.makedirs(OUT, exist_ok=True)
 AXE = open(os.path.join(ROOT, "tools/vendor/axe.min.js"), encoding="utf-8").read()
-PAGES = ["/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/seredovyshcha/fizlab/", "/seredovyshcha/hralab/", "/seredovyshcha/kodstudiia/", "/seredovyshcha/istoriialab/", "/vchyteliu/"]
+PAGES = ["/", "/tyzhden/", "/pult/", "/zhurnal/", "/seredovyshcha/", "/seredovyshcha/tablytsi/", "/seredovyshcha/fizlab/", "/seredovyshcha/hralab/", "/seredovyshcha/kodstudiia/", "/seredovyshcha/istoriialab/", "/vchyteliu/"]
 for a in sys.argv[1:]:
     if a.startswith("--pages="):
         PAGES = [x for x in a.split("=", 1)[1].split(",") if x]

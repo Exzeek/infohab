@@ -63,13 +63,17 @@ function say(t,kind,ms){const s=$("#say");$("#sayFace").innerHTML=kind==="bad"||
 
 /* ---------- вигляд: зум і зсув ---------- */
 const view={s:1,tx:0,ty:0,fit:1};
-function applyView(){stage.style.transform="translate("+view.tx+"px,"+view.ty+"px) scale("+view.s+")";$("#zv").textContent=Math.round(view.s/view.fit*100)+"%";placeBar();
+function applyView(){stage.style.transform="translate("+view.tx+"px,"+view.ty+"px) scale("+view.s+")";$("#zv").textContent=Math.round(view.s/view.fit*100)+"%";$("#vFit").classList.toggle("on",view.s>view.fit*1.12);placeBar();
   if(pix&&pix.auto&&Math.abs(view.s-(pix.vs||0))/view.s>.12){clearTimeout(applyView.t);applyView.t=setTimeout(drawHints,140)}}
 function fitView(){const r=wrap.getBoundingClientRect();if(!r.width)return;const pad=r.width<700?10:28;
   view.fit=Math.min((r.width-pad*2)/W,(r.height-pad*2-46)/H);view.s=view.fit;view.tx=(r.width-W*view.s)/2;view.ty=(r.height-H*view.s)/2+14;applyView()}
 function zoomAt(f,cx,cy){const r=wrap.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}
   const ns=Math.max(view.fit*.5,Math.min(view.fit*10,view.s*f));const wx=(cx-view.tx)/view.s,wy=(cy-view.ty)/view.s;
   view.s=ns;view.tx=cx-wx*ns;view.ty=cy-wy*ns;applyView()}
+/* після жесту: майже цілий аркуш стає рівно на місце, а збільшений не може зникнути за краєм */
+function settle(){const r=wrap.getBoundingClientRect();if(!r.width)return;if(view.s<view.fit*1.1){fitView();return}
+  const lim=(t,size,room)=>{const p=room*.25;return size>room?Math.max(room-size-p,Math.min(p,t)):Math.max(-p,Math.min(room-size+p,t))};
+  view.tx=lim(view.tx,W*view.s,r.width);view.ty=lim(view.ty,H*view.s,r.height);applyView()}
 function toWorld(cx,cy){const r=wrap.getBoundingClientRect();return{x:(cx-r.left-view.tx)/view.s,y:(cy-r.top-view.ty)/view.s}}
 addEventListener("resize",()=>{clearTimeout(fitView.t);fitView.t=setTimeout(fitView,120)});
 
@@ -412,9 +416,16 @@ const cur=$("#cursor");
 function showCursor(e){if(e.pointerType==="touch"||!["brush","eraser","line"].includes(S.tool)){cur.style.display="none";return}
   const r=wrap.getBoundingClientRect(),w=brushWidth(e)*view.s;Object.assign(cur.style,{display:"block",width:w+"px",height:w+"px",left:(e.clientX-r.left-w/2)+"px",top:(e.clientY-r.top-w/2)+"px"})}
 function gInfo(){const p=[...ptrs.values()],a=p[0],b=p[1];return{mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),an:Math.atan2(b.y-a.y,b.x-a.x)}}
-wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.prog,.helper"))return;if(e.pointerType==="touch"&&zoomed())return;
+const UI=".floatbar,.legend,.prog,.helper,.vfit";
+/* новий перший палець, а в пам'яті ще є старі (система забрала дотик без pointerup): забуваємо їх, інакше кожен дотик ставав би «щипком» */
+function dropStale(){if(![...ptrs.values()].some(p=>p.type==="touch"))return;for(const[id,p]of[...ptrs])if(p.type==="touch")ptrs.delete(id);
+  if(st)strokeEnd();if(shp)shapeCancel();stDrag=null;gest=null;primary=null;wrap.classList.remove("pan")}
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest(UI))return;if(e.pointerType==="touch"&&zoomed())return;
   if(e.pointerType==="mouse"&&e.button===2)return;
   if(e.pointerType==="touch"&&primary&&(ptrs.get(primary.id)||{}).type==="pen")return; /* долоня під час малювання стилусом не обриває лінію */
+  if(e.pointerType==="touch"){if(e.isPrimary)dropStale();
+    /* один палець часом дає два дотики впритул: це не жест двома пальцями */
+    for(const p of ptrs.values())if(p.type==="touch"&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<30)return}
   wrap.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType,t:performance.now()});
   if(ptrs.size===1){blockUntilUp=false;
@@ -428,7 +439,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".floatbar,.legend,.
   if(ptrs.size===2){const now=performance.now();
     if(st){if(now-st.t0<380||st.len<40)strokeCancel();else strokeEnd()}if(shp)shapeCancel();
     if(stDrag){if(stDrag.moved)pushUndo({L:"stick",b:stDrag.b0,a:JSON.stringify(stickers),m0:stDrag.m0});stDrag=null}
-    primary=null;const g=gInfo(),sk=S.tool==="sticker"&&sel>=0?stickers[sel]:null;
+    primary=null;const g=gInfo(),on=S.tool==="sticker"&&sel>=0&&[...ptrs.values()].some(q=>{const w=toWorld(q.x,q.y);return hitSticker(w.x,w.y)===sel}),sk=on?stickers[sel]:null; /* пальці на наліпці змінюють її, поза нею — масштаб аркуша */
     gest={kind:"pinch",g0:g,s0:view.s,tx0:view.tx,ty0:view.ty,t0:now,tap:true,three:false,sk:sk?{s:sk.s,r:sk.r,b0:JSON.stringify(stickers),m0:meta()}:null};return}
   if(ptrs.size>=3&&gest)gest.three=true});
 wrap.addEventListener("pointermove",e=>{showCursor(e);const P=ptrs.get(e.pointerId);if(!P)return;
@@ -436,7 +447,9 @@ wrap.addEventListener("pointermove",e=>{showCursor(e);const P=ptrs.get(e.pointer
   P.x=e.clientX;P.y=e.clientY;
   if(gest&&gest.kind==="pinch"&&ptrs.size>=2){const g=gInfo(),g0=gest.g0;if(Math.abs(g.d-g0.d)>12||Math.hypot(g.mx-g0.mx,g.my-g0.my)>12)gest.tap=false;
     if(gest.sk){const s=stickers[sel];if(s){s.s=Math.max(.15,Math.min(6,gest.sk.s*g.d/g0.d));s.r=gest.sk.r+(g.an-g0.an);renderStickers()}return}
-    const r=wrap.getBoundingClientRect(),ns=Math.max(view.fit*.5,Math.min(view.fit*10,gest.s0*g.d/g0.d)),wx=(g0.mx-r.left-gest.tx0)/gest.s0,wy=(g0.my-r.top-gest.ty0)/gest.s0;
+    /* масштаб починається лише зі справжнього руху пальців, а не з тремтіння під час швидких дотиків */
+    if(!gest.on){if(performance.now()-gest.t0<60||(Math.abs(g.d-g0.d)<16&&Math.hypot(g.mx-g0.mx,g.my-g0.my)<14))return;gest.on=true;gest.g0=g;return}
+    const c=Math.max(0,60-g0.d),r=wrap.getBoundingClientRect(),ns=Math.max(view.fit*.8,Math.min(view.fit*10,gest.s0*(g.d+c)/(g0.d+c))),wx=(g0.mx-r.left-gest.tx0)/gest.s0,wy=(g0.my-r.top-gest.ty0)/gest.s0;
     view.s=ns;view.tx=g.mx-r.left-wx*ns;view.ty=g.my-r.top-wy*ns;applyView();return}
   if(!primary||primary.id!==e.pointerId||blockUntilUp)return;
   if(Math.hypot(e.clientX-primary.x0,e.clientY-primary.y0)>10)primary.moved=true;
@@ -444,9 +457,10 @@ wrap.addEventListener("pointermove",e=>{showCursor(e);const P=ptrs.get(e.pointer
   else if(shp)shapeTo(toWorld(e.clientX,e.clientY));
   else if(stDrag){const p=toWorld(e.clientX,e.clientY),s=stickers[stDrag.i];s.x=p.x-stDrag.dx;s.y=p.y-stDrag.dy;stDrag.moved=true;renderStickers()}});
 function up(e){const P=ptrs.get(e.pointerId);if(!P)return;ptrs.delete(e.pointerId);
-  if(gest){if(gest.kind==="pan"){if(!ptrs.size){gest=null;wrap.classList.remove("pan")}return}
+  if(gest){if(gest.kind==="pan"){if(!ptrs.size){gest=null;wrap.classList.remove("pan");if(P.type==="touch")settle()}return}
     if(ptrs.size<2){const g=gest;gest=null;blockUntilUp=ptrs.size>0;
       if(g.sk){pushUndo({L:"stick",b:g.sk.b0,a:JSON.stringify(stickers),m0:g.sk.m0});return}
+      if(g.on){settle();return}
       if(g.tap&&performance.now()-g.t0<320&&e.type!=="pointercancel"){g.three?doRedo():doUndo()}}return}
   if(!primary||primary.id!==e.pointerId)return;const pr=primary;primary=null;
   if(e.type==="pointercancel"){strokeCancel();shapeCancel();return}
@@ -463,16 +477,27 @@ wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingCli
 /* Щипок двома пальцями збільшує лише аркуш, а не всю сторінку (iPad Safari ігнорує user-scalable=no, тому глушимо touchmove з двома пальцями).
    Якщо сторінку все ж збільшено: щипок назад працює будь-де (аркуш тоді не перехоплює пальці), кнопка пробує повернути масштаб,
    а якщо Safari не дав, зберігає роботу й перезавантажує сторінку. */
+/* Подвійний дотик не збільшує сторінку: крім touch-action, глушимо його й подією, бо Safari на iPad не завжди зважає на touch-action.
+   По кнопках швидкі дотики лишаються звичайними натисканнями. */
+{let lt=0,lx=0,ly=0,sx=0,sy=0;const ACT="button,a,input,select,textarea,label,summary,video,[role=button]";
+  document.addEventListener("touchstart",e=>{const q=e.changedTouches[0];sx=q.clientX;sy=q.clientY;
+    if(e.cancelable&&!zoomed()&&wrap.contains(e.target)&&!e.target.closest(UI+","+ACT)&&performance.now()-lt<450)e.preventDefault()},{passive:false});
+  document.addEventListener("touchend",e=>{const q=e.changedTouches[0],now=performance.now(),still=Math.hypot(q.clientX-sx,q.clientY-sy)<12,twice=now-lt<450&&Math.hypot(q.clientX-lx,q.clientY-ly)<48;lt=now;lx=q.clientX;ly=q.clientY;
+    if(!e.cancelable||!e.target.closest||e.target.closest(ACT))return;if(wrap.contains(e.target)?!e.target.closest(UI):still&&twice)e.preventDefault()},{passive:false})}
 const vv=window.visualViewport,zoomed=()=>!!vv&&vv.scale>1.03;
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!zoomed())e.preventDefault()}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1&&!zoomed())e.preventDefault()},{passive:false});
 let unzTry=0;
-function unzoom(){const m=document.querySelector('meta[name=viewport]');
+function vpReset(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.dataset.c||(m.dataset.c=m.content);
+  m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";setTimeout(()=>{m.content=c},700)}
+function unzoom(){
   if(unzTry>=1&&zoomed()){const b=$("#unzoom");if(b)b.textContent="💾 Зберігаю й оновлюю…";autosave();setTimeout(()=>location.reload(),2900);return}
-  unzTry++;if(m){const c=m.content;m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";setTimeout(()=>{m.content=c},700)}
+  unzTry++;vpReset();
   scrollTo(0,0);setTimeout(()=>{zoomCheck();fitView();const b=$("#unzoom");if(zoomed()&&b)b.textContent="🤏 Зведи два пальці або торкнись ще раз"},800)}
 function zoomCheck(){let b=$("#unzoom");if(!vv)return;const z=zoomed();document.documentElement.classList.toggle("pzoom",z);
-  if(!z){unzTry=0;if(b){b.classList.remove("on");b.textContent="🔍 Повернути весь екран"}return}
+  if(!z){unzTry=0;zoomCheck.a=0;if(b){b.classList.remove("on");b.textContent="🔍 Повернути весь екран"}return}
+  /* спершу пробуємо повернути самі, без кнопки, щойно пальці відпущено */
+  if(!zoomCheck.a){zoomCheck.a=1;const try1=n=>setTimeout(()=>{if(!zoomed()||n>8)return;if(ptrs.size){try1(n+1);return}vpReset()},500);try1(0)}
   if(!b){b=document.createElement("button");b.id="unzoom";b.type="button";b.textContent="🔍 Повернути весь екран";b.onclick=unzoom;document.body.append(b)}
   const k=1/vv.scale;b.style.transform="translate("+(vv.offsetLeft+12*k)+"px,"+(vv.offsetTop+12*k)+"px) scale("+k+")";b.classList.add("on")}
 if(vv){vv.addEventListener("resize",zoomCheck);vv.addEventListener("scroll",zoomCheck);setTimeout(zoomCheck,600)}
@@ -645,8 +670,8 @@ function bleedTex(t){const W0=t.width,H0=t.height,b=mk(W0,H0),x=b.getContext("2d
   for(let r=1;r<=n;r++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])x.drawImage(t,dx*r,dy*r);
   const im=x.getImageData(0,0,W0,H0),d=im.data;for(let i=3;i<d.length;i+=4)if(d[i])d[i]=255;x.putImageData(im,0,0);return b}
 function stop3D(){if(!v3)return;v3.stop=true;try{v3.r.dispose();v3.tex.dispose();v3.geo.dispose()}catch(e){}v3=null}
-async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm?hm.tex:src,m=hm?hm.m:heroMesh3(src);if(!m){say("Не вийшло зробити 3D. Спробуй розфарбувати героя щільніше.","bad");return}
-  const png=t.toBlob?await toBlob(t):null,tb=bleedTex(t);open3D.cur={t,tb,m,png,name};
+async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm?hm.tex:src,m=C.heroMesh(t,{size:210})||(hm?hm.m:heroMesh3(src));if(!m){say("Не вийшло зробити 3D. Спробуй розфарбувати героя щільніше.","bad");return}
+  const png=t.toBlob?await toBlob(t):null,tb=m.tex||bleedTex(t);open3D.cur={t,tb,m,png,name};
   openDlg('<h3 id="dlgH">🧸 '+esc(name)+' у 3D</h3><div id="g3" role="img" aria-label="Об\'ємний герой, якого можна крутити" style="width:100%;height:min(52dvh,440px);touch-action:none;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff,#dfe7f3);cursor:grab"></div>'+
     '<div class="spTurn" id="h3Turn"><label class="tg spOffL"><span class="spTL">↕ Вгору · вниз</span><input type="range" id="h3RX" min="-180" max="180" step="1" value="0" aria-label="Повернути героя вгору чи вниз"></label><label class="tg spOffL"><span class="spTL">↔ Вліво · вправо</span><input type="range" id="h3RY" min="-180" max="180" step="1" value="-29" aria-label="Повернути героя вліво чи вправо"></label></div><p class="note">Крути героя пальцем чи повзунками, збільшуй двома пальцями. Файл GLB відкривається в 3D-середовищах, Blender і на телефоні в AR.</p><div class="acts"><button class="b main" data-glb>⬇️ GLB для 3D-світів</button><button class="b" data-p3>🧊 Допрацювати в Просторі 3D</button>'+(savedId?'':'<button class="b" data-m3>💾 У Мої 3D-герої</button>')+'<button class="b" data-x>Закрити</button></div>');
   let T;try{T=await loadThree()}catch(e){$("#g3").innerHTML='<p class="note" style="padding:20px">3D-перегляд зараз недоступний, але GLB можна завантажити.</p>';return}
@@ -654,7 +679,7 @@ async function open3D(src,name,savedId){const hm=savedId?null:heroMesh(src),t=hm
   let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){if(window.IH3D)IH3D.card(box,{what:"покрутити 3D-героя",close:"Закрити"});else box.innerHTML='<p class="note" style="padding:20px">Цей пристрій не показує 3D, але GLB можна завантажити.</p>';return}r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W3,H3);r.outputColorSpace=T.SRGBColorSpace;box.appendChild(r.domElement);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,W3/H3,.01,50);cam.position.set(0,0,2.1);
   sc.add(new T.HemisphereLight(0xffffff,0xb8c4d8,1.6));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(1.2,1.6,2.2);sc.add(dl);const dl2=new T.DirectionalLight(0xffeedd,.6);dl2.position.set(-1.5,-.5,-1.5);sc.add(dl2);
-  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(m.pos,3));geo.setAttribute("uv",new T.BufferAttribute(m.uv,2));geo.setIndex(new T.BufferAttribute(m.idx,1));geo.computeVertexNormals();
+  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(m.pos,3));geo.setAttribute("uv",new T.BufferAttribute(m.uv,2));geo.setIndex(new T.BufferAttribute(m.idx,1));if(m.tex)geo.setAttribute("normal",new T.BufferAttribute(m.nrm=C.heroNormals(m),3));else geo.computeVertexNormals();
   const tex=new T.CanvasTexture(tb);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:0,alphaTest:.1,side:T.DoubleSide}));const g=new T.Group();g.add(mesh);sc.add(g);
   v3={r,tex,geo,stop:false};const me=v3;let rx=0,ry=-.5,drag=null,last=performance.now(),idle=0;const pts=new Map();
@@ -790,14 +815,14 @@ $("#mMine").onclick=()=>{openMine()};$("#mSpace").onclick=()=>{openSpace()};
 $("#bSnd").onclick=()=>{S.snd=!S.snd;saveSet();updSound();if(S.snd)sfx("pop")};
 $("#bMus").onclick=()=>{S.mus=!S.mus;saveSet();updSound();music(S.mus);say(S.mus?"Тиха музика грає. Натисни 🎵 ще раз, щоб вимкнути.":"Музику вимкнено.","info",2200)};
 $("#bBadge").onclick=openBadges;$("#bMenu").onclick=openMenu;
-$("#bUndo").onclick=doUndo;$("#bRedo").onclick=doRedo;$("#bZi").onclick=()=>zoomAt(1.25);$("#bZo").onclick=()=>zoomAt(.8);$("#bFit").onclick=fitView;
+$("#bUndo").onclick=doUndo;$("#bRedo").onclick=doRedo;$("#bZi").onclick=()=>zoomAt(1.25);$("#bZo").onclick=()=>zoomAt(.8);$("#bFit").onclick=$("#vFit").onclick=fitView;
 $("#bTheme").onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme=dark?"light":"dark";try{localStorage.setItem("bv-theme",document.documentElement.dataset.theme)}catch(e){}};
 $("#bHelp").onclick=()=>openDlg('<h3 id="dlgH">❔ Як користуватися Барвинкою</h3><ul class="help">'+
   '<li><b>'+BUCKET+' Заливка</b> — торкнись ділянки, і вона заллється обраною фарбою. Лінії завжди лишаються зверху.</li>'+
   '<li><b>Фарби</b>: акварель розтікається, олівець лягає штрихами, об\'ємна робить опуклість, метал блищить, а горошок, смужки й зірочки — це візерунки.</li>'+
   '<li><b>🖌️ Пензель</b> з галочкою «Не виходити за лінії» малює лише в тій ділянці, з якої почав.</li>'+
-  '<li><b>Два пальці</b> — збільшити, зменшити й посунути аркуш. <b>Тап двома пальцями</b> — скасувати, <b>трьома</b> — повторити.</li>'+
+  '<li><b>Два пальці</b> — збільшити, зменшити й посунути аркуш. <b>🔲 Увесь малюнок</b> — повернутись. <b>Тап двома пальцями</b> — скасувати, <b>трьома</b> — повторити.</li>'+
   '<li><b>Стилус</b>: сильніше натиснеш — товща лінія. Галочка «Лише стилусом» дозволяє спирати долоню на екран.</li>'+
   '<li><b>Симетрія</b> повторює кожен рух дзеркально — так легко малювати мандали й метеликів.</li>'+
   '<li><b>🔢 За номерами</b> (у заливці, розділ «Чари») ставить числа на будь-яку розмальовку. Обери колір угорі, а <b>🔍 Де ще?</b> підсвітить ділянки, які залишились. <b>🪄 Паличка</b> 3 рази за малюнок розфарбує весь колір сама.</li>'+

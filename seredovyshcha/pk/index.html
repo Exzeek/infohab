@@ -155,7 +155,7 @@ $("#pc").addEventListener("pointerdown",e=>{const wv=e.target.closest(".win");if
 setInterval(()=>{const c=$(".clk");if(c){const t=new Date();c.innerHTML=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+"<br>"+t.toLocaleDateString("uk-UA")}},20000);
 const G=k=>S.log[k];
 const SETS={
- k2:{name:"2–3 кл. Вікна й меню Пуск",cls:2,norm:8,story:"Дослідик сів за новий комп'ютер. Навчи його працювати з вікнами!",tasks:[
+ k2:{name:"2–3 кл. Вікна й меню Пуск",cls:2,norm:8,story:"Піксик сів за новий комп'ютер. Навчи його працювати з вікнами!",tasks:[
   {t:"Відкрий <b>Блокнот</b> подвійним клацанням по значку 📝.",hint:"Клац-клац швидко",ok:()=>G("open:notepad")&&G("dbl")},
   {t:"<b>Згорни</b> вікно кнопкою — .",ok:()=>G("min")},
   {t:"Поверни вікно з панелі задач і <b>розгорни</b> на весь екран кнопкою ☐.",ok:()=>G("max")},

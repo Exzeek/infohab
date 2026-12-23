@@ -433,8 +433,9 @@ window.G.stages.forEach(s=>{
    if(k===0){s.items.push({e:t.s.e,q:`Модель «${t.s.n}»: ${t.rows[0]} — ${a}, ${t.rows[1]} — ${b}. Скільки разом?`,a:[String(a+b)],ok:`Разом ${a+b}: ${a} + ${b}.`,hint:"Додайте два числа."})}
    else{const hi=Math.max(a,b),lo=Math.min(a,b),rh=t.rows[t.vals.indexOf(hi)],rl=t.rows[t.vals.indexOf(lo)];s.items.push({e:t.s.e,q:`Модель «${t.s.n}»: ${rh} — ${hi}, ${rl} — ${lo}. На скільки ${rh} більше, ніж ${rl}?`,a:[String(hi-lo)],ok:`На ${hi-lo}: ${hi} − ${lo}.`,hint:"Від більшого відніміть менше."})}}}
  const k=s.items?'items':s.rounds?'rounds':'levels';if(s.pick&&s[k])s[k]=sh(s[k]).slice(0,s.pick);});})();
-window.AUD = {};
+window.AUD={};window.AUDwait=2;setTimeout(function(){window.AUDwait=0},8000);
 </script>
+<script class="ozv" src="/ozvuchka/4/spilne.js?v=951f0815" async onload="window.AUDwait--" onerror="window.AUDwait--"></script><script class="ozv" src="/ozvuchka/4/t12.js?v=d8f5ed42" async onload="window.AUDwait--" onerror="window.AUDwait--"></script>
 <script>
 (function(){
 "use strict";
@@ -490,6 +491,7 @@ function speak0(t,force){
   if(curA){curA.pause();curA=null;} if('speechSynthesis' in window)speechSynthesis.cancel();
   const L=(Array.isArray(t)?t:[t]).filter(Boolean);const my=++spSeq;
   const play=i=>{if(i>=L.length||my!==spSeq)return;const b=AUD[L[i]];
+    if(!b&&window.AUDwait>0){setTimeout(()=>play(i),120);return} /* записи ще завантажуються */
     if(b){curA=new Audio('data:audio/mpeg;base64,'+b);curA.onended=()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)};curA.play().catch(()=>{});}
     else{speakTTS(L[i],force);}};
   play(0);}

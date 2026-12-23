@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style id="ihSp">@media screen{html.ub-w body{border-top:51px solid transparent}}@media screen and (max-width:560px){html.ub-w body{border-top:50px solid transparent}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мій тиждень — розклад і календар тем для вчителя інформатики</title><meta name="description" content="Розклад учителя інформатики з темами на кожен урок: що провести сьогодні, календар року, зсув тем, коли урок не відбувся. Безкоштовно, без реєстрації.">
+<link rel="canonical" href="https://urokinfo.com.ua/tyzhden/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f4f6fb;--s:#fff;--s2:#e9edf5;--ink:#18202f;--mut:#5b6578;--line:#dfe4ee;--acc:#5b3cc4;--on:#fff;--ok:#276b2b;--okb:#e3f3e4;--bad:#b3261e;--badb:#fbe7e5;
+--k2:#9c6300;--k3:#16679a;--k4:#7a4fd8;--k5:#c2255c;--k6:#227239;--k7:#364fc7;--k8:#a14913;--k9:#0b6363;--k10:#6741d9}
+@media (prefers-color-scheme:dark){:root{--bg:#11141b;--s:#1a1f2a;--s2:#232a38;--ink:#e8ecf4;--mut:#a3adbf;--line:#2f3748;--acc:#a98af0;--on:#11141b;--ok:#7fd283;--okb:#1f3522;--bad:#ff8a80;--badb:#3a1f1d;
+--k2:#ffc04d;--k3:#5ab6f0;--k4:#a98af0;--k5:#f06595;--k6:#5cc77a;--k7:#91a7ff;--k8:#f59152;--k9:#3cc0bf;--k10:#b197fc}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px 14px 40px;min-height:80vh}a{color:var(--acc)}.mut{color:var(--mut);margin:0;font-size:15px}
+h1{font:800 clamp(24px,4.6vw,34px)/1.15 Unbounded,sans-serif;margin:0}h2{font:800 clamp(18px,2.6vw,22px)/1.25 Unbounded,sans-serif;margin:0}h3{margin:0}
+.hd{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+button,.fb,.da a{font:800 15px/1.25 Nunito,sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;background:var(--s);color:var(--ink);cursor:pointer;text-decoration:none}
+button:hover,.fb:hover,.da a:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+:is(button,a,input,select,textarea,.fb):focus-visible,.fb:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--c,var(--acc));border-color:transparent;color:var(--on);box-shadow:0 3px 0 color-mix(in srgb,var(--c,var(--acc)) 60%,#000)}.go:hover{background:color-mix(in srgb,var(--c,var(--acc)) 90%,#000);border-color:transparent}.go:active{transform:translateY(2px);box-shadow:none}
+.tabs{display:flex;gap:4px;background:var(--s2);border-radius:14px;padding:4px}.tabs button{border:0;background:transparent;border-radius:11px;padding:8px 16px}.tabs button[aria-selected=true]{background:var(--s);color:var(--acc);box-shadow:0 2px 0 var(--line)}
+input,select,textarea{font:700 16px/1.35 Nunito,sans-serif;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:var(--ink);width:100%;min-width:0;min-height:44px}
+label{font-weight:800;font-size:14px;display:grid;gap:4px;min-width:0}
+/* урок */
+.l{background:var(--s);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:0 4px 0 var(--line)}
+.lh{display:flex;align-items:center;gap:8px;min-width:0}.pn{flex:none;min-width:26px;height:26px;border-radius:8px;background:var(--s2);display:grid;place-items:center;font:800 14px Unbounded,sans-serif}
+.cn{color:var(--c-text);font:800 16px Unbounded,sans-serif;overflow-wrap:anywhere}.cd{margin-left:auto;font:700 14px "JetBrains Mono",ui-monospace,monospace;color:var(--mut)}
+.l h3{font:800 16px/1.3 Nunito,sans-serif;overflow-wrap:anywhere}.la{display:flex;gap:6px;margin-top:auto;padding-top:4px}.la .go{flex:1;padding:8px 10px}.la .more{padding:8px 12px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--s2)}.tag.ok{background:var(--okb);color:var(--ok)}.tag.no{background:var(--badb);color:var(--bad)}
+.l.past:not(.big){box-shadow:none}.l.skip h3{color:var(--mut);font-weight:700}.l.skip{border-top-style:dashed;box-shadow:none}
+.l.big{padding:14px 16px;border-radius:18px;gap:8px}.l.big h3{font-size:19px}.l.big .cn{font-size:20px}.l.big .pn{min-width:32px;height:32px;font-size:16px}.l.big .la .go{padding:12px;font-size:16px}
+.nt{margin:0;font-size:15px;background:var(--s2);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.today{margin-bottom:28px}.th{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}.th h2{font-size:clamp(22px,4vw,30px)}.th p{margin:0;color:var(--mut);font-weight:700}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.wn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.wn h2{min-width:9.5em;text-align:center}.sp{flex:1}
+.wk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}.dy{display:flex;flex-direction:column;gap:12px;min-width:0}.dy>h3{font:800 16px Unbounded,sans-serif;padding:6px 0;border-bottom:3px solid var(--line)}.dy>h3 span{font:700 14px Nunito,sans-serif;color:var(--mut)}.dy.now>h3{border-color:var(--acc);color:var(--acc)}
+.wk .la .go{font-size:14px}.fr{margin:0;color:var(--mut);font-weight:700}
+.pc{margin-top:34px}.pc h2{margin-bottom:12px}.pg,.cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.pr,.ce{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}.pr p{margin:0;font-weight:700}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph b{color:var(--c-text);font:800 18px Unbounded,sans-serif;overflow-wrap:anywhere}.ph span{color:var(--mut);font-weight:700;font-size:14px;white-space:nowrap}
+.pb{height:10px;border-radius:99px;background:var(--s2);overflow:hidden}.pb i{display:block;height:100%;background:var(--c);border-radius:99px}
+.nl{color:var(--mut)}.nl textarea{resize:none;overflow:hidden;font-weight:600;background:var(--bg)}
+/* календар */
+.mh,.mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.6fr));gap:6px}.mh span{font-weight:800;color:var(--mut);padding:0 8px;font-size:14px}.mg{margin-top:4px}
+.cd2{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;min-height:104px;padding:6px;border-radius:12px;font-weight:700;overflow:hidden;justify-content:flex-start}.cd2.we{background:transparent}.cd2.out{opacity:.5}
+.cd2 .dn{font:800 14px Unbounded,sans-serif;padding:0 2px}.cd2.now .dn{color:var(--on);background:var(--acc);border-radius:8px;align-self:flex-start;padding:3px 7px}.cd2.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.cd2.hol{background:repeating-linear-gradient(135deg,var(--s2) 0 8px,transparent 8px 16px)}.cd2 em{font-style:normal;font-size:13px;color:var(--mut)}
+.cd2 i{font-style:normal;display:block;border-left:4px solid var(--c);padding-left:6px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd2 i b{color:var(--c-text);margin-right:5px}.cd2 i u{text-decoration:none}.cd2 i.skip{opacity:.65}.cd2 i.skip u{text-decoration:line-through}
+.dayp{margin-top:20px;display:grid;gap:12px;scroll-margin-bottom:20px}
+/* розклад */
+.st{padding:0 0 28px;display:grid;gap:12px}.st h2{display:flex;align-items:center;gap:10px}.no{flex:none;width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:17px}
+.fa{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.fa label{flex:0 1 190px}.fb{position:relative;display:inline-flex;align-items:center;flex:none!important}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.x{min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--mut)}.x:hover{color:var(--bad)}.x2{color:var(--bad)}
+.br{display:flex;gap:8px;flex-wrap:wrap}.br button{border:2px solid var(--c);color:var(--c-text);border-radius:99px;padding:7px 16px}.br button[aria-pressed=true]{background:var(--c);color:var(--on)}
+.tt{display:grid;grid-template-columns:26px repeat(var(--n),minmax(0,1fr));gap:5px;max-width:760px}.tt>b{display:grid;place-items:center;font:800 14px Unbounded,sans-serif;color:var(--mut);min-height:26px}
+.tt button{padding:3px;min-height:46px;display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:10px;min-width:0}.tt i{font-style:normal;background:var(--c);color:var(--on);border-radius:7px;padding:5px 3px;text-align:center;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.ck{display:flex;align-items:center;gap:8px;font-size:15px}.ck input{width:20px;height:20px;min-height:0}
+.hl{display:grid;gap:6px;max-width:560px}.hl>div{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;background:var(--s);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 14px}.hl span{color:var(--mut);font-weight:700;flex:1}
+.fin{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--bg) 35%)}.fin .go{width:100%;max-width:420px;font-size:17px}
+/* початок */
+.hi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:30px 44px;align-items:center;padding:20px 0}.hi h2{font-size:clamp(22px,4vw,32px);margin-bottom:12px}.hi ul{padding-left:20px;margin:0 0 20px;font-size:17px;display:grid;gap:8px}
+.hp{display:grid;gap:12px}.hp .l:nth-child(2){margin-left:28px}.hp .l:nth-child(3){margin-left:56px}
+#dem{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;background:var(--s2);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:18px;font-weight:700}
+dialog{border:0;border-radius:20px;padding:18px;width:min(520px,calc(100vw - 20px));background:var(--s);color:var(--ink);box-shadow:0 8px 24px #0005;border-top:6px solid var(--c)}dialog::backdrop{background:#0b0e16a6}
+.dh{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-weight:700}.dh b{color:var(--c-text)}.dh h2{color:var(--ink);margin-top:4px}dialog h3{font:800 16px Nunito,sans-serif;margin:18px 0 8px}
+.da{display:grid;gap:8px;margin-top:14px}dialog h3+.da{margin-top:0}.da button,.da a{text-align:left}.da small,.tpl small{display:block;color:var(--mut);font-weight:600;font-size:14px;margin-top:2px}.tpl{margin-top:16px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);transition:transform .25s ease-out;background:#18202f;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:700;z-index:60;width:max-content;max-width:calc(100vw - 20px);border:1px solid #ffffff2e;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}#toast button{background:#fff;color:#18202f;border:0;min-height:38px;padding:6px 12px}
+@media (max-width:860px){.wk{grid-template-columns:1fr;gap:18px}.wk .dy>.l{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px}.wk .l>*{grid-column:1}.wk .la{grid-column:2;grid-row:1/span 3;align-self:center;flex-direction:column;padding:0}.hi{grid-template-columns:1fr}.hp{order:2}}
+@media (max-width:600px){.hd{margin-bottom:14px}.tabs{width:100%}.tabs button{flex:1;padding:8px 6px}.wn h2{flex:1;min-width:0;font-size:18px}.wn .sp{display:none}.wn>button:nth-of-type(n+3){flex:1 1 auto}
+.mh,.mg{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.mh span{padding:0;text-align:center}.cd2{min-height:62px;padding:4px 3px;border-radius:9px}.cd2 em,.cd2 i u{display:none}.cd2 i{border:0;background:var(--c);color:var(--on);border-radius:5px;padding:1px 2px;text-align:center;font-size:13px;letter-spacing:-.02em}.cd2 i b{color:inherit;margin:0;font-weight:800}
+.fa label{flex:1 1 130px}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media print{header,footer,.tabs,.la,.today,.pc,.wn button,.wn .mut,#toast,#dem{display:none!important}body{background:#fff}.l{box-shadow:none;break-inside:avoid}.wk{grid-template-columns:repeat(var(--n),1fr)}}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+<style id="ds-ctext">*{--c-btn:color-mix(in srgb,var(--c) 76%,#000)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-btn:var(--c);--c-on:#12141b}}:root[data-theme="dark"] *{--c-btn:var(--c);--c-on:#12141b}*{--c-text:color-mix(in srgb,var(--c) 72%,#000)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}}:root[data-theme="dark"] *{--c-text:color-mix(in srgb,var(--c) 60%,#fff)}</style><!--og--><meta property="og:title" content="Мій тиждень — розклад і календар тем для вчителя інформатики | urokinfo"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/tyzhden/"><meta property="og:description" content="Розклад учителя інформатики з темами на кожен урок: що провести сьогодні, календар року, зсув тем, коли урок не відбувся. Безкоштовно, без реєстрації."><meta property="og:image" content="https://urokinfo.com.ua/media/og/af6ff4a39cef.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body><main>
+<div class="hd"><h1>📅 Мій тиждень</h1><div class="tabs" id="tabs" role="tablist" hidden><button type="button" class="tb" role="tab" data-v="week" aria-selected="true">Тиждень</button><button type="button" class="tb" role="tab" data-v="cal" aria-selected="false">Календар</button><button type="button" class="tb" role="tab" data-v="setup" aria-selected="false">Розклад</button></div></div>
+<div id="dem" hidden><span>Це приклад із вигаданими класами. Натискайте все, що хочете.</span><button type="button" id="demX" class="go">Створити свій розклад</button></div>
+<div id="v" aria-live="off"><p class="fr">Завантажую теми…</p></div>
+</main><dialog id="dlg" aria-label="Урок"></dialog><div id="toast" role="status"></div>
+<script src="/site/ktp-plan.js" defer></script><script src="/site/tyzhden.js" defer></script><script src="/site/nav.js" defer></script></body></html>

@@ -65,6 +65,15 @@ for k in [5, 6, 7, 8, 9]:
         secs.append({"r": r, "name": name, "rows": rows, "env": env[:6], "proj": proj[:2], "sum": summ[:1], "game": game[:1]})
     OUT[k] = secs
 
+# середовище саме до теми (з готового сценарію уроку) — для практичної роботи при 70 год; немає — практичною стає місія уроку
+_R = {x['id']: x for x in json.load(open('/home/claude/infohab/site/ready.json'))}
+_C = {x['i']: x for x in json.load(open('/home/claude/infohab/site/catalog.json'))}
+for _s in (s for v in OUT.values() for s in v):
+    for _r in _s['rows']:
+        _b = _R.get((_r.get('les') or {}).get('c'), {}).get('d', {}).get('b', [])
+        _e = [_C[x[0]] for x in _b if x[0] in _C and _C[x[0]]['y'] == 'env']
+        if _e:
+            _r['env'] = {'l': _e[0]['ti'] + ': ' + _e[0]['l'], 'u': _e[0]['u'], 'c': _e[0]['c']}
 json.dump(OUT, open('/home/claude/infohab/site/ktp.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 for k, secs in OUT.items():
     print(k, sum(len(s['rows']) for s in secs), 'тем', [len(s['rows']) for s in secs], 'проєктів', sum(len(s['proj']) for s in secs))

@@ -11,8 +11,11 @@ function token(){
   if(pending)return pending;
   var p=a&&a.rt?
     fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)})
-      .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return{t:j.id_token,rt:j.refresh_token,uid:j.user_id,exp:Date.now()+(+j.expires_in)*1000}})
-      .catch(function(){ls("fb-auth",null);return signup()})
+      .then(function(r){if(r.ok)return r.json().then(function(j){return{t:j.id_token,rt:j.refresh_token,uid:j.user_id,exp:Date.now()+(+j.expires_in)*1000}});
+        /* новий вхід лише коли сервер каже, що старий недійсний: інакше збій мережі міняв uid, і вчительський пристрій переставав бути вчительським */
+        return r.json().catch(function(){return{}}).then(function(j){var m=String(j.error&&j.error.message||"");
+          if(/^(TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|MISSING_REFRESH_TOKEN)/.test(m)){ls("fb-auth",null);return signup()}
+          throw new Error("auth "+r.status)})})
     :signup();
   pending=p.then(function(x){ls("fb-auth",x);pending=null;return x},function(e){pending=null;throw e});
   return pending;

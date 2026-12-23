@@ -69,6 +69,6 @@ with sync_playwright() as p:
                 except Exception: pass
             R["errs"] = list(dict.fromkeys(errs))[:10]
             ctx.close()
-        json.dump(rep, open(f"out/{env}.json", "w"), ensure_ascii=False, indent=1)
+        json.dump(rep, open(f"out/{env}.json", "w"), indent=1)
         print(env, {v: (rep[v].get("ZBII"), len(rep[v]["errs"])) for v in VP}, flush=True)
     b.close()

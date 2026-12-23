@@ -1,5 +1,5 @@
 /* Святкове оформлення сторінок зі спільною шапкою (nav.js підключає лише в сезон).
-   1 грудня – 14 січня: гірлянда під шапкою, ялинка біля логотипа, легкий сніг (можна вимкнути ❄), на головній — блок «Новорічне».
+   1 грудня – 14 січня: гірлянда під шапкою, ялинка біля логотипа, легкий сніг (можна вимкнути ❄), на головній — блок «Новорічне» і сніговик (site/snihovyk.js).
    15–29 січня: на головній — блок «Друк Єдності 29 січня».
    Перевірка в інший час: ?season=ny | ?season=unity. Сніг сам іде лише на головній (на інших сторінках вмикається кнопкою ❄); не йде при prefers-reduced-motion і після вимкнення (localStorage "snow-off"). */
 (function(){
@@ -40,10 +40,13 @@
           for(var j=0;j<F.length;j++){var f=F[j];f.y+=f.v;f.w+=.02;f.x+=Math.sin(f.w)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill()}};
         raf=requestAnimationFrame(loop)};
       var stop=function(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}};
-      sb.onclick=function(){on=!on;ls("snow-off",on?"0":"1");set();on?start():stop()};set();
+      /* сніговик на картках головної: лише коли сніг увімкнено */
+      var man=function(){if(!home||!document.querySelector(".doors"))return;if(window.SNIH){on?SNIH.on():SNIH.off();return}if(!on||man.s)return;man.s=1;var z=document.createElement("script");z.src="/site/snihovyk.js?v=1";z.onload=function(){if(on)SNIH.on()};document.head.appendChild(z)};
+      sb.onclick=function(){on=!on;ls("snow-off",on?"0":"1");set();on?start():stop();man()};set();
       var f=h.querySelector("form");if(f)f.parentNode.insertBefore(sb,f);
       if(on)start();
-    }
+      if(document.readyState==="complete")man();else addEventListener("load",man);
+    }else if(home&&document.querySelector(".doors")){var z=document.createElement("script");z.src="/site/snihovyk.js?v=1";z.onload=function(){SNIH.on()};document.head.appendChild(z)} /* «менше руху»: сніговик стоїть нерухомо */
   }
 
   if(home){

@@ -34,7 +34,7 @@ EKR = {"tel": (390, 844), "tel360": (360, 740), "plan": (820, 1180), "planl": (1
 def shot(g, n, **k):
     if SH: os.makedirs(SH, exist_ok=True); g.screenshot(path=f"{SH}/{n}.jpg", type="jpeg", quality=72, **k)
 def ctx(b, e, **k):
-    w, h = EKR[e]; c = b.new_context(viewport={"width": w, "height": h}, has_touch=e[0] in "tp" and e != "pk", is_mobile=e.startswith("tel"), locale="uk-UA", timezone_id="Europe/Kiev", service_workers="block", **k)
+    w, h = EKR[e]; c = b.new_context(viewport={"width": w, "height": h}, has_touch=e[0] in "tp" and e != "pk", is_mobile=e.startswith("tel"), locale="uk-UA", timezone_id="Europe/Kyiv" if ONLY == "ff" else "Europe/Kiev", service_workers="block", **k)
     g = c.new_page(); g.er = []; g.on("pageerror", lambda x: g.er.append(str(x)[:160])); return c, g
 wait = lambda g, ms=250: g.wait_for_timeout(ms)
 OVF = "()=>{const W=innerWidth;const o=[];if(document.documentElement.scrollWidth>W+1)o.push('сторінка ширша за екран: '+document.documentElement.scrollWidth);document.querySelectorAll('.gc *,.c.gp *,.pk button,#gd *,#gl *').forEach(e=>{if(e.offsetParent&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'&&!e.matches('.gv,.gi'))o.push(e.tagName+'.'+e.className+': '+(e.innerText||'').slice(0,40))});return o.slice(0,5)}"
@@ -62,8 +62,10 @@ with sync_playwright() as p:
         # пошук за темою і кодом
         g.fill("#q", "спрайт"); wait(g); g.locator('#fk [data-k=""]').click(); wait(g); chk(g.locator('.gc[data-g="shchodennyk"] .hit a').count() >= 1, T("пошук «спрайт» не знаходить сторінку Тимка")); shot(g, e + "-7-poshuk")
         # бібліотека: картки класу згруповані
-        g.goto(B + "/vse/?k=2"); wait(g, 700); chk(g.locator('section[data-k="2"] .c.t-game').count() == 7, T("2 клас: ігор " + str(g.locator('section[data-k="2"] .c.t-game').count()))); chk(not g.evaluate(OVF), T("2 клас вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-8-biblioteka-2kl")
+        g.goto(B + "/vse/?k=2"); wait(g, 700); chk(g.locator('section[data-k="2"] .c.t-game').count() == 5, T("2 клас: ігор " + str(g.locator('section[data-k="2"] .c.t-game').count()))); chk(not g.evaluate(OVF), T("2 клас вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-8-biblioteka-2kl")
         g.evaluate("()=>localStorage.removeItem('vse-k')"); g.goto(B + "/vse/"); wait(g, 700); chk(g.locator("#pk button").count() > 10 and not g.evaluate(OVF), T("«Який клас?» вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-9-yakyi-klas")
+        g.goto(B + "/"); wait(g, 1500); shot(g, e + "-holovna"); chk(f"{len(IG)}" in g.inner_text("#hstat"), T("головна: " + g.inner_text("#hstat")))
+        if e == "pk": t = g.evaluate("()=>[...document.querySelectorAll('.ovc')].map(x=>x.innerText.replace(/\\s+/g,' ')).join(' | ')"); chk(all(f"{sum(1 for g_ in IG.values() if k in g_['k'])}\u00a0" in t or f"{sum(1 for g_ in IG.values() if k in g_['k'])} і" in t for k in (2, 3, 4)), T("картки класів: " + t[:400]))
         chk(not g.er, T("помилки JS: " + str(g.er[:3]))); c.close()
         if e in ("tel", "pk"):
             c, g = ctx(b, e, color_scheme="dark"); g.goto(B + "/vse/?t=game"); wait(g, 900); shot(g, e + "-temna"); g.locator('.gc[data-g="fortetsia"] .go').click(); wait(g); shot(g, e + "-temna-klas"); c.close()

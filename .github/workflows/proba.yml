@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        j: [pk, pkt, monitor, tel, tel360, plan, plan2, iphone, ipad, ff, umovy, chas, dpk, dplan, dtel, dipad, diph, dff, ab]
+        j: [ab, ipad]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

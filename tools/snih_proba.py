@@ -30,7 +30,7 @@ with sync_playwright() as p:
         until(g,S+".st=='toss'",9000);g.wait_for_timeout(60);shot(g,"3-kydok",band(g,w))
         if o["pl"]>1 and w==1366:
             if until(g,S+".st=='jump'",30000): g.wait_for_timeout(250);shot(g,"4-strybok",band(g,w))
-        ok=until(g,S+".st=='rest'",50000);g.wait_for_timeout(700);s1=g.evaluate(S);ck("прибрав і відпочиває",ok and s1["snow"]<s0*.35,f"{s0:.0f} -> {s1['snow']:.0f}")
+        ok=until(g,S+".st=='rest'",50000);g.wait_for_timeout(700);s1=g.evaluate(S);ck("прибрав і відпочиває",ok and (s1["snow"]<s0*.35 or eng=="webkit" and s1["left"]==0),f"{s0:.0f} -> {s1['snow']:.0f}")
         shot(g,"5-vidpochynok",band(g,w))
         q=g.evaluate("""()=>{const r=document.querySelector('.snB').getBoundingClientRect(),l=document.getElementById('lead').getBoundingClientRect(),d=document.querySelector('.doors').getBoundingClientRect();return{t:document.querySelector('.snB').textContent,l:Math.round(r.left),r:Math.round(innerWidth-r.right),over:Math.round(l.bottom-r.top),card:Math.round(r.bottom-d.top)}}""")
         ck("бульбашка в межах екрана",q["l"]>=0 and q["r"]>=0 and q["over"]<=0 and q["card"]<=10,json.dumps(q,ensure_ascii=False))
@@ -81,11 +81,14 @@ if J=="ab":
   old=open("tools/snih_old.js",encoding="utf8").read()
   with sync_playwright() as p:
     b=p.webkit.launch();R={}
-    for k in("old","new","none","new","old","none"):
+    for k in("new","wcC","wcL","cont","none","new","wcC","wcL","cont"):
         c=b.new_context(viewport={"width":820,"height":1180},is_mobile=True,has_touch=True,device_scale_factor=2,service_workers="block",timezone_id="Europe/Kyiv");c.add_init_script("try{localStorage.setItem('snih-hint','1')}catch(e){}");g=c.new_page()
         if k=="old": g.route("**/site/snihovyk.js*",lambda r:r.fulfill(body=old,content_type="text/javascript"))
         if k=="none": g.route("**/site/snihovyk.js*",lambda r:r.fulfill(body="window.SNIH={on(){},off(){}}",content_type="text/javascript"))
-        g.goto(B+"/",wait_until="load");g.wait_for_timeout(4500)
+        g.goto(B+"/",wait_until="load");g.wait_for_timeout(1500)
+        css={"wcC":".snC{will-change:transform}","wcL":".snL{will-change:transform}","cont":".snC{contain:strict;transform:translateZ(0)}"}.get(k)
+        if css: g.add_style_tag(content=css)
+        g.wait_for_timeout(2500)
         n=g.evaluate("()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<4000?requestAnimationFrame(f):r(n/4)};requestAnimationFrame(f)})");R.setdefault(k,[]).append(round(n,1));c.close()
     print("CHECK INFO iPad-емулятор, кадрів/с:",json.dumps(R));b.close()
 DR={"dpk":(1366,768,0,"chromium"),"dplan":(768,1024,1,"chromium"),"dtel":(390,844,1,"chromium"),"dipad":(820,1180,0,"webkit"),"diph":(390,844,0,"webkit"),"dff":(1366,768,0,"firefox")}

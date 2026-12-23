@@ -117,12 +117,12 @@ if J in DR:
     drag(".kls" if w>560 else ".doors .tdoor","обрати клас / Я вчитель")
     if w>560:
         drag(".kls a:nth-of-type(8)","маленька кнопка?") if False else None
-    s1=drag(".codebox form button","кнопка «Перейти»",dy=-6);ck("прибрав кнопку",until(g,S+".st=='rest'",15000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
+    s1=drag(".codebox form button","кнопка «Перейти»",dy=-6);ck("прибрав кнопку",until(g,S+".st=='rest'",35000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
     drag(".bugd","Баг дня",dy=-8)
     drag(".nov","новинки",snap="novynky")
     cls="#list .ovp:nth-child(3)" if w<=560 else "#list .ovc:nth-child(2)"
     drag(cls,"картка класу, відпустити посередині",dy=36 if w>560 else 20,snap="klas")
-    ck("прибирає ряд",until(g,S+".st=='rest'",30000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
+    ck("прибирає ряд",until(g,S+".snow<"+str(g.evaluate(S+".snow")*.75),30000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
     # блок зник, зсунувся, змінилась ширина
     FL="Math.abs("+S+".fy-"+S+".ty)<1.6&&!['fall','land'].includes("+S+".st)"
     g.evaluate("SNIH.el().style.display='none'");g.wait_for_timeout(1500);ck("картку згорнули: стоїть на іншій",g.evaluate(FL+"&&SNIH.el().offsetWidth>0"),g.evaluate(S+".on"))

@@ -644,7 +644,7 @@ function makeCard(i, g) {
   const hh = 1.95, ww = hh * H.w / H.h, geo = new THREE.PlaneGeometry(ww, hh); geo.translate(0, hh / 2, 0);
   const front = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: .6, emissive: new THREE.Color(0) });
   const edge = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, color: new THREE.Color(TEAM[i].c).multiplyScalar(.75), roughness: .7 });
-  const back = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, color: 0x9aa4bd, roughness: .7 });
+  const back = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, color: 0xd3d9e8, roughness: .7 });
   const c = new THREE.Group(), b = new THREE.Group(); c.add(b);
   const fm = new THREE.Mesh(geo, front); fm.position.z = .03; fm.castShadow = true; b.add(fm);
   for (let k = 0; k < 5; k++) { const e = new THREE.Mesh(geo, edge); e.position.z = .02 - k * .01; b.add(e) }
@@ -707,7 +707,7 @@ function camMode(m, arg, snap) {
   if (m === "arena" || !f) { CAMS.tp.copy(B); CAMS.tl.copy(CAMT); CAMS.k = 2.6 }
   else if (m === "punch") { const v = F[1 - arg] || f, mx = f.home * .35 + v.home * .65, z = .55 + Math.max(B.z - .55, 0) * .72; CAMS.tp.set(mx * .5, CAMT.y + .35 + (z - .55) * .16, z); CAMS.tl.set(mx * .7, CAMT.y, .5); CAMS.k = 7 }
   else if (m === "replay") { const v = F[1 - arg] || f, mx = (f.home + v.home) / 2, z = .55 + Math.max(2.9, (HOME + .7) / (tz * A)); CAMS.tp.set(mx - v.dir * 1.2, SC.userData.kbTop + .8, z); CAMS.tl.set(mx + (v.home - mx) * .3, SC.userData.kbTop + 1, .55); CAMS.k = 2.2; CAMS.orb = { x: mx, z, t: 0, s: -v.dir } }
-  else if (m === "win") { const fx = f.home, z = .55 + Math.max(4.3, 1.05 / (tz * A)); CAMS.tp.set(fx * .85, SC.userData.kbTop + 1.45, z); CAMS.tl.set(fx * .97, SC.userData.kbTop + 1.25, .55); CAMS.k = 4 }
+  else if (m === "win") { const fx = f.home, z = .55 + Math.max(4.3, 1.05 / (tz * A)); CAMS.tp.set(fx * .85, SC.userData.kbTop + 1.55, z); CAMS.tl.set(fx * .97, SC.userData.kbTop + 1.38, .55); CAMS.k = 4 }
   if (snap || !CAMS.p) { CAMS.p = true; CAM.position.copy(CAMS.tp); CAMS.l.copy(CAMS.tl); CAM.lookAt(CAMS.l) }
 }
 function punch(p) { if (RM || !R) return; FXN.punch++; camMode("punch", p); setTimeout(() => { if (CAMS.mode === "punch") camMode("arena") }, 700) }

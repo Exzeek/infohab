@@ -731,6 +731,78 @@ def _(t):
     pg.keyboard.type("ааа", delay=20); pg.wait_for_timeout(500)
     t.check(not t.errs, f"літера після останнього рядка зламала тренажер: {t.errs[:1]}")
 
+# --- Інфо-двобій: свій герой, кібер-хвиля, повтор удару, поза переможця ---
+DV_HERO = """async()=>{const k=document.createElement('canvas');k.width=220;k.height=360;const x=k.getContext('2d');
+x.fillStyle='#2f9e4f';x.fillRect(70,130,80,120);x.fillStyle='#ffcf99';x.beginPath();x.arc(110,85,55,0,7);x.fill();
+x.fillStyle='#1d4ed8';x.fillRect(72,250,30,95);x.fillRect(118,250,30,95);x.fillStyle='#ffcf99';x.fillRect(30,140,40,22);x.fillRect(150,140,40,22);
+const b=await new Promise(r=>k.toBlob(r));await SKR.put({kind:'hero',name:'Кібер-Кіт',img:b,from:'barvynka'});return 1}"""
+
+def dv_hero(t, url="/infodvobii/#m=bot&t=klav"):
+    pg = t.page(url); pg.wait_for_function("()=>window.SKR&&window.__dv", timeout=15000); pg.evaluate(DV_HERO)
+    pg.click('[data-sk="0"][data-v="h"]'); pg.wait_for_selector("#skrG [data-id]", timeout=8000)
+    pg.locator("#skrG [data-id]").first.click(); pg.wait_for_timeout(300); pg.locator("[data-take]").click(); pg.wait_for_timeout(1200)
+    return pg
+
+def dv_fight(pg):
+    pg.click("#goB"); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=25000)
+    pg.evaluate("()=>{window.__dv.S.bot=null}")
+
+def dv_ok(pg, n=1):
+    for _ in range(n):
+        pg.wait_for_function("()=>{const S=window.__dv.S;return S.st==='fight'&&S.p[0].lock<=0}", timeout=15000)
+        pg.evaluate("()=>window.__dv.answer(0,true)"); pg.wait_for_timeout(120)
+
+DV_IN = """i=>{const d=window.__dv,f=d.F()[i],c=d.cam();if(!f)return null;const v=f.g.position.clone();v.y+=f.h*.5;v.project(c);return [v.x,v.y]}"""
+
+@scenario("Інфо-двобій: свій герой з рюкзака виходить на ринг, напис завантаження зникає")
+def _(t):
+    pg = dv_hero(t)
+    t.check(pg.evaluate("()=>window.__dv.cfg.sk[0]") == "h", "герой з рюкзака не обрався")
+    t.check("Кібер-Кіт" in pg.locator('[data-sk="0"][data-v="h"]').inner_text(), "на кнопці не видно імені героя")
+    dv_fight(pg); pg.wait_for_function("()=>document.getElementById('ld').hidden", timeout=20000)
+    t.check(not pg.locator("#ld").is_visible(), "напис «Завантажуємо арену…» лишився над ареною")
+    t.check(pg.evaluate("()=>!!window.__dv.F()[0].hero"), "боєць синього кута не став героєм з рюкзака")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    t.check(pg.evaluate("()=>!!window.__dv.HERO[0]"), "герой не зберігся після перезавантаження")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+def dv_combo(t, phone):
+    pg = dv_hero(t); dv_fight(pg)
+    dv_ok(pg, 3); pg.wait_for_timeout(700)
+    try: pg.wait_for_function("()=>window.__dv.FXN.wave>=1", timeout=4000)
+    except Exception: pass
+    t.check(pg.evaluate("()=>window.__dv.FXN.wave") >= 1, "3 правильні поспіль не запустили кібер-хвилю: " + str(pg.evaluate("()=>{const S=window.__dv.S;return [S.p[0].cmb,S.p[0].ok,S.st,S.clip]}")))
+    dv_ok(pg, 2)
+    try: pg.wait_for_function("()=>window.__dv.FXN.ripple>=1", timeout=5000)
+    except Exception: pass
+    pg.wait_for_timeout(500); F = pg.evaluate("()=>window.__dv.FXN")
+    t.check(F["ripple"] >= 1 and F["punch"] >= 1, f"супер-удар без хвилі по клавішах чи наїзду камери: {F}")
+    for i in (0, 1):
+        xy = pg.evaluate(DV_IN, i); t.check(xy and abs(xy[0]) < .95 and abs(xy[1]) < .95, f"боєць {i + 1} поза кадром: {xy}")
+    pg.wait_for_timeout(1500); pg.evaluate("()=>{window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
+    pg.wait_for_function("()=>window.__dv.FXN.replay>=1", timeout=6000)
+    t.check(pg.locator("#rply").is_visible(), "немає позначки «Повтор удару»")
+    pg.wait_for_function("()=>window.__dv.FXN.win>=1", timeout=8000); pg.wait_for_timeout(1300)
+    xy = pg.evaluate(DV_IN, 0); t.check(xy and abs(xy[0]) < .9 and abs(xy[1]) < .9, f"переможця не видно в позі перемоги: {xy}")
+    t.shot(pg, "dvobii-peremoha-" + ("tel" if phone else "dosh"))
+    pg.wait_for_function("()=>window.__dv.S.round===2&&window.__dv.S.st==='fight'", timeout=15000)
+    t.check(not pg.locator("#rply").is_visible() and pg.evaluate("()=>window.__dv.CAMS.mode") == "arena", "після повтору камера не повернулась на арену")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Інфо-двобій: кібер-хвиля, супер-удар, повтор нокауту й поза переможця, далі раунд 2")
+def _(t): dv_combo(t, False)
+
+@scenario("Інфо-двобій на телефоні: обидва бійці й переможець у кадрі", w=390, h=844, touch=True)
+def _(t): dv_combo(t, True)
+
+@scenario("Інфо-двобій: Вежа зі звичайним бійцем стартує, нокаут без помилок")
+def _(t):
+    pg = t.page("/infodvobii/#m=vz"); pg.wait_for_function("()=>window.__dv", timeout=15000)
+    pg.evaluate("()=>{const d=window.__dv;d.vzStart(0)}"); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=25000)
+    pg.evaluate("()=>{window.__dv.S.bot=null;window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
+    pg.wait_for_function("()=>window.__dv.S.st==='end'", timeout=15000)
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 def main():
     bad = 0
     with sync_playwright() as p:

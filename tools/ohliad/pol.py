@@ -38,8 +38,8 @@ def zdacha(env):
     def f(x):
         x.pg.context.route(re.compile(r"docs\.google\.com|firebase|googleapis"), lambda r: r.abort())
         x.go(f"/seredovyshcha/{env}/", 1500); k = x.ev("KIT.set")
-        x.ev("KIT.touch();SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true);KIT.refresh()"); x.pg.wait_for_timeout(300)
-        x.ev("(document.querySelector('#kDone button')||document.querySelector('#kSubmit')).click()"); x.pg.wait_for_timeout(3800); x.shot("zdano")
+        x.ev("(()=>{KIT.touch();try{SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true)}catch(e){}KIT.refresh()})()"); x.pg.wait_for_timeout(300)
+        x.ev("document.querySelector(document.querySelector('#kDone.on')?'#kDone button':'#kSubmit').click()"); x.pg.wait_for_timeout(3800); x.shot("zdano")
         x.say("ОЦІНКА", x.rc("#kGrade"), "НАДІСЛАТИ", x.rc("#kSend"), "ПЕРЕВІРКА", x.rc("#ihProof") if x.pg.locator("#ihProof").count() else None, "ШАПКА", x.rc(".k-top"), "scrollY", x.ev("scrollY"), "ширина", x.ev("document.documentElement.scrollWidth-innerWidth"))
         x.pg.fill("#kName", "Тест Перевірка"); x.pg.fill("#kCls", "8-Т"); x.ev("document.querySelector('#kSend').addEventListener('click',e=>{window.__h=e.currentTarget.href;e.preventDefault()});document.querySelector('#kSend').click()"); x.pg.wait_for_timeout(300)
         h = urllib.parse.unquote(x.ev("window.__h||''")); q = h.split("entry.1997531456=")[-1]; ln = x.ev("KIT.line('Тест Перевірка','8-Т')")

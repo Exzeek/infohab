@@ -1047,9 +1047,12 @@ def ost_finish(pg, boss=True):
         pg.wait_for_timeout(700)
     pg.wait_for_selector("#ostFin", timeout=9000)
 
-def ost_ok(pg):
-    """закрити святкові вікна, повернути їхні заголовки"""
+def ost_ok(pg, wait=0):
+    """закрити святкові вікна, повернути їхні тексти; wait — скільки мс чекати на перше вікно, якщо воно має бути"""
     out = []
+    if wait:
+        try: pg.wait_for_selector(".trof-c", timeout=wait)
+        except Exception: pass
     pg.wait_for_timeout(600)
     while pg.locator(".trof-c").count():
         out.append(pg.locator(".trof-c").first.inner_text()); pg.locator(".trof-c button").first.click(); pg.wait_for_timeout(700)
@@ -1082,20 +1085,20 @@ def _(t):
 @scenario("Острови: останній острів розділу дає частину в рюкзак, практична робить її золотою")
 def _(t):
     pg = t.page(OSTR[2] + "t05.html"); ost_passed(pg, 2, range(1, 5)); pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg)
-    pg.goto(BASE + OSTR[2] + "t05.html", wait_until="load"); ost_finish(pg, boss=False); pg.wait_for_timeout(3600)
-    w = ost_ok(pg); t.check(len(w) == 1 and "Маяк" in w[0] and "Скарб розділу" in w[0], f"немає вікна зі скарбом: {w}")
+    pg.goto(BASE + OSTR[2] + "t05.html", wait_until="load"); ost_finish(pg, boss=False)
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Маяк" in w[0] and "Скарб розділу" in w[0], f"немає вікна зі скарбом: {w}")
     a = pg.evaluate(OST_ITEMS); t.check([x[:3] for x in a] == [["2-1", "Маяк", "item"]], f"у рюкзаку не те: {a}")
     href = pg.locator('#ostFin [data-g="zavd"]').get_attribute("href"); t.check("UMukCvheYSdxz776hdsp4J" in href, "після розділу не ведемо до практичної")
     pg.goto(BASE + href, wait_until="load"); pg.wait_for_timeout(600)
-    pg.evaluate("()=>localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1}))"); pg.wait_for_timeout(3400)
-    w = ost_ok(pg); t.check(len(w) == 1 and "Золота частина" in w[0], f"після практичної частина не стала золотою: {w}")
+    pg.evaluate("()=>localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1}))")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Золота частина" in w[0], f"після практичної частина не стала золотою: {w}")
     b = pg.evaluate(OST_ITEMS); t.check(len(b) == 1 and b[0][3] == a[0][3] and "✨" in b[0][1], f"золота частина не замінила звичайну: {b}")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 @scenario("Острови: пройдене раніше зараховується, а «Ще раз» нічого не забирає")
 def _(t):
-    pg = t.page(OSTR[3]); ost_passed(pg, 3, range(1, 7)); pg.reload(wait_until="load"); pg.wait_for_timeout(2600)
-    w = ost_ok(pg); t.check(len(w) == 1 and "Поштова ракета Тимка" in w[0], f"два розділи мали дати одне вікно: {w}")
+    pg = t.page(OSTR[3]); ost_passed(pg, 3, range(1, 7)); pg.reload(wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Поштова ракета Тимка" in w[0], f"два розділи мали дати одне вікно: {w}")
     t.check(pg.locator(".ost-tr.ok").count() == 2 and pg.locator("#ybp").inner_text() == "6 / 30", "на карті не видно зібраних частин")
     pg.evaluate("()=>localStorage.setItem('g2:3-T02',JSON.stringify({done:[],got:0}))"); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
     t.check(pg.locator("#ybp").inner_text() == "6 / 30" and not pg.locator(".trof-c").count(), "після «Ще раз» острів зник або вікно показалось удруге")
@@ -1109,15 +1112,15 @@ def _(t):
     m = put("2123"); t.check("вже в тебе" in m and "XP" not in m, f"той самий код дав ще раз: {m}")
     m = put("5118"); t.check("Такого коду острова немає" in m, f"чужий код: {m}")
     for c in ("2122", "2124", "2125"): put(c)
-    pg.goto(BASE + "/skrynia/?kod=2126", wait_until="load"); pg.wait_for_timeout(1500)
-    w = ost_ok(pg); t.check(len(w) == 1 and "Маяк" in w[0], f"п'ять кодів розділу не дали частину: {w}")
+    pg.goto(BASE + "/skrynia/?kod=2126", wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Маяк" in w[0], f"п'ять кодів розділу не дали частину: {w}")
     t.check(pg.locator("#osP .ost-st.on").count() == 5 and pg.locator("#osP .ost-s.ok").count() == 1 and pg.locator('#g [data-id]').count() == 1, "полиця чи інвентар не оновились")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 @scenario("Острови: усі частини складаються в трофей року")
 def _(t):
-    pg = t.page(OSTR[4]); ost_passed(pg, 4, range(1, 30)); pg.evaluate("()=>localStorage.setItem('env-roboarena-a4',JSON.stringify({done:{a:1},res:{n:4,tot:4}}))"); pg.reload(wait_until="load"); pg.wait_for_timeout(3500)
-    w = ost_ok(pg); t.check(len(w) == 2 and "Робот-хранитель музею" in w[1] and "Легендарний трофей" in w[1], f"трофея року немає: {w}")
+    pg = t.page(OSTR[4]); ost_passed(pg, 4, range(1, 30)); pg.evaluate("()=>localStorage.setItem('env-roboarena-a4',JSON.stringify({done:{a:1},res:{n:4,tot:4}}))"); pg.reload(wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 2 and "Робот-хранитель музею" in w[1] and "Легендарний трофей" in w[1], f"трофея року немає: {w}")
     a = pg.evaluate(OST_ITEMS); t.check(sorted(x[0] for x in a) == ["4-1", "4-2", "4-3", "4-4", "robotmuz"], f"у рюкзаку: {a}")
     t.check(pg.locator(".ost-tr.gd").count() == 1, "серце-плата не золота після РобоАрени")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
@@ -1143,7 +1146,7 @@ def _(t):
 @scenario("«Новий учень»: острови, наліпки й практичні йдуть у файл і повертаються з нього")
 def _(t):
     pg = t.page(OSTR[2]); ost_passed(pg, 2, range(1, 6)); pg.evaluate("()=>{localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1,name:'Оля'}));localStorage.setItem('g2log:2-T01','[]')}")
-    pg.goto(BASE + "/skrynia/", wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg)
+    pg.goto(BASE + "/skrynia/", wait_until="load"); ost_ok(pg, 12000)
     with pg.expect_download() as d:
         pg.evaluate("()=>{SKR.newPupil()}"); pg.click("#skrNP")
     f = os.path.join(tempfile.mkdtemp(), "r.zip"); d.value.save_as(f); pg.wait_for_timeout(3500)

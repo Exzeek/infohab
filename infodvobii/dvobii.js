@@ -4,6 +4,7 @@
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
 import { makeGuard } from "./ohoronci.js?v=1";
+import { heroModel, heroBody, heroPose } from "/seredovyshcha/multstudiia/geroi3d.js?v=1";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,7 +35,10 @@ const KEYS_P = [["1", "2", "3", "4"], ["7", "8", "9", "0"]];
 let PID = null;
 /* 🎒 герой з рюкзака учня: наліпка з білою обводкою й кольоровим ребром */
 const HERO = [null, null];
-try { const h = JSON.parse(localStorage.getItem("dv-hero") || "[]"); [0, 1].forEach(i => { const x = h[i]; if (x && /^data:image\/png;base64,/.test(x.u || "") && x.w > 0 && x.h > 0) HERO[i] = { u: x.u, w: x.w, h: x.h, n: String(x.n || "Мій герой").slice(0, 24) } }) } catch (e) { }
+try { const h = JSON.parse(localStorage.getItem("dv-hero") || "[]"); [0, 1].forEach(i => { const x = h[i]; if (x && /^data:image\/png;base64,/.test(x.u || "") && x.w > 0 && x.h > 0) HERO[i] = { u: x.u, r: /^data:image\/png;base64,/.test(x.r || "") ? x.r : null, w: x.w, h: x.h, n: String(x.n || "Мій герой").slice(0, 24) } }) } catch (e) { }
+const heroSave = () => { try { localStorage.setItem("dv-hero", JSON.stringify(HERO.map(H => H && { u: H.u, r: H.r, w: H.w, h: H.h, n: H.n }))) } catch (e) { } };
+/* слабкий пристрій: лишаємо паперову наліпку замість об'ємної фігури */
+const WEAK = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || /[?&#]hero=card/.test(location.href);
 const FXN = { wave: 0, ripple: 0, replay: 0, win: 0, punch: 0 };
 
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
@@ -113,7 +117,7 @@ async function pickHero(i) {
   let src = null; try { src = r.blob && /^image\//.test(r.blob.type || "") ? URL.createObjectURL(r.blob) : await SKR.url(r.id) } catch (e) { }
   const st = src && await sticker(src); if (!st) { heroMsg("Цього героя не вдалося відкрити на цьому пристрої"); return }
   HERO[i] = { ...st, n: String(r.name || "Мій герой").slice(0, 24) }; cfg.sk[i] = "h";
-  try { localStorage.setItem("dv-hero", JSON.stringify(HERO)) } catch (e) { }
+  heroSave();
   syncSetup(); heroMsg(`🥊 «${HERO[i].n}» виходить на ринг!`);
 }
 /* малюнок → наліпка: обрізати порожнє, біла обводка, до 512 px */
@@ -134,7 +138,8 @@ function sticker(src) {
       sx.drawImage(a, x0, y0, cw, ch, pad, pad, cw, ch); sx.globalCompositeOperation = "source-in"; sx.fillStyle = "#fff"; sx.fillRect(0, 0, sil.width, sil.height);
       for (let t = 0; t < 24; t++) { const an = t / 24 * Math.PI * 2; x.drawImage(sil, Math.cos(an) * R, Math.sin(an) * R) }
       x.drawImage(sil, 0, 0); x.drawImage(a, x0, y0, cw, ch, pad, pad, cw, ch);
-      ok({ u: c.toDataURL("image/png"), w: c.width, h: c.height });
+      const rw = document.createElement("canvas"); rw.width = cw; rw.height = ch; rw.getContext("2d").drawImage(a, x0, y0, cw, ch, 0, 0, cw, ch);
+      ok({ u: c.toDataURL("image/png"), r: rw.toDataURL("image/png"), w: c.width, h: c.height });
     };
     im.src = src;
   });
@@ -638,6 +643,63 @@ function matPaint(d) {
   x.restore(); x.lineWidth = 10; x.strokeStyle = d ? "#2a3350" : "#c9d3e8"; x.stroke();
   t.needsUpdate = true;
 }
+/* 🧸 об'ємний герой: той самий модуль, що в МультСтудії (голова, руки й ноги на кістках) */
+function heroPrep(i) {
+  const H = HERO[i]; if (!H || H.m3 !== undefined || H.ld || WEAK || !window.BVCore) return;
+  H.ld = 1; const im = new Image();
+  im.onload = () => {
+    try {
+      const W0 = im.naturalWidth, H0 = im.naturalHeight, k = Math.min(460 / W0, 460 / H0), dw = W0 * k, dh = H0 * k;
+      const c = document.createElement("canvas"); c.width = c.height = 512; c.getContext("2d").drawImage(im, (512 - dw) / 2, 500 - dh, dw, dh);
+      H.m3 = heroModel(c, { neck: findNeck(c), legs: findLegs(c) }) || null; H.dh = dh;
+    } catch (e) { H.m3 = null }
+    if (H.m3 && S.on) setSkins();
+  };
+  im.onerror = () => { H.m3 = null }; im.src = H.r || H.u;
+}
+function findLegs(cv) {
+  const d = cv.getContext("2d").getImageData(0, 0, 512, 512).data, A = (x, y) => d[(y * 512 + x) * 4 + 3] > 40;
+  let yB = -1, yT = 512; for (let y = 511; y >= 0 && yB < 0; y--) for (let x = 0; x < 512; x += 2) if (A(x, y)) { yB = y; break } if (yB < 0) return null;
+  for (let y = 0; y < 512 && yT === 512; y++) for (let x = 0; x < 512; x += 2) if (A(x, y)) { yT = y; break } const H = yB - yT; if (H < 60) return null;
+  const runs = y => { const r = []; let st = -1, gap = 0; for (let x = 0; x < 512; x++) { if (A(x, y)) { if (st < 0) st = x; gap = 0 } else if (st >= 0 && ++gap > 6) { r.push([st, x - gap]); st = -1; gap = 0 } } if (st >= 0) r.push([st, 511]); return r.filter(q => q[1] - q[0] >= 5) };
+  let top = -1, miss = 0; const gaps = [];
+  for (let y = yB - 2; y > yT + H * .35; y -= 2) { const r = runs(y); if (r.length >= 2) { top = y; miss = 0; const c = (r[0][0] + r[r.length - 1][1]) / 2; let best = null; for (let i = 0; i + 1 < r.length; i++) { const g = (r[i][1] + r[i + 1][0]) / 2; if (best === null || Math.abs(g - c) < Math.abs(best - c)) best = g } gaps.push(best) } else if (top > 0 && ++miss > 3) break; else if (top < 0 && y < yB - H * .15) break }
+  if (top < 0 || yB - top < H * .1) return null; gaps.sort((a, b) => a - b); return { hip: Math.max(yT + H * .35, top - 4), split: gaps[gaps.length >> 1] };
+}
+function findNeck(cv) {
+  const d = cv.getContext("2d").getImageData(0, 0, 512, 512).data, A = (x, y) => d[(y * 512 + x) * 4 + 3] > 40, R = []; let yT = -1, yB = 0, prev = null;
+  for (let y = 0; y < 512; y++) {
+    const r = []; let st = -1, gap = 0; for (let x = 0; x <= 512; x++) { if (x < 512 && A(x, y)) { if (st < 0) st = x; gap = 0 } else if (st >= 0 && (++gap > 4 || x === 512)) { r.push([st, x - gap]); st = -1; gap = 0 } }
+    if (!r.length) { R[y] = null; continue } if (yT < 0) yT = y; yB = y;
+    const ov = q => prev ? Math.min(q[1], prev[1]) - Math.max(q[0], prev[0]) : q[1] - q[0]; r.sort((a, b) => ov(b) - ov(a)); prev = R[y] = r[0];
+  }
+  const H = yB - yT; if (yT < 0 || H < 80) return null; const w = y => R[y] ? R[y][1] - R[y][0] + 1 : 0, mx = (a, b) => { let m = 0; for (let y = Math.max(yT, a | 0); y <= Math.min(yB, b | 0); y++) m = Math.max(m, w(y)); return m };
+  let best = null; for (let y = Math.round(yT + H * .14); y < yT + H * .62; y++) { const c = w(y); if (c < 8) continue; const up = mx(yT, y - 1), dn = mx(y + 1, y + H * .25); if (up < c * 1.3 || dn < c * 1.2 || up < H * .12) continue; const q = c / Math.min(up, dn); if (!best || q < best.q - .01) best = { q, y, x: (R[y][0] + R[y][1]) / 2 } }
+  return best && { y: best.y, x: best.x };
+}
+function makeVol(i, g) {
+  const H = HERO[i]; let b; try { b = heroBody(H.m3, new THREE.MeshStandardMaterial({ map: H.m3.tex, roughness: .62, emissive: new THREE.Color(0) })) } catch (e) { return null }
+  const hh = 1.95, k = hh / (H.dh / 256), hold = new THREE.Group(), body = new THREE.Group(); hold.add(body); body.add(b.mesh);
+  b.mesh.scale.setScalar(k); b.mesh.position.y = -(2.02 - 500 / 256) * k; b.mesh.castShadow = true; b.mesh.receiveShadow = true;
+  if (i === 1) hold.scale.x = -1;
+  g.add(hold);
+  return { g, card: hold, body, b3: b, mats: [b.mesh.material], h: hh, A: {}, head: null, hero: true, vol: true, pose: null, act: null };
+}
+function volTick(f, dt, off, kb) {
+  const c = f.card, b = f.body, d3 = f.i === 1 ? -1 : 1; c.rotation.y = -f.g.rotation.y + d3 * .55; // три чверті до суперника
+  const t = S.gt + f.i * 1.3; let sy = 1 + Math.sin(t * 3.4) * .02, rz = Math.sin(t * 1.7) * .03, rx = 0, ry = 0, y = 0;
+  const st = { hx: Math.sin(t * 1.9) * .06, hy: Math.sin(t * .9) * .12, l: Math.sin(t * 4.2) * .12, lift: 0, aL: .25 + Math.sin(t * 3.4) * .12, aR: .25 + Math.sin(t * 3.4 + 1) * .12, cl: 0, fx: 1 };
+  if (f.act) { f.act.t += dt; const k = Math.min(1, f.act.t / f.act.d), p = Math.sin(k * Math.PI); if (f.act.k === "kick") { st.l = p * 1.6; rz = -.12 * p } else { st.aR = .25 + p * 1.5; st.aL = .25 + p * .4; st.hx = .15 * p } if (k >= 1) f.act = null }
+  if (off > 0) { const k = off / (f.ln.amp || 1); ry = .25 * k }
+  if (kb > 0) { st.hx = -.45 * kb; st.aL = st.aR = 1.1 * kb; rx = -.35 * kb; sy = 1 - .05 * kb }
+  if (f.pose) {
+    f.pose.t += dt; const k = f.pose.t;
+    if (f.pose.k === "die") { const q = Math.min(1, k * 2.6); rx = -1.45 * (q < 1 ? q * q : 1); st.aL = st.aR = 1.4; st.hx = -.4; st.l = .4; rz = 0 }
+    if (f.pose.k === "win") { const p = (k % 1.05) / 1.05; y = Math.sin(p * Math.PI) * .5; ry = k < 1.05 ? p * Math.PI * 2 : 0; st.aL = st.aR = 2.5 + Math.sin(k * 9) * .15; st.hx = .15; st.l = 0; sy = 1 + (p < .12 ? -.1 : 0) }
+  }
+  try { heroPose(f.b3, st) } catch (e) { }
+  b.scale.set(2 - sy, sy, 2 - sy); b.rotation.set(rx, ry, rz); b.position.y = y;
+}
 /* наліпка-боєць */
 function makeCard(i, g) {
   const H = HERO[i], tex = new THREE.TextureLoader().load(H.u); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -760,7 +822,7 @@ function makeFighter(i) {
   const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
   const n = SKIN[sk] || SKIN.m, x = MODELS[n]; const g = new THREE.Group(); let f;
   const GD = i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? S.vz.g : null;
-  if (sk === "h" && HERO[i]) f = makeCard(i, g);
+  if (sk === "h" && HERO[i]) f = (HERO[i].m3 && makeVol(i, g)) || makeCard(i, g);
   else if (GD) { // власна модель охоронця «Вежі»
     const o = makeGuard(GD.k), sc = (GD.boss ? 2.15 : 1.75) / o.h; o.root.scale.setScalar(sc); g.add(o.root);
     o.root.traverse(m => { if (m.isMesh) m.frustumCulled = false });
@@ -818,13 +880,15 @@ function setSkins() {
   if (!R || !SC) return;
   for (let i = 0; i < 2; i++) {
     const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
-    const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : sk === "h" && HERO[i] ? "h" + HERO[i].u.length + HERO[i].u.slice(-24) : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
+    if (sk === "h" && HERO[i]) heroPrep(i);
+    const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : sk === "h" && HERO[i] ? "h" + (HERO[i].m3 ? "3" : "c") + HERO[i].u.length + HERO[i].u.slice(-24) : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
     if (F[i] && F[i].key === want) continue;
     if (F[i]) { SC.remove(F[i].g); if (F[i].acc) SC.remove(F[i].acc) }
     F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g);
   }
 }
 function play(f, n, o = {}) {
+  if (f && f.vol) { if (n === "die") f.pose = { k: "die", t: 0 }; else if (n === "emote-yes") f.pose = { k: "win", t: 0 }; else if (n === "idle") f.pose = null; else if (/^attack/.test(n)) { f.act = { k: /kick/.test(n) ? "kick" : "punch", t: 0, d: .5 } } return /^attack/.test(n) ? .5 : 0 }
   if (f && f.hero) { if (n === "die") f.pose = { k: "die", t: 0 }; else if (n === "emote-yes") f.pose = { k: "win", t: 0 }; else if (n === "idle") f.pose = null; return /^attack/.test(n) ? .5 : 0 }
   if (!f || !f.A) return 0; const a = f.A[n]; if (!a) return 0;
   const ts = o.ts || 1;
@@ -908,7 +972,7 @@ function loop() {
     f.kb.t += gdt; let kb = 0, tilt = 0; if (f.kb.t < .45) { const k = f.kb.t / .45; kb = Math.sin(Math.PI * Math.min(1, k * 1.4)) * f.kb.amp * (1 - k * .3); tilt = Math.sin(Math.PI * k) * f.kb.amp * .5 }
     f.g.position.x = f.home + f.dir * off - f.dir * kb; f.g.rotation.z = f.dir * tilt * .6;
     if (!f.dead && S.st === "fight") f.g.position.y = SC.userData.kbTop + Math.abs(Math.sin(S.gt * 4.2 + f.i)) * .02;
-    if (f.hero) cardTick(f, gdt, off, kb);
+    if (f.vol) volTick(f, gdt, off, kb); else if (f.hero) cardTick(f, gdt, off, kb);
     if (f.flash > 0) { f.flash = Math.max(0, f.flash - gdt * 4); f.mats.forEach(m => m.emissive && m.emissive.setRGB(f.flash, f.flash * .9, f.flash * .8)) }
     accTick(f);
   });
@@ -1065,4 +1129,4 @@ function flag(t) { const e = document.createElement("div"); e.className = "shd";
 initSetup();
 if (solo()) document.body.classList.add("bot-pref");
 (function botbar() { const b = document.createElement("div"); b.className = "botbar"; b.innerHTML = '🤖 Маскобот думає <u><i></i></u>'; $("#stage").appendChild(b) })();
-window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero };
+window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero, setSkins };

@@ -1,0 +1,8 @@
+{
+ "log": [
+  "\u043f\u043e\u0434\u0430\u0440\u0443\u043d\u043e\u043a \u043f\u0456\u0441\u043b\u044f \u043f\u043e\u0434\u0432\u0456\u0439\u043d\u043e\u0433\u043e \u0434\u043e\u0442\u0438\u043a\u0443 \ud83e\uddf8 \u0412\u0456\u0434\u043a\u0440\u0438\u0442\u043e: 1 \u0437 5",
+  "\u043f\u0456\u0441\u043b\u044f \u0434\u043e\u0442\u0438\u043a\u0443 \u0434\u043e \u0435\u043a\u0440\u0430\u043d\u043d\u043e\u0457 \u0410: \u041b\u0456\u0442\u0435\u0440\u0430 1 \u0437 12",
+  "\u0417\u0411\u0406\u0419 \u0421\u0426\u0415\u041d\u0410\u0420\u0406\u042e: Locator.tap: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"#kb [data-c='\u0430']\").first\n    - locator resolved to <span data-c=\"\u0430\" class=\"hi\">\u0410</span>\n  - attempting tap action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying tap ac"
+ ],
+ "errs": []
+}

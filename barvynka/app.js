@@ -489,7 +489,8 @@ const vv=window.visualViewport,zoomed=()=>!!vv&&vv.scale>1.03;
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1&&!zoomed())e.preventDefault()},{passive:false});
 let unzTry=0;
 function vpReset(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.dataset.c||(m.dataset.c=m.content);
-  m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";setTimeout(()=>{m.content=c},700)}
+  /* браузер перераховує масштаб лише тоді, коли змінюється initial-scale: з тим самим «1» сторінка лишалася збільшеною */
+  m.content="width=device-width,initial-scale=1.01,minimum-scale=1,maximum-scale=1.01,viewport-fit=cover,user-scalable=no";setTimeout(()=>{m.content=c},350)}
 function unzoom(){
   if(unzTry>=1&&zoomed()){const b=$("#unzoom");if(b)b.textContent="💾 Зберігаю й оновлюю…";autosave();setTimeout(()=>location.reload(),2900);return}
   unzTry++;vpReset();

@@ -1,11 +1,14 @@
 /* 🏰 «Місто класу»: панель, будівництво, прикраси, прапор, листівка. Дані сторінки — window.CITY (збирає tools/misto_build.py) */
 import{start}from"./misto.js";import{DEKOR,COL,VIZ,EMB,flagTo,textTo,picTo}from"./dekor.js";
 const Y=window.CITY,NB=Y.b.length,TQ=Y.b.reduce((s,b)=>s+b.les.length,0),$=s=>document.querySelector(s),ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const KEY="env-misto"+Y.k,ALL=Y.b.flatMap((b,i)=>b.les.map((l,j)=>({b:i,j,...l})));let me=Object.assign({done:{},from:0,seen:[]},ls(KEY)||{});
+/* «Моє місто» з головної й рюкзака (?my): відкриваємо місто того класу, де учень був востаннє */
+const LAST=ls("mb-last"),MY=/[?&]my\b/.test(location.search);if(MY&&LAST&&LAST!==Y.k)location.replace("/misto/"+(LAST===6?"":LAST+"/"));else if(!MY)ls("mb-last",Y.k);
+/* хто будує: BUD — site/bud.js; null — власний пристрій або ім'я ще не вибрано */
+const WHO=BUD.cur(Y.k),KEY=BUD.city(Y.k,WHO),ALL=Y.b.flatMap((b,i)=>b.les.map((l,j)=>({b:i,j,...l})));let me=Object.assign({done:{},from:0,seen:[]},ls(KEY)||{});
 /* тема: частка виконаного — з уроку (env-les-*) або з «Справжнього результату» (ih-proof, оцінка ≥ 7) */
 const PR=ls("ih-proof")||{};
-function part(l){let r=0;l.i.forEach(id=>{const o=ls("env-les-"+id);if(o&&o.done&&o.n)r=Math.max(r,Object.keys(o.done).length/o.n);(PR["/a/"+id+"/"]||[]).forEach(a=>{if(a&&a.g>=7)r=Math.max(r,.7+(a.g-7)*.06)})});return Math.min(1,r)}
-function proj(b){let ok=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("proj-"+b.pid[0]+"-")){const o=ls(k);if(o&&o.ok)ok=Math.max(ok,Object.values(o.ok).filter(Boolean).length)}}}catch(e){}return ok/b.pid[1]}
+function part(l){let r=0;l.i.forEach(id=>{const o=ls(BUD.les(id,WHO));if(o&&o.done&&o.n)r=Math.max(r,Object.keys(o.done).length/o.n);(!WHO&&PR["/a/"+id+"/"]||[]).forEach(a=>{if(a&&a.g>=7)r=Math.max(r,.7+(a.g-7)*.06)})});return Math.min(1,r)}
+function proj(b){let ok=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BUD.mine(k,b.pid[0],WHO)){const o=ls(k);if(o&&o.ok)ok=Math.max(ok,Object.values(o.ok).filter(Boolean).length)}}}catch(e){}return ok/b.pid[1]}
 const st=()=>{let n=0;return Y.b.map(b=>{const L=b.les.map(l=>{const r=part(l),own=r>=.7,cl=n++<me.from;return{...l,r,own,ok:own||cl}}),k=L.filter(x=>x.ok).length,pr=proj(b);return{L,k,p:k?Math.max(1,Math.round(8*k/L.length)):0,pr,gold:k===L.length&&pr>=.7}})};
 let X=st(),sel=null,A=null,busy=false;
 const full=()=>X.filter(x=>x.p===8).length,next=()=>{for(let i=0;i<X.length;i++)for(const l of X[i].L)if(!l.ok)return{i,l};return null};
@@ -48,6 +51,22 @@ async function flagEd(){const d=$("#fd"),f={...me.flag};d.onclose=null;let m=awa
  const keep=g=>{const y=d.scrollTop;g();d.scrollTop=y};dr();d.showModal()}
 $("#db").onclick=()=>{if(busy)return;const L=X.map((x,i)=>i).filter(i=>X[i].p);if(!L.length){say("🔒 Спершу пройди першу тему, і з'явиться що прикрашати");setTimeout(()=>$("#nw").hidden=true,3000);return}tab="dk";pick(sel!=null&&X[sel].p?sel:L[L.length-1]);if(innerWidth<900)scrollTo({top:$('.hd').offsetTop+$('.hd').offsetHeight-52,behavior:'smooth'})};
 $("#fb").onclick=()=>{if(!busy)flagEd()};
+/* 👤 хто будує: кілька учнів за одним комп'ютером */
+const go=(n,k,every)=>{const c=BUD.pick(n,k,1);BUD.claim(c,every);ls("mb-last",Y.k);location.replace(location.pathname)};
+$("#wh").innerHTML=`👤 ${WHO?esc(WHO.n):BUD.solo()?"Мій пристрій":"Хто будує?"}`;$("#wh").setAttribute("aria-label",WHO?`Місто будує ${WHO.n}. Змінити учня`:"Хто будує місто? Вибрати учня");
+function whoDlg(edit){const d=$("#fd"),L=BUD.list(),own=L.filter(x=>x.k===Y.k),oth=L.filter(x=>x.k!==Y.k),free=!L.length?BUD.free():0;d.onclose=null;
+ const chip=x=>`<button type="button" data-w="${x.i}" aria-pressed="${!!WHO&&WHO.i===x.i}">${edit?"🗑 ":""}${esc(x.n)}${x.k!==Y.k?` <small>${x.k} клас</small>`:""}</button>`;
+ d.innerHTML=`<h2 id="fh">👤 Хто будує місто?</h2>${edit?'<p class="mut">Торкнись імені, щоб прибрати його місто з цього комп\'ютера. Повернути не можна.</p>':'<p class="mut">За цим комп\'ютером можуть працювати кілька учнів, у кожного своє місто.</p>'}${L.length?`<div class="wl">${own.concat(oth).map(chip).join("")}</div>`:""}${edit?`<div class="bx"><button type="button" data-back>Готово</button></div>`:`<h3>${L.length?"Мене тут немає":"Я"}</h3><div class="wn"><input id="wnm" maxlength="24" placeholder="Ім'я й перша літера прізвища" autocomplete="off" aria-label="Ім'я й перша літера прізвища"><select id="wk" aria-label="Клас">${[5,6,7,8,9].map(k=>`<option value="${k}" ${k===Y.k?"selected":""}>${k} клас</option>`).join("")}</select></div>${free?`<label class="wf"><input type="checkbox" id="wfr"> Місто без імені, що вже є тут, теж моє</label>`:""}<p class="mut" id="wh1" role="status"></p><button type="button" class="go" data-add>🏗️ Будувати</button><div class="bx"><button type="button" data-solo>🏠 Це мій власний пристрій</button>${L.length?'<button type="button" data-ed>🗑 Прибрати імена</button>':""}<button type="button" data-x>Закрити</button></div>`}`;
+ const add=()=>{const n=$("#wnm").value.replace(/\s+/g," ").trim();if(BUD.norm(n).length<2){$("#wh1").textContent="Впиши ім'я й першу літеру прізвища.";$("#wnm").focus();return}if(BAD.test(n.replace(/[\s._-]/g,""))){$("#wh1").textContent="Таке ім'я не підходить. Впиши своє.";return}go(n,+$("#wk").value,!!($("#wfr")&&$("#wfr").checked))};
+ d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const x=L.find(q=>q.i===b.dataset.w);if(!edit)return go(x.n,x.k);if(b.dataset.sure){BUD.del(x.i);if(WHO&&WHO.i===x.i)return location.reload();whoDlg(BUD.list().length>0)}else{b.dataset.sure=1;b.textContent="Точно прибрати "+x.n+"?"}});
+ const q=(a,f)=>{const e=d.querySelector(a);if(e)e.onclick=f};q("[data-add]",add);q("[data-solo]",()=>{BUD.setSolo();location.replace(location.pathname)});q("[data-ed]",()=>whoDlg(true));q("[data-back]",()=>whoDlg());q("[data-x]",()=>d.close());if($("#wnm"))$("#wnm").onkeydown=e=>{if(e.key==="Enter")add()};
+ if(!d.open)d.showModal()}
+$("#wh").onclick=()=>whoDlg();
+/* «Моє місто», а класу ще не знаємо: спершу вибрати клас */
+function klasDlg(){const d=$("#fd");d.onclose=null;d.innerHTML=`<h2 id="fh">🏰 У якому ти класі?</h2><div class="sw2" style="margin-top:12px">${document.querySelector(".sw2").innerHTML}</div>`;d.querySelectorAll("a").forEach(a=>a.removeAttribute("aria-current"));d.showModal()}
+if(MY&&!LAST)klasDlg();else if(BUD.asked()&&!BUD.solo()&&!WHO)whoDlg();
+/* довго ніхто не торкався — можливо, сів інший учень */
+let tch=0;addEventListener("pointerdown",()=>{if(!WHO||Date.now()-tch<3e4)return;if(!BUD.cur()){if(!$("#fd").open&&!busy)whoDlg();return}tch=Date.now();BUD.touch()},true);
 /* 📸 листівка: знімок міста з підписом, без імені */
 $("#ph").onclick=async()=>{if(!A||busy)return;const s=A.snap(),c=cvs(1200,900),x=c.getContext("2d"),k=Math.max(1200/s.width,780/s.height),w=s.width*k,h=s.height*k;x.drawImage(s,(1200-w)/2,(780-h)/2,w,h);x.fillStyle=Y.cd;x.fillRect(0,780,1200,120);const f=cvs(192,128);flagTo(f,me.flag,await img(me.flag.p));x.drawImage(f,36,796,132,88);x.fillStyle="#fff";x.textBaseline="middle";x.font="800 42px Unbounded,Nunito,sans-serif";x.fillText(`Моє місто, ${Y.k} клас`,200,824);x.font="700 27px Nunito,sans-serif";x.fillText(`${Y.ranks[full()]} · ${cnt(done(),"тема","теми","тем")} · urokinfo.com.ua`,200,868);
  c.toBlob(async b=>{const F=new File([b],`moie-misto-${Y.k}-klas.png`,{type:"image/png"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[F]})){try{await navigator.share({files:[F]});return}catch(e){if(e.name==="AbortError")return}}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=F.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say("📸 Листівку збережено");setTimeout(()=>{if(!busy)$("#nw").hidden=true},2200)},"image/png")};

@@ -226,12 +226,23 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
   [["💬 Розповім сусідові","Чудово: пояснюючи, запам'ятовуєш найкраще."],["🙋 Скажу класу","Підніми руку, коли вчитель запитає."],["🤫 Подумаю сам","Добре. Повернись до цієї думки наступного уроку."]].forEach(function(z){var b=mk("button","btn ghost",z[0]);b.type="button";b.onclick=function(){m.textContent=z[1]};r.append(b)});out.push(q,r,m)}
  return out};
 
-/* 🏰 «Місто класу» (/misto/): що в уроці вже виконано — лише в цьому браузері, ключ env-les-<id сторінки> {done:{v1:1,m2:1},n,t}.
-   Префікс env- уже переноситься файлом рюкзака й очищається кнопкою «Новий учень». Виконане тільки додається, пропущене не рахується. */
-(function(){/* старі уроки 5 класу не мають L.grade */var m=/^\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),el=document.getElementById("exList");if(!m||!el||self!==top)return;var K="env-les-"+m[1],was=-1,told=0;
- function rec(){try{var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L;if(!S||!L||!S.ex)return;var o=JSON.parse(localStorage.getItem(K)||"null")||{done:{}},b=Object.keys(o.done).length,I=S.m&&S.m.items||[],n=L.ex.length+I.length;
+/* 🏰 «Місто класу» (/misto/): що в уроці вже виконано — лише в цьому браузері. Ключ дає site/bud.js: env-les-<урок> (власний пристрій)
+   або mb-l-<учень>-<урок> (кілька учнів за одним ПК); значення {done:{v1:1,m2:1},n,t}. Виконане тільки додається, пропущене не рахується. */
+(function(){/* старі уроки 5 класу не мають L.grade */var m=/^\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),el=document.getElementById("exList");if(!m||!el||self!==top)return;var P=m[1],was=-1,told=0,who=undefined,K="",was0=null,T0=Date.now();
+ function key(k){var c=k>4&&k<10?BUD.cur(k):null,i=c?c.i:"";if(who===i)return;who=i;K=BUD.les(P,c);was0=localStorage.getItem(K);was=-1;
+  /* спільний ПК, ім'я ще не вибрано: старе чуже «без імені» не змішуємо з новим */
+  if(!c&&BUD.asked()&&!BUD.solo()){var o=BUD.g(K);if(o&&T0-(o.t||0)>36e5){localStorage.removeItem(K);was0=null}}}
+ function rec(){try{var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L;if(!S||!L||!S.ex||!window.BUD)return;var g=L.grade||5;key(g);var o=JSON.parse(localStorage.getItem(K)||"null")||{done:{}},b=Object.keys(o.done).length,I=S.m&&S.m.items||[],n=L.ex.length+I.length;
   L.ex.forEach(function(x,i){var s=S.ex[i];if(s&&s.done&&!s.skip)o.done["v"+(i+1)]=1});I.forEach(function(x,i){if(x&&x.done)o.done["m"+(i+1)]=1});
-  var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));
-  if(!told&&b/o.n<.7&&c/o.n>=.7&&(L.grade||5)>4&&(L.grade||5)<10){told=1;var d=document.createElement("a");d.href="/misto/"+(L.grade===6?"":(L.grade||5)+"/");d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:10000;background:#1f6b38;color:#fff;font:800 17px/1.3 Nunito,system-ui,sans-serif;padding:14px 20px;border-radius:18px;text-decoration:none;box-shadow:0 8px 26px #0006;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center";d.textContent="🏗️ Тему пройдено, у твоєму місті нова споруда! Подивитися →";document.body.append(d);setTimeout(function(){d.remove()},9000)}
+  var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));if(who)BUD.touch();
+  if(!told&&b/o.n<.7&&c/o.n>=.7&&g>4&&g<10){told=1;toast(g)}
  }catch(e){}}
- setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)})();
+ function toast(g){var c=who?BUD.last():null,d=document.createElement("div"),a=document.createElement("a");d.setAttribute("role","status");d.id="mbT";
+  d.style.cssText="position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:10000;background:#1f6b38;color:#fff;font:800 17px/1.3 Nunito,system-ui,sans-serif;padding:12px 14px;border-radius:18px;box-shadow:0 8px 26px #0006;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center";
+  a.href="/misto/"+(g===6?"":g+"/");a.style.cssText="color:#fff;text-decoration:none;display:block;padding:4px 6px";a.textContent=(c?"🏗️ "+c.n+", у твоєму місті":"🏗️ Тему пройдено, у твоєму місті")+" нова споруда! Подивитися →";d.append(a);
+  if(c){var b=document.createElement("button");b.type="button";b.textContent="Це не я";b.style.cssText="margin-top:6px;min-height:44px;padding:8px 18px;border:2px solid #ffffff80;border-radius:12px;background:none;color:#fff;font:inherit;font-size:16px;cursor:pointer";
+   /* повертаємо чужому місту те, що було, а зроблене переходить тому, хто назветься */
+   b.onclick=function(){var v=localStorage.getItem(K);was0===null?localStorage.removeItem(K):localStorage.setItem(K,was0);var o=JSON.parse(v),p=was0?JSON.parse(was0).done:{};Object.keys(p).forEach(function(k){var S=window.__LS.S,i=+k.slice(1)-1,x=k[0]==="v"?S.ex[i]:(S.m&&S.m.items||[])[i];if(!(x&&x.done&&!x.skip))delete o.done[k]});localStorage.setItem("env-les-"+P,JSON.stringify(o));BUD.out();location.href=a.href};d.append(b)}
+  document.body.append(d);setTimeout(function(){d.remove()},c?15000:9000)}
+ function go(){setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)}
+ if(window.BUD)go();else{var s=document.createElement("script");s.src="/site/bud.js";s.onload=go;document.head.append(s)}})();

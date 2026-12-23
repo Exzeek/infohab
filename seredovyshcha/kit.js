@@ -210,7 +210,9 @@ function offerNext(){if(document.documentElement.classList.contains("k-embed"))r
   needSkr().then(()=>{if(!SKR.next)return;const cf=C.skrynia||{};
     SKR.next({env:C.id,text:"Гарна робота! Поклади її в рюкзак, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
       put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}
-        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}})},()=>{})}
+        SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}});
+    /* після здачі картка стає в панель під результатом, щоб не закривати «Надіслати вчителю» */
+    if(S&&S.res){const d=document.querySelector(".skr-nx");if(d)$("#kRes").after(d)}},()=>{})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,a");if(!b||b.closest(".skr-dlg,.skr-nx,.k-top"))return;
   if(/PNG|Зберегти малюнок|Зберегти зображення/.test(b.textContent||""))setTimeout(offerNext,1500)},true);
 

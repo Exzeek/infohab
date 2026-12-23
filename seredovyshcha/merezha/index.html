@@ -9,7 +9,7 @@
 <style>
 :root{--acc:#0b7285;--ok:#276b2b;--bad:#e03131;--warn:#f08c00}
 @media (prefers-color-scheme:dark){:root{--acc:#3bc9db}}
-.nw{display:grid;gap:10px;padding:10px 12px 14px}
+.nw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px 14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bar button,.bar label{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:800 14px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .bar button:hover{border-color:var(--acc)}.bar .sp{flex:1}
@@ -19,7 +19,7 @@
 @media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"↔ план можна гортати";display:block;text-align:center;font:700 13px var(--f-body);color:var(--muted);padding:4px}}
 #plan text{font-family:var(--f-body)}
 /* план цілком на екрані, а дії пристрою — картка поруч із ним на плані (раніше були під планом, за межею екрана) */
-.plw{position:relative;width:100%;max-width:max(560px,calc((100dvh - 190px)*1.613));margin:0 auto}
+.plw{position:relative;width:100%;min-width:0;max-width:max(560px,calc((100dvh - 190px)*1.613));margin:0 auto}
 .dev{cursor:pointer}.dev .bg{fill:var(--surface);stroke:var(--line);stroke-width:2}.dev.sel .bg{stroke:var(--acc);stroke-width:4}
 .dev.drag{cursor:grab;touch-action:none}
 .low{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:10px}

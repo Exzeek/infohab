@@ -17,6 +17,7 @@
    '@media(max-width:640px){.un.xm{box-shadow:0 9px 0 var(--bg,transparent)}}'+ /* телефон: рядок тексту під гірляндою не просвічує */
    '.un .b .xt{font-size:.95em;margin-right:3px}.un .ux.xs{padding:6px 8px}'+
    '#xmSnow{position:fixed;inset:0;pointer-events:none;z-index:40}'+
+   (home&&!tel?'body>.wrap,body>footer{position:relative}':'')+
    '.xmb{margin:18px 0 8px;border-radius:22px;padding:18px 20px;color:#fff;background:linear-gradient(135deg,#0b3d2e,#145c43 55%,#1f7a55);position:relative;overflow:hidden;box-shadow:0 12px 30px #0b3d2e33}'+
    '.xmb.un2{background:linear-gradient(135deg,#0057b8,#0b6bd3 55%,#f7c600 140%)}'+
    '.xmb h2{margin:0 0 4px;font:800 21px Unbounded,Nunito,system-ui,sans-serif;color:#fff}.xmb p{margin:0 0 12px;opacity:.92;font:600 15px/1.45 Nunito,system-ui,sans-serif;max-width:760px}'+
@@ -33,7 +34,9 @@
       var sb=document.createElement("button");sb.type="button";sb.className="ux xs";
       var on=home?ls("snow-off")!=="1":ls("snow-off")==="0" /* сніг сам лише на головній: на уроках і проекторі не відволікає (20.12) */,cv=null,raf=0,F=[];
       var set=function(){sb.textContent=on?"❄":"❄̸";sb.title=on?"Вимкнути сніг":"Увімкнути сніг";sb.setAttribute("aria-pressed",String(on))};
-      var start=function(){if(cv)return;cv=document.createElement("canvas");cv.id="xmSnow";cv.setAttribute("aria-hidden","true");if(home)cv.style.zIndex=-1; /* головна: сніг за картками й текстом */document.body.appendChild(cv);
+      var start=function(){if(cv)return;cv=document.createElement("canvas");cv.id="xmSnow";cv.setAttribute("aria-hidden","true");if(home)cv.style.zIndex=tel?-1:0;
+        /* головна: сніг за картками й текстом. На ширших екранах — шаром під сторінкою (перший у body, решта position:relative), бо z-index:-1 удвічі сповільнює iPad */
+        if(home&&!tel)document.body.insertBefore(cv,document.body.firstChild);else document.body.appendChild(cv);
         var x=cv.getContext("2d"),W,H,n=innerWidth<600?16:34,fit=function(){W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener("resize",fit);
         F=[];for(var i=0;i<n;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.25+Math.random()*.6,w:Math.random()*6.3});
         var t0=0,loop=function(t){raf=requestAnimationFrame(loop);if(document.hidden||t-t0<33)return;t0=t;x.clearRect(0,0,W,H);x.fillStyle="rgba(170,190,225,.75)";

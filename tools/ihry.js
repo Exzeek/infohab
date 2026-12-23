@@ -9,7 +9,7 @@ const HUB=/^\/a\/PQn3pcmqXVtVegiS7e1DX6\/s\d+-\d+\.html$/,H4=g=>({hub:g,m:new Re
 const IHRY=[
  {id:'fririder',sh:'3d',e:'🚲',c:'#1c7ed6',ti:'Фрірайдер 3D',d:'Проїдь 20 зимових трас на ровері й полови баги.',p:'fririder',v:'fririder',k:[4,5,6,7,8,9],fix:[{t:'Фрірайдер 3D',u:'/fririder/'}]},
  {id:'dvobii',sh:'3d',e:'🥊',c:'#c2255c',ti:'Інфо-двобій 3D',d:'Правильна відповідь стає ударом. Грайте вдвох або здолай Вежу.',p:'infodvobii',v:'infodvobii',k:[5,6],fix:[{t:'Двобій',l:'Удвох біля дошки або проти бота',u:'/infodvobii/'},{t:'Вежа',l:'10 поверхів, нагорі чекає бос',u:'/infodvobii/#m=vz'}]},
- {id:'roboarena',sh:'3d',e:'⚔️',c:'#5f3dc4',ti:'РобоАрена 3D',d:'Склади правила для робота й випусти його на арену.',p:'roboarena',v:'roboarena',kl:'4–9 клас',fix:[{k:[4,5],t:'Мій перший бойовий робот',u:'/seredovyshcha/roboarena/?set=a4',c:'4129'},{k:[6,7],t:'Стратегія перемоги',u:'/seredovyshcha/roboarena/?set=a6',c:'5141'},{k:[8,9],t:'Алгоритм-чемпіон',u:'/seredovyshcha/roboarena/?set=a8',c:'8144'}]},
+ {id:'roboarena',sh:'3d',e:'⚔️',c:'#5f3dc4',ti:'РобоАрена 3D',d:'Склади правила для робота й випусти його на арену.',p:'roboarena',v:'roboarena',kl:'4–9 клас',fix:[{k:[4],t:'Мій перший бойовий робот',u:'/seredovyshcha/roboarena/?set=a4',c:'4129'},{k:[5,6,7],t:'Стратегія перемоги',u:'/seredovyshcha/roboarena/?set=a6',c:'5141'},{k:[8,9],t:'Алгоритм-чемпіон',u:'/seredovyshcha/roboarena/?set=a8',c:'8144'}]},
  {id:'rybalka',sh:'3d',e:'🎣',c:'#0b7285',ti:'Рибалка 3D',d:'Друкуй швидко й без помилок, щоб упіймати рибу.',p:'rybalka',v:'rybalka',m:P('rybalka')},
  {id:'kosmos',sh:'3d',e:'🚀',c:'#364fc7',ti:'Космодиспетчер 3D',d:'Проведи ровер до бази програмою з блоків.',p:'kosmos',v:'kosmos',m:P('kosmos')},
  {id:'fortetsia',sh:'3d',e:'🏰',c:'#0c8599',ti:'Кібер-фортеця 3D',d:'Розпізнай шахраїв і не впусти їх у фортецю.',p:'fortetsia',v:'fortetsia',m:P('fortetsia')},
@@ -71,6 +71,6 @@ function games(CAT){
 }
 function klas(k){const n=k.filter(x=>x>1&&x<11);if(!n.length)return k.includes(12)?'Математика':'';
   const r=[];for(const x of n){const p=r[r.length-1];if(p&&x===p[1]+1&&x<10)p[1]=x;else r.push([x,x])}
-  return r.map(([a,b])=>a===10?'10–11':a===b?a:b===a+1?`${a}, ${b}`:`${a}–${b}`).join(', ')+' клас'}
+  return r.map(([a,b])=>a===10?'10–11':a===b?a:`${a}–${b}`).join(', ')+' клас'}
 module.exports={games,SHELF,IHRY};
 if(require.main===module){const G=games(require('../site/catalog.json'));console.log(G.length,'ігор із',require('../site/catalog.json').filter(x=>x.y==='game').length,'записів');for(const g of G)console.log(g.sh.padEnd(6),g.id.padEnd(14),g.kl.padEnd(18),g.V.filter(v=>!v.st).length+(g.V.some(v=>v.st)?'+'+g.V.filter(v=>v.st).length+' етапів':''),g.nov?'НОВА, без картки':'')}

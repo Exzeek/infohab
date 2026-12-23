@@ -177,10 +177,10 @@ p.h-g{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;color:var(--ink)!i
 <script>const IG=${IGJ};</script>
 <script>
 const $=s=>document.querySelector(s),cards=[...document.querySelectorAll('.c')],secs=[...document.querySelectorAll('section')];
-const st={k:'',t:'',w:'s',q:''},LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};
+const st={k:'',t:'',w:'s',q:''},LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};const TT=document.title;
 try{const p=new URLSearchParams(location.search);['k','t','w','q'].forEach(x=>{if(p.has(x))st[x]=p.get(x)});if(st.t==='slides'&&!p.has('w'))st.w=''}catch(e){}
 if(st.k==='all'){st.k='';all=1}else if(!st.k&&!st.q){const v=LS.get();if(v==='all')all=1;else if(v&&secs.some(s=>s.dataset.k===v))st.k=v}
-function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game';let n=0;document.documentElement.classList.toggle('gm',gm);
+function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game';let n=0;document.documentElement.classList.toggle('gm',gm);document.title=gm?'Ігри з інформатики на урок':TT;
  if(gm){n=apG(q);$('#none').classList.toggle('hide',n>0)}else{
  cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!st.k||s===st.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||c.dataset.q.includes(q));c.classList.toggle('hide',!ok);if(ok){n++;if(c.dataset.g)gset(c,s,q)}});
  const pick=!st.k&&!all&&!q;$('#pk').classList.toggle('hide',!pick);

@@ -28,7 +28,7 @@ HL = [('📘', 'ex', 'уроків і вправ', 'vse/?t=ex'), ('🎮', 'game'
       ('🧪', 'env', 'середовищ і наборів', 'vse/?t=env'), ('🛠️', 'proj', 'проєктів', 'vse/?t=proj'),
       ('🖥️', 'slides', 'презентацій', 'vse/?t=slides&amp;w=t')]
 def hstat():
-    return ''.join(f'<a href="{u}">{i} <b>{N[k]}</b>{t}</a>' for i, k, t, u in HL if N.get(k))
+    return ''.join(f'<a href="{u}">{i} <b>{N[k]}</b>{pl(N[k], ["гра", "гри", "ігор"]) if k == "game" else t}</a>' for i, k, t, u in HL if N.get(k))
 def htot():
     c, it, cd = num('cards'), num('items'), num('codes')
     return (f'Разом {c} {pl(c, ["картка", "картки", "карток"])} · {it} {pl(it, ["матеріал", "матеріали", "матеріалів"])} · '
@@ -42,6 +42,7 @@ for f in FILES:
     s = re.sub(r'(<span data-pl="(\w+)" data-f="([^"]+)"[^>]*>)[^<]*(</span>)',
                lambda m: m.group(1) + pl(num(m.group(2)), m.group(3).split('|')) + m.group(4), s)
     if f == 'index.html':
+        s = re.sub(r'(/\*gk\*/).*?(/\*gk\*/)', lambda m: m.group(1) + json.dumps(N.get('gk', {}), separators=(',', ':')) + m.group(2), s, count=1)
         s = re.sub(r'(<p class="hstat" id="hstat">).*?(</p>)', lambda m: m.group(1) + hstat() + m.group(2), s, count=1)
         s = re.sub(r'(<p class="htot" id="htot">).*?(</p>)', lambda m: m.group(1) + htot() + m.group(2), s, count=1)
     # перевірка: видимий текст без скриптів, стилів і вже підставлених лічильників

@@ -216,11 +216,11 @@ function stop(){runId++;if(frame){frame.remove();frame=null}const ph=$("#stage .
 function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";$("#facts").innerHTML="";
  if(frame)frame.remove();frame=document.createElement("iframe");frame.title={p5:"Малюнок",aframe:"3D-сцена",tone:"Нотна стрічка й звук"}[mode];frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("allow","accelerometer; gyroscope; xr-spatial-tracking");
  if(mode==="tone")frame.setAttribute("allow","autoplay");
- const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);
+ const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);KIT.reveal(st);
  const id=runId;setTimeout(()=>{if(id===runId&&!$("#errs").children.length)$("#errs").innerHTML=`<li class="ok">✓ ${{p5:"Малюнок працює. Порухай мишею над полотном або клікни по ньому.",aframe:"Сцена готова. Тягни мишею або пальцем, щоб роззирнутися; клавіші W A S D — іти.",tone:"Грає! Кольорові смужки — твої ноти: вище — вища нота, довше — довша."}[mode]}</li>`},1600)}
 function fact(list){$("#facts").innerHTML=list.map(x=>`<li>${x}</li>`).join("")}
 addEventListener("message",e=>{const m=e.data;if(!m||!m.ks||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const G=D.log,d=m.d||{},c=D.code;
- if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;return}
+ if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;KIT.reveal($("#errs"));return}
  if(m.t==="p5"){if(d.frames>0)G.ran=1;
   const sh=d.shapes.filter(x=>x!=="text"&&x!=="point");
   if(d.bgc&&d.bgc!=="230,240,255"&&d.bgc!=="24,32,47")G.bg=1;if(sh.length>=3)G.sh3=1;if(d.fills>=3)G.col3=1;

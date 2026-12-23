@@ -144,10 +144,10 @@ function code(){return view?view.state.doc.toString():ta.value}
 function saveCode(){D.code=code();KIT.store(D);KIT.touch()}
 function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";D.run={coins:0,score:0};
  if(frame)frame.remove();frame=document.createElement("iframe");frame.title="Гра";frame.setAttribute("sandbox","allow-scripts");
- const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);
+ const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);KIT.reveal(st);
  frame.onload=()=>{try{frame.focus()}catch(e){}};D.log.ran=1;setTimeout(()=>{if(!$("#errs").children.length)$("#errs").innerHTML='<li class="ok">✓ Гра запущена. Клацни на гру й керуй стрілками або кнопками нижче.</li>'},900)}
 addEventListener("message",e=>{const m=e.data;if(!m||!m.hl||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const L=D.log,d=m.d||{};
- if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`}
+ if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;KIT.reveal($("#errs"))}
  else if(m.t==="moved")L.moved=1;
  else if(m.t==="add"){if(d.tg.includes("player")&&d.col&&String(d.col)!=="47,91,234")L.recolor=1;if(d.tg.includes("coin"))L.coin=1;if(d.tg.includes("enemy")){L.enemy=1;if(d.mv)L.enemyMove=1}}
  else if(m.t==="enemyMove")L.enemyMove=1;

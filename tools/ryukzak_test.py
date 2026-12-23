@@ -878,7 +878,9 @@ def _(t):
 def _(t):
     pg = ft_open(t)
     b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
-    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]')
+    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]'); ft_walk(pg)
+    fit = pg.evaluate("()=>[...document.querySelectorAll('#card .acts button')].every(b=>b.scrollWidth<=b.clientWidth+1)")
+    t.check(fit, "напис на кнопці гінця не вміщається («Розглянути»)")
     for _ in range(8):
         ft_walk(pg)
         if pg.evaluate("()=>!!window.__fort.cur.bad"): break
@@ -886,6 +888,63 @@ def _(t):
     pg.evaluate("()=>window.__fort.decide(false)"); pg.wait_for_timeout(1900)
     t.shot(pg, "fort-kartka-tel")
     t.check(pg.evaluate("()=>window.__fort.FXC.card") >= 1, "картка викритого шахрая не з'явилась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- Цифрова ферма: місії чи вільно, листя, автоматика, знімок з облітом ---
+def fm_open(t, k=6):
+    pg = t.page(f"/ferma/?k={k}"); pg.wait_for_function("()=>window.__ferma", timeout=20000); pg.wait_for_selector('#ov:not([hidden]) button[data-a="free"]', timeout=8000)
+    return pg
+
+def fm_day(pg):
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=15000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=15000)
+
+@scenario("Цифрова ферма: на старті «Місії» чи «Вільно», у паростків є листя, місія як раніше")
+def _(t):
+    pg = fm_open(t)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].crop='goroh';st.trays[0].g=.6;st.trays[1].crop='redys';st.trays[1].g=.9}"); fm_day(pg); pg.wait_for_timeout(1800)
+    t.check(pg.evaluate("()=>window.__ferma.leafN") > 100, "у паростків немає листя")
+    t.check(not pg.evaluate("()=>window.__ferma.isFree") and "Місія 1" in pg.evaluate("()=>document.querySelector('#tkind').textContent"), "місія не почалась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Цифрова ферма вільно: без місій і заліку, за врожаї відкривається автополив, камера облітає ферму й знімок іде в рюкзак")
+def _(t):
+    pg = fm_open(t)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    t.check(pg.evaluate("()=>window.__ferma.isFree") and "вільно" in pg.locator("#tgoal").inner_text(), "вільний режим не почався")
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays.forEach((x,i)=>{x.crop=i%2?'redys':'goroh';x.g=1.02;x.h=100;x.m=60})}")
+    pg.locator('#tabs [data-t="pult"]').click(); pg.locator("#body [data-a=harvall]").click(); pg.wait_for_timeout(300)
+    t.check(pg.evaluate("()=>window.__ferma.harvested") >= 2, "урожай не зібрався")
+    fm_day(pg); pg.wait_for_selector('#ov:not([hidden]) button[data-a="photo"]', timeout=8000)
+    t.check("Автополив" in pg.locator("#ov h2").inner_text(), "автополив не відкрився після 2 врожаїв")
+    t.check("water" in pg.evaluate("()=>window.__ferma.autoOn"), "автополив не ввімкнувся")
+    pg.click('#ov button[data-a="photo"]'); pg.wait_for_function("()=>window.__ferma.FXF.photo>=1", timeout=20000)
+    t.check(pg.evaluate("()=>window.__ferma.FXF.fly") >= 1, "камера не облетіла ферму")
+    pg.wait_for_timeout(600)
+    n = pg.evaluate("()=>SKR.list().then(a=>a.filter(r=>r.from==='ferma').length)")
+    t.check(n >= 1, "знімок ферми не потрапив у рюкзак")
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].m=20;st.trays[0].crop='goroh';st.trays[0].g=.3}")
+    fm_day(pg)
+    t.check(pg.evaluate("()=>window.__ferma.st.trays[0].m") > 20, "автополив не полив сухий лоток")
+    for _ in range(3): fm_day(pg)
+    t.check(pg.evaluate("()=>window.__ferma.isFree") and pg.locator('#ov:not([hidden]) button[data-a="again"]').count() == 0, "вільний режим закінчився сам")
+    t.check(len(pg.evaluate("()=>window.__ferma.autoOn")) >= 2, "за 6 врожаїв не відкрився розумний вентилятор")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    t.shot(pg, "ferma-vilno")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Цифрова ферма на телефоні: вибір режиму вміщається, у кінці місії «Спробуй ще» і знімок", w=390, h=844, touch=True)
+def _(t):
+    pg = fm_open(t)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].crop='goroh';st.trays[0].g=1.02;st.trays[1].crop='redys';st.trays[1].g=1.02}")
+    pg.locator('#tabs [data-t="pult"]').click(); pg.locator("#body [data-a=harvall]").click(); pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=8000)
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text() and pg.locator('#ov button[data-a="photo"]').count() == 1, "у кінці місії немає «Спробуй ще» чи знімка")
+    t.shot(pg, "ferma-finish-tel")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 def main():

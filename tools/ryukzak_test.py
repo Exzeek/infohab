@@ -817,6 +817,77 @@ def _(t):
     pg.wait_for_function("()=>window.__dv.S.st==='end'", timeout=15000)
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
+# --- Кібер-фортеця: місії чи вільно, правило дня, викриття шахрая ---
+def ft_open(t, k=6):
+    pg = t.page(f"/fortetsia/?k={k}"); pg.wait_for_function("()=>window.__fort", timeout=20000); pg.wait_for_selector('#ov button[data-a="free"]', timeout=8000)
+    return pg
+
+def ft_walk(pg):
+    pg.wait_for_function("()=>window.__fort.obj&&window.__fort.cur", timeout=15000)
+
+@scenario("Кібер-фортеця: на старті вибір «Місії» чи «Вільно», місії як раніше й у фіналі «Спробуй ще»")
+def _(t):
+    pg = ft_open(t)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible() and pg.locator('#ov button[data-a="free"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>window.__fort.fast()"); ft_walk(pg)
+    bad = pg.evaluate("()=>!!window.__fort.cur.bad"); pg.evaluate(f"()=>window.__fort.decide({'true' if bad else 'false'})"); pg.wait_for_timeout(1800)
+    t.check(pg.evaluate("()=>window.__fort.hp") == 2, "у місіях помилка не забрала щит")
+    for _ in range(12):
+        if pg.locator('#ov:not([hidden]) button[data-a="again"]').count(): break
+        pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+        if not pg.evaluate("()=>!!window.__fort.cur"): continue
+        b = pg.evaluate("()=>!!window.__fort.cur.bad"); pg.evaluate(f"()=>window.__fort.decide({'false' if b else 'true'})"); pg.wait_for_timeout(1700)
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=8000)
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text(), "у фіналі етапу немає «Спробуй ще»")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Кібер-фортеця вільно: без життів, без заліку, новий день — нове правило, шахрай стає 3D-карткою")
+def _(t):
+    pg = ft_open(t)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_selector('#ov .rule')
+    r1 = pg.locator("#ov .rule b").inner_text()
+    q = None
+    pg.click('#ov button[data-a="go"]'); ft_walk(pg)
+    q = pg.evaluate("()=>window.__fort.queue")
+    t.check(len(q) == 8 and sum(1 for m in q if m["bad"] and m["sg"] == "link") >= 2, f"у першому дні мало повідомлень з новим правилом: {q}")
+    t.check(all((not m["bad"]) or m["sg"] == "link" for m in q), "у першому дні є правила, яких ще не пояснили")
+    wrong = 0; blocked = 0
+    for i in range(8):
+        pg.wait_for_function("()=>window.__fort.cur&&window.__fort.obj", timeout=15000)
+        b = pg.evaluate("()=>!!window.__fort.cur.bad")
+        if i < 2: pg.evaluate(f"()=>window.__fort.decide({'true' if b else 'false'})"); wrong += 1
+        else:
+            pg.evaluate(f"()=>window.__fort.decide({'false' if b else 'true'})")
+            if b: blocked += 1
+        pg.wait_for_timeout(2300 if b else 1500); pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+        if pg.locator("#ov:not([hidden]) .rule").count() or pg.locator('#ov:not([hidden]) button[data-a="go"]').count(): break
+    t.check("∞" in pg.locator("#hp").inner_text(), "у вільному режимі з'явились життя")
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]', timeout=8000)
+    t.check("День 2" in pg.locator("#ov h2").inner_text(), "після 8 гінців не почався другий день")
+    r2 = pg.locator("#ov .rule b").inner_text() if pg.locator("#ov .rule").count() else ""
+    t.check(r2 and r2 != r1, f"другого дня немає нового правила: «{r1}» → «{r2}»")
+    F = pg.evaluate("()=>window.__fort.FXC")
+    if blocked: t.check(F["unmask"] >= 1 and F["card"] >= 1, f"викритий шахрай не розвернувся чи не став карткою: {F}")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    t.shot(pg, "fort-vilno-den2")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Кібер-фортеця на телефоні: вибір режиму вміщається, картка викритого шахрая видна", w=390, h=844, touch=True)
+def _(t):
+    pg = ft_open(t)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]')
+    for _ in range(8):
+        ft_walk(pg)
+        if pg.evaluate("()=>!!window.__fort.cur.bad"): break
+        pg.evaluate("()=>window.__fort.decide(true)"); pg.wait_for_timeout(1500); pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>window.__fort.decide(false)"); pg.wait_for_timeout(1900)
+    t.shot(pg, "fort-kartka-tel")
+    t.check(pg.evaluate("()=>window.__fort.FXC.card") >= 1, "картка викритого шахрая не з'явилась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 def main():
     bad = 0
     with sync_playwright() as p:

@@ -29,7 +29,7 @@ try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ $("#n
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1;
 const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2("#0a1236",.010);
 const camera=new THREE.PerspectiveCamera(50,1,.1,600);
-const CAM=new THREE.Vector3(0,10.5,21), LOOK=new THREE.Vector3(0,1,-16);
+const CAM=new THREE.Vector3(0,9.2,19.5), LOOK=new THREE.Vector3(0,1.4,-14);
 
 // небо з полярним сяйвом і зорями
 const sky=new THREE.Mesh(new THREE.SphereGeometry(400,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0}},
@@ -70,8 +70,8 @@ const road=new THREE.CatmullRomCurve3([new THREE.Vector3(-5,0,-46),new THREE.Vec
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),200,.05,4),new THREE.MeshBasicMaterial({color:"#22d3ee"}))); }); }
 // стовпи-пілони вздовж дороги
 const pylons=[];
-for(let i=1;i<10;i++){ const p=road.getPointAt(i/11), tg=road.getTangentAt(i/11); [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0),new THREE.MeshStandardMaterial({color:"#7ee0ff",emissive:"#1c7ed6",emissiveIntensity:1.5,metalness:.3,roughness:.2}));
- m.scale.y=2.2; m.position.set(p.x-tg.z*3.4*s,1.4,p.z+tg.x*3.4*s); scene.add(m); pylons.push(m); }); }
+for(let i=1;i<10;i+=2){ const p=road.getPointAt(i/11), tg=road.getTangentAt(i/11); [-1,1].forEach(s=>{ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0),new THREE.MeshStandardMaterial({color:"#7ee0ff",emissive:"#1c7ed6",emissiveIntensity:1.5,metalness:.3,roughness:.2}));
+ m.scale.set(.8,1.8,.8); m.position.set(p.x-tg.z*4.8*s,1.4,p.z+tg.x*4.8*s); scene.add(m); pylons.push(m); }); }
 // летючі шестикутники-«дані»
 const hexes=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.6,.08,6),new THREE.MeshBasicMaterial({color:"#4dabf7",transparent:true,opacity:.35}),60); const hexD=[];
 for(let i=0;i<60;i++){ hexD.push({x:(Math.random()-.5)*120,y:3+Math.random()*18,z:-90+Math.random()*80,s:.5+Math.random()*1.5,r:Math.random()*6}); } scene.add(hexes);
@@ -100,6 +100,17 @@ const keep=new THREE.Mesh(new THREE.BoxGeometry(5,5.5,4),stone); keep.position.s
 const keep2=new THREE.Mesh(new THREE.BoxGeometry(5,4.5,4),stone); keep2.position.set(8.5,2.25,11); castle.add(keep2);
 const embC=document.createElement("canvas"); embC.width=embC.height=256; { const g=embC.getContext("2d"); g.fillStyle="#0b1640"; g.fillRect(0,0,256,256); g.strokeStyle="#22d3ee"; g.lineWidth=12; g.beginPath(); g.moveTo(128,24); g.lineTo(220,64); g.quadraticCurveTo(220,180,128,232); g.quadraticCurveTo(36,180,36,64); g.closePath(); g.stroke(); g.fillStyle="#ffd43b"; g.fillRect(96,120,64,52); g.strokeStyle="#ffd43b"; g.lineWidth=10; g.beginPath(); g.arc(128,118,22,Math.PI,0); g.stroke(); }
 const emb=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(embC)})); emb.position.set(-8.5,3.2,13.02); castle.add(emb);
+let GT0=null; function glowTex0(){ if(GT0) return GT0; const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d"), r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,"rgba(255,255,255,.9)"); r.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=r; g.fillRect(0,0,64,64); return GT0=new THREE.CanvasTexture(c); }
+// світло у вікнах: теплі вікна на донжонах, вежах і стінах; блимають, а при влучанні в купол спалахують червоним
+const winMat=new THREE.MeshBasicMaterial({color:"#ffc46b",toneMapped:false}), winDim=new THREE.MeshBasicMaterial({color:"#5a3a14",toneMapped:false}), wins=[];
+{ const wg=new THREE.PlaneGeometry(.42,.62), add=(x,y,z,ry)=>{ const w=new THREE.Mesh(wg,Math.random()<.2?winDim:winMat); w.position.set(x,y,z); if(ry) w.rotation.y=ry; castle.add(w); wins.push(w);
+  const h=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex0(),color:"#ffae42",transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(1.5,1.7,1); h.position.set(x,y,z+.05); castle.add(h); };
+ [-10.3,-6.7].forEach(x=>[1.4,4.2].forEach(y=>add(x,y,13.02)));                       // донжон з емблемою
+ [7.1,8.5,9.9].forEach(x=>[1.4,2.9].forEach(y=>add(x,y,13.02)));                        // другий донжон
+ [[-13,1.4],[13,1.4]].forEach(([x,r])=>[2.2,3.8].forEach(y=>add(x,y,6+r+.02)));            // великі вежі
+ [-2.6,2.6].forEach(x=>add(x,3.1,6.82));                                                // вежі біля воріт
+ [-11,-8.6,-6.2,-3.9,3.9,6.2,8.6,11].forEach(x=>add(x,2.2,6.62));                       // стіни
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({color:"#ffb84d",transparent:true,opacity:.0,depthWrite:false})); glow.visible=false; }
 // захисний купол
 const dome=new THREE.Mesh(new THREE.SphereGeometry(12,48,24,0,Math.PI*2,0,Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},col:{value:new THREE.Color("#22d3ee")},hp:{value:1},hit:{value:0}},
  vertexShader:`varying vec3 vN;varying vec3 vP;varying vec3 vW;void main(){vN=normalize(normalMatrix*normal);vP=position;vec4 w=modelViewMatrix*vec4(position,1.);vW=-w.xyz;gl_Position=projectionMatrix*w;}`,
@@ -151,11 +162,44 @@ function makeCourier(c){ const g=new THREE.Group(); const body=new THREE.Group()
   const face=new THREE.Mesh(new THREE.CircleGeometry(.3,16),new THREE.MeshBasicMaterial({color:"#000"})); face.position.set(0,2.65,.4); body.add(face); [-.1,.1].forEach(x=>{ const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:"#fa5252"})); e.position.set(x,2.7,.45); body.add(e); });
   const ph=new THREE.Mesh(new RoundedBoxGeometry(.25,.45,.05,2,.04),M("#adb5bd")); ph.position.set(.4,2.6,.35); body.add(ph); }
  if(wings) g.userData.wings=wings;
- const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#7ee0ff",transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.setScalar(3); glow.position.y=1.5; g.add(glow);
- g.scale.setScalar(c==="golem"||c==="hood"?1.3:2.2);
+ const col=CCOL[c]||"#7ee0ff";
+ body.traverse(o=>{ if(o.isMesh&&o.material&&o.material.emissive&&!o.material.map){ o.material=o.material.clone(); o.material.emissive.lerp(new THREE.Color(col),.35); o.material.emissiveIntensity=Math.max(o.material.emissiveIntensity||0,.45); } });
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.setScalar(3.4); glow.position.y=1.5; g.add(glow);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.7,.95,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending})); ring.position.y=.04; g.add(ring); g.userData.ring=ring;
+ const lt=new THREE.PointLight(col,14,9,1.4); lt.position.set(0,2.2,1.2); g.add(lt);
+ g.scale.setScalar(c==="golem"||c==="hood"?1.3:2.7);
  if(BADGE[c]){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:BADGE[c],depthWrite:false,transparent:true})); sp.scale.setScalar(1.1); sp.position.y=c==="dragon"?3.9:2.9; g.add(sp); }
  scene.add(g); return g; }
-const BADGE={}; Object.entries({mail:"📧",sms:"💬",tg:"✈️",game:"🎮",qr:"🔳",site:"🌐",file:"📎",dragon:"🐉"}).forEach(([k,e])=>{ BADGE[k]=tex((g,w,h)=>{ g.fillStyle="rgba(10,20,60,.85)"; g.beginPath(); g.arc(64,64,58,0,7); g.fill(); g.strokeStyle="#7ee0ff"; g.lineWidth=6; g.stroke(); g.font="64px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(e,64,70); }); });
+const CCOL={mail:"#74c0fc",sms:"#63e6be",tg:"#3bc9db",game:"#b197fc",qr:"#ffd43b",site:"#ff922b",file:"#f783ac",dragon:"#ff6b6b",golem:"#adb5bd",hood:"#ff6b6b"};
+const BADGE={}; Object.entries({mail:"📧",sms:"💬",tg:"✈️",game:"🎮",qr:"🔳",site:"🌐",file:"📎",dragon:"🐉"}).forEach(([k,e])=>{ BADGE[k]=tex((g,w,h)=>{ g.fillStyle="rgba(10,20,60,.85)"; g.beginPath(); g.arc(64,64,58,0,7); g.fill(); g.strokeStyle=CCOL[k]||"#7ee0ff"; g.lineWidth=8; g.stroke(); g.font="64px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(e,64,70); }); });
+
+/* знак на спині: справжній гінець несе ✅, шахрай — ознаку свого трюку. Видно, коли гінця розвертають */
+function plateTex(m){ const bad=!!m.bad, sg=SIGNS[m.sg||(bad?"file":"ok")]||SIGNS.ok;
+ return tex((g,w,h)=>{ g.fillStyle=bad?"#3b0d14":"#0d3320"; g.fillRect(0,0,w,h); g.strokeStyle=bad?"#ff6b6b":"#69db7c"; g.lineWidth=14; g.strokeRect(7,7,w-14,h-14);
+  g.textAlign="center"; g.font="120px serif"; g.textBaseline="middle"; g.fillText(bad?sg.e:"✅",w/2,h*.42); g.fillStyle="#fff"; g.font="bold 34px Nunito,sans-serif"; g.fillText(bad?"ШАХРАЙ":"СПРАВЖНІЙ",w/2,h*.82); },256,256); }
+function addPlate(o,m){ const b=o.userData.body; b.updateMatrixWorld(true); const bb=new THREE.Box3(); b.traverse(x=>{ if(x.isMesh){ x.geometry.computeBoundingBox(); const q=x.geometry.boundingBox.clone().applyMatrix4(x.matrix); bb.union(q); } });
+ if(bb.isEmpty()) return; const s=Math.max(.7,Math.min(1.3,(bb.max.y-bb.min.y)*.6)); const p=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:plateTex(m),side:THREE.FrontSide}));
+ p.rotation.y=Math.PI; p.position.set(0,(bb.min.y+bb.max.y)/2,bb.min.z-.06); b.add(p); o.userData.plate=p; }
+async function unmask(o){ if(!o||!o.visible) return; const r0=o.rotation.y; SFX.click(); await tween(380,k=>{ o.rotation.y=r0+Math.PI*(1-Math.pow(1-k,3)); }); await wait(420); }
+/* викритий шахрай стає 3D-карткою ознаки й летить у Книгу ознак */
+const cards3=[];
+function cardTex(m,caught,back){ const sg=SIGNS[m.sg||"file"]||SIGNS.file; return tex((g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,back?"#1b2a6b":"#2a0e3d"); gr.addColorStop(1,back?"#0b1233":"#120a26"); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  g.strokeStyle=back?"#7ee0ff":caught?"#ffd43b":"#ff6b6b"; g.lineWidth=18; g.strokeRect(9,9,w-18,h-18); g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#fff";
+  if(back){ g.font="200px serif"; g.fillText("🛡️",w/2,h*.45); g.font="bold 40px Nunito,sans-serif"; g.fillText("Кібер-фортеця",w/2,h*.8); return; }
+  g.font="bold 40px Nunito,sans-serif"; g.fillStyle=caught?"#ffd43b":"#ff8787"; g.fillText(caught?"ВИКРИТО!":"ПРОПУЩЕНО",w/2,70);
+  g.font="190px serif"; g.fillStyle="#fff"; g.fillText(sg.e,w/2,h*.4);
+  g.font="bold 44px Nunito,sans-serif"; const words=sg.n.split(" "); let ln="",ly=h*.66; const lines=[]; words.forEach(x=>{ if((ln+" "+x).trim().length>14){ lines.push(ln.trim()); ln=x; } else ln+=" "+x; }); lines.push(ln.trim());
+  lines.slice(0,3).forEach((t,i)=>g.fillText(t,w/2,ly+i*52)); },360,512); }
+function flyCard(m,from,caught){ if(!m||!m.bad||m.drag) return; const g=new RoundedBoxGeometry(1.8,2.56,.07,3,.08);
+ const fm=new THREE.MeshBasicMaterial({map:cardTex(m,caught)}), bm=new THREE.MeshBasicMaterial({map:cardTex(m,caught,1)}), em=new THREE.MeshStandardMaterial({color:caught?"#ffd43b":"#ff6b6b",emissive:caught?"#ffb000":"#ff3030",emissiveIntensity:.8});
+ const c=new THREE.Mesh(g,[em,em,em,em,fm,bm]); c.position.copy(from); c.scale.setScalar(.01); scene.add(c);
+ const por=camera.aspect<1, dir=new THREE.Vector3(por?0:.28,por?.42:.08,.5).unproject(camera).sub(camera.position).normalize(), mid=camera.position.clone().addScaledVector(dir,por?8:7.5), A=from.clone(); cards3.push(c); FXC.card++;
+ (async()=>{ await tween(700,k=>{ const e=1-Math.pow(1-k,3); c.position.lerpVectors(A,mid,e); c.rotation.y=(1-e)*Math.PI*4; c.scale.setScalar(.01+e*1.2); });
+  await tween(900,k=>{ c.rotation.y=Math.sin(k*Math.PI*2)*.25; c.position.y=mid.y+Math.sin(k*Math.PI)*.15; });
+  const to=new THREE.Vector3(.92,.9,.5).unproject(camera), B=c.position.clone(); to.lerp(camera.position,.55);
+  await tween(600,k=>{ const e=k*k; c.position.lerpVectors(B,to,e); c.scale.setScalar(1.2*(1-e)+.02); c.rotation.y=e*Math.PI*2; });
+  scene.remove(c); g.dispose(); const bk=$("#bk"); if(bk){ bk.classList.remove("pulse"); void bk.offsetWidth; bk.classList.add("pulse"); } SFX.msg(); })(); }
+const FXC={card:0,unmask:0};
 
 /* ---------- кадр ---------- */
 let cur=null;   // поточний гінець {obj, p, dur, m, state}
@@ -165,7 +209,7 @@ const tweens=[]; const tween=(dur,fn)=>new Promise(r=>tweens.push({t:0,dur,fn,r}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<.8?66:camera.aspect<1.2?58:50; camera.updateProjectionMatrix(); }
 addEventListener("resize",resize);
-let last=performance.now(); const m4=new THREE.Matrix4(), q4=new THREE.Quaternion(), v3=new THREE.Vector3();
+const CF={x:0,z:0,lz:0}; let last=performance.now(); const m4=new THREE.Matrix4(), q4=new THREE.Quaternion(), v3=new THREE.Vector3();
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
  sky.material.uniforms.t.value=t; ground.material.uniforms.t.value=t; dome.material.uniforms.t.value=t;
  domeHit=Math.max(0,domeHit-dt*1.2); dome.material.uniforms.hit.value=domeHit; dome.material.uniforms.hp.value=hp/hpMax;
@@ -173,6 +217,8 @@ function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=n
  pylons.forEach((p,i)=>{ p.rotation.y=t*.8+i; p.position.y=1.4+Math.sin(t*1.5+i)*.15; });
  hexD.forEach((h,i)=>{ h.z+=dt*1.5; if(h.z>10) h.z=-90; m4.compose(v3.set(h.x,h.y+Math.sin(t+i)*.4,h.z),q4.setFromAxisAngle(new THREE.Vector3(1,0,0),h.r+t*.3),new THREE.Vector3(h.s,h.s,h.s)); hexes.setMatrixAt(i,m4); }); hexes.instanceMatrix.needsUpdate=true;
  towerTops.forEach((o,i)=>o.scale.setScalar(1+Math.sin(t*3+i)*.12));
+ winMat.color.setRGB(1,.77-.5*domeHit,.42-.3*domeHit); if(Math.random()<.01){ const w=wins[(Math.random()*wins.length)|0]; w.material=w.material===winMat?winDim:winMat; }
+ if(cur&&cur.obj&&cur.obj.userData.ring){ const s=1+Math.sin(t*5)*.12; cur.obj.userData.ring.scale.set(s,1,s); }
  // гінець
  if(cur&&cur.obj){ const o=cur.obj, b=o.userData.body;
   if(cur.state==="walk"){ cur.p=Math.min(1,cur.p+dt/cur.dur); const pt=road.getPointAt(cur.p*.93), tg=road.getTangentAt(cur.p*.93); o.position.copy(pt); o.rotation.y=Math.atan2(tg.x,tg.z); updTimer(1-cur.p); if(cur.p>=1) onTimeout(); }
@@ -180,16 +226,18 @@ function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=n
   b.children.forEach(ch=>{ if(ch.userData.leg!=null) ch.rotation.x=Math.sin(t*10+ch.userData.leg*20)*.5; }); }
  for(let i=parts.length-1;i>=0;i--){ const P=parts[i]; P.t+=dt; const p=P.m.geometry.attributes.position; for(let j=0;j<P.v.length;j++){ P.v[j][1]-=dt*4; p.setXYZ(j,p.getX(j)+P.v[j][0]*dt,p.getY(j)+P.v[j][1]*dt,p.getZ(j)+P.v[j][2]*dt); } p.needsUpdate=true; P.m.material.opacity=1-P.t/P.life; if(P.t>P.life){ scene.remove(P.m); P.m.geometry.dispose(); parts.splice(i,1); } }
  for(let i=beams.length-1;i>=0;i--){ const B=beams[i]; B.t+=dt; B.m.material.opacity=1-B.t/.4; if(B.t>.4){ scene.remove(B.m); beams.splice(i,1); } }
- shake=Math.max(0,shake-dt*1.4); camera.position.set(CAM.x+Math.sin(t*.2)*.3+(Math.random()-.5)*shake,CAM.y+(Math.random()-.5)*shake,CAM.z); camera.lookAt(LOOK);
+ { const o=cur&&cur.obj&&cur.state==="walk"?cur.obj:null, cz=o?o.position.z:-14, cx=o?o.position.x:0, k=1-Math.exp(-dt*1.6);
+  CF.z+=(Math.min(0,(cz+14))*.2-CF.z)*k; CF.lz+=((cz-(-14))*.55-CF.lz)*k; CF.x+=(cx*.35-CF.x)*k; }
+ shake=Math.max(0,shake-dt*1.4); camera.position.set(CAM.x+CF.x+Math.sin(t*.2)*.3+(Math.random()-.5)*shake,CAM.y+CF.z*.12+(Math.random()-.5)*shake,CAM.z+CF.z); camera.lookAt(LOOK.x+CF.x*1.4,LOOK.y,LOOK.z+CF.lz);
  renderer.render(scene,camera); requestAnimationFrame(frame); }
 
 async function gateOpen(open){ const y0=gate.position.y, y1=open?3.2:0; SFX.gate(); await tween(350,k=>gate.position.y=y0+(y1-y0)*k); }
 function removeCur(){ if(cur&&cur.obj){ scene.remove(cur.obj); } }
-async function animAllow(bad){ const o=cur.obj; cur.state="anim"; await gateOpen(true); const a=o.position.clone(), b=new THREE.Vector3(0,0,10);
+async function animAllow(bad){ const o=cur.obj, m=cur.m; cur.state="anim"; await gateOpen(true); const a=o.position.clone(), b=new THREE.Vector3(0,0,10);
  await tween(700,k=>{ o.position.lerpVectors(a,b,k); }); gateOpen(false);
- if(bad){ SFX.boom(); burst(o.position.clone().setY(1.5),"#ff4d4d",70,6,6,1.4); shake=.6; domeHit=1; o.visible=false; } else { SFX.good(); burst(o.position.clone().setY(1.5),"#69db7c",40,3,4,1.1); await tween(300,k=>o.scale.setScalar(1-k)); } }
-async function animBlock(bad){ const o=cur.obj; cur.state="anim"; SFX.laser(); const target=o.position.clone().setY(1.6); towerTops.slice(0,2).forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,target,bad?"#7ee0ff":"#ffa94d"); });
- await wait(180); burst(target,bad?"#7ee0ff":"#adb5bd",60,4,3,1.1); o.visible=false; if(!bad){ SFX.bad(); domeHit=.7; } else SFX.boom(); }
+ if(bad){ SFX.boom(); burst(o.position.clone().setY(1.5),"#ff4d4d",70,6,6,1.4); shake=.6; domeHit=1; o.visible=false; flyCard(m,o.position.clone().setY(2),false); } else { SFX.good(); burst(o.position.clone().setY(1.5),"#69db7c",40,3,4,1.1); await tween(300,k=>o.scale.setScalar(1-k)); } }
+async function animBlock(bad){ const o=cur.obj, m=cur.m; cur.state="anim"; if(!m.drag){ FXC.unmask++; await unmask(o); } SFX.laser(); const target=o.position.clone().setY(1.6); towerTops.slice(0,2).forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,target,bad?"#7ee0ff":"#ffa94d"); });
+ await wait(180); burst(target,bad?"#7ee0ff":"#adb5bd",60,4,3,1.1); o.visible=false; if(!bad){ SFX.bad(); domeHit=.7; } else { SFX.boom(); flyCard(m,target.clone(),true); } }
 
 /* ================== ЛОГІКА ================== */
 const CH={mail:"📧",sms:"💬",tg:"✈️",game:"🎮",qr:"🔳",site:"🌐",file:"📎",dragon:"🐉"};
@@ -197,6 +245,17 @@ let glW={};
 const glInit=()=>window.GL&&GL.init({id:"fortetsia",title:"Кібер-фортеця",k:K,set:K+" клас",total:12,unit:"етапів"});
 const glMiss=t=>{ t=String(t||"помилка").slice(0,60); glW[t]=(glW[t]||0)+1; };
 let stage=null, queue=[], qi=0, mistakes=0, looked=false, busy=false, autoNext=null;
+/* 🌿 Вільно: без кінця й без життів; щодня одне нове правило, яке спершу показуємо окремо */
+let FREE=false; const FR={day:0,caught:0,streak:0,best:ls.get("fort-free-best",0)};
+const RULES=["link","file","code","prize","urg","money","hack","data","qr"];
+function freeDay(){ const d=FR.day, nw=RULES[Math.min(d,RULES.length-1)], known=RULES.slice(0,Math.min(d+1,RULES.length)), fresh=d<RULES.length;
+ const near=m=>m.g<=Math.max(5,K+1); const of=f=>{ const a=MSG.filter(m=>f(m)&&near(m)); return a.length?a:MSG.filter(f); };
+ const nb=shuffle(of(m=>m.bad&&m.sg===nw)).slice(0,fresh?3:2), ob=shuffle(of(m=>m.bad&&known.includes(m.sg)&&m.sg!==nw)).slice(0,fresh?d?2:0:3), ok=shuffle(of(m=>!m.bad)).slice(0,8-nb.length-ob.length);
+ return { rule:nw, fresh, q:shuffle(nb.concat(ob,ok)) }; }
+function startFree(){ FREE=true; try{ sessionStorage.setItem("fort-mode","1") }catch(e){} FR.day=0; FR.caught=0; FR.streak=0; hp=hpMax=3; updHp(); $("#stb").innerHTML="🌿 ∞"; dayIntro(); }
+function dayIntro(){ removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext); const D=freeDay(); stage={k:"wave",n:"Вільно"}; mistakes=0; const sg=SIGNS[D.rule];
+ showOv(`<div style="font-size:50px">🌿</div><h2>День ${FR.day+1}</h2>${D.fresh?`<p>Нове правило на сьогодні:</p><div class="rule"><span>${sg.e}</span><div><b>${esc(sg.n)}</b><small>${esc(sg.d)}</small></div></div>`:`<p>Сьогодні всі правила разом. Розглядай кожного гінця 🔍</p>`}<p style="font-size:14px;opacity:.85">Вільний режим: без життів і без кінця. Викрито шахраїв: <b>${FR.caught}</b> · найдовша серія: <b>${FR.best}</b></p><div class="row"><button type="button" class="pr" data-a="go">Почати день</button></div>`,
+  a=>{ if(a==="go"){ queue=D.q; qi=0; nextCourier(); } }); }
 const card=$("#card");
 function pool(){ // переважно повідомлення свого класу й на клас нижче, трохи простіших для розминки
  const top=MSG.filter(m=>m.g===K||m.g===K-1||(K===4&&m.g===5)), low=MSG.filter(m=>m.g<K-1);
@@ -205,10 +264,10 @@ function pool(){ // переважно повідомлення свого кл�
  const n=GRADE[K].n, nLow=K<=5?0:1; const pick=shuffle(T).slice(0,n-nLow).concat(shuffle(Lw).slice(0,nLow));
  return shuffle(pick); }
 function markSeen(m){ const s=ls.get("fort-seen-"+K,[]); const i=MSG.indexOf(m); if(i>=0&&!s.includes(i)){ s.push(i); ls.set("fort-seen-"+K,s); } }
-function updHp(){ $("#hp").textContent="🛡️ "+"💙".repeat(Math.max(0,hp))+"🖤".repeat(Math.max(0,hpMax-hp)); }
+function updHp(){ $("#hp").textContent=FREE?"🛡️ ∞":"🛡️ "+"💙".repeat(Math.max(0,hp))+"🖤".repeat(Math.max(0,hpMax-hp)); }
 function updTimer(f){ const i=card.querySelector(".timer i"); if(i) i.style.width=(f*100)+"%"; }
 
-function startStage(i){ SI=i; const c=ls.get("fort-cur",{}); c[K]=i; ls.set("fort-cur",c); ls.set("fort-k",K); $("#stn").textContent=i+1;
+function startStage(i){ FREE=false; try{ sessionStorage.setItem("fort-mode","0") }catch(e){} SI=i; if(!$("#stn")) $("#stb").innerHTML='🗺️ <span id="stn">1</span>/12'; const c=ls.get("fort-cur",{}); c[K]=i; ls.set("fort-cur",c); ls.set("fort-k",K); $("#stn").textContent=i+1;
  stage=STAGES[i]; mistakes=0; glW={}; cp=0; respawns=0; lastHint=""; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
  const intro={wave:"Гінці йдуть до воріт. Розглянь кожного й виріши: пропустити чи заблокувати.",pw:"До фортеці йде Зламник паролів! Встанови пароль, який він не зламає.",drag:"Летить зграя вірусів-драконів! На кожному — назва файлу чи сайту. Сортуй швидко.",bank:"Біля воріт — «працівник банку» з телефоном. Не дай себе обдурити.",fake:"Хтось телефонує по відео… Схоже на друга. Але чи це справді він?"}[stage.k];
  const boss=stage.k!=="wave";
@@ -220,15 +279,15 @@ function begin(){ if(stage.k==="wave"){ queue=pool().slice(0,GRADE[K].n); qi=0; 
 
 /* Бульбик-чекпоінт (GameGene: відродження біля чекпоінта з підказкою, прогрес зберігається): кожні 4 гінці — чекпоінт */
 function respawnOrEnd(){ if(respawns<2&&window.GG){ respawns++; GG.respawn({title:"Щит тріснув — Бульбик латає!",where:`Повертаю тебе до чекпоінта: ${stage.k==="drag"?"дракон":"гінець"} ${cp+1} з ${queue.length}. Щит відновлено.`,hint:lastHint||"Перед рішенням натисни 🔍 і порівняй справжню адресу з тим, ким назвався гінець.",keep:"Ознаки в 📖 Книзі збережено. Помилки рахуються лише для зірок, XP не знімаю.",onGo:()=>{ hp=hpMax; updHp(); qi=cp; nextCourier(); }}); return; } stageEnd(false); }
-function nextCourier(){ clearTimeout(autoNext); removeCur(); if(hp<=0) return respawnOrEnd(); if(qi>=queue.length) return stageEnd(true);
+function nextCourier(){ clearTimeout(autoNext); removeCur(); if(FREE){ if(qi>=queue.length){ FR.day++; return dayIntro(); } } else { if(hp<=0) return respawnOrEnd(); if(qi>=queue.length) return stageEnd(true); }
  if(qi%4===0) cp=qi;
  const m=queue[qi++]; looked=false; busy=false;
- const sec=GRADE[K].sec*(m.drag?.42:1);
- cur={m,obj:makeCourier(m.c),p:0,dur:sec,state:"walk"}; cur.obj.position.copy(road.getPointAt(0)); SFX.msg();
+ const sec=GRADE[K].sec*(m.drag?.42:1)*(FREE?1.4:1);
+ cur={m,obj:makeCourier(m.c),p:0,dur:sec,state:"walk"}; cur.obj.position.copy(road.getPointAt(0)); if(!m.drag) addPlate(cur.obj,m); SFX.msg();
  renderCard(); }
 function renderCard(){ const m=cur.m; card.hidden=false;
  if(m.drag){ card.innerHTML=`<div class="hdr"><span class="ch">🐉</span><div><div class="from">Дракон ${qi} з ${queue.length}</div><div class="addr hid">Небезпечний файл чи сайт — або звичайний?</div></div></div><div class="big">${esc(m.t)}</div><div class="timer"><i></i></div><div class="acts"><button class="bOk" data-a="ok">✅ Пропустити</button><button class="bNo" data-a="no">🛡️ Блок</button></div>`; return; }
- card.innerHTML=`<div class="hdr"><span class="ch">${CH[m.c]}</span><div style="min-width:0"><div class="from">${esc(m.f)}</div><div class="addr ${looked?"":"hid"}">${looked?esc(m.a):"натисни 🔍, щоб побачити справжню адресу"}</div></div><span style="margin-left:auto;font-weight:800;opacity:.7">${qi}/${queue.length}</span></div>
+ card.innerHTML=`<div class="hdr"><span class="ch">${CH[m.c]}</span><div style="min-width:0"><div class="from">${esc(m.f)}</div><div class="addr ${looked?"":"hid"}">${looked?esc(m.a):"натисни 🔍, щоб побачити справжню адресу"}</div></div><span style="margin-left:auto;font-weight:800;opacity:.7">${FREE?`День ${FR.day+1} · ${qi}/${queue.length}`:`${qi}/${queue.length}`}</span></div>
   ${m.s?`<div class="subj">${esc(m.s)}</div>`:""}<div class="txt">${esc(m.t)}</div>
   <div class="chips">${m.l?`<span class="chip lnk" data-a="link">🔗 ${esc(m.l[0])}${looked?`<span class="real">→ ${esc(m.l[1])}</span>`:""}</span>`:""}${m.x?`<span class="chip">📎 ${esc(m.x)}</span>`:""}</div>
   <div class="timer"><i></i></div>
@@ -243,7 +302,8 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(!m.drag) markSeen(m);
  if(right && m.sg && m.sg!=="ok"){ SAVE.signs[m.sg]=(SAVE.signs[m.sg]||0)+1; save(); }
  if(right&&m.sg==="ok"){ SAVE.signs.ok=(SAVE.signs.ok||0)+1; save(); }
- if(!right){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); lastHint=(sg0?sg0.e+" "+sg0.n+": ":"")+(m.why||""); }
+ if(FREE){ if(right){ FR.streak++; if(m.bad) FR.caught++; if(FR.streak>FR.best){ FR.best=FR.streak; ls.set("fort-free-best",FR.best); } } else FR.streak=0; }
+ if(!right&&!FREE){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); lastHint=(sg0?sg0.e+" "+sg0.n+": ":"")+(m.why||""); }
  // результат на картці
  const sg=SIGNS[m.sg||(m.bad?"file":"ok")];
  const title = right ? (allow?"✅ Правильно — це справжнє повідомлення":"🛡️ Влучно! Загрозу зупинено") : (allow?(timeout?"⏰ Не встиг — і всередину пробралась загроза!":"💥 Ой! Це була пастка"):"😕 Це було справжнє повідомлення");
@@ -257,8 +317,8 @@ function stageEnd(win){ clearTimeout(autoNext); removeCur(); cur=null; card.hidd
  window.GL&&GL.lv(SI,win?{ok:true,s:mistakes===0?3:mistakes===1?2:1,e:mistakes,w:glW}:{ok:false,e:mistakes,w:glW});
  if(win){ const s=mistakes===0?3:mistakes===1?2:1; const a=starsOf(K); a[SI]=Math.max(a[SI]||0,s); save(); SFX.win(); burst(new THREE.Vector3(0,8,9),"#ffd43b",120,8,8,2);
   showOv(`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${stage.k==="wave"?"Хвилю відбито!":"🏆 Боса переможено!"}</h2><p>Помилок: <b>${mistakes}</b>. ${s<3?"Спробуй без жодної — розглядай уважно 🔍":"Бездоганна оборона! 🛡️"}</p>${SI===11?`<p>🎉 Ти пройшов усю кампанію ${K} класу! Тепер ти справжній кібервартовий.</p>`:""}
-   <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${SI<11?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="book">📖 Книга ознак</button>`}</div>`,a=>{ if(a==="next") startStage(SI+1); else if(a==="again") startStage(SI); else if(a==="book") openBook(); });
- } else { SFX.bad(); showOv(`<div style="font-size:50px">💔</div><h2>Щит зруйновано</h2><p>Фортеця пропустила забагато загроз. Перечитай пояснення в 📖 Книзі ознак і спробуй ще раз.</p><div class="row"><button type="button" data-a="book">📖 Книга ознак</button><button type="button" class="pr" data-a="again">🔁 Ще раз</button></div>`,a=>{ if(a==="again") startStage(SI); else if(a==="book") openBook(()=>startStage(SI)); }); }
+   <div class="row"><button type="button" data-a="again">🔁 Спробуй ще</button>${SI<11?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="book">📖 Книга ознак</button>`}</div>`,a=>{ if(a==="next") startStage(SI+1); else if(a==="again") startStage(SI); else if(a==="book") openBook(); });
+ } else { SFX.bad(); showOv(`<div style="font-size:50px">💔</div><h2>Щит зруйновано</h2><p>Фортеця пропустила забагато загроз. Перечитай пояснення в 📖 Книзі ознак і спробуй ще раз.</p><div class="row"><button type="button" data-a="book">📖 Книга ознак</button><button type="button" class="pr" data-a="again">🔁 Спробуй ще</button></div>`,a=>{ if(a==="again") startStage(SI); else if(a==="book") openBook(()=>startStage(SI)); }); }
 }
 
 /* ---------- бос: пароль ---------- */
@@ -325,17 +385,20 @@ async function bossChat(kind){ const steps=kind==="bank"?BANK:FAKE; const fig=ma
 function showOv(html,cb){ const ov=$("#ov"); ov.classList.remove("pwov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button[data-a],button[data-s]"); if(!b) return; ov.hidden=true; cb&&cb(b.dataset.a||"", b.dataset.s); }; }
 function openBook(after){ const html=`<h2>📖 Книга ознак</h2><p style="font-size:14.5px">Кожна відбита атака відкриває ознаку. Знаючи їх, шахрая видно здалеку.</p><div class="book">${Object.entries(SIGNS).map(([k,s])=>{ const n=SAVE.signs[k]||0; return n?`<div><b>${s.e} ${s.n} <small>×${n}</small></b><small>${s.d}</small></div>`:`<div class="lk"><b>❔ ???</b><small>Ще не зустрічалось</small></div>`; }).join("")}</div><div class="row"><button type="button" class="pr" data-a="close">Закрити</button></div>`;
  const wasCard=!card.hidden; showOv(html,()=>{ after&&after(); }); }
-function openStages(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Етапи · ${K} клас</h2><div class="stg">${STAGES.map((s,i)=>`<button type="button" data-s="${i}" class="${s.k!=="wave"?"boss":""} ${i===SI?"cur":""}" ${i>u?"disabled":""}>${i>u?"🔒":s.k!=="wave"?"⚡":"🏰"} ${i+1}<small>${s.n}</small><small>${a[i]?"⭐".repeat(a[i]):""}</small></button>`).join("")}</div><p style="font-size:13.5px;opacity:.8">Зірок: ${a.reduce((x,y)=>x+(y||0),0)} з 36</p><div class="row"><button type="button" data-a="close">Закрити</button></div>`,(a,s)=>{ if(s!=null) startStage(+s); });
+function openStages(){ const a=starsOf(K), u=unlocked(); showOv(`<h2>🗺️ Етапи · ${K} клас</h2><div class="row" style="margin:0 0 10px"><button type="button" data-a="free">🌿 Вільно: без життів і без кінця</button></div><div class="stg">${STAGES.map((s,i)=>`<button type="button" data-s="${i}" class="${s.k!=="wave"?"boss":""} ${i===SI?"cur":""}" ${i>u?"disabled":""}>${i>u?"🔒":s.k!=="wave"?"⚡":"🏰"} ${i+1}<small>${s.n}</small><small>${a[i]?"⭐".repeat(a[i]):""}</small></button>`).join("")}</div><p style="font-size:13.5px;opacity:.8">Зірок: ${a.reduce((x,y)=>x+(y||0),0)} з 36</p><div class="row"><button type="button" data-a="close">Закрити</button></div>`,(a,s)=>{ if(a==="free") startFree(); else if(s!=null) startStage(+s); });
 }
 $("#stb").onclick=()=>{ if(!busy||!cur) openStages(); };
 $("#bk").onclick=()=>openBook();
 const snd=$("#snd"); const us=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; us(); snd.onclick=()=>{ soundOn=!soundOn; ls.set("fort-sound",soundOn); us(); if(soundOn){ ac()?.resume?.(); SFX.good(); } };
-const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ K=+ks.value; ls.set("fort-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); startStage(Math.min(ls.get("fort-cur",{})[K]||0,unlocked())); };
+const ks=$("#ksel"); ks.value=K; ks.onchange=()=>{ K=+ks.value; ls.set("fort-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); if(FREE) startFree(); else startStage(Math.min(ls.get("fort-cur",{})[K]||0,unlocked())); };
 document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT"){ if(e.key==="Enter") $("#pwgo")?.click(); return; } if(!cur||card.hidden) return;
  if(cur.state==="walk"&&!busy){ if(e.key==="ArrowLeft"||e.key==="1") decide(true); else if(e.key==="ArrowRight"||e.key==="2") decide(false); else if(e.key===" "||e.key==="3"){ e.preventDefault(); if(!looked){ looked=true; renderCard(); } } }
  else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); nextCourier(); } });
 
-window.__fort={ get obj(){ return cur&&cur.obj?{p:cur.obj.position.toArray(),v:cur.obj.visible,s:cur.obj.scale.x,inScene:!!cur.obj.parent,kids:cur.obj.userData.body.children.length}:null }, get stage(){return SI}, get cur(){return cur&&cur.m}, get hp(){return hp}, decide(a){ decide(a); }, next(){ nextCourier(); }, start(i){ startStage(i); }, crack, fast(){ GRADE[K].sec=60; } };
+window.__fort={ get obj(){ return cur&&cur.obj?{p:cur.obj.position.toArray(),v:cur.obj.visible,s:cur.obj.scale.x,inScene:!!cur.obj.parent,kids:cur.obj.userData.body.children.length}:null }, get stage(){return SI}, get cur(){return cur&&cur.m}, get hp(){return hp}, decide(a){ decide(a); }, next(){ nextCourier(); }, start(i){ startStage(i); }, free(){ startFree(); }, get isFree(){ return FREE }, get FR(){ return FR }, get FXC(){ return FXC }, get day(){ return FR.day }, get queue(){ return queue.map(m=>({sg:m.sg,bad:!!m.bad})) }, get turned(){ return cur&&cur.obj?cur.obj.rotation.y:null }, crack, fast(){ GRADE[K].sec=60; } };
 
 resize(); requestAnimationFrame(frame);
-glInit(); startStage(SI);
+glInit(); modeAsk();
+function modeAsk(){ let pre=null; try{ pre=sessionStorage.getItem("fort-mode") }catch(e){}
+ showOv(`<div style="font-size:50px">🏰</div><h2>Кібер-фортеця</h2><p>Як граємо?</p><div class="modes"><button type="button" class="pr ${pre==="1"?"":"sel"}" data-a="mis"><b>🎯 Місії</b><small>12 етапів, 3 щити, боси. Йде в залік учителю.</small></button><button type="button" class="pr ${pre==="1"?"sel":""}" data-a="free"><b>🌿 Вільно</b><small>Без життів і без кінця. Щодня одне нове правило.</small></button></div>`,
+  a=>{ if(a==="free") startFree(); else startStage(SI); }); }

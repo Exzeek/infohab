@@ -27,10 +27,10 @@ with sync_playwright() as p:
         o=g.evaluate("""()=>{const c=document.querySelector('.snC').getBoundingClientRect(),l=document.getElementById('lead').getBoundingClientRect(),R=document.documentElement;return{gap:Math.round(c.top-l.bottom),ov:R.scrollWidth-R.clientWidth,mt:document.querySelector('.doors').style.marginTop,pl:SNIH.state().pl}}""")
         ck("не заступає текст, нема прокрутки вбік",o["gap"]>=-1 and o["ov"]<=0,json.dumps(o))
         s0=g.evaluate(S+".snow")
-        until(g,S+".st=='toss'",9000);g.wait_for_timeout(230);shot(g,"3-kydok",band(g,w))
+        until(g,S+".st=='toss'",9000);g.wait_for_timeout(60);shot(g,"3-kydok",band(g,w))
         if o["pl"]>1 and w==1280:
             if until(g,S+".st=='jump'",30000): g.wait_for_timeout(250);shot(g,"4-strybok",band(g,w))
-        ok=until(g,S+".st=='rest'",50000);g.wait_for_timeout(700);s1=g.evaluate(S);ck("прибрав і відпочиває",ok and s1["snow"]<s0*.45,f"{s0:.0f} -> {s1['snow']:.0f}")
+        ok=until(g,S+".st=='rest'",50000);g.wait_for_timeout(700);s1=g.evaluate(S);ck("прибрав і відпочиває",ok and s1["snow"]<s0*.35,f"{s0:.0f} -> {s1['snow']:.0f}")
         shot(g,"5-vidpochynok",band(g,w))
         q=g.evaluate("""()=>{const r=document.querySelector('.snB').getBoundingClientRect(),l=document.getElementById('lead').getBoundingClientRect(),d=document.querySelector('.doors').getBoundingClientRect();return{t:document.querySelector('.snB').textContent,l:Math.round(r.left),r:Math.round(innerWidth-r.right),over:Math.round(l.bottom-r.top),card:Math.round(r.bottom-d.top)}}""")
         ck("бульбашка в межах екрана",q["l"]>=0 and q["r"]>=0 and q["over"]<=0 and q["card"]<=10,json.dumps(q,ensure_ascii=False))
@@ -56,9 +56,12 @@ with sync_playwright() as p:
         g.reload();g.wait_for_timeout(900);ck("лишається схованим",not g.evaluate("!!document.querySelector('.snC')"))
         g.click(".un .xs");ck("❄ повертає",until(g,"document.querySelector('.snC')&&"+S+".st=='go'",6000))
         g.evaluate("scrollTo(0,1500)");g.wait_for_timeout(400);ck("не видно: не працює",not g.evaluate(S+".run"));g.evaluate("scrollTo(0,0)");g.wait_for_timeout(400);ck("видно: працює",g.evaluate(S+".run"))
-        g.click("#unPj");g.wait_for_timeout(500);x=g.evaluate(S+".x");g.wait_for_timeout(500);ck("режим проектора: стоїть",x==g.evaluate(S+".x"));shot(g,"proektor");g.click("#unPj")
+        AL="""()=>{const D=document.querySelector(".doors"),k=[...D.children].filter(e=>e.matches(".codebox,.tdoor")&&e.offsetTop-D.children[0].offsetTop<4);return JSON.stringify(k.map(e=>[e.offsetLeft,e.offsetWidth]))==JSON.stringify(SNIH.state().box)}"""
+        ck("сніг лежить рівно на картках",g.evaluate(AL))
+        g.click("#unPj");g.wait_for_timeout(500);ck("проектор: сніг рівно на картках",g.evaluate(AL),json.dumps(g.evaluate(S+".box")));x=g.evaluate(S+".x");g.wait_for_timeout(500);ck("режим проектора: стоїть",x==g.evaluate(S+".x"));shot(g,"proektor");g.click("#unPj")
         g.wait_for_timeout(300);g.click("#tdAll");g.wait_for_timeout(900);ck("вигляд учителя: не працює",not g.evaluate(S+".run"));g.click("#m-s");g.evaluate("scrollTo(0,0)");g.wait_for_timeout(500);ck("назад до учня: працює",g.evaluate(S+".run"))
-        g.set_viewport_size({"width":700,"height":800});g.wait_for_timeout(700);s=g.evaluate(S);ck("зміна ширини",s["pl"]==1,json.dumps(s));shot(g,"pislia-zminy");c.close()
+        g.set_viewport_size({"width":700,"height":800});g.wait_for_timeout(700);s=g.evaluate(S);ck("зміна ширини",s["pl"]==1 and g.evaluate(AL),json.dumps(s));shot(g,"pislia-zminy");
+        g.set_viewport_size({"width":1280,"height":800});g.wait_for_timeout(400);g.add_style_tag(content=".doors{grid-template-columns:1fr 2fr!important;gap:40px!important}.codebox{border-radius:8px!important}");g.wait_for_timeout(500);ck("інша розкладка карток",g.evaluate(AL),json.dumps(g.evaluate(S+".box")));shot(g,"insha-rozkladka");c.close()
         b.close()
     elif J=="chas":
         b=p.chromium.launch();c=b.new_context(viewport={"width":390,"height":844},service_workers="block",timezone_id="Europe/Kyiv");g=c.new_page();er=[];g.on("pageerror",lambda e:er.append(str(e)))

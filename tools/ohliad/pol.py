@@ -1,7 +1,7 @@
 """Огляд, прохід 2: дії учня (дотик, клацання) у середовищах. Сайту не змінює."""
 import json, os, sys, traceback
 from playwright.sync_api import sync_playwright
-part, total = int(sys.argv[1]), int(sys.argv[2]); B = "http://localhost:8765"; os.makedirs("out", exist_ok=True)
+part, total = int(sys.argv[1]), int(sys.argv[2]); B = "https://urokinfo.com.ua"; os.makedirs("out", exist_ok=True)
 SC = []; LOG = {}
 def sc(name, w, h, touch=False):
     def d(f): SC.append((name, w, h, touch, f)); return f

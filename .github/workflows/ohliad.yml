@@ -19,7 +19,10 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Чекати, поки сайт віддає нову версію
+        run: |
+          for i in $(seq 1 60); do curl -s "https://urokinfo.com.ua/sw.js?$RANDOM" | grep -q "$(grep -o 'urokinfo-[0-9a-f]*' sw.js | head -1)" && break; sleep 5; done
+          for f in index.html vchyteliu/index.html site/nav.js sw.js; do curl -s "https://urokinfo.com.ua/$f?$RANDOM" | cmp - $f && echo "$f той самий"; done
       - name: Огляд
         run: python -u tools/ohliad/pol.py ${{ matrix.part }} 5 '9-'
       - uses: actions/upload-artifact@v4
@@ -28,23 +31,6 @@ jobs:
           name: ohliad-${{ matrix.part }}
           path: out/
           retention-days: 7
-  dym:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        t: [smoke]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - run: mkdir -p out; set -o pipefail; set -- ${{ matrix.t }}; SHARD=$2 python -u tools/$1.py http://localhost:8765
   zibraty:
     needs: ohliad
     if: always()

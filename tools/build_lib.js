@@ -198,16 +198,16 @@ const gV=(id,k)=>IG[id].V.filter(v=>!v[5]&&(!k||v[0].includes(+k)));
 const row=(v,c)=>'<a class="'+c+'" href="'+E(v[3])+'"><span><b>'+E(v[1])+'</b>'+(v[2]?'<small>'+E(v[2])+'</small>':'')+'</span>'+(v[4]?'<span class="kc">'+v[4]+'</span>':'')+'</a>';
 /* кнопка «Грати» веде на варіант класу; якщо варіантів кілька — відкриває вибір; у пошуку показує знайдені етапи й розділи */
 function gset(el,k,q){const g=IG[el.dataset.g],V=gV(el.dataset.g,k);el.querySelectorAll('a.go,a.cta,a.gi').forEach(a=>a.href=(V[0]||g.V[0])[3]);
- const own=!q||g.q.includes(q),H=q?g.V.filter(v=>(!k||v[0].includes(+k))&&((v[1]+' '+v[2]+' '+v[4]).toLowerCase().includes(q))&&(!own||v[4]===q)):[];
+ const own=!q||g.q.includes(q),H=q?g.V.filter(v=>(!k||v[0].includes(+k))&&((v[1]+' '+v[2]+' '+v[4]).toLowerCase().includes(q))&&(!own||v[4]===q)).sort((a,b)=>(b[4]===q)-(a[4]===q)):[];
  el.querySelector('.hit').innerHTML=H.slice(0,4).map(v=>'<a href="'+E(v[3])+'"><span>'+(v[5]?E(v[2]+' · '):!k&&g.k.length>1&&v[0].length===1?KN[v[0][0]]+' · ':'')+E(v[1])+'</span>'+(v[4]?'<span class="kc">'+v[4]+'</span>':'')+'</a>').join('');return own||H.length>0}
 function apG(q){let n=0;if(st.k&&!Object.values(IG).some(g=>g.k.includes(+st.k)))st.k='';
  document.querySelectorAll('.gc').forEach(c=>{const g=IG[c.dataset.g],ok=(!st.k||g.k.includes(+st.k))&&gset(c,st.k,q);c.classList.toggle('hide',!ok);if(ok)n++});
  document.querySelectorAll('.shelf').forEach(s=>s.classList.toggle('hide',!s.querySelector('.gc:not(.hide)')));last(q);
  $('#n').textContent=n+' '+pl(n,['гра','гри','ігор']);return n}
-const B0=location.pathname.replace(/vse\\/.*$/,''),hist=()=>{try{return JSON.parse(localStorage.getItem('ui-hist')||'[]')}catch(e){return[]}};
-function last(q){const a=$('#gl');let r=null;if(!q)for(const h of hist()){const u='/'+String(h.u||'').replace(B0,'').replace(/^\\//,''),nh=u.split('#')[0];
-  for(const id in IG){let v=IG[id].V.find(v=>v[3]===u);if(!v&&nh===u)v=IG[id].V.find(v=>v[3].split('#')[0]===nh);if(!v&&/\\/a\\//.test(u))v=IG[id].V.find(v=>v[3].split(/[?#]/)[0]===nh.split('?')[0]);if(v){r=[id,v,u];break}}if(r)break}
- a.classList.toggle('hide',!r);if(!r)return;const g=IG[r[0]],v=r[1];a.href=r[2];a.style.setProperty('--tc',g.c);
+const B0=location.pathname.replace(/vse\\/.*$/,''),NU=u=>String(u||'').replace(B0==='/'?/^\\//:B0,'').replace(/^\\//,''),hist=()=>{try{return JSON.parse(localStorage.getItem('ui-hist')||'[]')}catch(e){return[]}};
+function last(q){const a=$('#gl');let r=null;if(!q)for(const h of hist()){const u=NU(h.u),nh=u.split('#')[0];
+  for(const id in IG){let v=IG[id].V.find(v=>NU(v[3])===u);if(!v&&nh===u)v=IG[id].V.find(v=>NU(v[3]).split('#')[0]===nh);if(!v&&/^a\\//.test(u))v=IG[id].V.find(v=>NU(v[3]).split(/[?#]/)[0]===nh.split('?')[0]);if(v){r=[id,v,u];break}}if(r)break}
+ a.classList.toggle('hide',!r);if(!r)return;const g=IG[r[0]],v=r[1];a.href=B0+r[2];a.style.setProperty('--tc',g.c);
  a.innerHTML='<span class="gi">'+(g.p?'<img src="'+g.p+'" alt="">':'<i class="gno">'+g.e+'</i>')+'</span><span><small>Остання гра</small><b>'+E(g.t)+'</b><small>'+E(v[5]?v[2]+' · '+v[1]:v[0].length===1&&g.k.length>1?KN[v[0][0]]+(gV(r[0],v[0][0]).length>1?' · '+v[1]:''):gV(r[0]).length>1?v[1]:'')+'</small></span><i class="n">Продовжити</i>'}
 const gd=$('#gd');
 function openG(id,k){const g=IG[id],V=gV(id,k),all=gV(id),one=all.every(v=>v[0].join()===all[0][0].join()),x=gd.querySelector('.in');gd.style.setProperty('--tc',g.c);gd.dataset.g=id;
@@ -218,7 +218,7 @@ function openG(id,k){const g=IG[id],V=gV(id,k),all=gV(id),one=all.every(v=>v[0].
  if(!gd.open)gd.showModal();x.scrollTop=0}
 gd.onclick=e=>{if(e.target===gd||e.target.closest('.x'))return gd.close();const b=e.target.closest('[data-gk]');if(b)return openG(gd.dataset.g,b.dataset.gk);if(e.target.closest('[data-bk]'))openG(gd.dataset.g)};
 /* остання гра — у той самий список, що й «Продовжити, де зупинився» на головній */
-function rec(a,id){try{const u=B0+a.getAttribute('href').replace(B0,'').replace(/^\\//,''),L=hist().filter(x=>x.u!==u);L.unshift({u,t:IG[id].t,ts:Date.now()});localStorage.setItem('ui-hist',JSON.stringify(L.slice(0,40)))}catch(e){}}
+function rec(a,id){try{const u=B0+NU(a.getAttribute('href')),L=hist().filter(x=>x.u!==u);L.unshift({u,t:IG[id].t,ts:Date.now()});localStorage.setItem('ui-hist',JSON.stringify(L.slice(0,40)))}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const c=a.closest('[data-g]');if(!c||a.id==='gl')return;const id=c.dataset.g;
  if(c!==gd&&a.matches('.go,.cta,.gi')){const k=c.closest('section')?c.closest('section').dataset.k:st.k;if(gV(id,k).length>1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();return openG(id,k)}}
  rec(a,id)},true);

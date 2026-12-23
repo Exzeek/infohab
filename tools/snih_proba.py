@@ -84,6 +84,8 @@ if J in DR:
     elif eng=="webkit": kw.update(is_mobile=True,has_touch=True,device_scale_factor=2)
     c=b.new_context(**kw);c.add_init_script("try{localStorage.setItem('snih-hint','1')}catch(e){}");g=c.new_page();er=[];g.on("pageerror",lambda e:er.append(str(e)));pg=[];c.on("page",lambda x:pg.append(x.url))
     g.goto(B+"/",wait_until="load");ck("з'явився",until(g,"window.SNIH&&document.querySelector('.snC')&&"+S+".st=='go'",12000));url=g.url
+    FPS="()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<2500?requestAnimationFrame(f):r(Math.round(n/2.5))};requestAnimationFrame(f)})"
+    a1=g.evaluate(FPS);g.evaluate("SNIH.off()");g.wait_for_timeout(300);a2=g.evaluate(FPS);g.evaluate("SNIH.on()");until(g,S+".st=='go'",12000);a3=g.evaluate(FPS);print("CHECK INFO кадрів/с",J,"зі сніговиком",a1,a3,"без",a2)
     cd=c.new_cdp_session(g) if t else None
     def ptr(kind,x=0,y=0):
         if t: cd.send("Input.dispatchTouchEvent",{"type":{"d":"touchStart","m":"touchMove","u":"touchEnd"}[kind],"touchPoints":[] if kind=="u" else [{"x":x,"y":y}]})
@@ -121,7 +123,7 @@ if J in DR:
     drag(".bugd","Баг дня",dy=-8)
     drag(".nov","новинки",snap="novynky")
     cls="#list .ovp:nth-child(3)" if w<=560 else "#list .ovc:nth-child(2)"
-    drag(cls,"картка класу, відпустити посередині",dy=36 if w>560 else 20,snap="klas")
+    drag(cls,"картка класу, відпустити посередині",dy=24 if w>560 else 20,snap="klas")
     ck("прибирає ряд",until(g,S+".snow<"+str(g.evaluate(S+".snow")*.75),30000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
     # блок зник, зсунувся, змінилась ширина
     FL="Math.abs("+S+".fy-"+S+".ty)<1.6&&!['fall','land'].includes("+S+".st)"

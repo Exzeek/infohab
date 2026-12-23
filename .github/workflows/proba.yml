@@ -5,18 +5,23 @@ on:
 permissions:
   contents: write
 jobs:
-  proba:
+  ihry:
     if: "!contains(github.event.head_commit.message, '[знімки]')"
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        j: [tel, tel360, plan, planl, pk, mon, iphone, ff, kody]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && python -u "$(cat tools/proba/RUN)"
-      - if: always()
+      - run: pip install -q playwright && python -m playwright install --with-deps ${{ matrix.j == 'iphone' && 'webkit' || matrix.j == 'ff' && 'firefox' || 'chromium' }} >/dev/null
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && python -u tools/ihry_test.py --only ${{ matrix.j }} --shots /tmp/shots
+      - if: always() && (matrix.j == 'tel' || matrix.j == 'plan' || matrix.j == 'pk' || matrix.j == 'mon' || matrix.j == 'tel360')
         run: |
-          mkdir -p tools/proba/out && cp -r /tmp/shots/. tools/proba/out/ || true
+          mkdir -p tools/proba/out && cp -r /tmp/shots/. tools/proba/out/
           git config user.name proba && git config user.email proba@users.noreply.github.com
-          git add tools/proba/out && git commit -qm "[знімки] проба" && git pull -q --rebase && git push -q || true
+          git add tools/proba/out && git commit -qm "[знімки] ${{ matrix.j }}"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((RANDOM%5+2)); done

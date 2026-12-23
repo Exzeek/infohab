@@ -36,7 +36,7 @@ function css(){if($("#islpCss"))return;var s=el("style");s.id="islpCss";s.textCo
 "#islpBoss .msg{min-height:1.6em;font:700 clamp(1rem,2.6vh,1.3rem) Nunito,sans-serif;color:#ffe066}"+
 "#islpBoss .skip{position:absolute;top:.8rem;right:1rem;background:#ffffff22;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:.4rem .9rem;font:700 .95rem Nunito,sans-serif;cursor:pointer}"+
 "@media (max-width:900px){#fin>div{flex-wrap:wrap;justify-content:center}#fin>div>.robot{width:6rem!important}#fin .bubble{max-width:100%!important;margin-left:0}}"+
-"@media (min-width:901px){#fin .robot{width:6.4rem!important}#fin.on{gap:.5rem}}";
+"@media (min-width:901px){#fin .robot{width:5.2rem!important}#fin.on{gap:.4rem}}";
 document.head.appendChild(s)}
 
 /* ---------- 1. карта року: клік по острову = відкрити ---------- */

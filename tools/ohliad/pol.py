@@ -123,6 +123,24 @@ def _(x):
     x.go("/seredovyshcha/prezentatsiia/"); x.pg.select_option("#tLay", "title"); x.tap("#bAdd", w=500); x.say("титул", x.ev("(()=>{const e=document.querySelector('#slide .el.text.ph'),n=[...document.querySelectorAll('#slide .el.text.ph')].map(e=>e.getBoundingClientRect());const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return {текст:[Math.round(q.top),Math.round(q.bottom)],рамка:[Math.round(n[0].top),Math.round(n[0].bottom)],підзаголовок:Math.round(n[1].top)}})()")); x.shot("tytul")
     x.pg.select_option("#tLay", "tt"); x.tap("#bAdd", w=500); x.shot("zaholovok")
 
+H4 = (("1920", (1920, 1080, False)), ("nout", NOUT), ("plan", PLAN), ("tel", TEL))
+NAV = "(()=>{const b=document.querySelector('#unInst'),n=document.querySelector('.un nav');b.hidden=false;dispatchEvent(new Event('resize'));const a=[...n.querySelectorAll('a')].pop().getBoundingClientRect(),q=n.getBoundingClientRect();return {кнопка:b.textContent,рюкзак_вміщено:a.right<=q.right+1,видно:n.offsetParent!==null}})()"
+@both("9-holovna", *H4)
+def _(x):
+    x.go("/", 1500); x.say("меню", x.ev(NAV)); x.shot("uchen"); x.ev("document.querySelector('#unInst').hidden=true")
+    x.pg.locator("#tdAll").scroll_into_view_if_needed(); x.tap("#tdAll", w=1800); x.say("«Усі інструменти» →", x.pg.url, "режим", x.ev("localStorage.getItem('hub-mode')"), x.rc("#instrumenty")); x.shot("kabinet-z-knopky")
+    x.go("/", 1500); x.say("3 кнопки", x.rc("#tpan"), x.ev("[...document.querySelectorAll('#tpan a')].map(a=>a.getAttribute('href'))"), "клас", x.rc(".kls") if x.ev("!!document.querySelector('.kls').offsetParent") else "картки " + str(x.rc("#list"))); x.shot("vchytel")
+    x.say("ширина", x.ev("document.documentElement.scrollWidth-innerWidth")); x.ev("scrollTo(0,0)")
+    x.go("/vchyteliu/", 1200); x.shot("kabinet"); x.say("меню кабінету", x.ev(NAV)); x.ev("document.querySelector('#unInst').hidden=true")
+    x.say("посилання", x.ev("""async()=>{const r=[];for(const a of document.querySelectorAll('main a[href^="/"]')){const u=a.getAttribute('href');const q=await fetch(u);if(!q.ok)r.push(u+' '+q.status)}return r.length?r:'усі відкриваються: '+document.querySelectorAll('main a[href^="/"]').length}"""), "рейтинг", x.ev("!!document.querySelector('.tls a[href*=\"script.google.com\"]')"))
+    x.tap("#qrGo", w=500); x.say("QR", x.ev("[!document.querySelector('#qrov').hidden,!!document.querySelector('#qrBig svg')]"), x.rc("#qrBig")); x.shot("qr"); x.tap("#qrClose", w=300); x.say("QR закрито", x.ev("document.querySelector('#qrov').hidden"))
+    x.tap("button:has-text('Залишити відгук')", w=1500); x.say("відгук", x.ev("!!document.querySelector('.ufb-w,[class*=ufb]')")); x.shot("vidhuk")
+    x.go("/start/#video", 1200); x.say("відео", x.ev("(()=>{const v=document.querySelector('#video');return v?Math.round(v.getBoundingClientRect().top):null})()"))
+@sc("9-menu", *NOUT)
+def _(x):
+    for w in (1100, 1200, 1280, 1366, 1536, 1745, 1920):
+        x.pg.set_viewport_size({"width": w, "height": 800}); x.go("/skrynia/", 700); x.say(str(w), x.ev(NAV))
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     for i, (name, w, h, t, f) in enumerate(SC):

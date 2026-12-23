@@ -1023,6 +1023,148 @@ def _(t):
     t.shot(pg, "kosmos-finish-tel")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
+# --- 🏝️ острови 2–4 класів ---
+OSTR = {2: "/a/N8nWk6s9qJxtMWec8NqHsV/", 3: "/a/Uwp87XtSAtqkAf14gCRYmR/", 4: "/a/6Y1an4szqVVtwZXv39sRtr/"}
+OST_ALL = {2: 34, 3: 30, 4: 29}
+
+def ost_passed(pg, k, ns):
+    """острови, які клас уже пройшов на цьому комп'ютері (те саме, що пише рушій уроку)"""
+    pg.evaluate("([k,ns])=>ns.forEach(n=>localStorage.setItem('g2:'+k+'-T'+String(n).padStart(2,'0'),JSON.stringify({done:[0,1,2,3,4],got:3})))", [k, list(ns)])
+
+def ost_finish(pg, boss=True):
+    """урок до фінальної зупинки: усі завдання вже зроблено, лишився міні-бос"""
+    pg.evaluate("()=>localStorage.setItem('g2:'+window.G.id,JSON.stringify({done:window.G.stages.map((_,i)=>i),got:3}))")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(500)
+    pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>[...document.querySelectorAll('button.stop')].pop().click()"); pg.wait_for_timeout(400)
+    if not boss:
+        pg.locator("#islpBoss .skip").click()
+    for _ in range(14 if boss else 0):
+        if not pg.locator("#islpBoss").count(): break
+        a = pg.evaluate("()=>(document.getElementById('islpBoss')||{}).__a||''").strip()
+        for b in pg.locator("#islpBoss .op button:not(.ok):not(.no)").all():
+            if a and b.inner_text().strip() == a: b.click(); break
+        pg.wait_for_timeout(700)
+    pg.wait_for_selector("#ostFin", timeout=9000)
+
+def ost_ok(pg):
+    """закрити святкові вікна, повернути їхні заголовки"""
+    out = []
+    pg.wait_for_timeout(600)
+    while pg.locator(".trof-c").count():
+        out.append(pg.locator(".trof-c").first.inner_text()); pg.locator(".trof-c button").first.click(); pg.wait_for_timeout(700)
+    return out
+
+OST_ITEMS = "async()=>(await SKR.list({})).filter(r=>r.ost||r.trophy).map(r=>[r.ost||r.trophy,r.name,r.kind,r.id])"
+
+@scenario("Острови: коди й розділи в рюкзаку ті самі, що на картах року")
+def _(t):
+    pg = t.page("/skrynia/")
+    bad = pg.evaluate("""async()=>{const c=await(await fetch('/site/codes.json')).json(),b=[];for(const k of [2,3,4]){const d=OST.data[k];d.c.forEach((x,i)=>{const u=d.u+'t'+String(i+1).padStart(2,'0')+'.html';if(c[x]!==u)b.push(x+' → '+c[x])});
+      const h=await(await fetch(d.u)).text(),t=d.s.flatMap(s=>s[2]);t.forEach(x=>{if(!h.includes(JSON.stringify(x)))b.push(k+': '+x)})}
+      for(const u of Object.values(OST.gold).map(g=>g.u).concat(Object.values(OST.task).map(t=>t[2]))){const r=await fetch(u);if(!r.ok)b.push(u)}return b}""")
+    t.check(not bad, f"не сходиться: {bad[:3]}")
+    n = pg.evaluate("()=>[2,3,4].map(k=>OST.data[k].c.length)"); t.check(n == list(OST_ALL.values()), f"островів {n}")
+
+@scenario("Острів: після міні-боса є наліпка, XP і куди йти далі; повтор не додає XP двічі")
+def _(t):
+    pg = t.page(OSTR[2] + "t06.html"); ost_finish(pg)
+    tx = pg.locator("#ostFin").inner_text()
+    t.check("Наліпка острова 6 у рюкзаку" in tx and "+25 XP" in tx, f"немає наліпки чи XP: {tx[:120]}")
+    t.check("Двигун: 1 з 6" in tx, "не видно, скільки лишилось до частини корабля")
+    t.check("mouse" in pg.locator('#ostFin [data-g="zavd"]').get_attribute("href") and "t07.html" in pg.locator('#ostFin [data-g="dali"]').get_attribute("href"), "немає завдання теми чи наступного острова")
+    xp = pg.evaluate("()=>XP.get().t"); ost_finish(pg)
+    t.check("вже у рюкзаку" in pg.locator("#ostFin").inner_text() and pg.evaluate("()=>JSON.parse(localStorage.getItem('ih-xp')).t") == xp, "повтор острова дав XP ще раз")
+    pg.locator("#ostFin [data-kod]").click(); pg.wait_for_timeout(500)
+    t.check(pg.locator(".ost-n").inner_text() == "2127" and pg.locator("#ostQ svg").count() == 1, "немає коду чи QR для учнів")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: останній острів розділу дає частину в рюкзак, практична робить її золотою")
+def _(t):
+    pg = t.page(OSTR[2] + "t05.html"); ost_passed(pg, 2, range(1, 5)); pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg)
+    pg.goto(BASE + OSTR[2] + "t05.html", wait_until="load"); ost_finish(pg, boss=False); pg.wait_for_timeout(3600)
+    w = ost_ok(pg); t.check(len(w) == 1 and "Маяк" in w[0] and "Скарб розділу" in w[0], f"немає вікна зі скарбом: {w}")
+    a = pg.evaluate(OST_ITEMS); t.check([x[:3] for x in a] == [["2-1", "Маяк", "item"]], f"у рюкзаку не те: {a}")
+    href = pg.locator('#ostFin [data-g="zavd"]').get_attribute("href"); t.check("UMukCvheYSdxz776hdsp4J" in href, "після розділу не ведемо до практичної")
+    pg.goto(BASE + href, wait_until="load"); pg.wait_for_timeout(600)
+    pg.evaluate("()=>localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1}))"); pg.wait_for_timeout(3400)
+    w = ost_ok(pg); t.check(len(w) == 1 and "Золота частина" in w[0], f"після практичної частина не стала золотою: {w}")
+    b = pg.evaluate(OST_ITEMS); t.check(len(b) == 1 and b[0][3] == a[0][3] and "✨" in b[0][1], f"золота частина не замінила звичайну: {b}")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: пройдене раніше зараховується, а «Ще раз» нічого не забирає")
+def _(t):
+    pg = t.page(OSTR[3]); ost_passed(pg, 3, range(1, 7)); pg.reload(wait_until="load"); pg.wait_for_timeout(2600)
+    w = ost_ok(pg); t.check(len(w) == 1 and "Поштова ракета Тимка" in w[0], f"два розділи мали дати одне вікно: {w}")
+    t.check(pg.locator(".ost-tr.ok").count() == 2 and pg.locator("#ybp").inner_text() == "6 / 30", "на карті не видно зібраних частин")
+    pg.evaluate("()=>localStorage.setItem('g2:3-T02',JSON.stringify({done:[],got:0}))"); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    t.check(pg.locator("#ybp").inner_text() == "6 / 30" and not pg.locator(".trof-c").count(), "після «Ще раз» острів зник або вікно показалось удруге")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: код уроку в рюкзаку дає наліпку раз, чужий код пояснює помилку")
+def _(t):
+    pg = t.page("/skrynia/#ostrovy")
+    def put(c): pg.fill("#osK", c); pg.click("#osF button"); pg.wait_for_timeout(500); return pg.locator("#osM").inner_text()
+    m = put("2123"); t.check("Наліпка твоя: острів 2" in m and "+5 XP" in m, f"код не дав наліпки: {m}")
+    m = put("2123"); t.check("вже в тебе" in m and "XP" not in m, f"той самий код дав ще раз: {m}")
+    m = put("5118"); t.check("Такого коду острова немає" in m, f"чужий код: {m}")
+    for c in ("2122", "2124", "2125"): put(c)
+    pg.goto(BASE + "/skrynia/?kod=2126", wait_until="load"); pg.wait_for_timeout(1500)
+    w = ost_ok(pg); t.check(len(w) == 1 and "Маяк" in w[0], f"п'ять кодів розділу не дали частину: {w}")
+    t.check(pg.locator("#osP .ost-st.on").count() == 5 and pg.locator("#osP .ost-s.ok").count() == 1 and pg.locator('#g [data-id]').count() == 1, "полиця чи інвентар не оновились")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: усі частини складаються в трофей року")
+def _(t):
+    pg = t.page(OSTR[4]); ost_passed(pg, 4, range(1, 30)); pg.evaluate("()=>localStorage.setItem('env-roboarena-a4',JSON.stringify({done:{a:1},res:{n:4,tot:4}}))"); pg.reload(wait_until="load"); pg.wait_for_timeout(3500)
+    w = ost_ok(pg); t.check(len(w) == 2 and "Робот-хранитель музею" in w[1] and "Легендарний трофей" in w[1], f"трофея року немає: {w}")
+    a = pg.evaluate(OST_ITEMS); t.check(sorted(x[0] for x in a) == ["4-1", "4-2", "4-3", "4-4", "robotmuz"], f"у рюкзаку: {a}")
+    t.check(pg.locator(".ost-tr.gd").count() == 1, "серце-плата не золота після РобоАрени")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+OST_HERO = """async()=>{const c=document.createElement('canvas');c.width=200;c.height=320;const x=c.getContext('2d');x.fillStyle='#ff922b';x.beginPath();x.arc(100,80,70,0,7);x.fill();x.fillStyle='#7048e8';x.fillRect(50,150,100,160);return SKR.put({kind:'hero',name:'Лис',img:c,from:'barvynka'})}"""
+
+@scenario("Острови: свій герой іде картою до вибраного острова; поворот екрана урок не відкриває")
+def _(t):
+    pg = t.page("/skrynia/"); pg.evaluate(OST_HERO); pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1200)
+    t.check(pg.locator("#ostH").count() == 0 and pg.locator("#bot").is_visible(), "герой з'явився на карті без вибору учня")
+    pg.click("#ostHb"); pg.wait_for_timeout(500); pg.locator(".skr-sl[data-id]").first.click(); pg.wait_for_timeout(300)
+    b = pg.locator(".skr-card button:has-text('Взяти')")
+    if b.count(): b.first.click()
+    pg.wait_for_selector("#ostH"); pg.wait_for_timeout(300)
+    x0 = pg.locator("#ostH").bounding_box()["x"]; pg.set_viewport_size({"width": 1100, "height": 760}); pg.wait_for_timeout(700)
+    t.check(pg.url.endswith(OSTR[2]), "зміна розміру вікна сама відкрила урок")
+    pg.locator(".il").nth(3).click(force=True); pg.wait_for_timeout(700)
+    t.check(pg.locator("#ostH").bounding_box()["x"] > x0 + 100, "герой не побіг до острова"); pg.wait_for_url("**/t04.html", timeout=5000)
+    pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1200); t.check(pg.locator("#ostH").count() == 1, "герой не лишився на карті")
+    pg.click("#ostT"); pg.click("[data-ph]"); pg.wait_for_timeout(300); t.check(pg.locator("#ostH").count() == 0 and pg.locator("#bot").is_visible(), "Піксик не повернувся")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("«Новий учень»: острови, наліпки й практичні йдуть у файл і повертаються з нього")
+def _(t):
+    pg = t.page(OSTR[2]); ost_passed(pg, 2, range(1, 6)); pg.evaluate("()=>{localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1,name:'Оля'}));localStorage.setItem('g2log:2-T01','[]')}")
+    pg.goto(BASE + "/skrynia/", wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg)
+    with pg.expect_download() as d:
+        pg.evaluate("()=>{SKR.newPupil()}"); pg.click("#skrNP")
+    f = os.path.join(tempfile.mkdtemp(), "r.zip"); d.value.save_as(f); pg.wait_for_timeout(3500)
+    left = pg.evaluate("()=>Object.keys(localStorage).filter(k=>/^(g2:|isl-|prak-|u-badges)/.test(k)&&localStorage.getItem(k).length>30)")
+    t.check(not left and not pg.evaluate(OST_ITEMS), f"наступний учень бачить чужі острови: {left}")
+    t.check(pg.evaluate("()=>localStorage.getItem('g2log:2-T01')") == "[]", "стерлась статистика вчителя")
+    pg.set_input_files("#fz", f); pg.wait_for_timeout(1800); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    a = pg.evaluate(OST_ITEMS); t.check([x[:2] for x in a] == [["2-1", "Маяк ✨"]], f"частина не повернулась одна: {a}")
+    t.check(pg.evaluate("()=>Object.keys(OST.state().s).length") == 5 and not pg.locator(".trof-c").count(), "наліпки не повернулись або вікно показалось удруге")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Телефон: фінал острова, карта й полиця вміщаються", w=390, h=844, touch=True)
+def _(t):
+    pg = t.page(OSTR[3] + "t13.html"); ost_finish(pg, boss=False)
+    wide = "()=>[...document.querySelectorAll('#fin *,#ostBar *,.ost-tr,#ostrovy *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+3||r.left<-14)}).map(e=>e.tagName+'.'+e.className).slice(0,4)"
+    w = pg.evaluate(wide); t.check(not w, f"фінал не вміщається: {w}")
+    b = pg.locator('#ostFin [data-g="zavd"]').bounding_box(); t.check(b and b["y"] + b["height"] <= 844, "«Завдання теми» нижче екрана")
+    pg.goto(BASE + OSTR[3], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg); w = pg.evaluate(wide); t.check(not w, f"карта не вміщається: {w}")
+    pg.goto(BASE + "/skrynia/?k=3#ostrovy", wait_until="load"); pg.wait_for_timeout(1200); w = pg.evaluate(wide); t.check(not w and pg.locator("#osP .ost-st.on").count() == 1, f"полиця не вміщається: {w}")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 def main():
     bad = 0
     with sync_playwright() as p:

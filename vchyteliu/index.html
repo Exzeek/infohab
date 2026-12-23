@@ -52,7 +52,7 @@ a.c:hover{border-color:var(--acc)}.c b{font-size:16px}.c span,.c small{color:var
 <script src="/site/qrcode.js"></script>
 <style>.qrov{position:fixed;inset:0;z-index:100;background:#0b0d14ee;display:grid;place-items:center;padding:20px}.qrov[hidden]{display:none}
 .qrov>div{background:#fff;color:#1b1e28;border-radius:26px;padding:28px;text-align:center;max-width:min(92vw,640px)}
-.qrov .qr{width:min(60vh,420px);height:min(60vh,420px);margin:0 auto 12px;background:#fff}.qrov .qr svg{width:100%;height:100%;display:block}
+.qrov .qr{width:min(60vh,420px,72vw);height:min(60vh,420px,72vw);margin:0 auto 12px;background:#fff}.qrov .qr svg{width:100%;height:100%;display:block}
 .qrov b{display:block;font:800 clamp(28px,6vw,54px)/1.1 ui-monospace,Menlo,monospace}.qrov p{margin:8px 0 14px;font-size:18px}
 .qrov button{font:800 16px inherit;padding:10px 20px;border-radius:12px;border:1px solid #ccd;background:#f3f4f8;cursor:pointer}
 </style><div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="Адреса сайту для учнів"><div><div class="qr" id="qrBig" role="img" aria-label="QR-код адреси сайту"></div><b>urokinfo.com.ua</b><p>Відкрий сайт і введи код уроку вгорі сторінки</p><button type="button" id="qrClose">Закрити</button></div></div><script>try{const q=qrcode(0,"M");q.addData(location.origin+"/");q.make();document.getElementById("qr").innerHTML=document.getElementById("qrBig").innerHTML=q.createSvgTag({scalable:true,margin:0})}catch(e){}

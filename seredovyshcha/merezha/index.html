@@ -203,7 +203,10 @@ function status(){const ids=Object.keys(R.dev),on=ids.filter(up).length;
  $("#netSt").innerHTML=`🌐 Інтернет: <b>${R.router.wan?"є":"немає"}</b> · онлайн: <b>${on}/${ids.length}</b> · безпека: <b>${hacked()?"⚠ слабка":"✓"}</b>`}
 /* ---------- інспектор ---------- */
 /* картка стає збоку від пристрою (телефон: над ним або під ним) і не виходить за план */
-function place(){const b=$("#insp"),w=$("#plw"),g=$(`#plan .dev[data-id="${sel}"] .bg`);if(b.hidden||!g)return;const W=w.getBoundingClientRect(),r=g.getBoundingClientRect(),cw=b.offsetWidth,ch=b.offsetHeight,H=w.clientHeight;
+function place(){const b=$("#insp"),w=$("#plw"),g=$(`#plan .dev[data-id="${sel}"] .bg`);if(b.hidden||!g)return;const W=w.getBoundingClientRect(),sg=w.querySelector(".stage");let r=g.getBoundingClientRect();
+ /* телефон: новий пристрій за краєм — прокрутити план до нього */
+ if(!drag&&(r.left<W.left||r.right>W.right)){sg.scrollLeft+=(r.left+r.right)/2-(W.left+W.right)/2;r=g.getBoundingClientRect()}
+ const cw=b.offsetWidth,ch=b.offsetHeight,H=w.clientHeight;
  const L=r.left-W.left,R1=r.right-W.left,T=r.top-W.top,B1=r.bottom-W.top,cl=(v,m)=>Math.max(8,Math.min(m,v));let x,y;
  if(W.width<700){x=8;const lab=34;y=B1+lab+ch<=H-8?B1+lab:T-ch-8>=8?T-ch-8:(H-B1>T?H-8-ch:8)}
  else{x=R1+44+cw<=W.width-8?R1+44:L-44-cw;y=(T+B1)/2-ch/2}

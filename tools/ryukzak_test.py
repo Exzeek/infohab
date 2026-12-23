@@ -1206,6 +1206,9 @@ def main():
         gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
         b = p.chromium.launch(executable_path=CHROME, args=gl + (["--no-sandbox"] if CHROME else []))
         run = [x for x in SCEN if ONLY in x[0].lower()]
+        # SHARD="2/3": друга з трьох частин, щоб на GitHub усе йшло одночасно й вкладалось у ліміт часу
+        n, k = (int(x) for x in (os.environ.get("SHARD") or "1/1").split("/"))
+        run = run[n - 1::k]
         for name, fn, kw in run:
             t = T(b, **kw)
             try:

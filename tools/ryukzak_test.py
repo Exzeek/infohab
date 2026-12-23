@@ -762,6 +762,8 @@ def _(t):
     dv_fight(pg); pg.wait_for_function("()=>document.getElementById('ld').hidden", timeout=20000)
     t.check(not pg.locator("#ld").is_visible(), "напис «Завантажуємо арену…» лишився над ареною")
     t.check(pg.evaluate("()=>!!window.__dv.F()[0].hero"), "боєць синього кута не став героєм з рюкзака")
+    pg.wait_for_function("()=>window.__dv.F()[0].vol", timeout=15000)
+    t.check(pg.evaluate("()=>{const b=window.__dv.F()[0].b3;return !!(b&&b.head&&b.armL&&b.armR&&b.legL)}"), "об'ємний герой без кісток голови, рук чи ніг")
     pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
     t.check(pg.evaluate("()=>!!window.__dv.HERO[0]"), "герой не зберігся після перезавантаження")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
@@ -769,6 +771,9 @@ def _(t):
 def dv_combo(t, phone):
     pg = dv_hero(t); dv_fight(pg)
     dv_ok(pg, 3); pg.wait_for_timeout(700)
+    if phone:
+        t.check(not dv_overlap(pg, ".botbar", ".tools"), "кнопки звуку й паузи лежать на «Маскобот думає»")
+        t.check(not dv_overlap(pg, "#h0 .cmb", "#pips"), "значок «Комбо» налазить на рядок раундів")
     try: pg.wait_for_function("()=>window.__dv.FXN.wave>=1", timeout=4000)
     except Exception: pass
     t.check(pg.evaluate("()=>window.__dv.FXN.wave") >= 1, "3 правильні поспіль не запустили кібер-хвилю: " + str(pg.evaluate("()=>{const S=window.__dv.S;return [S.p[0].cmb,S.p[0].ok,S.st,S.clip]}")))
@@ -788,6 +793,15 @@ def dv_combo(t, phone):
     pg.wait_for_function("()=>window.__dv.S.round===2&&window.__dv.S.st==='fight'", timeout=15000)
     t.check(not pg.locator("#rply").is_visible() and pg.evaluate("()=>window.__dv.CAMS.mode") == "arena", "після повтору камера не повернулась на арену")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Інфо-двобій: на слабкому пристрої герой лишається паперовою наліпкою")
+def _(t):
+    pg = dv_hero(t, "/infodvobii/#m=bot&t=klav&hero=card"); dv_fight(pg); pg.wait_for_timeout(1500)
+    t.check(pg.evaluate("()=>{const f=window.__dv.F()[0];return !!f.hero&&!f.vol}"), "запасна наліпка не з'явилась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+def dv_overlap(pg, a, b):
+    return pg.evaluate("([a,b])=>{const A=document.querySelector(a),B=document.querySelector(b);if(!A||!B||!A.offsetParent||!B.offsetParent)return false;const p=A.getBoundingClientRect(),q=B.getBoundingClientRect();return p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1}", [a, b])
 
 @scenario("Інфо-двобій: кібер-хвиля, супер-удар, повтор нокауту й поза переможця, далі раунд 2")
 def _(t): dv_combo(t, False)

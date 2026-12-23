@@ -171,9 +171,11 @@ body.fight #game{display:grid}body.fight #setup{display:none}
  .tl{display:none}
  .ph{font-size:13px}
  .fb{font-size:17px;padding:8px 12px}
+ .pips span{display:none}.pips{gap:6px}
 }
 .botbar{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;align-items:center;gap:8px;font:800 14px var(--f-body);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
 .botbar u{display:block;width:120px;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;text-decoration:none}.botbar u i{display:block;height:100%;width:0;background:var(--p2)}
+@media (orientation:portrait){.botbar{top:auto;bottom:8px;max-width:calc(100% - 16px)}.botbar u{width:80px}}
 /* фінал і пауза */
 .ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 55%,transparent);overflow:auto}
 .ov.on{display:grid}
@@ -257,7 +259,7 @@ html.soon #setup,html.soon #game{visibility:hidden}
 </style>
 <script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>
 <script src="/infodvobii/temy.js?v=1"></script>
-<script src="/site/skrynia.js" defer></script><script src="/site/qrcode.js" defer></script>
+<script src="/barvynka/core.js" defer></script><script src="/site/skrynia.js" defer></script><script src="/site/qrcode.js" defer></script>
 <script src="/site/live.js" defer></script>
 <script src="/site/xp.js" defer></script>
 <script src="/site/no3d.js?v=1" data-mode="soft"></script>
@@ -338,5 +340,5 @@ html.soon #setup,html.soon #game{visibility:hidden}
  <symbol id="mbot" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="38" rx="12" fill="#9aa4b6" stroke="#18202f" stroke-width="2"/><rect x="8" y="24" width="48" height="12" rx="6" fill="#18202f"/><circle cx="22" cy="30" r="4" fill="#fff"/><circle cx="42" cy="30" r="4" fill="#fff"/><path d="M24 43q8 5 16 0" fill="none" stroke="#18202f" stroke-width="3" stroke-linecap="round"/><path d="M32 14V6" stroke="#18202f" stroke-width="2"/><circle cx="32" cy="5" r="3" fill="#ffb020" stroke="#18202f" stroke-width="2"/></symbol>
  <symbol id="bulb" viewBox="0 0 64 64"><circle cx="32" cy="36" r="22" fill="#e03131" stroke="#18202f" stroke-width="2"/><path d="M32 14v44" stroke="#18202f" stroke-width="2"/><circle cx="23" cy="30" r="4" fill="#18202f"/><circle cx="41" cy="30" r="4" fill="#18202f"/><circle cx="24" cy="46" r="4" fill="#18202f"/><circle cx="40" cy="46" r="4" fill="#18202f"/><circle cx="32" cy="14" r="10" fill="#18202f"/><circle cx="28" cy="12" r="2.5" fill="#fff"/><circle cx="36" cy="12" r="2.5" fill="#fff"/></symbol>
 </svg>
-<script src="/infodvobii/zvuk/repliky.js?v=1"></script><script src="/site/trofei.js?v=1" defer></script><script type="module" src="/infodvobii/dvobii.js?v=7"></script>
+<script src="/infodvobii/zvuk/repliky.js?v=1"></script><script src="/site/trofei.js?v=1" defer></script><script type="module" src="/infodvobii/dvobii.js?v=8"></script>
 </body></html>

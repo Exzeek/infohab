@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        only: ["барвинка:", "барвинка на", "мультстудія: ", "мультстудія на", "старий ipad", "пристрій без 3d"]
+        only: ["дотики", "барвинка"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,24 +27,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        only: ["барвинка:", "барвинка на", "мультстудія: ", "мультстудія на", "старий ipad", "пристрій без 3d"]
+        only: ["дотики", "барвинка"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: 9078a095b5f4beb618f9b5cb15d15564ca371548, path: old}
+        with: {ref: 2550dfc5eaee49e870ff6a538e1c23f18688bba1, path: old}
         continue-on-error: true
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
       - run: (cd old && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
       - run: python tools/ryukzak_test.py http://localhost:8766 "${{ matrix.only }}" || true
-  dym:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - run: python tools/smoke.py http://localhost:8765

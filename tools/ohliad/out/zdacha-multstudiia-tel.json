@@ -1,7 +1,0 @@
-{
- "log": [
-  "\u041e\u0426\u0406\u041d\u041a\u0410 null \u041d\u0410\u0414\u0406\u0421\u041b\u0410\u0422\u0418 null \u041f\u0415\u0420\u0415\u0412\u0406\u0420\u041a\u0410 null \u0428\u0410\u041f\u041a\u0410 {\"top\": 0, \"bottom\": 47, \"w\": 390, \"h\": 47, \"vh\": 844} scrollY 0 \u0448\u0438\u0440\u0438\u043d\u0430 0",
-  "\u0417\u0411\u0406\u0419 \u0421\u0426\u0415\u041d\u0410\u0420\u0406\u042e: Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#kName\")\n    - locator resolved to <input id=\"kName\" autocomplete=\"name\" placeholder=\"\u041f\u0440\u0456\u0437\u0432\u0438\u0449\u0435 \u0442\u0430 \u0456\u043c'\u044f\"/>\n    - fill(\"\u0422\u0435\u0441\u0442 \u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430\")\n  - attempting fill action\n    2 \u00d7 waiting for element to be visible, enabled and editable\n  "
- ],
- "errs": []
-}

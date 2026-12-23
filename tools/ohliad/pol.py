@@ -38,6 +38,7 @@ def zdacha(env):
     def f(x):
         x.pg.context.route(re.compile(r"docs\.google\.com|firebase|googleapis"), lambda r: r.abort())
         x.go(f"/seredovyshcha/{env}/", 1500); k = x.ev("KIT.set")
+        if env == "multstudiia" and x.t: x.ev("[...document.querySelectorAll('button')].filter(b=>/Завдання/.test(b.textContent)&&b.offsetParent)[0].click()"); x.pg.wait_for_timeout(500); x.shot("zavdannia")
         x.ev("(()=>{KIT.touch();try{SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true)}catch(e){}KIT.refresh()})()"); x.pg.wait_for_timeout(300)
         x.ev("document.querySelector(document.querySelector('#kDone.on')?'#kDone button':'#kSubmit').click()"); x.pg.wait_for_timeout(3800); x.shot("zdano")
         x.say("ОЦІНКА", x.rc("#kGrade"), "НАДІСЛАТИ", x.rc("#kSend"), "ПЕРЕВІРКА", x.rc("#ihProof") if x.pg.locator("#ihProof").count() else None, "ШАПКА", x.rc(".k-top"), "scrollY", x.ev("scrollY"), "ширина", x.ev("document.documentElement.scrollWidth-innerWidth"))
@@ -89,9 +90,9 @@ def _(x):
         x.pg.locator(f"#plan [data-id={d}] .bg").scroll_into_view_if_needed(); x.tap(f"#plan [data-id={d}] .bg", w=350, force=True); x.say(d, x.rc("#insp"), x.rc(f"#plan [data-id={d}] .bg")); x.shot(d)
         if d == "router": x.tap("#insp [data-a]", 0, 400); x.shot("wan")
         x.ev("sel=null;draw()")
-    x.tap("#bSw", w=500); x.say("комутатор", x.rc("#insp")); x.shot("komutator")
+    x.tap("#bSw", w=900); x.say("комутатор", x.rc("#insp")); x.shot("komutator")
     b = x.pg.locator("#plan [data-id=sw] .bg").bounding_box(); cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
-    x.pg.mouse.move(cx, cy); x.pg.mouse.down(); x.pg.mouse.move(cx + 40, cy + 40, steps=4); x.say("картка під час перетягування схована:", x.ev("document.querySelector('#insp').hidden")); x.pg.mouse.up(); x.pg.wait_for_timeout(300); x.shot("peretiahnuto")
+    x.say("вузол", x.rc("#plan [data-id=sw] .bg")); x.pg.mouse.move(cx, cy); x.pg.mouse.down(); x.pg.mouse.move(cx + 40, cy + 40, steps=4); x.say("картка під час перетягування схована:", x.ev("document.querySelector('#insp').hidden")); x.pg.mouse.up(); x.pg.wait_for_timeout(300); x.shot("peretiahnuto")
     x.go("/seredovyshcha/merezha/?set=nas"); x.tap("#plan [data-id=nas] .bg", w=400, force=True); x.say("nas", x.rc("#insp")); x.shot("nas")
 @both("6-sort", *A3)
 def _(x):

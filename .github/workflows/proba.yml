@@ -5,36 +5,19 @@ on:
 permissions:
   contents: read
 jobs:
-  nove:
+  ihry:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        only: ["дотики", "барвинка"]
+        ref: ["d63c927d0fc899aef82337ed65e6009e243da72b", "2e838bd6dfb94c5bca10ffd9ade13582b9f453ec"]
+        only: ["супер-удар, повтор", "на старті «місії»"]
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ matrix.ref }}"}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && mkdir -p /tmp/shots
-      - run: SHOTS=/tmp/shots python tools/ryukzak_test.py http://localhost:8765 "${{ matrix.only }}"
-      - if: always()
-        run: for f in /tmp/shots/*.jpg; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; true
-  stare:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        only: ["дотики", "барвинка"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 2550dfc5eaee49e870ff6a538e1c23f18688bba1, path: old}
-        continue-on-error: true
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-      - run: (cd old && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
-      - run: python tools/ryukzak_test.py http://localhost:8766 "${{ matrix.only }}" || true
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: for i in 1 2 3; do python -u tools/ryukzak_test.py http://localhost:8765 "${{ matrix.only }}" || true; done

@@ -3,7 +3,7 @@ import sys,os,json,time,subprocess,glob,shutil
 from playwright.sync_api import sync_playwright as P
 B="http://localhost:8765";O="/tmp/shots";W,H=1024,576
 Q="/a/PQn3pcmqXVtVegiS7e1DX6/s5-1.html?g="
-HIDE="""()=>{const r=/Прочитати|Надіслати|На головну/;const go=()=>{document.documentElement.classList.remove('ub-w');document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.position==='fixed'||s.position==='sticky'){const b=e.getBoundingClientRect();if(e.matches('header.un,.ux,#unFs,#unPj,#unSh,#uBar,#uDock,#uHome,#uFs,#uPj')||r.test(e.innerText||'')&&b.width<260||b.width&&b.width<60&&b.left<40)e.style.setProperty('visibility','hidden','important')}});const u=document.querySelector('#uBar,header.un');if(u)u.style.setProperty('display','none','important');document.body.style.setProperty('border-top','0','important')};go();setInterval(go,250)}"""
+HIDE="""()=>{const r=/Прочитати|Надіслати|На головну/;const go=()=>{document.documentElement.classList.remove('ub-w');document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.position==='fixed'||s.position==='sticky'){const b=e.getBoundingClientRect();if(e.matches('header.un,.ux,#unFs,#unPj,#unSh,#uBar,#uDock,#uHome,#uFs,#uPj')||r.test(e.innerText||'')&&b.width<260||b.width&&b.width<60&&b.left<40)e.style.setProperty('visibility','hidden','important')}});const u=document.querySelector('#uBar,header.un');if(u)u.style.setProperty('display','none','important');document.body.style.setProperty('border-top','0','important')};go();setInterval(go,60)}"""
 def cl(g,s,t=0,**k): g.locator(s).nth(t).click(timeout=4000,**k)
 def tx(g,t): g.get_by_text(t,exact=False).locator("visible=true").first.click(timeout=4000)
 def w(g,ms): g.wait_for_timeout(ms)
@@ -13,18 +13,17 @@ def start(g,md):
   g.evaluate("()=>{const L=BANK.filter(q=>q.o.length===4&&q.q.length<60&&q.o.every(o=>o.length<26));if(L.length>5)BANK.splice(0,BANK.length,...L)}")
   g.evaluate("()=>{S.time=0;S.snd=false}");cl(g,"#go");w(g,500)
 def block(g):
-  start(g,0);g.evaluate("()=>{}")
-  for i in range(3):
-    right(g);w(g,1150)
-    k=[0,0,24,40][i];g.evaluate("k=>{}",k)
+  start(g,0)
+  for i in range(13):
+    right(g);w(g,1000)
     c=g.locator(".bteam.on .cell")
-    for t in (k,k+2,k+16,k+5,33,48,12):
-      try:
-        c.nth(t).hover(timeout=500);w(g,250);
-        if g.locator(".cell.no").count():continue
-        c.nth(t).click(timeout=500);break
-      except Exception:break
-    w(g,650)
+    for t in range(64):
+      if not g.locator("#tray .piece").count():break
+      c.nth(t).hover(timeout=800)
+      if g.locator(".cell.no").count() or not g.locator(".cell.pv").count():continue
+      w(g,260);c.nth(t).click(timeout=800);break
+    w(g,800)
+    if g.locator("#qm").is_hidden():w(g,500)
 def blockfull(g):
   block(g)
 def run(g):
@@ -60,19 +59,14 @@ def bytva(g):
     g.evaluate("()=>{const b=document.querySelector('#nx');b&&b.click()}");w(g,700)
 def ostriv(n):
   def f(g):
-    w(g,300)
-    for i in (1,2,n):
-      g.locator(".il").nth(i).click(timeout=3000,force=True);w(g,1000)
-    g.evaluate("()=>{const b=[...document.querySelectorAll('a,button')].find(e=>e.offsetParent&&/^(Вирушити|Увійти|Відкрити)/.test(e.innerText.trim()));b&&b.click()}")
-    w(g,2000);g.evaluate(HIDE)
-    g.evaluate("()=>{const b=[...document.querySelectorAll('main button')].filter(e=>e.offsetParent);const x=b.find(e=>/Почати|Поїхали|Вперед|Грати|Старт|Рушай/.test(e.innerText))||b[0];console.log(b.map(e=>e.innerText).join('|'));x&&x.click()}");w(g,1300)
-    print(g.evaluate("()=>[...document.querySelectorAll('main button,main [onclick],main .node')].filter(e=>e.offsetParent).map(e=>e.className+':'+e.innerText.slice(0,20)).slice(0,12)"))
-    g.evaluate("()=>{const b=[...document.querySelectorAll('#map button,#map .node,#map [role=button]')].filter(e=>e.offsetParent);b[0]&&b[0].click()}");w(g,3000)
+    w(g,900);g.locator(".il").nth(n).click(timeout=3000,force=True);w(g,2300);g.evaluate(HIDE);w(g,600)
+    g.evaluate("()=>{const b=[...document.querySelectorAll('main button')].filter(e=>e.offsetParent).find(e=>/Вирушаймо|Почати|Поїхали/.test(e.innerText));b&&b.click()}");w(g,1200)
+    g.evaluate("()=>{const b=[...document.querySelectorAll('#map button,#map .node,#map [role=button],#map a')].filter(e=>e.offsetParent);console.log(b.length);b[0]&&b[0].click()}");w(g,4500)
   return f
 def lystivka(g):
   g.evaluate("()=>[...document.querySelectorAll('canvas')].filter(e=>e.offsetParent&&e.width>50&&getComputedStyle(e).position!=='fixed')[0].scrollIntoView({block:'start'})");g.mouse.wheel(0,-20);w(g,400)
   p=g.evaluate("()=>[...document.querySelectorAll('canvas')].filter(e=>e.offsetParent&&e.width>50&&getComputedStyle(e).position!=='fixed').map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]})")
-  print(p);a,b=p[0],p[1];x,y=b[0]+b[2]/2,b[1]+b[3]/2
+  print(p);a,b=p[0],p[2];x,y=b[0]+b[2]/2,b[1]+b[3]/2
   g.mouse.move(x,y);g.mouse.down();w(g,300);g.mouse.move(x-(b[0]-a[0])+40,y-(b[1]-a[1])+20,steps=45);g.mouse.move(x-(b[0]-a[0]),y-(b[1]-a[1]),steps=30);w(g,300);g.mouse.up();w(g,3000)
 def poshta(g):
   g.evaluate("()=>{const e=[...document.querySelectorAll('h2,h3')].find(x=>/Лист 1/.test(x.innerText));e&&e.scrollIntoView()}")
@@ -133,7 +127,7 @@ def zhyvo(g):
   for i in range(3):
     g.evaluate("()=>{const b=[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&!e.disabled);const x=b.find(e=>/Почати|Старт|Далі|Наступ|Показати|Завершити питання/.test(e.innerText));x&&x.click()}");w(g,2600)
 COL={'lystivka','poshta-mykolaia','navchy-bita','bit-didzhei','kozak-ostriv','kvest-internet','kvest-chat','kvest-muzei','kvest-maisternia','enihma','shyfr','kozak-zadachi','ostrovy-chysel'}
-A={"karta":("/a/N8nWk6s9qJxtMWec8NqHsV/",ostriv(16)),"tymko":("/a/Uwp87XtSAtqkAf14gCRYmR/",ostriv(5)),"sortyk":("/a/6Y1an4szqVVtwZXv39sRtr/",ostriv(5)),
+A={"karta":("/a/N8nWk6s9qJxtMWec8NqHsV/",ostriv(16)),"tymko":("/a/Uwp87XtSAtqkAf14gCRYmR/",ostriv(3)),"sortyk":("/a/6Y1an4szqVVtwZXv39sRtr/",ostriv(8)),
 "lystivka":("/a/9NgiAzZ4swZ3D9u8UfdPd8/#k2",lystivka),"poshta-mykolaia":("/a/JrnfPGAdu7wi8U8LnkxRiJ/#k2",poshta),"blok-blast":(Q+"block",block),"kiber-raner":(Q+"run",run),"ludo":(Q+"ludo",ludo),"chorna-dira":(Q+"hole",hole),
 "basketbol":("/a/Ko62pQS9TpifYfRbfursyX/",basket),"infobytva":("/a/QpQ8oRcCfzF9yRqG3iGbZS/",bytva),"tymko-hra":("/a/CDxe2XfpBqWWN78VnFjgW3/",bytva),"sortyk-hra":("/a/EKnu9rSxpzMvysYqMCFCtN/",bytva),
 "zhyva-hra":("/a/VjDGv7q5jjGhtFeWzPK32D/",zhyvo),"arena":("/a/GeqvcYxEHq62ZjZBHxosig/",arena),"navchy-bita":("/a/2iHKDvrRvPSquDAi9LJJPT/#k5",bit),"bit-didzhei":("/a/KGcjg64Hz91E476JsKeSFL/#k5",dj),"kozak-ostriv":("/a/XZ9PqyJQsi5kBzFTCrG62n/",kozak),

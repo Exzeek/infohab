@@ -921,7 +921,7 @@ def _(t):
     fm_day(pg); pg.wait_for_selector('#ov:not([hidden]) button[data-a="photo"]', timeout=8000)
     t.check("Автополив" in pg.locator("#ov h2").inner_text(), "автополив не відкрився після 2 врожаїв")
     t.check("water" in pg.evaluate("()=>window.__ferma.autoOn"), "автополив не ввімкнувся")
-    pg.click('#ov button[data-a="photo"]'); pg.wait_for_function("()=>window.__ferma.FXF.photo>=1", timeout=20000)
+    pg.click('#ov button[data-a="photo"]'); pg.wait_for_function("()=>window.__ferma.FXF.photo>=1", timeout=75000)  # без відеокарти обліт іде повільніше
     t.check(pg.evaluate("()=>window.__ferma.FXF.fly") >= 1, "камера не облетіла ферму")
     pg.wait_for_timeout(600)
     n = pg.evaluate("()=>SKR.list().then(a=>a.filter(r=>r.from==='ferma').length)")

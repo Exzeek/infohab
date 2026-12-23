@@ -89,7 +89,7 @@ canvas.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,yaw,pit
 canvas.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.m=true; if(drag.m){ yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-dx*.006)); pitch=Math.max(.05,Math.min(.9,drag.pitch+dy*.004)); } });
 canvas.addEventListener("pointerup",e=>{ const d=drag; drag=null; if(d&&!d.m){ const r=canvas.getBoundingClientRect(); ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr,camera); const hit=ray.intersectObjects(trays.map(t=>t.box)); if(hit.length){ const i=trays.findIndex(t=>t.box===hit[0].object); selTray=i; tab="pult"; render(); } } });
 canvas.addEventListener("wheel",e=>{ dist=Math.min(9,Math.max(3,dist*(1+Math.sign(e.deltaY)*.08))); e.preventDefault(); },{passive:false});
-function resize(){ const r=$("#stage").getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(1,r.height); camera.updateProjectionMatrix(); dist=camera.aspect<1.1?6.6:5.6; }
+function resize(){ const r=$("#stage").getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(1,r.height); camera.updateProjectionMatrix(); const ph=r.width<640; tgt.y=ph?1.55:1.25; dist=camera.aspect<1.1?7:ph?5.3:6.5; if(typeof tags!=="undefined"){ const k=ph?2.4:1.3; tags.forEach(G=>G.sp.scale.set(.34*k,.136*k,1)); } }
 addEventListener("resize",resize);
 
 // оновлення рослин

@@ -947,6 +947,82 @@ def _(t):
     t.shot(pg, "ferma-finish-tel")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
+KOS_ROUTE = """()=>{ const M=__kos.M, [r0,c0,d0]=__kos.pos, D=[[-1,0],[0,1],[1,0],[0,-1]];
+ const left=M.crystals.filter((q,i)=>true); let r=r0,c=c0,d=d0; const cmds=[]; const got=new Set();
+ const visible=()=>M.crystals.map((q,i)=>i).filter(i=>!got.has(i));
+ for(let k=0;k<6;k++){ const tg=visible(); if(!tg.length) break; // BFS
+  const key=(a,b)=>a+","+b, prev={}, q=[[r,c]]; prev[key(r,c)]=null; let hit=null;
+  while(q.length){ const [a,b]=q.shift(); const i=tg.find(j=>M.crystals[j][0]===a&&M.crystals[j][1]===b); if(i!=null&&(a!==r||b!==c)){hit=[a,b,i];break;}
+   for(const [x,y] of D){ const A=a+x,B=b+y; if(A<0||B<0||A>=M.H||B>=M.W||M.g[A][B]==="#"||key(A,B) in prev) continue; prev[key(A,B)]=[a,b]; q.push([A,B]); } }
+  if(!hit) break; const path=[]; let cur=[hit[0],hit[1]]; while(cur){ path.unshift(cur); cur=prev[key(cur[0],cur[1])]; }
+  for(let j=1;j<path.length;j++){ const dr=path[j][0]-path[j-1][0], dc=path[j][1]-path[j-1][1]; const nd=D.findIndex(v=>v[0]===dr&&v[1]===dc);
+   const t=(nd-d+4)%4; if(t===1) cmds.push("R"); else if(t===3) cmds.push("L"); else if(t===2) cmds.push("R","R"); d=nd; cmds.push("F"); }
+  r=hit[0]; c=hit[1]; got.add(hit[2]); M.crystals.forEach((q,i)=>{ if(q[0]===r&&q[1]===c) got.add(i); }); }
+ return cmds; }"""
+
+def kos_open(t, k=4):
+    pg = t.page(f"/kosmos/?k={k}"); pg.wait_for_function("()=>window.__kos", timeout=20000); pg.wait_for_selector('#ov:not([hidden]) button[data-a="free"]', timeout=8000)
+    return pg
+
+@scenario("Космодиспетчер: на старті «Місії» чи «Вільно», камера їде за ровером, у фіналі злітає ракета, три результати й «Спробуй ще»")
+def _(t):
+    pg = kos_open(t, 3)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_timeout(300)
+    t.check(not pg.evaluate("()=>__kos.free") and "Рівень 1" in pg.locator("#tkind").text_content(), "місія не почалась")
+    pg.evaluate("()=>{__kos.load(0);__kos.solve();}"); pg.click("#go")
+    pg.wait_for_function("()=>__kos.folK>.5", timeout=8000)
+    pg.wait_for_function("()=>__kos.dust>0", timeout=8000, polling=50)
+    pg.wait_for_function("()=>__kos.rocketY>3", timeout=40000, polling=50)
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=40000)
+    t.check(pg.locator("#ov .sc3 > div").count() == 3, "у фіналі немає трьох результатів")
+    txt = pg.locator("#ov .sc3").inner_text()
+    t.check("найкоротша" in txt and "ровера" in txt and "час" in txt, "результати не підписані: " + txt[:80])
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text(), "немає «Спробуй ще»")
+    t.shot(pg, "kosmos-finish")
+    pg.click('#ov button[data-a="again"]'); pg.wait_for_timeout(500)
+    t.check(abs(pg.evaluate("()=>__kos.rocketY")) < .01, "ракета не повернулась на місце")
+    pg.click("#go"); pg.evaluate("()=>__kos.fast()"); pg.wait_for_selector('#ov:not([hidden]) .sc3', timeout=40000)
+    t.check("рекорд" in pg.locator("#ov .sc3").inner_text(), "другий раз не показано рекорд")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Космодиспетчер вільно: відкрита планета без рівнів і заліку, ровер їде далі з того самого місця")
+def _(t):
+    pg = kos_open(t, 4)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_timeout(600)
+    t.check(pg.evaluate("()=>__kos.free") and "Вільно" in pg.locator("#tkind").text_content() and pg.evaluate("()=>__kos.gemsLeft") == 4, "вільний режим не почався")
+    cmds = pg.evaluate(KOS_ROUTE); half = cmds[:max(1, len(cmds)//2)]
+    pg.evaluate("(x)=>__kos.prog(x)", " ".join(half)); pg.evaluate("()=>__kos.fast()"); pg.click("#go")
+    pg.wait_for_function("()=>!__kos.running", timeout=40000); pg.wait_for_timeout(200)
+    p1 = pg.evaluate("()=>__kos.pos"); left = pg.evaluate("()=>__kos.gemsLeft")
+    t.check(pg.locator("#ov").is_hidden() and left < 4, "після першої програми немає кристалів або вискочило вікно")
+    pg.click("#stop"); pg.wait_for_timeout(200)
+    t.check(pg.evaluate("()=>__kos.pos") == p1 and pg.evaluate("()=>__kos.gemsLeft") == left, "⏹ скинув ровер і кристали сектора")
+    pg.evaluate("(x)=>__kos.prog(x)", " ".join(pg.evaluate(KOS_ROUTE))); pg.click("#go")
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="next"]', timeout=40000)
+    t.check("досліджено" in pg.locator("#ov h2").inner_text() and pg.locator("#ov .sc3 > div").count() == 3, "сектор не завершився з трьома результатами")
+    t.check(pg.evaluate("()=>__kos.FR.gems") >= 4, "кристали не порахувались")
+    pg.click('#ov button[data-a="next"]'); pg.wait_for_timeout(500)
+    t.check(pg.evaluate("()=>__kos.free") and pg.evaluate("()=>__kos.gemsLeft") == 4 and "сектор 2" in pg.locator("#tkind").text_content(), "новий сектор не відкрився")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    pg.click("#lvb"); pg.wait_for_selector('#ov:not([hidden]) button[data-l="0"]'); pg.click('#ov button[data-l="0"]'); pg.wait_for_timeout(300)
+    t.check(not pg.evaluate("()=>__kos.free"), "з мапи рівнів не вийшло повернутись до місій")
+    t.shot(pg, "kosmos-vilno")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Космодиспетчер на телефоні: вибір режиму й три результати вміщаються", w=390, h=844, touch=True)
+def _(t):
+    pg = kos_open(t, 3)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="mis"]'); pg.evaluate("()=>{__kos.load(0);__kos.solve();__kos.fast()}"); pg.click("#go")
+    pg.wait_for_selector('#ov:not([hidden]) .sc3', timeout=40000)
+    for i in range(3):
+        bb = pg.locator("#ov .sc3 > div").nth(i).bounding_box(); t.check(bb and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390, f"результат {i+1} не вміщається")
+    bb = pg.locator('#ov button[data-a="again"]').bounding_box(); t.check(bb and bb["y"] + bb["height"] <= 844, "«Спробуй ще» за краєм екрана")
+    t.shot(pg, "kosmos-finish-tel")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 def main():
     bad = 0
     with sync_playwright() as p:

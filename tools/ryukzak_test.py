@@ -1168,6 +1168,37 @@ def _(t):
     pg.goto(BASE + "/skrynia/?k=3#ostrovy", wait_until="load"); pg.wait_for_timeout(1200); w = pg.evaluate(wide); t.check(not w and pg.locator("#osP .ost-st.on").count() == 1, f"полиця не вміщається: {w}")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
+OST_LAY = """()=>{const B=e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width}},hit=(a,b)=>a.w&&b.w&&a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1,bad=[];
+ const u=B(document.querySelector('section.uis')),name=e=>e.id||e.className||e.tagName;
+ for(const e of document.querySelectorAll('header,.arch,#card'))if(hit(u,B(e))){bad.push('панель під «'+name(e)+'»');break}
+ const s=document.getElementById('uSpeak');if(s)for(const e of document.querySelectorAll('#card .t,#card .go'))if(hit(B(s),B(e)))bad.push('«Прочитати» на «'+e.textContent.trim().slice(0,30)+'»');return bad}"""
+
+@scenario("Карти 2–4 класів: панель «Про цей матеріал» не лежить під островами, «Прочитати» не закриває тему")
+def _(t):
+    for k, u in OSTR.items():
+        for w, h in ((1440, 813), (1366, 768), (1920, 1080), (1024, 768)):
+            pg = t.ctx.new_page(); pg.set_viewport_size({"width": w, "height": h})
+            # повільний інтернет: сторінка вже видна, а повне завантаження ще не настало
+            pg.route("**/site/app.js*", lambda r: r.abort())
+            pg.goto(BASE + u, wait_until="domcontentloaded"); pg.wait_for_selector(".il")
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас {w}×{h}, до повного завантаження: {bad}"); pg.close()
+        pg = t.page(u); pg.set_viewport_size({"width": 1366, "height": 768}); pg.wait_for_selector("#uSpeak", state="attached"); pg.wait_for_timeout(700)
+        for w, h in ((1366, 768), (1440, 813), (1920, 1080), (1024, 768)):
+            pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(350)
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас {w}×{h}, після зміни вікна: {bad}")
+        pg.mouse.move(700, 400); pg.mouse.wheel(0, 900); pg.wait_for_timeout(500)
+        t.check(pg.locator("section.uis summary").is_visible() and pg.evaluate("()=>document.querySelector('section.uis summary').getBoundingClientRect().bottom<=innerHeight"), f"{k} клас: до панелі не можна прокрутити")
+        pg.close()
+
+@scenario("Карти 2–4 класів на телефоні: панель нижче карти, «Прочитати» не закриває тему", w=390, h=844, touch=True)
+def _(t):
+    for k, u in OSTR.items():
+        pg = t.page(u); pg.wait_for_selector("#uSpeak", state="attached"); pg.wait_for_timeout(700)
+        for y in ("0", "document.querySelector('#card').getBoundingClientRect().bottom+scrollY-innerHeight+6"):
+            pg.evaluate("()=>scrollTo(0," + y + ")"); pg.wait_for_timeout(250)
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас, прокрутка {y[:12]}: {bad}")
+        pg.close()
+
 def main():
     bad = 0
     with sync_playwright() as p:

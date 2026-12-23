@@ -143,3 +143,11 @@ html.k-embed.k-full .k-side:not(.min){max-height:none}
 .k-oth{display:block;margin:14px auto 0;min-height:44px;border:0;background:none;color:var(--ink);font:700 16px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* ПК: список наборів уже є за кнопкою «Усі набори», тож випадний список не дублюємо — шапка в один рядок */
 @media (min-width:901px){.k-top label.sub:has(~.k-allsets){display:none}}
+/* Результат після здачі: оцінка, зірки й «Надіслати вчителю» — угорі панелі, список завдань під ними; уся панель гортається */
+.k-side.res{overflow-y:auto;overscroll-behavior:contain}
+.k-side.res>*{flex:none}
+.k-side.res .k-tasks{overflow:visible}
+.k-side.res .k-res{order:-1;border-top:0;border-bottom:1px solid var(--line)}
+.k-side.res .k-act{position:static;box-shadow:none}
+.k-side.res .k-res .k-xp{font-size:16px}
+@media (max-width:860px){.k-side.res>h2{order:-2}}

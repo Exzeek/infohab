@@ -86,6 +86,7 @@ var CSS=".ihp{--p-bg:var(--surface,#fff);--p-ink:var(--ink,#18202f);--p-mut:var(
  ".ihp details{margin-top:6px}.ihp summary{cursor:pointer;font-weight:800;color:var(--p-ink)}.ihp li{margin:3px 0}.ihp ul{margin:6px 0;padding-left:20px}.ihp a{color:inherit;font-weight:800}"+
  ".ihp.top{margin:10px auto;max-width:980px;border-left-color:#1c7ed6}.ihp.ihp{padding:12px 16px!important;box-sizing:border-box}"+
  "#ihpT{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100002;background:#c92a2a;color:#fff;border-radius:16px;padding:12px 18px;font:800 17px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center}"+
+ ".k-res>.ihp.ihp{padding:8px 12px!important;margin:4px 0 0;font-size:14px;border-width:1px 1px 1px 4px;border-radius:12px}.k-res>.ihp summary{font-weight:700;font-size:14px}.k-res>.ihp h4{font-size:15px;margin-top:8px}.k-res>.ihp .m{font-size:14px}"+
  "@media (max-width:640px){.ihp.ihp{padding:10px 12px 10px 14px!important;font-size:15px}.ihp .g{font-size:22px}.ihp .c{font-size:18px}}";
 function css(){if(document.getElementById("ihpCss"))return;var s=document.createElement("style");s.id="ihpCss";s.textContent=CSS;document.head.appendChild(s)}
 function times(n){var m=n%10,h=n%100;return n+(m===1&&h!==11?" раз":m>=2&&m<=4&&(h<12||h>14)?" рази":" разів")}
@@ -109,20 +110,25 @@ function cardHtml(){var c=CUR&&CUR.rec,o=others(),h="";
   else h+='<h4>📌 Збережений результат у цьому уроці</h4>';
   if(o.bad)h+='<div class="w bad">⚠ '+o.bad+' збережен'+(o.bad===1?"ий запис змінено":"і записи змінено")+' вручну — '+(o.bad===1?"він недійсний":"вони недійсні")+'.</div>';
   if(o.ok.length)h+='<details><summary>Інші спроби ('+o.ok.length+')</summary><ul>'+o.ok.map(function(r){return"<li>Спроба "+esc(r.at)+": "+recLine(r)+(r.dom||r.out?" · ⚠ змінювали вручну":"")+"</li>"}).join("")+"</ul></details>";
-  return h+hint()}
+  h+=hint();
+  /* середовища: учневі — оцінка й «Надіслати», перевірка для вчителя згорнута в один рядок; якщо щось змінювали вручну — розгорнута */
+  if(c&&document.getElementById("kGrade"))return'<details'+(c.out||c.dom||o.bad?' open=""':"")+'><summary>🛡 Для вчителя: '+c.g+' з 12'+(c.c?' · код перевірки <b>'+esc(c.c)+'</b>':"")+'</summary>'+h+'</details>';
+  return h}
 function anchor(){var a=document.getElementById("sendbox");if(a)return a;var k=document.getElementById("kGrade");if(k){var c=k.closest("section,.card,.k-res,div");if(c)return c}
   var l=document.querySelector('a[href*="entry.1997531456"],#jSend');if(l){var p=l.closest(".card,section,.box,div");if(p)return p}return null}
 function top(){return document.querySelector("#app .wrap > header, #app header, main > header, header.top")}
 var SRC={},OBS={};
+/* розгорнутий чи згорнутий <details> — не зміна вмісту */
+function same(el){var f=function(s){return String(s||"").replace(/<details open="">/g,"<details>")};return f(el.innerHTML)===f(el.__ihp)}
 function put(id,html,where,cls){var el=document.getElementById(id);
   if(!html){if(el)el.remove();return}
   if(!el){el=document.createElement("section");el.id=id;el.className="ihp"+(cls?" "+cls:"");el.setAttribute("aria-live","polite");
-    try{OBS[id]=new MutationObserver(function(){if(el.innerHTML!==el.__ihp){el.innerHTML=SRC[id];el.__ihp=el.innerHTML;OBS[id].takeRecords()}});OBS[id].observe(el,{childList:true,subtree:true,characterData:true,attributes:true})}catch(e){}}
+    try{OBS[id]=new MutationObserver(function(){if(!same(el)){el.innerHTML=SRC[id];el.__ihp=el.innerHTML;OBS[id].takeRecords()}});OBS[id].observe(el,{childList:true,subtree:true,characterData:true,attributes:true})}catch(e){}}
   if(where.place(el)===false)return;
-  if(SRC[id]!==html||el.innerHTML!==el.__ihp){SRC[id]=html;el.innerHTML=html;el.__ihp=el.innerHTML;if(OBS[id])OBS[id].takeRecords()}}
+  if(SRC[id]!==html||!same(el)){SRC[id]=html;el.innerHTML=html;el.__ihp=el.innerHTML;if(OBS[id])OBS[id].takeRecords()}}
 function paint(){if(!document.body)return;css();var html=cardHtml(),a=anchor();
   /* у зоні результату — повна картка */
-  put("ihProof",a&&CUR&&CUR.rec?html:"",{place:function(el){if(el.parentNode!==a.parentNode||el.nextSibling!==a)a.parentNode.insertBefore(el,a)}});
+  put("ihProof",a&&CUR&&CUR.rec?html:"",{place:function(el){var kr=document.getElementById("kRes");if(kr&&kr.contains(a)){if(kr.lastElementChild!==el)kr.appendChild(el);return}if(el.parentNode!==a.parentNode||el.nextSibling!==a)a.parentNode.insertBefore(el,a)}});
   /* після оновлення сторінки: якщо в цій спробі ще нічого не зроблено, а результат збережено — показуємо його вгорі */
   var c=CUR&&CUR.rec,o=(!c&&html)?html:"",t=top();
   put("ihProofTop",o,{place:function(el){if(t){if(el.previousSibling!==t)t.parentNode.insertBefore(el,t.nextSibling)}else if(!a){var m=document.querySelector("main")||document.body;if(el.parentNode!==m)m.insertBefore(el,m.firstChild)}else return false}},"top")}

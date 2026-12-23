@@ -73,6 +73,13 @@ function selectClick(k){const r=st(),a=r.arr,s=r.sorted;if(k<s)return;let m=s;fo
 function insertClick(k){const r=st(),a=r.arr,key=r.key;if(k>key)return;const v=a[key];let p=key;while(p>0&&a[p-1]>v)p--;
   if(k!==p)return wrong(k,k===key?`${v} не на місці — він менший за сусіда зліва.`:`Не туди: ${v} має стояти ${p===0?"першим":"після "+a[p-1]}.`);
   r.cmp+=key-p+(p>0?1:0);if(p!==key){a.splice(key,1);a.splice(p,0,v);r.sw+=key-p}msg(p===key?`${v} уже на місці ✓`:`Вставили ${v} ✓`,"ok");r.key++;if(r.key>=a.length)finish();KIT.touch();save()}
+/* «Нові числа» — той самий новий набір для всіх трьох алгоритмів, інакше таблиця порівнює різні дані.
+   Новий набір береться, коли на поточному закінчили всі три; якщо інший алгоритм уже впорядкував цей набір — повторюємо його. */
+const keyOf=r=>r&&Object.keys(DATA).find(k=>DATA[k].join()===r.orig.join())||"a";
+function again(){const mine=keyOf(S.runs[alg]),on=Object.keys(ALG).filter(k=>k!==alg&&S.runs[k]?.done&&keyOf(S.runs[k])===mine).length,next=mine==="b"?"c":"b";
+  let nov=S.nov;if(!nov)nov=Object.keys(ALG).filter(k=>k!==alg).map(k=>keyOf(S.runs[k])).find(k=>k!=="a")||null;
+  let to;if(nov&&nov!==mine)to=nov;else if(mine!=="a"&&on===1)to=mine;else to=next;
+  S.nov=to;S.runs[alg]=init(DATA[to]);msg(to===mine?"Ті самі числа ще раз: так порівняння буде чесним.":"");save()}
 function draw(){const r=st();$("#algs").innerHTML=Object.entries(ALG).map(([k,v])=>`<button data-a="${k}" class="${k===alg?"cur":""}">${v.n}${S.runs[k]?.done?'<span class="ok">✓</span>':""}</button>`).join("");
   $("#rule").innerHTML=ALG[alg].rule;const a=r.arr,mx=Math.max(...a);
   $("#bars").innerHTML=a.map((v,k)=>{let c="";if(r.done)c="done";else if(alg==="bubble"){if(k>=a.length-r.sorted)c="done";else if(k===r.j||k===r.j+1)c="cmp"}
@@ -81,7 +88,7 @@ function draw(){const r=st();$("#algs").innerHTML=Object.entries(ALG).map(([k,v]
   $("#act").innerHTML=r.done?`<button class="pri" id="again">↺ Нові числа</button>`:(alg==="bubble"?`<button class="pri" id="bSw">⇄ Обміняти</button><button id="bNx">→ Далі (не міняти)</button>`:`<span class="rule">${alg==="select"?"Клацни найменший серед невідсортованих":"Клацни місце для помаранчевого ключа "+a[r.key]}</span>`);
   $("#stat").innerHTML=`<span>порівнянь <b>${r.cmp}</b></span><span>обмінів/зсувів <b>${r.sw}</b></span><span>помилок <b>${r.err}</b></span>`;
   if($("#bSw")){$("#bSw").onclick=()=>bubbleAct(true);$("#bNx").onclick=()=>bubbleAct(false)}
-  if($("#again"))$("#again").onclick=()=>{S.runs[alg]=init(DATA[S.cur==="a"?"b":"c"]);S.cur=S.cur==="a"?"b":"a";msg("");save()};
+  if($("#again"))$("#again").onclick=again;
   extra()}
 function extra(){const e=$("#extra"),R=S.runs;
   if(S.set==="k9"||S.set==="k8c"||S.set==="k9c"){e.innerHTML=`<h3 style="margin:0 0 8px">Порівняй алгоритми</h3><table class="cmp"><tr><th></th>${Object.values(ALG).map(v=>`<th>${v.n}</th>`).join("")}</tr>

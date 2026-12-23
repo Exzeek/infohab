@@ -1,6 +1,7 @@
 /* 🏝️ Острови 2–4 класу (карта року й сторінки tNN):
    1) старт кліком: на карті року клік по острову одразу відкриває його; на вступі — клік по героєві, назві чи темах = «Вирушаймо»;
-   2) фінал: міні-бос з питань цього острова → нагорода-значок у колекцію (localStorage), а потім звичайний підсумок.
+   2) фінал: міні-бос з питань цього острова → зірки (localStorage), а потім звичайний підсумок;
+   3) наліпка, частина трофея й свій герой на карті — у site/ostrovy.js (рюкзак).
    Підключається одним рядком у кожну сторінку (tools/islands_plus.py). Нічого не надсилає. */
 (function(){
 "use strict";
@@ -34,25 +35,21 @@ function css(){if($("#islpCss"))return;var s=el("style");s.id="islpCss";s.textCo
 "#islpBoss .op button:active{transform:translateY(3px);box-shadow:0 2px 0 #c99700}#islpBoss .op button.ok{background:#51cf66;box-shadow:0 5px 0 #2b8a3e}#islpBoss .op button.no{background:#ff8787;box-shadow:0 5px 0 #c92a2a}"+
 "#islpBoss .msg{min-height:1.6em;font:700 clamp(1rem,2.6vh,1.3rem) Nunito,sans-serif;color:#ffe066}"+
 "#islpBoss .skip{position:absolute;top:.8rem;right:1rem;background:#ffffff22;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:.4rem .9rem;font:700 .95rem Nunito,sans-serif;cursor:pointer}"+
-"#islpRew{display:flex;align-items:center;gap:1rem;justify-content:center;flex-wrap:wrap;background:#fff9db;border:3px solid #fab005;border-radius:1.2rem;padding:.7rem 1.1rem;color:#5c3c00;font:800 1.05rem/1.3 Nunito,sans-serif;max-width:50rem}"+
-"#islpRew .bd{font-size:3rem;width:4.4rem;height:4.4rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#fff 35%,#ffd43b);box-shadow:0 0 0 4px #fab005,0 6px 16px #0003}"+
-(RM?"":"#islpRew .bd{animation:islpSpin 1.2s ease-out}@keyframes islpSpin{from{transform:scale(0) rotate(-200deg)}to{transform:none}}")+
-"#islpRew .col{display:flex;gap:.2rem;flex-wrap:wrap;max-width:24rem;font-size:1.1rem}#islpRew .col i{font-style:normal;opacity:.25}#islpRew .col i.on{opacity:1}";
+"@media (max-width:900px){#fin>div{flex-wrap:wrap;justify-content:center}#fin>div>.robot{width:6rem!important}#fin .bubble{max-width:100%!important;margin-left:0}}"+
+"@media (min-width:901px){#fin .robot{width:5.2rem!important}#fin.on{gap:.4rem}}";
 document.head.appendChild(s)}
 
 /* ---------- 1. карта року: клік по острову = відкрити ---------- */
 function yearMap(){
   if(typeof LESSONS==="undefined")return;
-  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".il");if(!b)return;
+  /* лише справжній клік учня: зміна розміру вікна (поворот телефона, «на весь екран») теж «клікає» острів кодом, і урок відкривався б сам */
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".il");if(!b||!e.isTrusted)return;
     var n=parseInt(b.textContent.replace(/\D+/g,""),10);var u=n&&LESSONS[n];if(!u)return;
-    setTimeout(function(){location.href=u},RM?0:180)},false);
+    var ms=window.OST?OST.enter(kk,n,b):0;setTimeout(function(){location.href=u},RM?0:Math.max(180,ms))},false);
   var kk=+((/(\d)\s*клас/.exec(document.title)||[])[1]||0),bb=badges(kk);
   [].forEach.call(document.querySelectorAll(".il"),function(b){var n=parseInt(b.textContent.replace(/\D+/g,""),10);var st=bb[kk+"-T"+(n<10?"0":"")+n];
     if(st){var m=el("span",null,"🏅");m.title="Міні-боса здолано: "+"⭐".repeat(st);m.style.cssText="position:absolute;top:-.4rem;left:-.4rem;font-size:1.1rem;pointer-events:none";if(getComputedStyle(b).position==="static")b.style.position="relative";b.appendChild(m)}});
-  /* колекція значків під заголовком */
-  var k=cls()||(/(\d)\s*клас/.exec(document.title)||[])[1];var b=badges(+k),n=Object.keys(b).length;
-  if(n){var h=document.querySelector("header")||document.body;var t=el("span",null,"🏅 "+n);t.title="Значки за перемоги над міні-босами";t.style.cssText="margin-left:.6rem;font:800 1rem Nunito,sans-serif;background:#fff9db;color:#5c3c00;border-radius:999px;padding:.2rem .7rem";
-    var ybp=document.getElementById("ybp");(ybp&&ybp.parentNode||h).appendChild(t)}
+  needOst().then(function(){return OST.map(kk)}).catch(function(){});
 }
 
 /* ---------- 2. вступ: клік по героєві / темах = «Вирушаймо» ---------- */
@@ -109,19 +106,15 @@ function boss(done){
   drawHP();say(B.say);$(".msg",w).textContent=B.say;setTimeout(ask,RM?0:1800);
 }
 
+/* підсумок: зірки за міні-боса лишаються тут, наліпку, XP і кнопки «далі» показує site/ostrovy.js */
 function reward(won,st){
   var G=window.G,k=cls(),f=document.getElementById("fin");if(!f||!G)return;css();
-  var id=G.id||location.pathname,icon=G.finIcon||(function(t){try{return(new RegExp("\\p{Extended_Pictographic}","u").exec(t)||[])[0]}catch(e){return""}})((G.finale&&G.finale.title)||"")||"⭐";
-  var stars=won?(st&&st.miss===0?3:st&&st.miss<=2?2:1):0,prev=badges(k)[id]||0;
-  var b=won?setBadge(k,id,Math.max(prev,stars)):badges(k),n=Object.keys(b).length;
-  var r=el("div");r.id="islpRew";
-  r.innerHTML=won?'<div class="bd" aria-hidden="true">'+icon+'</div><div>🏅 Новий значок у колекції!<br><span style="font-size:1.5rem">'+"⭐".repeat(stars)+'<span style="opacity:.25">'+"⭐".repeat(3-stars)+'</span></span><br><small style="font-weight:700">'+(stars===3?"Без жодної помилки — супер!":"Ще раз — і можна отримати 3 зірки!")+'</small></div><div><small style="font-weight:700">Колекція: '+n+' '+(n%10===1&&n%100!==11?"значок":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"значки":"значків"))+'</small><div class="col">'+Object.keys(b).slice(-12).map(function(){return '<i class="on">🏅</i>'}).join("")+'</div></div>'
-    :'<div class="bd" aria-hidden="true">🎯</div><div>Міні-боса пропущено.<br><small style="font-weight:700">Натисніть «↺ Ще раз», щоб здолати його й отримати значок!</small></div>';
-  var MS={"2-T27":"m2","2-T28":"m2","2-T29":"m2","2-T30":"m2","2-T33":"m2","3-T17":"m3","3-T18":"m3","3-T19":"m3","3-T25":"m3","4-T16":"m3","4-T17":"m3","4-T18":"m4","4-T19":"m3","4-T22":"m3","4-T28":"m3"}[G.id];
-  if(MS){var m=el("a",null,'<span style="font-size:2.2rem">🎬</span><span><b>Бонус: зніми мультик!</b><br><small style="font-weight:700">'+(MS==="m4"?"Анімація кадр за кадром":"Склади алгоритм для 3D-героїв")+' у МультСтудії — і збережи відео для батьків</small></span>');
-    m.href="/seredovyshcha/multstudiia/?set="+MS;m.style.cssText="display:flex;gap:.8rem;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7048e8,#e64980);border-radius:1.2rem;padding:.7rem 1.1rem;max-width:50rem;flex-basis:100%;margin:.6rem auto 0;box-shadow:0 6px 18px #7048e855;font:800 1.05rem/1.3 Nunito,sans-serif";r.appendChild(m);r.style.flexWrap="wrap"}
-  var h=f.querySelector("h1");if(h&&h.nextSibling)f.insertBefore(r,h.nextSibling);else f.prepend(r);
+  var id=G.id||location.pathname,n=+((/-T(\d+)$/.exec(id)||[])[1]||0),stars=won?(st&&st.miss===0?3:st&&st.miss<=2?2:1):0;
+  if(won)setBadge(k,id,Math.max(badges(k)[id]||0,stars));
+  if(n)needOst().then(function(){return OST.fin(f,k,n,won,stars)}).catch(function(){});
 }
+var ostP=null;
+function needOst(){return window.OST?Promise.resolve():ostP||(ostP=new Promise(function(res,rej){var s=document.createElement("script");s.src="/site/ostrovy.js";s.onload=res;s.onerror=function(){ostP=null;rej()};document.head.appendChild(s)}))}
 
 function hookFinale(){
   /* finale() живе в замиканні рушія, тому перехоплюємо клік по фінальній зупинці мапи */

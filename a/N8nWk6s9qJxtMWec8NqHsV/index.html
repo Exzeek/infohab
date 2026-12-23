@@ -76,6 +76,7 @@ main{position:absolute;top:3.2rem;left:0;right:0;bottom:0;padding:.6rem 1rem;dis
  .card .t{font-size:1rem;min-width:12rem}
 }
 </style>
+<style id="mapInfo">@media (min-width:901px) and (min-height:601px){html{overflow-y:auto;background:#4dabf7}body{overflow:visible}#bot{position:absolute}section.uis{position:absolute;left:0;right:0;top:calc(100vh + 16px);margin-top:0;margin-bottom:24px}}@media (max-width:900px),(max-height:600px){section.uis{margin-bottom:76px!important}}</style>
 </head>
 <body>
 <header><span class="emo" style="font-size:1.6rem">🤖</span><h1>2 клас · Карта року з Піксиком</h1><button id="mFs" type="button" title="Повний екран" aria-label="Повний екран" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})" style="background:#2b2100;color:#fff;border-radius:999px;padding:.3rem .7rem;font-weight:900">⛶</button><div id="yb" title="Скільки островів пройдено за рік"><span class="bi"><i id="ybi"></i></span><b id="ybp">0 / 34</b></div></header>
@@ -112,7 +113,7 @@ function pick(n,a,t,b){els.forEach(e=>e&&e.classList.remove('sel'));b.classList.
   const has=LESSONS[n];card.innerHTML=`<span class="emo" style="font-size:3rem">${b.querySelector('.emo').textContent}</span>
    <div class="t"><small>Острів ${n} · ${a.n}</small>${t}${done(n)?' ⭐':''}</div>
    <a class="go" ${has?`href="${LESSONS[n]}"`:'aria-disabled="true"'}>${has?(done(n)?'Пограти ще ▶':'Вирушити ▶'):'Скоро 🔒'}</a>`;
-  const r=b.getBoundingClientRect();bot.style.left=(r.right)+'px';bot.style.top=(r.top+r.height/2)+'px';}
+  const r=b.getBoundingClientRect();bot.style.left=(r.right)+'px';bot.style.top=(r.top+r.height/2+(getComputedStyle(bot).position==='absolute'?scrollY:0))+'px';}
 // старт: перший непройдений острів з уроком, інакше перший
 let start=1;for(let n=1;n<=34;n++){if(LESSONS[n]&&!done(n)){start=n;break;}}
 requestAnimationFrame(()=>{const b=els[start];let ai=0,acc=0;for(;ai<A.length;ai++){if(start<=acc+A[ai].t.length)break;acc+=A[ai].t.length;}pick(start,A[ai],A[ai].t[start-acc-1],b);});

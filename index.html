@@ -371,6 +371,29 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 .trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:12px 2px 0}.trust .perks,.trust .hstat{margin:0}
 </style>
 
+<style id="holTel">/* головна на телефоні (23.12.2026): класи одразу під входами, картки однієї висоти, стрічка «Продовжити», пошук на всю ширину. На ширших екранах нічого з цього не діє */
+.ovm,.nvx{display:none}
+@media (max-width:640px){
+.kls{padding:0;margin:4px 0 -14px;border:0;background:none}.kls a{display:none}.kls b{font:700 22px/1.25 var(--f-display);margin:0}
+.ov{display:none}.ovm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+.ovp{--c:var(--cx);display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--surface);color:var(--ink);border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:18px;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 45%,var(--line));text-decoration:none}
+.ovp:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 45%,var(--line))}.ovp:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ovb{display:flex;align-items:center;justify-content:space-between;gap:6px;height:64px;padding:0 10px 0 12px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 24%,var(--surface)),color-mix(in srgb,var(--c) 9%,var(--surface)))}
+.ovn{flex:none;font:700 13px/1.1 var(--f-body);color:var(--ink)}.ovn b{display:block;font:800 26px/1.05 var(--f-display);color:var(--c-text)}.ovn b.d{font-size:20px;line-height:1.25}
+.ovb .art{flex:0 1 84px;width:84px;min-width:0;max-height:54px}
+.ovs{flex:1;padding:8px 10px 0;font:800 clamp(13.5px,3.75vw,15px)/1.3 var(--f-body);overflow-wrap:break-word}.ovs small{display:block;margin-top:2px;font:700 13.5px/1.3 var(--f-body);color:var(--muted)}
+.ovg{margin:8px 10px 10px;padding:8px 4px;border-radius:12px;text-align:center;font:800 15px/1.2 var(--f-body);color:var(--c-text);background:color-mix(in srgb,var(--c) 13%,var(--surface))}
+#list:empty{min-height:1080px}
+.span{margin:0;padding:12px 0}.span h2{padding:0 14px}.span ul{flex-wrap:nowrap;overflow-x:auto;padding:0 14px 2px;scroll-padding:0 14px;scroll-snap-type:x proximity;scrollbar-width:none}.span ul::-webkit-scrollbar{display:none}
+.span li{flex:0 0 auto;display:flex;scroll-snap-align:start}.span a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;box-sizing:border-box;max-width:240px;min-height:44px;white-space:normal;padding:4px 12px;border:0;border-left:4px solid var(--accent);border-radius:10px;background:var(--bg);line-height:1.3;align-content:center}
+.search{gap:10px 12px}.search .mode button{padding:10px 16px}.search .count{flex:1 1 0;min-width:0;white-space:normal;text-align:right;line-height:1.25}.search input{order:1;flex:1 1 100%;min-height:50px;box-sizing:border-box}
+.show{margin:8px 0 0}.show .more{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr}.show .more .sb{text-align:center;padding:10px 2px;font-size:14.5px;white-space:nowrap}.show .more .sb:last-child{grid-column:1/-1}.dmore{width:100%;margin:0}.demo{margin-bottom:12px}
+.tdoor .newb{flex-wrap:wrap}.tdoor .newb p{flex:1 1 60%}
+.khto,.usoc{margin:8px 0 0!important}.tabs2{margin-top:0}
+.tpan{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.tp{flex-direction:row;align-items:center;gap:8px;min-height:56px;padding:8px 10px;box-sizing:border-box}.tp small{display:none}.tp span{font-size:20px}.tp b{font-size:14.5px;line-height:1.2;min-width:0}.tp:last-child:nth-child(odd){grid-column:1/-1}
+html[data-mode="s"] .howsec{display:none}
+.nvx{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.nov .nvx a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font:800 15px var(--f-body)}
+}</style>
 <!--og--><meta property="og:title" content="Інтерактивні уроки інформатики 2–11 клас — urokinfo.com.ua"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/"><meta property="og:description" content="Безкоштовні інтерактивні уроки, тренажери, ігри на великий екран і Пульт уроку з інформатики для 2–11 класів — за програмою НУШ і не тільки. Без реєстрації…"><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"urokinfo","url":"https://urokinfo.com.ua/","inLanguage":"uk","potentialAction":{"@type":"SearchAction","target":"https://urokinfo.com.ua/vse/?q={q}","query-input":"required name=q"}},{"@type":"EducationalOrganization","name":"urokinfo — інтерактивні уроки інформатики","url":"https://urokinfo.com.ua/","logo":"https://urokinfo.com.ua/site/icon-512.png"}]}</script><!--/og--></head><body>
 <div class="wrap">
   <header>
@@ -411,7 +434,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
       <p class="hstat" id="hstat"><a href="vse/?t=ex">📘 <b>196</b>уроків і вправ</a><a href="vse/?t=game">🎮 <b>213</b>ігор</a><a href="vse/?t=env">🧪 <b>94</b>середовищ і наборів</a><a href="vse/?t=proj">🛠️ <b>56</b>проєктів</a><a href="vse/?t=slides&amp;w=t">🖥️ <b>264</b>презентацій</a></p><p class="htot" id="htot">Разом 929 карток · 1028 матеріалів · 551 код. В одній картці буває кілька матеріалів, наприклад урок і презентація.</p></div>
   <section class="nov" id="nov" aria-roledescription="карусель" aria-labelledby="novH">
     <a class="nvv" id="nvV" href="/fririder/" tabindex="-1" aria-hidden="true"><video muted playsinline preload="none" poster="/media/demo/fririder.jpg"></video></a>
-    <div class="nvt"><p class="nvk"><span id="novH">✨ Новинки</span><span class="nvn" id="nvN">1 / 6</span></p><ul class="nvl" id="nvL"><li class="nvi" data-v="/media/demo/fririder.mp4" data-p="/media/demo/fririder.jpg" style="--c:#d6336c"><a href="/fririder/"><b>🚲 Фрірайдер NY: Ловець багів</b><span>Новорічний 3D-фрірайд для 4–9 класу: лови багів на 10 трасах, тестуй гру й будуй свої траси.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/roboarena.mp4" data-p="/media/demo/roboarena.jpg" style="--c:#e8590c" hidden><a href="/seredovyshcha/roboarena/"><b>⚔️ РобоАрена 3D</b><span>Навчи робота правилам «ЯКЩО — ТО», а в бою видно, чому він зробив саме цей крок.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/barvynka.mp4" data-p="/media/demo/barvynka.jpg" style="--c:#c2255c" hidden><a href="/barvynka/"><b>🖍️ Барвинка</b><span>Розмальовки й свій малюнок, а з героя — 3D-фігура, яку можна оживити.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/multstudiia.mp4" data-p="/media/demo/multstudiia.jpg" style="--c:#7048e8" hidden><a href="/seredovyshcha/multstudiia/"><b>🎬 МультСтудія 3D</b><span>Намалюй свого героя, склади йому програму й зніми мультик з кількох сцен.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/prostir-3d.mp4" data-p="/media/demo/prostir-3d.jpg" style="--c:#1c7ed6" hidden><a href="/prostir-3d/"><b>🧊 Простір 3D</b><span>Намалюй контур — і він стане 3D-фігурою. Готову модель можна зберегти для 3D-принтера.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/vezha.mp4" data-p="/media/demo/vezha.jpg" style="--c:#6741d9" hidden><a href="/infodvobii/#m=vz"><b>🗼 «Вежа» в Інфо-двобої</b><span>10 поверхів, 10 тем і бос Семестрон на вершині. Поразка не забирає прогрес.</span><i>Спробувати →</i></a></li></ul></div>
+    <div class="nvt"><p class="nvk"><span id="novH">✨ Новинки</span><span class="nvn" id="nvN">1 / 6</span></p><ul class="nvl" id="nvL"><li class="nvi" data-v="/media/demo/fririder.mp4" data-p="/media/demo/fririder.jpg" style="--c:#d6336c"><a href="/fririder/"><b>🚲 Фрірайдер NY: Ловець багів</b><span>Новорічний 3D-фрірайд для 4–9 класу: лови багів на 20 трасах, тестуй гру й будуй свої траси.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/roboarena.mp4" data-p="/media/demo/roboarena.jpg" style="--c:#e8590c" hidden><a href="/seredovyshcha/roboarena/"><b>⚔️ РобоАрена 3D</b><span>Навчи робота правилам «ЯКЩО — ТО», а в бою видно, чому він зробив саме цей крок.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/barvynka.mp4" data-p="/media/demo/barvynka.jpg" style="--c:#c2255c" hidden><a href="/barvynka/"><b>🖍️ Барвинка</b><span>Розмальовки й свій малюнок, а з героя — 3D-фігура, яку можна оживити.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/multstudiia.mp4" data-p="/media/demo/multstudiia.jpg" style="--c:#7048e8" hidden><a href="/seredovyshcha/multstudiia/"><b>🎬 МультСтудія 3D</b><span>Намалюй свого героя, склади йому програму й зніми мультик з кількох сцен.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/prostir-3d.mp4" data-p="/media/demo/prostir-3d.jpg" style="--c:#1c7ed6" hidden><a href="/prostir-3d/"><b>🧊 Простір 3D</b><span>Намалюй контур — і він стане 3D-фігурою. Готову модель можна зберегти для 3D-принтера.</span><i>Спробувати →</i></a></li><li class="nvi" data-v="/media/demo/vezha.mp4" data-p="/media/demo/vezha.jpg" style="--c:#6741d9" hidden><a href="/infodvobii/#m=vz"><b>🗼 «Вежа» в Інфо-двобої</b><span>10 поверхів, 10 тем і бос Семестрон на вершині. Поразка не забирає прогрес.</span><i>Спробувати →</i></a></li></ul></div>
     <div class="nvc"><button type="button" class="nvb" id="nvP" aria-label="Попередня новинка">←</button><div class="nvd" id="nvD" role="group" aria-label="Обрати новинку"><button type="button" aria-label="🚲 Фрірайдер NY: Ловець багів" aria-pressed="true"></button><button type="button" aria-label="⚔️ РобоАрена 3D" aria-pressed="false"></button><button type="button" aria-label="🖍️ Барвинка" aria-pressed="false"></button><button type="button" aria-label="🎬 МультСтудія 3D" aria-pressed="false"></button><button type="button" aria-label="🧊 Простір 3D" aria-pressed="false"></button><button type="button" aria-label="🗼 «Вежа» в Інфо-двобої" aria-pressed="false"></button></div><button type="button" class="nvb" id="nvX" aria-label="Наступна новинка">→</button></div>
   </section>
   <script>;(function(){var S=document.getElementById("nov");if(!S)return;
@@ -426,7 +449,10 @@ N.textContent=(i+1)+" / "+L.length;S.style.setProperty("--c",it.style.getPropert
 v.poster=it.dataset.p;if(!calm){v.src=it.dataset.v;play()}else{v.removeAttribute("src");v.load()}next()}
 v.addEventListener("ended",function(){if(!hold)go(i+1);else{v.currentTime=0;play()}});
 document.getElementById("nvP").onclick=function(){go(i-1,1)};document.getElementById("nvX").onclick=function(){go(i+1,1)};
-D.forEach(function(b,k){b.onclick=function(){go(k,1)}});
+D.forEach(function(b){b.onclick=function(){go(D.indexOf(b),1)}});
+/* сезонна картка на телефоні (site/season.js): стає на місце k */
+S.nvAdd=function(li,k){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",li.querySelector("b").textContent);b.setAttribute("aria-pressed","false");li.hidden=true;
+L[0].parentNode.insertBefore(li,L[k]||null);D[0].parentNode.insertBefore(b,D[k]||null);L.splice(k,0,li);D.splice(k,0,b);b.onclick=function(){go(D.indexOf(b),1)};if(k<=i)i++;N.textContent=(i+1)+" / "+L.length};
 S.addEventListener("mouseenter",function(){hold=true;clearTimeout(tm)});S.addEventListener("mouseleave",function(){hold=false;next()});
 S.addEventListener("focusin",function(){hold=true;clearTimeout(tm)});S.addEventListener("focusout",function(){hold=false;next()});
 if(calm){v.controls=true;A.removeAttribute("href");A.removeAttribute("aria-hidden");v.setAttribute("aria-label","Відео новинки");v.addEventListener("play",function(){if(!v.getAttribute("src")){v.src=L[i].dataset.v;v.play()}})}
@@ -479,7 +505,12 @@ go(0)})();</script>
   </div>
 
   <main id="list"></main>
-<section class="show" aria-label="Як проходить урок">
+  <script>/* телефон: «Продовжити», пошук і картки класів стоять одразу під входами (на місці «Обрати клас»); ширший екран — старий порядок */
+(function(){var q=matchMedia("(max-width:640px)"),K=document.querySelector(".kls"),g=function(s){return document.querySelector(s)},
+ B=["#tpan","#liveBan","#span"].map(g),A=["#tabs","#tabs2",".search","#list"].map(g),M=B.concat(A).map(function(e){var m=document.createComment("");e.parentNode.insertBefore(m,e);return[m,e]});
+ function put(){if(q.matches){B.forEach(function(e){K.parentNode.insertBefore(e,K)});var a=K;A.forEach(function(e){a.after(e);a=e})}else M.forEach(function(x){x[0].after(x[1])})}
+ if(q.matches)put();if(q.addEventListener)q.addEventListener("change",put)})();</script>
+<section class="show howsec" aria-label="Як проходить урок">
   <h2>Як проходить урок</h2>
   <div class="howv" id="howv"><a class="dmc" href="/pult/" style="--c:#2f5bea"><div class="dmv"><video muted loop playsinline preload="none" poster="/media/demo/pult.jpg" data-src="/media/demo/pult.mp4" aria-label="Демо: урок з Пультом"></video><span class="dmp" aria-hidden="true">▶</span></div><div class="dmb"><b>📡 Урок з Пультом</b><span>Вибір уроку, код для учнів, презентація, завдання наживо, оцінки з розбором помилок і домашнє</span><small>22 с · відкрити Пульт →</small></div></a><ol class="how">
     <li><b>🧩 Учитель збирає урок</b><span>У Конструкторі з готових вправ, ігор і середовищ — 2 хвилини.</span></li>
@@ -1732,11 +1763,19 @@ function overview(){
     const nNo=0;
     return `<article class="ovc" style="--c:var(${c.c})"><h3>${name}</h3><span class="ks">${esc(c.story)} · ${nTop} ${plural(nTop,"тема","теми","тем")}</span>${nNo?`<span class="nosl">⚠ без слайдів: ${nNo}</span>`:""}${now}<div class="btns">${cur!=null?`<button class="pri" data-go="${k}|${cur}">Поточний розділ →</button>`:""}<button data-go="${k}|">${cur!=null?"Усі розділи":"Відкрити →"}</button></div></article>`;
   }).join("");
-  $("#list").innerHTML=`<section class="klass"><div class="ov">${tiles}</div></section>`;
+  // телефон: картки однієї висоти з однією дією; учень іде на сторінку класу, учитель — до матеріалів класу з презентаціями
+  const PG={10:"10-11-klas/",12:"matematyka/",1:"chytannia/"},pic=(k,s)=>s?art(k).replace(/(stroke-linejoin="round">)[\s\S]*(<\/g>)/,"$1"+s+"$2"):art(k),
+    NET=`<path d="M62 36L120 28M62 36l58 42M62 98l58-20M62 98l58 24M62 36L120 122M120 28l58 42M120 78l58-8M120 122l58-52"/><circle class="s" cx="62" cy="36" r="13"/><circle class="s" cx="62" cy="98" r="13"/><circle class="s" cx="120" cy="28" r="12"/><circle class="s" cx="120" cy="78" r="12"/><circle class="s" cx="120" cy="122" r="12"/><circle class="f" stroke="none" cx="180" cy="70" r="17"/>`+SP(206,34),
+    BKS=`<rect class="s" x="58" y="28" width="26" height="88" rx="5"/><rect class="t" x="88" y="42" width="24" height="74" rx="5"/><path class="s" d="M122 40l24-7 24 76-24 7z"/><path d="M64 46h14M64 98h14M94 60h12M134 58l12-4M44 118h140"/>`+SP(190,40),ks=order.filter(k=>TOPICS.some(t=>t.k===k&&visibleRes(t).length));
+  const tel=ks.map(k=>{const c=CLASSES[k],m=TOPICS.filter(t=>t.k===k&&!t.sum&&visibleRes(t).length).length,num=k>1&&k<12,nm=k===12?"Математика":k===1?"Читання та інше":"Для вчителя",sub=k===12||!k?c.story:m+" "+plural(m,"тема","теми","тем");
+    return `<a class="ovp" style="--c:var(${c.c})" href="${st.mode==="t"||!k?"#k"+k:PG[k]||k+"-klas/"}"><span class="ovb">${num?`<span class="ovn"><b${k===10?' class="d"':""}>${k===10?"10–11":k}</b>клас</span>`:""}${pic(k,k===10?NET:"")}</span><span class="ovs">${esc(k===10?"ШІ-лабораторія":num?c.story:nm)}<small>${sub}</small></span><span class="ovg">Відкрити →</span></a>`}).join("")+
+    (ks.length%2?`<a class="ovp" style="--c:var(--accent)" href="vse/"><span class="ovb">${pic(0,BKS)}</span><span class="ovs">Усі матеріали<small>${n} ${plural(n,"картка","картки","карток")}</small></span><span class="ovg">Відкрити →</span></a>`:"");
+  $("#list").innerHTML=`<section class="klass"><div class="ov">${tiles}</div><div class="ovm">${tel}</div></section>`;
   $("#count").textContent=n+" "+plural(n,"картка","картки","карток")+(st.mode==="t"?" для вчителя":" для учнів");
   $("#list").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const [k,r]=b.dataset.go.split("|");st.k=k;st.f="all";st.sel=r?{k,r,t:null}:null;location.hash=r?`k${k}-r${r}`:"k"+k;});
 }
 function render(){
+  document.documentElement.dataset.mode=st.mode;
   {const sh=document.getElementById("show");if(sh)sh.hidden=!(st.k==="all"&&!st.q);}
   $("#tabs").hidden=st.k==="all";$("#tabs2").hidden=st.k==="all"&&st.mode!=="t";
   $("#m-s").setAttribute("aria-pressed",st.mode==="s");

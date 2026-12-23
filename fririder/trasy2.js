@@ -4,12 +4,13 @@
      b:   баги [x,y]           st: старт [x,y]      fin: фініш [x,y] (inv:1 — догори дриґом)
      lp:  петлі [cx,cy,R]      g: зони перевернутої гравітації [x0,y0,x1,y1]
      sw:  перемикачі шару [x0,y0,x1,y1,шар]        rt: маршрут (для стрілок на трасі й перевірки проїзду)
+     l:   таблички [текст,x,y,число?,одиниця?] (число потрібне багу «неправильне число»)
      cave: 1 — печера (темно, ліхтар), kill — висота, нижче якої падіння */
-const D2 = Math.PI / 180;
-const arc = (cx, cy, r, a0, a1, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * D2; return [+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)] });
+export const D2 = Math.PI / 180;
+export const arc = (cx, cy, r, a0, a1, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * D2; return [+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)] });
 /* хвилястий відрізок від x0 до x1 на висоті y: k горбів заввишки A */
-const hump = (x0, x1, y, A, k, y1 = y) => { const n = Math.max(8, Math.round(Math.abs(x1 - x0) / .8)); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [+(x0 + (x1 - x0) * t).toFixed(3), +(y + (y1 - y) * t + A * (1 - Math.cos(2 * Math.PI * k * t)) / 2).toFixed(3)] }) };
-const box = (x0, y0, x1, y1, r = 0) => [[x0, y0, r], [x1, y0, r], [x1, y1, r], [x0, y1, r]];
+export const hump = (x0, x1, y, A, k, y1 = y) => { const n = Math.max(8, Math.round(Math.abs(x1 - x0) / .8)); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [+(x0 + (x1 - x0) * t).toFixed(3), +(y + (y1 - y) * t + A * (1 - Math.cos(2 * Math.PI * k * t)) / 2).toFixed(3)] }) };
+export const box = (x0, y0, x1, y1, r = 0) => [[x0, y0, r], [x1, y0, r], [x1, y1, r], [x0, y1, r]];
 
 /* заокруглення кутів багатокутника */
 export function round(p) {
@@ -40,20 +41,20 @@ export function buildFree(track) {
   const arrows = []; let acc = 6;
   for (let i = 1; i < F.rt.length; i++) { const a = F.rt[i - 1], b = F.rt[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let t = acc; while (t < L) { arrows.push({ x: a[0] + (b[0] - a[0]) * t / L, y: a[1] + (b[1] - a[1]) * t / L, a: Math.atan2(b[1] - a[1], b[0] - a[0]) }); t += 11 } acc = t - L }
   return {
-    free: 1, cave: F.cave || 0, pieces, labels: (F.l || []).map(([t, x, y]) => ({ t, x, y })), shapes: F.b.map(([x, y]) => ({ x, y })), arrows,
+    free: 1, cave: F.cave || 0, pieces, labels: (F.l || []).map(([t, x, y, num, unit = ""]) => ({ t, x, y, num, unit })), shapes: F.b.map(([x, y]) => ({ x, y })), arrows,
     start: { x: F.st[0], y: F.st[1] }, fin: { x: F.fin[0], y: F.fin[1], inv: F.fin[2] || 0 },
     loops: (F.lp || []).map(([x, y, R]) => ({ x, y, R })), grav: F.g || null, sw: F.sw || null, rt: F.rt,
     minY: y0, bottom: y0 - 9, kill: F.kill != null ? F.kill : y0 - 7, top: y1 + 40, len: x1 - x0, x0, x1, y0, y1,
   };
 }
 
-const M = (id, n, k, gold, silver, free) => ({ id, n, k, gold, silver, free });
+export const M = (id, n, k, gold, silver, free) => ({ id, n, k, gold, silver, free });
 /* маршрут петлею: заїзд знизу, коло проти годинникової (або назад) */
-const lpR = (cx, cy, R, back) => { const a = arc(cx, cy, R - 1.25, -90, 270, 16); return back ? a.reverse() : a };
+export const lpR = (cx, cy, R, back) => { const a = arc(cx, cy, R - 1.25, -90, 270, 16); return back ? a.reverse() : a };
 /* чаша: дуга радіуса R з берегом на висоті y, ліворуч від низу на a°, праворуч на b° (b > 90 — навис) */
-const bowl = (cx, y, R, a, b = a, d = 0) => arc(cx, y + R * Math.cos(a * D2), R + d, -90 - a, -90 + b, Math.round((a + b) / 8));
+export const bowl = (cx, y, R, a, b = a, d = 0) => arc(cx, y + R * Math.cos(a * D2), R + d, -90 - a, -90 + b, Math.round((a + b) / 8));
 /* равлик: спіральна стіна r = r0 − pitch·θ/360 від низу проти годинникової */
-const snail = (cx, cy, r0, pitch, th, d = 0) => Array.from({ length: Math.round(th / 8) + 1 }, (_, i) => { const t = i * 8, r = r0 - pitch * t / 360 + d, a = (t - 90) * D2; return [+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)] });
+export const snail = (cx, cy, r0, pitch, th, d = 0) => Array.from({ length: Math.round(th / 8) + 1 }, (_, i) => { const t = i * 8, r = r0 - pitch * t / 360 + d, a = (t - 90) * D2; return [+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)] });
 
 export const MAPS2 = [
   M("e1", "Міст туди й назад", 4, 22, 34, {

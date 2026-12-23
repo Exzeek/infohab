@@ -75,6 +75,7 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 <h2 class="ch-h">⚔️ Спорядження</h2><div class="eq" id="eq" role="group" aria-label="Спорядження героя"></div>
 <div class="st" id="chS"></div>
 <details class="mn" id="mn"><summary>☰ Меню рюкзака</summary>
+<a href="#ostrovy">🏝️ Острови: наліпки й код уроку <small>2–4 клас</small></a>
 <a href="#progres">⭐ Прогрес, трофеї, значки</a>
 <a href="#ways">🗺️ Де взяти нові предмети</a>
 <a href="#save">💾 Зберегти чи відновити рюкзак</a>
@@ -88,6 +89,9 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 <div class="shbg" id="shbg"></div>
 <section class="pnl det" id="det" aria-label="Картка предмета" aria-live="polite"></section>
 </div>
+<details class="pg ost" id="ostrovy"><summary><h2>🏝️ Острови 2–4 класів</h2><span id="osS"></span></summary>
+<form class="os-c" id="osF"><label for="osK">Код уроку з екрана класу</label><input id="osK" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="2123"><button class="pg-btn y" type="submit">Забрати наліпку</button></form><p id="osM" class="pg-msg" role="status" aria-live="polite"></p>
+<div class="os-t" id="osT" role="group" aria-label="Клас"></div><div id="osP"></div></details>
 <section class="pg" id="progres" aria-labelledby="pgH"><h2 id="pgH">⭐ Мій прогрес</h2><div id="pgL" class="pg-l"></div><div id="pgW" class="pg-w"></div><h3>🏆 Трофеї <span id="pgTn"></span></h3><div id="pgT" class="pg-t"></div><h3>🏅 Значки</h3><div id="pgB" class="pg-b"></div><h3>🧩 Середовища, які ти почав</h3><div id="pgE" class="pg-e"></div>
 <h3>🕘 Нещодавно відкриті</h3><ul id="pgH2" class="pg-h"></ul><button type="button" class="pg-btn" id="pgClr">🧹 Очистити список</button>
 <h3>📋 Код прогресу</h3><p class="lead2">Без файлу: скопіюй код і встав його на іншому пристрої в «📂 Відновити рюкзак з файлу» (або збережи код файлом .txt).</p><div class="pg-row"><button type="button" class="pg-btn y" id="pgCp">📋 Скопіювати код прогресу</button><button type="button" class="pg-btn" id="pgIn">📥 Вставити код</button></div><div id="pgBox" hidden><textarea id="pgTa" rows="3" spellcheck="false" placeholder="IHP1.…" aria-label="Код прогресу"></textarea><button type="button" class="pg-btn y" id="pgGo">Перенести</button></div><p id="pgMsg" class="pg-msg" role="status" aria-live="polite"></p></section>
@@ -102,8 +106,14 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 <div class="bar"><button class="btn go" id="ex">💾 Зберегти рюкзак на пристрій</button><button class="btn" id="im">📂 Відновити рюкзак з файлу</button><button class="btn" id="add">➕ Додати картинку з пристрою</button><button class="btn" id="np">🧑‍🎓 Новий учень</button></div><p class="note">🧑‍🎓 <b>Новий учень</b> на спільному комп'ютері: зберігає рюкзак файлом і відкриває порожній, щоб наступний учень не бачив чужих робіт.</p>
 <input type="file" id="fz" accept=".zip,application/zip,.txt,text/plain" hidden><input type="file" id="fi" accept="image/png,image/jpeg,image/webp" hidden>
 </main>
-<script src="/site/skrynia.js"></script><script src="/site/xp.js"></script><script src="/site/trofei.js"></script>
-<style>.pg{scroll-margin-top:72px;margin:26px 0 8px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#2d2366,#1b1e33);color:#fff}.pg h2{margin:0 0 10px;color:#fff}.pg h3{margin:16px 0 8px;font:800 17px Unbounded,Nunito,sans-serif;color:#fff}.pg h3 span{color:#ffd43b}
+<script src="/site/skrynia.js"></script><script src="/site/xp.js"></script><script src="/site/trofei.js"></script><script src="/site/ostrovy.js"></script>
+<style>.ost summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none;min-height:44px}.ost summary::-webkit-details-marker{display:none}.ost summary h2{margin:0}.ost summary h2:before{content:"▸ ";color:#ffd43b}.ost[open] summary h2:before{content:"▾ "}.ost summary span{color:#e5dbff;font-weight:800}
+.os-c{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:12px;border-radius:16px;background:#3a2f7a}.os-c label{font-weight:800;color:#fff}.os-c input{width:130px;min-height:46px;box-sizing:border-box;border:3px solid #ffd43b;border-radius:14px;background:#fff;color:#1b1e28;font:800 24px Unbounded,Nunito,sans-serif;text-align:center;letter-spacing:.06em}
+.os-c input::placeholder{color:#b4bac8;opacity:1}.os-c .pg-btn{margin:0}
+@media (max-width:520px){.os-t button{padding:6px 11px!important;font-size:15px!important}}
+.os-t{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.os-t button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid #5a4bb0;background:#3a2f7a;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}.os-t button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#1b1e28}
+.pg .ost-s a{color:#5b3cc4}.pg .ost-g a{color:#1b1e28}
+.pg{scroll-margin-top:72px;margin:26px 0 8px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#2d2366,#1b1e33);color:#fff}.pg h2{margin:0 0 10px;color:#fff}.pg h3{margin:16px 0 8px;font:800 17px Unbounded,Nunito,sans-serif;color:#fff}.pg h3 span{color:#ffd43b}
 .pg-l{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.pg-l .lv{font:800 22px Unbounded,Nunito,sans-serif;color:#ffd43b}.pg-l .rk{padding:3px 12px;border-radius:999px;background:#ffd43b;color:#1b1e28;font-weight:800}.pg-l .br{flex:1;min-width:200px}.pg-l .br i{display:block;height:14px;border-radius:999px;background:#3a2f7a;overflow:hidden}.pg-l .br i b{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#ff922b)}.pg-l small{color:#e5dbff;font-size:15px}
 .pg-t,.pg-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.pg-t div,.pg-b div{border-radius:14px;padding:6px;text-align:center;font:800 13px/1.25 Nunito,sans-serif;background:#3a2f7a;border:3px solid #5a4bb0;color:#fff}.pg-t div.on{border-color:#ffd43b;box-shadow:0 0 12px rgba(255,212,59,.5)}.pg-t img{width:100%;aspect-ratio:1;object-fit:contain}.pg-t div:not(.on) img{filter:brightness(0) invert(1) opacity(.22)}.pg-t small,.pg-b small{display:block;font-weight:700;color:#e5dbff}
 .pg-b div{text-align:left}.pg-b div i{font-style:normal;font-size:24px;display:block}.pg-b div.no{border-style:dashed;background:#2a2260}.pg-b div.no i{filter:grayscale(1);opacity:.6}.pg-b div.no small{color:#f1edff}.pg-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:12px}.pg-w a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:16px;background:#fff;color:#1b1e28;text-decoration:none;border:3px solid #ffd43b}.pg-w a.bg{border-color:#ff922b}.pg-w a em{font-style:normal;font-size:30px}.pg-w a small{display:block;color:#4f5668;font-weight:700}.pg-w a i{display:block;height:8px;border-radius:9px;background:#e3e0f5;margin:4px 0;overflow:hidden}.pg-w a i b{display:block;height:100%;background:#2f9e44}.pg-h{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pg-h a{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:#3a2f7a;color:#fff;text-decoration:none;font-weight:700}.pg-h small{color:#e5dbff}.pg-btn{min-height:44px;margin:8px 8px 0 0;padding:8px 14px;border-radius:12px;border:2px solid #ffd43b;background:transparent;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}.pg-btn.y{background:#ffd43b;color:#1b1e28}.pg-row{display:flex;flex-wrap:wrap}#pgTa{width:100%;margin-top:8px;border-radius:12px;border:2px solid #5a4bb0;padding:8px;font:14px monospace;background:#fff;color:#1b1e28}.pg-msg{font-weight:800;color:#ffd43b;min-height:1.2em}
@@ -129,6 +139,23 @@ function pg(){var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,fu
  $("pgIn").onclick=function(){$("pgBox").hidden=false;$("pgTa").value="";$("pgTa").focus()};
  $("pgGo").onclick=function(){var o=SKR.progCode($("pgTa").value);if(!o){msg("Це не схоже на код прогресу. Він починається з IHP1.");return}SKR.progApply(o).then(function(r){msg(SKR.importMsg({n:0,p:r.n,xp:r.xp}));pg()})}})();
 pg();
+</script>
+<script>
+/* 🏝️ острови 2–4 класів: наліпки, частини трофея року, код уроку */
+(function(){var $=function(i){return document.getElementById(i)},D=$("ostrovy"),q=new URLSearchParams(location.search),k=0;
+ function best(){var s=OST.state().s,c={2:0,3:0,4:0};Object.keys(s).forEach(function(x){c[x[0]]++});return[2,3,4].sort(function(a,b){return c[b]-c[a]||a-b})[0]}
+ function draw(){var n=Object.keys(OST.state().s).length;$("osS").textContent=n?OST.num(n,["наліпка","наліпки","наліпок"]):"наліпки й код уроку";
+  $("osT").innerHTML=[2,3,4].map(function(c){return'<button type="button" data-k="'+c+'" aria-pressed="'+(c===k)+'">'+OST.years[c].e+" "+c+" клас</button>"}).join("");$("osP").innerHTML=D.open?OST.panel(k,true):""}
+ k=+q.get("k")||best();if(!OST.years[k])k=2;
+ $("osT").onclick=function(e){var b=e.target.closest("[data-k]");if(b){k=+b.dataset.k;draw()}};D.addEventListener("toggle",draw);
+ function open(){if(location.hash==="#ostrovy"){D.open=true;draw();D.scrollIntoView()}}addEventListener("hashchange",open);
+ function take(c){return OST.code(c).then(function(r){if(!r){$("osM").textContent="Такого коду острова немає. Перевір цифри: код видно на екрані класу в кінці уроку.";return}
+  k=r.k;D.open=true;draw();$("osM").textContent=(r.isNew?"🎉 Наліпка твоя: ":"Ця наліпка вже в тебе: ")+OST.years[k].one.toLowerCase()+" "+r.n+(r.sum?" · +"+r.sum+" XP":"")+".";$("osK").value="";pg();return OST.rewards()}).then(after)}
+ function after(){draw();pg()}
+ $("osF").onsubmit=function(e){e.preventDefault();take($("osK").value)};
+ if(q.get("kod")){D.open=true;take(q.get("kod")).then(function(){D.scrollIntoView()});history.replaceState(null,"",location.pathname+"#ostrovy")}
+ else OST.sync().then(OST.rewards).then(after);
+ draw();open();addEventListener("skrynia",draw)})();
 </script>
 <script>
 (function(){var $=function(s){return document.querySelector(s)},K=SKR.KINDS,E=SKR.esc,cur="",sel=null,eqMode=null,ALL=[],wide=matchMedia("(min-width:1100px)");

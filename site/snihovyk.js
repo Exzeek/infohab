@@ -58,7 +58,7 @@
 
   /* ── сцена ──
      Усе лежить у шарі L (нульовий блок у body). T — поверхня, на якій стоїть сніговик; PL — її картка разом із сусідами в тому самому ряду. */
-  var DOC=typeof document!=="undefined",D=DOC&&document.querySelector(".doors"),L,cv,c,css,bub,hnd,snw,T,W,H,PAD,K,DPR,Z=1,X0=0,Y0=0,PL=[],A=[],SN=[],raf=0,last=0,seen=true,slow=0,fr=0,bt=0,red=false,alive=false,io,ro,iv=0,sg="",HS=11,G=null,lx=0,ly=0;
+  var DOC=typeof document!=="undefined",D=DOC&&document.querySelector(".doors"),L,cv,c,css,bub,hnd,snw,T,W,H,PAD,K,DPR,Z=1,X0=0,Y0=0,PL=[],A=[],SN=[],raf=0,last=0,seen=true,slow=0,fr=0,bt=0,red=false,alive=false,io,ro,iv=0,sg="",HS=11,G=null,lazy=false,rq=0;
   var M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:AUTO};
   var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
   /* фраза на бульбашці: за датою, інакше по черзі */
@@ -219,7 +219,7 @@
   function start(e,x,y){var old=T;T=e;SN=[];M.load=0;if(!measure()){T=old&&old.isConnected&&old.offsetWidth?old:home();if(!T||!measure()){if(M.k){M.k.remove();M.k=null}set("rest");return}}
     if(!M.k)M.k=lift();fill(0);watch();set("fall");
     var o=origin(),lx=(x-o.left)/Z-X0,b=null,i,q=1e9;for(i=0;i<PL.length;i++){var u=Math.max(PL[i].a+20*K,Math.min(PL[i].b-20*K,lx));if(PL[i].b-PL[i].a<40*K)u=(PL[i].a+PL[i].b)/2;if(Math.abs(u-lx)<q){q=Math.abs(u-lx);b=u}}
-    M.x=b;M.fx=x;M.fy=y;M.sy=scrollY;var t=o.top+(Y0+H-10)*Z;M.ft=t>y?Math.max(.12,Math.sqrt((t-y)/1500)):.3;M.left=Math.max(M.left,2);drop(0);play()}
+    M.x=b;M.fx=x;M.fy=y;M.sy=scrollY;var t=o.top+(Y0+H-10)*Z;M.ft=t>y?Math.max(.12,Math.sqrt((t-y)/1500)):.3;M.left=Math.max(M.left,lazy?1:2);drop(0);play()}
   function drop(){var o=origin(),tx=o.left+(X0+M.x)*Z,ty=o.top+(Y0+H-10)*Z,p=Math.min(1,M.t/M.ft),y0=M.fy-(scrollY-M.sy),y=ty>y0?y0+(ty-y0)*p*p:y0+(ty-y0)*ease(p)-Math.sin(p*Math.PI)*16;
     fill(HS*Math.min(1,M.t/Math.max(.3,M.ft)));
     paint(M.k,M.fx+(tx-M.fx)*ease(p),y,{t:M.T*3,walk:1.2,hat:2+5*p,joy:1,a:-.2});
@@ -229,7 +229,7 @@
 
   function held(){var a=document.activeElement;return M.st!=="held"&&M.st!=="fall"&&M.st!=="land"&&(a&&a.tagName==="INPUT"&&D.contains(a)||document.documentElement.classList.contains("u-proj"))}
   function loop(t){raf=requestAnimationFrame(loop);var g=t-last;if(g<(M.st==="held"||M.st==="fall"?12:30))return;last=t;
-    if(g<400&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(fr>60&&slow>110){M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();alive=false;hnd.hidden=true;return}}
+    if(g<400&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
     if(held()){if(!M.hold){M.hold=1;bubble("")}return}M.hold=0;
     step(Math.min(.06,g/1000));if(!raf)return;if(M.st!=="held"||SN.length)draw();
     /* усе прибрано, проходи скінчились: зупиняємо малювання зовсім */
@@ -256,7 +256,7 @@
     var el=function(t,n){var e=document.createElement(t);e.className=n;L.appendChild(e);return e};
     L=document.createElement("div");L.className="snL";L.setAttribute("aria-hidden","true");document.body.appendChild(L);snw=el("div","snT");cv=el("canvas","snC");hnd=el("div","snH");bub=el("div","snB");c=cv.getContext("2d");
     if(!c){off();return}
-    if(window.ResizeObserver)ro=new ResizeObserver(sync);iv=setInterval(function(){if(!document.hidden)sync()},500);addEventListener("resize",sync);document.addEventListener("scroll",side,{capture:true,passive:true});
+    if(window.ResizeObserver)ro=new ResizeObserver(function(){if(!rq)rq=requestAnimationFrame(function(){rq=0;sync()})});iv=setInterval(function(){if(!document.hidden)sync()},500);addEventListener("resize",sync);document.addEventListener("scroll",side,{capture:true,passive:true});
     M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:AUTO,gone:0};alive=!red;if(red)hnd.hidden=snw.hidden=true;
     if(window.IntersectionObserver&&!red){io=new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;seen?play():M.st==="held"||M.st==="fall"||pause()});io.observe(cv)}
     if(!red){snw.addEventListener("click",tap);hnd.addEventListener("pointerdown",down);hnd.addEventListener("pointermove",move);hnd.addEventListener("pointerup",up);hnd.addEventListener("pointercancel",up);

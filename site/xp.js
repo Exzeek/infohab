@@ -78,16 +78,18 @@
   tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+' · '+R.e+' '+R.n+'</div>':"")+(ru?'<div class="ihb">🎖️ Нове звання: '+R.e+' <b class="ihr">'+R.n+'</b>!</div>':"")+nb.map(function(b){return'<div class="ihb">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
   requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length||ru?4200:2400)}
  function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="ihb">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
- function commit(o,key,amt,src,flags){o.k=o.k||{};var had=o.k[key]||0,r0=rank(o.t||0).i;amt=Math.max(0,Math.round(amt));
+ function commit(o,key,amt,src,flags,quiet){o.k=o.k||{};var had=o.k[key]||0,r0=rank(o.t||0).i;amt=Math.max(0,Math.round(amt));
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
    o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-120)}
   if(add&&src!=="week"){var w=week(o);if(!w.done&&w.have>=w.need){o.wk=o.wk||{};o.wk[w.id]=Date.now();o.t+=50;add+=50;o.log=o.log.concat([[Date.now(),50,"week"]]);setTimeout(function(){toastMsg("🗓️ Виклик тижня виконано! +50 XP")},2600)}}
   if(flags){o.f=o.f||{};Object.keys(flags).forEach(function(f){if(flags[f])o.f[f]=1})}
-  var nb=check(o),ru=rank(o.t||0).i>r0;sv(o);if(add||nb.length){toast(add,nb,ru);report(o)}return add}
+  var nb=check(o),ru=rank(o.t||0).i>r0;sv(o);if(quiet){quiet.nb=quiet.nb.concat(nb);quiet.ru=quiet.ru||ru}else if(add||nb.length)toast(add,nb,ru);if(add||nb.length)report(o);return add}
  window.XP={
   /* найкращий результат за ключем: XP = amt, повтор додає лише приріст */
   gain:function(key,amt,src,flags){return commit(ld(),key,amt,src,flags)},
-  /* лічильник із денною стелею (Рибалка): +step до cap за день */
+  /* кілька нагород разом (острови, пройдені раніше): [[ключ, xp]…], одне спільне «+N XP» */
+  gainAll:function(list,src){var q={nb:[],ru:false},sum=0;list.forEach(function(x){sum+=commit(ld(),x[0],x[1],src,null,q)});if(sum||q.nb.length)toast(sum,q.nb,q.ru);return sum},
+ /* лічильник із денною стелею (Рибалка): +step до cap за день */
   bump:function(key,step,cap,src){var o=ld(),k=key+":"+day();o.k=o.k||{};return commit(o,k,Math.min(cap,(o.k[k]||0)+step),src)},
   get:ld,level:level,rank:rank,ranks:RANKS,week:function(){return week(ld())},badges:BADGES,streak:function(){return streak(ld())},lesson:function(){return lessonXP(ld())},
   report:function(){report(ld())}

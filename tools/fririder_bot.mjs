@@ -7,6 +7,8 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 const dir = path.dirname(fileURLToPath(import.meta.url)), F = path.join(dir, "../fririder/");
 const { coll, newState, step, doTurn, doVolt, cloneState, fromFlag, DT } = await import(F + "fizyka.js");
 const { build, MAPS } = await import(F + "trasy.js"); const { MAPS2 } = await import(F + "trasy2.js");
+/* траса з «Конструктора» (так було зроблено траси 1–10 до 23.12): стереже, щоб учнівські траси й коди їхали як раніше */
+export const KONSTR = { id: "k1", n: "Траса з конструктора", k: 5, seg: JSON.parse(fs.readFileSync(path.join(dir, "fririder_konstr.json"), "utf8")) };
 const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith("--")).map((a) => { const [k, v] = a.slice(2).split("="); return [k, v ?? 1] }));
 const ids = process.argv.slice(2).filter((a) => !a.startsWith("--")), OUT = path.join(dir, "fririder_proizd.json");
 /* кнопки: 1 газ, 2 гальмо, 4 нахил ⟲, 8 нахил ⟳, 16 розворот перед дією */
@@ -80,7 +82,7 @@ function child(T, frame, seed) { // «дитина»: дивиться на 1,2 
   return { S, falls };
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const ALL = [...MAPS, ...MAPS2], list = !ids.length || ids[0] === "all" ? MAPS2 : ALL.filter((m) => ids.includes(m.id)), fr = opt.rama || "tryuk"; let bad = 0;
+  const ALL = [...MAPS, ...MAPS2, KONSTR], list = !ids.length || ids[0] === "all" ? ALL : ALL.filter((m) => ids.includes(m.id)), fr = opt.rama || "tryuk"; let bad = 0;
   const rd = () => { try { return JSON.parse(fs.readFileSync(OUT, "utf8")) } catch { return {} } };
   for (const m of list) {
     const B = build(m), T = { B, ...coll(B) }, t0 = Date.now();
@@ -88,7 +90,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
 if (opt.dity) { const N = +opt.dity, r = []; for (let i = 1; i <= N; i++) r.push(child(T, fr, i)); const w = r.filter((x) => x.S.over === "win"), ts = w.map((x) => x.S.t).sort((a, b) => a - b), fl = r.map((x) => x.falls.length), c = {}; r.forEach((x) => x.falls.forEach(([a, b]) => { const k = (Math.round(a / 6) * 6) + "," + (Math.round(b / 6) * 6); c[k] = (c[k] || 0) + 1 })); console.log(`${m.id} ${m.n}: доїхали ${w.length}/${N}, медіана ${(ts[ts.length >> 1] || 0).toFixed(1)} с, падінь у середньому ${(fl.reduce((a, b) => a + b, 0) / N).toFixed(1)}: ` + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `(${k})×${v}`).join(" ") + (w.length < N ? " застрягли: " + r.filter((x) => x.S.over !== "win").map((x) => `(${x.S.pts[0].x | 0},${x.S.pts[0].y | 0})`).join(" ") : "") + `  [${((Date.now() - t0) / 1000).toFixed(0)} с]`); continue }
     const nn = +(opt.krok || 40), q = solve(T, fr, +(opt.shyryna || 90), nn), S = q.best.S, a = path2(q.best, nn); if (!q.ok) bad++;
     console.log(q.ok ? "✅" : "❌", m.id, m.n, q.ok ? S.t.toFixed(1) + " с" : `зупинка в (${S.pts[0].x.toFixed(1)}, ${S.pts[0].y.toFixed(1)}), точка ${q.best.pi}/${q.rt.R.length}, багів ${S.got.filter(Boolean).length}/${S.got.length} [${S.got.map((g, i) => g ? "" : i).filter((s) => s !== "").join()}]`, `${((Date.now() - t0) / 1000).toFixed(0)} с роботи`);
-    if (q.ok && !opt.sukho) { const o = rd(); o[m.id] = { f: fr, t: +S.t.toFixed(2), a }; fs.writeFileSync(OUT, "{\n" + Object.keys(o).sort((x, y) => x.slice(1) - y.slice(1)).map((k) => `"${k}":${JSON.stringify(o[k])}`).join(",\n") + "\n}\n") } else if (!q.ok) opt.slid && fs.writeFileSync(opt.slid, JSON.stringify(a));
+    if (q.ok && !opt.sukho) { const o = rd(); o[m.id] = { f: fr, t: +S.t.toFixed(2), a }; fs.writeFileSync(OUT, "{\n" + Object.keys(o).sort((x, y) => (x[0] === y[0] ? x.slice(1) - y.slice(1) : "nek".indexOf(x[0]) - "nek".indexOf(y[0]))).map((k) => `"${k}":${JSON.stringify(o[k])}`).join(",\n") + "\n}\n") } else if (!q.ok) opt.slid && fs.writeFileSync(opt.slid, JSON.stringify(a));
   }
   process.exit(bad ? 1 : 0);
 }

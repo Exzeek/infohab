@@ -23,9 +23,9 @@ function closest(px, py, s) {
   return [x1 + t * dx, y1 + t * dy];
 }
 
-/* Колізії: відрізки контурів. Звичайні траси — кошики по x, вільні (B.free) — клітинки x,y. sink — баг «провалюється» */
+/* Колізії: відрізки контурів. Звичайні траси — кошики по x, вільні (B.free) — клітинки x,y. sink — баг «провалюється»: номер відрізка або (вільні траси) вікно [x0,y0,x1,y1], де підлога на 0,35 м нижча, ніж намальована */
 export function coll(B, sink = -1) {
-  const segs = [];
+  let segs = [];
   B.pieces.forEach((p, i) => {
     if (p.deco) return; const dy = i === sink ? -.4 : 0;
     [p.pts, ...(p.holes || [])].forEach((ring) => ring.forEach((a, j) => { if (p.line && j === ring.length - 1) return; const b = ring[(j + 1) % ring.length]; const q = [a[0], a[1] + dy, b[0], b[1] + dy]; if (p.lay) q[6] = p.lay; segs.push(q) }));
@@ -33,6 +33,13 @@ export function coll(B, sink = -1) {
   (B.loops || []).forEach((l, i) => { // нижні чверті петлі тверді по черзі: спершу права (заїзд), після верху — ліва (виїзд)
     const N = 48, q = (k) => { const a = -Math.PI / 2 + k / N * 2 * Math.PI; return [l.x + l.R * Math.cos(a), l.y + l.R * Math.sin(a)] };
     for (let k = 0; k < N; k++) segs.push([...q(k), ...q(k + 1), i, k < N / 4 ? 0 : k >= N * 3 / 4 ? 1 : 2]);
+  });
+  if (Array.isArray(sink)) segs = segs.flatMap((s) => {
+    const [x0, y0, x1, y1] = sink, dx = s[2] - s[0], dy = s[3] - s[1]; if (s[4] != null || Math.abs(dy) > Math.abs(dx) || Math.max(s[0], s[2]) <= x0 || Math.min(s[0], s[2]) >= x1) return [s];
+    const at = (x) => s[1] + dy * (x - s[0]) / dx, m = at(Math.max(x0, Math.min(x1, (s[0] + s[2]) / 2))); if (m < y0 || m > y1) return [s];
+    const c = [s[0], ...[x0, x1].filter((x) => (x - s[0]) * (x - s[2]) < 0).sort((a, b) => (a - b) * dx), s[2]], o = [];
+    for (let i = 1; i < c.length; i++) { const mx = (c[i - 1] + c[i]) / 2, d = mx > x0 && mx < x1 ? -.35 : 0, q = [c[i - 1], at(c[i - 1]) + d, c[i], at(c[i]) + d]; if (s[6]) q[6] = s[6]; o.push(q) }
+    return o;
   });
   for (const s of segs) for (let i = 0; i < 4; i++) s[i] = q6(s[i]);
   const cells = new Map(), CS = 4;

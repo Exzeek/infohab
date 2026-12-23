@@ -731,6 +731,474 @@ def _(t):
     pg.keyboard.type("ааа", delay=20); pg.wait_for_timeout(500)
     t.check(not t.errs, f"літера після останнього рядка зламала тренажер: {t.errs[:1]}")
 
+# --- Інфо-двобій: свій герой, кібер-хвиля, повтор удару, поза переможця ---
+DV_HERO = """async()=>{const k=document.createElement('canvas');k.width=220;k.height=360;const x=k.getContext('2d');
+x.fillStyle='#2f9e4f';x.fillRect(70,130,80,120);x.fillStyle='#ffcf99';x.beginPath();x.arc(110,85,55,0,7);x.fill();
+x.fillStyle='#1d4ed8';x.fillRect(72,250,30,95);x.fillRect(118,250,30,95);x.fillStyle='#ffcf99';x.fillRect(30,140,40,22);x.fillRect(150,140,40,22);
+const b=await new Promise(r=>k.toBlob(r));await SKR.put({kind:'hero',name:'Кібер-Кіт',img:b,from:'barvynka'});return 1}"""
+
+def dv_hero(t, url="/infodvobii/#m=bot&t=klav"):
+    pg = t.page(url); pg.wait_for_function("()=>window.SKR&&window.__dv", timeout=15000); pg.evaluate(DV_HERO)
+    pg.click('[data-sk="0"][data-v="h"]'); pg.wait_for_selector("#skrG [data-id]", timeout=8000)
+    pg.locator("#skrG [data-id]").first.click(); pg.wait_for_timeout(300); pg.locator("[data-take]").click(); pg.wait_for_timeout(1200)
+    return pg
+
+def dv_fight(pg):
+    pg.click("#goB"); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=25000)
+    pg.evaluate("()=>{window.__dv.S.bot=null}")
+
+def dv_ok(pg, n=1):
+    for _ in range(n):
+        pg.wait_for_function("()=>{const S=window.__dv.S;return S.st==='fight'&&S.p[0].lock<=0}", timeout=15000)
+        pg.evaluate("()=>window.__dv.answer(0,true)"); pg.wait_for_timeout(120)
+
+DV_IN = """i=>{const d=window.__dv,f=d.F()[i],c=d.cam();if(!f)return null;const v=f.g.position.clone();v.y+=f.h*.5;v.project(c);return [v.x,v.y]}"""
+
+@scenario("Інфо-двобій: свій герой з рюкзака виходить на ринг, напис завантаження зникає")
+def _(t):
+    pg = dv_hero(t)
+    t.check(pg.evaluate("()=>window.__dv.cfg.sk[0]") == "h", "герой з рюкзака не обрався")
+    t.check("Кібер-Кіт" in pg.locator('[data-sk="0"][data-v="h"]').inner_text(), "на кнопці не видно імені героя")
+    dv_fight(pg); pg.wait_for_function("()=>document.getElementById('ld').hidden", timeout=20000)
+    t.check(not pg.locator("#ld").is_visible(), "напис «Завантажуємо арену…» лишився над ареною")
+    t.check(pg.evaluate("()=>!!window.__dv.F()[0].hero"), "боєць синього кута не став героєм з рюкзака")
+    pg.wait_for_function("()=>window.__dv.F()[0].vol", timeout=15000)
+    t.check(pg.evaluate("()=>{const b=window.__dv.F()[0].b3;return !!(b&&b.head&&b.armL&&b.armR&&b.legL)}"), "об'ємний герой без кісток голови, рук чи ніг")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    t.check(pg.evaluate("()=>!!window.__dv.HERO[0]"), "герой не зберігся після перезавантаження")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+def dv_combo(t, phone):
+    pg = dv_hero(t); dv_fight(pg)
+    dv_ok(pg, 3); pg.wait_for_timeout(700)
+    if phone:
+        t.check(not dv_overlap(pg, ".botbar", ".tools"), "кнопки звуку й паузи лежать на «Маскобот думає»")
+        t.check(not dv_overlap(pg, "#h0 .cmb", "#pips"), "значок «Комбо» налазить на рядок раундів")
+    try: pg.wait_for_function("()=>window.__dv.FXN.wave>=1", timeout=4000)
+    except Exception: pass
+    t.check(pg.evaluate("()=>window.__dv.FXN.wave") >= 1, "3 правильні поспіль не запустили кібер-хвилю: " + str(pg.evaluate("()=>{const S=window.__dv.S;return [S.p[0].cmb,S.p[0].ok,S.st,S.clip]}")))
+    dv_ok(pg, 2)
+    try: pg.wait_for_function("()=>window.__dv.FXN.ripple>=1", timeout=5000)
+    except Exception: pass
+    pg.wait_for_timeout(500); F = pg.evaluate("()=>window.__dv.FXN")
+    t.check(F["ripple"] >= 1 and F["punch"] >= 1, f"супер-удар без хвилі по клавішах чи наїзду камери: {F}")
+    for i in (0, 1):
+        xy = pg.evaluate(DV_IN, i); t.check(xy and abs(xy[0]) < .95 and abs(xy[1]) < .95, f"боєць {i + 1} поза кадром: {xy}")
+    pg.wait_for_timeout(1500); pg.evaluate("()=>{window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
+    pg.wait_for_function("()=>window.__dv.FXN.replay>=1", timeout=6000)
+    t.check(pg.locator("#rply").is_visible(), "немає позначки «Повтор удару»")
+    pg.wait_for_function("()=>window.__dv.FXN.win>=1", timeout=8000); pg.wait_for_timeout(1300)
+    xy = pg.evaluate(DV_IN, 0); t.check(xy and abs(xy[0]) < .9 and abs(xy[1]) < .9, f"переможця не видно в позі перемоги: {xy}")
+    t.shot(pg, "dvobii-peremoha-" + ("tel" if phone else "dosh"))
+    pg.wait_for_function("()=>window.__dv.S.round===2&&window.__dv.S.st==='fight'", timeout=15000)
+    t.check(not pg.locator("#rply").is_visible() and pg.evaluate("()=>window.__dv.CAMS.mode") == "arena", "після повтору камера не повернулась на арену")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Інфо-двобій: на слабкому пристрої герой лишається паперовою наліпкою")
+def _(t):
+    pg = dv_hero(t, "/infodvobii/#m=bot&t=klav&hero=card"); dv_fight(pg); pg.wait_for_timeout(1500)
+    t.check(pg.evaluate("()=>{const f=window.__dv.F()[0];return !!f.hero&&!f.vol}"), "запасна наліпка не з'явилась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+def dv_overlap(pg, a, b):
+    return pg.evaluate("([a,b])=>{const A=document.querySelector(a),B=document.querySelector(b);if(!A||!B||!A.offsetParent||!B.offsetParent)return false;const p=A.getBoundingClientRect(),q=B.getBoundingClientRect();return p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1}", [a, b])
+
+@scenario("Інфо-двобій: кібер-хвиля, супер-удар, повтор нокауту й поза переможця, далі раунд 2")
+def _(t): dv_combo(t, False)
+
+@scenario("Інфо-двобій на телефоні: обидва бійці й переможець у кадрі", w=390, h=844, touch=True)
+def _(t): dv_combo(t, True)
+
+@scenario("Інфо-двобій: Вежа зі звичайним бійцем стартує, нокаут без помилок")
+def _(t):
+    pg = t.page("/infodvobii/#m=vz"); pg.wait_for_function("()=>window.__dv", timeout=15000)
+    pg.evaluate("()=>{const d=window.__dv;d.vzStart(0)}"); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=25000)
+    pg.evaluate("()=>{window.__dv.S.bot=null;window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
+    pg.wait_for_function("()=>window.__dv.S.st==='end'", timeout=15000)
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- Кібер-фортеця: місії чи вільно, правило дня, викриття шахрая ---
+def ft_open(t, k=6):
+    pg = t.page(f"/fortetsia/?k={k}"); pg.wait_for_function("()=>window.__fort", timeout=20000); pg.wait_for_selector('#ov button[data-a="free"]', timeout=8000)
+    return pg
+
+def ft_walk(pg):
+    pg.wait_for_function("()=>window.__fort.obj&&window.__fort.cur", timeout=15000)
+
+@scenario("Кібер-фортеця: на старті вибір «Місії» чи «Вільно», місії як раніше й у фіналі «Спробуй ще»")
+def _(t):
+    pg = ft_open(t)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible() and pg.locator('#ov button[data-a="free"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>window.__fort.fast()"); ft_walk(pg)
+    bad = pg.evaluate("()=>!!window.__fort.cur.bad"); pg.evaluate(f"()=>window.__fort.decide({'true' if bad else 'false'})"); pg.wait_for_timeout(1800)
+    t.check(pg.evaluate("()=>window.__fort.hp") == 2, "у місіях помилка не забрала щит")
+    for _ in range(12):
+        if pg.locator('#ov:not([hidden]) button[data-a="again"]').count(): break
+        pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+        if not pg.evaluate("()=>!!window.__fort.cur"): continue
+        b = pg.evaluate("()=>!!window.__fort.cur.bad"); pg.evaluate(f"()=>window.__fort.decide({'false' if b else 'true'})"); pg.wait_for_timeout(1700)
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=8000)
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text(), "у фіналі етапу немає «Спробуй ще»")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Кібер-фортеця вільно: без життів, без заліку, новий день — нове правило, шахрай стає 3D-карткою")
+def _(t):
+    pg = ft_open(t)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_selector('#ov .rule')
+    r1 = pg.locator("#ov .rule b").inner_text()
+    q = None
+    pg.click('#ov button[data-a="go"]'); ft_walk(pg)
+    q = pg.evaluate("()=>window.__fort.queue")
+    t.check(len(q) == 8 and sum(1 for m in q if m["bad"] and m["sg"] == "link") >= 2, f"у першому дні мало повідомлень з новим правилом: {q}")
+    t.check(all((not m["bad"]) or m["sg"] == "link" for m in q), "у першому дні є правила, яких ще не пояснили")
+    wrong = 0; blocked = 0
+    for i in range(8):
+        pg.wait_for_function("()=>window.__fort.cur&&window.__fort.obj", timeout=15000)
+        b = pg.evaluate("()=>!!window.__fort.cur.bad")
+        if i < 2: pg.evaluate(f"()=>window.__fort.decide({'true' if b else 'false'})"); wrong += 1
+        else:
+            pg.evaluate(f"()=>window.__fort.decide({'false' if b else 'true'})")
+            if b: blocked += 1
+        pg.wait_for_timeout(2300 if b else 1500); pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+        if pg.locator("#ov:not([hidden]) .rule").count() or pg.locator('#ov:not([hidden]) button[data-a="go"]').count(): break
+    t.check("∞" in pg.locator("#hp").inner_text(), "у вільному режимі з'явились життя")
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]', timeout=8000)
+    t.check("День 2" in pg.locator("#ov h2").inner_text(), "після 8 гінців не почався другий день")
+    r2 = pg.locator("#ov .rule b").inner_text() if pg.locator("#ov .rule").count() else ""
+    t.check(r2 and r2 != r1, f"другого дня немає нового правила: «{r1}» → «{r2}»")
+    F = pg.evaluate("()=>window.__fort.FXC")
+    if blocked: t.check(F["unmask"] >= 1 and F["card"] >= 1, f"викритий шахрай не розвернувся чи не став карткою: {F}")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    t.shot(pg, "fort-vilno-den2")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Кібер-фортеця на телефоні: вибір режиму вміщається, картка викритого шахрая видна", w=390, h=844, touch=True)
+def _(t):
+    pg = ft_open(t)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="free"]'); pg.click('#ov button[data-a="go"]'); ft_walk(pg)
+    fit = pg.evaluate("()=>[...document.querySelectorAll('#card .acts button')].every(b=>b.scrollWidth<=b.clientWidth+1)")
+    t.check(fit, "напис на кнопці гінця не вміщається («Розглянути»)")
+    for _ in range(8):
+        ft_walk(pg)
+        if pg.evaluate("()=>!!window.__fort.cur.bad"): break
+        pg.evaluate("()=>window.__fort.decide(true)"); pg.wait_for_timeout(1500); pg.evaluate("()=>window.__fort.next()"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>window.__fort.decide(false)"); pg.wait_for_timeout(1900)
+    t.shot(pg, "fort-kartka-tel")
+    t.check(pg.evaluate("()=>window.__fort.FXC.card") >= 1, "картка викритого шахрая не з'явилась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- Цифрова ферма: місії чи вільно, листя, автоматика, знімок з облітом ---
+def fm_open(t, k=6):
+    pg = t.page(f"/ferma/?k={k}"); pg.wait_for_function("()=>window.__ferma", timeout=20000); pg.wait_for_selector('#ov:not([hidden]) button[data-a="free"]', timeout=8000)
+    return pg
+
+def fm_day(pg):
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=15000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=15000)
+
+@scenario("Цифрова ферма: на старті «Місії» чи «Вільно», у паростків є листя, місія як раніше")
+def _(t):
+    pg = fm_open(t)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].crop='goroh';st.trays[0].g=.6;st.trays[1].crop='redys';st.trays[1].g=.9}"); fm_day(pg); pg.wait_for_timeout(1800)
+    t.check(pg.evaluate("()=>window.__ferma.leafN") > 100, "у паростків немає листя")
+    t.check(not pg.evaluate("()=>window.__ferma.isFree") and "Місія 1" in pg.evaluate("()=>document.querySelector('#tkind').textContent"), "місія не почалась")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Цифрова ферма вільно: без місій і заліку, за врожаї відкривається автополив, камера облітає ферму й знімок іде в рюкзак")
+def _(t):
+    pg = fm_open(t)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    t.check(pg.evaluate("()=>window.__ferma.isFree") and "вільно" in pg.locator("#tgoal").inner_text(), "вільний режим не почався")
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays.forEach((x,i)=>{x.crop=i%2?'redys':'goroh';x.g=1.02;x.h=100;x.m=60})}")
+    pg.locator('#tabs [data-t="pult"]').click(); pg.locator("#body [data-a=harvall]").click(); pg.wait_for_timeout(300)
+    t.check(pg.evaluate("()=>window.__ferma.harvested") >= 2, "урожай не зібрався")
+    fm_day(pg); pg.wait_for_selector('#ov:not([hidden]) button[data-a="photo"]', timeout=8000)
+    t.check("Автополив" in pg.locator("#ov h2").inner_text(), "автополив не відкрився після 2 врожаїв")
+    t.check("water" in pg.evaluate("()=>window.__ferma.autoOn"), "автополив не ввімкнувся")
+    pg.click('#ov button[data-a="photo"]'); pg.wait_for_function("()=>window.__ferma.FXF.photo>=1", timeout=75000)  # без відеокарти обліт іде повільніше
+    t.check(pg.evaluate("()=>window.__ferma.FXF.fly") >= 1, "камера не облетіла ферму")
+    pg.wait_for_timeout(600)
+    n = pg.evaluate("()=>SKR.list().then(a=>a.filter(r=>r.from==='ferma').length)")
+    t.check(n >= 1, "знімок ферми не потрапив у рюкзак")
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].m=20;st.trays[0].crop='goroh';st.trays[0].g=.3}")
+    fm_day(pg)
+    t.check(pg.evaluate("()=>window.__ferma.st.trays[0].m") > 20, "автополив не полив сухий лоток")
+    for _ in range(3): fm_day(pg)
+    t.check(pg.evaluate("()=>window.__ferma.isFree") and pg.locator('#ov:not([hidden]) button[data-a="again"]').count() == 0, "вільний режим закінчився сам")
+    t.check(len(pg.evaluate("()=>window.__ferma.autoOn")) >= 2, "за 6 врожаїв не відкрився розумний вентилятор")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    t.shot(pg, "ferma-vilno")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Цифрова ферма на телефоні: вибір режиму вміщається, у кінці місії «Спробуй ще» і знімок", w=390, h=844, touch=True)
+def _(t):
+    pg = fm_open(t)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_selector('#ov:not([hidden]) button[data-a="go"]'); pg.click('#ov button[data-a="go"]')
+    pg.evaluate("()=>{const st=window.__ferma.st;st.trays[0].crop='goroh';st.trays[0].g=1.02;st.trays[1].crop='redys';st.trays[1].g=1.02}")
+    pg.locator('#tabs [data-t="pult"]').click(); pg.locator("#body [data-a=harvall]").click(); pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=8000)
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text() and pg.locator('#ov button[data-a="photo"]').count() == 1, "у кінці місії немає «Спробуй ще» чи знімка")
+    t.shot(pg, "ferma-finish-tel")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+KOS_ROUTE = """()=>{ const M=__kos.M, [r0,c0,d0]=__kos.pos, D=[[-1,0],[0,1],[1,0],[0,-1]];
+ const left=M.crystals.filter((q,i)=>true); let r=r0,c=c0,d=d0; const cmds=[]; const got=new Set();
+ const visible=()=>M.crystals.map((q,i)=>i).filter(i=>!got.has(i));
+ for(let k=0;k<6;k++){ const tg=visible(); if(!tg.length) break; // BFS
+  const key=(a,b)=>a+","+b, prev={}, q=[[r,c]]; prev[key(r,c)]=null; let hit=null;
+  while(q.length){ const [a,b]=q.shift(); const i=tg.find(j=>M.crystals[j][0]===a&&M.crystals[j][1]===b); if(i!=null&&(a!==r||b!==c)){hit=[a,b,i];break;}
+   for(const [x,y] of D){ const A=a+x,B=b+y; if(A<0||B<0||A>=M.H||B>=M.W||M.g[A][B]==="#"||key(A,B) in prev) continue; prev[key(A,B)]=[a,b]; q.push([A,B]); } }
+  if(!hit) break; const path=[]; let cur=[hit[0],hit[1]]; while(cur){ path.unshift(cur); cur=prev[key(cur[0],cur[1])]; }
+  for(let j=1;j<path.length;j++){ const dr=path[j][0]-path[j-1][0], dc=path[j][1]-path[j-1][1]; const nd=D.findIndex(v=>v[0]===dr&&v[1]===dc);
+   const t=(nd-d+4)%4; if(t===1) cmds.push("R"); else if(t===3) cmds.push("L"); else if(t===2) cmds.push("R","R"); d=nd; cmds.push("F"); }
+  r=hit[0]; c=hit[1]; got.add(hit[2]); M.crystals.forEach((q,i)=>{ if(q[0]===r&&q[1]===c) got.add(i); }); }
+ return cmds; }"""
+
+def kos_open(t, k=4):
+    pg = t.page(f"/kosmos/?k={k}"); pg.wait_for_function("()=>window.__kos", timeout=20000); pg.wait_for_selector('#ov:not([hidden]) button[data-a="free"]', timeout=8000)
+    return pg
+
+@scenario("Космодиспетчер: на старті «Місії» чи «Вільно», камера їде за ровером, у фіналі злітає ракета, три результати й «Спробуй ще»")
+def _(t):
+    pg = kos_open(t, 3)
+    t.check(pg.locator('#ov button[data-a="mis"]').is_visible(), "немає вибору «Місії» чи «Вільно»")
+    pg.click('#ov button[data-a="mis"]'); pg.wait_for_timeout(300)
+    t.check(not pg.evaluate("()=>__kos.free") and "Рівень 1" in pg.locator("#tkind").text_content(), "місія не почалась")
+    pg.evaluate("()=>{__kos.load(0);__kos.solve();}"); pg.click("#go")
+    pg.wait_for_function("()=>__kos.folK>.5", timeout=8000)
+    pg.wait_for_function("()=>__kos.dust>0", timeout=8000, polling=50)
+    pg.wait_for_function("()=>__kos.rocketY>3", timeout=40000, polling=50)
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="again"]', timeout=40000)
+    t.check(pg.locator("#ov .sc3 > div").count() == 3, "у фіналі немає трьох результатів")
+    txt = pg.locator("#ov .sc3").inner_text()
+    t.check("найкоротша" in txt and "ровера" in txt and "час" in txt, "результати не підписані: " + txt[:80])
+    t.check("Спробуй ще" in pg.locator('#ov button[data-a="again"]').inner_text(), "немає «Спробуй ще»")
+    t.shot(pg, "kosmos-finish")
+    pg.click('#ov button[data-a="again"]'); pg.wait_for_timeout(500)
+    t.check(abs(pg.evaluate("()=>__kos.rocketY")) < .01, "ракета не повернулась на місце")
+    pg.click("#go"); pg.evaluate("()=>__kos.fast()"); pg.wait_for_selector('#ov:not([hidden]) .sc3', timeout=40000)
+    t.check("рекорд" in pg.locator("#ov .sc3").inner_text(), "другий раз не показано рекорд")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Космодиспетчер вільно: відкрита планета без рівнів і заліку, ровер їде далі з того самого місця")
+def _(t):
+    pg = kos_open(t, 4)
+    pg.evaluate("()=>{window.__glCalls=0;if(window.GL){const o=GL.lv;GL.lv=function(){window.__glCalls++;return o.apply(this,arguments)}}}")
+    pg.click('#ov button[data-a="free"]'); pg.wait_for_timeout(600)
+    t.check(pg.evaluate("()=>__kos.free") and "Вільно" in pg.locator("#tkind").text_content() and pg.evaluate("()=>__kos.gemsLeft") == 4, "вільний режим не почався")
+    cmds = pg.evaluate(KOS_ROUTE); half = cmds[:max(1, len(cmds)//2)]
+    pg.evaluate("(x)=>__kos.prog(x)", " ".join(half)); pg.evaluate("()=>__kos.fast()"); pg.click("#go")
+    pg.wait_for_function("()=>!__kos.running", timeout=40000); pg.wait_for_timeout(200)
+    p1 = pg.evaluate("()=>__kos.pos"); left = pg.evaluate("()=>__kos.gemsLeft")
+    t.check(pg.locator("#ov").is_hidden() and left < 4, "після першої програми немає кристалів або вискочило вікно")
+    pg.click("#stop"); pg.wait_for_timeout(200)
+    t.check(pg.evaluate("()=>__kos.pos") == p1 and pg.evaluate("()=>__kos.gemsLeft") == left, "⏹ скинув ровер і кристали сектора")
+    pg.evaluate("(x)=>__kos.prog(x)", " ".join(pg.evaluate(KOS_ROUTE))); pg.click("#go")
+    pg.wait_for_selector('#ov:not([hidden]) button[data-a="next"]', timeout=40000)
+    t.check("досліджено" in pg.locator("#ov h2").inner_text() and pg.locator("#ov .sc3 > div").count() == 3, "сектор не завершився з трьома результатами")
+    t.check(pg.evaluate("()=>__kos.FR.gems") >= 4, "кристали не порахувались")
+    pg.click('#ov button[data-a="next"]'); pg.wait_for_timeout(500)
+    t.check(pg.evaluate("()=>__kos.free") and pg.evaluate("()=>__kos.gemsLeft") == 4 and "сектор 2" in pg.locator("#tkind").text_content(), "новий сектор не відкрився")
+    t.check(pg.evaluate("()=>window.__glCalls||0") == 0, "вільний режим записав результат у залік")
+    pg.click("#lvb"); pg.wait_for_selector('#ov:not([hidden]) button[data-l="0"]'); pg.click('#ov button[data-l="0"]'); pg.wait_for_timeout(300)
+    t.check(not pg.evaluate("()=>__kos.free"), "з мапи рівнів не вийшло повернутись до місій")
+    t.shot(pg, "kosmos-vilno")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Космодиспетчер на телефоні: вибір режиму й три результати вміщаються", w=390, h=844, touch=True)
+def _(t):
+    pg = kos_open(t, 3)
+    b = pg.locator('#ov button[data-a="free"]').bounding_box(); t.check(b and b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] + b["height"] <= 844, "кнопка «Вільно» не вміщається")
+    pg.click('#ov button[data-a="mis"]'); pg.evaluate("()=>{__kos.load(0);__kos.solve();__kos.fast()}"); pg.click("#go")
+    pg.wait_for_selector('#ov:not([hidden]) .sc3', timeout=40000)
+    for i in range(3):
+        bb = pg.locator("#ov .sc3 > div").nth(i).bounding_box(); t.check(bb and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390, f"результат {i+1} не вміщається")
+    bb = pg.locator('#ov button[data-a="again"]').bounding_box(); t.check(bb and bb["y"] + bb["height"] <= 844, "«Спробуй ще» за краєм екрана")
+    t.shot(pg, "kosmos-finish-tel")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- 🏝️ острови 2–4 класів ---
+OSTR = {2: "/a/N8nWk6s9qJxtMWec8NqHsV/", 3: "/a/Uwp87XtSAtqkAf14gCRYmR/", 4: "/a/6Y1an4szqVVtwZXv39sRtr/"}
+OST_ALL = {2: 34, 3: 30, 4: 29}
+
+def ost_passed(pg, k, ns):
+    """острови, які клас уже пройшов на цьому комп'ютері (те саме, що пише рушій уроку)"""
+    pg.evaluate("([k,ns])=>ns.forEach(n=>localStorage.setItem('g2:'+k+'-T'+String(n).padStart(2,'0'),JSON.stringify({done:[0,1,2,3,4],got:3})))", [k, list(ns)])
+
+def ost_finish(pg, boss=True):
+    """урок до фінальної зупинки: усі завдання вже зроблено, лишився міні-бос"""
+    pg.evaluate("()=>localStorage.setItem('g2:'+window.G.id,JSON.stringify({done:window.G.stages.map((_,i)=>i),got:3}))")
+    pg.reload(wait_until="load"); pg.wait_for_timeout(500)
+    pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>[...document.querySelectorAll('button.stop')].pop().click()"); pg.wait_for_timeout(400)
+    if not boss:
+        pg.locator("#islpBoss .skip").click()
+    for _ in range(14 if boss else 0):
+        if not pg.locator("#islpBoss").count(): break
+        a = pg.evaluate("()=>(document.getElementById('islpBoss')||{}).__a||''").strip()
+        for b in pg.locator("#islpBoss .op button:not(.ok):not(.no)").all():
+            if a and b.inner_text().strip() == a: b.click(); break
+        pg.wait_for_timeout(700)
+    pg.wait_for_selector("#ostFin", timeout=9000)
+
+def ost_ok(pg, wait=0):
+    """закрити святкові вікна, повернути їхні тексти; wait — скільки мс чекати на перше вікно, якщо воно має бути"""
+    out = []
+    if wait:
+        try: pg.wait_for_selector(".trof-c", timeout=wait)
+        except Exception: pass
+    pg.wait_for_timeout(600)
+    while pg.locator(".trof-c").count():
+        out.append(pg.locator(".trof-c").first.inner_text()); pg.locator(".trof-c button").first.click(); pg.wait_for_timeout(700)
+    return out
+
+OST_ITEMS = "async()=>(await SKR.list({})).filter(r=>r.ost||r.trophy).map(r=>[r.ost||r.trophy,r.name,r.kind,r.id])"
+
+@scenario("Острови: коди й розділи в рюкзаку ті самі, що на картах року")
+def _(t):
+    pg = t.page("/skrynia/")
+    bad = pg.evaluate("""async()=>{const c=await(await fetch('/site/codes.json')).json(),b=[];for(const k of [2,3,4]){const d=OST.data[k];d.c.forEach((x,i)=>{const u=d.u+'t'+String(i+1).padStart(2,'0')+'.html';if(c[x]!==u)b.push(x+' → '+c[x])});
+      const h=await(await fetch(d.u)).text(),t=d.s.flatMap(s=>s[2]);t.forEach(x=>{if(!h.includes(JSON.stringify(x)))b.push(k+': '+x)})}
+      for(const u of Object.values(OST.gold).map(g=>g.u).concat(Object.values(OST.task).map(t=>t[2]))){const r=await fetch(u);if(!r.ok)b.push(u)}return b}""")
+    t.check(not bad, f"не сходиться: {bad[:3]}")
+    n = pg.evaluate("()=>[2,3,4].map(k=>OST.data[k].c.length)"); t.check(n == list(OST_ALL.values()), f"островів {n}")
+
+@scenario("Острів: після міні-боса є наліпка, XP і куди йти далі; повтор не додає XP двічі")
+def _(t):
+    pg = t.page(OSTR[2] + "t06.html"); ost_finish(pg)
+    tx = pg.locator("#ostFin").inner_text()
+    t.check("Наліпка острова 6 у рюкзаку" in tx and "+25 XP" in tx, f"немає наліпки чи XP: {tx[:120]}")
+    t.check("Двигун: 1 з 6" in tx, "не видно, скільки лишилось до частини корабля")
+    t.check("mouse" in pg.locator('#ostFin [data-g="zavd"]').get_attribute("href") and "t07.html" in pg.locator('#ostFin [data-g="dali"]').get_attribute("href"), "немає завдання теми чи наступного острова")
+    xp = pg.evaluate("()=>XP.get().t"); ost_finish(pg)
+    t.check("вже у рюкзаку" in pg.locator("#ostFin").inner_text() and pg.evaluate("()=>JSON.parse(localStorage.getItem('ih-xp')).t") == xp, "повтор острова дав XP ще раз")
+    pg.locator("#ostFin [data-kod]").click(); pg.wait_for_timeout(500)
+    t.check(pg.locator(".ost-n").inner_text() == "2127" and pg.locator("#ostQ svg").count() == 1, "немає коду чи QR для учнів")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: останній острів розділу дає частину в рюкзак, практична робить її золотою")
+def _(t):
+    pg = t.page(OSTR[2] + "t05.html"); ost_passed(pg, 2, range(1, 5)); pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg)
+    pg.goto(BASE + OSTR[2] + "t05.html", wait_until="load"); ost_finish(pg, boss=False)
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Маяк" in w[0] and "Скарб розділу" in w[0], f"немає вікна зі скарбом: {w}")
+    a = pg.evaluate(OST_ITEMS); t.check([x[:3] for x in a] == [["2-1", "Маяк", "item"]], f"у рюкзаку не те: {a}")
+    href = pg.locator('#ostFin [data-g="zavd"]').get_attribute("href"); t.check("UMukCvheYSdxz776hdsp4J" in href, "після розділу не ведемо до практичної")
+    pg.goto(BASE + href, wait_until="load"); pg.wait_for_timeout(600)
+    pg.evaluate("()=>localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1}))")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Золота частина" in w[0], f"після практичної частина не стала золотою: {w}")
+    b = pg.evaluate(OST_ITEMS); t.check(len(b) == 1 and b[0][3] == a[0][3] and "✨" in b[0][1], f"золота частина не замінила звичайну: {b}")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: пройдене раніше зараховується, а «Ще раз» нічого не забирає")
+def _(t):
+    pg = t.page(OSTR[3]); ost_passed(pg, 3, range(1, 7)); pg.reload(wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Поштова ракета Тимка" in w[0], f"два розділи мали дати одне вікно: {w}")
+    t.check(pg.locator(".ost-tr.ok").count() == 2 and pg.locator("#ybp").inner_text() == "6 / 30", "на карті не видно зібраних частин")
+    pg.evaluate("()=>localStorage.setItem('g2:3-T02',JSON.stringify({done:[],got:0}))"); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    t.check(pg.locator("#ybp").inner_text() == "6 / 30" and not pg.locator(".trof-c").count(), "після «Ще раз» острів зник або вікно показалось удруге")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: код уроку в рюкзаку дає наліпку раз, чужий код пояснює помилку")
+def _(t):
+    pg = t.page("/skrynia/#ostrovy")
+    def put(c): pg.fill("#osK", c); pg.click("#osF button"); pg.wait_for_timeout(500); return pg.locator("#osM").inner_text()
+    m = put("2123"); t.check("Наліпка твоя: острів 2" in m and "+5 XP" in m, f"код не дав наліпки: {m}")
+    m = put("2123"); t.check("вже в тебе" in m and "XP" not in m, f"той самий код дав ще раз: {m}")
+    m = put("5118"); t.check("Такого коду острова немає" in m, f"чужий код: {m}")
+    for c in ("2122", "2124", "2125"): put(c)
+    pg.goto(BASE + "/skrynia/?kod=2126", wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Маяк" in w[0], f"п'ять кодів розділу не дали частину: {w}")
+    t.check(pg.locator("#osP .ost-st.on").count() == 5 and pg.locator("#osP .ost-s.ok").count() == 1 and pg.locator('#g [data-id]').count() == 1, "полиця чи інвентар не оновились")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Острови: усі частини складаються в трофей року")
+def _(t):
+    pg = t.page(OSTR[4]); ost_passed(pg, 4, range(1, 30)); pg.evaluate("()=>localStorage.setItem('env-roboarena-a4',JSON.stringify({done:{a:1},res:{n:4,tot:4}}))"); pg.reload(wait_until="load")
+    w = ost_ok(pg, 12000); t.check(len(w) == 2 and "Робот-хранитель музею" in w[1] and "Легендарний трофей" in w[1], f"трофея року немає: {w}")
+    a = pg.evaluate(OST_ITEMS); t.check(sorted(x[0] for x in a) == ["4-1", "4-2", "4-3", "4-4", "robotmuz"], f"у рюкзаку: {a}")
+    t.check(pg.locator(".ost-tr.gd").count() == 1, "серце-плата не золота після РобоАрени")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+OST_HERO = """async()=>{const c=document.createElement('canvas');c.width=200;c.height=320;const x=c.getContext('2d');x.fillStyle='#ff922b';x.beginPath();x.arc(100,80,70,0,7);x.fill();x.fillStyle='#7048e8';x.fillRect(50,150,100,160);return SKR.put({kind:'hero',name:'Лис',img:c,from:'barvynka'})}"""
+
+@scenario("Острови: свій герой іде картою до вибраного острова; поворот екрана урок не відкриває")
+def _(t):
+    pg = t.page("/skrynia/"); pg.evaluate(OST_HERO); pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1200)
+    t.check(pg.locator("#ostH").count() == 0 and pg.locator("#bot").is_visible(), "герой з'явився на карті без вибору учня")
+    pg.click("#ostHb"); pg.wait_for_timeout(500); pg.locator(".skr-sl[data-id]").first.click(); pg.wait_for_timeout(300)
+    b = pg.locator(".skr-card button:has-text('Взяти')")
+    if b.count(): b.first.click()
+    pg.wait_for_selector("#ostH"); pg.wait_for_timeout(300)
+    x0 = pg.locator("#ostH").bounding_box()["x"]; pg.set_viewport_size({"width": 1100, "height": 760}); pg.wait_for_timeout(700)
+    t.check(pg.url.endswith(OSTR[2]), "зміна розміру вікна сама відкрила урок")
+    pg.locator(".il").nth(3).click(force=True); pg.wait_for_timeout(700)
+    t.check(pg.locator("#ostH").bounding_box()["x"] > x0 + 100, "герой не побіг до острова"); pg.wait_for_url("**/t04.html", timeout=5000)
+    pg.goto(BASE + OSTR[2], wait_until="load"); pg.wait_for_timeout(1200); t.check(pg.locator("#ostH").count() == 1, "герой не лишився на карті")
+    pg.click("#ostT"); pg.click("[data-ph]"); pg.wait_for_timeout(300); t.check(pg.locator("#ostH").count() == 0 and pg.locator("#bot").is_visible(), "Піксик не повернувся")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("«Новий учень»: острови, наліпки й практичні йдуть у файл і повертаються з нього")
+def _(t):
+    pg = t.page(OSTR[2]); ost_passed(pg, 2, range(1, 6)); pg.evaluate("()=>{localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1,name:'Оля'}));localStorage.setItem('g2log:2-T01','[]')}")
+    pg.goto(BASE + "/skrynia/", wait_until="load"); ost_ok(pg, 12000)
+    with pg.expect_download() as d:
+        pg.evaluate("()=>{SKR.newPupil()}"); pg.click("#skrNP")
+    f = os.path.join(tempfile.mkdtemp(), "r.zip"); d.value.save_as(f); pg.wait_for_timeout(3500)
+    left = pg.evaluate("()=>Object.keys(localStorage).filter(k=>/^(g2:|isl-|prak-|u-badges)/.test(k)&&localStorage.getItem(k).length>30)")
+    t.check(not left and not pg.evaluate(OST_ITEMS), f"наступний учень бачить чужі острови: {left}")
+    t.check(pg.evaluate("()=>localStorage.getItem('g2log:2-T01')") == "[]", "стерлась статистика вчителя")
+    pg.set_input_files("#fz", f); pg.wait_for_timeout(1800); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    a = pg.evaluate(OST_ITEMS); t.check([x[:2] for x in a] == [["2-1", "Маяк ✨"]], f"частина не повернулась одна: {a}")
+    t.check(pg.evaluate("()=>Object.keys(OST.state().s).length") == 5 and not pg.locator(".trof-c").count(), "наліпки не повернулись або вікно показалось удруге")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Телефон: фінал острова, карта й полиця вміщаються", w=390, h=844, touch=True)
+def _(t):
+    pg = t.page(OSTR[3] + "t13.html"); ost_finish(pg, boss=False)
+    wide = "()=>[...document.querySelectorAll('#fin *,#ostBar *,.ost-tr,#ostrovy *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+3||r.left<-14)}).map(e=>e.tagName+'.'+e.className).slice(0,4)"
+    w = pg.evaluate(wide); t.check(not w, f"фінал не вміщається: {w}")
+    b = pg.locator('#ostFin [data-g="zavd"]').bounding_box(); t.check(b and b["y"] + b["height"] <= 844, "«Завдання теми» нижче екрана")
+    pg.goto(BASE + OSTR[3], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg); w = pg.evaluate(wide); t.check(not w, f"карта не вміщається: {w}")
+    pg.goto(BASE + "/skrynia/?k=3#ostrovy", wait_until="load"); pg.wait_for_timeout(1200); w = pg.evaluate(wide); t.check(not w and pg.locator("#osP .ost-st.on").count() == 1, f"полиця не вміщається: {w}")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+OST_LAY = """()=>{const B=e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width}},hit=(a,b)=>a.w&&b.w&&a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1,bad=[];
+ const u=B(document.querySelector('section.uis')),name=e=>e.id||e.className||e.tagName;
+ for(const e of document.querySelectorAll('header,.arch,#card'))if(hit(u,B(e))){bad.push('панель під «'+name(e)+'»');break}
+ const s=document.getElementById('uSpeak');if(s)for(const e of document.querySelectorAll('#card .t,#card .go'))if(hit(B(s),B(e)))bad.push('«Прочитати» на «'+e.textContent.trim().slice(0,30)+'»');return bad}"""
+
+@scenario("Карти 2–4 класів: панель «Про цей матеріал» не лежить під островами, «Прочитати» не закриває тему")
+def _(t):
+    for k, u in OSTR.items():
+        for w, h in ((1440, 813), (1366, 768), (1920, 1080), (1024, 768)):
+            pg = t.ctx.new_page(); pg.set_viewport_size({"width": w, "height": h})
+            # повільний інтернет: сторінка вже видна, а повне завантаження ще не настало
+            pg.route("**/site/app.js*", lambda r: r.abort())
+            pg.goto(BASE + u, wait_until="domcontentloaded"); pg.wait_for_selector(".il")
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас {w}×{h}, до повного завантаження: {bad}"); pg.close()
+        pg = t.page(u); pg.set_viewport_size({"width": 1366, "height": 768}); pg.wait_for_selector("#uSpeak", state="attached"); pg.wait_for_timeout(700)
+        for w, h in ((1366, 768), (1440, 813), (1920, 1080), (1024, 768)):
+            pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(350)
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас {w}×{h}, після зміни вікна: {bad}")
+        pg.mouse.move(700, 400); pg.mouse.wheel(0, 900); pg.wait_for_timeout(500)
+        t.check(pg.locator("section.uis summary").is_visible() and pg.evaluate("()=>document.querySelector('section.uis summary').getBoundingClientRect().bottom<=innerHeight"), f"{k} клас: до панелі не можна прокрутити")
+        pg.close()
+
+@scenario("Карти 2–4 класів на телефоні: панель нижче карти, «Прочитати» не закриває тему", w=390, h=844, touch=True)
+def _(t):
+    for k, u in OSTR.items():
+        pg = t.page(u); pg.wait_for_selector("#uSpeak", state="attached"); pg.wait_for_timeout(700)
+        for y in ("0", "document.querySelector('#card').getBoundingClientRect().bottom+scrollY-innerHeight+6"):
+            pg.evaluate("()=>scrollTo(0," + y + ")"); pg.wait_for_timeout(250)
+            bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас, прокрутка {y[:12]}: {bad}")
+        pg.close()
+
 def main():
     bad = 0
     with sync_playwright() as p:
@@ -738,6 +1206,9 @@ def main():
         gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
         b = p.chromium.launch(executable_path=CHROME, args=gl + (["--no-sandbox"] if CHROME else []))
         run = [x for x in SCEN if ONLY in x[0].lower()]
+        # SHARD="2/3": друга з трьох частин, щоб на GitHub усе йшло одночасно й вкладалось у ліміт часу
+        n, k = (int(x) for x in (os.environ.get("SHARD") or "1/1").split("/"))
+        run = run[n - 1::k]
         for name, fn, kw in run:
             t = T(b, **kw)
             try:

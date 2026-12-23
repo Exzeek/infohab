@@ -158,7 +158,7 @@
     for(i=0;i<SN.length;i++)flake(c,SN[i]);hand();
   }
   /* невидима ручка, за яку беруть сніговика; ходить разом з ним */
-  function hand(){if(hnd&&!G)hnd.style.transform="translate("+(X0+M.x-21*K)+"px,"+(Y0+H-10-58*K)+"px)"}
+  function hand(){if(!hnd||G)return;var x=Math.round((X0+M.x-21*K)/3)*3,y=Math.round(Y0+H-10-58*K),k=x+"|"+y;if(k!==hand.k){hand.k=k;hnd.style.left=x+"px";hnd.style.top=y+"px"}}
   function excess(d){var s=0;for(var i=0;i<A.length;i++){var g=(i*ST-M.x)*d;if(g>30*K&&A[i]>2.6)s+=A[i]}return s}
   function set(st){M.st=st;M.t=0}
   function toss(){var x=M.x+M.d*26*K,y=ground(M.x)-46*K,n=Math.min(15,5+Math.round(M.load/55));for(var i=0;i<n;i++)SN.push({x:x+Math.random()*10*M.d,y:y+Math.random()*8,vx:M.d*(50+Math.random()*95),vy:-(20+Math.random()*60),r:1.8+Math.random()*2.6});M.load=0}
@@ -231,7 +231,7 @@
   function loop(t){raf=requestAnimationFrame(loop);var g=t-last;if(g<(M.st==="held"||M.st==="fall"?12:30))return;last=t;
     if(g<250&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
     if(held()){if(!M.hold){M.hold=1;bubble("")}return}M.hold=0;
-    step(Math.min(.06,g/1000));if(!raf)return;if(M.st!=="held"||SN.length)draw();
+    step(Math.min(M.st==="fall"||M.st==="land"?.15:.06,g/1000));if(!raf)return;if(M.st!=="held"||SN.length)draw();
     /* усе прибрано, проходи скінчились: зупиняємо малювання зовсім */
     if(M.st==="rest"&&M.left<=0&&M.t>8&&!SN.length&&!M.poke)pause()}
   function play(){if(red||!alive||raf||L.hidden||!seen&&M.st!=="held"&&M.st!=="fall"||document.hidden)return;last=performance.now();raf=requestAnimationFrame(loop)}
@@ -254,7 +254,7 @@
       ".snB:after{content:'';position:absolute;left:-7px;top:11px;width:9px;height:9px;background:inherit;border:solid var(--ink,#18202f);border-width:0 0 2px 2px;transform:rotate(45deg)}.snB.l:after{left:auto;right:-7px;transform:rotate(225deg)}@media print{.snL,.snK,.snF{display:none}}";
     document.head.appendChild(css);
     var el=function(t,n){var e=document.createElement(t);e.className=n;L.appendChild(e);return e};
-    L=document.createElement("div");L.className="snL";L.setAttribute("aria-hidden","true");document.body.appendChild(L);snw=el("div","snT");cv=el("canvas","snC");hnd=el("div","snH");bub=el("div","snB");c=cv.getContext("2d");
+    L=document.createElement("div");L.className="snL";L.setAttribute("aria-hidden","true");document.body.appendChild(L);snw=el("div","snT");cv=el("canvas","snC");hnd=el("div","snH");hand.k="";bub=el("div","snB");c=cv.getContext("2d");
     if(!c){off();return}
     if(window.ResizeObserver)ro=new ResizeObserver(function(){if(!rq)rq=requestAnimationFrame(function(){rq=0;sync()})});iv=setInterval(function(){if(!document.hidden)sync()},500);addEventListener("resize",sync);document.addEventListener("scroll",side,{capture:true,passive:true});
     M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:AUTO,gone:0};alive=!red;if(red)hnd.hidden=snw.hidden=true;

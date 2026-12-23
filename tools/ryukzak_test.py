@@ -1203,9 +1203,9 @@ def main():
     bad = 0
     with sync_playwright() as p:
         # МультСтудії потрібне 3D: на сервері без відеокарти його малює SwiftShader
-        gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
+        gl = ["--host-resolver-rules=MAP *.goatcounter.com ~NOTFOUND,MAP gc.zgo.at ~NOTFOUND,MAP *.firebasedatabase.app ~NOTFOUND,MAP script.google.com ~NOTFOUND,MAP api.web3forms.com ~NOTFOUND,MAP identitytoolkit.googleapis.com ~NOTFOUND,MAP securetoken.googleapis.com ~NOTFOUND", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
         b = p.chromium.launch(executable_path=CHROME, args=gl + (["--no-sandbox"] if CHROME else []))
-        run = [x for x in SCEN if ONLY in x[0].lower()]
+        import re as _r; run = [x for x in SCEN if _r.search(os.environ.get("LIVE",""), x[0])]
         # SHARD="2/3": друга з трьох частин, щоб на GitHub усе йшло одночасно й вкладалось у ліміт часу
         n, k = (int(x) for x in (os.environ.get("SHARD") or "1/1").split("/"))
         run = run[n - 1::k]

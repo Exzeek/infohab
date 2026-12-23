@@ -88,7 +88,7 @@ def _(t):
 if __name__ == "__main__":
     import ryukzak_test; ryukzak_test.BASE = BASE; bad = 0
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
+        b = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--host-resolver-rules=MAP *.goatcounter.com ~NOTFOUND,MAP gc.zgo.at ~NOTFOUND,MAP *.firebasedatabase.app ~NOTFOUND,MAP script.google.com ~NOTFOUND,MAP api.web3forms.com ~NOTFOUND,MAP identitytoolkit.googleapis.com ~NOTFOUND,MAP securetoken.googleapis.com ~NOTFOUND", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
         for name, fn, kw in SCEN:
             t = T(b, **kw)
             try: fn(t); print("✅", name)

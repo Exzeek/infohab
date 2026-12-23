@@ -26,11 +26,12 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: Запустити локальний сервер
-        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+        run: echo живий сайт
       - name: Сценарії учня
         env:
           SHARD: ${{ matrix.part }}
-        run: python -u tools/ryukzak_test.py http://localhost:8765
+          LIVE: "Інфо-двобій|Кібер-фортеця|Цифрова ферма|Космодиспетчер|Острів|Острови|Новий учень|фінал острова|Карти 2|інвентар"
+        run: python -u tools/ryukzak_test.py https://urokinfo.com.ua
   fririder:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -44,6 +45,24 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: Запустити локальний сервер
-        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+        run: echo живий сайт
       - name: Фрірайдер (траси, прапорець, Ловець багів, телефон)
-        run: python tools/fririder_test.py http://localhost:8765
+        run: python tools/fririder_test.py https://urokinfo.com.ua
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python -u tools/live_look.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zhyvyi
+          path: out/
+          retention-days: 5

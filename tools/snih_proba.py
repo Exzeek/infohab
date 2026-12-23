@@ -104,6 +104,7 @@ if J in DR:
             if 150<r[1]<h-navh-90: break
             yy=h-navh-20 if r[1]>150 else 60
             ptr("m",x+(k%2),yy);x0,y=x,yy;g.wait_for_timeout(50)
+        if k: ptr("m",x,h*.5);g.wait_for_timeout(250);y=h*.5
         r=e.evaluate(TOP);gx=r[0]+r[2]*fx;fd=26-off  # ноги = вказівник + 26 - off
         ty=r[1]+dy-fd
         for k in range(1,9): ptr("m",x+(gx-x)*k/8,y+(ty-y)*k/8);g.wait_for_timeout(16)
@@ -113,7 +114,7 @@ if J in DR:
         ck("стає: "+n,ok and same and abs(s1["fy"]-s1["ty"])<1.6 and s1["snow"]>5,"" if same else s1["on"]+" "+json.dumps({k:s1[k] for k in("st","fx","fy","ty","snow")},ensure_ascii=False))
         if snap: g.wait_for_timeout(700);shot(g,"stav-"+snap)
         ck("посилання не відкрилось: "+n,g.url==url and not pg,g.url);return s1
-    drag(".kls","обрати клас")
+    drag(".kls" if w>560 else ".doors .tdoor","обрати клас / Я вчитель")
     if w>560:
         drag(".kls a:nth-of-type(8)","маленька кнопка?") if False else None
     s1=drag(".codebox form button","кнопка «Перейти»",dy=-6);ck("прибрав кнопку",until(g,S+".st=='rest'",15000),json.dumps(g.evaluate(S)["snow"]))

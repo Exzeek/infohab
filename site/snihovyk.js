@@ -4,7 +4,7 @@
    Сам робить AUTO проходів і відпочиває; клацання чи дотик підсипає снігу. Кнопка ❄ у шапці ховає його разом зі снігом. */
 (function(){
   if(window.SNIH)return;
-  var INK="#18202f",ST=3,AUTO=3,MAXL=760;
+  var INK="#18202f",ST=4,AUTO=3,MAXL=760;
   var ease=function(p){return p<0?0:p>1?1:p*p*(3-2*p)},lerp=function(a,b,p){return a+(b-a)*p};
 
   /* ── малюнок: x,y — точка під ногами, k — масштаб, d — куди дивиться (1 / -1), P — поза ── */
@@ -113,7 +113,7 @@
   function step(dt){
     var i,f,p,nx,bx;M.t+=dt;M.T+=dt;
     for(i=SN.length;i--;){f=SN[i];f.vy+=430*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;p=edge(f.x)-(A[Math.round(f.x/ST)]||0);if(f.vy>0&&f.y>Math.min(p,H+6)||f.x<-8||f.x>W+8){if(f.add&&p<H)add(f.x,f.add,11);SN.splice(i,1)}}
-    if(M.st==="wait"){if(M.t>.5){M.x=PL[0].a+34*K;M.d=1;set("rise");for(i=0;i<9;i++)SN.push({x:M.x+(Math.random()-.5)*30,y:ground(M.x)-6,vx:(Math.random()-.5)*120,vy:-60-Math.random()*90,r:1.6+Math.random()*2})}return}
+    if(M.st==="wait"){if(M.t>.5){M.x=PL[0].a+34*K;M.d=1;set("rise");for(i=0;i<A.length&&i*ST<M.x+22*K;i++)A[i]=Math.min(A[i],.9); /* зліпився зі снігу в кутку картки */for(i=0;i<9;i++)SN.push({x:M.x+(Math.random()-.5)*30,y:ground(M.x)-6,vx:(Math.random()-.5)*120,vy:-60-Math.random()*90,r:1.6+Math.random()*2})}return}
     if(M.st==="rise"){if(M.t>1.1)plan();return}
     if(M.st==="tick"){if(M.t>.8){set("rest");M.t=1;plan()}return}
     if(M.st==="toss"){if(M.t>=.33&&M.load)toss();if(M.t>.72)plan();return}
@@ -122,7 +122,7 @@
       if(M.left>0)for(i=0;i<A.length;i++)if(Math.abs(i*ST-M.x)>26*K){p=cap(i*ST);if(A[i]<11*p)A[i]+=dt*.45*p*(.8+.4*Math.sin(i*.7)+.3*Math.sin(i*.23))}
       if(M.poke&&M.t>.45||M.left>0&&M.gone>22){M.poke=0;if(excess(1)>14||excess(-1)>14){bubble("");plan()}}return}
     if(M.st==="go"){
-      var pl=plat(M.x)||PL[0],v=(54-Math.min(20,M.load*.03))*K;M.walk+=dt*v*.21;nx=M.x+M.d*v*dt;
+      var pl=plat(M.x)||PL[0],v=(66-Math.min(22,M.load*.03))*K;M.walk+=dt*v*.19;nx=M.x+M.d*v*dt;
       /* сніг перед лопатою збирається в купу */
       bx=nx+M.d*31*K;for(i=0;i<A.length;i++){p=(i*ST-nx)*M.d;if(p>-6&&(i*ST-bx)*M.d<=0&&A[i]>.9){M.load+=(A[i]-.9)*ST;A[i]=.9}}
       if(M.load>MAXL*K){set("toss");return}

@@ -84,9 +84,11 @@
     if(s.visibility!=="visible"||+s.opacity<.5||s.display==="inline"||s.position==="fixed"||s.position==="sticky")return null;
     var no=/^(transparent|rgba\(.*, 0\))$/,bd=parseFloat(s.borderTopWidth)>=1&&s.borderTopStyle!=="none"&&!no.test(s.borderTopColor);
     return bd||s.boxShadow!=="none"||!no.test(s.backgroundColor)||s.backgroundImage!=="none"?r:null}
-  function all(){var o=[],m=new Map(),y=scrollY;[].forEach.call(document.querySelectorAll(".wrap *,body>footer,body>footer *"),function(e){
+  function all(){var o=[],m=new Map(),up=new Map(),y=scrollY;[].forEach.call(document.querySelectorAll(".wrap *,body>footer,body>footer *"),function(e){
       if(!/^(A|BUTTON|ARTICLE|SECTION|DIV|FORM|INPUT|DETAILS|SUMMARY|NAV|LI|FOOTER)$/.test(e.tagName)||e.closest(".qrov,.totop,svg"))return;
-      var r=surf(e);if(!r)return;var k=clip(e,m),a=Math.max(r.left,k[0]),b=Math.min(r.right,k[1]);if(b-a>=76)o.push({e:e,a:a,b:b,t:r.top+y,h:r.height})});return o}
+      var r=surf(e);if(!r)return;var k=clip(e,m),a=Math.max(r.left,k[0]),b=Math.min(r.right,k[1]);if(b-a<76)return;
+      /* вкладений блок майже на самому краю своєї картки — це та сама поверхня */
+      for(var p=e.parentElement,n=0;p&&n<6;p=p.parentElement,n++)if(up.has(p)&&r.top-up.get(p)<14)return;up.set(e,r.top);o.push({e:e,a:a,b:b,t:r.top+y,h:r.height})});return o}
   /* найближча поверхня до точки (x,y) у вікні: під нею або картка, над якою відпустили */
   function near(S,x,y,strict){var top=(document.querySelector("header.un")||{offsetHeight:0}).offsetHeight+56,nav=document.querySelector(".unb"),bot=innerHeight-(nav?nav.offsetHeight:0)-6,b=null,bc=1e9;
     S.forEach(function(s){var t=s.t-scrollY,dx=Math.max(0,s.a+14-x,x-s.b+14),dy=t-y;if(strict&&(t<top||t>bot))return;if(dy<-10&&y>t+s.h)return;var q=(dy<0?-dy*1.15:dy)+dx*2.2;if(q<bc-.5){bc=q;b=s}});return b}

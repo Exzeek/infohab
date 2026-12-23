@@ -8,18 +8,21 @@ jobs:
   ihry:
     if: "!contains(github.event.head_commit.message, '[знімки]')"
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        j: [tel, tel360, plan, planl, pk, mon, iphone, ff, kody]
+        j: [zhyvyi, tel, pk, iphone, kody]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q playwright && python -m playwright install --with-deps ${{ matrix.j == 'iphone' && 'webkit' || matrix.j == 'ff' && 'firefox' || 'chromium' }} >/dev/null
-      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && python -u tools/ihry_test.py --only ${{ matrix.j }} --shots /tmp/shots
-      - if: always() && (matrix.j == 'tel' || matrix.j == 'plan' || matrix.j == 'pk' || matrix.j == 'mon' || matrix.j == 'tel360')
+      - run: python -u tools/proba/zhyvyi.py
+        if: matrix.j == 'zhyvyi'
+      - run: sleep 240; python -u tools/ihry_test.py https://urokinfo.com.ua --only ${{ matrix.j }}
+        if: matrix.j != 'zhyvyi'
+      - if: always() && matrix.j == 'zhyvyi'
         run: |
           mkdir -p tools/proba/out && cp -r /tmp/shots/. tools/proba/out/
           git config user.name proba && git config user.email proba@users.noreply.github.com

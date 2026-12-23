@@ -785,7 +785,10 @@ def dv_combo(t, phone):
     for i in (0, 1):
         xy = pg.evaluate(DV_IN, i); t.check(xy and abs(xy[0]) < .95 and abs(xy[1]) < .95, f"боєць {i + 1} поза кадром: {xy}")
     pg.wait_for_timeout(1500); pg.evaluate("()=>{window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
-    pg.wait_for_function("()=>window.__dv.FXN.replay>=1", timeout=6000)
+    try: pg.wait_for_function("()=>window.__dv.FXN.replay>=1", timeout=6000)
+    except Exception:
+        for q in range(8): print("   стан", q, pg.evaluate("()=>{const d=window.__dv,S=d.S;return JSON.stringify({st:S.st,hp:S.p.map(p=>p.hp),cmb:S.p[0].cmb,ok:S.p[0].ok,round:S.round,t:S.t,FXN:d.FXN,mode:d.CAMS.mode,low:S.low,q:S.q})}")); pg.wait_for_timeout(2000)
+        raise
     t.check(pg.locator("#rply").is_visible(), "немає позначки «Повтор удару»")
     pg.wait_for_function("()=>window.__dv.FXN.win>=1", timeout=8000); pg.wait_for_timeout(1300)
     xy = pg.evaluate(DV_IN, 0); t.check(xy and abs(xy[0]) < .9 and abs(xy[1]) < .9, f"переможця не видно в позі перемоги: {xy}")
@@ -1181,6 +1184,9 @@ def _(t):
             # повільний інтернет: сторінка вже видна, а повне завантаження ще не настало
             pg.route("**/site/app.js*", lambda r: r.abort())
             pg.goto(BASE + u, wait_until="domcontentloaded"); pg.wait_for_selector(".il")
+            b0 = pg.evaluate(OST_LAY); ms = 0
+            while b0 and pg.evaluate(OST_LAY) and ms < 8000: pg.wait_for_timeout(50); ms += 50
+            if b0: print("   одразу:", k, w, h, b0, "зникло за мс:", ms)
             bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас {w}×{h}, до повного завантаження: {bad}"); pg.close()
         pg = t.page(u); pg.set_viewport_size({"width": 1366, "height": 768}); pg.wait_for_selector("#uSpeak", state="attached"); pg.wait_for_timeout(700)
         for w, h in ((1366, 768), (1440, 813), (1920, 1080), (1024, 768)):

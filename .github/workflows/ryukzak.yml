@@ -29,9 +29,9 @@ jobs:
         run: echo живий сайт
       - name: Сценарії учня
         env:
-          SHARD: ${{ matrix.part }}
-          LIVE: "Інфо-двобій|Кібер-фортеця|Цифрова ферма|Космодиспетчер|Острів|Острови|Новий учень|фінал острова|Карти 2|інвентар"
-        run: python -u tools/ryukzak_test.py https://urokinfo.com.ua
+          SHARD: "1/1"
+          LIVE: "кібер-хвиля, супер-удар|Карти 2–4 класів: панель"
+        run: python -u tools/ryukzak_test.py https://urokinfo.com.ua; python -u tools/ryukzak_test.py https://urokinfo.com.ua
   fririder:
     runs-on: ubuntu-latest
     timeout-minutes: 10

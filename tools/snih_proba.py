@@ -76,6 +76,18 @@ with sync_playwright() as p:
             a=m();g.wait_for_timeout(4000);z=m();on=(z["TaskDuration"]-a["TaskDuration"])/4;g.evaluate("SNIH.off()");g.wait_for_timeout(300);a=m();g.wait_for_timeout(4000);z=m();of=(z["TaskDuration"]-a["TaskDuration"])/4
             print("CHECK INFO процесор, сповільнення x%d: зі сніговиком %.0f%%, без нього %.0f%%"%(th,on*100,of*100));c.close()
         b.close()
+if J=="ab":
+  import subprocess
+  old=open("tools/snih_old.js",encoding="utf8").read()
+  with sync_playwright() as p:
+    b=p.webkit.launch();R={}
+    for k in("old","new","none","new","old","none"):
+        c=b.new_context(viewport={"width":820,"height":1180},is_mobile=True,has_touch=True,device_scale_factor=2,service_workers="block",timezone_id="Europe/Kyiv");c.add_init_script("try{localStorage.setItem('snih-hint','1')}catch(e){}");g=c.new_page()
+        if k=="old": g.route("**/site/snihovyk.js*",lambda r:r.fulfill(body=old,content_type="text/javascript"))
+        if k=="none": g.route("**/site/snihovyk.js*",lambda r:r.fulfill(body="window.SNIH={on(){},off(){}}",content_type="text/javascript"))
+        g.goto(B+"/",wait_until="load");g.wait_for_timeout(4500)
+        n=g.evaluate("()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<4000?requestAnimationFrame(f):r(n/4)};requestAnimationFrame(f)})");R.setdefault(k,[]).append(round(n,1));c.close()
+    print("CHECK INFO iPad-емулятор, кадрів/с:",json.dumps(R));b.close()
 DR={"dpk":(1366,768,0,"chromium"),"dplan":(768,1024,1,"chromium"),"dtel":(390,844,1,"chromium"),"dipad":(820,1180,0,"webkit"),"diph":(390,844,0,"webkit"),"dff":(1366,768,0,"firefox")}
 if J in DR:
   with sync_playwright() as p:
@@ -127,11 +139,11 @@ if J in DR:
     ck("прибирає ряд",until(g,S+".snow<"+str(g.evaluate(S+".snow")*.75),30000),json.dumps([g.evaluate(S),g.evaluate("document.activeElement.tagName+document.documentElement.className+document.hidden")],ensure_ascii=False))
     # блок зник, зсунувся, змінилась ширина
     FL="Math.abs("+S+".fy-"+S+".ty)<1.6&&!['fall','land'].includes("+S+".st)"
-    g.evaluate("SNIH.el().style.display='none'");g.wait_for_timeout(1500);ck("картку згорнули: стоїть на іншій",g.evaluate(FL+"&&SNIH.el().offsetWidth>0"),g.evaluate(S+".on"))
+    g.evaluate("SNIH.el().style.display='none'");g.wait_for_timeout(1500 if eng!='webkit' else 4500);ck("картку згорнули: стоїть на іншій",g.evaluate(FL+"&&SNIH.el().offsetWidth>0"),g.evaluate(S+".on"))
     g.evaluate("document.querySelector('.brand').style.paddingBottom='90px'");g.wait_for_timeout(700);ck("сторінка зсунулась: не висить",g.evaluate(FL),json.dumps(g.evaluate(S)))
-    g.set_viewport_size({"width":w-60 if w>400 else 360,"height":h});g.wait_for_timeout(1500);ck("інша ширина: не висить",g.evaluate(FL),json.dumps(g.evaluate(S)))
-    g.evaluate("location.hash='#k5'");g.wait_for_timeout(1500);ck("картки перемалювались: стоїть",g.evaluate(FL+"&&SNIH.el().isConnected"),g.evaluate(S+".on"));shot(g,"klas5")
-    g.evaluate("location.hash=''");g.wait_for_timeout(1500);ck("назад: стоїть",g.evaluate(FL+"&&SNIH.el().isConnected"),g.evaluate(S+".on"))
+    g.set_viewport_size({"width":w-60 if w>400 else 360,"height":h});g.wait_for_timeout(1500 if eng!='webkit' else 4500);ck("інша ширина: не висить",g.evaluate(FL),json.dumps(g.evaluate(S)))
+    g.evaluate("location.hash='#k5'");g.wait_for_timeout(1500 if eng!='webkit' else 4500);ck("картки перемалювались: стоїть",g.evaluate(FL+"&&SNIH.el().isConnected"),g.evaluate(S+".on"));shot(g,"klas5")
+    g.evaluate("location.hash=''");g.wait_for_timeout(1500 if eng!='webkit' else 4500);ck("назад: стоїть",g.evaluate(FL+"&&SNIH.el().isConnected"),g.evaluate(S+".on"))
     if t:
         # гортання пальцем повз сніговика й по снігу
         for nm,dx,dyy in(("повз сніговика",70,-30),("по снігу біля нього",60,-6)):

@@ -218,7 +218,9 @@ function inflate(mask,w,h,opt){opt=opt||{};const k=opt.k||.75,N=w*h,inside=new U
   let R=0;for(let i=0;i<N;i++)if(d[i]>R)R=d[i];if(!R)return null;
   /* перед: вершини в клітинках героя; висота плавно росте від краю до середини */
   const vid=new Int32Array(N).fill(-1),pos=[],uv=[],cell=[];let nv=0;const S=Math.max(w,h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside[i])continue;const dd=Math.min(R,Math.max(.5,d[i]-.5)),z=Math.sqrt(dd*(2*R-dd))*k;
+  /* opt.round — «надування частинами»: голова, руки, ноги й хвіст круглі кожен за своєю шириною й плавно зростаються з тілом */
+  const RH=opt.round?roundHeights(inside,w,h,R,opt.lines):null;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inside[i])continue;const dd=Math.min(R,Math.max(.5,d[i]-.5)),z=RH?Math.max(.5,RH[i])*k:Math.sqrt(dd*(2*R-dd))*k;
     vid[i]=nv++;cell.push(i);pos.push((x+.5-w/2)/S,-(y+.5-h/2)/S,z/S);uv.push((x+.5)/w,(y+.5)/h)}
   if(!nv)return null;
   const front=[];for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const a=vid[y*w+x],b=vid[y*w+x+1],c=vid[(y+1)*w+x],e=vid[(y+1)*w+x+1];
@@ -257,7 +259,69 @@ function inflate(mask,w,h,opt){opt=opt||{};const k=opt.k||.75,N=w*h,inside=new U
     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,flip=nx*(ox[p]+ox[q])+ny*(oy[p]+oy[q])<0;
     for(const s2 of[0,1]){const a1=A+s2,b1=B+s2,a2=A+s2+1,b2=B+s2+1;if(!flip)idx.push(a1,b1,b2,a1,b2,a2);else idx.push(a1,b2,b1,a1,a2,b2)}}
   const I=new Uint32Array(idx);
-  return{pos:P,uv:U,idx:I,verts:tot,tris:I.length/3,depth:R*k/S}}
+  return{pos:P,uv:U,idx:I,nv,bl,cell,verts:tot,tris:I.length/3,depth:R*k/S}}
+/* Висота «надутої» фігури: ∇²u=−4 усередині, u=0 на краю, z=√u. Коло стає кулею, смуга (рука, нога) — круглою ковбаскою.
+   lines — довгі темні лінії всередині малюнка (рука поверх тіла): там поверхня трохи западає, тож частини видно окремо */
+function roundHeights(inside,w,h,R,lines){const N=w*h,lv=[{w,h,m:inside,l:lines||null}];
+  /* від грубої сітки до точної: так у десятки разів швидше, ніж одразу на повній */
+  while(Math.max(lv[lv.length-1].w,lv[lv.length-1].h)>28){const f=lv[lv.length-1],cw=(f.w+1)>>1,ch=(f.h+1)>>1,m=new Uint8Array(cw*ch),l=f.l?new Float32Array(cw*ch):null;
+    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){let n=0,c=0,s=0;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const X=x*2+a,Y=y*2+b;if(X>=f.w||Y>=f.h)continue;c++;const q=Y*f.w+X;if(f.m[q])n++;if(l)s+=f.l[q]}m[y*cw+x]=n*2>c?1:0;if(l)l[y*cw+x]=s/4}lv.push({w:cw,h:ch,m,l})}
+  let u=null;for(let k=lv.length-1;k>=0;k--){const L=lv[k],W=L.w,H=L.h,M=L.m,sc=1<<k,q=4*sc*sc,U=new Float32Array(W*H);
+    if(u){const P=lv[k+1];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(M[y*W+x])U[y*W+x]=u[(y>>1)*P.w+(x>>1)]}
+    const it=k===lv.length-1?160:k?46:34,om=k===lv.length-1?1.7:1.55;
+    for(let n=0;n<it;n++)for(let c=0;c<2;c++)for(let y=0;y<H;y++)for(let x=(y+c)&1;x<W;x+=2){const i=y*W+x;if(!M[i])continue;
+      const s=(x?U[i-1]:0)+(x<W-1?U[i+1]:0)+(y?U[i-W]:0)+(y<H-1?U[i+W]:0),v=(s+q)/(4+(L.l?L.l[i]*sc*sc:0));U[i]+=om*(v-U[i])}
+    u=U}
+  const z=new Float32Array(N);for(let i=0;i<N;i++)if(inside[i])z[i]=Math.sqrt(Math.max(0,u[i]));return z}
+/* довгі темні контури всередині героя (без очей, рота й дрібних рисок) → де поверхні западати */
+function partLines(rgba,w,h,inside){const N=w*h,dk=new Uint8Array(N),L=new Float32Array(N);let hN=0;
+  for(let i=0;i<N;i++)if(inside[i]){hN++;const q=i*4;if(rgba[q]*.3+rgba[q+1]*.59+rgba[q+2]*.11<78)dk[i]=1}
+  /* товста чорна пляма (зіниця, чорна шерсть) — не лінія: лишаємо тільки пікселі, поряд з якими скоро світло */
+  const T=Math.max(3,Math.round(Math.max(w,h)/42)),thin=new Uint8Array(N);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!dk[i])continue;let a=0,b=0;while(a<=T&&x+a<w&&dk[i+a])a++;while(b<=T&&x-b>=0&&dk[i-b])b++;let c=0,d=0;while(c<=T&&y+c<h&&dk[i+c*w])c++;while(d<=T&&y-d>=0&&dk[i-d*w])d++;if(Math.min(a+b,c+d)-1<=T)thin[i]=1}
+  const lb=new Int32Array(N),q=new Int32Array(N),need=Math.sqrt(hN)*.42;let id=0,any=0;
+  for(let i=0;i<N;i++){if(!thin[i]||lb[i])continue;id++;let qh=0,qt=0,x0=w,x1=0,y0=h,y1=0;q[qt++]=i;lb[i]=id;
+    while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=h)continue;const o=Y*w+X;if(thin[o]&&!lb[o]){lb[o]=id;q[qt++]=o}}}
+    if(Math.max(x1-x0,y1-y0)<need)continue;any=1;for(let k=0;k<qt;k++)L[q[k]]=.05}
+  return any?L:null}
+/* 🧸 малюнок → об'ємний герой: сітка й текстура «перед + спина» поруч. Спина без обличчя: очі й рот замальовані кольором навколо */
+function heroMesh(src,opt){opt=opt||{};const M=opt.size||200,W0=src.width,H0=src.height,k=Math.min(1,M/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k));
+  const mkc=(a,b)=>{const c=document.createElement("canvas");c.width=a;c.height=b;return c},c=mkc(w,h),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,w,h);const im=x.getImageData(0,0,w,h),D=im.data,N=w*h,mask=new Uint8Array(N);let n=0;
+  for(let i=0;i<N;i++)if(D[i*4+3]>110){mask[i]=255;n++}if(n<30)return null;
+  const m=inflate(mask,w,h,{k:opt.k||.86,round:1,lines:partLines(D,w,h,mask)});if(!m)return null;
+  /* фарба за край фігури: усе поза seed дістає колір найближчої точки, тому на шві немає ні світлих, ні темних рисок */
+  const spread=(e,W,H,seed,lim)=>{const N=W*H,to=new Int32Array(N).fill(-1),q=new Int32Array(N);let a=0,b=0;for(let i=0;i<N;i++)if(seed[i]){to[i]=i;q[b++]=i}
+    while(a<b){const i=q[a++],s=to[i],x=i%W,y=(i-x)/W;if(lim&&Math.hypot(x-s%W,y-Math.floor(s/W))>=lim)continue;
+      for(let d=-1;d<2;d++)for(let c=-1;c<2;c++){const X=x+c,Y=y+d,j=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||to[j]>=0)continue;to[j]=s;q[b++]=j;const o=j*4,p=s*4;e[o]=e[p];e[o+1]=e[p+1];e[o+2]=e[p+2];e[o+3]=255}}return to};
+  /* спина: у клітинці — найчастіший нетемний колір довкола */
+  const bw=Math.max(6,Math.round(w/3)),bh=Math.max(6,Math.round(h/3)),bc=mkc(bw,bh),bx=bc.getContext("2d"),bi=bx.createImageData(bw,bh),rr=Math.max(3,Math.round(Math.max(bw,bh)*.115)),H=new Map(),sm=mkc(bw,bh),sx=sm.getContext("2d",{willReadFrequently:true});sx.imageSmoothingEnabled=false;sx.drawImage(src,0,0,bw,bh);const S=sx.getImageData(0,0,bw,bh).data;
+  for(let Y=0;Y<bh;Y++)for(let X=0;X<bw;X++){H.clear();let best=null,dark=null;for(let b=-rr;b<=rr;b++)for(let a=-rr;a<=rr;a++){const A=X+a,B=Y+b,d2=a*a+b*b;if(A<0||B<0||A>=bw||B>=bh||d2>rr*rr)continue;const o=(B*bw+A)*4;if(S[o+3]<128)continue;
+      const lum=S[o]*.3+S[o+1]*.59+S[o+2]*.11,key=(S[o]>>5)<<10|(S[o+1]>>5)<<5|S[o+2]>>5,wt=(lum<60?.25:1)*(1.6-d2/(rr*rr));let e=H.get(key);if(!e)H.set(key,e=[0,0,0,0]);e[0]+=wt;e[1]+=S[o]*wt;e[2]+=S[o+1]*wt;e[3]+=S[o+2]*wt;if(!best||e[0]>best[0])best=e}
+    if(best){const o=(Y*bw+X)*4;bi.data[o]=best[1]/best[0];bi.data[o+1]=best[2]/best[0];bi.data[o+2]=best[3]/best[0];bi.data[o+3]=255}}
+  {const sd=new Uint8Array(bw*bh);for(let i=0;i<bw*bh;i++)sd[i]=bi.data[i*4+3];spread(bi.data,bw,bh,sd)}
+  bx.putImageData(bi,0,0);const back=mkc(W0,H0),kx=back.getContext("2d");kx.imageSmoothingEnabled=true;kx.imageSmoothingQuality="high";kx.drawImage(bc,0,0,W0,H0);
+  /* чорний контур по краю фігури в об'ємі розтягується на весь бік — замінюємо його темнішим кольором самої деталі */
+  const fr=mkc(W0,H0),fx=fr.getContext("2d",{willReadFrequently:true});fx.drawImage(src,0,0);{const g=fx.getImageData(0,0,W0,H0),e=g.data,b=kx.getImageData(0,0,W0,H0).data,q=new Int32Array(W0*H0),dp=new Uint8Array(W0*H0),sd=new Int32Array(W0*H0),mx=Math.min(250,Math.max(6,Math.round(Math.max(W0,H0)*.06)));let qh=0,qt=0;
+    const dark=o=>e[o+3]>60&&Math.max(e[o],e[o+1],e[o+2])<150&&e[o]*.3+e[o+1]*.59+e[o+2]*.11<96;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const i=y*W0+x;if(e[i*4+3]<=60)continue;if(x===0||y===0||x===W0-1||y===H0-1||e[i*4-1]<=60||e[i*4+7]<=60||e[(i-W0)*4+3]<=60||e[(i+W0)*4+3]<=60){dp[i]=1;sd[i]=i;q[qt++]=i}}
+    const edge=qt;let n1=0;for(let j=0;j<edge;j++)if(dark(q[j]*4))n1++;
+    /* лише коли край справді обведений темним; чорний кіт лишається чорним, бо довкола нього інших кольорів немає */
+    if(n1>edge*.3){const cnt=new Int32Array(mx+3);while(qh<qt){const i=q[qh++],o=i*4;if(!dark(o))continue;cnt[dp[i]]++;if(dp[i]<mx){const X=i%W0,Y=(i-X)/W0,sx=sd[i]%W0,sy=(sd[i]-sx)/W0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const A=X+u,B=Y+v,a=B*W0+A;if(A>=0&&B>=0&&A<W0&&B<H0&&!dp[a]&&dark(a*4)){dp[a]=Math.min(250,1+Math.round(Math.hypot(A-sx,B-sy)));sd[a]=sd[i];q[qt++]=a}}}}
+      /* товщина контуру: доки темного на цій глибині багато. Лінії, що йдуть углиб (шия, пояс, вуха), лишаються цілими */
+      let th=1;while(th<mx&&cnt[th+1]>cnt[1]*.42)th++;th+=1;const put=(o,f)=>{for(let c=0;c<3;c++)e[o+c]=b[o+c]*(1-.13*f)},soft=[];
+      for(let j=0;j<qt;j++){const i=q[j],o=i*4;if(dp[i]<=th&&e[o+3]>60&&(dark(o)||dp[i]<3)){put(o,dp[i]/th);sd[i]=-1;soft.push(i)}}
+      /* напівтемна облямівка між контуром і фарбою */
+      for(let r=0,p=0;r<2;r++){const E=soft.length;for(;p<E;p++)for(const a of[soft[p]-1,soft[p]+1,soft[p]-W0,soft[p]+W0]){if(a<0||a>=W0*H0||sd[a]===-1||e[a*4+3]<=60)continue;const o=a*4,L=e[o]*.3+e[o+1]*.59+e[o+2]*.11,M=b[o]*.3+b[o+1]*.59+b[o+2]*.11;if(L<M*.86&&(!dark(o)||dp[a]<=th+2)){put(o,1);sd[a]=-1;soft.push(a)}}}}
+    /* край малюнка змішаний з папером — беремо колір трохи глибше; тонкі волоски лишають свій */
+    {const N0=W0*H0,d0=Math.max(2,Math.max(W0,H0)/170),op=new Uint8Array(N0),out=new Uint8Array(N0),t=new Uint8ClampedArray(e);for(let i=0;i<N0;i++){op[i]=e[i*4+3]>200;out[i]=!op[i]}
+      const near=spread(t,W0,H0,out,d0+1.5),core=new Uint8Array(N0);for(let i=0;i<N0;i++)if(op[i]){const j=near[i],x=i%W0;core[i]=j<0||Math.hypot(x-j%W0,(i-x)/W0-Math.floor(j/W0))>d0}
+      const got=spread(e,W0,H0,core,d0*2.2);for(let i=0;i<N0;i++)core[i]=got[i]>=0||op[i];spread(e,W0,H0,core)}
+    fx.putImageData(g,0,0)}
+  const tex=mkc(W0*2,H0),tx=tex.getContext("2d");tx.drawImage(fr,0,0);tx.drawImage(back,W0,0);
+  /* uv: перед і бік — ліва половина, спина — права */
+  const uv=new Float32Array(m.uv);for(let i=0;i<uv.length;i+=2)uv[i]=uv[i]*.5+(i/2>=m.nv&&i/2<m.nv*2?.5:0);return Object.assign({},m,{uv,tex,w,h})}
+/* м'які нормалі героя: спільні на шві перед—бік—спина й трохи розмиті, щоб край не був «драбинкою» */
+function heroNormals(m,pos){const P=pos||m.pos,nv=m.nv,I=m.idx,weld=N=>{for(let j=0;j<m.bl.length;j++){const v=m.bl[j],a=nv*2+j*3;for(const[p,q]of[[v,a],[v+nv,a+2]])for(let i=0;i<3;i++){const s=N[p*3+i]+N[q*3+i];N[p*3+i]=N[q*3+i]=s}}};let N=normals(P,I);weld(N);
+  for(let k=0;k<4;k++){const T=new Float32Array(N);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;for(let i=0;i<3;i++){const s=(N[a+i]+N[b+i]+N[c+i])*.35;T[a+i]+=s;T[b+i]+=s;T[c+i]+=s}}weld(T);for(let i=0;i<T.length;i+=3){const l=Math.hypot(T[i],T[i+1],T[i+2])||1;T[i]/=l;T[i+1]/=l;T[i+2]/=l}N=T}return N}
 /* нормалі для сітки (потрібні для GLB) */
 function normals(P,I){const N=new Float32Array(P.length);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
   const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
@@ -267,18 +331,20 @@ function normals(P,I){const N=new Float32Array(P.length);for(let t=0;t<I.length;
 function glb(m,png,name){const Nn=normals(m.pos,m.idx),parts=[],views=[];let off=0;
   const push=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);views.push({buffer:0,byteOffset:off,byteLength:b.length,...(target?{target}:{})});parts.push(b);off+=b.length;const pad=(4-off%4)%4;if(pad){parts.push(new Uint8Array(pad));off+=pad}return views.length-1};
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<m.pos.length;i+=3)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],m.pos[i+j]);mx[j]=Math.max(mx[j],m.pos[i+j])}
-  const vp=push(m.pos,34962),vn=push(Nn,34962),vu=push(m.uv,34962),vi=push(m.idx,34963),vimg=push(png);
+  const vp=push(m.pos,34962),vn=push(m.nrm||Nn,34962),vu=push(m.uv,34962),vi=push(m.idx,34963),vimg=push(png),vc=m.col?push(m.col,34962):-1;
+  /* m.parts: [{start,count,name,metal,rough,glow:[r,g,b],alpha}] — частини з різним матеріалом; m.col — колір вершин */
+  const parts2=m.parts&&m.parts.length?m.parts:[{start:0,count:m.idx.length}],attr=Object.assign({POSITION:0,NORMAL:1,TEXCOORD_0:2},m.col?{COLOR_0:3}:{}),a0=m.col?4:3;
   const n=m.pos.length/3,json={asset:{version:"2.0",generator:"Барвинка · urokinfo.com.ua"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:name||"Герой"}],
-    meshes:[{name:name||"Герой",primitives:[{attributes:{POSITION:0,NORMAL:1,TEXCOORD_0:2},indices:3,material:0}]}],
-    materials:[{name:"Фарба",pbrMetallicRoughness:{baseColorTexture:{index:0},metallicFactor:0,roughnessFactor:.65},alphaMode:"MASK",alphaCutoff:.5}],
+    meshes:[{name:name||"Герой",primitives:parts2.map((q,i)=>({attributes:attr,indices:a0+i,material:i}))}],
+    materials:parts2.map(q=>Object.assign({name:q.name||"Фарба",pbrMetallicRoughness:Object.assign({baseColorTexture:{index:0},metallicFactor:q.metal||0,roughnessFactor:q.rough==null?.65:q.rough},q.alpha?{baseColorFactor:[1,1,1,q.alpha]}:{})},q.alpha?{alphaMode:"BLEND"}:{alphaMode:"MASK",alphaCutoff:.5},q.glow?{emissiveFactor:q.glow}:{})),
     textures:[{sampler:0,source:0}],samplers:[{magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}],images:[{bufferView:vimg,mimeType:"image/png"}],
-    accessors:[{bufferView:vp,componentType:5126,count:n,type:"VEC3",min:mn,max:mx},{bufferView:vn,componentType:5126,count:n,type:"VEC3"},{bufferView:vu,componentType:5126,count:n,type:"VEC2"},{bufferView:vi,componentType:5125,count:m.idx.length,type:"SCALAR"}],
+    accessors:[{bufferView:vp,componentType:5126,count:n,type:"VEC3",min:mn,max:mx},{bufferView:vn,componentType:5126,count:n,type:"VEC3"},{bufferView:vu,componentType:5126,count:n,type:"VEC2"},...(m.col?[{bufferView:vc,componentType:5126,count:n,type:"VEC3"}]:[]),...parts2.map(q=>({bufferView:vi,byteOffset:q.start*4,componentType:5125,count:q.count,type:"SCALAR"}))],
     bufferViews:views,buffers:[{byteLength:off}]};
   let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;if(jp){const t=new Uint8Array(js.length+jp);t.set(js);t.fill(32,js.length);js=t}
   const total=12+8+js.length+8+off,out=new Uint8Array(total),dv=new DataView(out.buffer);
   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
   let p=20+js.length;dv.setUint32(p,off,true);dv.setUint32(p+4,0x004E4942,true);p+=8;for(const b of parts){out.set(b,p);p+=b.length}return out}
 
-const api={poles,neighbours,numberPlan,NUM_PAL,inflate,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,seal,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
+const api={poles,neighbours,numberPlan,NUM_PAL,inflate,heroMesh,heroNormals,partLines,normals,glb,rng,hash2,noise,fbm,hex2rgb,rgb2hex,rgb2hsl,hsl2rgb,mix,analyze,seal,PAINTS,PAINT_ORDER,fillRegion,regionMask,toLineAlpha};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BVCore=api;
 })(typeof window!=="undefined"?window:globalThis);

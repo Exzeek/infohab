@@ -9,7 +9,7 @@
 <style>
 :root{--acc:#0b7285;--ok:#276b2b;--bad:#e03131;--warn:#f08c00}
 @media (prefers-color-scheme:dark){:root{--acc:#3bc9db}}
-.nw{display:grid;gap:10px;padding:10px 12px 14px}
+.nw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px 14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bar button,.bar label{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:800 14px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .bar button:hover{border-color:var(--acc)}.bar .sp{flex:1}
@@ -18,11 +18,16 @@
 #plan{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 @media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"↔ план можна гортати";display:block;text-align:center;font:700 13px var(--f-body);color:var(--muted);padding:4px}}
 #plan text{font-family:var(--f-body)}
+/* план цілком на екрані, а дії пристрою — картка поруч із ним на плані (раніше були під планом, за межею екрана) */
+.plw{position:relative;width:100%;min-width:0;max-width:max(560px,calc((100dvh - 190px)*1.613));margin:0 auto}
 .dev{cursor:pointer}.dev .bg{fill:var(--surface);stroke:var(--line);stroke-width:2}.dev.sel .bg{stroke:var(--acc);stroke-width:4}
 .dev.drag{cursor:grab;touch-action:none}
 .low{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:10px}
 @media (max-width:900px){.low{grid-template-columns:1fr}}
 .insp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-height:150px}
+.insp[hidden]{display:none}
+.insp.pop{position:absolute;z-index:4;width:min(320px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;min-height:0;border:2px solid var(--acc);box-shadow:0 10px 30px #0005}
+@media (max-width:760px){.insp.pop{width:calc(100% - 16px);padding:10px 12px}.insp.pop .acts button{min-height:40px}}
 .insp h3{margin:0;font:800 16px var(--f-display);display:flex;gap:8px;align-items:center}
 .insp .meta{font-size:14px;color:var(--muted);display:grid;gap:2px}.insp .meta b{color:var(--ink)}
 .insp .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -64,9 +69,9 @@ dialog.rt::backdrop{background:#0007}
   <label class="tgl"><input type="checkbox" id="bHeat"> 🌡️ Теплокарта Wi‑Fi</label>
   <span class="sp"></span><span class="st" id="netSt"></span>
  </div>
- <div class="stage"><svg id="plan" viewBox="0 0 1000 620" role="img" aria-label="План Кібербази з мережевими пристроями"></svg></div>
+ <div class="plw" id="plw"><div class="stage"><svg id="plan" viewBox="0 0 1000 620" role="img" aria-label="План Кібербази з мережевими пристроями"></svg></div><section class="insp pop" id="insp" aria-live="polite" hidden></section></div>
  <div class="low">
-  <section class="insp" id="insp" aria-live="polite"></section>
+  <section class="insp"><h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій — поруч з'явиться картка: під'єднай його кабелем чи через Wi‑Fi. Клацни порожнє місце плану — картка сховається. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div></section>
   <section class="term"><div class="out" id="out" aria-live="polite"></div>
    <div class="chips" id="chips"></div>
    <div class="in"><span>адмін@ноутбук $</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="команда: ping printer, tracert google.com, devices, ada…" aria-label="Команда"></div></section>
@@ -197,7 +202,19 @@ function draw(){const sv=$("#plan");let s=`<rect x="0" y="0" width="1000" height
 function status(){const ids=Object.keys(R.dev),on=ids.filter(up).length;
  $("#netSt").innerHTML=`🌐 Інтернет: <b>${R.router.wan?"є":"немає"}</b> · онлайн: <b>${on}/${ids.length}</b> · безпека: <b>${hacked()?"⚠ слабка":"✓"}</b>`}
 /* ---------- інспектор ---------- */
-function insp(){const b=$("#insp");if(!sel){b.innerHTML=`<h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій, щоб під'єднати його кабелем чи через Wi‑Fi. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div>`;return}
+/* картка стає збоку від пристрою (телефон: над ним або під ним) і не виходить за план */
+function place(){const b=$("#insp"),w=$("#plw"),g=$(`#plan .dev[data-id="${sel}"] .bg`);if(b.hidden||!g)return;const W=w.getBoundingClientRect(),sg=w.querySelector(".stage");let r=g.getBoundingClientRect();
+ /* телефон: новий пристрій за краєм — прокрутити план до нього */
+ if(!drag&&(r.left<W.left||r.right>W.right)){sg.scrollLeft+=(r.left+r.right)/2-(W.left+W.right)/2;r=g.getBoundingClientRect()}
+ const cw=b.offsetWidth,ch=b.offsetHeight,H=w.clientHeight;
+ const L=r.left-W.left,R1=r.right-W.left,T=r.top-W.top,B1=r.bottom-W.top,cl=(v,m)=>Math.max(8,Math.min(m,v));let x,y;
+ if(W.width<700){x=8;const lab=34;y=B1+lab+ch<=H-8?B1+lab:T-ch-8>=8?T-ch-8:(H-B1>T?H-8-ch:8)}
+ else{x=R1+44+cw<=W.width-8?R1+44:L-44-cw;y=(T+B1)/2-ch/2}
+ b.style.left=cl(x,W.width-cw-8)+"px";b.style.top=cl(y,H-ch-8)+"px"}
+addEventListener("resize",()=>place());
+let inspSel=null;
+function insp(){const b=$("#insp"),st=inspSel===sel?b.scrollTop:0;inspSel=sel;b.hidden=!sel||!!(drag&&drag.moved);if(!sel)b.innerHTML="";else{inspDraw(b);place();b.scrollTop=st}}
+function inspDraw(b){if(!sel){b.innerHTML=`<h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій, щоб під'єднати його кабелем чи через Wi‑Fi. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div>`;return}
  const A=[],M=[];let h="";const btn=(t,f,dis,pri)=>{const i=A.length;A.push(f);return`<button type="button" data-a="${i}"${dis?" disabled":""}${pri?' class="pri"':""}>${t}</button>`};
  if(sel==="router"){h=`<h3>📡 Роутер</h3><div class="meta"><span>IP: <b>192.168.0.1</b> · LAN-портів зайнято: <b>${lanPortsUsed()}/4</b></span><span>WAN: <b>${R.router.wan?"під'єднано до оптики ✓":"не під'єднано"}</b></span><span>Wi‑Fi «${E(R.cfg.ssid)}»: <b>${wifiOn()?bandsOn().map(x=>BAND[x].l).join(", "):"вимкнено"}</b> · ${E(R.cfg.sec)}</span></div><div class="acts">`+
   btn(R.router.wan?"✂️ Від'єднати WAN":"🔌 WAN → оптика провайдера",()=>{R.router.wan=!R.router.wan;log("Роутер: WAN "+(R.router.wan?"під'єднано":"від'єднано"))},false,!R.router.wan)+btn("⚙️ Налаштування",openRt)+`</div>`}
@@ -240,10 +257,10 @@ $("#bHeat").onchange=e=>{R.heat=e.target.checked;save()};
 /* ---------- вибір і перетягування ---------- */
 let drag=null;const svg=$("#plan");
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-svg.addEventListener("pointerdown",e=>{const g=e.target.closest(".dev");if(!g)return;const id=g.dataset.id;sel=id;KIT.touch();
+svg.addEventListener("pointerdown",e=>{const g=e.target.closest(".dev");if(!g){if(sel){sel=null;draw()}return}const id=g.dataset.id;sel=id;KIT.touch();
  if(/^(sw|mesh)/.test(id)){drag={id,moved:false};svg.setPointerCapture(e.pointerId)}draw()});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const p=pt(e),o=P(drag.id);o.x=Math.round(Math.max(B.x0+28,Math.min(B.x1-28,p.x)));o.y=Math.round(Math.max(B.y0+28,Math.min(B.y1-40,p.y)));drag.moved=true;draw()});
-svg.addEventListener("pointerup",()=>{if(drag&&drag.moved)save();drag=null});
+svg.addEventListener("pointerup",()=>{const m=drag&&drag.moved;drag=null;if(m)save()});
 /* ---------- термінал ---------- */
 function log(t,c){const o=$("#out"),d=document.createElement("div");if(c)d.className=c;d.textContent=t;o.append(d);o.scrollTop=o.scrollHeight}
 function anim(pts,ok){const g=$("#pk");if(!g||!pts||pts.length<2)return;const c=document.createElementNS(NS,"circle");c.setAttribute("r","8");c.setAttribute("fill",ok?"#fab005":"#e03131");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2");g.append(c);

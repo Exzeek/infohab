@@ -38,7 +38,7 @@
 .ed .el{outline:1px dashed transparent;cursor:move}.ed .el:hover{outline-color:#8888}.ed .el.sel{outline:2px solid #1c7ed6}
 .el[contenteditable]{cursor:text;outline-offset:0}.ed .el.text.sel{box-shadow:inset 0 0 0 8px #1c7ed614;cursor:text}
 .el .grip{position:absolute;right:0;bottom:0;width:12px;height:12px;background:#1c7ed6;cursor:nwse-resize;display:none}.ed .el.sel .grip{display:block}
-.el.ph{color:#999!important;font-style:italic}
+.el.ph{color:#999!important;font-style:italic}.el.text{overflow:visible}
 .el ul{margin:0;padding-left:1.1em}.el.pic{display:grid;place-items:center}.el.pic span{font-size:calc(var(--s) * 1cqw);line-height:1}
 .el.media{display:flex;align-items:center;justify-content:center;gap:.4em;border-radius:8px;background:#0001;font-weight:800}
 .el.shape{border-radius:0}.el.shape.circle{border-radius:50%}
@@ -104,7 +104,7 @@ const MEDIA=[["audio","🎵","Пташиний спів","0:12"],["audio","🎹"
 let P,cur=0,sel=null,uid=1,showI=0,showStep=0;
 const id=()=>"e"+(uid++);
 function L(type){const t={id:id(),type:"text",x:8,y:6,w:84,h:16,text:PH.t,size:44,bold:true,align:"left",color:"auto",ph:1,anim:"none",ao:0};
- if(type==="title")return[Object.assign(t,{y:30,h:20,align:"center",size:54}),{id:id(),type:"text",x:15,y:54,w:70,h:12,text:PH.s,size:26,bold:false,align:"center",color:"auto",ph:1,anim:"none",ao:0}];
+ if(type==="title")return[Object.assign(t,{y:26,h:26,align:"center",size:54}),{id:id(),type:"text",x:15,y:54,w:70,h:12,text:PH.s,size:26,bold:false,align:"center",color:"auto",ph:1,anim:"none",ao:0}];
  if(type==="tt")return[t,{id:id(),type:"text",x:8,y:26,w:84,h:64,text:PH.b,size:28,list:true,align:"left",color:"auto",ph:1,anim:"none",ao:0}];
  if(type==="two")return[t,{id:id(),type:"text",x:8,y:26,w:42,h:64,text:PH.b,size:26,list:true,align:"left",color:"auto",ph:1,anim:"none",ao:0},{id:id(),type:"pic",x:55,y:26,w:38,h:64,pic:"🖼️",ph:1,anim:"none",ao:0}];
  if(type==="only")return[t];return[]}

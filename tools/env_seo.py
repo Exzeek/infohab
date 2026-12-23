@@ -120,7 +120,7 @@ def index_data():
         slug = hrefs[0].rstrip("/")
         p = re.search(r"<p>(.*?)</p>", a, re.S); cl = re.search(r"<small>(.*?)</small>", a)
         sets = [(html.unescape(re.sub("<[^>]+>", "", n)).strip(), html.unescape(re.sub("<[^>]+>", "", b)).strip(), html.unescape(h))
-                for h, n, b in re.findall(r'<a href="([^"]+)"><span>(.*?)</span><b>(.*?)</b></a>', a, re.S)]
+                for h, n, b in re.findall(r'<a href="([^"]+)"[^>]*><span>(.*?)</span><b>(.*?)</b></a>', a, re.S)]
         out[slug] = dict(desc=html.unescape(re.sub("<[^>]+>", "", p.group(1))).strip() if p else "",
                          cls=html.unescape(cl.group(1)) if cl else "", sets=sets)
     return out

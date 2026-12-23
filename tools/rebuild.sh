@@ -33,6 +33,7 @@ python3 /home/claude/infohab/tools/codes_apply.py
 python3 /home/claude/infohab/tools/nav_apply.py
 python3 /home/claude/infohab/tools/add_mult.py >/dev/null
 python3 /home/claude/infohab/tools/env_index.py
+python3 /home/claude/infohab/tools/env_media.py
 python3 /home/claude/infohab/tools/og_apply.py
 python3 /home/claude/infohab/tools/fonts_apply.py
 python3 /home/claude/infohab/tools/ktp_data.py >/dev/null && python3 /home/claude/infohab/tools/ktp_authors.py >/dev/null && python3 /home/claude/infohab/tools/ktp_pages.py >/dev/null
@@ -49,6 +50,9 @@ python3 /home/claude/infohab/tools/og_pages.py
 python3 /home/claude/infohab/tools/sitemap_lastmod.py
 # останнім: canonical на саму сторінку + опис для пошуку там, де їх немає (Search Console, 3.12.2026)
 python3 /home/claude/infohab/tools/seo_canon.py
+# «чому», підказки після помилки, «Що ми вивчили» (ігрова біблія, правила 1, 3, 9)
+python3 /home/claude/infohab/tools/misto_apply.py
+python3 /home/claude/infohab/tools/zmist_apply.py
 # сигналізація поломок: буфер ранніх помилок у <head> (до site/err.js)
 python3 /home/claude/infohab/tools/err_apply.py
 # місце під шапку, щоб сторінка не стрибала, коли шапка з'являється

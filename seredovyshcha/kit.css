@@ -138,3 +138,18 @@ html.k-embed.k-full .k-side:not(.min){max-height:none}
  .k-side .k-act{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:6px 10px;gap:5px}
  .k-side .k-act .btn{padding:7px 10px;font-size:13px}
 }
+/* перший вхід: «У якому ти класі?» */
+.k-cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}.k-cls button{min-height:76px;border:2px solid var(--acc);border-bottom-width:6px;border-radius:18px;background:color-mix(in srgb,var(--acc) 9%,var(--bg));color:var(--ink);font:800 28px var(--f-display);cursor:pointer}.k-cls button:hover{background:color-mix(in srgb,var(--acc) 20%,var(--bg))}
+.k-oth{display:block;margin:14px auto 0;min-height:44px;border:0;background:none;color:var(--ink);font:700 16px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* ПК: список наборів уже є за кнопкою «Усі набори», тож випадний список не дублюємо — шапка в один рядок */
+@media (min-width:901px){.k-top label.sub:has(~.k-allsets){display:none}}
+/* Результат після здачі: оцінка, зірки й «Надіслати вчителю» — угорі панелі, список завдань під ними; уся панель гортається */
+.k-side.res{overflow-y:auto;overscroll-behavior:contain}
+.k-side.res>*{flex:none}
+.k-side.res .k-tasks{overflow:visible}
+.k-side.res .k-res{order:-1;border-top:0;border-bottom:1px solid var(--line)}
+.k-side.res .k-act{position:static;box-shadow:none}
+.k-side.res .k-res .k-xp{font-size:16px}
+.k-res .msg:empty{display:none}
+.k-side.res .skr-nx{order:-1;position:relative;right:auto;left:auto;bottom:auto;width:auto;margin:4px 16px 14px;z-index:1;box-shadow:none}
+@media (max-width:860px){.k-side.res>h2{order:-2}}

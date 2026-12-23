@@ -199,17 +199,20 @@ header.top::-webkit-scrollbar{display:none}
  .logo small{display:none}
 }
 @media (max-width:1000px) and (orientation:landscape) and (max-height:700px),(pointer:coarse) and (orientation:landscape) and (max-width:1400px){
- .work{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr)}.tools{max-height:none;border-top:0;border-left:2px solid var(--line)}.grid3{grid-template-columns:repeat(3,1fr)}.paints,.stk{grid-template-columns:repeat(3,minmax(0,1fr))}.paint{font-size:12px;overflow-wrap:anywhere}
+ .work{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr)}.tools{max-height:none;border-top:0;border-left:2px solid var(--line)}.grid3{grid-template-columns:repeat(3,1fr)}.paints,.stk{grid-template-columns:repeat(3,minmax(0,1fr))}.paint{font-size:11.5px;letter-spacing:-.03em;padding:3px 1px;overflow-wrap:anywhere}
 }
 @media (pointer:coarse) and (orientation:portrait) and (min-width:700px) and (max-width:1100px){.tools{max-height:32dvh}}
 @media (max-width:560px){.logo b{font-size:16px}.logo svg{width:34px;height:34px}.modes button{padding:6px 8px;font-size:14px}.zoom output{display:none}}
 body.embed .home{display:none}
 /* збільшення сторінки (не аркуша) ховало бокові панелі: вимикаємо подвійний тап і автозум полів на планшеті, а кнопка повертає весь екран */
-html{touch-action:manipulation}
+html{touch-action:pan-x pan-y} /* ні подвійного дотику, ні щипка всієї сторінки: масштаб є лише в аркуша */
+.vfit{position:absolute;right:12px;top:58px;z-index:4;display:none;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:6px 14px;border:2px solid var(--c);border-radius:999px;background:var(--surface);color:var(--ink);font:800 15px var(--f-body);box-shadow:var(--sh);cursor:pointer}
+@media (pointer:coarse){.vfit.on{display:flex}}
+@media (max-width:640px){.vfit{left:8px;right:auto;top:4px;padding:6px;justify-content:center}.vfit span{display:none}.tbar:not([hidden])~.vfit{top:auto;bottom:8px}}
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 #unzoom{position:fixed;left:0;top:0;z-index:80;display:none;border:0;border-radius:999px;padding:12px 18px;min-height:48px;background:var(--accent);color:#fff;font:800 16px var(--f-body);box-shadow:0 6px 20px #0005;cursor:pointer;transform-origin:0 0}
 #unzoom.on{display:block}
-html.pzoom .stagewrap{touch-action:auto}
+html.pzoom,html.pzoom .stagewrap{touch-action:manipulation}
 
 /* режим завдань (?set=…): панель «Завдання» з kit.js праворуч або знизу */
 html.bv-task body{display:flex;flex-direction:column}
@@ -278,6 +281,7 @@ html.bv-task .k-tasks b{color:var(--ink)}
   <div class="legend" id="legend" hidden></div>
   <div class="tbar" id="tbar" hidden></div>
   <div class="prog" id="prog" hidden><span id="progT">0 / 0</span><i><b id="progB"></b></i></div>
+  <button class="vfit" id="vFit" type="button" aria-label="Увесь малюнок" title="Увесь малюнок">🔲 <span>Увесь малюнок</span></button>
   <div class="floatbar" id="sbar" hidden>
    <button class="b" data-s="dn" aria-label="Менше">➖</button><button class="b" data-s="up" aria-label="Більше">➕</button>
    <button class="b" data-s="rl" aria-label="Повернути ліворуч">⟲</button><button class="b" data-s="rr" aria-label="Повернути праворуч">⟳</button>

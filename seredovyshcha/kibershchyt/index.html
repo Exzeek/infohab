@@ -96,7 +96,7 @@ function fishScreen(){const SC=SCX();const s=SC[R.fi],st=R.f[s.id]||(R.f[s.id]={
  $("#screen").innerHTML=head+`<div class="body">${s.app==="web"?s.body:`<div class="msg">${from}${s.body}</div>`}<div style="font-size:13px;color:var(--muted)">Клацай підозрілі місця, щоб позначити 🚩. Потім дай вердикт.</div><div class="verd"><button class="vs" data-v="0">✅ Безпечно</button><button class="vt" data-v="1">🚩 Шахрайство</button></div></div>`;
  st.fl.forEach(f=>$("#screen").querySelectorAll(`[data-f="${f}"]`).forEach(x=>x.classList.add("flag")));
  $("#screen").onclick=e=>{const f=e.target.closest(".f");if(f){KIT.touch();const k=f.dataset.f;if(!s.flags.includes(k)){f.classList.add("nope");KIT.toast("Тут усе гаразд — шукай інше");return}if(!st.fl.includes(k))st.fl.push(k);save();return}
-  const b=e.target.closest("[data-v]");if(!b)return;KIT.touch();const v=+b.dataset.v;st.v=v;if(v!==s.trap)st.err++;save()}}
+  const b=e.target.closest("[data-v]");if(!b)return;KIT.touch();const v=+b.dataset.v;st.v=v;if(v!==s.trap)st.err++;save();KIT.reveal($("#side .res"))}}
 function fishSide(){const SC=SCX();const s=SC[R.fi],st=R.f[s.id]||{fl:[],v:null};let r="";
  if(st.v!=null){if(st.v===s.trap){r=`<div class="res ok">✓ Правильно! ${E(s.why)}</div>`;if(s.trap&&!fOk(s.id))r+=`<div class="res info">${(SETS[KIT.set]||{}).strict?"Знайди на екрані <b>усі</b> 🚩 ознаки ("+st.fl.length+" з "+s.flags.length+"), щоб зарахувати.":"Познач на екрані хоча б одну 🚩 ознаку, щоб зарахувати."}</div>`}
   else r=s.trap?`<div class="res bad">💥 Ти повірив(-ла)… ${E(s.loss)}<br><br>${E(s.why)}</div>`:`<div class="res bad">Це насправді безпечно: ${E(s.why)}</div>`}

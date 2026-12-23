@@ -4,7 +4,7 @@ name: Перевірка рюкзака (до викладання)
 # Запускається на гілках оновлень до того, як щось потрапить на сайт (main).
 on:
   push:
-    branches: ["claude/riukzak", "claude/riukzak-*", "release/**"]
+    branches: ["claude/riukzak", "claude/riukzak-*", "claude/fririder-*", "claude/prostir-*", "release/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,6 +12,10 @@ jobs:
   ryukzak:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/3", "2/3", "3/3"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,4 +28,22 @@ jobs:
       - name: Запустити локальний сервер
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Сценарії учня
-        run: python tools/ryukzak_test.py http://localhost:8765
+        env:
+          SHARD: ${{ matrix.part }}
+        run: python -u tools/ryukzak_test.py http://localhost:8765
+  fririder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Фрірайдер (траси, прапорець, Ловець багів, телефон)
+        run: python tools/fririder_test.py http://localhost:8765

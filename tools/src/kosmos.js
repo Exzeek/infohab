@@ -19,7 +19,7 @@ let AC=null, soundOn=ls.get("kos-sound",false);
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
 function tone(f,d,type,vol,slide){ if(!soundOn) return; const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.value=f; if(slide) o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d); g.gain.value=vol||.1; g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
 function noise(d,vol,freq){ if(!soundOn) return; const a=ac(); if(!a) return; const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*(1-i/x.length); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq||600; const g=a.createGain(); g.gain.value=vol||.15; s.connect(f).connect(g).connect(a.destination); s.start(); }
-const SFX={ move:()=>noise(.25,.08,300), turn:()=>tone(520,.07,"square",.025), gem:()=>{tone(1318,.25,"sine",.08);setTimeout(()=>tone(1976,.3,"sine",.06),80)}, bump:()=>{noise(.3,.3,200);tone(90,.25,"sawtooth",.08)}, fall:()=>tone(500,.8,"sine",.08,60), win:()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.08),i*100)), lose:()=>tone(330,.5,"triangle",.07,140), click:()=>tone(1600,.03,"square",.02) };
+const SFX={ move:()=>noise(.25,.08,300), turn:()=>tone(520,.07,"square",.025), gem:()=>{tone(1318,.25,"sine",.08);setTimeout(()=>tone(1976,.3,"sine",.06),80)}, bump:()=>{noise(.3,.3,200);tone(90,.25,"sawtooth",.08)}, fall:()=>tone(500,.8,"sine",.08,60), win:()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.08),i*100)), lose:()=>tone(330,.5,"triangle",.07,140), click:()=>tone(1600,.03,"square",.02), launch:()=>{ noise(2.6,.16,140); tone(110,2.2,"sawtooth",.035,38); } };
 
 /* ================== 3D ================== */
 const canvas = $("#gl");
@@ -66,6 +66,16 @@ const floor = new THREE.Mesh(floorG, new THREE.MeshStandardMaterial({vertexColor
 { const g=new THREE.CylinderGeometry(150,170,40,96,6,true); const p=g.attributes.position;
  for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i),y=p.getY(i); const a=Math.atan2(z,x); const top=(y+20)/40; const h=fbm(a*3+5,1.3)*30*top+fbm(a*11,2)*8*top; p.setY(i,y-12+h); }
  g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:"#7d3a22",roughness:1,side:THREE.BackSide,flatShading:true})); scene.add(m); }
+
+// столові гори (меси) між плато й обрієм: їх видно, коли камера опускається за ровером і на старті ракети
+const floorH=(x,z)=>{ const d=Math.hypot(x,z); return fbm(x*.05,z*.05)*5+Math.max(0,d-55)*.35*fbm(x*.02+3,z*.02+7)*2.2-6; };
+{ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}); const cA=new THREE.Color("#a14e2c"),cB=new THREE.Color("#cf8352"),cC=new THREE.Color("#6a2a16"),t=new THREE.Color();
+ for(let i=0;i<18;i++){ const a=i/18*Math.PI*2+hash(i,21)*.25, Rr=52+hash(i,23)*34, h=8+hash(i,25)*13, rb=5+hash(i,27)*8;
+  const g=new THREE.CylinderGeometry(rb*(.55+hash(i,29)*.25),rb,h,7+Math.floor(hash(i,31)*5),6); const p=g.attributes.position, cl=[];
+  for(let j=0;j<p.count;j++){ const y=p.getY(j)/h+.5, x=p.getX(j), z=p.getZ(j); if(y<.99){ const w=1+(hash(Math.round(x*2)+i*3,Math.round(z*2))-.5)*.18; p.setX(j,x*w); p.setZ(j,z*w); }
+   t.copy(Math.floor(y*6+hash(i,35)*2)%2?cA:cB).lerp(cC,(1-y)*.4); cl.push(t.r,t.g,t.b); }
+  g.setAttribute("color",new THREE.Float32BufferAttribute(cl,3)); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat), x=Math.cos(a)*Rr, z=Math.sin(a)*Rr; m.position.set(x,floorH(x,z)+h/2-1.2,z); m.rotation.y=hash(i,33)*6; scene.add(m); } }
 
 // пил у повітрі
 const DUSTN=900; const dustG=new THREE.BufferGeometry(); const dustP=new Float32Array(DUSTN*3);
@@ -135,6 +145,14 @@ const hoverM = new THREE.Mesh(new THREE.PlaneGeometry(S*.9,S*.9),new THREE.MeshB
 
 // частинки
 const parts=[];
+const DP=[]; let dpI=0;
+for(let i=0;i<160;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#d9a07a",transparent:true,depthWrite:false,opacity:0})); sp.visible=false; sp.userData={t:0,life:1,s0:.3,o:.5,v:new THREE.Vector3()}; scene.add(sp); DP.push(sp); }
+function puff(p,sc,up,col,op,spread){ const sp=DP[dpI++%DP.length], u=sp.userData, k=spread||.5; sp.position.copy(p); sp.visible=true; u.t=0; u.life=.7+Math.random()*.6; u.s0=sc||.3; u.o=op||.5;
+ u.v.set((Math.random()-.5)*k,(up==null?.35:up)+Math.random()*.3,(Math.random()-.5)*k); sp.material.color.set(col||"#d9a07a"); sp.material.rotation=Math.random()*6; sp.scale.setScalar(u.s0); sp.material.opacity=u.o; }
+const _wd=new THREE.Vector3();
+function wheelDust(){ [-.42,.42].forEach(x=>{ if(Math.random()<.55){ _wd.set(x+(Math.random()-.5)*.1,.12,.42); rover.localToWorld(_wd); puff(_wd,.22,.25); } }); }
+function dustTick(dt){ for(const sp of DP){ if(!sp.visible) continue; const u=sp.userData; u.t+=dt; if(u.t>=u.life){ sp.visible=false; continue; }
+ sp.position.addScaledVector(u.v,dt); u.v.multiplyScalar(1-dt*1.6); const k=u.t/u.life; sp.scale.setScalar(u.s0*(1+k*2.4)); sp.material.opacity=u.o*(1-k)*(k<.12?k/.12:1); } }
 function burst(pos,color,n,spd,up,life){ const g=new THREE.BufferGeometry(); const p=new Float32Array(n*3), v=[]; for(let i=0;i<n;i++){ p[i*3]=pos.x;p[i*3+1]=pos.y;p[i*3+2]=pos.z; const a=Math.random()*Math.PI*2,e=Math.random(); v.push([Math.cos(a)*spd*(.3+e),up*(.4+Math.random()),Math.sin(a)*spd*(.3+e)]); }
  g.setAttribute("position",new THREE.BufferAttribute(p,3)); const m=new THREE.Points(g,new THREE.PointsMaterial({size:.22,map:glowTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); scene.add(m); parts.push({m,v,t:0,life:life||1.2}); }
 // сліди коліс
@@ -152,12 +170,13 @@ function kmFit(o,size,byW){ const b=new THREE.Box3().setFromObject(o), sz=new TH
 function km(n,size,byW){ const s=KM[n]; return s?kmFit(s.clone(true),size,byW):null; }
 function kmRocket(h){ const g=new THREE.Group(); let y=0; for(const n of ["rocket_baseA","rocket_fuelA","rocket_finsA","rocket_topA"]){ if(!KM[n]) return null; const o=KM[n].clone(true); o.position.y=y; g.add(o); y=new THREE.Box3().setFromObject(o).max.y; } return kmFit(g,h); }
 const floorY=(x,z)=>fbm(x*.05,z*.05)*5-6;
+let rocketObj=null;
 function dress(){ if(!kmOk||!world||world.userData.dressed) return; world.userData.dressed=1;
  rocks.forEach((rk,i)=>{ const n=["rock_largeA","rock_largeB","rock_crystals"][i%3], m=km(n,S*.82,true); if(!m) return; while(rk.children.length) rk.remove(rk.children[0]); m.rotation.y=hash(i,7)*6.28; rk.add(m); });
  const pw=W*S/2, pd=H*S/2, D=new THREE.Group(); world.add(D);
- const put=(o,x,z,ry)=>{ if(!o) return; o.position.set(x,floorY(x,z)-.1,z); o.rotation.y=ry||0; D.add(o); };
+ const put=(o,x,z,ry)=>{ if(!o) return null; o.position.set(x,floorY(x,z)-.1,z); o.rotation.y=ry||0; D.add(o); return o; };
  // база дослідників за дальнім краєм плато: її видно над краєм
- put(kmRocket(6.5), -pw-1.5, -pd-6.5, .3);
+ rocketObj=put(kmRocket(6.5), -pw-1.5, -pd-6.5, .3); if(rocketObj){ rocketObj.userData.home=rocketObj.position.clone(); const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#ffb347",transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); fl.position.y=-.2; fl.scale.set(1.6,2.6,1); fl.visible=false; rocketObj.add(fl); rocketObj.userData.flame=fl; }
  put(km("satelliteDish_large",4.6), pw+2.4, -pd-2.6, -.6);
  put(km("hangar_roundGlass",3.6), pw*.2, -pd-4.6, 0);
  put(km("machine_generator",2.6), -pw*.5, -pd-3.4, .4);
@@ -187,17 +206,23 @@ function buildWorld(Mm){
  resetRover();
 }
 let curR=0,curC=0,curD=0;
-function resetRover(){ if(!M) return; [curR,curC]=M.start; curD=ORDER.indexOf(M.dir); rover.position.copy(cell(curR,curC)); rover.rotation.set(0,-curD*Math.PI/2,0); roverBody.rotation.set(0,0,0); roverBody.position.set(0,0,0); rover.visible=true;
+function resetRover(){ if(!M) return; rocketHome(); [curR,curC]=M.start; curD=ORDER.indexOf(M.dir); rover.position.copy(cell(curR,curC)); rover.rotation.set(0,-curD*Math.PI/2,0); roverBody.rotation.set(0,0,0); roverBody.position.set(0,0,0); rover.visible=true;
  gems.forEach(g=>{ g.visible=true; g.scale.setScalar(1); }); clearTracks(); }
 
 // камера: обертання пальцем
 let camDist=12, camYaw=.35, camPitch=.74; const camTarget=new THREE.Vector3(); let shake=0;
-function placeCam(t){ const y=camYaw+Math.sin(t*.15)*.03; camera.position.set(camTarget.x+Math.sin(y)*Math.cos(camPitch)*camDist, camTarget.y+Math.sin(camPitch)*camDist, camTarget.z+Math.cos(y)*Math.cos(camPitch)*camDist);
- if(shake>0){ camera.position.x+=(Math.random()-.5)*shake; camera.position.y+=(Math.random()-.5)*shake; } camera.lookAt(camTarget); }
+/* камера-оператор: під час програми їде за ровером нижче й ближче (видно обрій і меси), у фіналі дивиться на старт ракети */
+let folK=0, camDir=null, camDirLast=null, dirK=0; const _cp=new THREE.Vector3(), _cl=new THREE.Vector3(), V0=new THREE.Vector3();
+const ease=k=>k*k*(3-2*k);
+function placeCam(t,dt){ dt=dt||.016; folK+=((running?1:0)-folK)*Math.min(1,dt*1.6); if(camDir) camDirLast=camDir; dirK+=((camDir?1:0)-dirK)*Math.min(1,dt*1.8);
+ const y=camYaw+Math.sin(t*.15)*.03, d=camDist*(1-.34*folK), pt=camPitch+(Math.min(camPitch,.5)-camPitch)*folK;
+ _cp.set(camTarget.x+Math.sin(y)*Math.cos(pt)*d, camTarget.y+Math.sin(pt)*d, camTarget.z+Math.cos(y)*Math.cos(pt)*d); _cl.copy(camTarget);
+ if(dirK>.002&&camDirLast){ const e=ease(Math.min(1,dirK)); _cp.lerp(camDirLast.pos,e); _cl.lerp(camDirLast.look,e); }
+ camera.position.copy(_cp); if(shake>0){ camera.position.x+=(Math.random()-.5)*shake; camera.position.y+=(Math.random()-.5)*shake; } camera.lookAt(_cl); }
 let drag=null; const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
 function pickCell(e){ const r=canvas.getBoundingClientRect(); ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr,camera); const hit=ray.intersectObject(tiles); if(!hit.length) return null; return tiles.userData[hit[0].instanceId]; }
 canvas.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,yaw:camYaw,pitch:camPitch,moved:false}; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener("pointermove",e=>{ if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; if(drag.moved){ camYaw=drag.yaw-dx*.006; camPitch=Math.min(1.35,Math.max(.45,drag.pitch+dy*.004)); } return; }
+canvas.addEventListener("pointermove",e=>{ if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; if(drag.moved){ camYaw=drag.yaw-dx*.006; camPitch=Math.min(1.35,Math.max(.32,drag.pitch+dy*.004)); } return; }
  if(mode==="predict"&&!running){ const c=pickCell(e); if(c){ hoverM.visible=true; hoverM.position.copy(cell(c[0],c[1])).setY(.2); } else hoverM.visible=false; } });
 canvas.addEventListener("pointerup",e=>{ const d=drag; drag=null; if(d&&!d.moved&&mode==="predict"&&!running){ const c=pickCell(e); if(c){ predSel=c; marker.visible=true; marker.position.copy(cell(c[0],c[1])).setY(.24); SFX.click(); $("#pred").textContent="✅ Обрано клітинку. Натисни «▶ Перевірити»."; updCount(); } } });
 canvas.addEventListener("wheel",e=>{ camDist=Math.min(40,Math.max(6,camDist*(1+Math.sign(e.deltaY)*.08))); e.preventDefault(); },{passive:false});
@@ -223,15 +248,26 @@ function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=n
  for(let i=0;i<DUSTN;i++){ dustP[i*3]+=dt*wind*(1+(i%5)*.2); dustP[i*3+1]+=Math.sin(t+i)*dt*.1; if(dustP[i*3]>30) dustP[i*3]-=60; }
  dustG.attributes.position.needsUpdate=true; dust.material.size=.09+stormT*.2; dust.material.opacity=.45+stormT*.4;
  scene.fog.near=40-stormT*34; scene.fog.far=150-stormT*118; scene.fog.color.copy(HOR).lerp(new THREE.Color("#b86a3c"),stormT);
- if(running){ /* камера трохи стежить */ camTarget.lerp(rover.position.clone().multiplyScalar(.35),dt*1.5); } else camTarget.lerp(new THREE.Vector3(),dt*1.5);
- shake=Math.max(0,shake-dt*1.2); placeCam(t);
+ camTarget.lerp(running?rover.position:V0,Math.min(1,dt*(running?2.4:1.5)));
+ dustTick(dt); shake=Math.max(0,shake-dt*1.2); placeCam(t,dt);
  renderer.render(scene,camera); requestAnimationFrame(frame); }
 
-async function aMove(r,c){ const a=rover.position.clone(), b=cell(r,c); SFX.move(); await tween(420,k=>{ const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; rover.position.lerpVectors(a,b,e); roverBody.position.y=Math.abs(Math.sin(k*Math.PI*3))*.03; wheels.forEach(w=>w.rotation.x-=.25); }); addTrack(a,b); }
-async function aTurn(d,dir){ const a=rover.rotation.y, b=a-dir*Math.PI/2; SFX.turn(); await tween(300,k=>{ const e=k*k*(3-2*k); rover.rotation.y=a+(b-a)*e; wheels.forEach((w,i)=>w.rotation.x+=(i%2?1:-1)*.12*dir); }); }
+async function aMove(r,c){ const a=rover.position.clone(), b=cell(r,c); SFX.move(); await tween(420,k=>{ const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; rover.position.lerpVectors(a,b,e); roverBody.position.y=Math.abs(Math.sin(k*Math.PI*3))*.03; wheels.forEach(w=>w.rotation.x-=.25); if(k>.05&&k<.95) wheelDust(); }); addTrack(a,b); }
+async function aTurn(d,dir){ const a=rover.rotation.y, b=a-dir*Math.PI/2; SFX.turn(); await tween(300,k=>{ const e=k*k*(3-2*k); rover.rotation.y=a+(b-a)*e; wheels.forEach((w,i)=>w.rotation.x+=(i%2?1:-1)*.12*dir); if(Math.random()<.25) wheelDust(); }); }
 async function aBump(r,c){ const a=rover.position.clone(), b=a.clone().lerp(cell(r,c),.3); await tween(180,k=>rover.position.lerpVectors(a,b,k*k)); SFX.bump(); shake=.35; burst(b.clone().setY(.6),"#ffb070",30,2.5,2,.8); roverBody.rotation.x=.25; await tween(380,k=>{ rover.position.lerpVectors(b,a,k); roverBody.rotation.x=.25*(1-k); }); }
 async function aFall(r,c){ const a=rover.position.clone(), b=cell(r,c); SFX.fall(); await tween(380,k=>rover.position.lerpVectors(a,a.clone().lerp(b,.75),k)); const p=rover.position.clone(); await tween(900,k=>{ rover.position.set(p.x+(b.x-p.x)*k*.6,p.y-k*k*7,p.z+(b.z-p.z)*k*.6); roverBody.rotation.x=k*1.6; }); burst(rover.position.clone(),"#ffb070",40,3,3,1); }
 async function aGem(i){ const g=gems[i]; if(!g) return; SFX.gem(); burst(g.position.clone().setY(.6),"#7ff3ff",36,2,3,1); const y0=g.position.y; await tween(350,k=>{ g.position.y=y0+k*1.2; g.scale.setScalar(1-k*.9); }); g.visible=false; g.position.y=y0; }
+/* 🚀 фінал: камера стає біля ракети, запалення, дим, зліт у небо */
+function rocketHome(){ camDir=null; const R0=rocketObj; if(!R0||!R0.userData.home) return; R0.position.copy(R0.userData.home); R0.userData.flame.visible=false; }
+async function aLaunch(){ const R0=rocketObj; if(!R0||!R0.parent||!R0.userData.home) return; const home=R0.userData.home, wp=new THREE.Vector3(); R0.getWorldPosition(wp);
+ const far=camera.aspect<1?1.35:1, cx=wp.x-8*far, cz=wp.z+6.5*far; const pos=new THREE.Vector3(cx,Math.max(wp.y+3.2,floorH(cx,cz)+1.6),cz);
+ camDir={pos,look:wp.clone().add(new THREE.Vector3(0,3.4,0))}; await wait(900);
+ SFX.launch(); const fl=R0.userData.flame; fl.visible=true; const base=()=>R0.getWorldPosition(wp).add(new THREE.Vector3(0,.3,0));
+ await tween(800,k=>{ fl.scale.set(1+k*1.4,1.6+k*3,1); R0.position.y=home.y+Math.sin(k*60)*.03; shake=.18*k; for(let i=0;i<3;i++) puff(base().add(new THREE.Vector3((Math.random()-.5)*1.2,0,(Math.random()-.5)*1.2)),.9,.25,"#efe1d3",.55,3.2); });
+ await tween(2300,k=>{ const e=k*k*(1.6-.6*k); R0.position.y=home.y+e*46; fl.scale.set(2.4,4.6+Math.sin(k*90)*.6,1); shake=.2*(1-k);
+  const b=base(); puff(b.clone().add(new THREE.Vector3(0,-.6,0)),.7,-1.2,"#ffb347",.75,.6); if(k<.35) puff(b.clone().setY(home.y+.3).add(new THREE.Vector3((Math.random()-.5)*2,0,(Math.random()-.5)*2)),1.1,.2,"#efe1d3",.5,3.5);
+  const lk=b.clone(); lk.y=Math.min(lk.y+2.6,home.y+15); camDir.look.lerp(lk,.25); });
+ fl.visible=false; }
 async function aWin(){ SFX.win(); if(baseObj){ for(let i=0;i<4;i++){ burst(baseObj.position.clone().setY(2+Math.random()),["#ffd43b","#7ff3ff","#ff8787","#b2f2bb"][i],50,3,4,1.6); await wait(220); } }
  const y0=rover.rotation.y; await tween(700,k=>{ rover.rotation.y=y0+k*Math.PI*2; roverBody.position.y=Math.sin(k*Math.PI)*.35; }); }
 
@@ -285,7 +321,7 @@ function updCount(){ const n=count(prog); const lim=L?limitOf(L):Infinity; const
 function chalChip(){ let b=$("#chal"); const par=L&&L.sol&&!L.own&&mode!=="predict"?count(parse(L.sol)):0;
  if(!par){ if(b) b.hidden=true; return; }
  if(!b){ b=document.createElement("button"); b.type="button"; b.id="chal"; b.className="chal"; $("#cnt").after(b);
-  b.onclick=()=>{ if(running) return; chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${blk(count(parse(L.sol)))}. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
+  b.onclick=()=>{ if(running) return; if(!L||!L.sol||L.own){ chal=false; chalChip(); return; } chal=!chal; SFX.click&&SFX.click(); chalChip(); toast(chal?`🎯 Виклик прийнято: вклади програму в ${blk(count(parse(L.sol)))}. Не вийде — рівень однаково зарахується.`:"Виклик вимкнено — грай як зручно.",3200); }; }
  b.hidden=false; b.setAttribute("aria-pressed",chal?"true":"false"); b.title="Необов'язковий виклик: програма не довша за найкоротшу. Без штрафів.";
  b.textContent=chal?`🎯 Виклик: ≤ ${blk(par)} ✓`:`🎯 Прийняти виклик: ≤ ${blk(par)}`; }
 function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {list:x.b,idx:0} : {list:target.list,idx:target.idx+1}; renderScript(); SFX.click(); }
@@ -340,7 +376,7 @@ function closePop(){ if(popEl){ popEl.remove(); popEl=null; } document.removeEve
 const AB="АБВГ";
 function toast(t,ms){ const el=$("#toast"); el.textContent=t; clearTimeout(toast.h); toast.h=setTimeout(()=>el.textContent="",ms||2600); }
 function sayText(){ return L.say.replace("{lim}",limitOf(L)); }
-function loadLevel(i,own){ if(!own){ LI=i; const cur=ls.get("kos-cur",{}); cur[K]=i; ls.set("kos-cur",cur); ls.set("kos-k",K); }
+function loadLevel(i,own){ FREE=false; levelT0=performance.now(); rocketHome(); if(!own){ LI=i; const cur=ls.get("kos-cur",{}); cur[K]=i; ls.set("kos-cur",cur); ls.set("kos-k",K); }
  L=own||LEVELS[K][i]; MAPS=mapsOf(L); mi=0; fails=0; predSel=null; marker.visible=false; hoverM.visible=false; $("#hint").hidden=true;
  mode=L.t==="predict"?"predict":"build";
  prog = L.t==="predict"? withIds(parse(L.prog)) : L.t==="fix"? withIds(parse(L.bug)) : [];
@@ -364,18 +400,19 @@ const glInit=()=>window.GL&&GL.init({id:"kosmos",title:"Космодиспетч
 const glLv=o=>window.GL&&GL.lv(LI,o);
 const WHY={edge:"Ровер з'їхав з плато! 😱 Подивись, куди він дивився перед кроком.",rock:"Бум! 💥 Ровер врізався в скелю.",nobase:"Програма закінчилась, а ровер ще не на базі ⛺.",gems:"Не всі кристали 💎 зібрано.",loop:"Програма не закінчується — ровер ходить по колу 🔄. Перевір умову."};
 async function play(){
+ if(FREE) return playFree();
  if(running) return; closePop();
  if(mode!=="predict"){
   if(!prog.length){ toast("Спершу додай блоки з лівої колонки 👈"); return; }
   const n=count(prog), lim=limitOf(L); if(n>lim){ toast(`⚡ Буря! Зв'язок витримає лише ${lim} блоків, а в тебе ${n}. Скороти програму.`,3800); SFX.lose(); return; }
  } else if(!predSel){ toast("Спершу натисни клітинку на карті 👆"); return; }
- running=true; abort=false; document.body.classList.add("running"); $("#go").disabled=true;
+ running=true; abort=false; document.body.classList.add("running"); $("#go").disabled=true; runSteps=0;
  const st=[]; let allOk=true, failInfo=null;
  for(let i=0;i<MAPS.length;i++){
   if(i!==mi||i>0) showMap(i); else resetRover();
   renderTabs(st); await wait(250);
   const res=run(MAPS[i],prog);
-  const ok=await animate(res);
+  const ok=await animate(res); runSteps+=res.steps.filter(x=>x.k==="mv").length;
   if(abort){ running=false; document.body.classList.remove("running"); clearRun(); resetRover(); updCount(); return; }
   if(mode==="predict"){ const hit=res.end[0]===predSel[0]&&res.end[1]===predSel[1]; finish(hit?"pred-ok":"pred-bad",res); return; }
   st[i]=res.ok?"ok":"bad"; renderTabs(st);
@@ -390,7 +427,7 @@ async function animate(res){ let prevEl=null;
   const el=nodeEl.get(s.node.id); if(prevEl&&prevEl!==el) prevEl.classList.remove("run"); if(el){ el.classList.add("run"); prevEl=el; if(view==="blocks") el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
   showStep(s.node);
   if(s.k==="mv"){ await aMove(s.r,s.c); curR=s.r; curC=s.c; if(s.gem!=null) await aGem(s.gem); }
-  else if(s.k==="turn") await aTurn(s.d,s.dir);
+  else if(s.k==="turn"){ await aTurn(s.d,s.dir); curD=s.d; }
   else if(s.k==="bump") await aBump(s.to[0],s.to[1]);
   else if(s.k==="fall") await aFall(s.to[0],s.to[1]);
   else if(s.k==="test"){ el&&el.classList.add(s.v?"yes":"no"); await wait(260); el&&el.classList.remove("yes","no"); }
@@ -406,17 +443,24 @@ function solLine(n,par){ let A=[]; const key="kos-sol-"+K+"-"+LI; try{ A=JSON.pa
  if(chal){ if(n<=par){ let b=0; try{ b=+localStorage.getItem("kos-badge-thrifty")||0; localStorage.setItem("kos-badge-thrifty",b+1); }catch(e){} t+=`<br><span aria-hidden="true" style="display:inline-block;width:20px;height:20px;vertical-align:-4px;background:#e8590c;-webkit-mask:url(/site/img/gi/trophy.svg) center/contain no-repeat;mask:url(/site/img/gi/trophy.svg) center/contain no-repeat"></span> Виклик виконано! Значок «Ощадливий диспетчер» (уже ${b+1}).`; }
   else t+=`<br>🎯 Виклик ще попереду: у тебе ${blk(n)}, ціль — ${par}. Рівень однаково зараховано.`; }
  return `<p class="sols">${t}</p>`; }
+let levelT0=performance.now(), runSteps=0;
+const fmtT=sec=>{ sec=Math.max(1,Math.round(sec)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); };
+const stepW=n=>n%10===1&&n%100!==11?"крок":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"кроки":"кроків";
+function score3(key,n,nCap,st,t){ const B=ls.get("kos-best",{}), old=B[key]||null, nw={st:old?Math.min(old.st,st):st,t:old?Math.min(old.t,t):t}; B[key]=nw; ls.set("kos-best",B);
+ const rec=old&&(st<old.st||t<old.t-.5);
+ return `<div class="sc3"><div><b>🧱 ${n}</b><small>${nCap}</small></div><div><b>👣 ${st}</b><small>${stepW(st)} ровера${old?`<br>рекорд ${old.st}`:""}</small></div><div><b>⏱ ${fmtT(t)}</b><small>час${old?`<br>рекорд ${fmtT(old.t)}`:""}</small></div></div>${rec?'<p class="rec">🏅 Новий особистий рекорд!</p>':""}`; }
 function starsFor(){ if(!L.sol) return 3; const n=count(prog), par=count(parse(L.sol)); if(L.t==="fix") return n<=par?3:2; return n<=par?3:n<=par+2?2:1; }
 async function finish(kind,info){
  let html="";
  if(kind==="win"&&L.own){ await aWin(); html=ownWin(); }
- else if(kind==="win"){ await aWin(); const s=starsFor(); glLv({ok:true,s}); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
+ else if(kind==="win"){ await aWin(); await aLaunch(); const s=starsFor(); glLv({ok:true,s}); const arr=starsOf(K); const prev=arr[LI]||0; arr[LI]=Math.max(prev,s); ls.set("kos-save",SAVE);
   const par=count(parse(L.sol)); const n=count(prog);
   html=`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${L.t==="boss"?"🏆 Бурю подолано!":"Місію виконано!"}</h2>
-   <p>Блоків у програмі: <b>${n}</b>. ${s<3?`Можна коротше — найкоротша програма має <b>${par}</b> ${par<5?"блоки":"блоків"}. Спробуєш?`:"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
+   ${score3(K+"-"+LI,n,blk(n).replace(/^\d+ /,"")+`<br>найкоротша ${par}`,runSteps,(performance.now()-levelT0)/1000)}
+   <p>${s<3?"Можна коротше. Спробуєш?":"Найкоротша програма — ти справжній космодиспетчер! 🚀"}</p>
    ${LI===9?`<p>🎉 Ти пройшов усі рівні ${K} класу! Спробуй наступний клас угорі.</p>`:""}
    ${solLine(n,par)}
-   <div class="row"><button type="button" data-a="again">🔁 Ще раз</button>${LI<9?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="map">🗺️ Рівні</button>`}</div>`;
+   <div class="row"><button type="button" data-a="again">🔁 Спробуй ще</button>${LI<9?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="map">🗺️ Рівні</button>`}</div>`;
  } else if(kind==="pred-ok"||kind==="pred-bad"){ const ok=kind==="pred-ok"; if(ok) await aWin(); else SFX.lose();
   const arr=starsOf(K); arr[LI]=Math.max(arr[LI]||0, ok?(fails?2:3):1); ls.set("kos-save",SAVE); glLv(ok?{ok:true,s:fails?2:3}:{ok:false,why:"хибне передбачення"}); if(!ok) fails++;
   html=`<div class="stars">${ok?"⭐".repeat(fails?2:3)+(fails?"<s>⭐</s>":""):"⭐<s>⭐</s><s>⭐</s>"}</div><h2>${ok?"Влучно передбачив! 🔮":"Ровер зупинився деінде"}</h2>
@@ -426,17 +470,59 @@ async function finish(kind,info){
   html=`<h2>Ой! 😬</h2><p>${MAPS.length>1?`<b>Карта ${AB[info.i]}:</b> `:""}${why}</p>${fails>=2?`<p style="color:#7a4b00">💡 Є підказка — кнопка 💡 внизу.</p>`:""}<div class="row"><button type="button" class="pr" data-a="fix">🔧 Виправити програму</button></div>`;
   if(fails>=2) $("#hint").hidden=false; }
  const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false;
- ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const a=b.dataset.a; ov.hidden=true; running=false; document.body.classList.remove("running"); clearRun();
+ ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const a=b.dataset.a; ov.hidden=true; running=false; rocketHome(); if(a==="again") levelT0=performance.now(); document.body.classList.remove("running"); clearRun();
   if(a==="next") loadLevel(Math.min(9,LI+1)); else if(a==="map") openMap(); else if(a==="own") ownEdit(); else if(a==="back") loadLevel(LI); else if(a==="copy"){ ownCopy(); ov.hidden=false; } else { if(mi!==0) showMap(0); else resetRover(); if(a==="again"&&mode==="predict"){ predSel=null; marker.visible=false; $("#pred").textContent="👆 Натисни на карті клітинку, де зупиниться ровер"; } updCount(); } };
 }
-function hint(){ if(!L.sol){ const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>Це твій рівень — ти знаєш дорогу! Прокрути маршрут пальцем по карті й збери всі кристали 💎.</p><div class="row"><button type="button" class="pr">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; return; } const sol=parse(L.sol); const par=count(sol); const first=sol[0]; const nm=first.t==="mv"?"вперед":first.t==="rep"?"повторити "+first.n+" разів":first.t==="until"?"повторювати, поки не на базі":first.t.startsWith("if")?"якщо "+COND[first.c]:LBL[first.t];
+function hint(){ if(FREE){ toast("🌿 Пиши короткі програми на 2–3 блоки: запусти, подивись, куди приїхав, і допиши наступну.",4200); return; } if(!L.sol){ const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>Це твій рівень — ти знаєш дорогу! Прокрути маршрут пальцем по карті й збери всі кристали 💎.</p><div class="row"><button type="button" class="pr">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; return; } const sol=parse(L.sol); const par=count(sol); const first=sol[0]; const nm=first.t==="mv"?"вперед":first.t==="rep"?"повторити "+first.n+" разів":first.t==="until"?"повторювати, поки не на базі":first.t.startsWith("if")?"якщо "+COND[first.c]:LBL[first.t];
  const t = L.t==="fix" ? "Помилка лише в одному блоці. Прокрути програму в голові й порівняй з картою: де ровер повертає не туди?" : L.t==="predict" ? "Візьми палець і пройди по карті крок за кроком, повторюючи блоки." : `Найкоротший розв'язок має ${par} ${par<5?"блоки":"блоків"} і починається з блоку «${nm}».`;
  const ov=$("#ov"); ov.innerHTML=`<div class="cd"><h2>💡 Підказка</h2><p>${t}</p><div class="row"><button type="button" class="pr" data-a="ok">Зрозуміло</button></div></div>`; ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }
 function openMap(){ const arr=starsOf(K), um=unlockedMax(); const ov=$("#ov");
  ov.innerHTML=`<div class="cd"><h2>🗺️ Рівні · ${K} клас</h2><p>Пройди рівень — відкриється наступний. ⚡ — пилові бурі-боси.</p><div class="lvls">${LEVELS[K].map((l,i)=>`<button type="button" class="lv ${l.t==="boss"?"boss":""} ${i>um?"lock":""} ${i===LI?"cur":""}" data-l="${i}" ${i>um?"disabled":""}>${i>um?"🔒":l.t==="boss"?"⚡"+(i+1):i+1}<small>${arr[i]?"⭐".repeat(arr[i]):l.t==="predict"?"🔮":l.t==="fix"?"🐞":"·"}</small></button>`).join("")}</div>
- <p style="font-size:14px;color:#5c6375">Зірок: ${arr.reduce((a,b)=>a+(b||0),0)} з 30</p><div class="row"><button type="button" data-a="close">Закрити</button><button type="button" data-a="own">🛠 Свій рівень</button><button type="button" data-a="friend">🎁 Рівень друга</button></div></div>`;
- ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; ov.hidden=true; if(b.dataset.l!=null) loadLevel(+b.dataset.l); else if(b.dataset.a==="own") ownEdit(); else if(b.dataset.a==="friend") ownFriend(); };
+ <p style="font-size:14px;color:#5c6375">Зірок: ${arr.reduce((a,b)=>a+(b||0),0)} з 30</p><div class="row"><button type="button" data-a="close">Закрити</button><button type="button" data-a="own">🛠 Свій рівень</button><button type="button" data-a="friend">🎁 Рівень друга</button><button type="button" class="frb" data-a="free">🌿 Вільно</button></div></div>`;
+ ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; ov.hidden=true; if(b.dataset.l!=null){ setMode("mis"); loadLevel(+b.dataset.l); } else if(b.dataset.a==="free") loadFree(); else if(b.dataset.a==="own") ownEdit(); else if(b.dataset.a==="friend") ownFriend(); };
 }
+
+/* ================= 🌿 ВІЛЬНО: відкрита планета без рівнів, зірок і оцінок =================
+   Сектор 7×7: кристали, скелі й база. Ровер їде з того місця, де зупинився, програму можна запускати скільки завгодно. */
+let FREE=false, FR=Object.assign({sec:1,gems:0},ls.get("kos-free",{})), freeRuns=0, freeSteps=0, freeT0=0, freeL=null;
+const setMode=m=>{ try{ sessionStorage.setItem("kos-mode",m); }catch(e){} };
+function genSector(){ for(let tr=0;tr<60;tr++){ const N=7, g=[...Array(N)].map(()=>Array(N).fill(".")); const rnd=n=>Math.floor(Math.random()*n);
+  const nr=7+rnd(5); for(let i=0;i<nr;i++) g[rnd(N)][rnd(N)]="#";
+  const free=[]; g.forEach((row,r)=>row.forEach((ch,c)=>{ if(ch===".") free.push([r,c]); })); if(free.length<12) continue;
+  const st=free[rnd(free.length)], seen=new Set([st+""]), q=[st]; while(q.length){ const [r,c]=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const rr=r+a,cc=c+b; if(rr>=0&&cc>=0&&rr<N&&cc<N&&g[rr][cc]==="."&&!seen.has([rr,cc]+"")){ seen.add([rr,cc]+""); q.push([rr,cc]); } }); }
+  const reach=[...seen].map(x=>x.split(",").map(Number)).filter(([r,c])=>r!==st[0]||c!==st[1]); if(reach.length<9) continue;
+  for(let i=reach.length-1;i>0;i--){ const j=rnd(i+1); [reach[i],reach[j]]=[reach[j],reach[i]]; }
+  g[st[0]][st[1]]="R"; g[reach[0][0]][reach[0][1]]="B"; for(let i=1;i<=4;i++) g[reach[i][0]][reach[i][1]]="c";
+  return {n:"Відкрита планета",t:"build",m:g.map(r=>r.join("")),d:ORDER[rnd(4)],sol:null,free:true,say:""}; }
+ return {n:"Відкрита планета",t:"build",m:["R..c...",".#...#.","..c....","...#.c.",".#.....","c...#..","...B..."],d:"E",sol:null,free:true,say:""}; }
+function freeHead(){ $("#tkind").textContent=`🌿 Вільно · сектор ${FR.sec} · усього 💎 ${FR.gems}`; }
+function loadFree(again){ setMode("free"); FREE=true; rocketHome(); if(!again||!freeL) freeL=genSector(); L=freeL; MAPS=mapsOf(L); mi=0; fails=0; predSel=null; marker.visible=false; hoverM.visible=false; $("#hint").hidden=true;
+ mode="build"; cursor=null; storm=0; chal=false; freeRuns=0; freeSteps=0; freeT0=performance.now();
+ freeHead(); $("#tname").textContent="Відкрита планета"; $("#tsay").textContent="Збери всі кристали 💎 сектора. Ровер їде з того місця, де зупинився, тож програму можна дописувати й запускати скільки хочеш.";
+ $("#lvb").innerHTML='🌿 <span id="lvn">∞</span>'; $("#pal").hidden=false; $("#pred").hidden=true; $("#clr").hidden=false;
+ renderPal(); renderScript(); showMap(0); renderTabs(); applyView(); }
+const FWHY={edge:"Ровер з'їхав з плато! 😱 Рятувальники повернули його туди, звідки стартувала програма.",rock:"Бум! 💥 Попереду скеля. Ровер стоїть перед нею.",loop:"Програма не закінчується 🔄. Перевір умову."};
+async function playFree(){ if(running) return; closePop(); if(!prog.length){ toast("Спершу додай блоки з лівої колонки 👈"); return; }
+ running=true; abort=false; document.body.classList.add("running"); $("#go").disabled=true; freeRuns++;
+ const pre=[curR,curC,curD], Mx=Object.assign({},M,{start:[curR,curC],dir:ORDER[curD],crystals:M.crystals.map((q,i)=>gems[i]&&gems[i].visible?q:[-9,-9])});
+ const before=gems.filter(g=>g.visible).length, res=run(Mx,prog); await animate(res);
+ const moved=res.steps.filter(x=>x.k==="mv").length; freeSteps+=moved;
+ const left=gems.filter(g=>g.visible).length, got=before-left; if(got>0){ FR.gems+=got; ls.set("kos-free",FR); freeHead(); }
+ const done=()=>{ running=false; document.body.classList.remove("running"); clearRun(); updCount(); };
+ if(abort||(res.fail&&res.fail.why==="edge")){ [curR,curC,curD]=pre; rover.position.copy(cell(curR,curC)); rover.rotation.set(0,-curD*Math.PI/2,0); roverBody.rotation.set(0,0,0); roverBody.position.set(0,0,0); }
+ if(abort){ done(); return; }
+ if(left===0){ await aWin(); await aLaunch(); const n=count(prog);
+  const html=`<div style="font-size:44px">🌿🪐</div><h2>Сектор ${FR.sec} досліджено!</h2>${score3("free",n,blk(n).replace(/^\d+ /,"")+`<br>запусків ${freeRuns}`,freeSteps,(performance.now()-freeT0)/1000)}
+   <p>Усього кристалів на планеті: <b>💎 ${FR.gems}</b>. Далі — новий сектор з іншими скелями.</p><div class="row"><button type="button" data-a="again">🔁 Спробуй ще</button><button type="button" class="pr" data-a="next">Далі ▶</button></div>`;
+  FR.sec++; ls.set("kos-free",FR); const ov=$("#ov"); ov.innerHTML=`<div class="cd">${html}</div>`; ov.hidden=false;
+  ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; ov.hidden=true; done(); if(b.dataset.a==="again"){ FR.sec=Math.max(1,FR.sec-1); ls.set("kos-free",FR); loadFree(true); } else loadFree(); };
+  return; }
+ done(); if(res.fail&&FWHY[res.fail.why]) toast(FWHY[res.fail.why],3400); else toast(got?`💎 +${got}! Лишилось ${left}. Допиши програму й запускай далі.`:`Лишилось 💎 ${left}. Ровер чекає нової програми.`,3000); }
+function modeAsk(first){ const ov=$("#ov");
+ ov.innerHTML=`<div class="cd"><div style="font-size:54px">🚀🪐</div><h2>Космодиспетчер</h2>${first?`<p>Ти — диспетчер місії на Марсі. Марсохід виконує лише те, що написано в програмі. 👈 Склади програму з блоків і тисни <b>▶ Пуск</b>.</p>`:`<p>Як граємо сьогодні?</p>`}
+  <div class="modes"><button type="button" class="pr" data-a="mis"><b>🎯 Місії</b><small>10 рівнів ${K} класу, зірки й пилова буря</small></button><button type="button" data-a="free"><b>🌿 Вільно</b><small>Відкрита планета: збирай кристали без рівнів і оцінок</small></button></div>
+  <p style="font-size:14px;color:#5c6375;margin-top:10px">Карту можна обертати пальцем або мишею.</p></div>`;
+ ov.hidden=false; ov.onclick=e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; ov.hidden=true; if(b.dataset.a==="free") loadFree(); else setMode("mis"); }; }
 
 /* ================= 🛠 СВІЙ РІВЕНЬ (як «майстерня островів»: намалюй → пройди сам → код другові) ================= */
 const OWNT=[[".","⬜","ґрунт"],["#","🪨","скеля"],["c","💎","кристал"],["R","🚀","старт"],["B","⛺","база"]];
@@ -498,7 +584,7 @@ function ownWin(){ const O=L.own, n=count(prog);
    <div class="row"><button type="button" data-a="own">✏️ Змінити</button><button type="button" data-a="copy">📋 Копіювати</button><button type="button" class="pr" data-a="back">🗺️ До рівнів</button></div>`; }
  const par=O.o.s?count(parse(O.o.s)):null, best=par==null||n<=par; try{ window.XP&&XP.gain("kosmos:friend:"+b64e(O.o.m).slice(0,40),best?25:15,"kosmos",{perfect:best&&fails===0}); }catch(e){}
  return `<div class="stars">${best?"⭐⭐⭐":"⭐⭐<s>⭐</s>"}</div><h2>🎁 Рівень друга пройдено!</h2><p>Блоків у тебе: <b>${n}</b>${par!=null?` · у автора: <b>${par}</b>. ${n<par?"Ти побив рекорд автора! 🏆":n===par?"Так само, як автор! 👏":"Можна коротше — спробуєш?"}`:""}</p>
-  <div class="row"><button type="button" data-a="again">🔁 Ще раз</button><button type="button" data-a="own">🛠 Створити свій</button><button type="button" class="pr" data-a="back">🗺️ До рівнів</button></div>`; }
+  <div class="row"><button type="button" data-a="again">🔁 Спробуй ще</button><button type="button" data-a="own">🛠 Створити свій</button><button type="button" class="pr" data-a="back">🗺️ До рівнів</button></div>`; }
 function ownOpen(code){ try{ const o=b64d(code); if(!ownValid(o)) throw 0; loadLevel(LI,ownLevel(o,false)); return true; }catch(e){ toast("⚠ Код рівня пошкоджений — попроси друга надіслати ще раз",3800); return false; } }
 function ownFriend(){ ownCss(); const ov=$("#ov"); ov.innerHTML=`<div class="cd own"><h2>🎁 Рівень друга</h2><p style="font-size:14px">Встав посилання або код, які надіслав друг.</p><textarea id="oF" rows="3" style="width:100%;box-sizing:border-box" aria-label="Посилання або код рівня"></textarea><div class="er" id="oE" role="status"></div><div class="row"><button type="button" data-a="x">Закрити</button><button type="button" class="pr" data-a="go">▶ Грати</button></div></div>`; ov.hidden=false;
  ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.a==="x"){ ov.hidden=true; return; } const v=$("#oF").value.trim(), m=/#lv=([\w-]+)/.exec(v), c=m?m[1]:v.replace(/\s/g,"");
@@ -580,7 +666,7 @@ $("#views").addEventListener("click",e=>{ const b=e.target.closest("button[data-
 addEventListener("resize",()=>{ if(view==="blockly"&&!wide()) applyView(); else if(bkWs&&view==="blockly") BK.svgResize(bkWs); });
 
 $("#go").onclick=play;
-$("#stop").onclick=()=>{ if(running) abort=true; else { if(mi!==0) showMap(0); else resetRover(); } };
+$("#stop").onclick=()=>{ if(running) abort=true; else if(FREE) return; else { if(mi!==0) showMap(0); else resetRover(); } };
 $("#spd").onclick=()=>{ spd=spd===1?2.2:1; $("#spd").textContent=spd===1?"🐢":"🐇"; toast(spd===1?"Звичайна швидкість":"Швидко!"); };
 $("#clr").onclick=()=>{ if(running||!prog.length) return; if(!confirm("Очистити всю програму?")) return; prog=[]; cursor=null; renderScript(); };
 $("#hint").onclick=hint;
@@ -588,14 +674,13 @@ $("#lvb").onclick=()=>{ if(!running) openMap(); };
 $("#pilb").onclick=pickPilot; loadPilot(); if(window.SKR&&SKR.onNew) SKR.onNew(d=>{ if(d.kind==="hero"&&!pilotName) toast(`🎒 У скриню прилетів герой «${d.name}». Натисни 🧑‍🚀, щоб посадити його в марсохід`,3800); });
 const snd=$("#snd"); const updSnd=()=>{ snd.textContent=soundOn?"🔊":"🔇"; snd.setAttribute("aria-pressed",soundOn); }; updSnd();
 snd.onclick=()=>{ soundOn=!soundOn; ls.set("kos-sound",soundOn); updSnd(); if(soundOn){ ac()?.resume?.(); SFX.gem(); } };
-const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
+const ksel=$("#ksel"); ksel.value=K; ksel.onchange=()=>{ if(running){ ksel.value=K; return; } K=+ksel.value; ls.set("kos-k",K); const u=new URL(location); u.searchParams.set("k",K); history.replaceState(null,"",u); glInit(); if(FREE) loadFree(); else loadLevel(Math.min(ls.get("kos-cur",{})[K]||0,unlockedMax())); };
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!running&&$("#ov").hidden&&!e.target.closest("select,button,input,textarea,#bk,.blocklyWidgetDiv")){ play(); } if(e.key==="Escape"){ closePop(); } });
 
 window.__kos={ get mode(){return mode}, get running(){return running}, get level(){return LI}, get prog(){return prog}, get view(){return view}, py(){ return genPy(prog).map(x=>x.s).join("\n"); }, setView(v){ view=v; applyView(); },
- solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; } };
+ solve(){ prog=withIds(parse(L.sol)); cursor=null; renderScript(); }, load(i){ loadLevel(i); }, pick(r,c){ predSel=[r,c]; marker.visible=true; marker.position.copy(cell(r,c)).setY(.24); updCount(); }, answer(){ return run(MAPS[0],prog).end; }, fast(){ spd=8; }, get free(){ return FREE; }, freeStart(){ loadFree(); }, get FR(){ return FR; }, get gemsLeft(){ return gems.filter(g=>g.visible).length; }, get rocketY(){ return rocketObj?rocketObj.position.y-rocketObj.userData.home.y:null; }, get folK(){ return folK; }, get dust(){ return DP.filter(d=>d.visible).length; }, get pos(){ return [curR,curC,curD]; }, get M(){ return M; }, prog(t){ prog=withIds(parse(t)); cursor=null; renderScript(); } };
 
 resize(); glInit(); loadLevel(LI); requestAnimationFrame(frame);
-const LVH=/#lv=([\w-]+)/.exec(location.hash); if(LVH&&ownOpen(LVH[1])) ls.set("kos-seen",true);
-if(!ls.get("kos-seen",false)){ ls.set("kos-seen",true); const ov=$("#ov");
- ov.innerHTML=`<div class="cd"><div style="font-size:54px">🚀🪐</div><h2>Космодиспетчер</h2><p>Ти — диспетчер місії на Марсі. Марсохід виконує лише те, що написано в програмі.</p><p>👈 Перетягни або натисни блоки, склади програму й тисни <b>▶ Пуск</b>. Збирай кристали 💎 і веди ровер до бази ⛺.</p><p style="font-size:14px;color:#5c6375">Карту можна обертати пальцем або мишею.</p><div class="row"><button type="button" class="pr" data-a="ok">Почати місію</button></div></div>`;
- ov.hidden=false; ov.onclick=e=>{ if(e.target.closest("button")) ov.hidden=true; }; }
+const LVH=/#lv=([\w-]+)/.exec(location.hash); const opened=!!(LVH&&ownOpen(LVH[1]));
+{ const first=!ls.get("kos-seen",false); ls.set("kos-seen",true); let sm=null; try{ sm=sessionStorage.getItem("kos-mode"); }catch(e){}
+ if(!opened&&!ALL){ if(sm==="free") loadFree(); else if(!sm||first) modeAsk(first); } }

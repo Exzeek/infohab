@@ -1,0 +1,76 @@
+/* 🏰 Місто класу: 3D-острів, що росте лише від навчання (three.js, MIT). Дані й правила — у index.html (window.CITY).
+   Кожна будівля = розділ підручника: 8 частин, частини відкриваються пройденими темами; проєкт розділу дає «золоту» версію.
+   Тут спільний рушій; споруди, герой і вигляд острова кожного класу — у k5.js…k9.js (opt.kit). */
+import{T,V,RM,mats,M,G,add,B,C,S,R,winM,GOLD,anim,pic}from"./prym.js";
+import{make}from"./dekor.js";
+const ghostM=new T.MeshBasicMaterial({color:0x2f7fe0,transparent:true,opacity:.1,depthWrite:false});
+export function start(box,opt){
+ const N=opt.colors.length,{BUILD,hero,SL,theme:TH}=opt.kit;let rn;try{rn=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"})}catch(e){return null}
+ const dusk=opt.dusk||TH.night,dn=(q,a,b)=>q?q[dusk?1:0]:dusk?b:a;rn.setPixelRatio(Math.min(devicePixelRatio||1,1.75));rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFShadowMap;box.prepend(rn.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1,200);sc.background=new T.Color(dn(TH.sky,0xbfe6ff,0x1c2447));
+ sc.add(new T.HemisphereLight(dusk?(TH.moon||0x8ea2ff):0xffffff,dusk?(TH.shade||0x2a2f4f):0x9ac28a,dusk?(TH.lum||1.25):1.9));const sun=new T.DirectionalLight(dusk?0xffc9a0:0xfff2d8,dusk?(TH.sun||1.5):2.5);sun.position.set(16,26,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-21,right:21,top:21,bottom:-21,far:70});sun.shadow.bias=-.0015;sc.add(sun);
+ winM.emissiveIntensity=dusk?1.1:TH.lit||0;const LC=TH.land||[0x74c15a,0x9a6b43,0x7d5433],PC=TH.path||[0xe6cf9f,0xd9be86];
+ /* острів */
+ const land=new T.Group();sc.add(land);C(land,17.5,17,1.2,LC[0],0,-1.2,0,40);C(land,17,12,3.4,LC[1],0,-4.6,0,22);C(land,12,4,4.5,LC[2],0,-9.1,0,14);
+ if(TH.sea!==null){const w=add(land,new T.CircleGeometry(90,40),new T.MeshStandardMaterial({color:dn(TH.sea,0x4fb3e8,0x24427c),roughness:.4}),0,-6,0);w.rotation.x=-Math.PI/2;w.castShadow=false;const f=add(land,new T.RingGeometry(13.6,15.4,40),new T.MeshBasicMaterial({color:TH.foam||0xffffff,transparent:true,opacity:.5}),0,-5.95,0);f.rotation.x=-Math.PI/2;f.castShadow=false;anim.push(t=>f.scale.setScalar(1+Math.sin(t*.8)*.015))}
+ const pos=[...Array(N)].map((_,i)=>{const a=(i+.5)*Math.PI*2/N;const q=TH.R||10.8;return V(-Math.sin(a)*q,0,Math.cos(a)*q)}); /* 0 — ліворуч спереду, далі за годинниковою стрілкою */
+ /* площа й доріжки */
+ C(land,3.4,3.4,.08,PC[0],0,0,0,24);pos.forEach(p=>{const n=8;for(let i=1;i<=n;i++){const k=.3+.36*i/n,s=C(land,.42,.46,.07,PC[i%2],p.x*k*1.08+(i%2?.16:-.16),0,p.z*k*1.08,7);s.castShadow=false}});
+ /* середина площі: у кожного класу своя */
+ TH.centre(land);
+ /* дерева, кущі, хмари */
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0,k=0;i<400&&k<46;i++){const a=rnd()*6.283,r=5+rnd()*11.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(pos.some(p=>Math.hypot(p.x-x,p.z-z)<5.4)||pos.some(p=>{const q=p.clone().normalize();return Math.abs(q.x*z-q.z*x)<1.1&&q.x*x+q.z*z>0}))continue;if(TH.R&&r<7&&TH.track)continue;k++;const s=.7+rnd()*.6;if(TH.tree)TH.tree(land,x,z,s,k,rnd);else if(rnd()<.55){C(land,.12*s,.17*s,.7*s,0x7a4a24,x,0,z,6);const cc=[0x3a9d4a,0x2f8a44,0x55b24f][k%3];for(let j=0;j<3;j++){const c=add(land,G("tr"+j,()=>new T.ConeGeometry(.95-j*.24,.95,7)),M(cc),x,(.95+j*.55)*s,z);c.scale.setScalar(s)}}else{C(land,.13*s,.18*s,.8*s,0x7a4a24,x,0,z,6);const c=S(land,.8,[0x5cb85a,0x7cc65a,0x4aa35a][k%3],x,1.45*s,z);c.scale.setScalar(s)}}
+ const FL=TH.dots||[0xffd43b,0xff8787,0xffffff,0xb197fc];for(let i=0;i<40;i++){const a=rnd()*6.283,r=4+rnd()*12.6,m=S(land,.13,FL[i%FL.length],Math.cos(a)*r,.12,Math.sin(a)*r,{},0);m.castShadow=false}
+ const cl=[...Array(TH.sea===null?0:6)].map((_,i)=>{const g=new T.Group();[[0,0,1.1],[1.1,-.1,.8],[-1.1,-.15,.75],[.3,.4,.8]].forEach(([x,y,s])=>{const m=S(g,1,0xffffff,x,y,0,{transparent:true,opacity:dusk?.35:.9},1);m.scale.setScalar(s);m.castShadow=m.receiveShadow=false});g.position.set(-26+i*10.5,7+i%3*2,-24-i%2*6);sc.add(g);return g});anim.push(t=>cl.forEach((g,i)=>g.position.x+=.004+(i%3)*.001),t=>cl.forEach(g=>{if(g.position.x>40)g.position.x=-40}));
+ TH.extra&&TH.extra(land,sc,dusk);
+ /* будівлі */
+ const BL=opt.colors.map((c,i)=>{const g=new T.Group(),P=BUILD[i](c);g.position.copy(pos[i]);g.scale.setScalar(TH.scale||1.12);g.rotation.y=-pos[i].x*.035;sc.add(g);
+  const plot=new T.Group();const e=C(plot,4.7,4.9,.1,TH.plot||0xc9a870,0,-.02,0,22);e.castShadow=false;g.add(plot);
+  const gh=P.map(p=>{const q=p.clone(true);q.traverse(m=>{if(m.isMesh){m.material=ghostM;m.castShadow=m.receiveShadow=false}});g.add(q);return q});
+  const main=M(c).clone();P.forEach(p=>{p.traverse(m=>{if(m.isMesh&&(m.material===M(c)||m.material===M(c,{metalness:.2})))m.material=main});p.visible=false;g.add(p)});const hit=new T.Mesh(new T.CylinderGeometry(4.6,4.6,6,10),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;hit.userData.i=i;g.add(hit);
+  return{g,P,gh,hit,main,n:0,gold:false}});
+ const show=(i,n,gold,ghost=true)=>{const b=BL[i];b.n=n;b.gold=gold;b.P.forEach((p,k)=>{const on=k<8?k<n:gold;p.visible=on;p.position.y=0;p.scale.setScalar(1);b.gh[k].visible=ghost&&!on&&k<8})};
+ const tw=[];const tween=(ms,f,done)=>tw.push({s:performance.now(),ms:RM?1:ms,f,done});
+ const drop=(i,k)=>new Promise(r=>{const b=BL[i],p=b.P[k];p.visible=true;b.gh[k].visible=false;tween(620,x=>{const e=1-Math.pow(1-x,3),bo=x<1?Math.sin(x*Math.PI)*.12:0;p.position.y=(1-e)*5;p.scale.setScalar(Math.max(.01,.4+.6*e+bo))},()=>{p.position.y=0;p.scale.setScalar(1);puff(b.g.position);r()})});
+ const puffs=[...Array(14)].map(()=>{const m=S(sc,.3,0xffffff,0,-50,0,{transparent:true,opacity:.7},0);m.castShadow=false;return m});
+ function puff(p){puffs.forEach((m,i)=>{const a=i/14*6.283;tween(600,x=>{m.position.set(p.x+Math.cos(a)*(2.5+x*2.6),.3+x*.8,p.z+Math.sin(a)*(2.5+x*2.6));m.scale.setScalar(1.3*(1-x)+.01)},()=>m.position.y=-50)})}
+ /* прапор: одна текстура й одна хвиля на все місто */
+ const fC=document.createElement("canvas");fC.width=192;fC.height=128;const fT=new T.CanvasTexture(fC);fT.colorSpace=T.SRGBColorSpace;const flagMat=new T.MeshStandardMaterial({map:fT,side:T.DoubleSide,roughness:.8,emissive:0xffffff,emissiveMap:fT,emissiveIntensity:.3}),fG=new T.PlaneGeometry(1.5,1,10,2);fG.translate(.75,0,0);
+ {const p=fG.attributes.position,X0=Array.from(p.array);anim.push(t=>{for(let i=0;i<p.count;i++){const x=X0[i*3];p.setZ(i,Math.sin(x*3.4-t*3.2)*.13*x)}p.needsUpdate=true})}
+ const flagMesh=s=>{const m=new T.Mesh(fG,flagMat);m.scale.setScalar(s);m.position.set(.05,2.3-.55*s,0);m.castShadow=true;return m};
+ {const p=new T.Group();C(p,.09,.12,6,0x5b6578,0,0,0,8);C(p,.5,.6,.25,0xdee2e6,0,0,0,10);S(p,.17,0xffc531,0,6.1,0,GOLD);const f=flagMesh(2.1);f.position.set(.08,4.85,0);p.add(f);p.position.set(0,.05,-2.35);land.add(p)}
+ /* місця прикрас: дах, вивіска, подвір'я (координати споруди) — SL у файлі класу */
+ /* дах без точної висоти [x,null,z]: шукаємо верх перших чотирьох частин */
+ sc.updateMatrixWorld(true);SL.forEach((q,i)=>{if(q.r[1]!==null)return;const b=BL[i],rc=new T.Raycaster(),o=V(q.r[0],30,q.r[2]).applyMatrix4(b.g.matrixWorld);rc.set(o,V(0,-1,0));const h=rc.intersectObjects(b.P.slice(0,4),true)[0];q.r[1]=h?b.g.worldToLocal(h.point.clone()).y-.03:2});
+ TH.flag&&TH.flag(land,sc,flagMat,flagMesh);
+ const H0={T,B,C,S,R,M,add,G,GOLD,flagMesh,flagMat,kit:opt.kit};
+ function put(i,k,id,cv){const b=BL[i];b.d=b.d||{};const o=b.d[k];if(o){b.g.remove(o.g);o.a.forEach(f=>{const q=anim.indexOf(f);q>=0&&anim.splice(q,1)})}delete b.d[k];if(!id)return;const a=[],p=SL[i][k];let g;
+  if(k==="w"){g=new T.Group();[-.75,.75].forEach(x=>C(g,.06,.07,1.7,0x6b4423,x,0,-.09,6));const tx=id==="gerb"?fT:new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const m=B(g,1.95,1.3,.09,0xffffff,0,.75,0);m.material=[0,1,2,3].map(()=>M(0x6b4423)).concat(new T.MeshStandardMaterial({map:tx,roughness:.8,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.28}),M(0x8a5a34));g.position.set(p[0],0,p[1])}
+  else{g=make(id,{...H0,anim:a});k==="r"?g.position.set(...p):g.position.set(p[0],0,p[1])}
+  anim.push(...a);b.g.add(g);b.d[k]={g,a,id};const y0=g.position.y;tween(480,x=>{const e=1-Math.pow(1-x,3);g.position.y=y0+(1-e)*3;g.scale.setScalar(Math.max(.01,e+Math.sin(x*Math.PI)*.15))},()=>{g.position.y=y0;g.scale.setScalar(1)})}
+ const paint=(i,c)=>BL[i].main.color.set(c||opt.colors[i]);
+ const snap=()=>{const r=rn.getPixelRatio();rn.setPixelRatio(Math.max(1.5,r));rn.setSize(w,h,false);rn.render(sc,cam);const c=document.createElement("canvas");c.width=rn.domElement.width;c.height=rn.domElement.height;c.getContext("2d").drawImage(rn.domElement,0,0);rn.setPixelRatio(r);rn.setSize(w,h,false);return c};
+ /* герой */
+ let H=hero(opt.rank||0),at=V(0,0,4.2),to=null;sc.add(H);H.position.copy(at);
+ const go=i=>{const p=pos[i].clone().normalize();to=[V(p.x*3.2,0,p.z*3.2),V(p.x*5.7,0,p.z*5.7)];const c=at.clone().normalize();if(c.dot(p)<.9)to.unshift(c.multiplyScalar(2.9))};
+ const setRank=r=>{sc.remove(H);const o=H.position.clone();H=hero(r);H.position.copy(o);sc.add(H)};
+ /* камера */
+ let yaw=0,yawT=0,zoom=1,zT=1,cx=V(0,0,0),cT=V(0,0,0),dirty=2,w=1,h=1;const size=()=>{w=box.clientWidth;h=box.clientHeight;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=2};new ResizeObserver(size).observe(box);size();
+ const base=()=>w/h<1?64:w/h<1.35?56:47;
+ let P0=new Map(),mv=0,dist=0;const cv=rn.domElement;cv.style.touchAction="pan-y";
+ cv.addEventListener("pointerdown",e=>{P0.set(e.pointerId,[e.clientX,e.clientY]);mv=0;dist=0});
+ addEventListener("pointermove",e=>{const o=P0.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0];if(P0.size===1){yawT+=dx*.006;mv+=Math.abs(dx)+Math.abs(e.clientY-o[1])}P0.set(e.pointerId,[e.clientX,e.clientY]);if(P0.size===2){const[a,b]=[...P0.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist)zT=Math.min(2.2,Math.max(.8,zT*d/dist));dist=d;mv=99}});
+ const up=e=>{if(P0.delete(e.pointerId)&&mv<9&&e.type==="pointerup"){const r=cv.getBoundingClientRect(),q=new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),rc=new T.Raycaster();rc.setFromCamera(q,cam);const x=rc.intersectObjects(BL.map(b=>b.hit))[0];if(x)opt.pick(x.object.userData.i)}dist=0};addEventListener("pointerup",up);addEventListener("pointercancel",up);
+ cv.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();zT=Math.min(2.2,Math.max(.8,zT*(1-e.deltaY*.002)))},{passive:false});
+ const focus=i=>{if(i==null){cT.set(0,0,0);zT=1;return}yawT=Math.round(yawT/6.2832)*6.2832;cT.copy(pos[i]).multiplyScalar(.9);cT.y=1.4;zT=w/h<.9?2.1:1.9;go(i)};
+ const lab=opt.labels||[],tmp=V();let vis=true,last=0,slow=0,fr=0;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(box);
+ function frame(now){requestAnimationFrame(frame);if(now-last<(slow?48:30))return;if(!vis){while(tw.length){const q=tw.pop();if(q.s<=now||RM){q.f(1);q.done&&q.done()}}last=now;return}/* сцени не видно — не малюємо, але рух не зависає */const dt=Math.min(.1,(now-last)/1000);last=now;const t=RM?0:now/1000;
+  for(let i=tw.length-1;i>=0;i--){const q=tw[i],x=Math.min(1,(now-q.s)/q.ms);if(x<0)continue;q.f(x);if(x===1){tw.splice(i,1);q.done&&q.done()}}
+  anim.forEach(f=>f(t));
+  if(to&&to.length){const d=to[0].clone().sub(at),l=d.length();if(l<.12){to.shift()}else{d.multiplyScalar(Math.min(1,dt*3.4/l));at.add(d);const a=Math.atan2(d.x,d.z);let q=a-H.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));H.rotation.y+=q*.25}H.userData.leg.forEach((m,i)=>m.rotation.x=Math.sin(now/70+i*2)*.5);H.userData.b.position.y=Math.abs(Math.sin(now/110))*.09;H.position.copy(at)}else{H.userData.b.position.y=RM?0:Math.sin(now/500)*.03;let q=-yaw-H.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));H.rotation.y+=q*.06}
+  yaw+=(yawT-yaw)*.12;zoom+=(zT-zoom)*.1;cx.lerp(cT,.1);const D=base()/zoom,el=.62;cam.position.set(cx.x-Math.sin(yaw)*D*Math.cos(el),D*Math.sin(el)+1,cx.z+Math.cos(yaw)*D*Math.cos(el));cam.lookAt(cx.x,1.2+cx.y,cx.z);
+  rn.render(sc,cam);const c0=performance.now();
+  lab.forEach((e,i)=>{tmp.copy(pos[i]).setY(-.2);tmp.x+=-Math.sin(yaw)*4.6;tmp.z+=Math.cos(yaw)*4.6;if(Math.abs(yaw%6.2832)<.3&&zT<1.2)tmp.x+=Math.abs(pos[i].z)<5?Math.sign(pos[i].x)*2.6:0;tmp.project(cam);let lx=(tmp.x+1)/2*w;const hw=e.offsetWidth/2+4;if(lx>-20&&lx<w+20)lx=Math.max(hw,Math.min(w-hw,lx));e.style.transform=`translate(-50%,-10%) translate(${lx.toFixed(1)}px,${((1-tmp.y)/2*h).toFixed(1)}px)`});
+  if(++fr===50){const a=performance.now();if(dt>.075&&!slow){slow=1;rn.setPixelRatio(1);rn.shadowMap.enabled=false;sun.castShadow=false;mats.forEach(m=>m.needsUpdate=true);size()}fr=0}}
+ requestAnimationFrame(frame);
+ return{put,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},get info(){return rn.info.render}}}

@@ -131,9 +131,9 @@ function compile(){const src=ta.value,box=$("#errs");box.innerHTML="";let c;
 function lnOf(x){const m=String(x).match(/line (\d+)/);return m?`<span class="ln">ряд ${m[1]}</span>`:""}
 
 /* ---------- гра ---------- */
-function start(){saveCode();story=compile();const bk=$("#book");bk.innerHTML="";if(!story){bk.innerHTML='<p class="picked">Виправ помилку ліворуч і натисни «▶ Грати».</p>';return}
+function start(){saveCode();story=compile();const bk=$("#book");bk.innerHTML="";if(!story){bk.innerHTML='<p class="picked">Виправ помилку ліворуч і натисни «▶ Грати».</p>';KIT.reveal($("#errs"));return}
  const src=D.code;meta={knots:knotsOf(src),vars:varsOf(src)};play={picks:[],cnt:{},v0:{}};meta.vars.forEach(v=>{try{play.v0[v]=story.variablesState[v]}catch(e){}});
- D.log.ran=1;step()}
+ D.log.ran=1;step();KIT.reveal(bk)}
 function visited(){const k=new Set(D.seen||[]);meta.knots.forEach(n=>{try{if(story.state.VisitCountAtPathString(n)>0)k.add(n)}catch(e){}});D.seen=[...k]}
 function step(){const bk=$("#book");let txt="";
  try{while(story.canContinue){const t=story.Continue();txt=t;const tr=t.trim();if(tr){const p=document.createElement("p");p.className="new";p.textContent=tr;bk.append(p)}}}

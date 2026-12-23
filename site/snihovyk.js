@@ -229,7 +229,7 @@
 
   function held(){var a=document.activeElement;return M.st!=="held"&&M.st!=="fall"&&M.st!=="land"&&(a&&a.tagName==="INPUT"&&D.contains(a)||document.documentElement.classList.contains("u-proj"))}
   function loop(t){raf=requestAnimationFrame(loop);var g=t-last;if(g<(M.st==="held"||M.st==="fall"?12:30))return;last=t;
-    if(g<400&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
+    if(g<250&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
     if(held()){if(!M.hold){M.hold=1;bubble("")}return}M.hold=0;
     step(Math.min(.06,g/1000));if(!raf)return;if(M.st!=="held"||SN.length)draw();
     /* усе прибрано, проходи скінчились: зупиняємо малювання зовсім */

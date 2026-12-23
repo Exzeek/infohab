@@ -83,16 +83,16 @@ def page(k):
     return f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(ttl)}</title><meta name="description" content="{E(d)}"><meta property="og:title" content="{E(ttl)}"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua{u}"><meta property="og:image" content="https://urokinfo.com.ua/media/og/misto{k}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://urokinfo.com.ua{u}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css"><link rel="modulepreload" href="/site/vendor/three.module.min.js"><link rel="modulepreload" href="/misto/k{k}.js">
 <style>:root{{--c0:{q["c"][0]};--c1:{q["c"][1]};--cd:{q["c"][2]}}}</style><link rel="stylesheet" href="/misto/misto.css"></head>
 <body><main>
-<div class="hd"><h1>🏰 Місто {k} класу: {q["sub"]}</h1><span class="rk" id="rk"></span></div>
+<div class="hd"><h1>🏰 Місто {k} класу: {q["sub"]}</h1><button type="button" id="wh"></button><span class="rk" id="rk"></span></div>
 <div class="vw"><div id="v" role="group" aria-label="3D-місто"><div id="lbs"></div><div class="ct"><button type="button" id="bl" aria-label="Повернути ліворуч">↺</button><button type="button" id="br" aria-label="Повернути праворуч">↻</button><button type="button" id="ba" aria-label="Показати все місто" hidden>⤢</button></div><button type="button" id="dm">👀 Яким воно стане</button><div id="nw" role="status" hidden></div></div>
 <div class="ov"><button type="button" id="fb">🚩 Прапор</button><button type="button" id="db">🎨 Прикрасити</button><button type="button" id="ph" aria-label="Листівка з містом">📸<span class="wd"> Листівка</span></button></div></div>
 <div class="pn"><section class="cd" id="nx"></section><section class="cd" id="bd" aria-live="polite"></section>
 <section class="cd"><h2>🗺️ Міста інших класів</h2><nav class="sw2" aria-label="Міста класів" style="margin-top:10px">{sw}</nav><div class="bx"><a href="/{k}-klas/">📘 Усі уроки {k} класу</a><a href="/skrynia/">🎒 Мій рюкзак</a></div>
 <details><summary>⚙️ Ми почали не з першої теми</summary><p class="mut">Познач, до якої теми клас уже дійшов. Споруди за ці теми з'являться одразу.</p><select id="fr" aria-label="Клас уже пройшов теми до"></select></details>
-<details><summary>❓ Як росте місто</summary><p>Кожна пройдена тема (7 із 10 завдань і більше) додає споруді нові частини. Проєкт розділу робить її золотою. Монет і крамниці тут немає: будує лише навчання.</p><p>Нові теми відкривають і прикраси: торкнись споруди та натисни «Прикрасити». Прапор можна змінити будь-коли.</p><p>Місто живе в цьому браузері. Щоб забрати його додому, збережи файл у «Моєму рюкзаку».</p></details></section></div>
+<details><summary>❓ Як росте місто</summary><p>Кожна пройдена тема (7 із 10 завдань і більше) додає споруді нові частини. Проєкт розділу робить її золотою. Монет і крамниці тут немає: будує лише навчання.</p><p>Нові теми відкривають і прикраси: торкнись споруди та натисни «Прикрасити». Прапор можна змінити будь-коли.</p><p>За одним комп'ютером можуть будувати кілька учнів: торкнись 👤 угорі й обери своє ім'я.</p><p>Місто живе в цьому браузері. Щоб забрати його додому, збережи файл у «Моєму рюкзаку».</p></details></section></div>
 </main><dialog class="fl" id="fd" aria-labelledby="fh"></dialog>
 <script>window.CITY={data};</script>
-<script type="module" src="/misto/ui.js"></script><script src="/site/xp.js" defer></script><script src="/site/nav.js" defer></script></body></html>
+<script src="/site/bud.js"></script><script type="module" src="/misto/ui.js"></script><script src="/site/xp.js" defer></script><script src="/site/nav.js" defer></script></body></html>
 '''
 if __name__ == "__main__":
     P = {k: page(k) for k in CITY}

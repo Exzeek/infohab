@@ -33,17 +33,14 @@
 .totop{position:fixed;right:16px;bottom:16px;z-index:20;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;font:800 22px var(--f-body);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 @media (prefers-reduced-motion:reduce){.secbox>summary.sech::after{transition:none}}
 
-.tpan{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
-.tp{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);text-decoration:none;background:var(--surface);border:2px solid var(--line,#e3e6ee);border-radius:16px;padding:12px 14px;cursor:pointer}
-.tp:hover{border-color:var(--accent)}.tp span{font-size:24px}.tp b{font-size:16px}.tp small{color:var(--muted,#5c6375);font-size:13.5px}
+.tpan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.tpan[hidden]{display:none}
+.tp{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;font:inherit;color:var(--ink);text-decoration:none;background:var(--surface);border:2px solid var(--line,#e3e6ee);border-radius:20px;padding:18px 20px;min-height:104px;box-sizing:border-box}
+.tp:hover{border-color:var(--accent)}.tp span{font-size:38px;line-height:1;grid-row:1/3}.tp b{font:800 20px/1.2 var(--f-display);align-self:end}.tp small{color:var(--muted,#5c6375);font-size:15px;line-height:1.35;align-self:start}
+.tp.pri{background:var(--accent);border-color:var(--accent);color:#fff}.tp.pri small{color:#fff}.tp.pri:hover{filter:brightness(1.08)}:root[data-theme="dark"] .tp.pri,:root[data-theme="dark"] .tp.pri small{color:#11141b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tp.pri,:root:not([data-theme="light"]) .tp.pri small{color:#11141b}}
+@media (max-width:900px){.tp{padding:14px;gap:2px 10px}.tp span{font-size:30px}.tp b{font-size:17px}.tp small{font-size:14px}}
 .span{margin-top:12px;background:var(--surface);border:1px solid var(--line,#e3e6ee);border-radius:16px;padding:12px 14px}
 .span h2{font-size:15px;margin:0 0 8px}.span ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
 .span a{display:inline-block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#e3e6ee);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
-.qrov{position:fixed;inset:0;z-index:100;background:#0b0d14ee;display:grid;place-items:center;padding:20px}
-.qrov>div{background:#fff;color:#1b1e28;border-radius:26px;padding:28px;text-align:center;max-width:min(92vw,640px)}
-.qrov .qr{width:min(60vh,420px);height:min(60vh,420px);margin:0 auto 12px;background:#fff}.qrov .qr svg{width:100%;height:100%;display:block}
-.qrov b{display:block;font:800 clamp(28px,6vw,54px)/1.1 ui-monospace,Menlo,monospace}.qrov p{margin:8px 0 14px;font-size:18px}
-.qrov button{font:800 16px inherit;padding:10px 20px;border-radius:12px;border:1px solid #ccd;background:#f3f4f8;cursor:pointer}
 .newb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 100%;border-top:1px dashed var(--line);padding:8px 0 0;margin:2px 0 0;font-size:14px}.newb[hidden]{display:none}
 .newb>span{font-size:18px}.newb p{margin:0;flex:1 1 220px}.newb .nb-go{background:#c2255c;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;text-decoration:none;font-size:14px}
 .newb button{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1b1e28}.newb .nb-x{border:0;background:none;font-size:18px;padding:4px 8px}
@@ -146,14 +143,6 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .mode{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .mode button{font:700 15px var(--f-body);border:0;background:none;color:var(--muted);padding:10px 20px;border-radius:999px;cursor:pointer}
 .mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.liveban{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px 18px;min-width:0}
-.liveban:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
-.liveban:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.lb-ic{font-size:36px;line-height:1}
-.lb-t{flex:1;min-width:0;display:grid;gap:2px}
-.lb-t b{font-family:var(--f-display);font-size:20px}
-.lb-t small{color:var(--muted);font-size:14px;font-weight:600}
-.lb-go{font-weight:800;color:var(--accent);white-space:nowrap}
 
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
 .tab{--c:var(--cx);min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 12px 14px;cursor:pointer;font-family:var(--f-body);transition:border-color .15s,transform .15s,background .15s}
@@ -390,7 +379,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 .show{margin:8px 0 0}.show .more{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr}.show .more .sb{text-align:center;padding:10px 2px;font-size:14.5px;white-space:nowrap}.show .more .sb:last-child{grid-column:1/-1}.dmore{width:100%;margin:0}.demo{margin-bottom:12px}
 .tdoor .newb{flex-wrap:wrap}.tdoor .newb p{flex:1 1 60%}
 .khto,.usoc{margin:8px 0 0!important}.tabs2{margin-top:0}
-.tpan{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.tp{flex-direction:row;align-items:center;gap:8px;min-height:56px;padding:8px 10px;box-sizing:border-box}.tp small{display:none}.tp span{font-size:20px}.tp b{font-size:14.5px;line-height:1.2;min-width:0}.tp:last-child:nth-child(odd){grid-column:1/-1}
+.tpan{grid-template-columns:1fr;gap:8px;margin:0}.tp{min-height:72px;padding:10px 14px}.tp span{width:36px;text-align:center}
 html[data-mode="s"] .howsec{display:none}
 .nvx{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.nov .nvx a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--surface));font:800 15px var(--f-body)}
 }</style>
@@ -450,28 +439,11 @@ html[data-mode="s"] .howsec{display:none}
       <ol class="tsteps" aria-label="Як проходить урок"><li><b>1</b>Обираєте урок за темою</li><li><b>2</b>Учні вводять код на своїх пристроях</li><li><b>3</b>Прогрес і оцінки видно в Пульті</li></ol>
     </div>
   </div>
-  <section class="tpan" id="tpan" hidden aria-label="Інструменти вчителя">
-    <a class="tp" href="/pult/"><span>📡</span><b>Пульт уроку</b><small>Учні входять за кодом — бачите прогрес кожного наживо</small></a>
-    <a class="tp" href="/konstruktor/"><span>🧩</span><b>Конструктор уроку</b><small>Зберіть заняття з блоків, проведіть на екрані з таймером</small></a>
-    <button class="tp" type="button" id="tpQr"><span>📱</span><b>Адреса й QR на екран</b><small>Великий QR для проектора — учні відкриють сайт з телефона</small></button>
-    <a class="tp" href="/vse/?w=t&amp;t=slides"><span>🖥️</span><b>Презентації</b><small>Слайди на 15 хв до кожної теми</small></a>
-    <a class="tp" href="/infobytva/"><span>⚔️</span><b>Інфо-битва</b><small>Зберіть командну вікторину з обраних тем на проектор</small></a>
-    <a class="tp" href="/prohrama/"><span>🗺️</span><b>Карта програми 2–11</b><small>Що вивчає кожен клас і що вміє учень після року</small></a>
-    <a class="tp" href="/zhurnal/"><span>📒</span><b>Журнал і семестрова</b><small>Оцінки з уроків і домашніх, підсумок за семестр</small></a>
-    <a class="tp" href="/pult/#hw"><span>📚</span><b>Домашнє завдання</b><small>Учні виконують удома до терміну, ви бачите, хто здав</small></a>
-    <a class="tp" href="/galereia/"><span>🖼️</span><b>Галерея робіт</b><small>Схвалюйте роботи учнів для публікації</small></a>
-    <a class="tp" href="/kody/"><span>🔢</span><b>Коди для друку</b><small>Список кодів по класах для кабінету</small></a>
-    <a class="tp" href="/start/#video"><span>🎬</span><b>Відео: як провести</b><small>Хвилина про урок із кодом і Пультом</small></a>
-    <a class="tp" href="/start/"><span>🚀</span><b>Старт за 5 хвилин</b><small>Перший урок з нуля: код, ігри, оцінки, Пульт</small></a>
-    <a class="tp" href="/vchyteliu/"><span>📋</span><b>Як провести урок</b><small>3 кроки й усі матеріали для вчителя</small></a>
-    <a class="tp" href="/maisternia/"><span>🛠️</span><b>Майстерня вчителів</b><small>Надішліть свій урок чи ідею — найкращі з'являться на сайті з вашим ім'ям</small></a>
-    <button class="tp" type="button" onclick="UFBgo('teacher')"><span>🍎</span><b>Відгук учителя</b><small>2 хвилини: що сподобалось і чого бракує</small></button>
+  <section class="tpan" id="tpan" hidden aria-label="Для вчителя">
+    <a class="tp pri" href="/konstruktor/#ready"><span aria-hidden="true">▶</span><b>Провести урок</b><small>Готовий урок за темою: відкрили й провели</small></a>
+    <a class="tp" href="/pult/"><span aria-hidden="true">📡</span><b>Пульт уроку</b><small>Код для учнів і прогрес кожного наживо</small></a>
+    <a class="tp" href="/vchyteliu/"><span aria-hidden="true">🧑‍🏫</span><b>Кабінет учителя</b><small>Журнал, домашнє, презентації та все інше</small></a>
   </section>
-  <a class="liveban" id="liveBan" href="https://script.google.com/macros/s/AKfycbztFLbTQFgylh9B6Huokdc215jvFbO__SL2QS5vMfdMe3-HLtRAT-PJhF2RPOCPrnVU/exec" target="_blank" rel="noopener" hidden>
-    <span class="lb-ic" aria-hidden="true">🏆</span>
-    <span class="lb-t"><b>Живий рейтинг класу</b><small>На великий екран без входу в акаунт · оновлення кожні 15 с</small></span>
-    <span class="lb-go">Відкрити →</span>
-  </a>
   <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
   <div class="trust"><ul class="perks" aria-label="Переваги"><li>🆓 Безкоштовно, без реєстрації</li><li>📲 Встановлюється на телефон чи ПК</li><li>📴 Працює без інтернету</li><li>📡 Пульт уроку: прогрес класу наживо</li><li>⏱ Готові уроки на 45 хв</li><li>🗓 КТП під вашу програму</li></ul>
       <p class="hstat" id="hstat"><a href="vse/?t=ex">📘 <b>196</b>уроків і вправ</a><a href="vse/?t=game">🎮 <b>34</b>гри</a><a href="vse/?t=env">🧪 <b>94</b>середовищ і наборів</a><a href="vse/?t=proj">🛠️ <b>56</b>проєктів</a><a href="vse/?t=slides&amp;w=t">🖥️ <b>264</b>презентацій</a></p><p class="htot" id="htot">Разом 750 карток · 1028 матеріалів · 551 код. В одній картці буває кілька матеріалів, наприклад урок і презентація.</p></div>
@@ -503,7 +475,6 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){v.pa
 if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen){play();next()}else{v.pause();clearTimeout(tm)}}).observe(S);
 go(0)})();</script>
   <section class="span" id="span" hidden aria-label="Продовжити"></section>
-  <div class="qrov" id="qrov" hidden role="dialog" aria-label="Адреса сайту для учнів"><div><div class="qr" id="qr" role="img" aria-label="QR-код адреси сайту"></div><b id="glAddr">urokinfo.com.ua</b><p>Відкрий сайт і введи код уроку вгорі сторінки</p><button type="button" id="qrClose">Закрити</button></div></div>
 
 
 
@@ -528,7 +499,7 @@ go(0)})();</script>
   <main id="list"></main>
   <script>/* телефон: «Продовжити», пошук і картки класів стоять одразу під входами (на місці «Обрати клас»); ширший екран — старий порядок */
 (function(){var q=matchMedia("(max-width:640px)"),K=document.querySelector(".kls"),g=function(s){return document.querySelector(s)},
- B=["#tpan","#liveBan","#span"].map(g),A=["#tabs","#tabs2",".search","#list"].map(g),M=B.concat(A).map(function(e){var m=document.createComment("");e.parentNode.insertBefore(m,e);return[m,e]});
+ B=["#tpan","#span"].map(g),A=["#tabs","#tabs2",".search","#list"].map(g),M=B.concat(A).map(function(e){var m=document.createComment("");e.parentNode.insertBefore(m,e);return[m,e]});
  function put(){if(q.matches){B.forEach(function(e){K.parentNode.insertBefore(e,K)});var a=K;A.forEach(function(e){a.after(e);a=e})}else M.forEach(function(x){x[0].after(x[1])})}
  if(q.matches)put();if(q.addEventListener)q.addEventListener("change",put)})();</script>
 <section class="show howsec" aria-label="Як проходить урок">
@@ -573,7 +544,6 @@ go(0)})();</script>
  document.addEventListener("visibilitychange",()=>{if(!v.src)return;document.hidden?v.pause():v.play().catch(()=>{})});
 })();
 </script>
-<script src="/site/qrcode.js"></script>
 <script>
 const CLASSES={
   2:{story:"Робот Піксик",c:"--c2"},
@@ -1807,7 +1777,6 @@ function render(){
   $("#tabs").hidden=st.k==="all";$("#tabs2").hidden=st.k==="all"&&st.mode!=="t";
   $("#m-s").setAttribute("aria-pressed",st.mode==="s");
   $("#m-t").setAttribute("aria-pressed",st.mode==="t");
-  $("#liveBan").hidden = st.mode!=="t";
   $("#tpan").hidden = st.mode!=="t";
   document.querySelector(".codebox").hidden = st.mode==="t";{const d=document.querySelector(".doors");if(d)d.hidden=st.mode==="t"}
   try{const H=JSON.parse(localStorage.getItem("ui-hist")||"[]").slice(0,4);const sp=$("#span");sp.hidden=!H.length;
@@ -1891,15 +1860,14 @@ const go=u=>{let d=0;try{if(window.UE&&window.goatcounter){UE("ev-code-"+c.lengt
 if(CODES[c]){go(CODES[c].replace(/^\//,""))}
 else if(/^\d{5}$/.test(c)){go("klas/?c="+c)}
 else m.textContent=c?"Такого коду немає. Перевір цифри або відкрий «Усі коди».":"Введи код з 3 або 4 цифр."});})();
-$("#tpQr").onclick=()=>{$("#qrov").hidden=false;$("#qrClose").focus()};$("#qrClose").onclick=()=>{$("#qrov").hidden=true};$("#qrov").onclick=e=>{if(e.target.id==="qrov")$("#qrov").hidden=true};addEventListener("keydown",e=>{if(e.key==="Escape")$("#qrov").hidden=true});
+
 $("#m-s").onclick=()=>setMode("s");
-$("#m-t").onclick=()=>setMode("t");if(location.hash==="#kod"){setTimeout(()=>{const c=document.getElementById("codeIn");if(c){c.scrollIntoView({block:"center"});c.focus()}},300)}{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");$("#tpan").scrollIntoView({behavior:"smooth",block:"start"})}}
+$("#m-t").onclick=()=>setMode("t");if(location.hash==="#kod"){setTimeout(()=>{const c=document.getElementById("codeIn");if(c){c.scrollIntoView({block:"center"});c.focus()}},300)}{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");location.href="/vchyteliu/#instrumenty"}}
 $("#q").oninput=e=>{st.q=e.target.value;render()};
 addEventListener("hashchange",()=>{const j=fromHash();if(j){st.q="";$("#q").value=""}render();if(j)goTo(j)});
 if(st.mode==="s"&&st.k==="arch")st.k="all";
 render();
 if(jump) setTimeout(()=>goTo(jump),80);
-try{const qr=qrcode(0,"M");qr.addData(HUB);qr.make();const box=$("#qr");box.innerHTML=qr.createSvgTag({cellSize:4,margin:1,scalable:true});box.hidden=false}catch(e){}
 </script>
 
 <script src="/site/nav.js" defer></script><script>fetch("/site/stats.json").then(r=>r.json()).then(n=>{

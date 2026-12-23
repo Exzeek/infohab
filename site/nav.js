@@ -78,7 +78,10 @@
   fb.onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})};
   /* встановлення (PWA) */
   var ib=h.querySelector("#unInst"),dp=null;
-  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.hidden=false;var q=document.querySelector('.unm [data-in]');if(q){q.hidden=false;q.onclick=function(){ib.click();q.hidden=true}}});
+  /* меню не вміщується поруч із «Встановити» — лишаємо від кнопки значок, щоб «Мій рюкзак» не обрізало */
+  function fit(){if(ib.hidden)return;var nv=h.querySelector("nav");ib.textContent="⬇ Встановити";ib.setAttribute("aria-label","Встановити як застосунок");if(nv.scrollWidth>nv.clientWidth+1)ib.textContent="⬇"}
+  addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.hidden=false;fit();var q=document.querySelector('.unm [data-in]');if(q){q.hidden=false;q.onclick=function(){ib.click();q.hidden=true}}});
   ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function(){dp=null;ib.hidden=true})};
   addEventListener("appinstalled",function(){ib.hidden=true});
   if("serviceWorker" in navigator&&!window.__ihUpd&&!document.querySelector('script[src^="/site/upd.js"]')){var ihU=document.createElement("script");ihU.src="/site/upd.js?v=2";ihU.defer=true;document.head.appendChild(ihU)}

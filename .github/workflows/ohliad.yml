@@ -1,0 +1,68 @@
+name: Огляд середовищ (лише знімки, не для main)
+on:
+  push:
+    branches: ["claude/ohliad-*"]
+jobs:
+  ohliad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Огляд
+        run: python -u tools/ohliad/pol.py ${{ matrix.part }} 16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ohliad-${{ matrix.part }}
+          path: out/
+          retention-days: 7
+  dym:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [smoke, smoke_proof, ryukzak_test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: mkdir -p out; python -u tools/${{ matrix.t }}.py http://localhost:8765 2>&1 | tail -150 | tee out/dym-${{ matrix.t }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ohliad-dym-${{ matrix.t }}
+          path: out/
+  zibraty:
+    needs: [ohliad, dym]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: tools/ohliad/out
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git push

@@ -32,6 +32,10 @@ const VZ_SETS = [
   { id: "own", n: "Свій набір", own: true }];
 const KEYS_P = [["1", "2", "3", "4"], ["7", "8", "9", "0"]];
 let PID = null;
+/* 🎒 герой з рюкзака учня: наліпка з білою обводкою й кольоровим ребром */
+const HERO = [null, null];
+try { const h = JSON.parse(localStorage.getItem("dv-hero") || "[]"); [0, 1].forEach(i => { const x = h[i]; if (x && /^data:image\/png;base64,/.test(x.u || "") && x.w > 0 && x.h > 0) HERO[i] = { u: x.u, w: x.w, h: x.h, n: String(x.n || "Мій герой").slice(0, 24) } }) } catch (e) { }
+const FXN = { wave: 0, ripple: 0, replay: 0, win: 0, punch: 0 };
 
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -55,6 +59,7 @@ function press(sel, test) { $$(sel).forEach(b => b.setAttribute("aria-pressed", 
 function syncSetup() {
   press("[data-mode]", b => b.dataset.mode === cfg.mode);
   press("[data-sk]", b => cfg.sk[+b.dataset.sk] === b.dataset.v);
+  $$('[data-v="h"]').forEach(b => { const H = HERO[+b.dataset.sk]; b.textContent = H ? "🎒 " + H.n : "🎒 Мій герой"; b.title = H ? "Твій герой з рюкзака. Натисни ще раз, щоб узяти іншого" : "Взяти свого героя з рюкзака" });
   press("[data-lv]", b => +b.dataset.lv === cfg.lv);
   press("[data-rw]", b => +b.dataset.rw === cfg.rw);
   press(".tm", b => b.dataset.t === cfg.topic);
@@ -72,7 +77,7 @@ function initSetup() {
   document.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.mode) cfg.mode = b.dataset.mode;
-    else if (b.dataset.sk) cfg.sk[+b.dataset.sk] = b.dataset.v;
+    else if (b.dataset.sk) { const i = +b.dataset.sk; if (b.dataset.v === "h" && (!HERO[i] || cfg.sk[i] === "h")) { pickHero(i); return } cfg.sk[i] = b.dataset.v }
     else if (b.dataset.lv) cfg.lv = +b.dataset.lv;
     else if (b.dataset.rw) cfg.rw = +b.dataset.rw;
     else if (b.dataset.t) cfg.topic = b.dataset.t;
@@ -97,6 +102,42 @@ function initSetup() {
   try { const o = JSON.parse(localStorage.getItem("dv-vz-own") || "[]"); if (Array.isArray(o)) cfg.own = o.slice(0, 10); const v = localStorage.getItem("dv-vz-set"); if (VZ_SETS.some(x => x.id === v)) cfg.vs = v } catch (e) { }
   if (cfg.live) liveSetup();
   syncSetup();
+}
+
+function heroMsg(t) { if (window.SKR && SKR.toast) SKR.toast(t); else $("#goH").textContent = t }
+async function pickHero(i) {
+  if (!window.SKR) { heroMsg("Рюкзак ще завантажується, спробуй за мить"); return }
+  let n = 1; try { n = (await SKR.list({ kind: ["hero"] })).length } catch (e) { }
+  if (!n) { heroMsg("У рюкзаку ще немає героя. Намалюй його в Барвинці й поклади в рюкзак"); return }
+  const r = await SKR.pick({ kinds: ["hero"], title: "🎒 Хто вийде на ринг?" }); if (!r) return;
+  let src = null; try { src = r.blob && /^image\//.test(r.blob.type || "") ? URL.createObjectURL(r.blob) : await SKR.url(r.id) } catch (e) { }
+  const st = src && await sticker(src); if (!st) { heroMsg("Цього героя не вдалося відкрити на цьому пристрої"); return }
+  HERO[i] = { ...st, n: String(r.name || "Мій герой").slice(0, 24) }; cfg.sk[i] = "h";
+  try { localStorage.setItem("dv-hero", JSON.stringify(HERO)) } catch (e) { }
+  syncSetup(); heroMsg(`🥊 «${HERO[i].n}» виходить на ринг!`);
+}
+/* малюнок → наліпка: обрізати порожнє, біла обводка, до 512 px */
+function sticker(src) {
+  return new Promise(ok => {
+    const im = new Image(); im.onerror = () => ok(null);
+    im.onload = () => {
+      const W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height; if (!W0 || !H0) return ok(null);
+      const k0 = Math.min(1, 480 / Math.max(W0, H0)), w = Math.max(8, Math.round(W0 * k0)), h = Math.max(8, Math.round(H0 * k0));
+      const a = document.createElement("canvas"); a.width = w; a.height = h; const ax = a.getContext("2d"); ax.drawImage(im, 0, 0, w, h);
+      let d; try { d = ax.getImageData(0, 0, w, h).data } catch (e) { return ok(null) }
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+      if (x1 < 0) return ok(null);
+      const cw = x1 - x0 + 1, ch = y1 - y0 + 1, R = Math.max(5, Math.round(Math.max(cw, ch) * .028)), pad = R + 4;
+      const c = document.createElement("canvas"); c.width = cw + pad * 2; c.height = ch + pad * 2; const x = c.getContext("2d");
+      const sil = document.createElement("canvas"); sil.width = c.width; sil.height = c.height; const sx = sil.getContext("2d");
+      sx.drawImage(a, x0, y0, cw, ch, pad, pad, cw, ch); sx.globalCompositeOperation = "source-in"; sx.fillStyle = "#fff"; sx.fillRect(0, 0, sil.width, sil.height);
+      for (let t = 0; t < 24; t++) { const an = t / 24 * Math.PI * 2; x.drawImage(sil, Math.cos(an) * R, Math.sin(an) * R) }
+      x.drawImage(sil, 0, 0); x.drawImage(a, x0, y0, cw, ch, pad, pad, cw, ch);
+      ok({ u: c.toDataURL("image/png"), w: c.width, h: c.height });
+    };
+    im.src = src;
+  });
 }
 
 /* ================= питання ================= */
@@ -148,7 +189,7 @@ function startRound() {
   S.round++; S.t = vzm() && S.vz ? 60 : ROUND_T; S.st = "intro"; S.ev = [];
   S.p.forEach(P => { P.hurt = 0; P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = HP; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
   S.p.forEach((P, i) => { P.sup = P.sup && S.live; nextQ(i) });
-  F.forEach(f => f && revive(f));
+  F.forEach(f => f && revive(f)); camMode("arena"); cine(false);
   hud(); pips(); screen3d();
   lockAll(true);
   let lead = 1.35;
@@ -290,7 +331,7 @@ function banner(t, sub, cls, dur, stay) {
   $("#fx").appendChild(b); if (!stay) setTimeout(() => b.remove(), (dur || 1.4) * 1000);
   return b;
 }
-function comboTag(p, n) { const e = document.createElement("div"); e.className = "combo " + (p ? "r" : "l"); e.textContent = n >= 5 ? `КОМБО ×${n}!` : `КОМБО ×${n}`; $("#fx").appendChild(e); setTimeout(() => e.remove(), 900) }
+function comboTag(p, n) { const e = document.createElement("div"); e.className = "combo " + (p ? "r" : "l"); e.textContent = n === 3 || (n > 5 && n % 5 === 3) ? `⚡ КІБЕР-ХВИЛЯ ×${n}` : n >= 5 ? `КОМБО ×${n}!` : `КОМБО ×${n}`; $("#fx").appendChild(e); setTimeout(() => e.remove(), 900) }
 
 /* ---------- раунд і матч ---------- */
 function checkKO() {
@@ -301,10 +342,14 @@ function checkKO() {
 function endRound(w, ko) {
   S.st = "ko"; lockAll(true); S.ev = S.ev.filter(e => e.keep);
   if (w >= 0) S.wins[w]++;
-  if (ko) { S.slow = RM ? 1 : .3; setTimeout(() => S.slow = 1, 900) }
+  const tok = S.kseq = (S.kseq || 0) + 1, alive = () => S.on && S.kseq === tok;
+  if (ko) { S.slow = RM ? 1 : .3; setTimeout(() => { if (alive() && !S.rp) S.slow = 1 }, 900) }
   const L = w >= 0 ? F[1 - w] : null, W = w >= 0 ? F[w] : null;
   if (L) { play(L, "die", { once: true, hold: true }); L.dead = true }
-  if (W) setTimeout(() => play(W, "emote-yes", { once: true, ts: .9 }), 700);
+  const rp = ko && !RM && R && W && L && S.lastHit && S.lastHit.p === w && S.lastHit.clip;
+  let extra = 0;
+  if (rp) { extra = REPLAY_MS + 900; setTimeout(() => alive() && replay(w), 1150); setTimeout(() => alive() && winPose(w), 1150 + REPLAY_MS) }
+  else if (W) setTimeout(() => alive() && winPose(w), 700);
   sfx(ko ? "ko" : "bell");
   if (w === 0 && vzm() && S.vz) setTimeout(() => say(spk(1), "ko", 1, true), 500);
   else if (w >= 0 && !vzm()) { const who = spk(w); setTimeout(() => say(who, VO && VO.heroes[who] && VO.heroes[who].win ? "win" : "hit1", w, true), 900) }
@@ -313,10 +358,10 @@ function endRound(w, ko) {
   pips(); liveSync(true);
   const need = rwN() === 1 ? 1 : 2, maxR = rwN() === 1 ? 1 : 3;
   setTimeout(() => {
-    if (!S.on) return;
+    if (!alive()) return;
     if (S.wins[0] >= need || S.wins[1] >= need || S.round >= maxR) endMatch();
     else startRound();
-  }, 2600);
+  }, 2600 + extra);
 }
 function endMatch() {
   S.st = "end"; lockAll(true);
@@ -344,7 +389,7 @@ function endMatch() {
   setTimeout(() => { $("#end").classList.add("on"); $("#agB").focus({ preventScroll: true }) }, 1200);
   $("#endc").onclick = e => { if (e.target.id === "agB") startMatch(); if (e.target.id === "bkB") quit() };
 }
-function quit() { music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
+function quit() { S.kseq = (S.kseq || 0) + 1; cine(false); music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
 function pause(on) { if (!S.on || S.st === "end") return; S.paused = on; if (AC) on ? AC.suspend().catch(() => { }) : AC.resume().catch(() => { }); $("#pause").classList.toggle("on", on); if (on) $("#rsB").focus() }
 $("#psB").onclick = () => pause(true); $("#rsB").onclick = () => pause(false); $("#qtB").onclick = quit;
 $("#fsB").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }) };
@@ -418,19 +463,26 @@ function init3d() {
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   SC = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(40, 2, .1, 80);
   const hl = new THREE.HemisphereLight(0xffffff, 0x556070, 1.5); SC.add(hl); SC.userData.hl = hl;
-  const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(-3, 7, 5); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
-  Object.assign(dl.shadow.camera, { left: -6, right: 6, top: 5, bottom: -3, near: .5, far: 20 }); dl.shadow.bias = -.0008; SC.add(dl);
+  const dl = new THREE.DirectionalLight(0xfff4e6, 2.4); dl.position.set(-3, 7, 5); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
+  Object.assign(dl.shadow.camera, { left: -5.5, right: 5.5, top: 4.5, bottom: -2.5, near: .5, far: 20 }); dl.shadow.bias = -.0006; dl.shadow.normalBias = .02; dl.shadow.radius = 3; SC.add(dl); SC.userData.dl = dl;
   const rim = new THREE.DirectionalLight(0xbfd0ff, .8); rim.position.set(4, 3, -4); SC.add(rim);
+  // кольорове світло кутів ззаду: бійці чітко відділяються від фону
+  SC.userData.rims = [0, 1].map(i => { const l = new THREE.PointLight(TEAM[i].l, 9, 7, 1.6); l.position.set(i ? 3.2 : -3.2, 2.6, -1.1); SC.add(l); return l });
+  // спалах удару
+  const fl = new THREE.PointLight(0xffffff, 0, 6, 1.8); SC.add(fl); SC.userData.fl = fl;
+  buildSky();
   // стіл
   const desk = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0xcfd8ea, roughness: .9 }));
   desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; SC.add(desk); SC.userData.desk = desk;
-  buildKeyboard(); buildMonitor(); buildProps(); buildFx();
+  buildKeyboard(); buildMonitor(); buildProps(); buildFx(); buildMat(); buildWave();
   addEventListener("resize", layout); new ResizeObserver(layout).observe($("#stage"));
   loadModels(); loop();
 }
 function theme3d() {
   if (!R) return; const d = isDark();
-  const bg = new THREE.Color(d ? 0x141a26 : 0xdfe6f4); SC.background = bg; SC.fog = new THREE.Fog(bg, 11, 26);
+  const bg = new THREE.Color(d ? 0x1b2346 : 0xd9e1f3); SC.background = bg; SC.fog = new THREE.Fog(bg, 13, 34); skyPaint(d);
+  if (SC.userData.mat) matPaint(d);
+  SC.userData.rims.forEach((l, i) => { l.color.set(d ? TEAM[i].l : TEAM[i].c); l.intensity = d ? 11 : 7 });
   SC.userData.desk.material.color.set(d ? 0x1c2333 : 0xc9d3e8);
   SC.userData.hl.intensity = d ? 1.1 : 1.5;
   RING.forEach((r, i) => r.material.color.set(d ? TEAM[i].l : TEAM[i].c));
@@ -555,6 +607,146 @@ function dmgNum(f, txt, cls) {
   e.style.left = ((p.x + 1) / 2 * st.clientWidth + (Math.random() - .5) * 40) + "px"; e.style.top = ((1 - p.y) / 2 * st.clientHeight) + "px"; e.textContent = txt;
   $("#fx").appendChild(e); setTimeout(() => e.remove(), 950);
 }
+/* --- небо-арена, килимок, хвиля, камера, повтор --- */
+let HOME = 1.9;
+const WAVE_T = .3, REPLAY_MS = 2900;
+function grad(c, stops, x0, y0, x1, y1) { const x = c.getContext("2d"), g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach(([k, v]) => g.addColorStop(k, v)); return g }
+function buildSky() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 24), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  m.renderOrder = -1; SC.add(m); SC.userData.sky = { c, t, m };
+}
+function skyPaint(d) {
+  const S_ = SC.userData.sky; if (!S_) return; const { c } = S_, x = c.getContext("2d");
+  x.fillStyle = grad(c, d ? [[0, "#070b18"], [.38, "#121a38"], [.5, "#2a3366"], [.56, "#1b2346"], [1, "#0d1226"]] : [[0, "#7f97cf"], [.4, "#b8c7ea"], [.5, "#e3eaf9"], [.56, "#d2dbf0"], [1, "#b9c4de"]], 0, 0, 0, 512);
+  x.fillRect(0, 0, 64, 512);
+  for (let i = 0; i < 90; i++) { x.fillStyle = d ? `rgba(160,185,255,${.15 + Math.random() * .35})` : `rgba(255,255,255,${.2 + Math.random() * .4})`; x.fillRect(Math.random() * 64, Math.random() * 230, 1, 1) }
+  S_.t.needsUpdate = true;
+}
+function buildMat() {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), new THREE.MeshStandardMaterial({ map: t, roughness: .85 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, .005, .55); m.receiveShadow = true; SC.add(m); SC.userData.mat = { c, t, m };
+}
+function matPaint(d) {
+  const { c, t } = SC.userData.mat, x = c.getContext("2d"), W = c.width, H = c.height, r = 60;
+  x.clearRect(0, 0, W, H); x.beginPath(); x.roundRect ? x.roundRect(8, 8, W - 16, H - 16, r) : x.rect(8, 8, W - 16, H - 16);
+  x.fillStyle = d ? "#151b2c" : "#e7ecf7"; x.fill(); x.save(); x.clip();
+  const L = x.createLinearGradient(0, 0, W, 0); L.addColorStop(0, d ? "rgba(125,155,255,.35)" : "rgba(47,91,234,.22)"); L.addColorStop(.45, "rgba(0,0,0,0)"); L.addColorStop(.55, "rgba(0,0,0,0)"); L.addColorStop(1, d ? "rgba(245,145,82,.35)" : "rgba(224,102,27,.22)");
+  x.fillStyle = L; x.fillRect(0, 0, W, H);
+  x.strokeStyle = d ? "rgba(255,255,255,.05)" : "rgba(24,32,47,.05)"; x.lineWidth = 2; for (let i = 0; i < W; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke() } for (let i = 0; i < H; i += 32) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke() }
+  x.restore(); x.lineWidth = 10; x.strokeStyle = d ? "#2a3350" : "#c9d3e8"; x.stroke();
+  t.needsUpdate = true;
+}
+/* наліпка-боєць */
+function makeCard(i, g) {
+  const H = HERO[i], tex = new THREE.TextureLoader().load(H.u); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const hh = 1.95, ww = hh * H.w / H.h, geo = new THREE.PlaneGeometry(ww, hh); geo.translate(0, hh / 2, 0);
+  const front = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: .6, emissive: new THREE.Color(0) });
+  const edge = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, color: new THREE.Color(TEAM[i].c).multiplyScalar(.75), roughness: .7 });
+  const back = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, color: 0x9aa4bd, roughness: .7 });
+  const c = new THREE.Group(), b = new THREE.Group(); c.add(b);
+  const fm = new THREE.Mesh(geo, front); fm.position.z = .03; fm.castShadow = true; b.add(fm);
+  for (let k = 0; k < 5; k++) { const e = new THREE.Mesh(geo, edge); e.position.z = .02 - k * .01; b.add(e) }
+  const bm = new THREE.Mesh(geo, back); bm.rotation.y = Math.PI; bm.position.z = -.03; bm.scale.x = -1; b.add(bm);
+  if (i === 1) b.scale.x = -1;
+  b.traverse(m => { if (m.isMesh) m.frustumCulled = false });
+  g.add(c);
+  return { g, card: c, body: b, mats: [front], h: hh, A: {}, head: null, hero: true, pose: null };
+}
+function cardTick(f, dt, off, kb) {
+  const c = f.card, b = f.body; c.rotation.y = -f.g.rotation.y; // наліпка завжди дивиться в залу
+  const t = S.gt + f.i * 1.3; let sy = 1 + Math.sin(t * 3.4) * .025, rz = Math.sin(t * 1.7) * .035, rx = 0, ry = 0, y = 0;
+  if (off > 0) { const k = off / (f.ln.amp || 1); rz = -f.dir * .32 * k; sy = 1 - .08 * k }
+  if (kb > 0) { rz = f.dir * .55 * kb; sy = 1 - .05 * kb }
+  if (f.pose) {
+    f.pose.t += dt; const k = f.pose.t;
+    if (f.pose.k === "die") { const q = Math.min(1, k * 2.6); rx = -1.42 * (q < 1 ? q * q : 1) + (q >= 1 ? Math.sin(Math.min(1, (k - .38) * 4) * Math.PI) * .12 : 0); rz = 0; sy = 1 }
+    if (f.pose.k === "win") { const p = (k % 1.05) / 1.05; y = Math.sin(p * Math.PI) * .55; ry = k < 1.05 ? p * Math.PI * 2 : 0; sy = 1 + (p < .12 ? -.12 : p > .9 ? -.1 : .05); rz = 0 }
+  }
+  b.scale.y = sy; b.scale.x = (f.i === 1 ? -1 : 1) * (2 - sy); b.rotation.set(rx, ry, rz); b.position.y = y;
+}
+/* ⚡ Кібер-хвиля: серія з 3 правильних відповідей */
+function buildWave() {
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.22, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); halo.scale.set(1.5, 1.5, 1);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.32, .035, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false }));
+  const g = new THREE.Group(); g.add(core, halo, ring); g.visible = false; SC.add(g);
+  const lt = new THREE.PointLight(0xffffff, 0, 3.5, 1.5); g.add(lt);
+  SC.userData.wave = { g, core, halo, ring, lt, t: 9 };
+}
+let GLOW = null;
+function glowTex() { if (GLOW) return GLOW; const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), r = x.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = r; x.fillRect(0, 0, 128, 128); return GLOW = new THREE.CanvasTexture(c) }
+function wave(p) {
+  const W = SC.userData.wave, a = F[p], v = F[1 - p]; if (!W || !a || !v) return;
+  const col = new THREE.Color(isDark() ? TEAM[p].l : TEAM[p].c);
+  W.from = a.g.position.clone().add(new THREE.Vector3(a.dir * .45, a.h * .58, .1)); W.to = v.g.position.clone().add(new THREE.Vector3(0, v.h * .6, .1));
+  W.t = 0; W.p = p; W.g.visible = true; W.core.material.color.copy(col).lerp(new THREE.Color(0xffffff), .45); W.halo.material.color.copy(col); W.ring.material.color.copy(col); W.lt.color.copy(col); W.lt.intensity = 14;
+  FXN.wave++; sfx("sup");
+}
+function waveTick(dt) {
+  const W = SC.userData.wave; if (!W || !W.g.visible) return;
+  W.t += dt; const k = Math.min(1, W.t / WAVE_T);
+  W.g.position.lerpVectors(W.from, W.to, k); W.g.position.y += Math.sin(k * Math.PI) * .25;
+  W.ring.rotation.x += dt * 14; W.ring.rotation.y += dt * 9; const s = .8 + Math.sin(W.t * 40) * .15; W.halo.scale.set(1.5 * s, 1.5 * s, 1);
+  if (Math.random() < .6) burst(W.g.position, W.halo.material.color.getHex(), 2);
+  KEYS.forEach(kk => { kk.getWorldPosition(_v); if (Math.abs(_v.x - W.g.position.x) < .32 && kk.userData.glow < .8) { kk.userData.glow = 1; kk.userData.col.copy(W.halo.material.color) } });
+  if (k >= 1) { W.g.visible = false; W.lt.intensity = 0 }
+}
+/* хвиля світла по клавішах від місця супер-удару */
+function ripple(x0, p) {
+  const col = new THREE.Color(isDark() ? TEAM[p].l : TEAM[p].c); FXN.ripple++;
+  KEYS.forEach(k => { k.getWorldPosition(_v); const d = Math.hypot(_v.x - x0, _v.z - .55); later(d * .09, () => { k.userData.glow = 1; k.userData.col.copy(col) }, true) });
+}
+function flashL(pos, p, amt) { const l = SC.userData.fl; if (!l) return; l.position.copy(pos); l.position.z += .6; l.color.set(isDark() ? TEAM[p].l : TEAM[p].c); l.intensity = 30 * amt }
+/* камера-режисер: зала, наїзд на супер-удар, повтор збоку, поза переможця */
+const CAMS = { mode: "arena", p: null, l: new THREE.Vector3(), tp: new THREE.Vector3(), tl: new THREE.Vector3(), k: 3, until: 0 };
+function camMode(m, arg, snap) {
+  CAMS.mode = m; CAMS.arg = arg; if (!CAM || !CAM.userData.base) return;
+  const B = CAM.userData.base, f = arg != null ? F[arg] : null, A = CAM.aspect || 1.6, tz = Math.tan(THREE.MathUtils.degToRad(20));
+  if (m === "arena" || !f) { CAMS.tp.copy(B); CAMS.tl.copy(CAMT); CAMS.k = 2.6 }
+  else if (m === "punch") { const v = F[1 - arg] || f, mx = f.home * .35 + v.home * .65, z = .55 + Math.max(B.z - .55, 0) * .72; CAMS.tp.set(mx * .5, CAMT.y + .35 + (z - .55) * .16, z); CAMS.tl.set(mx * .7, CAMT.y, .5); CAMS.k = 7 }
+  else if (m === "replay") { const v = F[1 - arg] || f, mx = (f.home + v.home) / 2, z = .55 + Math.max(2.9, (HOME + .7) / (tz * A)); CAMS.tp.set(mx - v.dir * 1.2, SC.userData.kbTop + .8, z); CAMS.tl.set(mx + (v.home - mx) * .3, SC.userData.kbTop + 1, .55); CAMS.k = 2.2; CAMS.orb = { x: mx, z, t: 0, s: -v.dir } }
+  else if (m === "win") { const fx = f.home, z = .55 + Math.max(3.6, 1.05 / (tz * A)); CAMS.tp.set(fx * .8, SC.userData.kbTop + 1.35, z); CAMS.tl.set(fx * .95, SC.userData.kbTop + 1.15, .55); CAMS.k = 2.4 }
+  if (snap || !CAMS.p) { CAMS.p = true; CAM.position.copy(CAMS.tp); CAMS.l.copy(CAMS.tl); CAM.lookAt(CAMS.l) }
+}
+function punch(p) { if (RM || !R) return; FXN.punch++; camMode("punch", p); setTimeout(() => { if (CAMS.mode === "punch") camMode("arena") }, 700) }
+function camTick(dt) {
+  if (!CAM.userData.base) return;
+  if (CAMS.mode === "replay" && CAMS.orb) { const o = CAMS.orb; o.t += dt; CAMS.tp.x = o.x + o.s * (1.2 - o.t * .45); CAMS.tp.z = o.z - o.t * .2 }
+  if (CAMS.mode === "arena") { CAMS.tp.copy(CAM.userData.base); CAMS.tp.x += Math.sin(S.gt * .35) * .18; CAMS.tl.copy(CAMT) }
+  const k = 1 - Math.exp(-CAMS.k * dt); CAM.position.lerp(CAMS.tp, k); CAMS.l.lerp(CAMS.tl, k);
+  if (shake > 0) { shake = Math.max(0, shake - dt * .8); CAM.position.x += (Math.random() - .5) * shake; CAM.position.y += (Math.random() - .5) * shake }
+  CAM.lookAt(CAMS.l);
+  const fl = SC.userData.fl; if (fl && fl.intensity > 0) fl.intensity = Math.max(0, fl.intensity - dt * 90);
+}
+function cine(on) { const st = $("#stage"); if (st) st.classList.toggle("cine", !!on); const r = $("#rply"); if (r) r.hidden = !on }
+/* ⏪ повільний повтор останнього удару */
+function replay(w) {
+  const a = F[w], v = F[1 - w], H = S.lastHit; if (!a || !v || !H) return;
+  FXN.replay++; S.rp = true; cine(true); $$("#fx .ban").forEach(b => b.remove());
+  [a, v].forEach(f => { f.dead = false; f.pose = null; f.kb.t = 9; f.ln.t = 9; f.g.position.x = f.home; f.g.rotation.z = 0; play(f, "idle", { ts: 1.4, fade: .05 }) });
+  S.slow = .26; camMode("replay", w);
+  later(.12, () => {
+    const d = play(a, H.clip, { once: true, ts: H.sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: H.sup ? 1.25 : H.wv ? .55 : 1 };
+    let at = Math.min(.24, d * .5); if (H.wv) { at = Math.max(at, .1) + WAVE_T; later(Math.max(.05, at - WAVE_T), () => wave(w), true) }
+    later(at, () => {
+      v.kb = { t: 0, amp: .8 }; v.flash = 1; const hp = v.g.position.clone(); hp.y += v.h * .65;
+      burst(hp, isDark() ? TEAM[w].l : TEAM[w].c, 60); shock(hp, true); flashL(hp, w, 1); sfx("hit"); hitstop = .1; shake = .15;
+      later(.12, () => { play(v, "die", { once: true, hold: true }); v.dead = true }, true);
+    }, true);
+  }, true);
+  setTimeout(() => { S.rp = false; S.slow = 1; cine(false) }, REPLAY_MS - 150);
+}
+/* 🏆 поза переможця */
+function winPose(w) {
+  const W = F[w]; if (!W || !R) return; FXN.win++;
+  camMode("win", w); play(W, "emote-yes", { once: true, ts: .9 });
+  const top = W.g.position.clone(); top.y += W.h * 1.05;
+  const cl = isDark() ? TEAM[w].l : TEAM[w].c; burst(top, cl, 50); setTimeout(() => burst(top, 0xffb020, 40), 350);
+  const dl = SC.userData.rims[w]; if (dl) { const i0 = dl.intensity; dl.intensity = i0 * 2.2; setTimeout(() => dl.intensity = i0, 1600) }
+}
+
 /* --- бійці --- */
 function loadModels() {
   LDR = new GLTFLoader(); LDR.setMeshoptDecoder(MeshoptDecoder);
@@ -568,7 +760,8 @@ function makeFighter(i) {
   const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
   const n = SKIN[sk] || SKIN.m, x = MODELS[n]; const g = new THREE.Group(); let f;
   const GD = i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? S.vz.g : null;
-  if (GD) { // власна модель охоронця «Вежі»
+  if (sk === "h" && HERO[i]) f = makeCard(i, g);
+  else if (GD) { // власна модель охоронця «Вежі»
     const o = makeGuard(GD.k), sc = (GD.boss ? 2.15 : 1.75) / o.h; o.root.scale.setScalar(sc); g.add(o.root);
     o.root.traverse(m => { if (m.isMesh) m.frustumCulled = false });
     const mx = new THREE.AnimationMixer(o.root), A = {}; o.clips.forEach(c => A[c.name] = mx.clipAction(c));
@@ -585,8 +778,8 @@ function makeFighter(i) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, .45), mat); b.position.y = .75; const hd = new THREE.Mesh(new THREE.BoxGeometry(.6, .55, .55), mh); hd.position.y = 1.45;
     [b, hd].forEach(m => { m.castShadow = true; g.add(m) }); f = { g, mats: [mat, mh], h: 1.75, A: {}, head: hd };
   }
-  if (!f.own) accessory(f, i);
-  f.home = i ? 1.9 : -1.9; f.dir = i ? -1 : 1; f.i = i;
+  if (!f.own && !f.hero) accessory(f, i);
+  f.home = i ? HOME : -HOME; f.dir = i ? -1 : 1; f.i = i;
   g.position.set(f.home, SC.userData.kbTop, .55); g.rotation.y = i ? -Math.PI / 2 : Math.PI / 2;
   f.kb = { t: 9 }; f.ln = { t: 9 }; f.flash = 0;
   play(f, "idle", { ts: 1.4 });
@@ -625,13 +818,14 @@ function setSkins() {
   if (!R || !SC) return;
   for (let i = 0; i < 2; i++) {
     const sk = i === 1 && vzm() && S.vz ? S.vz.sk : cfg.sk[i];
-    const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
+    const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : sk === "h" && HERO[i] ? "h" + HERO[i].u.length + HERO[i].u.slice(-24) : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
     if (F[i] && F[i].key === want) continue;
     if (F[i]) { SC.remove(F[i].g); if (F[i].acc) SC.remove(F[i].acc) }
     F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g);
   }
 }
 function play(f, n, o = {}) {
+  if (f && f.hero) { if (n === "die") f.pose = { k: "die", t: 0 }; else if (n === "emote-yes") f.pose = { k: "win", t: 0 }; else if (n === "idle") f.pose = null; return /^attack/.test(n) ? .5 : 0 }
   if (!f || !f.A) return 0; const a = f.A[n]; if (!a) return 0;
   const ts = o.ts || 1;
   if (!o.once && f.cur === a) return 0;
@@ -642,15 +836,19 @@ function play(f, n, o = {}) {
   f.back = o.once && !o.hold ? S.gt + d * .92 : 0;
   return d;
 }
-function revive(f) { f.dead = false; f.kb.t = 9; f.ln.t = 9; f.g.position.x = f.home; f.g.rotation.z = 0; play(f, "idle", { ts: 1.4, fade: .25 }) }
+function revive(f) { f.dead = false; f.kb.t = 9; f.ln.t = 9; f.home = f.i ? HOME : -HOME; f.g.position.x = f.home; f.g.rotation.z = 0; f.pose = null; play(f, "idle", { ts: 1.4, fade: .25 }) }
 function attack(p, dmg, sup, cmb, counter) {
   const a = F[p], v = F[1 - p];
   const clip = sup ? "attack-kick-right" : cmb >= 3 ? (cmb % 2 ? "attack-kick-left" : "attack-kick-right") : (Math.random() < .5 ? "attack-melee-right" : "attack-melee-left");
   let d = .42;
-  if (a) { d = play(a, clip, { once: true, ts: sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: sup ? 1.25 : 1.0 } }
-  if (sup && !RM) { S.slow = .35; later(.55, () => S.slow = 1); banner("⚡ СУПЕР-УДАР!", S.names[p], "s", 1.1); sfx("sup") }
+  const wv = !sup && !counter && (cmb === 3 || (cmb > 5 && cmb % 5 === 3));
+  if (a) { d = play(a, clip, { once: true, ts: sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: sup ? 1.25 : wv ? .55 : 1.0 } }
+  S.clip = S.clip || []; S.clip[p] = { clip, sup, wv };
+  if (sup && !RM) { S.slow = .35; later(.55, () => S.slow = 1); banner("⚡ СУПЕР-УДАР!", S.names[p], "s", 1.1); sfx("sup"); punch(p) }
   if (cmb >= 3 && !sup) comboTag(p, cmb);
-  later(Math.min(.24, d * .5), () => { impact(p, dmg, sup, counter); hitLine(p, sup, cmb) });
+  let hitAt = Math.min(.24, d * .5);
+  if (wv && R && F[p] && F[1 - p]) { hitAt = Math.max(hitAt, .1) + WAVE_T; later(Math.max(.05, hitAt - WAVE_T), () => wave(p)) }
+  later(hitAt, () => { impact(p, dmg, sup, counter); hitLine(p, sup, cmb) });
 }
 function impact(p, dmg, sup, counter) {
   const O = S.p[1 - p]; if (S.st !== "fight" && S.st !== "intro") return;
@@ -661,7 +859,9 @@ function impact(p, dmg, sup, counter) {
     v.kb = { t: 0, amp: sup ? .7 : .32 }; v.flash = 1;
     const hp = v.g.position.clone(); hp.y += v.h * .65; hp.x -= v.dir * -.1;
     burst(hp, isDark() ? TEAM[p].l : TEAM[p].c, sup ? 46 : 18); shock(hp, sup);
+    if (sup) ripple(v.g.position.x, p); flashL(hp, p, sup ? 1 : .45);
   }
+  S.lastHit = { p, sup, counter, ...(S.clip && S.clip[p] || {}) };
   dmgNum(v, (counter ? "контрудар −" : "−") + dmg, sup ? "s" : counter ? "c" : "");
   shake = Math.max(shake, sup ? .28 : .1); hitstop = RM ? 0 : sup ? .12 : .06;
   liveSync(); checkKO(); if (S.st === "fight") hurtLine(1 - p);
@@ -671,8 +871,15 @@ function impact(p, dmg, sup, counter) {
 function layout() {
   if (!R) return; const st = $("#stage"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
   R.setSize(w, h, false); CAM.aspect = w / h;
-  const a = w / h, dist = Math.max(10.4 / a / (2 * Math.tan(THREE.MathUtils.degToRad(20))) * .62, 5.2);
-  CAM.fov = 40; CAM.userData.base = new THREE.Vector3(0, 1.55 + dist * .2, .55 + dist); CAM.position.copy(CAM.userData.base); CAM.lookAt(CAMT); CAM.updateProjectionMatrix();
+  const a = w / h, t = Math.tan(THREE.MathUtils.degToRad(20));
+  HOME = a < 1.15 ? 1.3 : 1.9;
+  const half = HOME + .9, dist = THREE.MathUtils.clamp(Math.max(half / (t * a), 2.35 / t / 2) * 1.04, 4.4, 14);
+  CAMT.set(0, a < 1.15 ? 1.25 : 1.2, .3);
+  CAM.fov = 40; CAM.userData.base = new THREE.Vector3(0, CAMT.y + .45 + dist * (a < 1.15 ? .3 : .2), .55 + dist); CAM.updateProjectionMatrix();
+  F.forEach(f => { if (f && !S.rp) { f.home = f.i ? HOME : -HOME } });
+  RING.forEach((r, i) => r.position.x = i ? HOME : -HOME);
+  if (!CAMS.p) { CAM.position.copy(CAM.userData.base); CAMS.l.copy(CAMT); CAM.lookAt(CAMT) }
+  camMode(CAMS.mode || "arena", CAMS.arg, true);
 }
 
 /* --- головний цикл --- */
@@ -701,14 +908,15 @@ function loop() {
     f.kb.t += gdt; let kb = 0, tilt = 0; if (f.kb.t < .45) { const k = f.kb.t / .45; kb = Math.sin(Math.PI * Math.min(1, k * 1.4)) * f.kb.amp * (1 - k * .3); tilt = Math.sin(Math.PI * k) * f.kb.amp * .5 }
     f.g.position.x = f.home + f.dir * off - f.dir * kb; f.g.rotation.z = f.dir * tilt * .6;
     if (!f.dead && S.st === "fight") f.g.position.y = SC.userData.kbTop + Math.abs(Math.sin(S.gt * 4.2 + f.i)) * .02;
+    if (f.hero) cardTick(f, gdt, off, kb);
     if (f.flash > 0) { f.flash = Math.max(0, f.flash - gdt * 4); f.mats.forEach(m => m.emissive && m.emissive.setRGB(f.flash, f.flash * .9, f.flash * .8)) }
     accTick(f);
   });
   RING.forEach((r, i) => { const f = F[i]; if (f) r.position.x = f.g.position.x; r.material.opacity = .75 + Math.sin(S.gt * 3 + i) * .15 });
   KEYS.forEach(k => { const u = k.userData; if (u.glow > 0) { u.glow = Math.max(0, u.glow - gdt * 1.1); u.top.emissive.copy(u.col).multiplyScalar(u.glow * .9); k.position.y = u.y - u.glow * .1 } });
   FL.forEach((m, i) => { m.rotation.x += gdt * m.userData.sp; m.rotation.y += gdt * m.userData.sp * .7; m.position.y = m.userData.y + Math.sin(S.gt * m.userData.sp + i) * .25 });
-  fxTick(gdt);
-  if (shake > 0 && CAM.userData.base) { shake = Math.max(0, shake - rdt * .8); CAM.position.copy(CAM.userData.base).add(new THREE.Vector3((Math.random() - .5) * shake, (Math.random() - .5) * shake, 0)); CAM.lookAt(CAMT) }
+  fxTick(gdt); waveTick(gdt);
+  camTick(rdt);
   R.render(SC, CAM);
 }
 function flatTick() { /* без WebGL: прості смайлики-бійці */ }
@@ -857,4 +1065,4 @@ function flag(t) { const e = document.createElement("div"); e.className = "shd";
 initSetup();
 if (solo()) document.body.classList.add("bot-pref");
 (function botbar() { const b = document.createElement("div"); b.className = "botbar"; b.innerHTML = '🤖 Маскобот думає <u><i></i></u>'; $("#stage").appendChild(b) })();
-window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg };
+window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero };

@@ -33,7 +33,7 @@
       var sb=document.createElement("button");sb.type="button";sb.className="ux xs";
       var on=home?ls("snow-off")!=="1":ls("snow-off")==="0" /* сніг сам лише на головній: на уроках і проекторі не відволікає (20.12) */,cv=null,raf=0,F=[];
       var set=function(){sb.textContent=on?"❄":"❄̸";sb.title=on?"Вимкнути сніг":"Увімкнути сніг";sb.setAttribute("aria-pressed",String(on))};
-      var start=function(){if(cv)return;cv=document.createElement("canvas");cv.id="xmSnow";cv.setAttribute("aria-hidden","true");if(home&&tel)cv.style.zIndex=-1; /* телефон: сніг за картками, не на тексті */document.body.appendChild(cv);
+      var start=function(){if(cv)return;cv=document.createElement("canvas");cv.id="xmSnow";cv.setAttribute("aria-hidden","true");if(home)cv.style.zIndex=-1; /* головна: сніг за картками й текстом */document.body.appendChild(cv);
         var x=cv.getContext("2d"),W,H,n=innerWidth<600?16:34,fit=function(){W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener("resize",fit);
         F=[];for(var i=0;i<n;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.25+Math.random()*.6,w:Math.random()*6.3});
         var t0=0,loop=function(t){raf=requestAnimationFrame(loop);if(document.hidden||t-t0<33)return;t0=t;x.clearRect(0,0,W,H);x.fillStyle="rgba(170,190,225,.75)";

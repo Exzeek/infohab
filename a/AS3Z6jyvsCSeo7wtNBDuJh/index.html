@@ -172,94 +172,21 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Пошта пропонує «розумну відповідь» від ШІ: «Дякую, отримав!». Що зробити?",o:["Прочитати й виправити, щоб це були твої слова","Надсилати не читаючи, бо ШІ завжди знає краще за тебе","Дозволити ШІ відповідати незнайомцям","Вимкнути перевірку правопису назавжди"],a:0}
 ],
 cards:[["Електронна пошта","Спосіб обміну цифровими повідомленнями між користувачами."],["Email-адреса","ім'я@домен.закінчення, наприклад marco@binary-kids.com."],["@","Символ «ет», відокремлює ім'я скриньки від домену."],["Новий лист","Кнопка для створення повідомлення: адреса, тема, текст."],["Вкладення","Файл, доданий до листа: Вставлення → Файли."],["Жирний шрифт","Так позначено нові, ще не прочитані листи."],["Відповісти всім","Відповідь отримують усі одержувачі листа."],["Переслати","Надіслати отриманий лист іншим людям."],["Копія","Усі бачать, хто ще отримав лист."],["Прихована копія","Таємна копія: інші не бачать цієї адреси."],["Правила листування","Перевір правопис, будь ввічливим, пиши коротко."],["Рей Томлінсон","Творець електронної пошти, придумав знак @."]],
-mission:{tab:"Поштове відділення",icon:"📮",format:"симулятор поштового клієнта",title:"Поштове відділення: 7 доручень",intro:"У тренажері поштового клієнта виконай доручення: напиши лист, додай вкладення, відповідай, пересилай і використовуй приховану копію. Помилки рахуються, як у справжнього листоноші."}
+mission:{tab:"Пошта",icon:"📮",format:"жива майстерня: поштове відділення, де адресати відповідають",title:"Поштове відділення: 7 доручень",scene:"poshta",project:"Поштове відділення 5-А",
+ intro:"Кожен лист справді летить, а адресат одразу каже, що він побачив.",
+ stages:[
+  {type:"live",side:1,pen:.15,run:"write",icon:"✉️",title:"Лист до бібліотеки",short:"Лист",how:"Попроси продовжити книжку: впиши адресу, тему й текст.",btn:"▶ Надіслати",first:"Лист росте на сцені, поки ти пишеш.",hint:"Добрий лист: точна адреса, коротка тема, «Добрий день!», прохання повним реченням."},
+  {type:"live",side:1,pen:.2,run:"attach",icon:"📎",title:"Афіша й відео",short:"Файли",how:"Прикріпи саме те, що просять, і надішли.",btn:"▶ Надіслати",first:"Подивись на рік і розмір файлу.",hint:"Пошта пропускає вкладення до 25 МБ. Важке відео кладуть у хмару й надсилають посилання."},
+  {type:"live",run:"bold",icon:"🅱️",title:"Щоб помітили головне",short:"Жирний",how:"Тренер гляне на лист лише три секунди. Торкнись слів, які зробити жирними, не більше чотирьох.",btn:"▶ Дати прочитати",first:"Що тренер має запам'ятати?",hint:"Коли, о котрій і де: три слова."},
+  {type:"live",side:1,pen:.2,run:"fields",icon:"👥",title:"Кому, копія, таємно",short:"Поля",how:"Розклади людей у рядки листа. Зайвого прибере дотик у листі.",btn:"▶ Надіслати",first:"Прочитай, хто діє, а хто просто має знати.",hint:"Кому: хто діє. Копія: хто має знати. Прихована копія: адрес не бачить ніхто."},
+  {type:"live",side:1,run:"reply",icon:"↩️",title:"Одному чи всім?",short:"Відповідь",how:"Напиши відповідь і обери, хто її отримає.",btn:"▶ Надіслати",first:"Хто справді чекає на твою відповідь?",hint:"Питання лише від однієї людини: «Відповісти». Рішення спільне: «Відповісти всім»."},
+  {type:"live",side:1,run:"forward",icon:"📨",title:"Перешли, але прочитай",short:"Пересилка",how:"Знайди потрібний лист, прибери зайве й перешли.",btn:"▶ Переслати",first:"Розклад автобуса лежить десь у вхідних.",hint:"Дочитай лист до кінця: останній рядок не для Марійки."},
+  {type:"live",side:1,pen:.15,run:"own",icon:"🎈",title:"Твоє запрошення",short:"Своє",how:"Вигадай подію, обери гостей і напиши запрошення по-своєму.",btn:"▶ Запросити",first:"Свято, матч, виставка чи кіно: вирішуєш ти.",hint:"Вітання, що буде, день або час, місце."}],
+ finale:{title:"📬 Усі листи долетіли!",text:"Адреса, тема, вкладення, копії, відповідь і пересилка: тепер це твої інструменти.",said:"Відділення закрито, листоноша задоволений."}}
 };
-</script><script>/* Місія «Поштове відділення»: тренажер поштової програми з місіями — лист, кілька одержувачів, вкладення, копія/прихована копія, відповісти всім, переслати, підозрілий лист */
-window.MISSION = (function(){
-let A, items=[], errors=0; const tries={};
-const ME="ya@binary-kids.com";
-const CONT=[["Олена Іванівна (вчителька)","olena.ivanivna@school5.ua"],["Марко","marko@binary-kids.com"],["Софія","sofia@binary-kids.com"],["Андрій","andrii@binary-kids.com"],["Класна керівниця","klasna@school5.ua"],["Тато","tato@ukr.net"],["Соломія","solomiia@binary-kids.com"]];
-const FILES=[["фото_карпати.jpg","2 МБ"],["твір.docx","40 КБ"],["відео_канікули.mp4","850 МБ"]];
-let inbox=[
- {id:1,from:"klasna@school5.ua",to:[ME,"marko@binary-kids.com","sofia@binary-kids.com"],subj:"Екскурсія в музей",body:"Доброго дня! У п'ятницю їдемо до музею науки. Підтвердіть, будь ласка, участь.",att:null,read:false},
- {id:2,from:"marko@binary-kids.com",to:[ME],subj:"Фото з походу",body:"Привіт! Ось фото з нашого походу в гори 🏔️",att:"гори.jpg",read:false},
- {id:3,from:"prize@vygrash-free.xyz",to:[ME],subj:"ТИ ВИГРАВ ТЕЛЕФОН!!!",body:"Відкрий файл, щоб отримати приз!!!",att:"приз.exe",read:false}
-];
-let sent=[], trash=[], folder="in", openId=null, draft=null;
-const M=[
- "Напиши вчительці Олені Іванівні лист: заповни «Тему», почни з привітання, напиши хоча б одне речення й підпишися.",
- "Надішли ОДНЕ повідомлення одразу двом друзям — Марку й Софії (адреси в полі «Кому» через крапку з комою ;).",
- "Надішли Марку лист із вкладенням «фото_карпати.jpg». Великі файли (відео на 850 МБ) поштою не надсилають!",
- "Надішли запрошення на свято: Андрію — у «Кому», класній керівниці — у «Копію», а татові — у «Приховану копію».",
- "На лист «Екскурсія в музей» натисни «Відповісти всім» і підтверди участь.",
- "Перешли лист Марка «Фото з походу» Соломії.",
- "Розберися з підозрілим листом: видали його, НЕ відкриваючи вкладення."
-];
-function rep(){ const done=items.filter(i=>i.done).length, first=items.filter(i=>i.done&&!i.err).length; A.report({score:(first+0.5*(done-first))/M.length, errors, items, label:"надіслано листів: "+sent.length}); }
-let listBox, client, fbox;
-function ok(i){ if(items[i].done) return; items[i].done=true; A.xp(15,listBox.children[i]); rep(); drawList(); if(items.every(x=>x.done)) A.confetti(); }
-function err(i,msg){ items[i].err++; errors++; say(msg,"bad"); rep(); }
-function say(t,k){ fbox.className="fb "+(k||"info"); fbox.textContent=t; }
-function drawList(){ listBox.innerHTML=""; M.forEach((t,i)=>listBox.append(A.el("li",{class:"mstep"+(items[i].done?" ok":"")},A.el("span",{class:"b"},items[i].done?"✓":String(i+1)),A.el("span",{},t)))); }
-const addrs=s=>s.split(/[;,]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-const valid=a=>/^[^\s@]+@[^\s@]+\.[a-zа-я]{2,}$/i.test(a);
-function evaluate(m){ // m — надісланий лист
-  const to=m.to, cc=m.cc, bcc=m.bcc, body=m.body.trim(), subj=m.subj.trim();
-  if(to.includes("olena.ivanivna@school5.ua")&&!items[0].done){ const greet=/^(добр|привіт|вітаю|шановн|здрав)/i.test(body); const words=body.split(/\s+/).length;
-    if(!subj) err(0,"Лист без теми можуть сприйняти за спам. Заповни «Тему»."); else if(!greet) err(0,"Почни лист із привітання — так ввічливо писати вчительці."); else if(words<6) err(0,"Замало тексту: напиши привітання, речення й підпис."); else ok(0); }
-  if(to.includes("marko@binary-kids.com")&&to.includes("sofia@binary-kids.com")) ok(1);
-  if(to.includes("marko@binary-kids.com")&&m.att==="фото_карпати.jpg") ok(2);
-  if(m.att==="відео_канікули.mp4") err(2,"Файл на 850 МБ занадто великий для пошти. Краще надіслати посилання на відео.");
-  if(to.includes("andrii@binary-kids.com")||cc.length||bcc.length){ if(to.includes("andrii@binary-kids.com")&&cc.includes("klasna@school5.ua")&&bcc.includes("tato@ukr.net")) ok(3); else if(to.includes("andrii@binary-kids.com")&&!items[3].done) err(3,"Перевір поля: класна керівниця — у «Копії», тато — у «Прихованій копії»."); }
-  if(m.kind==="replyall"&&m.ref===1){ if(to.includes("klasna@school5.ua")&&to.includes("marko@binary-kids.com")&&to.includes("sofia@binary-kids.com")) ok(4); }
-  if(m.kind==="reply"&&m.ref===1) err(4,"Ти відповів лише відправниці. Потрібно «Відповісти всім», щоб побачили всі одержувачі.");
-  if(m.kind==="fwd"&&m.ref===2&&to.includes("solomiia@binary-kids.com")) ok(5);
-}
-function draw(){ client.innerHTML="";
-  const side=A.el("div",{style:"display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line)"});
-  side.append(A.el("button",{class:"btn small",type:"button",onclick:()=>{draft={kind:"new",to:"",cc:"",bcc:"",subj:"",body:"",att:null,showCc:false};openId=null;draw();}},"✉ Новий лист"));
-  [["in","📥 Вхідні ("+inbox.filter(m=>!m.read).length+")"],["sent","📤 Надіслані"],["trash","🗑 Видалені"]].forEach(([k,t])=>side.append(A.el("button",{class:"chip",type:"button","aria-pressed":folder===k?"true":"false",onclick:()=>{folder=k;openId=null;draft=null;draw();}},t)));
-  const body=A.el("div",{class:"win-body"});
-  client.append(A.el("div",{class:"win-bar"},"📧 Пошта · "+ME),side,body);
-  if(draft) return compose(body);
-  const list = folder==="in"?inbox:folder==="sent"?sent:trash;
-  if(openId!=null){ const m=list.find(x=>x.id===openId); if(m) return view(body,m); }
-  if(!list.length) body.append(A.el("p",{class:"muted"},"Тут порожньо."));
-  list.forEach(m=>{ const b=A.el("button",{class:"tool",type:"button",style:"text-align:left;display:grid;gap:2px;width:100%;"+(m.read?"":"font-weight:800")},A.el("span",{},(folder==="sent"?"Кому: "+m.to.join("; "):m.from)),A.el("span",{},m.subj||"(без теми)"),m.att?A.el("span",{class:"muted"},"📎 "+m.att):null);
-    b.addEventListener("click",()=>{ openId=m.id; m.read=true; draw(); }); body.append(b); }); }
-function view(body,m){ body.append(A.el("button",{class:"tool",type:"button",onclick:()=>{openId=null;draw();}},"← До списку"),
-  A.el("div",{},A.el("b",{style:"font-size:18px"},m.subj),A.el("div",{class:"muted"},"Від: "+(m.from||ME)+" · Кому: "+m.to.join("; ")+(m.cc&&m.cc.length?" · Копія: "+m.cc.join("; "):""))),A.el("p",{style:"margin:0"},m.body));
-  if(m.att){ const a=A.el("button",{class:"tool",type:"button"},"📎 "+m.att+" — відкрити"); a.addEventListener("click",()=>{ if(m.att==="приз.exe"){ err(6,"Стоп! Відкривати вкладення від незнайомців небезпечно — там може бути вірус. Такі листи видаляють не відкриваючи."); } else say("Вкладення відкрито: "+m.att); }); body.append(a); }
-  if(folder==="trash") body.append(A.el("button",{class:"btn small",type:"button",onclick:()=>{ trash=trash.filter(x=>x.id!==m.id); inbox.push(m); openId=null; say("Лист відновлено у «Вхідні».","ok"); draw(); }},"↩ Відновити"));
-  if(folder!=="in") return;
-  const acts=A.el("div",{class:"actions"});
-  acts.append(A.el("button",{class:"btn small",type:"button",onclick:()=>{draft={kind:"reply",ref:m.id,to:m.from,cc:"",bcc:"",subj:"У відповідь: "+m.subj,body:"",att:null};draw();}},"↩ Відповісти"),
-    A.el("button",{class:"btn small",type:"button",onclick:()=>{draft={kind:"replyall",ref:m.id,to:[m.from].concat(m.to.filter(x=>x!==ME)).join("; "),cc:"",bcc:"",subj:"У відповідь: "+m.subj,body:"",att:null};draw();}},"↩↩ Відповісти всім"),
-    A.el("button",{class:"btn small",type:"button",onclick:()=>{draft={kind:"fwd",ref:m.id,to:"",cc:"",bcc:"",subj:">>: "+m.subj,body:"\n\n— Пересланий лист —\n"+m.body,att:m.att};draw();}},"➡ Переслати"),
-    A.el("button",{class:"btn ghost small",type:"button",onclick:()=>{ inbox=inbox.filter(x=>x.id!==m.id); trash.push(m); openId=null; if(m.id===3){ if(!items[6].err) say("Правильно! Підозрілий лист видалено без відкриття вкладення.","ok"); else say("Лист видалено. Наступного разу — без відкриття вкладення.","info"); ok(6); } else if(m.id<3){ errors++; say("Цей лист ще знадобиться для місій. Відкрий «Видалені» й віднови його.","bad"); } draw(); }},"🗑 Видалити"));
-  body.append(acts); }
-function compose(body){ const d=draft; const f=(lab,key,ph)=>{ const i=A.el("input",{type:"text",value:d[key],placeholder:ph||"","aria-label":lab,style:"max-width:100%"}); i.addEventListener("input",()=>d[key]=i.value); return A.el("div",{class:"row"},A.el("span",{},lab),i); };
-  body.append(A.el("b",{},d.kind==="new"?"Новий лист":d.kind==="fwd"?"Пересилання":"Відповідь"),f("Кому","to","адреса@сайт.ua; ще@адреса.ua"));
-  if(d.showCc||d.cc||d.bcc){ body.append(f("Копія","cc"),f("Прихована копія","bcc")); } else body.append(A.el("button",{class:"tool",type:"button",onclick:()=>{d.showCc=true;draw();}},"Копія та прихована копія"));
-  body.append(f("Тема","subj"));
-  const ta=A.el("textarea",{"aria-label":"Текст листа"}); ta.value=d.body; ta.addEventListener("input",()=>d.body=ta.value); body.append(ta);
-  const att=A.el("div",{class:"actions"},A.el("span",{class:"muted"},"Вставлення → Файли:"));
-  FILES.forEach(([n,s])=>att.append(A.el("button",{class:"chip",type:"button","aria-pressed":d.att===n?"true":"false",onclick:()=>{d.att=d.att===n?null:n;draw();}},"📎 "+n+" ("+s+")")));
-  body.append(att);
-  const send=A.el("button",{class:"btn",type:"button"},"Надіслати");
-  send.addEventListener("click",()=>{ if(A.frozen()) return; A.start(); const to=addrs(d.to), cc=addrs(d.cc), bcc=addrs(d.bcc); const all=to.concat(cc,bcc);
-    if(!to.length) return say("Впиши адресу одержувача в поле «Кому».","bad");
-    const badA=all.find(a=>!valid(a)); if(badA){ errors++; rep(); return say("Адреса «"+badA+"» неправильна: у ній має бути @ і домен, наприклад marko@binary-kids.com.","bad"); }
-    const m={id:Date.now(),to,cc,bcc,subj:d.subj,body:d.body,att:d.att,kind:d.kind,ref:d.ref}; sent.push(m); draft=null; folder="sent"; say("Лист надіслано ✓","ok"); evaluate(m); draw(); });
-  body.append(A.el("div",{class:"actions"},send,A.el("button",{class:"btn ghost",type:"button",onclick:()=>{draft=null;draw();}},"Відхилити"))); }
-function init(){ M.forEach((t,i)=>items.push({code:"Л"+(i+1),done:false,err:0}));
-  const tasks=A.el("div",{class:"card"}); listBox=A.el("ul",{class:"mlist"}); tasks.append(A.el("h3",{},"Місії поштаря"),listBox);
-  const book=A.el("div",{class:"card flat"},A.el("h3",{},"📒 Адресна книга"),A.el("div",{class:"tblwrap"},A.el("table",{class:"err"},A.el("tbody",{},...CONT.map(c=>A.el("tr",{},A.el("td",{},c[0]),A.el("td",{class:"mono"},c[1])))))));
-  client=A.el("div",{class:"win"}); fbox=A.el("div",{"aria-live":"polite"});
-  A.root.append(tasks,book,A.el("div",{class:"card flat"},client,fbox)); drawList(); draw(); rep(); }
-return { init(api){ A=api; init(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-poshta.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

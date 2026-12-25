@@ -43,3 +43,22 @@ const P={el:root,I,ics,bar,ap,ov,get wins(){return wins},
 stb.addEventListener("click",()=>{if(M_){P.unmenu();return}on.start&&on.start()});se.addEventListener("click",()=>{on.search&&on.search()});tr.addEventListener("click",()=>{on.tray&&on.tray()});
 I.addEventListener("click",e=>{if(M_&&!nw&&!M_.contains(e.target)&&!e.target.closest(".pk-bar,[data-menu]"))P.unmenu()});
 P.clock("14:05");return P};
+
+/* 🎭 Проста сцена на цьому ж екрані, без вікон і панелі: B=MAIST.bd(M,"клас",css).
+   B.put(...вузли) малює сцену; B.bub(вузол,слова) репліка; B.fly(знак,звідки,куди) політ; B.pop/B.shake рух; B.stamp(слово,колір) печатка. */
+MAIST.bd=function(M,cls,css){
+"use strict";const {el,tw,wait,snd}=M,P=MAIST.pk(M),L=el("div",{class:"bd-l"}),F=el("div",{class:"bd-f","aria-hidden":"true"});P.el.classList.add("bd",cls);P.I.append(L,F);
+const add=(id,t)=>{if(document.getElementById(id))return;const s=document.createElement("style");s.id=id;s.textContent=t;document.head.append(s)};
+add("bdCss",`.bd .pk-bar,.bd .pk-ics,.bd .pk-bit{display:none}.bd-l{position:absolute;inset:0}.bd-f{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:70}.bd-f>*{position:absolute}.bd-bu{background:#fff;color:#18202f;border:2px solid #18202f;border-radius:.9em;padding:.2em .6em;max-width:44%;line-height:1.2;text-align:center;width:max-content}.bd-bu.bad{background:#ffe3e3;border-color:#c92a2a}.bd-bu.ok{background:#d3f9d8;border-color:#2b8a3e}.bd-e{font-size:2em;line-height:1;transform:translate(-50%,-50%)}.bd-st{left:50%;top:42%;border:4px solid;border-radius:.4em;font-size:1.7em;font-weight:900;padding:.1em .6em;background:#ffffffe6;transform:translate(-50%,-50%) rotate(-9deg);white-space:nowrap}.bd-ap{transition:transform .2s}.bd [data-dz]:focus-visible{outline:3px solid #ffd43b}.ms-pick .bd [data-dz]{outline:3px dashed #f08c00;outline-offset:1px;cursor:pointer}.bd [data-dz].ms-over{outline:4px solid #f08c00;background-color:#fff3bf}`);
+if(css)add("bd-"+cls,css);
+const at=n=>{const a=P.I.getBoundingClientRect(),r=n.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,t:r.top-a.top,b:r.bottom-a.top,W:a.width,H:a.height}};
+const B={P,el:P.el,I:P.I,L,F,at,put(...k){L.innerHTML="";F.innerHTML="";L.append(...k.flat().filter(x=>x!=null))},clean(){F.innerHTML=""},
+ bub(n,t,c){const p=at(n),b=el("div",{class:"bd-bu "+(c||"")},t);F.append(b);const w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(3,Math.min(p.W-w-3,p.x-w/2))+"px";b.style.top=(p.b+h+4<p.H||p.t<h+4?Math.min(p.H-h-3,p.b+3):p.t-h-3)+"px";{const o=[...F.querySelectorAll(".bd-bu")].filter(x=>x!==b),R=x=>[x.offsetLeft,x.offsetTop,x.offsetLeft+x.offsetWidth,x.offsetTop+x.offsetHeight];for(let n=0;n<6;n++){const r=R(b),z=o.find(x=>{const q=R(x);return r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]});if(!z)break;const y=z.offsetTop+z.offsetHeight+2;b.style.top=(y+h<p.H?y:Math.max(2,z.offsetTop-h-2))+"px"}}snd.note(c==="bad"?240:c==="ok"?780:560,.12);return b},
+ async fly(e,a,b,ms){const p=at(a),q=at(b),n=el("div",{class:"bd-e",html:e});F.append(n);await tw(ms||600,k=>{n.style.left=p.x+(q.x-p.x)*k+"px";n.style.top=p.y+(q.y-p.y)*k-Math.sin(k*Math.PI)*p.H*.14+"px"});n.remove()},
+ async pop(n){await tw(260,k=>{n.style.transform="scale("+(1+Math.sin(k*Math.PI)*.22)+")"});n.style.transform=""},
+ async shake(n){snd.slide(260,120,.25,"sawtooth");await tw(380,k=>{n.style.transform="translateX("+Math.sin(k*18)*(1-k)*8+"px)"});n.style.transform=""},
+ stamp(t,c){const n=el("div",{class:"bd-st",style:"color:"+(c||"#2b8a3e")},t);F.append(n);snd.noise(.1,.3,400);return n}};
+return B};
+/* слова учня: скільки їх і чи є привітання */
+MAIST.words=t=>(t||"").trim().split(/\s+/).filter(x=>/[а-яіїєґa-z0-9]{2}/i.test(x)).length;
+MAIST.hello=t=>/(добр(ий|ого|ої)|вітаю|віта(ння|ємо)|привіт|шановн|дорог(ий|а|і)|hello|здрастуйте)/i.test(t||"");

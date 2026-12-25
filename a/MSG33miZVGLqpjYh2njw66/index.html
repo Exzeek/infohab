@@ -172,68 +172,17 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Пошта сама розкладає листи на «Головні» та «Інші». Як нею користуватися?",o:["Іноді перевіряти «Інші», щоб не пропустити важливе","Ніколи не відкривати папку «Інші»","Видаляти всі листи з папки «Головні» щодня зранку","Вимкнути пошту зовсім, щоб більше не приходило листів"],a:0}
 ],
 cards:[["Контакти","Адресна книга з даними знайомих: ім'я, email, телефон."],["outlook.live.com","Пошта, контакти й календар з будь-якого комп'ютера через інтернет."],["Папки","Допомагають упорядкувати листи за темами."],["Створити папку","Усі папки → Створити папку → назва → Enter."],["Пошук","Ключове слово в пошуковому рядку → Enter."],["Прапорець","Червона позначка важливого листа; повторне клацання знімає."],["Жест видалення","Провести пальцем зліва направо — лист у «Видалені»."],["Календар","Події, нагадування, графік."],["Створити подію","Назва, час, інформація → Зберегти."],["Режими Календаря","День, тиждень, рік."],["Inbox Zero","Звичка розбирати вхідні: відповів, переклав у папку або видалив."]],
-mission:{tab:"Аркада",icon:"🕹️",format:"аркада на час",title:"Аркада Inbox Zero",intro:"Листи падають у скриньку — встигни розкласти їх по папках, поки не закінчився час! Далі — пошук і подія в Календарі. Помилки й час впливають на результат."}
+mission:{tab:"Скринька",icon:"📥",format:"жива майстерня: пошта, пошук і календар",title:"Скринька без хаосу",scene:"inbox",project:"Твоя пошта й тиждень",
+ intro:"У скриньці безлад. Розклади листи, знайди загублене й склади тиждень так, щоб усюди встигнути.",
+ stages:[
+  {type:"live",run:"sort",pen:.12,icon:"🗂️",title:"Папки для листів",short:"Папки",how:"Наведи лад: своя папка, усі листи на місцях, прапорці на справах.",first:"Почни з нової папки.",hint:"Приз, знижки й листи щастя летять у Кошик. Прапорець потрібен там, де від тебе чекають дії."},
+  {type:"live",run:"find",pen:.2,icon:"🔍",title:"Знайди за словом",short:"Пошук",how:"У скриньці 214 листів. Шукай за словом, відкрий лист і впиши відповідь.",first:"Яке слово точно є в потрібному листі?",hint:"Спробуй: шафка, екскурсія, кіно. Якщо знайшлося забагато, додай друге слово."},
+  {type:"live",run:"cal",pen:.2,icon:"📅",title:"Тиждень без накладок",short:"Календар",how:"Торкнись клітинки, дай події назву, обери нагадування і проживи тиждень.",btn:"▶ Прожити тиждень",first:"Помаранчеве вже зайняте.",hint:"Подумай, скільки часу треба на дорогу чи підготовку: від цього залежить нагадування."}],
+ finale:{title:"✨ Inbox Zero!",text:"Папки, пошук, прапорці й календар працюють замість пам'яті.",said:"Вхідні порожні, тиждень під контролем."}}
 };
-</script><script>/* Місія «Аркада Inbox Zero»: листи прилітають один за одним — розсортуй на швидкість; потім пошук листа й подія в календарі */
-window.MISSION = (function(){
-let A, items=[], errors=0, acc=[0,0,0];
-const ACT=[["school","📚 Школа"],["club","⚽ Гурток"],["friends","👫 Друзі"],["flag","🚩 Важливе"],["spam","🗑 Спам"],["cal","📅 Календар"],["contact","👤 Контакт"]];
-const RULES=["Учителі про навчання → 📚 Школа","Тренування, гурток → ⚽ Гурток","Друзі про дозвілля → 👫 Друзі","«ТЕРМІНОВО» чи від директорки → 🚩 Важливе","Реклама, «виграш», незнайомці → 🗑 Спам","Подія з датою й часом → 📅 Календар","Новий знайомий надсилає свою адресу → 👤 Контакт"];
-const LET=[
- ["olena.ivanivna@school5.ua","Домашнє завдання з природознавства","Прочитайте параграф 5 і дайте відповіді на питання.","school"],
- ["win-iphone@prize-top.xyz","Вітаємо!!! Ви виграли смартфон","Перейдіть за посиланням і введіть пароль.","spam"],
- ["coach@football-club.ua","Нова форма для команди","Принесіть форму на тренування, будь ласка.","club"],
- ["marko@binary-kids.com","Пограємо в настолки?","Завтра після уроків у мене. Береш «Монополію»?","friends"],
- ["dyrektorka@school5.ua","ТЕРМІНОВО: зміни в розкладі","Завтра уроки починаються о 9:00, а не о 8:30.","flag"],
- ["taras.new@binary-kids.com","Привіт, я Тарас з табору!","Ось моя адреса, давай листуватися: taras.new@binary-kids.com","contact"],
- ["klasna@school5.ua","Батьківські збори","Збори відбудуться в четвер, 19 листопада, о 18:00 у класі 5-А.","cal"],
- ["sale@super-shop.biz","ЗНИЖКИ -90% ТІЛЬКИ СЬОГОДНІ","Купуй зараз, поки не пізно!!!","spam"],
- ["sofia@binary-kids.com","Фото з дня народження","Ось наші смішні фото з вечірки 🎉","friends"],
- ["chess@club-shahy.ua","Турнір гуртка","Зареєструйся на шаховий турнір серед гуртківців.","club"],
- ["fizruk@school5.ua","Нормативи з фізкультури","Таблиця нормативів для 5 класу у вкладенні.","school"],
- ["olia.zabolotna@binary-kids.com","Я Оля з гуртка малювання","Записуй мою пошту, щоб надсилати малюнки: olia.zabolotna@binary-kids.com","contact"],
- ["muzei@nauka.ua","Квиток на екскурсію","Чекаємо вас 15 листопада о 11:00 біля входу в музей.","cal"],
- ["unknown@x-mail.click","Сумна історія","Перешли цей лист 10 друзям, інакше тобі не пощастить…","spam"]
-];
-function rep(){ A.report({score:(acc[0]+acc[1]+acc[2])/3, errors, items, label:"сортування "+Math.round(acc[0]*100)+"%"}); }
-function card(i,title,how){ const c=A.el("div",{class:"card"}); c.append(A.el("div",{class:"qhead"},A.el("h3",{},title),A.el("span",{class:"pill"},items[i].code)),A.el("p",{class:"how"},"👉 "+how)); A.root.append(c); return c; }
-function done(i,c,s){ items[i].done=true; acc[i]=s; c.classList.add("done"); A.xp(Math.round(25*s)+5,c.querySelector("h3")); rep(); if(items.every(x=>x.done)) A.confetti(); }
-
-function sorter(){ const c=card(0,"Раунд 1. Розсортуй скриньку","Лист з'являється вгорі. Натисни дію за правилами. На кожен лист — 15 секунд, швидка правильна відповідь дає бонус XP.");
-  c.append(A.el("details",{},A.el("summary",{style:"cursor:pointer;font-weight:800"},"📋 Правила сортування"),A.el("ul",{style:"margin:6px 0 0;padding-left:20px"},...RULES.map(r=>A.el("li",{},r)))));
-  const Q=A.shuffle(LET.map((l,i)=>i),4); let k=0, ok=0, tm=null, left=15, streak=0; const stage=A.el("div",{style:"display:grid;gap:10px"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"▶ Почати");
-  const counts={}; const tray=A.el("div",{class:"chips"});
-  function next(){ clearInterval(tm); if(k>=Q.length){ stage.innerHTML=""; out.className="fb ok"; out.textContent="Inbox Zero! Правильно "+ok+" з "+Q.length+"."; done(0,c,ok/Q.length); return; }
-    const L=LET[Q[k]]; left=15; stage.innerHTML=""; const bar=A.el("div",{class:"progress"},A.el("i",{style:"width:100%;background:var(--warn)"}));
-    const mail=A.el("div",{class:"win"},A.el("div",{class:"win-bar"},"📩 "+(k+1)+"/"+Q.length+" · від: ",A.el("span",{class:"mono",style:"font-weight:500"},L[0])),A.el("div",{class:"win-body"},A.el("b",{},L[1]),A.el("span",{},L[2])));
-    const acts=A.el("div",{class:"chips"}); let answered=false;
-    const fin=(a)=>{ if(answered) return; answered=true; clearInterval(tm); if(a===L[3]){ ok++; streak++; A.xp(left>=10?4:2); A.floatAt(mail,streak>=3?"🔥 серія "+streak:"✓"); counts[a]=(counts[a]||0)+1; drawTray(); } else { streak=0; errors++; items[0].err++; out.className="fb bad"; out.textContent=(a?"Не та дія. ":"Час вийшов. ")+"Правильно: "+ACT.find(x=>x[0]===L[3])[1]+"."; A.hurt(mail); } k++; rep(); setTimeout(next,a===L[3]?300:1400); };
-    ACT.forEach(([id,t])=>acts.append(A.el("button",{class:"chip",type:"button",onclick:()=>fin(id)},t)));
-    stage.append(bar,mail,acts);
-    tm=setInterval(()=>{ left--; bar.firstChild.style.width=(left/15*100)+"%"; if(left<=0) fin(null); },1000); }
-  function drawTray(){ tray.innerHTML=""; ACT.forEach(([id,t])=>tray.append(A.el("span",{class:"pill"},t+": "+(counts[id]||0)))); }
-  b.addEventListener("click",()=>{ A.start(); b.hidden=true; out.textContent=""; next(); }); drawTray(); c.append(b,stage,out,A.el("div",{class:"muted"},"Розкладено по папках:"),tray); }
-
-function finder(){ const c=card(1,"Раунд 2. Знайди лист","У скриньці 12 листів. Скористайся пошуком за ключовим словом і дай відповідь на питання.");
-  const list=LET.slice(0,12).concat([]); let tries=0; const q=A.el("input",{type:"text","aria-label":"Пошук у пошті",placeholder:"🔎 Пошук"}), res=A.el("div",{style:"display:grid;gap:6px"});
-  const draw=()=>{ const v=q.value.trim().toLowerCase(); res.innerHTML=""; LET.filter(l=>!v||(l[1]+" "+l[2]+" "+l[0]).toLowerCase().includes(v)).forEach(l=>res.append(A.el("div",{class:"tool",style:"display:grid;gap:2px"},A.el("b",{},l[1]),A.el("span",{class:"muted"},v?l[2]:l[0])))); };
-  q.addEventListener("input",draw); draw();
-  const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь",placeholder:"Дата екскурсії"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn small",type:"button"},"Перевірити");
-  b.addEventListener("click",()=>{ if(items[1].done||A.frozen()) return; A.start(); if(/15/.test(inp.value)&&/лист|11/i.test(inp.value)){ out.className="fb ok"; out.textContent="Так, 15 листопада. Пошук знаходить лист за секунду!"; done(1,c,tries?0.5:1); } else { tries++; errors++; items[1].err++; out.className="fb bad"; out.textContent="Введи слово «екскурсія» в пошук і уважно прочитай лист."; rep(); } });
-  c.append(A.el("p",{class:"q"},"Якого числа й місяця екскурсія в музей науки?"),q,A.el("div",{style:"max-height:260px;overflow:auto"},res),A.el("div",{class:"actions"},inp,b),out); }
-
-function calendar(){ const c=card(2,"Раунд 3. Додай подію в календар","Прочитай лист і створи подію: назва, дата й час мають збігатися з листом.");
-  let tries=0; const L=["coach@football-club.ua","Перенесення тренування","Тренування з футболу перенесено на суботу, 21 листопада, о 10:00."];
-  const nm=A.el("input",{type:"text","aria-label":"Назва події",placeholder:"Назва події"}), day=A.el("select",{"aria-label":"Дата"},...["— дата —","20 листопада, п'ятниця","21 листопада, субота","22 листопада, неділя"].map(x=>A.el("option",{},x))), time=A.el("select",{"aria-label":"Час"},...["— час —","09:00","10:00","11:00"].map(x=>A.el("option",{},x)));
-  const out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn small",type:"button"},"Зберегти подію"), calv=A.el("div",{class:"tool",style:"min-height:44px",hidden:true});
-  b.addEventListener("click",()=>{ if(items[2].done||A.frozen()) return; A.start(); const okN=/трен|футбол/i.test(nm.value), okD=day.value.startsWith("21"), okT=time.value==="10:00";
-    if(okN&&okD&&okT){ calv.hidden=false; calv.textContent="📅 Субота, 21 листопада · 10:00 — "+nm.value; out.className="fb ok"; out.textContent="Подію додано до календаря ✓"; done(2,c,tries?0.5:1); }
-    else { tries++; errors++; items[2].err++; out.className="fb bad"; out.textContent=!okN?"Назва має пояснювати, що це за подія.":!okD?"Перевір дату в листі.":"Перевір час у листі."; rep(); } });
-  c.append(A.el("div",{class:"win"},A.el("div",{class:"win-bar"},"📩 від: ",A.el("span",{class:"mono",style:"font-weight:500"},L[0])),A.el("div",{class:"win-body"},A.el("b",{},L[1]),A.el("span",{},L[2]))),
-    A.el("div",{class:"card flat",style:"gap:8px"},A.el("b",{},"📅 Календар → Створити подію"),nm,A.el("div",{class:"actions"},day,time),A.el("div",{class:"actions"},b),calv),out); }
-return { init(api){ A=api; for(let i=0;i<3;i++) items.push({code:"Л"+(i+1),done:false,err:0}); sorter(); finder(); calendar(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-poshta.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

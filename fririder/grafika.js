@@ -119,7 +119,7 @@ export function makeRider(p, o = {}) {
       else if (H === "lys") { for (const z of [-.17, .17]) { const e = hp(geo("ear", () => new THREE.ConeGeometry(.17, .44, 4)), M(0xff8a2b), -.04, .38, z); e.rotation.x = z * .9; const i = hp(geo("ear2", () => new THREE.ConeGeometry(.09, .3, 4)), white, .05, .36, z); i.rotation.x = z * .9 } peak() }
       else if (H === "kryga") { const im = M(0xaeeaff, { roughness: .05, metalness: .1, transparent: !o.ghost, opacity: o.ghost ? .28 : .85, emissive: 0x3bb8ff, emissiveIntensity: .35 }); [[0, .4, 0, .1, .42], [-.16, .32, .1, .5, .3], [.14, .32, -.08, -.4, .3], [-.24, .18, -.1, .9, .26]].forEach(([x, y, z, r, h]) => { const q = hp(new THREE.ConeGeometry(.08, h, 5), im, x, y, z); q.rotation.z = r }) }
       else if (H === "drakon") { const sp = M(0xff5d5d, { roughness: .4 }); for (let i = 0; i < 5; i++) { const a = .5 + i * .52, q = hp(geo("spike" + i, () => new THREE.ConeGeometry(.1 - i * .008, .38, 4)), sp, Math.cos(a) * .4, Math.sin(a) * .38); q.rotation.z = a - Math.PI / 2 } for (const z of [-.2, .2]) { const q = hp(geo("horn", () => new THREE.ConeGeometry(.065, .42, 7)), white, -.12, .32, z); q.rotation.z = .9; q.rotation.x = z } }
-      else peak() }
+      else if (H !== "gladkyi") peak() }
   }
   if (!o.noHelmet) { const vz = hp(geo("visor", () => { const s = new THREE.SphereGeometry(.292, 20, 8, Math.PI - .95, 1.9, 1.15, .66); s.scale(1.14, 1.05, 1.02); return s }), M(0x12203f, { metalness: .9, roughness: .06, emissive: 0x2a7bff, emissiveIntensity: .35, side: 2 }));  }
   /* плащ або шарф: ланцюжок, що летить за вершником */
@@ -148,7 +148,7 @@ export function makeRider(p, o = {}) {
       const s = V3(sho.x, sho.y - .04, l.k * .27), hnd = V3(.52, 1.4, l.k * .42), e = knee(s, hnd, .36, .36, -1); e.z = l.k * .46; between(l.ua, s, e); between(l.fa, e, hnd); l.el.position.copy(e); l.gl.position.copy(hnd) });
     if (cloth) { const { N, arr, cg } = cloth, len = 1.05; let x = sho.x - .16, y = sho.y + .05; for (let i = 0; i <= N; i++) { const u = i / N, a = (1 - st.wind) * 1.35 + .12 + Math.sin(st.t * (6 + st.wind * 9) - i * .9) * (.12 + .2 * u) * (.4 + st.wind), w = .19 + .13 * u; if (i) { x -= Math.cos(a) * len / N; y -= Math.sin(a) * len / N } arr.set([x, y, -w, x, y, w], i * 6) } cg.attributes.position.needsUpdate = true; cg.computeVertexNormals() }
   }
-  update({ dt: .016 }); g.userData = { wheels, body: R, update, lamp: lamp, st }; return g;
+  update({ dt: .016 }); g.userData = { wheels, body: R, head, update, lamp: lamp, st }; return g;
 }
 
 /* ---------- частинки: сніг з-під коліс, іскри, конфеті ---------- */

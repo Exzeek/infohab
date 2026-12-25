@@ -84,6 +84,8 @@ export function hero(rank){const h=new T.Group(),b=grp(h),k=grp(b,0,1.15,0);S(k,
  if(rank>4){C(k,.36,.32,.22,0xffc531,0,.66,0,8,GOLD);for(let i=0;i<6;i++)K(k,.09,.24,0xffc531,Math.cos(i*1.047)*.3,.84,Math.sin(i*1.047)*.3,4,GOLD);const c=grp(ar[1],.34,-.3,.1);C(c,.16,.07,.24,0xffc531,0,.12,0,10,GOLD);C(c,.04,.04,.14,0xffc531,0,0,0,6,GOLD);C(c,.11,.12,.06,0xffc531,0,-.05,0,8,GOLD)}
  h.scale.setScalar(.98+rank*.07);h.userData={b,leg};return h}
 export const SL=[{r:[-1.1,2.42,-1],w:[-1.6,3.75],y:[1.3,3.9]},{r:[-2.2,2,-1.9],w:[-1.6,3.7],y:[1.3,3.9]},{r:[-2.4,3.35,-1.05],w:[-1.6,3.8],y:[1.4,3.9]},{r:[.7,2.94,-1.4],w:[-1.6,3.75],y:[1.2,3.85]},{r:[.9,3.16,-.8],w:[-1.5,3.75],y:[1.3,3.85]},{r:[-2.6,2.1,1],w:[-1.1,3.75],y:[1.5,3.95]}];
+/* двері для прогулянки: i — споруда, d — двері, h — висота таблички, t — кімната */
+export const inside=[{i:4,d:[-.4,.7],h:2.5,t:"gal"},{i:5,d:[0,2.8],o:[0,2.1],h:2.6,t:"trof"}];
 export const theme={R:11.9,scale:1.0,track:1,land:[0x69c06a,0xa06e46,0x80573a],path:[0xeadfca,0xdccbb0],dots:[0xffffff,0xffd43b,0xff922b],
  tree(l,x,z,s,k){if(k%5===0){C(l,.06,.09,2.6*s,0x868e96,x,0,z,6);B(l,.6,.3,.16,0x343b4d,x,2.6*s,z);S(l,.12,0xfff3bf,x-.15,2.6*s+.15,z+.1,glow(0xffe066,1),0);S(l,.12,0xfff3bf,x+.15,2.6*s+.15,z+.1,glow(0xffe066,1),0)}else if(k%5<3){C(l,.1*s,.14*s,.6*s,0x7a4a24,x,0,z,6);const m=S(l,.6,[0x2f9e44,0x37b24d,0x40a94f][k%3],x,1.75*s,z,{},1);m.scale.set(s*.85,s*2.1,s*.85)}else{C(l,.13*s,.18*s,.8*s,0x7a4a24,x,0,z,6);const c=S(l,.85,[0x5cb85a,0x74c365][k%2],x,1.45*s,z);c.scale.setScalar(s)}},
  /* бігова доріжка довкола площі й кубок ліги */

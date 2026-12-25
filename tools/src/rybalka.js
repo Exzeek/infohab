@@ -1,5 +1,6 @@
 // Гра «Рибалка» — клавіатурний тренажер у 3D (three.js). Збірка: bash tools/build_rybalka.sh
 import * as THREE from 'three';
+import { legenda } from "./legenda.js";
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /* ================== ДАНІ ================== */
@@ -507,11 +508,13 @@ let camShake=0, fpsAcc=0, fpsN=0, lowQ=false;
 const tmpV=new THREE.Vector3(), tipW=new THREE.Vector3(), mouthW=new THREE.Vector3();
 function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w/h<1 ? 68 : 52; camera.updateProjectionMatrix(); }
 window.addEventListener("resize",resize); resize();
+/* 🏆 легендарна річ на буйку ліворуч, осторонь поплавця й слів */
+const legTick=legenda(scene,(g,a,t)=>{ const x=a<1?-1.35:-2.7, z=a<1?1.1:.9; g.scale.setScalar(a<1?.8:1.1); g.position.set(x,W(x,z,t)-.02,z); g.rotation.set(Math.sin(t*1.1)*.05,.35,Math.sin(t*.9)*.05); });
 function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime; waterU.uT.value=t;
  // автоякість
  fpsAcc+=dt; fpsN++; if(fpsAcc>3){ const fps=fpsN/fpsAcc; if(fps<32&&!lowQ){ lowQ=true; renderer.setPixelRatio(1); resize(); } fpsAcc=0; fpsN=0; }
- placeReeds(t); CLOUDS.forEach((c,i)=>{ c.position.x+=dt*(.6+i*.05); if(c.position.x>260) c.position.x=-260; });
+ legTick(t,camera.aspect); placeReeds(t); CLOUDS.forEach((c,i)=>{ c.position.x+=dt*(.6+i*.05); if(c.position.x>260) c.position.x=-260; });
  BIRDS.forEach(b=>{ b.l.position.x+=dt*4.5; if(b.l.position.x>80) b.l.position.x=-80; const f=Math.sin(t*7+b.ph)*.35; const p=b.l.geometry.attributes.position; p.setY(0,f); p.setY(3,f); p.needsUpdate=true; });
  PADS.forEach((p,i)=>{ p.position.y=W(p.position.x,p.position.z,t)+.01; });
  // камера

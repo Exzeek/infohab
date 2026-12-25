@@ -1,7 +1,7 @@
 /* Фрірайдер NY: спільний список елементів. Звідси беруть назви, підказки й вигляд і гра (hra.js), і «Конструктор» (trasy.js):
    новий елемент з'являється в обох місцях сам. Фізика елементів — у fizyka.js (MAT, moved, wind). */
 import * as THREE from "../site/vendor/three.module.min.js";
-import { snowCap, glow } from "./grafika.js?v=1";
+import { snowCap, glow } from "./grafika.js?v=2";
 
 /* на трасі: значок, коротка назва, що робить */
 export const ELEM = {

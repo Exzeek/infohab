@@ -4,6 +4,7 @@
 set -e
 cd /tmp/thr
 cp /home/claude/infohab/tools/src/rybalka.js ./rybalka.js
+cp /home/claude/infohab/tools/src/legenda.js ./
 ./node_modules/.bin/esbuild rybalka.js --bundle --minify --format=esm --target=es2020 --legal-comments=none \
   --banner:js="/* Рибалка — urokinfo.com.ua. Містить three.js (MIT, © 2010-2026 three.js authors) */" \
   --outfile=/home/claude/infohab/rybalka/game.js

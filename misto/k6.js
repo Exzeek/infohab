@@ -67,6 +67,8 @@ export function hero(rank){const h=new T.Group(),b=new T.Group();h.add(b);S(b,.6
  if(rank>4){C(b,.34,.3,.24,0xffc531,0,1.5,.62,8,GOLD);for(let i=0;i<6;i++){const a=i*Math.PI/3;add(b,G("cr",()=>new T.ConeGeometry(.09,.24,4)),M(0xffc531,GOLD),Math.cos(a)*.29,1.84,.62+Math.sin(a)*.29)}}
  h.scale.setScalar(1.05+rank*.08);h.userData={b,leg};return h}
 export const SL=[{r:[-2.3,4.12,-.5],w:[-1.7,3.75],y:[.9,3.85]},{r:[0,2.62,0],w:[-1.6,3.75],y:[1.2,3.85]},{r:[-1.3,2.3,.8],w:[-1.5,3.7],y:[1,3.75]},{r:[-2.2,3.2,-1.6],w:[-3.6,2.4],y:[1.1,3.75]},{r:[-1.75,3.02,1.3],w:[-1.9,4.05],y:[1.5,4.05]}];
+/* двері, у які можна зайти: i — споруда, d — двері, h — висота таблички, o — де стати після виходу, t — кімната */
+export const inside=[{i:0,d:[-.3,1.25],h:2.75,o:[-.2,2.9],t:"gal"},{i:4,d:[0,2.15],h:3.55,o:[0,2.6],t:"trof"}];
 export const theme={centre(land){
  C(land,1.5,1.6,.45,0xdee2e6,0,.05,0,14);C(land,1.3,1.3,.1,0x4dabf7,0,.44,0,14);C(land,.2,.3,1.2,0xf1f3f5,0,.4,0,8);C(land,.7,.25,.2,0xf1f3f5,0,1.55,0,12);const drops=[...Array(8)].map((_,i)=>{const d=S(land,.1,0xa5d8ff,0,0,0,{},0);d.castShadow=false;anim.push(t=>{const k=(t*.7+i/8)%1,a=i*Math.PI/4;d.position.set(Math.cos(a)*k*1.1,1.8+k*1.1-k*k*2.4,Math.sin(a)*k*1.1)});return d});}};
 /* золота статуя героя й фігурка флюгера (для dekor.js) */

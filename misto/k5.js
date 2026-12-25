@@ -69,6 +69,8 @@ export function hero(rank){const h=new T.Group(),b=grp(h),W1=0xf1f3f5,P1=0xc2255
  if(rank>4){star(b,.24,.08,0xffc531,-.2,1.02,.36,GOLD);C(b,.5,.44,.22,0xffc531,0,2.34,0,8,GOLD);for(let i=0;i<6;i++)K(b,.1,.24,0xffc531,Math.cos(i*1.047)*.42,2.52,Math.sin(i*1.047)*.42,4,GOLD)}
  h.scale.setScalar(.92+rank*.07);h.userData={b,leg};return h}
 export const SL=[{r:[-.4,3.98,-.65],w:[-2.3,3.6],y:[1,3.75]},{r:[-1.4,6.45,-1],w:[-2.2,3.75],y:[.8,4.1]},{r:[-1.6,2.95,.4],w:[-1.7,3.75],y:[1.2,3.85]},{r:[-2,4.45,-1.2],w:[-1.1,3.75],y:[1.5,3.95]},{r:[1.2,2.86,.4],w:[-1.6,3.75],y:[1.2,3.85]}];
+/* двері для прогулянки: i — споруда, d — двері, h — висота таблички, t — кімната */
+export const inside=[{i:4,d:[-1.4,.75],h:2.75,t:"gal"},{i:2,d:[-1.7,1.25],h:2.7,t:"trof"}];
 export const theme={land:[0x7ec862,0xb07a55,0x8f5f42],path:[0xf4cfc0,0xe9b7a6],dots:[0xffffff,0xf783ac,0xffd43b,0xfaa2c1],
  tree(l,x,z,s,k,rnd){if(k%3){C(l,.12*s,.19*s,1*s,0x6b4423,x,0,z,6);[[0,1.6,0,.72],[.45,1.35,.2,.5],[-.42,1.4,-.12,.52]].forEach(([a,y,b,r])=>{const c=S(l,1,[0xf783ac,0xfaa2c1,0xffc9de][(k+(r>.6?0:1))%3],x+a*s,y*s,z+b*s,{},1);c.scale.setScalar(r*s)})}else{C(l,.12*s,.17*s,.6*s,0x7a4a24,x,0,z,6);const c=K(l,.7,2,[0x2f8a44,0x3a9d4a][k%2],x,.5*s,z,8);c.scale.setScalar(s);c.position.y=1.5*s}},
  /* міський годинник показує справжній час */

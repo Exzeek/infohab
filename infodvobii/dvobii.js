@@ -998,8 +998,20 @@ function accessory(f, i) {
   acc.traverse(m => { if (m.isMesh) m.castShadow = true });
   f.acc = acc; SC.add(acc);
 }
+/* 🏆 легендарна річ зі слота «Трофей» на бійцеві учня: корона, шолом і навушники на голові, решта летить за плечем (моделі — site/trofei3d.js) */
+let TR3 = null;
+function legend(f) {
+  const k = solo() && window.SYLA && SYLA.key && SYLA.key(); if (!k) return;
+  (TR3 = TR3 || import("../site/trofei3d.js")).then(m => {
+    const w = F[0] === f && m.wear(THREE, k); if (!w) return; w.g.traverse(q => { if (q.isMesh) q.castShadow = true });
+    if (w.head && f.acc) { f.acc.children.forEach(q => q.visible = false); w.g.scale.setScalar(k === "fririder" ? 1.42 : k === "dvobii" ? .78 : 1.2); w.g.position.y = k === "dvobii" ? .3 : k === "fririder" ? .02 : .08; f.acc.add(w.g) }
+    else { w.g.scale.setScalar(.62); w.fly = true; SC.add(w.g) }
+    f.leg = w;
+  }).catch(() => { });
+}
 const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
 function accTick(f) {
+  if (f.leg) { const w = f.leg, t = performance.now() / 1000; w.tick(t); if (w.fly) { const p = f.g.position; w.g.position.set(p.x - f.dir * .98, p.y + 1.95 + Math.sin(t * 2.2) * .06, p.z - .3); w.g.rotation.y = f.dir * .9; w.g.visible = f.g.visible; if (w.g.parent !== f.g.parent && f.g.parent) f.g.parent.add(w.g) } }
   if (!f.acc) return;
   if (f.head && f.head.isBone !== undefined && f.o) {
     f.head.getWorldPosition(_hp); f.head.getWorldQuaternion(_hq);
@@ -1015,8 +1027,8 @@ function setSkins() {
     if (sk === "h" && HERO[i]) heroPrep(i);
     const want = (i === 1 && vzm() && S.vz && S.vz.g && S.vz.g.k ? "g" : sk === "h" && HERO[i] ? "h" + (HERO[i].m3 ? "3" : "c") + HERO[i].u.length + HERO[i].u.slice(-24) : MODELS[SKIN[sk]] ? SKIN[sk] : "box") + i + (i === 1 && vzm() && S.vz ? ":" + S.vz.g.n : "");
     if (F[i] && F[i].key === want) continue;
-    if (F[i]) { SC.remove(F[i].g); if (F[i].acc) SC.remove(F[i].acc) }
-    F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g);
+    if (F[i]) { SC.remove(F[i].g); if (F[i].acc) SC.remove(F[i].acc); if (F[i].leg && F[i].leg.fly) F[i].leg.g.removeFromParent() }
+    F[i] = makeFighter(i); F[i].key = want; SC.add(F[i].g); if (i === 0) legend(F[i]);
   }
 }
 function play(f, n, o = {}) {

@@ -321,7 +321,9 @@ function build3d(){if(!R3)return;const th=THEMES[G.r.th]||THEMES.les,w=R3.world;
  view.forEach((ch,i)=>{if(ch==="."||(P&&(ch==="H"||ch==="E")))return;const o=mk(ch,th),[x,z]=W2(i);o.position.set(x,0,z);
   if(ch==="D"){const l=i%N>0&&view[i-1]==="#",r=i%N<N-1&&view[i+1]==="#";if(!(l||r))o.rotation.y=Math.PI/2}
   w.add(o);if(ch!=="#")R3.dyn[i]=o});
- if(P){R3.hero=mk("H",th);const [x,z]=W2(P.h);R3.hero.position.set(x,0,z);w.add(R3.hero);P.en.forEach(e=>{const o=mk("E",th),[ex,ez]=W2(e.i);o.position.set(ex,0,ez);w.add(o);R3.en.push(o)})}}
+ if(P){R3.hero=mk("H",th);const [x,z]=W2(P.h);R3.hero.position.set(x,0,z);w.add(R3.hero);legend(R3.hero);P.en.forEach(e=>{const o=mk("E",th),[ex,ez]=W2(e.i);o.position.set(ex,0,ez);w.add(o);R3.en.push(o)})}}
+/* 🏆 легендарна річ зі слота «Трофей»: корона, шолом і навушники на голові героя, решта летить поруч (моделі — site/trofei3d.js) */
+let TR3=null;function legend(h){const k=window.SYLA&&SYLA.key&&SYLA.key();if(!k)return;(TR3=TR3||import("../site/trofei3d.js")).then(m=>{const w=R3&&R3.hero===h&&m.wear(THREE,k);if(!w)return;w.g.traverse(q=>{if(q.isMesh)q.castShadow=true});if(w.head&&h.userData.ch){w.g.scale.setScalar(k==="fririder"?.56:k==="dvobii"?.42:.56);w.g.position.set(0,k==="dvobii"?.98:.76,0)}else{w.g.scale.setScalar(.46);w.g.position.set(-.42,1.02,-.2);w.fly=1}h.add(w.g);h.userData.leg=w}).catch(()=>{})}
 function fx(kind,i){if(!R3)return;if(i!=null&&R3.dyn[i]&&(kind==="coin"||kind==="key"||kind==="door")){const o=R3.dyn[i];delete R3.dyn[i];R3.fx.push({o,t:0,k:kind})}
  if(kind==="win"){for(let n=0;n<40;n++){const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02),M([0xff6b6b,0xffd43b,0x51cf66,0x4dabf7,0xcc5de8][n%5]));c.position.copy(R3.hero?R3.hero.position:new THREE.Vector3());c.position.y=1;c.userData.v=new THREE.Vector3((Math.random()-.5)*4,3+Math.random()*3,(Math.random()-.5)*4);R3.world.add(c);R3.fx.push({o:c,t:0,k:"conf"})}}
  if(kind==="bump"&&R3.hero)R3.hero.userData.bump=.15}
@@ -339,6 +341,7 @@ function loop(t){requestAnimationFrame(loop);if(!R3)return;const dt=Math.min(.05
  Object.values(R3.dyn).forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*2.2;if(o.userData.flag)o.userData.flag.rotation.y=Math.sin(R3.t*3)*.25});
  if(P&&R3.hero){const [x,z]=W2(P.h);tmp.set(x,0,z);if(P.tp){R3.hero.position.copy(tmp);P.tp=0}R3.hero.position.lerp(tmp,1-Math.exp(-dt*18));R3.hero.rotation.y+=(P.dir-R3.hero.rotation.y)*(1-Math.exp(-dt*14));
   const b=R3.hero.userData.bump||0;R3.hero.position.y=b>0?Math.sin(b/.15*Math.PI)*.15:Math.abs(Math.sin(R3.t*8))*.03*(P.run?1:0);if(b>0)R3.hero.userData.bump=b-dt;
+  const lg=R3.hero.userData.leg;if(lg){lg.tick(R3.t);if(lg.fly)lg.g.position.y=1.02+Math.sin(R3.t*2.4)*.05}
   R3.hero.visible=performance.now()>P.inv||Math.floor(R3.t*12)%2===0;
   P.en.forEach((e,k)=>{const o=R3.en[k];if(!o)return;const [ex,ez]=W2(e.i);tmp.set(ex,0,ez);o.position.lerp(tmp,1-Math.exp(-dt*10));o.children[0].position.y=.45+Math.sin(R3.t*5+k)*.06})}
  R3.fx=R3.fx.filter(f=>{f.t+=dt;const o=f.o;if(f.k==="conf"){o.userData.v.y-=9*dt;o.position.addScaledVector(o.userData.v,dt);o.rotation.x+=dt*8;if(f.t>1.6){R3.world.remove(o);return false}return true}

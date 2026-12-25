@@ -1,0 +1,8 @@
+/* 🏆 Легендарна річ у світі гри, де немає фігурки героя: стоїть на невеликій підставці й повільно крутиться.
+   Модель — site/trofei3d.js (той самий файл, що й у рюкзаку), тут лише класи three.js, які їй потрібні.
+   legenda(куди, place) — place(g, w/h) ставить групу на місце; повертає tick(t, w/h). Без трофея чи без мережі гра йде як завжди. */
+import {Box3,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CapsuleGeometry,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DoubleSide,EdgesGeometry,ExtrudeGeometry,Float32BufferAttribute,Group,IcosahedronGeometry,InstancedMesh,LatheGeometry,LineBasicMaterial,LineSegments,Matrix4,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,OctahedronGeometry,PlaneGeometry,Quaternion,RingGeometry,SRGBColorSpace,Shape,SphereGeometry,TorusGeometry,TubeGeometry,Vector2,Vector3} from "three";
+const T={Box3,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CapsuleGeometry,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DoubleSide,EdgesGeometry,ExtrudeGeometry,Float32BufferAttribute,Group,IcosahedronGeometry,InstancedMesh,LatheGeometry,LineBasicMaterial,LineSegments,Matrix4,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,OctahedronGeometry,PlaneGeometry,Quaternion,RingGeometry,SRGBColorSpace,Shape,SphereGeometry,TorusGeometry,TubeGeometry,Vector2,Vector3};
+export function legenda(parent,place){ let w=null; const k=window.SYLA&&SYLA.key&&SYLA.key();
+ if(k){ const u=new URL("../site/trofei3d.js",import.meta.url).href; import(u).then(m=>{ w=m.stand(T,k); if(w){ parent.add(w.g); window.__leg=k; } }).catch(()=>{}); }
+ return (t,a)=>{ if(!w) return; place(w.g,a,t); w.tick(t); }; }

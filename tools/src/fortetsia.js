@@ -1,5 +1,6 @@
 // Гра «Кібер-фортеця» — безпека в Інтернеті, 3D (three.js). Збірка: bash tools/build_fortetsia.sh
 import * as THREE from 'three';
+import { legenda } from "./legenda.js";
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAC, SIGNS, MSG, DRAGONS, BANK, FAKE, GRADE, STAGES } from './fortetsia_data.js';
 
@@ -214,7 +215,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<.8?66:camera.aspect<1.2?58:50; camera.updateProjectionMatrix(); }
 addEventListener("resize",resize);
 const CF={x:0,z:0,lz:0}; let last=performance.now(); const m4=new THREE.Matrix4(), q4=new THREE.Quaternion(), v3=new THREE.Vector3();
-function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
+/* 🏆 легендарна річ: на стіні праворуч від воріт, на вузькому екрані ліворуч */
+const legTick=legenda(scene,(g,a)=>{ if(a<1){ g.scale.setScalar(1.4); g.position.set(-4.4,3.6,6); g.rotation.y=.3; } else { g.scale.setScalar(2); g.position.set(5.7,3.6,6); g.rotation.y=-.35; } });
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000; legTick(t,camera.aspect);
  sky.material.uniforms.t.value=t; ground.material.uniforms.t.value=t; dome.material.uniforms.t.value=t;
  domeHit=Math.max(0,domeHit-dt*1.2); dome.material.uniforms.hit.value=domeHit; dome.material.uniforms.hp.value=hp/hpMax;
  for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt*1000; const k=Math.min(1,w.t/w.dur); w.fn(k); if(k>=1){ tweens.splice(i,1); w.r(); } }

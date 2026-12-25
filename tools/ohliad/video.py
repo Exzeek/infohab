@@ -60,7 +60,9 @@ with sync_playwright() as p:
         # урок
         seg(0); ready("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CL); w(1); g.evaluate("()=>{__LS.showTab('ex');scrollTo(0,0)}"); w(.5); seg(1)
         cap("Урок 601. Учень виконує вправи", .8); C = g.locator("#exList > .card")
-        tap(C.nth(0).locator(".opt[data-i='0']")); tap(C.nth(0).get_by_role("button", name="Перевірити")); w(1.2)
+        w(.6); O1 = C.nth(0).locator(".opt[data-i='0']"); tap(O1)
+        if O1.get_attribute("aria-pressed") != "true": print("вибір не став", O1.get_attribute("aria-pressed")); tap(O1)
+        tap(C.nth(0).get_by_role("button", name="Перевірити")); w(1.2)
         tap(".lf-f:not([hidden]) .lf-next >> visible=true", .5); tap(C.nth(1).locator("input"), .2); typ("слайд", 90); tap(C.nth(1).get_by_role("button", name="Перевірити")); w(1)
         cap("Помилився двічі? Є підказка, а потім пояснення", .2); n = C.nth(5); tap(g.locator("#p-ex .lf-p button").nth(5), .5); tap(n.locator("input"), .2); typ("7"); tap(n.get_by_role("button", name="Перевірити")); w(.7); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("5"); tap(n.get_by_role("button", name="Перевірити")); w(1.7)
         h = n.locator(".shl-h").first; h.wait_for(timeout=6000); tap(h, 0); to(n.locator("div.shl-h"), .8); w(3.2); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("3"); tap(n.get_by_role("button", name="Перевірити")); w(1)

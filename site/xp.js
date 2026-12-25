@@ -78,7 +78,10 @@
   tEl.innerHTML=(add?'<div><b>+'+add+' XP</b> · рівень '+L.n+' · '+R.e+' '+R.n+'</div>':"")+(ru?'<div class="ihb">🎖️ Нове звання: '+R.e+' <b class="ihr">'+R.n+'</b>!</div>':"")+nb.map(function(b){return'<div class="ihb">🏅 Новий значок: '+b.e+" "+b.n+"</div>"}).join("");
   requestAnimationFrame(function(){tEl.classList.add("on")});clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},nb.length||ru?4200:2400)}
  function toastMsg(t){toast(0,[]);if(tEl){tEl.innerHTML='<div class="ihb">'+t+'</div>';tEl.classList.add("on");clearTimeout(tTm);tTm=setTimeout(function(){tEl.classList.remove("on")},3800)}}
- function commit(o,key,amt,src,flags,quiet){o.k=o.k||{};var had=o.k[key]||0,r0=rank(o.t||0).i;amt=Math.max(0,Math.round(amt));
+ /* 🧭 шлях учня (site/shliakh.js): кожна здача й перемога — подія. Рушій вантажимо лише тому, хто вже обрав клас чи вчиться за спільним ПК */
+ function way(key,amt,src){try{var x={key:key,amt:amt,src:src||""};if(window.SHL)return SHL.on(x);if(!localStorage.getItem("env-shl")&&!localStorage.getItem("mb-list"))return;
+  if(window.__shlQ)return void __shlQ.push(x);window.__shlQ=[x];var s=document.createElement("script"),b=(location.pathname.match(/^\/Exzeek\/infohab\/[^/]+(?=\/)/)||[""])[0];s.src=b+"/site/shliakh.js";document.head.appendChild(s)}catch(e){}}
+ function commit(o,key,amt,src,flags,quiet){o.k=o.k||{};var had=o.k[key]||0,r0=rank(o.t||0).i;amt=Math.max(0,Math.round(amt));if(src!=="week")setTimeout(way,60,key,amt,src);
   var add=amt>had?amt-had:0;if(add){o.k[key]=amt;o.t=(o.t||0)+add;o.src=o.src||{};if(src)o.src[src]=(o.src[src]||0)+add;
    o.log=(o.log||[]).concat([[Date.now(),add,src||""]]).slice(-300);var dd=day();o.days=o.days||[];if(o.days.indexOf(dd)<0)o.days=o.days.concat([dd]).slice(-120)}
   if(add&&src!=="week"){var w=week(o);if(!w.done&&w.have>=w.need){o.wk=o.wk||{};o.wk[w.id]=Date.now();o.t+=50;add+=50;o.log=o.log.concat([[Date.now(),50,"week"]]);setTimeout(function(){toastMsg("🗓️ Виклик тижня виконано! +50 XP")},2600)}}

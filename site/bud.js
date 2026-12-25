@@ -1,6 +1,6 @@
 /* 🏗️ «Хто будує?» — кілька учнів за одним комп'ютером, у кожного своє «Місто класу».
    Список імен лише в цьому браузері: mb-list {solo:1} (власний пристрій) або {cur,ok,L:[{i,n,k,t}]}.
-   Дані названого учня: mb-l-<учень>-<урок> і mb-m-<учень>-<клас>. Без імені — старі ключі env-les-<урок>, env-misto<клас>.
+   Дані названого учня: mb-l-<учень>-<урок>, mb-m-<учень>-<клас> і mb-p-<учень> (шлях учня, site/shliakh.js). Без імені — старі ключі env-les-<урок>, env-misto<клас>.
    «mb-» не входить у «Новий учень»: чужі міста на спільному ПК не стираються. У файл рюкзака йде лише поточний учень (site/skrynia.js). */
 (function(){if(window.BUD)return;
 var LS=localStorage,STALE=20*60e3,FRESH=60*60e3,MAX=60;
@@ -29,7 +29,7 @@ var B=window.BUD={norm:norm,
   if(d.L.length>MAX){d.L.sort(function(a,b){return b.t-a.t});d.L.splice(MAX).forEach(function(x){B.wipe(x.i)})}
   g("mb-list",d);return c},
  out:function(){var d=all();d.cur="";d.nl=lk(g("live"));g("mb-list",d)},
- wipe:function(i){keys("mb-l-"+i+"-").concat(keys("mb-m-"+i+"-")).forEach(function(k){LS.removeItem(k)})},
+ wipe:function(i){keys("mb-l-"+i+"-").concat(keys("mb-m-"+i+"-")).concat(["mb-p-"+i]).forEach(function(k){LS.removeItem(k)})},
  del:function(i){B.wipe(i);var d=all();d.L=(d.L||[]).filter(function(x){return x.i!==i});if(d.cur===i)d.cur="";g("mb-list",d)},
  les:function(p,c){return c?"mb-l-"+c.i+"-"+p:"env-les-"+p},
  city:function(k,c){return c?"mb-m-"+c.i+"-"+k:"env-misto"+k},

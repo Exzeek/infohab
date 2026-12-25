@@ -35,7 +35,7 @@ function compact(){if(on)return;on=true;D.documentElement.classList.add("lf")}
 function top(){scrollTo({top:0,behavior:"auto"})}
 go.onclick=function(){compact();var b=$('[data-t="warm"]',tabs);if(b)b.click();top()};
 tabs.addEventListener("click",function(e){if(e.target.closest("button")){compact();top();paint()}});
-["warmList","exList"].forEach(function(id){var b=D.getElementById(id);if(b)b.addEventListener("pointerdown",compact)});
+["warmList","exList"].forEach(function(id){var b=D.getElementById(id);if(b)b.addEventListener("click",compact)})/* на click: інакше шапка зникає під пальцем і перше натискання губиться */;
 /* пояснення про бали — під завданням, а не над ним */
 var ex=$("#exList"),note=ex.previousElementSibling;while(note&&!(note.tagName==="P"&&note.classList.contains("muted")))note=note.previousElementSibling;
 /* ---- по одній ---- */

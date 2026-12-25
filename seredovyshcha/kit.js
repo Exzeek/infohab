@@ -95,7 +95,7 @@ function renderRes(){
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
   $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
-  {let nx=$("#kNext");const N=campNext()||NEXT[C.id];if(N&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
+  {let nx=$("#kNext");const N=campNext()||NEXT[C.id];if(N&&!$("#shlC")&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
   $("#kSubmit").hidden=true;$("#kAgain").hidden=false;
   $("#kRedo").hidden=!(S.sub<2&&r.n<r.tot);
 }
@@ -206,9 +206,11 @@ setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)autoFile()});
 /* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в рюкзак і візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
-function offerNext(){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;
+function offerNext(ask){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;
+  /* 🧭 учень іде шляхом: один наступний крок, а рюкзак — посиланням під ним */
+  const way=$("#shlC .mr");if(way&&ask!==1){if(!way.querySelector("[data-bag]")){const b=document.createElement("button");b.type="button";b.dataset.bag="1";b.textContent="🎒 Покласти роботу в рюкзак";b.onclick=()=>{b.remove();offerNext(1)};way.prepend(b)}return}
   needSkr().then(()=>{if(!SKR.next)return;const cf=C.skrynia||{};
-    SKR.next({env:C.id,text:"Гарна робота! Поклади її в рюкзак, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
+    SKR.next({env:C.id,force:ask===1,text:"Гарна робота! Поклади її в рюкзак, і вона оживе в іншому середовищі:",items:cf.next||NEXT_IT[C.id]||["film","game"],
       put(){const c=put();if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}
         SKR.putDialog({img:c,from:C.id,kinds:skrKinds()||["poster","bg","item","hero"],name:cf.putName}).then(id=>{if(id)SKR.get(id).then(r=>SKR.next({env:C.id,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]}),()=>{})})}});
     /* після здачі картка стає в панель під результатом, щоб не закривати «Надіслати вчителю» */

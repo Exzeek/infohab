@@ -52,6 +52,9 @@ function show(s){
   if(!sb){var a=document.querySelector('a[href*="entry.1997531456"]');sb=a&&a.closest("section,.card,.panel,div")}
   if(sb&&sb.parentNode)sb.parentNode.insertBefore(box,sb.nextSibling);
   else{var res=document.querySelector('#p-res,[data-panel="res"],#res');(res||document.querySelector("main")||document.body).appendChild(box)}
+  /* 🧭 урок зі шляху учня: замість трьох кнопок — що збудовано й одна кнопка «Далі» (site/shliakh.js) */
+  var go=function(){if(window.SHL&&box)SHL.lesson(box,s,quiz,function(e){box=e})};
+  if(window.SHL)go();else{var j=document.createElement("script");j.src="/site/shliakh.js";j.onload=go;document.head.appendChild(j)}
 }
 
 /* ---------- домашнє-повторення з Пульта: ?povtor=В3,В7,Л2 ---------- */
@@ -115,8 +118,8 @@ function run(Q){
     if(c[0]==="Л"&&L.mission&&L.mission.stages&&L.mission.stages[n]){var st=L.mission.stages[n];var x="";try{x=JSON.stringify(st).replace(/[{}\[\]"]/g," ")}catch(er){}return{t:(st.title||"")+" "+(st.how||"")+" "+x.slice(0,1500)}}
     return null}
   function best(T){var L=LL();if(!L||!L.cards||!T)return null;var S={};stems(T.t).forEach(function(w){S[w]=1});var b=null,bs=0;
-    L.cards.forEach(function(cd){var term=cd[0]||cd.t||"",def=cd[1]||cd.d||"",sc=0;stems(term).forEach(function(w){if(S[w])sc+=3});stems(def).forEach(function(w){if(S[w])sc+=1});if(sc>bs){bs=sc;b=[term,def]}});return bs>=2?b:null}
-  function show(c){var L0=LL(),st0=c[0]==="Л"&&L0&&L0.mission&&L0.mission.stages&&L0.mission.stages[parseInt(c.slice(1),10)-1];if(st0&&st0.type==="safe")return;var T=textOf(c),cd=best(T),L=LL();if(!cd&&!(T&&T.hw)&&!(L&&L.cards))return;
+    L.cards.forEach(function(cd){var term=cd[0]||cd.t||"",def=cd[1]||cd.d||"",sc=0;stems(term).forEach(function(w){if(S[w])sc+=3});stems(def).forEach(function(w){if(S[w])sc+=1});if(sc>bs){bs=sc;b=[term,def]}});if(b)b.s=bs;return bs>=2?b:null}
+  function show(c){var L0=LL(),st0=c[0]==="Л"&&L0&&L0.mission&&L0.mission.stages&&L0.mission.stages[parseInt(c.slice(1),10)-1];if(st0&&st0.type==="safe")return;var T=textOf(c),cd=best(T),L=LL();if(cd&&cd.s<6&&T.hw&&T.hw.length)cd=null;/* слабкий збіг: слова-підказки самої вправи точніші */if(!cd&&!(T&&T.hw)&&!(L&&L.cards))return;
     if(tip)tip.remove();css();
     var nm=c[0]==="В"?"у вправі "+c.slice(1):"на етапі місії "+c.slice(1);
     tip=el("div",{class:"unt",role:"status","aria-live":"polite"});

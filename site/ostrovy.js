@@ -134,6 +134,8 @@ function fin(f,k,n,won,stars){css();var s=secOf(k,n),S,id=k+"-"+n;if(!s)return P
    "<small>"+(won?stars===3?"Міні-боса здолано без жодної помилки!":"Міні-боса здолано! Повтори, щоб мати 3 зірки.":v>1?"Твій найкращий результат уже на наліпці.":"Здолай міні-боса, щоб на наліпці з'явилися зірки.")+"</small>"+
    '<div class="pr"><i><u style="width:'+prev+'%"></u></i><span>'+PN[S.id]+": "+S.got+" з "+S.all+'</span></div></div><img class="pt'+(S.got<S.all?" no":"")+'" src="'+TROF.src(TROF.partSvg(k,S.i,S.p&&S.p.g))+'" alt="'+PN[S.id]+'"></div><div class="b">'+bt+"</div>";
   var h1=f.querySelector("h1");if(h1&&h1.nextSibling)f.insertBefore(w,h1.nextSibling);else f.prepend(w);
+  /* 🧭 одна кнопка «Далі» — наступний крок шляху учня (site/shliakh.js); карта й код лишаються поруч */
+  need("shliakh",function(){return window.SHL}).then(function(){return SHL.island(k,n)}).then(function(x){if(!x||!w.isConnected)return;var B=w.querySelector(".b"),a;[].forEach.call(B.querySelectorAll("a:not([data-g=karta])"),function(z){z.remove()});a=el("a","go1","Далі: "+esc(x.t)+" →");a.href=H(x.u);a.setAttribute("data-g","shliakh");B.prepend(a);B.querySelector("[data-g=karta]").className=""}).catch(function(){});
   w.querySelector("[data-kod]").onclick=function(){pupil(k,n)};
   w.addEventListener("click",function(e){var a=e.target.closest("[data-g]");try{if(a&&window.goatcounter&&goatcounter.count)goatcounter.count({path:"ostriv-"+a.dataset.g,title:"Фінал острова: "+a.dataset.g,event:true})}catch(x){}});
   setTimeout(function(){w.querySelector(".pr u").style.width=100*S.got/S.all+"%"},50);

@@ -1,6 +1,7 @@
 import sys,json
 from playwright.sync_api import sync_playwright
-IDS={1:"TxvzcRe3CvzHG8BNdVc2M2",2:"L39rrBToq3ReSEwSr593La",3:"9qjcf86eP6ssmSreEP6vrw",4:"T5ykmtB7Cb1jrj612NPwMg",5:"Wfs6EofehKzvuFArqwKDiK",6:"3i9XUJhUhbzsLLC9RH4Nu7",7:"VtSneBAg2cX1GxqWt694R5",8:"AS3Z6jyvsCSeo7wtNBDuJh",9:"MSG33miZVGLqpjYh2njw66",10:"UfEi7LeEHGCDGms2jR6Kik",11:"G1gh1E2Wu3g4fZLrH46KUb"}
+import re as _r
+IDS={int(a):b for a,b in _r.findall(r'(\d+):\("(\w+)",\[',open("/home/claude/w/wire.py").read())}
 SCR={"nout":(1366,768,0),"dark":(1366,768,0),"plan":(820,1180,1),"tel":(390,844,1),"mal":(360,654,1),"m412":(412,892,1)}
 class G:
     def __init__(s,p,k,scr="nout",fast=4):

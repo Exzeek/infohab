@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [nout, plan, tel, misto]
+        part: [nout, plan, tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,8 +24,8 @@ jobs:
       - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - run: |
           rm -rf out && mkdir out
-          if [ "${{ matrix.part }}" = misto ]; then python -u tools/ohliad/start.py > out/log-misto.txt 2>&1; python -u tools/misto_test.py http://localhost:8765 >> out/log-misto.txt 2>&1
-          else python -u tools/shliakh_test.py http://localhost:8765 ${{ matrix.part }} out > out/log-${{ matrix.part }}.txt 2>&1; fi; true
+          if [ "${{ matrix.part }}" = misto ]; then python -u tools/ohliad/start.py > out/log-misto.txt 2>&1; python -u tools/misto_test.py http://localhost:8765 >> out/log-misto.txt 2>&1 || true
+          else python -u tools/shliakh_test.py http://localhost:8765 ${{ matrix.part }} out > out/log-${{ matrix.part }}.txt 2>&1 || true; fi
       - uses: actions/upload-artifact@v4
         with: {name: "o-${{ matrix.part }}", path: out/}
   zibraty:

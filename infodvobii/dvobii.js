@@ -1011,7 +1011,7 @@ function legend(f) {
 }
 const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
 function accTick(f) {
-  if (f.leg) { const w = f.leg, t = performance.now() / 1000; w.tick(t); if (w.fly) { const p = f.g.position; w.g.position.set(p.x - f.dir * .62, p.y + 1.78 + Math.sin(t * 2.2) * .06, p.z - .3); w.g.rotation.y = f.dir * .9; w.g.visible = f.g.visible; if (w.g.parent !== f.g.parent && f.g.parent) f.g.parent.add(w.g) } }
+  if (f.leg) { const w = f.leg, t = performance.now() / 1000; w.tick(t); if (w.fly) { const p = f.g.position; w.g.position.set(p.x - f.dir * .98, p.y + 1.95 + Math.sin(t * 2.2) * .06, p.z - .3); w.g.rotation.y = f.dir * .9; w.g.visible = f.g.visible; if (w.g.parent !== f.g.parent && f.g.parent) f.g.parent.add(w.g) } }
   if (!f.acc) return;
   if (f.head && f.head.isBone !== undefined && f.o) {
     f.head.getWorldPosition(_hp); f.head.getWorldQuaternion(_hq);

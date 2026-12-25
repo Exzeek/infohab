@@ -1407,6 +1407,54 @@ def _(t):
             bad = pg.evaluate(OST_LAY); t.check(not bad, f"{k} клас, прокрутка {y[:12]}: {bad}")
         pg.close()
 
+# --- 📥 річ із рюкзака справді стає в середовищі (25.12.2026: кнопка сховалась у нижній вкладці, меню давало лише мультики) ---
+BAG_SEED = """async()=>{const need=(s,g)=>window[g]?0:new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=j;document.head.append(e)});
+ await need('/site/syla.js','SYLA');await need('/site/skrynia.js','SKR');await need('/site/trofei.js','TROF');
+ const cv=(w,h,c)=>{const q=document.createElement('canvas');q.width=w;q.height=h;const x=q.getContext('2d');x.fillStyle=c;x.beginPath();x.ellipse(w/2,h/2,w*.38,h*.45,0,0,7);x.fill();return q};
+ await SKR.put({kind:'hero',name:'Фіолет',from:'barvynka',img:cv(300,420,'#7048e8')});await SKR.put({kind:'item',name:'Монета',from:'barvynka',img:cv(300,300,'#f59f00')});
+ await SKR.put({kind:'bg',name:'Лука',from:'barvynka',img:cv(960,540,'#51cf66')});localStorage.setItem('trofei',JSON.stringify({fririder:1,kosmos:2}));await TROF.put('fririder')}"""
+
+def bag_take(t, pg, name, menu=True, trof=False):
+    """учень: 🎒 → «Взяти» → річ → «📥 Взяти»; кнопка «Взяти» має бути на екрані без прокручування"""
+    if menu:
+        pg.click("#kSkrB"); pg.wait_for_timeout(300); pg.click("[data-m=take]")
+    pg.wait_for_timeout(600)
+    if trof:
+        pg.click(".skr-tabs [data-k=trof]"); pg.wait_for_timeout(400)
+    pg.locator(f'.skr-sl:has-text("{name}")').first.click(); pg.wait_for_timeout(500)
+    t.check(pg.evaluate("()=>{const b=document.querySelector('[data-take]'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b}"), f"«Взяти» для «{name}» не видно без прокручування")
+    pg.click("[data-take]"); pg.wait_for_timeout(1200)
+
+@scenario("МультСтудія на телефоні: герой, предмет, фон і трофей беруться з рюкзака на сцену", w=393, h=780, touch=True)
+def _(t):
+    pg = t.page("/seredovyshcha/multstudiia/?set="); pg.evaluate(BAG_SEED)
+    t.check(pg.locator("#addS").is_visible(), "немає «З рюкзака» поруч із «Додати героя»")
+    for n in ("Фіолет", "Монета", "Лука"):
+        bag_take(t, pg, n)
+    t.check(pg.evaluate("()=>__MS.D.actors.length===2&&/^my/.test(__MS.D.bg)"), "герой, предмет чи фон не стали на сцену")
+    pg.click("#addS"); bag_take(t, pg, "Шолом", menu=False, trof=True)
+    pg.click("#addS"); bag_take(t, pg, "марсохід", menu=False, trof=True)  # здобутий, але вилучений із рюкзака
+    pg.wait_for_function("()=>[2,3].every(i=>__MS.rig(i).trof)", timeout=8000)
+    pg.wait_for_timeout(1500); pg.reload(wait_until="load"); pg.wait_for_timeout(2500)
+    t.check(pg.evaluate("()=>__MS.D.actors.length===4&&__MS.D.heroes.filter(h=>h.trof).length===2"), "речі зникли після перезавантаження")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Картинка з рюкзака стає в документ, на слайд і на постер", w=393, h=780, touch=True)
+def _(t):
+    pg = t.page("/seredovyshcha/dokument/?set="); pg.evaluate(BAG_SEED); pg.close()
+    for env, sel in (("dokument", "#doc img[alt='Фіолет']"), ("prezentatsiia", "#app img[alt='Фіолет']"), ("dyzain", "#app image"), ("vektor", "#app image")):
+        pg = t.page(f"/seredovyshcha/{env}/?set="); n = pg.locator(sel).count()
+        bag_take(t, pg, "Фіолет"); t.check(pg.locator(sel).count() > n, f"{env}: картинки немає на аркуші"); pg.close()
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Де річ нікуди поставити, меню веде туди, де вона діє", w=393, h=780, touch=True)
+def _(t):
+    pg = t.page("/seredovyshcha/klaviatura/?set="); pg.evaluate(BAG_SEED)
+    pg.click("#kSkrB"); pg.wait_for_timeout(300); pg.click("[data-m=wh]"); bag_take(t, pg, "Шолом", menu=False)
+    pg.locator('.skr-menu a:has-text("МультСтудія")').click(); pg.wait_for_function("()=>window.__MS&&__MS.D&&__MS.D.actors.length===1", timeout=15000); pg.wait_for_timeout(900)
+    t.check(pg.locator("dialog[open]").count() == 0, "річ на сцені, але її закрило вікно")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 def main():
     bad = 0
     with sync_playwright() as p:

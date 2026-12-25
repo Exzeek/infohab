@@ -199,8 +199,8 @@ function startMatch() {
   S.p = [pl(0), pl(1)]; S.wins = [0, 0]; S.round = 0; S.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
   S.cheerUsed = [0, 0]; S.err = [];
   if (vzm() && S.vz && S.vz.perk === "hp") S.p[0].max = 125;
-  document.body.classList.add("fight"); document.body.classList.toggle("bot", solo());
-  if (vzm() && S.vz) { $("#h1 .nm em").textContent = S.vz.boss ? "Бос" : `Поверх ${S.vz.fl + 1}`; $(".botbar").firstChild.textContent = `${S.vz.g.ic} ${S.vz.g.n} думає ` } else { $("#h1 .nm em").textContent = "Байт"; $(".botbar").firstChild.textContent = "🤖 Маскобот думає " }
+  document.body.classList.add("fight"); document.body.classList.toggle("bot", solo()); document.body.classList.toggle("vzf", vzm() && !!S.vz);
+  if (vzm() && S.vz) { $("#h1 .nm em").textContent = S.vz.boss ? "Бос" : `Поверх ${S.vz.fl + 1}`; $(".botbar").firstChild.textContent = `${S.vz.g.ic} ${S.vz.g.n} думає `; $("#gic").textContent = S.vz.g.ic } else { $("#h1 .nm em").textContent = "Байт"; $(".botbar").firstChild.textContent = "🤖 Маскобот думає " }
   $("#end").classList.remove("on");
   $$(".hp").forEach((h, i) => { h.querySelector(".nm span").textContent = S.names[i] });
   PAN.forEach((p, i) => { p.querySelector(".ph b").textContent = S.names[i] });
@@ -290,13 +290,13 @@ function fb(p, cls, html, dur) {
 function renderQ(p) {
   const P = S.p[p], q = P.q, pan = PAN[p];
   const V = p === 0 && vzm() && S.vz, qe = pan.querySelector(".q.qq"), say1 = V && V.low && q.raw && q.raw.v && !MUTE;
-  if (q.task && p === 0) qe.innerHTML = `<span><em class="tkt">${q.t === "order" ? "🧩 Постав по порядку" : q.bug ? "🐞 Знайди помилку" : "⌨️ Набери відповідь"}</em>${esc(q.q)}</span>`; else qe.textContent = q.q;
+  if (q.task && p === 0) { const g = q.t === "order" ? "🧩 Постав по порядку" : q.bug ? "🐞 Знайди помилку" : "⌨️ Набери відповідь"; qe.innerHTML = /^Знайди помилку\.?$/.test(q.q) ? `<span>🐞 ${esc(q.q)}</span>` : `<span><em class="tkt">${g}</em>${esc(q.q)}</span>` } else qe.textContent = q.q;
   qe.classList.toggle("spk", !!say1);
   const box = pan.querySelector(".ans,.bld");
   if (q.t === "order") {
     box.className = "bld ord"; box.innerHTML = `<div class="stp">${q.ix.map((k, i) => `<button type="button" class="k st" data-s="${k}"><i></i><span>${esc(q.a[k])}</span></button>`).join("")}</div><button type="button" class="k hit" data-k="go" disabled>⚡ Удар!</button>`;
   } else if (!q.t) {
-    box.className = "ans" + (q.bug ? " bug" : q.o.length === 3 ? " o3" : "");
+    box.className = "ans" + (q.o.length === 3 ? " o3" : q.bug ? " bug" : "");
     const mono = q.o.every(o => /^(Ctrl|Alt|Shift|Win|F\d|\.)/.test(o.x) || o.x.length < 6);
     box.innerHTML = q.o.map((o, i) => `<button type="button" class="o${mono ? " mono" : ""}" data-i="${i}"><kbd>${KEYS_P[p][i]}</kbd><span>${esc(o.x)}</span></button>`).join("");
   } else {
@@ -329,7 +329,7 @@ function typed(p, k) {
 /* крок у послідовності: натиснув — став наступним, ще раз — прибрав */
 function step(p, k) {
   const P = S.p[p], i = P.inp.indexOf(k); if (i >= 0) P.inp.splice(i, 1); else P.inp.push(k); sfx("tap");
-  PAN[p].querySelectorAll(".st").forEach(b => { const n = P.inp.indexOf(+b.dataset.s); b.classList.toggle("on", n >= 0); b.querySelector("i").textContent = n >= 0 ? n + 1 : "" });
+  PAN[p].querySelectorAll(".k.st").forEach(b => { const n = P.inp.indexOf(+b.dataset.s); b.classList.toggle("on", n >= 0); b.querySelector("i").textContent = n >= 0 ? n + 1 : "" });
   PAN[p].querySelector(".hit").disabled = P.inp.length < P.q.a.length;
 }
 function onBtn(b) {
@@ -472,7 +472,7 @@ function review() {
   const h = E.map(it), more = h.length - 3;
   return `<section class="rv"><h3>🔍 Розбір помилок</h3><ol>${h.slice(0, 3).join("")}</ol>${more > 0 ? `<details><summary>Ще ${more}</summary><ol start="4">${h.slice(3).join("")}</ol></details>` : ""}${L.size ? `<p class="rvl">Повторити: ${[...L].slice(0, 3).map(([u, n]) => `<a href="${u}" target="_blank" rel="noopener">📖 ${esc(n)}</a>`).join(" ")}</p>` : ""}</section>`;
 }
-function quit() { liftEnd(); S.kseq = (S.kseq || 0) + 1; cine(false); music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
+function quit() { liftEnd(); S.kseq = (S.kseq || 0) + 1; cine(false); music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot", "vzf"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
 function pause(on) { if (!S.on || S.st === "end") return; S.paused = on; if (AC) on ? AC.suspend().catch(() => { }) : AC.resume().catch(() => { }); $("#pause").classList.toggle("on", on); if (on) $("#rsB").focus() }
 $("#psB").onclick = () => pause(true); $("#rsB").onclick = () => pause(false); $("#qtB").onclick = quit;
 $("#fsB").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }) };
@@ -702,7 +702,7 @@ function powTex(k) {
   const star = (R1, R2, f) => { x.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, r = i % 2 ? R2 : R1 * (.82 + ((i * 7) % 5) * .045); x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r) } x.closePath(); x.fillStyle = f; x.fill() };
   star(120, 62, "#18202f"); star(108, 56, ["#ffb020", "#ff7a1a", "#f43f5e"][k]); star(76, 40, "#ffe27a"); star(44, 24, "#ffffff"); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function pow(pos, big, w) { const m = SC.userData.pow[big ? 1 : w ? 2 : 0]; m.visible = true; m.position.copy(pos); m.position.z += .35; m.material.rotation = Math.random() * 6; m.material.opacity = 1; m.userData = { t: 0, s: big ? 2.5 : 1.45 } }
+function pow(pos, big, w, p) { const m = SC.userData.pow[big ? 1 : w ? 2 : 0]; m.visible = true; m.position.copy(pos); m.position.z += .35; m.position.x += (p ? .28 : -.28); m.material.rotation = Math.random() * 6; m.material.opacity = 1; m.userData = { t: 0, s: big ? 2 : 1.05 } }
 function arc(f, sup) { const m = SC.userData.arc[f.i]; m.visible = true; m.position.set(f.g.position.x + f.dir * .5, f.g.position.y + f.h * .58, .85); m.scale.set(f.dir * (sup ? 1.35 : 1), sup ? 1.35 : 1, 1); m.material.color.set(isDark() ? TEAM[f.i].l : TEAM[f.i].c).lerp(new THREE.Color(0xffffff), .45); m.userData = { t: 0, d: f.dir } }
 let PI_ = 0;
 function burst(pos, col, n) { if (lite()) n = Math.ceil(n * .4);
@@ -749,7 +749,7 @@ function skyPaint(d) {
   x.fillStyle = grad(c, ZN ? ZN.sky : d ? [[0, "#070b18"], [.38, "#121a38"], [.5, "#2a3366"], [.56, "#1b2346"], [1, "#0d1226"]] : [[0, "#7f97cf"], [.4, "#b8c7ea"], [.5, "#e3eaf9"], [.56, "#d2dbf0"], [1, "#b9c4de"]], 0, 0, 0, 512);
   x.fillRect(0, 0, 64, 512);
   if (!ZN || ZN.k === "dakh") for (let i = 0; i < 90; i++) { x.fillStyle = d ? `rgba(160,185,255,${.15 + Math.random() * .35})` : `rgba(255,255,255,${.2 + Math.random() * .4})`; x.fillRect(Math.random() * 64, Math.random() * 230, 1, 1) }
-  S_.t.needsUpdate = true;
+  S_.t.needsUpdate = true; if (S_.m.material.toneMapped === !!ZN) { S_.m.material.toneMapped = !ZN; S_.m.material.needsUpdate = true }
 }
 function buildMat() {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -1054,7 +1054,7 @@ function impact(p, dmg, sup, counter) {
   if (v) {
     v.kb = { t: 0, amp: sup ? .7 : .32 }; v.flash = 1;
     const hp = v.g.position.clone(); hp.y += v.h * .65; hp.x -= v.dir * -.1;
-    burst(hp, isDark() ? TEAM[p].l : TEAM[p].c, sup ? 46 : 18); shock(hp, sup); pow(hp, sup, counter);
+    burst(hp, isDark() ? TEAM[p].l : TEAM[p].c, sup ? 46 : 18); shock(hp, sup); pow(hp, sup, counter, p);
     if (sup) ripple(v.g.position.x, p); flashL(hp, p, sup ? 1 : .45);
   }
   S.lastHit = { p, sup, counter, ...(S.clip && S.clip[p] || {}) };
@@ -1069,8 +1069,8 @@ function layout() {
   R.setSize(w, h, false); CAM.aspect = w / h;
   const a = w / h, t = Math.tan(THREE.MathUtils.degToRad(20));
   HOME = a < 1.15 ? 1.3 : 1.9;
-  const half = HOME + .9, dist = THREE.MathUtils.clamp(Math.max(half / (t * a), 2.35 / t / 2) * 1.04, 4.4, 14);
-  CAMT.set(0, a < 1.15 ? 1.25 : 1.2, .3);
+  const bs = vzm() && S.vz && S.vz.boss, half = HOME + .9, dist = THREE.MathUtils.clamp(Math.max(half / (t * a), (bs ? 3.3 : 2.35) / t / 2) * 1.04, 4.4, 14);
+  CAMT.set(0, (a < 1.15 ? 1.25 : 1.2) + (bs ? .35 : 0), .3);
   CAM.fov = 40; CAM.userData.base = new THREE.Vector3(0, CAMT.y + .45 + dist * (a < 1.15 ? .3 : .2), .55 + dist); CAM.updateProjectionMatrix();
   F.forEach(f => { if (f && !S.rp) { f.home = f.i ? HOME : -HOME } });
   RING.forEach((r, i) => r.position.x = i ? HOME : -HOME);
@@ -1190,7 +1190,7 @@ function vzFloor(T, i) {
 }
 function vzRender() {
   const st = vzSet(), kb = (at, v, on, t, off) => `<button type="button" data-${at}="${v}" aria-pressed="${on}"${off ? " disabled" : ""}>${t}</button>`;
-  $("#vzK").innerHTML = kb("vk", "top", cfg.vk === "top", "⭐ Топ-10") + KLASY.map(k => kb("vk", k, cfg.vk === k, `${k} клас`)).join("");
+  $("#vzK").innerHTML = kb("vk", "top", cfg.vk === "top", "⭐ Топ-10") + "<b>Клас:</b>" + KLASY.map(k => kb("vk", k, cfg.vk === k, k)).join("");
   const kl = cfg.vk === "top" ? "5" : cfg.vk; $("#vzS").innerHTML = cfg.vk === "top" ? "" : [1, 2].map(h => kb("vs", `${kl}-${h}`, cfg.vs === `${kl}-${h}`, h === 1 ? "І семестр" : "ІІ семестр", !PID)).join("") + kb("vs", "own", cfg.vs === "own", "✏️ Свій набір");
   $("#vzS").hidden = cfg.vk === "top"; $("#vzV").hidden = !(+cfg.vk < 5 && !st.own); try { localStorage.setItem("dv-vz-k", kl) } catch (e) { }
   const pk = $("#vzP");
@@ -1320,4 +1320,4 @@ function flag(t) { const e = document.createElement("div"); e.className = "shd";
 initSetup();
 if (solo()) document.body.classList.add("bot-pref");
 (function botbar() { const b = document.createElement("div"); b.className = "botbar"; b.innerHTML = '🤖 Маскобот думає <u><i></i></u>'; $("#stage").appendChild(b) })();
-window.__dv = { S, cfg, answer, F: () => F, vzGo, review, lite, zone: () => ZN, lift: () => LIFT, info: () => R && R.info.render, step, typed, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero, setSkins };
+window.__dv = { S, cfg, answer, nextQ, adv: s => { for (; s > 0; s -= .1) { S.gt += .1; tickEv(); if (S.st === "fight" && vzm() && S.vz) vzTick(.1) } }, F: () => F, vzGo, review, lite, zone: () => ZN, lift: () => LIFT, info: () => R && R.info.render, step, typed, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero, setSkins };

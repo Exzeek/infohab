@@ -79,7 +79,7 @@ function khmara(o) {
   const g = new THREE.Group(), r = rng(5), D = o.dark, n = o.lite ? 70 : 170;
   const puff = new THREE.InstancedMesh(new THREE.SphereGeometry(1, o.lite ? 10 : 16, o.lite ? 8 : 12), std(D ? 0x8fa3d9 : 0xffffff, { roughness: 1, emissive: D ? 0x26305c : 0x9db4e0, emissiveIntensity: D ? .5 : .28 }), n); puff.receiveShadow = !o.lite; g.add(puff);
   const C = []; const cl = (x, y, z, s) => C.push([x, y, z, s]);
-  for (let i = 0; i < 16; i++) cl(-9 + i * 1.2, -.5 + r() * .25, -3.6 - r() * 1.6, 1.5 + r() * .7);
+  for (let i = 0; i < 16; i++) cl(-9 + i * 1.2, -.85 + r() * .25, -3.6 - r() * 1.6, 1.4 + r() * .6);
   for (let i = 0; i < 9; i++) { cl(-6.4 - r() * 1.4, -.35 + r() * .5, -3 + i * .75, 1.2 + r() * .7); cl(6.4 + r() * 1.4, -.35 + r() * .5, -3 + i * .75, 1.2 + r() * .7) }
   for (let i = 0; i < 14; i++) cl(-6 + i * .92, -.95 + r() * .2, 2.7 + r() * .7, .9 + r() * .4);
   for (let i = 0; i < 26; i++) cl(-5 + (i % 9) * 1.25, -1.05, -2 + (i / 9 | 0) * 1.6, 1.15 + r() * .2);
@@ -92,7 +92,7 @@ function khmara(o) {
     const m = add(g, box(.8, .8, .16), [std(0xc3cde4), std(0xc3cde4), std(0xc3cde4), std(0xc3cde4), std(0xffffff, { map: t }), std(0xffffff)], (i % 2 ? 1 : -1) * (5.4 + (i / 2 | 0) * .9), 1.7 + (i / 2 | 0) * 1.25, -1.4 - (i / 2 | 0) * 1.3); m.userData = { y: m.position.y, k: i }; F.push(m)
   });
   let t = 0; void disk;
-  return { g, sky: D ? [[0, "#0b1030"], [.42, "#2a3a80"], [.52, "#5468b8"], [1, "#2b3674"]] : [[0, "#3f86e0"], [.42, "#8fc3f5"], [.52, "#d3ebff"], [1, "#a8d0f3"]], fog: D ? 0x3a4a90 : 0xc4e2fb, fogR: [15, 42], hl: D ? 1.25 : 1.75, dl: D ? 2.1 : 2.7, dlc: D ? 0xdfe6ff : 0xfff3d6,
+  return { g, sky: D ? [[0, "#0b1030"], [.42, "#2a3a80"], [.52, "#5468b8"], [1, "#2b3674"]] : [[0, "#2f78d8"], [.36, "#5aa5ee"], [.47, "#8cc6f7"], [.53, "#cfe8fd"], [1, "#a8d0f3"]], fog: D ? 0x3a4a90 : 0xc4e2fb, fogR: [15, 42], hl: D ? 1.25 : 1.75, dl: D ? 2.1 : 2.7, dlc: D ? 0xdfe6ff : 0xfff3d6,
     tick(dt) { t += dt; puff.position.y = Math.sin(t * .5) * .06; puff.position.x = Math.sin(t * .12) * .35; F.forEach(m => { m.position.y = m.userData.y + Math.sin(t * .9 + m.userData.k) * .22; m.rotation.y = Math.sin(t * .6 + m.userData.k * 1.7) * .5 }) } };
 }
 
@@ -143,19 +143,19 @@ export function makeZone(k, o) { return { serverna, merezha, khmara, dakh }[k](o
 /* ---------- ліфт: вежа в розрізі, кабіна з героєм піднімається на наступний поверх ---------- */
 const ZC = { serverna: [0x3f5486, 0x7fb0ff], merezha: [0x0e7490, 0x67e8f9], khmara: [0x6f9be8, 0xeaf4ff], dakh: [0x6d28d9, 0xffb020] };
 export function makeLift(N, icons, o) {
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.8, .1, 120), H = 2.7, y0 = i => i * H;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.8, 1, 130), H = 2.7, y0 = i => i * H;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), bas(0xffffff, { side: THREE.BackSide, fog: false, map: cnv(8, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (o.dark ? [[0, "#0b0a24"], [.45, "#2a3a80"], [.62, "#141b38"], [1, "#0a1020"]] : [[0, "#4b3f97"], [.4, "#6fb0f2"], [.6, "#dcefff"], [1, "#9fb0d6"]]).forEach(([a, c]) => g.addColorStop(a, c)); x.fillStyle = g; x.fillRect(0, 0, w, h) }) })); sc.add(sky);
   sc.add(new THREE.HemisphereLight(0xffffff, 0x667090, o.dark ? 1.5 : 1.9)); const dl = new THREE.DirectionalLight(0xfff4e6, 2.1); dl.position.set(-4, 6, 8); sc.add(dl); sc.add(dl.target);
   const wall = std(o.dark ? 0x232a45 : 0xe6ebf6, { roughness: .8 }), slab = std(0x18202f), glassM = std(0xbfdcff, { transparent: true, opacity: .16, roughness: .1 });
   for (let i = 0; i <= N; i++) {
     const z = zoneOf(i, N), [c, l] = ZC[z], g = new THREE.Group(); g.position.y = y0(i); sc.add(g);
     const done = i < o.from + (o.won ? 1 : 0);
-    if (i < N) { add(g, box(5.4, H, 2), wall, -1.7, H / 2, -1.4); add(g, box(5.5, .16, 2.3), slab, -1.7, 0, -1.3); add(g, box(4.3, H - .7, .1), std(c, { emissive: l, emissiveIntensity: i === o.to ? .55 : .18 }), -1.75, H / 2 + .05, -.38); add(g, box(4.5, H - .5, .06), slab, -1.75, H / 2 + .05, -.43) }
+    if (i < N) { add(g, box(5.4, H, 2), wall, -1.7, H / 2, -1.4); add(g, box(5.5, .16, 2.3), slab, -1.7, 0, -1.3); add(g, box(4.3, H - .7, .1), std(c, { emissive: l, emissiveIntensity: i === o.to ? .55 : .18 }), -1.75, H / 2 + .05, -.38); add(g, box(4.6, H - .42, .16), slab, -1.75, H / 2 + .05, -.5) }
     else { add(g, box(6.2, .22, 2.8), slab, -1.7, 0, -1.3); for (let k = 0; k < 7; k++) add(g, box(.42, .42, .3), std(0xffb020), -4.3 + k * .87, .3, .02); }
     const t = cnv(512, 256, x => { x.textAlign = "center"; x.textBaseline = "middle"; x.font = "150px sans-serif"; x.fillText(icons[i], 350, 138); x.font = '800 104px Unbounded,"Arial Black",sans-serif'; x.lineWidth = 16; x.strokeStyle = "#18202f"; x.fillStyle = done ? "#8df0a0" : "#fff"; const s = i < N ? (done ? "✓" : String(i + 1)) : "👑"; if (i < N) x.strokeText(s, 140, 136); x.fillText(s, 140, 136) });
     const lab = add(g, new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }), -1.75, H / 2 + (i < N ? .05 : .55), -.3); if (i >= N) lab.position.z = .1;
   }
-  for (let i = 0; i < 9; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), std(0xffffff, { roughness: 1, transparent: true, opacity: .92 })); p.scale.set(1.8, .8, .8); p.position.set((i % 2 ? 1 : -1) * (6.4 + i % 3), y0(N) * (.62 + i * .045), -7 - i % 3); sc.add(p) }
+  for (let i = 0; i < 9; i++) for (let j = -1; j < 2; j++) { const p = new THREE.Mesh(new THREE.SphereGeometry(1 - Math.abs(j) * .28, 12, 9), std(0xffffff, { roughness: 1, transparent: true, opacity: .92 })); p.scale.set(1.3, .85, .8); p.position.set((i % 2 ? 1 : -1) * (6 + (i * 5) % 7) + (i % 3) + j * 1.15, y0(N) * .55 + (i * 7 % 9) * y0(N) * .06, -8 - (i * 3) % 5); sc.add(p) }
   add(sc, new THREE.PlaneGeometry(80, 30), std(o.dark ? 0x141b2e : 0xb7c4e2), 0, -.02, 0).rotation.x = -Math.PI / 2;
   for (const x of [1.35, 3.25]) add(sc, box(.12, y0(N) + 3, .12), std(0x5b6578, { metalness: .4 }), x, (y0(N) + 3) / 2, -1.2); add(sc, box(1.9, y0(N) + 3, .06), glassM, 2.3, (y0(N) + 3) / 2, -1.25);
   const cab = new THREE.Group(); cab.position.set(2.3, 0, -.2); sc.add(cab);

@@ -33,7 +33,7 @@ jobs:
         run: python -u tools/ryukzak_test.py http://localhost:8765
   fririder:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,4 +46,7 @@ jobs:
       - name: Запустити локальний сервер
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Фрірайдер (траси, прапорець, Ловець багів, телефон)
-        run: python tools/fririder_test.py http://localhost:8765
+        run: python -u tools/fririder_test.py http://localhost:8765
+      - name: Сила трофеїв (п'ять сил, картка, рюкзак)
+        if: always()
+        run: python -u tools/syla_test.py http://localhost:8765

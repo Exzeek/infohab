@@ -1,6 +1,14 @@
-✅ копія готова ck.com/Exzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/pv.html
-✅ головна com/Exzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/index.html
-❌ зупинка xzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/a/4Mr3Y6HsAvQqmEue3qFSD8/ Page.inner_text: Timeout 45000ms exceeded.
-Call log:
-  - waiting for locator("#uNext h3")
+✅ копія готова ck.com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/pv.html
+✅ головна com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/index.html
+✅ урок: 🏗️ Збудовано: Поміст, Стіни студії
 
+Деяк hab/35dd4260e3d7aa276956a1d4785021d61b1b6534/a/4Mr3Y6HsAvQqmEue3qFSD8/
+   смуга «скопійовано»: 0
+✅ практика: 🧑‍🌾 У місті новий мешканець!
+
+Біля спору 60e3d7aa276956a1d4785021d61b1b6534/seredovyshcha/prezentatsiia/?set=t1
+✅ гра 56a1d4785021d61b1b6534/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
+✅ гра: 🏮 У місті засвітився ліхтар!
+
+Біля спору 56a1d4785021d61b1b6534/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
+❌ зупинка //raw.githack.com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/misto/ Page.wait_for_function: Timeout 60000ms exceeded.

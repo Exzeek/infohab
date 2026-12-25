@@ -1,0 +1,19 @@
+name: Огляд рюкзака на живому сайті
+on:
+  push:
+    branches: ["claude/ohliad-riukzak-zhyvyi"]
+permissions:
+  contents: read
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -u tools/ohliad_riukzak.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: znimky, path: out/, retention-days: 3}

@@ -270,9 +270,9 @@ function idbLoad(dump,get){return dump.reduce(function(p,D){return p.then(functi
   ok.forEach(function(s){var st=t.objectStore(s.n);s.recs.forEach(function(x){try{var v=dec(x.v,get);if(st.keyPath)st.put(v);else st.put(v,x.k);n++}catch(e){}})});t.oncomplete=t.onerror=t.onabort=function(){d.close();res(n)}}})})},Promise.resolve())}
 /* 🏗️ спільний ПК: «Міста класів» кількох учнів (site/bud.js, ключі mb-*). У файл іде лише місто поточного учня — під звичайними ключами, щоб удома відкрилось одразу */
 function budId(){try{var d=JSON.parse(localStorage.getItem("mb-list")||"null");return d&&!d.solo&&d.cur?d.cur:""}catch(e){return""}}
-var CITYK=/^env-(les-|misto\d)/;
-function budKey(k){var b=budId();if(!b||!CITYK.test(k))return k;return k.indexOf("env-les-")===0?"mb-l-"+b+"-"+k.slice(8):"mb-m-"+b+"-"+k.slice(9)}
-SKR.progMake=function(core){var o={};try{var b=budId();for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(b){if(CITYK.test(k))continue;if(k.indexOf("mb-l-"+b+"-")===0){o["env-les-"+k.slice(b.length+6)]=localStorage.getItem(k);continue}if(k.indexOf("mb-m-"+b+"-")===0){o["env-misto"+k.slice(b.length+6)]=localStorage.getItem(k);continue}}if(core?PK(k):PUPIL.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+var CITYK=/^env-(les-|misto\d|shl$)/;
+function budKey(k){var b=budId();if(!b||!CITYK.test(k))return k;if(k==="env-shl")return"mb-p-"+b;return k.indexOf("env-les-")===0?"mb-l-"+b+"-"+k.slice(8):"mb-m-"+b+"-"+k.slice(9)}
+SKR.progMake=function(core){var o={};try{var b=budId();for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(b){if(CITYK.test(k))continue;if(k==="mb-p-"+b){o["env-shl"]=localStorage.getItem(k);continue}if(k.indexOf("mb-l-"+b+"-")===0){o["env-les-"+k.slice(b.length+6)]=localStorage.getItem(k);continue}if(k.indexOf("mb-m-"+b+"-")===0){o["env-misto"+k.slice(b.length+6)]=localStorage.getItem(k);continue}}if(core?PK(k):PUPIL.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
 function needXP(){return window.XP?Promise.resolve():new Promise(function(res){var s=document.createElement("script");s.src="/site/xp.js";s.onload=res;s.onerror=function(){res()};document.head.appendChild(s)})}
 function doneN(v){try{var o=JSON.parse(v);return o&&o.done?Object.keys(o.done).length:0}catch(e){return 0}}
 function stepsN(v){try{var o=JSON.parse(v)||{};return Array.isArray(o.done)?o.done.length:Object.keys(o).filter(function(k){return/^t\d+$/.test(k)&&o[k]}).length}catch(e){return 0}}
@@ -286,6 +286,8 @@ SKR.progApply=function(o){return needXP().then(function(){var n=0,xp=0;if(!o||ty
   /* острови 2–4 класів: наліпки, частини трофеїв і значки додаються, а не затирають одне одного; пройдений раз острів лишається пройденим */
   if(k==="isl-r"||/^u-badges-/.test(k)){try{var x=JSON.parse(v)||{},y=JSON.parse(localStorage.getItem(k)||"{}")||{};n+=islMerge(y,x,k==="isl-r");localStorage.setItem(k,JSON.stringify(y))}catch(e){}return}
   if(/^(g2:|prak-)/.test(k)){try{var c0=localStorage.getItem(k);if(c0==null||stepsN(v)>stepsN(c0)){localStorage.setItem(k,v);n++}}catch(e){}return}
+  /* шлях учня: зроблені кроки з двох пристроїв додаються */
+  if(k==="env-shl"){try{var q=budKey(k),u=JSON.parse(v)||{},w=JSON.parse(localStorage.getItem(q)||"null");if(w){w.d=w.d||{};w.sk=w.sk||{};Object.keys(u.d||{}).forEach(function(z){if(!w.d[z]){w.d[z]=+u.d[z]||1;n++}});Object.keys(u.sk||{}).forEach(function(z){w.sk[z]=1});if(!w.k)w.k=u.k;if(!w.at)w.at=u.at}else{w=u;n++}localStorage.setItem(q,JSON.stringify(w))}catch(e){}return}
   if(!PK(k)&&!PUPIL.test(k))return;k=budKey(k);var cur=localStorage.getItem(k);if(cur==null||(/^(env|mb-l)-/.test(k)&&doneN(v)>doneN(cur))){try{localStorage.setItem(k,v);n++}catch(e){}}});return{n:n,xp:xp}})};
 SKR.progCodeMake=function(){var b=new TextEncoder().encode(JSON.stringify(SKR.progMake(1))),s="";b.forEach(function(c){s+=String.fromCharCode(c)});return"IHP1."+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 SKR.progCode=function(code){code=String(code||"").replace(/\s+/g,"");if(!/^IHP1\.[A-Za-z0-9_-]+$/.test(code))return null;try{var s=atob(code.slice(5).replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,function(c){return c.charCodeAt(0)})))}catch(e){return null}};
@@ -315,7 +317,7 @@ SKR.autoWatch=function(fn,key){var last=Date.now(),dirty=0,busy=0;if(key)documen
 function freeze(){try{Storage.prototype.setItem=function(){}}catch(e){}}
 var KEEP=/(^|-)(theme|sound|mute|3d)$|^pult-|^off-saved$|^infohab-theme$|^ih-reset$/;
 SKR.resetting=0;
-function wipe(){SKR.resetting=1;var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PUPIL.test(k)&&!KEEP.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});var mb=JSON.parse(localStorage.getItem("mb-list")||"null");if(mb){mb.cur="";localStorage.setItem("mb-list",JSON.stringify(mb))}localStorage.setItem("ih-reset",String(Date.now()))}catch(e){}freeze();
+function wipe(){SKR.resetting=1;var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PUPIL.test(k)&&!KEEP.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.removeItem("shl-pic");localStorage.removeItem("mb-last");var mb=JSON.parse(localStorage.getItem("mb-list")||"null");if(mb){mb.cur="";localStorage.setItem("mb-list",JSON.stringify(mb))}localStorage.setItem("ih-reset",String(Date.now()))}catch(e){}freeze();
  try{bc()&&bc().postMessage({reset:Date.now()})}catch(e){}
  var gone=function(n){return new Promise(function(res){try{var r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=r.onblocked=function(){res()}}catch(e){res()}setTimeout(res,3000)})};
  return tx("readwrite",function(s){return s.clear()}).catch(function(){}).then(function(){return Promise.all(IDBS.map(gone))}).then(function(){return ks.length})}

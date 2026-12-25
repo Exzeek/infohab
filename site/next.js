@@ -52,6 +52,9 @@ function show(s){
   if(!sb){var a=document.querySelector('a[href*="entry.1997531456"]');sb=a&&a.closest("section,.card,.panel,div")}
   if(sb&&sb.parentNode)sb.parentNode.insertBefore(box,sb.nextSibling);
   else{var res=document.querySelector('#p-res,[data-panel="res"],#res');(res||document.querySelector("main")||document.body).appendChild(box)}
+  /* 🧭 урок зі шляху учня: замість трьох кнопок — що збудовано й одна кнопка «Далі» (site/shliakh.js) */
+  var go=function(){if(window.SHL&&box)SHL.lesson(box,s,quiz,function(e){box=e})};
+  if(window.SHL)go();else{var j=document.createElement("script");j.src="/site/shliakh.js";j.onload=go;document.head.appendChild(j)}
 }
 
 /* ---------- домашнє-повторення з Пульта: ?povtor=В3,В7,Л2 ---------- */

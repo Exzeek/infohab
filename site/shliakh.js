@@ -1,7 +1,7 @@
 /* 🧭 Шлях учня: один наступний крок для того, хто вчиться сам (урок → практика → гра → проєкт розділу).
    Дані: site/shliakh/<клас>.json (збирає tools/shliakh.py). Стан лише в цьому браузері:
    env-shl (власний пристрій) або mb-p-<учень> (спільний ПК, site/bud.js): {k:клас, at:код теми, d:{крок:час}, sk:{пропущене}, from (2–4 класи)}.
-   Події: site/xp.js (подія ih-xp після кожної здачі чи перемоги), site/next.js (фінал уроку), site/ostrovy.js (фінал острова).
+   Події: site/xp.js (SHL.on після кожної здачі чи перемоги), site/next.js (фінал уроку), site/ostrovy.js (фінал острова).
    Показує: картку на головній (SHL.home), картку «Далі» після фінішу (SHL.after), допомогу у вправі (SHL.help). */
 (function(){"use strict";if(window.SHL)return;
 var BASE=(location.pathname.match(/^\/Exzeek\/infohab\/[^/]+(?=\/)/)||[""])[0],D={},GOAL=3,HUB="/a/PQn3pcmqXVtVegiS7e1DX6/";
@@ -23,6 +23,8 @@ function save(c,o){put(wk(c),o);if(c)BUD.touch()}
 /* ---------- що вже зроблено ---------- */
 function part(l,c){var r=0,PR=c?null:g("ih-proof");(l.i||[]).forEach(function(id){var o=g(BUD.les(id,c));if(o&&o.done&&o.n)r=Math.max(r,Object.keys(o.done).length/o.n);(PR&&PR["/a/"+id+"/"]||[]).forEach(function(a){if(a&&a.g>=7)r=Math.max(r,.7+(a.g-7)*.06)})});return Math.min(1,r)}
 function from(d,c,o){return d.k<5?o.from||0:(g(BUD.city(d.k,c))||{}).from||0}
+/* як далеко класи могли дійти за календарем (вересень–травень): далі «почати» не можна, теми відкриваються по одній */
+function reach(n){var t=new Date(),y=t.getMonth()>7?t.getFullYear():t.getFullYear()-1,w=(t-new Date(y,8,1))/6048e5;return t.getMonth()>4&&t.getMonth()<8?n:Math.min(n,Math.max(1,Math.ceil(n*Math.min(1,w/36))))}
 function own(d,l,c){if(d.k<5){var s=(g("isl-r")||{}).s||{};return s[d.k+"-"+l.n]!=null}return part(l,c)>=.7}
 /* ключ події XP → ключ кроку: рівні однієї гри — один крок */
 function norm(k){var m=/^game:(\w+):/.exec(k);if(m)return"game:"+m[1]+":";if(/^kosmos:/.test(k))return"game:kosmos:";m=/^(fririder|hra|dvobii):/.exec(k);return m?m[1]+":":k}
@@ -32,7 +34,7 @@ function did(q,o,c){if(o.d[q[3]])return true;if(c)return false;if(/^env:/.test(q
 function proj(d,b,c){if(d.k<5)return!!(((g("isl-r")||{}).p||{})[(b.pr||[])[1]]||{}).g;var ok=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(BUD.mine(k,b.pid[0],c)){var o=g(k);if(o&&o.ok)ok=Math.max(ok,Object.values(o.ok).filter(Boolean).length)}}}catch(e){}return ok/b.pid[1]>=.7}
 function pr(d,b){return d.k<5?b.pr?["⭐","Практична розділу",b.pr[0],"pr:"+b.pr[1]]:null:["⭐","Проєкт розділу","/"+b.pc+"/","pr:"+b.pid[0]]}
 /* щойно пройдені уроки потрапляють у лічильник тижня */
-function sync(d,c,o){var ch=0;d.L.forEach(function(l){var k="les:"+l.c;if(o.d[k]||!own(d,l,c))return;var t=0;(l.i||[]).forEach(function(i){t=Math.max(t,(g(BUD.les(i,c))||{}).t||0)});o.d[k]=t||(d.k<5&&o.at===l.c?Date.now():1);ch=1});if(ch)put(wk(c),o)}
+function sync(d,c,o,dry){var ch=0;d.L.forEach(function(l){var k="les:"+l.c;if(o.d[k]||!own(d,l,c))return;var t=0;(l.i||[]).forEach(function(i){t=Math.max(t,(g(BUD.les(i,c))||{}).t||0)});o.d[k]=t||(d.k<5&&o.at===l.c?Date.now():1);ch=1});if(ch&&!dry&&(o.k===d.k||!o.k))put(wk(c),o)}
 function monday(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d}
 function week(o){var m=monday();return Object.keys(o.d).filter(function(k){return o.d[k]>=m}).length}
 
@@ -65,7 +67,7 @@ function dots(o){var n=week(o);return'<div class="shl-wk">'+[0,1,2].map(function
 function track(p){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"shliakh-"+p,title:"Шлях учня: "+p,event:true})}catch(e){}}
 
 /* картка після фінішу. y — що зроблено, l — тема, nw — чи вперше; opt.more — додаткові посилання */
-function after(d,c,y,l,nw,opt){css();opt=opt||{};var o=led(c),s=next(d,c,o),b=l&&d.b[l.b],e=el("section","shl");e.id="shlC";e.setAttribute("aria-label","Що далі");e.setAttribute("role","status");
+function after(d,c,y,l,nw,opt){css();opt=opt||{};var o=opt.o||led(c),s=next(d,c,o),b=l&&d.b[l.b],e=el("section","shl");e.id="shlC";e.setAttribute("aria-label","Що далі");e.setAttribute("role","status");
  var big=!nw?"🧭 Готово!":d.k<5?"✅ Крок зроблено!":y==="l"?"🏗️ Збудовано: "+(parts(d,l,c,o).join(", ")||b.n):y==="e"?"🧑‍🌾 У місті новий мешканець!":y==="g"?"🏮 У місті засвітився ліхтар!":"⭐ Споруда «"+b.n+"» золота!";
  e.innerHTML='<b class="t">'+esc(big)+"</b>"+(opt.text?"<p>"+esc(opt.text)+"</p>":nw&&d.k>4&&b?"<p>"+esc((y==="l"?"Споруда":"Біля споруди")+" «"+b.n+"» у твоєму місті.")+"</p>":"")+
   (s?'<a class="go" href="'+esc(H(s.h))+'">Далі: '+esc(name(d,s))+" →</a>":'<a class="go" href="'+esc(H(d.u))+'">🎉 Усі кроки пройдено! Подивитися →</a>')+dots(o)+'<div class="mr"></div>';
@@ -84,17 +86,16 @@ function hit(key){return bud().then(function(){var c=who(),o=led(c),nw=!o.d[key]
   var z=a.filter(function(x){return x[1].c===o.at})[0]||a.filter(function(x){return own(d,x[1],c)})[0]||a[0];
   if(own(d,z[1],c)&&o.at!==z[1].c&&nw){o.at=z[1].c;save(c,o)}
   if(self!==top)return null;var e=after(d,c,z[0],z[1],nw);if(nw||document.getElementById("kRes"))show(e);return e})}).catch(function(){return null})}
-addEventListener("ih-xp",function(ev){on(ev.detail)});
 function on(x){if(!x||!x.key)return;var k=norm(x.key);if(/^env:/.test(k)){if(envOk(k))hit(k);return}if(!/^(game:\w+:|fririder:|hra:|dvobii:)$/.test(k))return;if(k==="game:rybalka:"&&/:fish/.test(x.key)&&x.amt<12)return;hit(k)}
 
 /* ---------- фінал уроку (site/next.js): замінює вміст блока «Що далі?» ---------- */
-function lesson(box,s,quiz){var m=/\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),L=window.__LS&&window.__LS.L||window.L||{},k=+(L.grade||5);if(!m||k<5||k>9)return;
- bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(m[1])>=0})[0];if(!l||!box.isConnected)return;var c=who(k),o=led(c);if(!o.k)o.k=k;var ok=own(d,l,c);o.at=l.c;save(c,o);sync(d,c,o);if(!ok)return;
-  var low=s.g!=null?s.g<=9:s.e>2,e=after(d,c,"l",l,Date.now()-(o.d["les:"+l.c]||0)<6*36e5,{text:low?"Деякі питання були важкі. Повтори 3 вправи, якщо хочеш закріпити.":"",more:[{t:"🔁 Повторити: 3 вправи",f:quiz}]});
-  e.id="uNext";box.id="";box.replaceWith(e)}).catch(function(){})}
-function start(id,k){if(!(k>4&&k<10)||self!==top)return;bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(id)>=0})[0];if(!l)return;var c=who(k),o=led(c);if(!o.k)o.k=k;if(o.at!==l.c&&!own(d,l,c)){o.at=l.c}save(c,o)}).catch(function(){})}
+function lesson(box,s,quiz,cb){var m=/\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),L=window.__LS&&window.__LS.L||window.L||{},k=+(L.grade||5);if(!m||k<5||k>9)return;
+ bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(m[1])>=0})[0];if(!l||!box.isConnected)return;var c=who(k),o=led(c),ok=own(d,l,c);if(!ok)return;if(!o.k)o.k=k;var my=o.k===k;o.at=l.c;if(my)save(c,o);sync(d,c,o);
+  var low=s.g!=null?s.g<=9:s.e>2,e=after(d,c,"l",l,Date.now()-(o.d["les:"+l.c]||0)<6*36e5,{o:o,text:low?"Деякі питання були важкі. Повтори 3 вправи, якщо хочеш закріпити.":"",more:[{t:"🔁 Повторити: 3 вправи",f:quiz}]});
+  e.id="uNext";box.replaceWith(e);if(cb)cb(e)}).catch(function(){})}
+function start(id,k){if(!(k>4&&k<10)||self!==top)return;bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(id)>=0})[0];if(!l)return;var c=who(k),o=led(c);if(o.k!==k||o.at===l.c||own(d,l,c))return;o.at=l.c;save(c,o)}).catch(function(){})}
 /* острів 2–4 класів: наступний крок для кнопки фіналу (site/ostrovy.js) */
-function island(k,n){return bud().then(function(){return load(k)}).then(function(d){var c=who(k),o=led(c);if(!o.k)o.k=k;o.at=d.L[n-1].c;save(c,o);sync(d,c,o);var s=next(d,c,o);return s&&{y:s.y,t:name(d,s),u:s.h}})}
+function island(k,n){return bud().then(function(){return load(k)}).then(function(d){var c=who(k),o=led(c),my=o.k===k;o.at=d.L[n-1].c;if(my)save(c,o);sync(d,c,o,!my);var s=next(d,c,o);return s&&{y:s.y,t:name(d,s),u:s.h}})}
 
 /* ---------- 🆘 допомога без учителя: після другої помилки — розбір ---------- */
 function help(){var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L,box=document.getElementById("exList");if(!S||!L||!S.ex||!box)return;var C=box.querySelectorAll(":scope > .card");
@@ -137,19 +138,19 @@ function draw(box,d,c,o){sync(d,c,o);var s=next(d,c,o),n=d.L.filter(function(l){
 var BAD=/(хуй|хує|пизд|їба|єба|еба|ебл|бля|сука|гандон|мудак|fuck|shit|bitch|dick)/i;
 /* одне вікно: клас, тема, з якої почати, інший учень */
 function dlg(box,nw){var c=who(),o=led(c),L=BUD.list(),x=el("dialog","shd");x.setAttribute("aria-labelledby","shdH");
- function body(d){x.innerHTML='<h2 id="shdH">'+(nw?"👋 Давай знайомитись":"⚙️ Мій шлях")+"</h2>"+
-  (!nw?'<h3>Мій клас</h3>'+klas(o.k)+(d?'<h3>Клас уже далі? Почни зі своєї теми</h3><select aria-label="Тема, з якої почати"><option value="">З першої теми</option>'+d.b.map(function(b,i){return'<optgroup label="'+esc((i+1)+". "+b.s)+'">'+b.les.map(function(l){return'<option value="'+l.x+'"'+(l.x&&l.x===from(d,c,o)?" selected":"")+">"+(d.k<5?l.n:l.c)+". "+esc(l.t)+"</option>"}).join("")+"</optgroup>"}).join("")+"</select>":""):"")+
+ function body(d){var rm=d?reach(d.L.length):0;x.innerHTML='<h2 id="shdH">'+(nw?"👋 Давай знайомитись":"⚙️ Мій шлях")+"</h2>"+
+  (!nw?'<h3>Мій клас</h3>'+klas(o.k)+(d?'<h3>Клас уже далі? Почни зі своєї теми</h3><select aria-label="Тема, з якої почати"><option value="">З першої теми</option>'+d.b.map(function(b,i){return'<optgroup label="'+esc((i+1)+". "+b.s)+'">'+b.les.map(function(l){var no=l.x>=rm;return'<option value="'+l.x+'"'+(l.x&&l.x===from(d,c,o)?" selected":"")+(no?" disabled":"")+">"+(no?"🔒 ":"")+(d.k<5?l.n:l.c)+". "+esc(l.t)+"</option>"}).join("")+"</optgroup>"}).join("")+'</select><p class="shq">🔒 відкриється, коли пройдеш попередні теми.</p>':""):"")+
   "<h3>"+(nw?"Як тебе звати?":"За цим комп'ютером учиться хтось інший?")+'</h3><div class="shn">'+(!nw?L.slice(0,12).map(function(y){return'<button type="button" data-w="'+y.i+'"'+(c&&c.i===y.i?' aria-pressed="true"':"")+">"+esc(y.n)+" <small>"+y.k+" кл.</small></button>"}).join("")+(L.length&&(g("env-shl")||{}).k?'<button type="button" data-solo'+(c?"":' aria-pressed="true"')+">Без імені</button>":""):"")+
   '</div><div class="shm"><input maxlength="24" autocomplete="off" placeholder="Ім\'я й перша літера прізвища" aria-label="Ім\'я й перша літера прізвища"><select aria-label="Клас нового учня" class="shc">'+[2,3,4,5,6,7,8,9].map(function(k){return'<option value="'+k+'"'+(k===(o.k||5)?" selected":"")+">"+k+' клас</option>'}).join("")+'</select><button type="button" data-add>Почати</button></div><p class="shq" role="status">Ім\'я лишається тільки в цьому браузері.</p><button type="button" class="shx">Закрити</button>';
   var bye=function(){x.close();x.remove()};x.querySelector(".shx").onclick=bye;x.addEventListener("cancel",function(){setTimeout(function(){x.remove()},0)});x.onclick=function(e){if(e.target===x)bye()};bindK(x,box,bye);
   var s=x.querySelector("select:not(.shc)");if(s)s.onchange=function(){var n=+s.value||0;if(d.k<5)o.from=n;else{var q=BUD.city(d.k,c),m=g(q)||{done:{},seen:[]};m.from=n;put(q,m)}o.at="";save(c,o);bye();home(box)};
   x.querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){var y=L.filter(function(q){return q.i===b.dataset.w})[0];BUD.pick(y.n,y.k,1);bye();home(box)}});var z=x.querySelector("[data-solo]");if(z)z.onclick=function(){BUD.setSolo();bye();home(box)};
-  var inp=x.querySelector("input"),add=function(){var n=inp.value.replace(/\s+/g," ").trim(),m=x.querySelector(".shq");if(BUD.norm(n).length<2){m.textContent="Впиши ім'я й першу літеру прізвища.";inp.focus();return}if(BAD.test(n.replace(/[\s._-]/g,""))){m.textContent="Таке ім'я не підходить. Впиши своє.";return}var k=+x.querySelector(".shc").value,y=BUD.pick(n,k,1),w=led(y);w.k=k;save(y,w);if(k>4)put("mb-last",k);bye();home(box)};x.querySelector("[data-add]").onclick=add;inp.onkeydown=function(e){if(e.key==="Enter")add()}}
+  var inp=x.querySelector("input"),add=function(){var n=inp.value.replace(/\s+/g," ").trim(),m=x.querySelector("[role=status]");if(BUD.norm(n).length<2){m.textContent="Впиши ім'я й першу літеру прізвища.";inp.focus();return}if(BAD.test(n.replace(/[\s._-]/g,""))){m.textContent="Таке ім'я не підходить. Впиши своє.";return}var k=+x.querySelector(".shc").value,y=BUD.pick(n,k,1),w=led(y);w.k=k;save(y,w);if(k>4)put("mb-last",k);bye();home(box)};x.querySelector("[data-add]").onclick=add;inp.onkeydown=function(e){if(e.key==="Enter")add()}}
  body(o.k?D[o.k]:null);document.body.appendChild(x);x.showModal()}
 /* місто зберігає свій знімок для головної (один на пристрій) */
 function pic(k,cv){try{var c=document.createElement("canvas"),w=480,h=300;c.width=w;c.height=h;var r=Math.max(w/cv.width,h/cv.height),W=cv.width*r,Q=cv.height*r;c.getContext("2d").drawImage(cv,(w-W)/2,(h-Q)/2,W,Q);var s=c.toDataURL("image/webp",.72);if(s.indexOf("data:image/webp"))s=c.toDataURL("image/jpeg",.72);var i=who(k);put("shl-pic",{k:k,w:i?i.i:"",p:s})}catch(e){}}
 
-window.SHL={load:function(k){return bud().then(function(){return load(k)})},who:who,led:led,next:function(d,c){return next(d,c)},name:name,gives:function(d,s,c){return gives(d,s,c,led(c))},did:function(d,q,c){return did(q,led(c),c)},proj:proj,hit:hit,on:on,lesson:lesson,start:start,island:island,home:home,pic:pic,help:help,href:H,sync:function(d,c){sync(d,c,led(c))}};
+window.SHL={reach:reach,load:function(k){return bud().then(function(){return load(k)})},who:who,led:led,next:function(d,c){return next(d,c)},name:name,gives:function(d,s,c){return gives(d,s,c,led(c))},did:function(d,q,c){return did(q,led(c),c)},proj:proj,hit:hit,on:on,lesson:lesson,start:start,island:island,home:home,pic:pic,help:help,href:H,sync:function(d,c){sync(d,c,led(c))}};
 if(location.pathname.indexOf(HUB)>=0)solo();else if(/\/a\/[A-Za-z0-9]{20,}\//.test(location.pathname)&&!document.getElementById("exList"))visit();
 if(document.getElementById("exList"))setInterval(help,1500);
 (window.__shlQ||[]).splice(0).forEach(on);window.__shlQ=null;

@@ -234,7 +234,7 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
   if(!c&&BUD.asked()&&!BUD.solo()){var o=BUD.g(K);if(o&&T0-(o.t||0)>36e5){localStorage.removeItem(K);was0=null}}}
  function rec(){try{var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L;if(!S||!L||!S.ex||!window.BUD)return;var g=L.grade||5;key(g);var o=JSON.parse(localStorage.getItem(K)||"null")||{done:{}},b=Object.keys(o.done).length,I=S.m&&S.m.items||[],n=L.ex.length+I.length;
   L.ex.forEach(function(x,i){var s=S.ex[i];if(s&&s.done&&!s.skip)o.done["v"+(i+1)]=1});I.forEach(function(x,i){if(x&&x.done)o.done["m"+(i+1)]=1});
-  var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));if(who)BUD.touch();
+  var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));if(who)BUD.touch();if(window.SHL)SHL.start(P,g);
   if(!told&&b/o.n<.7&&c/o.n>=.7&&g>4&&g<10){told=1;toast(g)}
  }catch(e){}}
  function toast(g){var c=who?BUD.last():null,d=document.createElement("div"),a=document.createElement("a");d.setAttribute("role","status");d.id="mbT";
@@ -244,5 +244,9 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
    /* повертаємо чужому місту те, що було, а зроблене переходить тому, хто назветься */
    b.onclick=function(){var v=localStorage.getItem(K);was0===null?localStorage.removeItem(K):localStorage.setItem(K,was0);var o=JSON.parse(v),p=was0?JSON.parse(was0).done:{};Object.keys(p).forEach(function(k){var S=window.__LS.S,i=+k.slice(1)-1,x=k[0]==="v"?S.ex[i]:(S.m&&S.m.items||[])[i];if(!(x&&x.done&&!x.skip))delete o.done[k]});localStorage.setItem("env-les-"+P,JSON.stringify(o));BUD.out();location.href=a.href};d.append(b)}
   document.body.append(d);setTimeout(function(){d.remove()},c?15000:9000)}
- function go(){setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)}
+ function shl(){if(window.SHL||document.getElementById("shlJs"))return;var s=document.createElement("script");s.id="shlJs";s.src="/site/shliakh.js";document.head.append(s)}
+ function go(){shl();setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)}
  if(window.BUD)go();else{var s=document.createElement("script");s.src="/site/bud.js";s.onload=go;document.head.append(s)}})();
+/* 🧭 шлях учня поза уроками: швидкі ігри розділу (режим на одного, ?solo=1) і сторінки без здачі. Рушій — site/shliakh.js */
+(function(){var p=location.pathname;if(!/\/a\/[A-Za-z0-9]{20,}\//.test(p)||document.getElementById("exList")||self!==top)return;var hub=p.indexOf("/a/PQn3pcmqXVtVegiS7e1DX6/s")>=0;try{if(!hub&&!localStorage.getItem("env-shl")&&!localStorage.getItem("mb-list"))return}catch(e){return}
+ if(window.SHL||document.getElementById("shlJs"))return;var s=document.createElement("script");s.id="shlJs";s.src="/site/shliakh.js";document.head.append(s)})();

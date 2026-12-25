@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """🛠️ Жива майстерня «Концерт Біта» як учень: python3 tools/maisternia_test.py [адреса] [екран: nout|plan|tel|dark] [тека знімків]
 Проходить усі 5 вправ із помилками, фінал, оцінку, поступ міста й рядок для вчителя."""
-import sys
+import os, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765"
 SC = sys.argv[2] if len(sys.argv) > 2 else "nout"
@@ -12,7 +12,7 @@ def ok(c, t):
     print("  ✅" if c else "  ❌", t, flush=True)
     if not c: bad.append(t)
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"], "args": ["--no-sandbox", "--headless=shell"]} if os.environ.get("CHROMIUM") else {}))
     def page():
         c = b.new_context(viewport={"width": W, "height": H}, has_touch=TOUCH, is_mobile=SC == "tel", service_workers="block", locale="uk-UA", color_scheme="dark" if SC == "dark" else "light")
         c.route("**/*goatcounter*", lambda r: r.abort()); c.set_default_timeout(15000); g = c.new_page()

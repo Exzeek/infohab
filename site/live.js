@@ -184,3 +184,5 @@ if(me()){
 
 /* 💻 м'яка підказка «на комп'ютері ще зручніше» на телефоні (сторінки перелічено в pc-tip.js) */
 (function(){try{if(window.__pcTipL)return;window.__pcTipL=1;var s=document.createElement("script");s.src="/site/pc-tip.js";s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* 💬 відгук учня на паузі (site/vidhuk.js) */
+(function(){if(window.__vh||document.getElementById("vhJs"))return;var s=document.createElement("script"),b=(location.pathname.match(/^\/Exzeek\/infohab\/[^/]+(?=\/)/)||[""])[0];s.id="vhJs";s.src=b+"/site/vidhuk.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();

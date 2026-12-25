@@ -15,7 +15,8 @@ import alarm_issue
 
 KEY = "AIzaSyCorRSiv8wEi9JKJ-Yh36Mg3enDv-DuKK8"
 DB = "https://urokinfo-fb77b-default-rtdb.europe-west1.firebasedatabase.app/"
-KINDS = {"js": "Помилка JavaScript", "promise": "Помилка JavaScript (async)", "res": "Файл не завантажився", "empty": "Порожня сторінка"}
+KINDS = {"js": "Помилка JavaScript", "promise": "Помилка JavaScript (async)", "res": "Файл не завантажився", "empty": "Порожня сторінка",
+         "uchen": "Учень натиснув «Щось зламалось»"}
 
 
 def http(url, method="GET", body=None):

@@ -17,7 +17,7 @@ const mk=()=>{ if(document.getElementById('vCap')||!document.body) return;
  const sm=HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal=function(){sm.call(this);up()};
  window.__cap=t=>{sessionStorage.vCap=t;c.textContent=t;up()} };
  if(document.body) mk(); else document.addEventListener('DOMContentLoaded',mk); })()"""
-SEG = []; T0 = [0]; XY = [640, 360]
+NS = [0]; SEG = []; T0 = [0]; XY = [640, 360]
 def seg(v):  # швидкість від цієї миті: 0 — вирізати
     SEG.append((time.time() - T0[0], v))
 with sync_playwright() as p:
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     def w(s): g.wait_for_timeout(int(s * 1000))
     def cap(t, s=0): g.evaluate("t=>__cap(t)", t); print(f"{time.time()-T0[0]:.1f}", t, flush=True); w(s)
     def mv(x, y, n=22):
-        a, b = XY
+        a, b = XY; n = NS[0] or n
         for i in range(1, n + 1):
             k = i / n; k = k * k * (3 - 2 * k); g.mouse.move(a + (x - a) * k, b + (y - b) * k); g.wait_for_timeout(11)
         XY[:] = [x, y]
@@ -106,12 +106,12 @@ with sync_playwright() as p:
         # місто
         seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1); cap("Три кроки зроблено: ціль тижня виконано", .3); to("#way .shl-wk"); w(2.4)
         tap("#way .pic, #way a[href*='misto']", 0); seg(0); ready("window.CITYV!==undefined", 90000); ready("!!localStorage['shl-pic']", 120000); g.evaluate(CL); w(2)
-        cap("Його місто росте з уроку, практики й гри", 1); seg(5); f = g.locator("canvas").first.bounding_box(); x, y = f["x"] + f["width"] * .5, f["y"] + f["height"] * .45; mv(x, y)
-        g.mouse.down()
-        for i in range(60): g.mouse.move(x + 3.2 * i, y); w(.28)
-        g.mouse.up(); w(2); seg(1); XY[:] = [x + 190, y]; cap("Дальші теми під замком: відкриваються по черзі", .3)
+print(f"{time.time()-T0[0]:.1f} місто готове", flush=True)
+        NS[0] = 3; g.evaluate("t=>__cap(t)", "Його місто росте з уроку, практики й гри"); w(1); seg(3); w(9)
+        for _ in range(3): tap("#br", 5)
+        w(4); g.evaluate("t=>__cap(t)", "Дальші теми під замком: відкриваються по черзі"); w(1.5)
         if g.locator("#bd .lk").count(): to(g.locator("#bd .lk"))
-        w(3); seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1)
+        w(8); print(f"{time.time()-T0[0]:.1f} місто знято", flush=True); NS[0] = 0; seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1)
         cap("Наступного разу сайт пам'ятає місце: його місто і урок 602", 1); to("#way .shgo"); w(3); cap("urokinfo.com.ua · Вчуся сам", 2.6)
     except Exception as e:
         print("ЗУПИНКА", str(e)[:900]); 

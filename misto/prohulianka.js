@@ -4,7 +4,7 @@
    Кімнати: gal — галерея робіт учня з рюкзака, trof — зала легендарних речей. Двері — kit.inside у файлі класу. */
 import{T,V,RM,M,add,B,C,S,G,GOLD,glow,K,O}from"./prym.js";
 import{canvas,tex,probe,bake,contact,ground,edges}from"./krasa.js";
-const EYE=1.42,RAD=.3,CELL=.15,HALF=18.3,NC=Math.ceil(HALF*2/CELL);
+const EYE=1.42,RAD=.26,CELL=.15,HALF=18.3,NC=Math.ceil(HALF*2/CELL);
 const label=(t,o={})=>{const s=o.s||44,F=`800 ${s}px Nunito,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`,q=document.createElement("canvas").getContext("2d");q.font=F;const w=Math.ceil(q.measureText(t).width)+s*1.3,h=Math.ceil(s*1.8);return canvas(w,h,k=>{k.fillStyle=o.bg||"#101726f0";k.beginPath();k.roundRect(3,3,w-6,h-6,s*.6);k.fill();k.lineWidth=5;k.strokeStyle=o.bd||"#ffd43b";k.stroke();k.font=F;k.textAlign="center";k.textBaseline="middle";k.fillStyle=o.c||"#fff";k.fillText(t,w/2,h*.54)})};
 const sprite=(t,h,o)=>{const c=label(t,o),s=new T.Sprite(new T.SpriteMaterial({map:tex(c),transparent:true,toneMapped:false,fog:false}));s.scale.set(h*c.width/c.height,h,1);return s};
 /* мапа міста згори: куди можна стати (висота підлоги) і де стіна. Рахуємо з самих споруд, які зараз стоять */

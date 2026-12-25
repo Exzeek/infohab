@@ -328,9 +328,13 @@ function insertAt(target,x){ target.list.splice(target.idx,0,x); cursor = x.b? {
 function removeNode(x,list){ const i=list.indexOf(x); if(i>=0) list.splice(i,1); if(cursor&&cursor.list===list&&cursor.idx>i) cursor.idx--; }
 
 // перетягування й дотики
+// Пальцем: рух угору-вниз прокручує палітру чи програму (touch-action:pan-y у .blk), рух убік або утримання бере блок.
+const HOLD_MS=300;
 let dr=null;
+function startDrag(x,y){ dr.moved=true; const r=dr.el.getBoundingClientRect(); const g=dr.el.cloneNode(true); g.classList.add("ghost"); g.style.width=Math.min(260,dr.el.offsetWidth)+"px"; document.body.appendChild(g); dr.g=g; dr.ox=dr.x-r.left; dr.oy=dr.y-r.top; g.style.left=(x-dr.ox)+"px"; g.style.top=(y-dr.oy)+"px"; if(dr.src==="scr") dr.el.style.opacity=.35; }
+function endDrag(){ const d=dr; dr=null; clearTimeout(d.hold); if(d.g) d.g.remove(); slots.forEach(s=>s.el.classList.remove("hov")); d.el.style.opacity=""; return d; }
 document.addEventListener("pointerdown",e=>{
- if(running) return;
+ if(running||dr) return;
  const num=e.target.closest(".num[data-id]"); if(num){ openNum(num); e.preventDefault(); return; }
  if(e.target.closest("select,.x")) return;
  const slot=e.target.closest("#scr .slot"); if(slot&&mode!=="predict"){ const s=slots[+slot.dataset.si]; cursor={list:s.list,idx:s.idx}; markCursor(); return; }
@@ -339,9 +343,13 @@ document.addEventListener("pointerdown",e=>{
  const pb=e.target.closest("#pal .blk"); const sb=e.target.closest("#scr .blk");
  if(pb) dr={src:"pal",t:pb.dataset.pal,el:pb,x:e.clientX,y:e.clientY,moved:false};
  else if(sb&&mode!=="predict") dr={src:"scr",node:sb._node,list:sb._list,el:sb,x:e.clientX,y:e.clientY,moved:false};
+ if(dr){ dr.id=e.pointerId; dr.t0=e.timeStamp; dr.touch=e.pointerType==="touch"; if(dr.touch) dr.hold=setTimeout(()=>{ if(dr&&!dr.moved) startDrag(dr.x,dr.y); },HOLD_MS); }
 });
-document.addEventListener("pointermove",e=>{ if(!dr) return; const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
- if(!dr.moved&&Math.hypot(dx,dy)>7){ dr.moved=true; const g=dr.el.cloneNode(true); g.classList.add("ghost"); g.style.width=Math.min(260,dr.el.offsetWidth)+"px"; document.body.appendChild(g); dr.g=g; const r=dr.el.getBoundingClientRect(); dr.ox=e.clientX-r.left; dr.oy=e.clientY-r.top; if(dr.src==="scr") dr.el.style.opacity=.35; }
+document.addEventListener("pointermove",e=>{ if(!dr||e.pointerId!==dr.id) return; const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+ // на слабкому телефоні таймер утримання може випередити рух, що вже стався: звіряємо за часом самих дотиків
+ if(dr.touch&&dr.moved&&!dr.far){ const ev=e.getCoalescedEvents?e.getCoalescedEvents():[], q=(ev.length?ev:[e]).find(c=>Math.hypot(c.clientX-dr.x,c.clientY-dr.y)>7);
+  if(q){ dr.far=true; if(q.timeStamp-dr.t0<HOLD_MS&&Math.abs(q.clientY-dr.y)>=Math.abs(q.clientX-dr.x)){ endDrag(); return; } } }
+ if(!dr.moved&&Math.hypot(dx,dy)>7){ if(dr.touch&&Math.abs(dy)>=Math.abs(dx)){ endDrag(); return; } clearTimeout(dr.hold); startDrag(e.clientX,e.clientY); }
  if(!dr.moved) return; e.preventDefault();
  dr.g.style.left=(e.clientX-dr.ox)+"px"; dr.g.style.top=(e.clientY-dr.oy)+"px";
  const sr=$("#scr").getBoundingClientRect(); let best=null,bd=1e9;
@@ -351,8 +359,12 @@ document.addEventListener("pointermove",e=>{ if(!dr) return; const dx=e.clientX-
  // автопрокрутка
  if(e.clientY>sr.bottom-30) $("#scr").scrollTop+=8; else if(e.clientY<sr.top+30) $("#scr").scrollTop-=8;
 },{passive:false});
-document.addEventListener("pointerup",e=>{ if(!dr) return; const d=dr; dr=null;
- if(d.g) d.g.remove(); slots.forEach(s=>s.el.classList.remove("hov")); d.el.style.opacity="";
+// браузер забрав жест на прокрутку — блок лишається на місці
+document.addEventListener("pointercancel",e=>{ if(dr&&e.pointerId===dr.id) endDrag(); });
+// узятий блок веде палець, а не прокрутка
+document.addEventListener("touchmove",e=>{ if(dr&&dr.moved&&e.cancelable) e.preventDefault(); },{passive:false});
+document.addEventListener("contextmenu",e=>{ if(dr&&dr.touch) e.preventDefault(); });
+document.addEventListener("pointerup",e=>{ if(!dr||e.pointerId!==dr.id) return; const d=endDrag();
  if(!d.moved){ if(d.src==="pal"){ insertAt(cursor,mk(d.t)); } return; }
  if(d.src==="pal"){ if(d.hov) insertAt({list:d.hov.list,idx:d.hov.idx},mk(d.t)); return; }
  // переміщення наявного блока

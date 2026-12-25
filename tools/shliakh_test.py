@@ -14,12 +14,13 @@ def ok(c, t):
     if not c: bad.append(t)
 SLOW = "{const r=window.requestAnimationFrame;window.requestAnimationFrame=c=>setTimeout(()=>r(c),120)}"
 FIN = """()=>{const S=__LS.S,n=__LS.L.ex.length;for(let i=0;i<n;i++)S.ex[i]={tries:i>7?1:0,done:true,pts:i>7?.5:1};((S.m||{}).items||[]).forEach(x=>{x.done=true;x.pts=1});S.t0=Date.now()-9e5;S.lastTick=Date.now()}"""
+KSET = "(()=>{let K;Object.defineProperty(window,'KIT',{configurable:true,get:()=>K,set(v){K=v;if(v&&v.init){const f=v.init;v.init=function(o){window.__SETS=o.sets;return f.apply(this,arguments)}}}})})()"
 CLOSE = "()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())"
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     def ctx():
         c = b.new_context(viewport={"width": W, "height": HH}, has_touch=TOUCH, is_mobile=SC == "tel", service_workers="block", locale="uk-UA", timezone_id="Europe/Kyiv")
-        c.route("**/*goatcounter*", lambda r: r.abort()); c.set_default_timeout(20000); g = c.new_page()
+        c.route("**/*goatcounter*", lambda r: r.abort()); c.add_init_script(KSET); c.set_default_timeout(20000); g = c.new_page()
         g.on("pageerror", lambda e: ok(False, "помилка на " + g.url[-60:] + ": " + str(e)[:140])); g.on("dialog", lambda d: d.accept()); return c, g
     n = [0]
     def shot(g, name, sel=None):
@@ -36,7 +37,7 @@ with sync_playwright() as p:
         g.evaluate("()=>{document.getElementById('finish').click()}"); g.wait_for_selector("#uNext.shl", timeout=20000, state="attached"); g.evaluate(CLOSE); g.evaluate("()=>__LS.showTab&&__LS.showTab('res')"); g.wait_for_timeout(500); ok(g.locator("#uNext").is_visible(), "картку «Далі» видно в результатах")
     def env(g, hr):
         g.goto(BASE + hr, wait_until="load"); g.wait_for_function("window.KIT&&KIT.set&&window.XP", timeout=40000); g.evaluate(CLOSE); g.wait_for_timeout(700); g.evaluate(CLOSE)
-        g.evaluate("()=>{KIT.touch();SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true);KIT.refresh();[...document.querySelectorAll('#kSubmit')].forEach(b=>b.click())}")
+        g.evaluate("()=>{KIT.touch();__SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true);KIT.refresh();[...document.querySelectorAll('#kSubmit')].forEach(b=>b.click())}")
         g.wait_for_selector("#shlC", timeout=15000); g.wait_for_timeout(3600); g.evaluate(CLOSE)
     def nxt(g, sel): a = g.locator(sel + " .go, " + sel + " .shgo").first; return a.get_attribute("href"), a.inner_text().replace("\n", " ")
     def path(k): return "/" + k.split("//")[-1].split("/", 1)[1] if "//" in k else k
@@ -50,8 +51,8 @@ with sync_playwright() as p:
         lesson(g, u); shot(g, "urok-final", "#uNext"); u, t = nxt(g, "#uNext"); ok(u == L[0]["e"][2], "після уроку — практика: " + t); ok("Збудовано" in g.inner_text("#uNext"), "після уроку сказано, що збудовано")
         ok(g.locator("#uNext .go").count() == 1, "одна головна кнопка")
         env(g, u); shot(g, "praktyka-final", "#shlC"); u, t = nxt(g, "#shlC"); ok(u == L[0]["g"][2], "після практики — гра: " + t); ok("мешканець" in g.inner_text("#shlC"), "після практики новий мешканець")
-        g.goto(BASE + u, wait_until="load"); g.wait_for_function("window.SHL"); g.wait_for_timeout(500); shot(g, "hra-start"); g.click("#go"); g.wait_for_timeout(1200); shot(g, "hra-ide")
-        ok(g.evaluate("S.n") == 1, "швидка гра на одного"); g.evaluate("finish('')"); g.wait_for_selector("#shlC"); g.wait_for_timeout(600); shot(g, "hra-final", "#shlC"); u, t = nxt(g, "#shlC"); ok(u == L[1]["u"], "після гри — наступний урок: " + t)
+        g.goto(BASE + u, wait_until="load"); g.wait_for_function("window.SHL"); g.wait_for_timeout(500); g.wait_for_timeout(900); shot(g, "hra-ide"); ok(g.locator("#startRun").is_visible() and g.inner_text("#startRun") == "▶ Старт", "гра відкривається одразу, без вибору команд")
+        ok(g.evaluate("S.n") == 1, "швидка гра на одного"); g.evaluate("T[0].score=85;finish('')"); g.wait_for_selector("#shlC"); g.wait_for_timeout(600); shot(g, "hra-final", "#shlC"); ok("85" in g.inner_text(".win"), "бали гри видно"); u, t = nxt(g, "#shlC"); ok(u == L[1]["u"], "після гри — наступний урок: " + t)
         home(g); shot(g, "holovna-tsil", ".codebox"); ok("виконано" in g.inner_text("#way .shl-wk"), "ціль тижня після трьох кроків: " + g.inner_text("#way .shl-wk"))
         # місто: мешканець, ліхтар, замки, знімок на головній
         g.goto(BASE + "/misto/", wait_until="load"); g.wait_for_function("window.CITYV!==undefined", timeout=60000); g.wait_for_function("!!localStorage['shl-pic']", timeout=90000); g.wait_for_timeout(1500); shot(g, "misto-6")

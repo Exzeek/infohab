@@ -14,7 +14,7 @@ def ok(c, t):
     if not c: bad.append(t)
 SLOW = "{const r=window.requestAnimationFrame;window.requestAnimationFrame=c=>setTimeout(()=>r(c),120)}"
 FIN = """()=>{const S=__LS.S,n=__LS.L.ex.length;for(let i=0;i<n;i++)S.ex[i]={tries:i>7?1:0,done:true,pts:i>7?.5:1};((S.m||{}).items||[]).forEach(x=>{x.done=true;x.pts=1});S.t0=Date.now()-9e5;S.lastTick=Date.now()}"""
-KSET = "(()=>{let K;Object.defineProperty(window,'KIT',{configurable:true,get:()=>K,set(v){K=v;if(v&&v.init){const f=v.init;v.init=function(o){window.__SETS=o.sets;return f.apply(this,arguments)}}}})})()"
+KSET = "(()=>{let K;Object.defineProperty(window,'KIT',{configurable:true,get:()=>K,set(v){K=v;if(v&&v.start){const f=v.start;v.start=function(o){window.__SETS=o.sets;return f.apply(this,arguments)}}}})})()"
 CLOSE = "()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())"
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])

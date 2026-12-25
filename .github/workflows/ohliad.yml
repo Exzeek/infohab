@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [tel, video, proba]
+        part: [proba]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

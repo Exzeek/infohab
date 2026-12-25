@@ -77,7 +77,7 @@ with sync_playwright() as p:
             g.keyboard.press("ArrowRight"); w(.9)
         w(.4); print("завдання:", g.evaluate("SETS[KIT.set].tasks.map(t=>!!t.ok())")); seg(1); cap("Здав роботу: у місті новий мешканець", .2); tap("#kSubmit", 0); g.wait_for_selector("#shlC"); w(.6); g.evaluate(CL); w(.4); to("#shlC"); w(2.8); cap("«Далі» веде до гри з цієї ж теми", .6); tap("#shlC .go", 0)
         # гра
-        seg(0); ready("window.SHL&&typeof nextQ==='function'"); g.evaluate("nextQ=(f=>()=>window.__q=f())(nextQ)"); w(1); seg(1); cap("Гра на повторення, грає сам", 1.2); tap("#go", .8); tap("#startRun", .1)
+        seg(0); ready("window.SHL&&typeof nextQ==='function'"); w(1); g.evaluate("nextQ=(f=>()=>window.__q=f())(nextQ)"); seg(1); cap("Гра на повторення, грає сам", 1.2); w(.8); tap("#startRun", .1)
         gate = 0; t1 = time.time()
         while time.time() - t1 < 200 and not g.locator("#shlC").count():
             q = g.evaluate("()=>window.__q&&{q:__q.q,a:__q.o[0]}")

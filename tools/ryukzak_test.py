@@ -407,6 +407,10 @@ REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getIm
 
 # кут, на який повернуто намальованого героя (радіани), і чи він об'ємний
 YAW = """()=>{const r=window.__MS.rig(0);return r?r.yaw:null}"""
+def yaw_mid(pg):
+    """напрямок героя без погойдування: стоячи, він плавно хитається на ±0.16 рад, тож беремо середину розмаху за 5 с"""
+    a = pg.evaluate("async f=>{const g=eval(f),o=[],t=performance.now();while(performance.now()-t<5000){await new Promise(r=>setTimeout(r,50));o.push(g())}return o}", YAW)
+    return (min(a) + max(a)) / 2
 def turned(a, b): return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
 
 def slide(pg, sel, v):
@@ -416,11 +420,12 @@ def slide(pg, sel, v):
 @scenario("МультСтудія: намальований герой повертається на будь-який кут і крутиться в програмі")
 def _(t):
     pg = ms_open(t); ms_hero(pg)
-    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})"); a0 = pg.evaluate(YAW)
+    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})"); a0 = yaw_mid(pg)
     t.check(pg.evaluate("()=>window.__MS.rig(0).vol"), "намальований герой не став об'ємним")
     t.shot(pg, "mult-kompiuter")
     slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW); t.shot(pg, "mult-povorot-65")
-    a1 = pg.evaluate(YAW); t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
+    a1 = yaw_mid(pg)
+    t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
     slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
     w9 = pg.evaluate(REDW); t.check(w9 > w0 * .4, f"збоку герой плаский, як картка: ширина {w0} → {w9}")
     slide(pg, "#rotS", 0); w2 = pg.evaluate(REDW)
@@ -1078,8 +1083,9 @@ def fm_open(t, k=6):
     return pg
 
 def fm_day(pg):
-    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=15000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
-    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=15000)
+    # крок кадру у фермі не більший за 0,05 с, тож без відеокарти (менше 20 кадрів/с) ігровий день триває довше
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=45000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=45000)
 
 @scenario("Цифрова ферма: на старті «Місії» чи «Вільно», у паростків є листя, місія як раніше")
 def _(t):
@@ -1166,6 +1172,26 @@ def _(t):
     t.check(abs(pg.evaluate("()=>__kos.rocketY")) < .01, "ракета не повернулась на місце")
     pg.click("#go"); pg.evaluate("()=>__kos.fast()"); pg.wait_for_selector('#ov:not([hidden]) .sc3', timeout=40000)
     t.check("рекорд" in pg.locator("#ov .sc3").inner_text(), "другий раз не показано рекорд")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Космодиспетчер: за всі 10 рівнів класу в рюкзак іде трофей «Золотий марсохід», за 9 — ні")
+def _(t):
+    pg = t.page("/kosmos/?k=5")
+    pg.evaluate("()=>localStorage.setItem('kos-save',JSON.stringify({5:[3,2,3,1,3,3,2,3,3]}))"); pg.reload(wait_until="load")
+    pg.wait_for_function("()=>window.TROF"); pg.wait_for_timeout(4500)
+    t.check(pg.locator(".trof-w").count() == 0 and not pg.evaluate("()=>TROF.got().kosmos"), "трофей видано за 9 рівнів")
+    pg.evaluate("()=>localStorage.setItem('kos-save',JSON.stringify({5:[3,2,3,1,3,3,2,3,3,2]}))")
+    pg.wait_for_selector(".trof-w", timeout=20000)
+    t.check("Золотий марсохід" in pg.locator(".trof-w").inner_text(), "не те вікно трофея")
+    n = pg.evaluate("()=>SKR.list({kind:'item'}).then(a=>a.filter(r=>r.trophy==='kosmos').length)")
+    t.check(n == 1, f"трофеїв у рюкзаку: {n}")
+    t.shot(pg, "kosmos-trofei"); pg.click(".trof-w button")
+    pg.reload(wait_until="load"); pg.wait_for_function("()=>window.TROF"); pg.wait_for_timeout(4500)
+    t.check(pg.locator(".trof-w").count() == 0, "трофей видано вдруге")
+    pg.goto(pg.url.split("/kosmos/")[0] + "/skrynia/", wait_until="load"); pg.wait_for_function("()=>window.TROF")
+    pg.evaluate("()=>TROF.open('kosmos')"); pg.wait_for_selector("#trofBig[open]")
+    t.check("Золотий марсохід" in pg.locator("#trofBig").inner_text() and pg.locator("#trofBig li a").count() >= 5, "на великій картці немає опису чи місць, де застосувати")
+    pg.wait_for_timeout(500); t.shot(pg, "kosmos-trofei-kartka")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 @scenario("Космодиспетчер вільно: відкрита планета без рівнів і заліку, ровер їде далі з того самого місця")
@@ -1257,7 +1283,7 @@ def _(t):
     tx = pg.locator("#ostFin").inner_text()
     t.check("Наліпка острова 6 у рюкзаку" in tx and "+25 XP" in tx, f"немає наліпки чи XP: {tx[:120]}")
     t.check("Двигун: 1 з 6" in tx, "не видно, скільки лишилось до частини корабля")
-    t.check("mouse" in pg.locator('#ostFin [data-g="zavd"]').get_attribute("href") and "t07.html" in pg.locator('#ostFin [data-g="dali"]').get_attribute("href"), "немає завдання теми чи наступного острова")
+    nx = pg.locator('#ostFin [data-g="shliakh"]').get_attribute("href"); t.check("mouse" in nx, f"«Далі» не веде до практики теми: {nx}")
     xp = pg.evaluate("()=>XP.get().t"); ost_finish(pg)
     t.check("вже у рюкзаку" in pg.locator("#ostFin").inner_text() and pg.evaluate("()=>JSON.parse(localStorage.getItem('ih-xp')).t") == xp, "повтор острова дав XP ще раз")
     pg.locator("#ostFin [data-kod]").click(); pg.wait_for_timeout(500)
@@ -1270,7 +1296,7 @@ def _(t):
     pg.goto(BASE + OSTR[2] + "t05.html", wait_until="load"); ost_finish(pg, boss=False)
     w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Маяк" in w[0] and "Скарб розділу" in w[0], f"немає вікна зі скарбом: {w}")
     a = pg.evaluate(OST_ITEMS); t.check([x[:3] for x in a] == [["2-1", "Маяк", "item"]], f"у рюкзаку не те: {a}")
-    href = pg.locator('#ostFin [data-g="zavd"]').get_attribute("href"); t.check("UMukCvheYSdxz776hdsp4J" in href, "після розділу не ведемо до практичної")
+    href = pg.locator('#ostFin [data-g="shliakh"]').get_attribute("href"); t.check("UMukCvheYSdxz776hdsp4J" in href, "після розділу не ведемо до практичної")
     pg.goto(BASE + href, wait_until="load"); pg.wait_for_timeout(600)
     pg.evaluate("()=>localStorage.setItem('prak-p2-1',JSON.stringify({t1:3,t2:2,t3:3,t4:3,t5:1}))")
     w = ost_ok(pg, 12000); t.check(len(w) == 1 and "Золота частина" in w[0], f"після практичної частина не стала золотою: {w}")
@@ -1345,7 +1371,7 @@ def _(t):
     pg = t.page(OSTR[3] + "t13.html"); ost_finish(pg, boss=False)
     wide = "()=>[...document.querySelectorAll('#fin *,#ostBar *,.ost-tr,#ostrovy *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+3||r.left<-14)}).map(e=>e.tagName+'.'+e.className).slice(0,4)"
     w = pg.evaluate(wide); t.check(not w, f"фінал не вміщається: {w}")
-    b = pg.locator('#ostFin [data-g="zavd"]').bounding_box(); t.check(b and b["y"] + b["height"] <= 844, "«Завдання теми» нижче екрана")
+    b = pg.locator('#ostFin [data-g="shliakh"]').bounding_box(); t.check(b and b["y"] + b["height"] <= 844, "«Далі» нижче екрана")
     pg.goto(BASE + OSTR[3], wait_until="load"); pg.wait_for_timeout(1500); ost_ok(pg); w = pg.evaluate(wide); t.check(not w, f"карта не вміщається: {w}")
     pg.goto(BASE + "/skrynia/?k=3#ostrovy", wait_until="load"); pg.wait_for_timeout(1200); w = pg.evaluate(wide); t.check(not w and pg.locator("#osP .ost-st.on").count() == 1, f"полиця не вміщається: {w}")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")

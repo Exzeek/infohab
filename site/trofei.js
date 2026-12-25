@@ -67,6 +67,15 @@ kapibara:W(lg("y1","#d8a06a","#a0663a")+lg("y2","#ffa94d","#f76707")+lg("y3","#c
  '<path d="M92 96q9-9 18 0M146 96q9-9 18 0" fill="none" stroke="#1b1e28" stroke-width="5" stroke-linecap="round"/><ellipse cx="82" cy="120" rx="9" ry="6" fill="#ff8787" opacity=".55"/><ellipse cx="174" cy="120" rx="9" ry="6" fill="#ff8787" opacity=".55"/>'+
  '<circle cx="128" cy="32" r="22" fill="url(#y2)" '+O+'/><path d="M128 10q6-10 18-8-4 12-18 8z" fill="#51cf66" stroke="#1b1e28" stroke-width="4"/><ellipse cx="120" cy="26" rx="6" ry="4" fill="#fff" opacity=".6"/>'+
  '<path d="M80 196q48 20 96 0" fill="none" stroke="#8a5530" stroke-width="5" stroke-linecap="round" opacity=".6"/>'+spark(218,40,12,"#ffd43b")+spark(36,90,9)),
+marsokhid:W(lg("g1","#fff3bf","#ffd43b","#e8a400")+lg("g2","#74c0fc","#1c4fb8")+lg("g3","#ff9a6b","#c2410c"),
+ '<circle cx="128" cy="128" r="112" fill="url(#gl)" opacity=".4"/><path d="M18 226q50-18 108-8t112-2v22H18z" fill="url(#g3)" '+O+'/>'+
+ '<path d="M62 204l34-40h64l34 40M128 164v40" fill="none" stroke="#1b1e28" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 204l34-40h64l34 40M128 164v40" fill="none" stroke="#e8a400" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>'+
+ '<circle cx="62" cy="204" r="25" fill="#3a3f55" '+O+'/><circle cx="62" cy="204" r="10" fill="url(#g1)" stroke="#1b1e28" stroke-width="4"/><circle cx="128" cy="204" r="25" fill="#3a3f55" '+O+'/><circle cx="128" cy="204" r="10" fill="url(#g1)" stroke="#1b1e28" stroke-width="4"/><circle cx="194" cy="204" r="25" fill="#3a3f55" '+O+'/><circle cx="194" cy="204" r="10" fill="url(#g1)" stroke="#1b1e28" stroke-width="4"/>'+
+ '<path d="M190 124V72" stroke="#1b1e28" stroke-width="16" stroke-linecap="round"/><path d="M190 124V72" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/>'+
+ '<rect x="48" y="120" width="164" height="50" rx="14" fill="url(#g1)" '+O+'/><path d="M64 134h52" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>'+
+ '<path d="M30 112l18-44h108l-10 44z" fill="url(#g2)" '+O+'/><path d="M66 68l-12 44M96 68l-8 44M126 68l-7 44M40 90h110" stroke="#d0ebff" stroke-width="3" opacity=".8"/>'+
+ '<rect x="160" y="36" width="64" height="42" rx="14" fill="url(#g1)" '+O+'/><circle cx="180" cy="57" r="10" fill="#1b1e28"/><circle cx="206" cy="57" r="10" fill="#1b1e28"/><circle cx="183" cy="54" r="3.5" fill="#fff"/><circle cx="209" cy="54" r="3.5" fill="#fff"/>'+
+ '<path d="M150 140l10 12-10 12-10-12z" fill="#66d9e8" stroke="#1b1e28" stroke-width="4" stroke-linejoin="round"/><circle cx="188" cy="146" r="8" fill="#ff6b6b" stroke="#1b1e28" stroke-width="4"/>'+spark(34,44,13)+spark(234,104,11,"#ffe066")+spark(122,34,9,"#ff9a6b")),
 sholom:W(lg("h1","#ff6b6b","#e03131","#a61e4d")+lg("h2","#4dabf7","#1864ab")+lg("h3","#fff","#ced4da"),
  '<circle cx="128" cy="128" r="112" fill="url(#gl)" opacity=".35"/><path d="M40 156c-6-70 40-118 100-118 58 0 92 44 90 104l-8 52H62z" fill="url(#h1)" '+O+'/>'+
  '<path d="M150 40c30 4 60 22 72 58" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M118 40c-30 10-56 36-64 80" fill="none" stroke="url(#h3)" stroke-width="10" stroke-linecap="round" opacity=".9"/>'+
@@ -82,6 +91,7 @@ var L=[
  {k:"kodstudiia",a:"navush",n:"Котячі RGB-навушники",env:"КодСтудія",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Котячі вушка мигають у такт, коли код запускається без помилок."},
  {k:"dvobii",a:"korona",n:"Корона Семестрона",env:"Інфо-двобій",how:"Підкори Вежу: переможи боса Семестрона",d:"Її носив Семестрон, бос останнього поверху Вежі. Тепер вона в того, хто відповів краще."},
  {k:"fortetsia",a:"shchyt",n:"Кібер-щит",env:"Кібер-фортеця",how:"Пройди всі 11 рівнів фортеці для свого класу",d:"Тримає удар вірусів і фішингових листів. На ньому замок, бо сильний пароль захищає найкраще."},
+ {k:"kosmos",a:"marsokhid",n:"Золотий марсохід",env:"Космодиспетчер",how:"Пройди всі 10 рівнів Космодиспетчера для свого класу",d:"Їде лише за програмою і сам обминає скелі. Дістається диспетчеру, який довів марсохід до бази на всіх рівнях."},
  {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса",d:"Найхитріша риба озера. Клює лише на швидкі й точні пальці."},
  {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу",d:"Найспокійніша капібара з мандаринкою на голові. Їй добре там, де датчики й умови працюють самі."},
  {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси",d:"Подряпин безліч, а цілий. Шолом того, хто проїхав усі траси й жодної не кинув."}];
@@ -225,6 +235,7 @@ TROF.open=function(k){var t=TROF.by(k);if(!t)return;var on=!!got()[k],old=docume
 /* ігри з власним збереженням: перевіряємо прогрес, який вони вже пишуть у браузер */
 function J(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}}
 var CHK={fortetsia:function(){var s=J("fort-save",{}).stars||{};return Object.keys(s).some(function(k){return(s[k]||[]).filter(Boolean).length>=11})},
+ kosmos:function(){var s=J("kos-save",{});return Object.keys(s).some(function(k){return Array.isArray(s[k])&&s[k].filter(Boolean).length>=10})},
  ferma:function(){var s=J("ferma-save",{});return Object.keys(s).some(function(k){return Array.isArray(s[k])&&s[k].filter(Boolean).length>=7})},
  rybalka:function(){var t=J("ryb-save",{}).trophy||{};return Object.keys(t).some(function(k){return!/^L\d+$/.test(k)})}};
 TROF.watch=function(k){var f=CHK[k];if(!f)return;var run=function(){try{if(!got()[k]&&f())TROF.award(k)}catch(e){}};run();setInterval(run,4000);document.addEventListener("visibilitychange",run)};

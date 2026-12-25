@@ -3,7 +3,8 @@
    Правильна відповідь = удар, серія = комбо, помилка = контрудар суперника. */
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { GLTFLoader, MeshoptDecoder, cloneSkinned } from "/site/vendor/three-gltf.js";
-import { makeGuard } from "./ohoronci.js?v=1";
+import { makeGuard, inkSkinned } from "./ohoronci.js?v=2";
+import { makeZone, makeLift, zoneOf, ZONES, drop } from "./scena.js?v=1";
 import { heroModel, heroBody, heroPose } from "/seredovyshcha/multstudiia/geroi3d.js?v=1";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -20,17 +21,24 @@ const GUARD = [
   { k: "protokol", n: "Протокол", ic: "📡", c: 0x0891b2 }, { k: "kompiliator", n: "Компілятор", ic: "🧮", c: 0xa21caf }, { k: "server", n: "Сервер", ic: "🗄️", c: 0x334155 },
   { k: "klaster", n: "Кластер", ic: "🛰️", c: 0x1d4ed8 }];
 const BOSS = { k: "semestron", n: "Семестрон", ic: "👾", c: 0xffb020, boss: true };
-/* прийоми охоронців: складність росте новими прийомами, а не лише цифрами */
+/* у кожного охоронця свій прийом: що він робить і як його перебити */
 const MOVE = {
-  shield: { n: "🛡️ Щит", d: "Після своєї правильної відповіді охоронець ставить щит — твій наступний удар б'є вдвічі слабше. Пробивай щит серією." },
-  steal: { n: "🌀 Перехоплення", d: "Влучання охоронця збиває твоє комбо. Відповідай швидше за нього." },
-  boss: { n: "👾 Дві фази", d: "Перша фаза — щит. Коли в боса лишиться половина здоров'я, він питатиме теми, де ти найчастіше помилявся." }
+  piksel: { n: "🟩 Розмиття", d: "Кожне третє питання спершу розсипається на пікселі й за мить стає чітким." },
+  kursor: { n: "🖱️ Перетягування", d: "Час від часу Курсор міняє місцями дві відповіді. Дивись на текст, а не на місце." },
+  kesh: { n: "🗂️ Пам'ять на помилки", d: "Питання з помилкою повернеться. Відповіси правильно — удар буде подвійний." },
+  bufer: { n: "📋 Копія удару", d: "Буфер копіює твоє комбо, щоб вставити його тобі. Встигни влучити ще раз — і копія зітреться." },
+  drajver: { n: "⚙️ Оновлення", d: "Поранений Драйвер ставить оновлення й лікується. Правильна відповідь його перериває." },
+  faiervol: { n: "🛡️ Щит", d: "Після свого влучання Фаєрвол ставить щит: наступний удар слабший. Пробивай щит серією." },
+  protokol: { n: "📡 Два пакети", d: "Удар Протоколу летить двома пакетами. Встигни відповісти між ними — другий загубиться." },
+  kompiliator: { n: "🧮 Помилка коду", d: "Помилка коштує вдвічі більше. Зате три правильні поспіль зупиняють Компілятор." },
+  server: { n: "🗄️ Розгін", d: "Сервер щоразу думає швидше. Серія з трьох відповідей його перезавантажує." },
+  klaster: { n: "🛰️ Запасний вузол", d: "Переможеш один вузол — увімкнеться другий, із частиною здоров'я. Влучання Кластера збиває комбо." },
+  boss: { n: "👾 Дві фази", d: "Спершу щит. А коли в боса лишиться половина здоров'я, здійметься буря й він питатиме теми, де ти помилявся." }
 };
-const VZ_SETS = [
-  { id: "top10", n: "10 тем Інфо-двобою", ids: ["klav", "fajly", "bezpeka", "prystroi", "odynytsi", "alhorytmy", "b-g07181c", "b-g8f7050", "b-g3cb957", "b-g6dc500"] },
-  { id: "5-1", n: "5 клас · І семестр", k: "5", h: 1 }, { id: "5-2", n: "5 клас · ІІ семестр", k: "5", h: 2 },
-  { id: "6-1", n: "6 клас · І семестр", k: "6", h: 1 }, { id: "6-2", n: "6 клас · ІІ семестр", k: "6", h: 2 },
-  { id: "own", n: "Свій набір", own: true }];
+/* набори тем: старі адреси (top10, 5-1 … 6-2, own) збережено, щоб нікому не зник прогрес */
+const KLASY = ["2", "3", "4", "5", "6", "7", "8", "9"], TOP10 = ["klav", "fajly", "bezpeka", "prystroi", "odynytsi", "alhorytmy", "b-g07181c", "b-g8f7050", "b-g3cb957", "b-g6dc500"];
+const vsOk = v => v === "top10" || v === "own" || /^[2-9]-[12]$/.test(v || "");
+const PERK = { hp: { ic: "❤️", n: "Здоров'я", d: "Кожен бій починаєш зі 125" }, sh: { ic: "🛡️", n: "Щит", d: "Перший пропущений удар у бою не шкодить" }, tm: { ic: "⏱️", n: "Час", d: "Бій довший на 20 секунд, охоронці думають повільніше" } };
 const KEYS_P = [["1", "2", "3", "4"], ["7", "8", "9", "0"]];
 let PID = null;
 /* 🎒 герой з рюкзака учня: наліпка з білою обводкою й кольоровим ребром */
@@ -47,7 +55,7 @@ const day = () => new Date().toISOString().slice(0, 10);
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches };
 
 /* ================= налаштування ================= */
-const cfg = { mode: "2", sk: ["m", "f"], lv: 1, rw: 2, topic: "klav", live: null, vs: "top10", own: [] };
+const cfg = { mode: "2", sk: ["m", "f"], lv: 1, rw: 2, topic: "klav", live: null, vs: "top10", vk: "", own: [], gfx: "auto" };
 const solo = () => cfg.mode !== "2", vzm = () => cfg.mode === "vz";
 const rwN = () => vzm() ? 1 : cfg.rw;
 (function hash() {
@@ -55,6 +63,7 @@ const rwN = () => vzm() ? 1 : cfg.rw;
   if (h.get("t")) cfg.topic = h.get("t");
   if (/^\d{5}$/.test(h.get("c") || "")) cfg.live = h.get("c");
   if (h.get("r") === "1") cfg.rw = 1;
+  const vk = h.get("k"), vh = h.get("s"); if (KLASY.includes(vk)) { cfg.vs0 = `${vk}-${vh === "2" ? 2 : 1}`; cfg.vk = vk }
   if (h.get("m") === "bot") cfg.mode = "bot";
   else if (h.get("m") === "vz") cfg.mode = "vz";
   else if (!h.get("c") && matchMedia("(max-width:700px)").matches) cfg.mode = "bot";
@@ -65,7 +74,7 @@ function syncSetup() {
   press("[data-sk]", b => cfg.sk[+b.dataset.sk] === b.dataset.v);
   $$('[data-v="h"]').forEach(b => { const H = HERO[+b.dataset.sk]; b.textContent = H ? "🎒 " + H.n : "🎒 Мій герой"; b.title = H ? "Твій герой з рюкзака. Натисни ще раз, щоб узяти іншого" : "Взяти свого героя з рюкзака" });
   press("[data-lv]", b => +b.dataset.lv === cfg.lv);
-  press("[data-rw]", b => +b.dataset.rw === cfg.rw);
+  press("[data-rw]", b => +b.dataset.rw === cfg.rw); press("[data-gfx]", b => b.dataset.gfx === cfg.gfx);
   press(".tm", b => b.dataset.t === cfg.topic);
   const bot = cfg.mode === "bot";
   $("#pl2t").textContent = bot ? "Помаранчевий кут · Маскобот 🤖" : "Помаранчевий кут · Байт";
@@ -85,7 +94,9 @@ function initSetup() {
     else if (b.dataset.lv) cfg.lv = +b.dataset.lv;
     else if (b.dataset.rw) cfg.rw = +b.dataset.rw;
     else if (b.dataset.t) cfg.topic = b.dataset.t;
+    else if (b.dataset.vk) { cfg.vk = b.dataset.vk; if (cfg.vk === "top") cfg.vs = "top10"; else if (cfg.vs !== "own") cfg.vs = cfg.vk + "-" + (/-2$/.test(cfg.vs) ? 2 : 1) }
     else if (b.dataset.vs) { if (b.disabled) return; cfg.vs = b.dataset.vs }
+    else if (b.dataset.gfx) { cfg.gfx = b.dataset.gfx; try { localStorage.setItem("dv-gfx", cfg.gfx) } catch (e) { } gfx() }
     else return;
     syncSetup();
   });
@@ -94,16 +105,17 @@ function initSetup() {
   $("#goB").onclick = () => { if (window.dvOpen && !dvOpen()) return; if (!topicById(cfg.topic)) { $("#goH").textContent = "Спершу оберіть тему"; return } startMatch() };
   try { const n = JSON.parse(localStorage.getItem("dv-names") || "[]"); if (n[0]) $("#n1").value = n[0]; if (n[1]) $("#n2").value = n[1] } catch (e) { }
   fetch("/infodvobii/pidruchnyk.json").then(r => r.json()).then(j => {
-    PID = j; const g = { "5": [], "6": [] };
-    j.temy.forEach(t => (g[String(t.k).slice(0, 1)] || g["5"]).push(t));
-    $("#pidS").insertAdjacentHTML("beforeend", Object.keys(g).filter(k => g[k].length).map(k => `<optgroup label="${k} клас">${g[k].map(t => `<option value="${t.id}">${esc(t.n)} (${t.qs.length})</option>`).join("")}</optgroup>`).join(""));
+    PID = j; const g = {}; KLASY.forEach(k => g[" " + k] = []);
+    j.temy.forEach(t => (g[" " + t.k] || g[" 5"]).push(t));
+    $("#pidS").insertAdjacentHTML("beforeend", Object.keys(g).filter(k => g[k].length).map(k => `<optgroup label="${k.trim()} клас">${g[k].map(t => `<option value="${t.id}">${esc(t.n)} (${t.qs.length})</option>`).join("")}</optgroup>`).join(""));
     syncSetup();
   }).catch(() => { $("#pidS").disabled = true; PID_FAIL = true; syncSetup() });
-  $("#vzGo").onclick = () => { if (window.dvOpen && !dvOpen() || window.vzOpen && !vzOpen()) return; const T = vzTopics(); if (T.length < 3) { $("#vzN").textContent = "Оберіть щонайменше 3 теми"; return } vzStart(Math.min(vzProg().f, T.length)) };
-  $("#vzRs").onclick = () => { const pr = vzProg(); pr.f = 0; pr.tries = {}; pr.miss = {}; vzSave(); vzRender() };
+  $("#vzGo").onclick = () => { if (window.dvOpen && !dvOpen() || window.vzOpen && !vzOpen()) return; const T = vzTopics(); if (T.length < 3) { $("#vzN").textContent = "Оберіть щонайменше 3 теми"; return } vzGo(Math.min(vzProg().f, T.length)) };
+  $("#vzRs").onclick = () => { const pr = vzProg(); pr.f = 0; pr.tries = {}; pr.miss = {}; delete pr.perk; vzSave(); vzRender() };
   $("#vzP").addEventListener("change", e => { const c = e.target; if (!c.matches("input")) return; const id = c.value; cfg.own = cfg.own.filter(x => x !== id); if (c.checked) { if (cfg.own.length >= 10) { c.checked = false; return } cfg.own.push(id) } try { localStorage.setItem("dv-vz-own", JSON.stringify(cfg.own)) } catch (e) { } vzRender() });
   $("#n1").addEventListener("input", () => { if (vzm()) vzRender() });
-  try { const o = JSON.parse(localStorage.getItem("dv-vz-own") || "[]"); if (Array.isArray(o)) cfg.own = o.slice(0, 10); const v = localStorage.getItem("dv-vz-set"); if (VZ_SETS.some(x => x.id === v)) cfg.vs = v } catch (e) { }
+  try { const o = JSON.parse(localStorage.getItem("dv-vz-own") || "[]"); if (Array.isArray(o)) cfg.own = o.slice(0, 10); const v = localStorage.getItem("dv-vz-set"); if (vsOk(v)) cfg.vs = v; const g = localStorage.getItem("dv-gfx"); if (/^(auto|full|lite)$/.test(g || "")) cfg.gfx = g; if (!cfg.vk) cfg.vk = cfg.vs === "top10" ? "top" : cfg.vs === "own" ? localStorage.getItem("dv-vz-k") || "5" : cfg.vs[0] } catch (e) { }
+  if (cfg.vs0) cfg.vs = cfg.vs0;
   if (cfg.live) liveSetup();
   syncSetup();
 }
@@ -147,28 +159,36 @@ function sticker(src) {
 
 /* ================= питання ================= */
 function canon(s) { const ord = { ctrl: 0, alt: 1, shift: 2, win: 3 }; return s.split("+").map(x => x.trim()).filter(Boolean).sort((a, b) => (ord[a.toLowerCase()] ?? 9) - (ord[b.toLowerCase()] ?? 9)) }
+/* літери-пастки тієї ж абетки, щоб слово не складалося саме */
+function bait(a) { const abc = /[a-z]/i.test(a) ? "abcdefghiklmnoprstuvwxy" : "абвгдеиіїйклмнопрстуяь"; return shuf([...abc]).filter(c => !a.toLowerCase().includes(c)).slice(0, Math.max(3, 9 - new Set(a).size)) }
 function prep(q) {
+  if (q.t === "order") { let ix; do ix = shuf(q.a.map((x, i) => i)); while (ix.every((x, i) => x === i)); return { q: q.q, t: "order", a: q.a, ix, ans: q.a.join(" → "), tid: q.tid, raw: q, task: 1 } }
+  if (q.t === "bug") { const o = shuf(q.a.map((x, i) => ({ x, ok: i === 0 }))); return { q: q.q, o, ans: q.a[0], tid: q.tid, raw: q, task: 1, bug: 1 } }
   if (q.t) {
     const pad = q.t === "keys" ? shuf([...new Set(canon(q.a).concat(q.x || []))]).slice(0, 9)
-      : q.t === "abc" ? shuf([...new Set((q.a.toLowerCase().split("")).concat((q.x || []).map(s => s.toLowerCase())))]).slice(0, 12)
+      : q.t === "abc" ? shuf([...new Set(q.a.toLowerCase().split(""))].concat(shuf((q.x || bait(q.a)).map(s => s.toLowerCase()).filter(c => !q.a.toLowerCase().includes(c)))).filter((c, i, A) => A.indexOf(c) === i).slice(0, 14))
         : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
     if (q.t === "keys") { const need = canon(q.a); need.forEach(k => { if (!pad.includes(k)) pad[pad.length - 1 - need.indexOf(k)] = k }) }
-    return { q: q.q, t: q.t, a: q.a, alt: q.alt || [], pad, ans: q.a, tid: q.tid };
+    return { q: q.q, t: q.t, a: q.a, alt: q.alt || [], pad, ans: q.a, tid: q.tid, raw: q };
   }
   const o = shuf(q.o.map((x, i) => ({ x, ok: i === 0 })));
-  return { q: q.q, o, ans: q.o[0], tid: q.tid };
+  return { q: q.q, o, ans: q.o[0], tid: q.tid, raw: q };
 }
 function nextQ(p) {
-  const P = S.p[p];
+  const P = S.p[p], V = p === 0 && vzm() && S.vz;
+  /* Вежа: кожне четверте питання — завдання: розставити кроки, знайти помилку, набрати відповідь */
+  if (V) {
+    P.n = (P.n || 0) + 1; if (V.z.length && P.n % 4 === 3 && !(P.queue[0] && P.queue[0].back)) { if (!V.zq.length) V.zq = shuf(V.z); P.last = V.zq.shift(); P.q = prep(P.last); P.q.task = 1; P.inp = []; renderQ(p); vzQ(); return }
+  }
   if (!P.queue.length) { P.queue = shuf(S.bank); if (P.last && P.queue[0] === P.last && P.queue.length > 1) P.queue.push(P.queue.shift()) }
   P.last = P.queue.shift(); P.q = prep(P.last); P.inp = [];
-  renderQ(p);
+  renderQ(p); if (V) vzQ();
 }
 
 /* ================= стан гри ================= */
 const S = { on: false, st: "idle", p: [], round: 0, wins: [0, 0], t: ROUND_T, paused: false, bank: [], id: "", ev: [], gt: 0, slow: 1, stopT: 0, liveSt: {}, cheerUsed: [0, 0], fx: [] };
 const PAN = [$("#pa"), $("#pb")];
-function pl(i) { return { hp: HP, cmb: 0, best: 0, ok: 0, bad: 0, dmg: 0, lock: 0, sup: false, q: null, queue: [], inp: [], tot: { ok: 0, bad: 0, dmg: 0, best: 0 } } }
+function pl(i) { return { hp: HP, max: HP, cmb: 0, best: 0, ok: 0, bad: 0, dmg: 0, lock: 0, sup: false, q: null, queue: [], inp: [], tot: { ok: 0, bad: 0, dmg: 0, best: 0 } } }
 function name(i) { return i === 1 && vzm() && S.vz ? S.vz.g.n : i === 1 && cfg.mode === "bot" ? "Маскобот" : (($(i ? "#n2" : "#n1").value || "").trim() || (i ? "Гравець 2" : "Гравець 1")) }
 
 function startMatch() {
@@ -177,7 +197,8 @@ function startMatch() {
   S.names = [name(0), name(1)];
   try { localStorage.setItem("dv-names", JSON.stringify([$("#n1").value.trim(), $("#n2").value.trim()])) } catch (e) { }
   S.p = [pl(0), pl(1)]; S.wins = [0, 0]; S.round = 0; S.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-  S.cheerUsed = [0, 0];
+  S.cheerUsed = [0, 0]; S.err = [];
+  if (vzm() && S.vz && S.vz.perk === "hp") S.p[0].max = 125;
   document.body.classList.add("fight"); document.body.classList.toggle("bot", solo());
   if (vzm() && S.vz) { $("#h1 .nm em").textContent = S.vz.boss ? "Бос" : `Поверх ${S.vz.fl + 1}`; $(".botbar").firstChild.textContent = `${S.vz.g.ic} ${S.vz.g.n} думає ` } else { $("#h1 .nm em").textContent = "Байт"; $(".botbar").firstChild.textContent = "🤖 Маскобот думає " }
   $("#end").classList.remove("on");
@@ -185,14 +206,14 @@ function startMatch() {
   PAN.forEach((p, i) => { p.querySelector(".ph b").textContent = S.names[i] });
   $("#tl").textContent = `${t.ic || "📚"} ${t.n}`;
   $$(".cheer").forEach(c => c.hidden = !S.live);
-  S.on = true; init3d(); theme3d(); setSkins(); layout();
+  S.on = true; init3d(); setZone(vzm() && S.vz ? S.vz.zone : null); theme3d(); setSkins(); layout();
   music(vzm() && S.vz ? (S.vz.boss ? "boss" : "vezha") : "arena");
   if (document.documentElement.requestFullscreen && matchMedia("(pointer:coarse)").matches && innerWidth > 900) document.documentElement.requestFullscreen().catch(() => { });
   startRound();
 }
 function startRound() {
-  S.round++; S.t = vzm() && S.vz ? 60 : ROUND_T; S.st = "intro"; S.ev = [];
-  S.p.forEach(P => { P.hurt = 0; P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = HP; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
+  S.round++; S.t = vzm() && S.vz ? S.vz.time : ROUND_T; S.st = "intro"; S.ev = [];
+  S.p.forEach(P => { P.hurt = 0; P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = P.max; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
   S.p.forEach((P, i) => { P.sup = P.sup && S.live; nextQ(i) });
   F.forEach(f => f && revive(f)); camMode("arena"); cine(false);
   hud(); pips(); screen3d();
@@ -201,10 +222,10 @@ function startRound() {
   if (vzm() && S.vz) {
     const V = S.vz; banner(V.boss ? "👾 БОС" : `Поверх ${V.fl + 1}`, `${V.g.ic} ${V.g.n} · ${S.topic.n}`, V.boss ? "s" : "", 1.8); lead = 1.85;
     later(.35, () => say(spk(1), "intro", 1, true));
-    if (V.mv) { const m = MOVE[V.mv]; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, 3)); lead = 4.1 }
+    const m = MOVE[V.mv], dur = V.ease ? 2.2 : 3.6; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, dur)); lead = 1.95 + dur;
     if (V.ease) later(.2, () => tip(`${esc(V.g.n)} втомився після попередньої спроби — думатиме трохи повільніше.`, 1.6));
   } else banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
-  later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext() });
+  later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext(); if (vzm() && S.vz) vzQ() });
   liveSync(true);
 }
 function lockAll(on) { PAN.forEach((p, i) => { p.classList.toggle("lock", on || S.p[i].lock > 0) }) }
@@ -213,30 +234,50 @@ function lockAll(on) { PAN.forEach((p, i) => { p.classList.toggle("lock", on || 
 function answer(p, ok, typed, picked) {
   const P = S.p[p], O = S.p[1 - p];
   if (S.st !== "fight" || P.lock > 0 || S.paused) return;
-  const V = vzm() && S.vz;
+  const V = vzm() && S.vz, mv = V && V.mv, task = P.q.task;
   if (ok) {
     P.cmb++; P.ok++; P.best = Math.max(P.best, P.cmb);
     const sup = P.sup || P.cmb % 5 === 0;
-    let dmg = 10 + Math.min(8, 2 * (P.cmb - 1)) + (typed ? 4 : 0);
+    let dmg = 10 + Math.min(8, 2 * (P.cmb - 1)) + (task ? 7 : typed ? 4 : 0);
     if (sup) dmg = Math.round(dmg * 1.6);
-    if (V && p === 0 && O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .8 : .5))); flag("🛡️ Щит!") }
-    if (V && p === 1 && (V.mv === "shield" || (V.mv === "boss" && !V.ph2))) P.shield = true;
-    if (V && p === 1 && V.mv === "steal" && O.cmb >= 2) { O.cmb = 0; flag("🌀 Комбо перехоплено", 1) }
+    if (V && p === 0) {
+      if (P.last.back) { dmg *= 2; flag("🗂️ Кеш очищено ×2") }
+      if (O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .8 : .5))); flag("🛡️ Щит!") }
+      if (O.copy) { O.copy = 0; flag("📋 Копію стерто") } else if (mv === "bufer" && P.cmb >= 3) { O.copy = Math.min(V.low ? 14 : 20, dmg); flag("📋 Удар скопійовано") }
+      if (V.upd > 0) { V.upd = 0; V.stun = S.gt + 1.5; flag("⚙️ Оновлення перервано") }
+      if (V.pkt) { V.pkt = 0; flag("📡 Пакет загублено") }
+      if (P.cmb % 3 === 0 && mv === "kompiliator") { V.stun = S.gt + 3; flag("🧮 Зупинка 3 с") }
+      if (P.cmb % 3 === 0 && mv === "server" && V.boost < 1) { V.boost = 1; V.stun = S.gt + 1; flag("🗄️ Перезавантаження") }
+    }
+    if (V && p === 1) {
+      if (mv === "faiervol" || (mv === "boss" && !V.ph2)) P.shield = true;
+      if ((mv === "klaster" || (mv === "boss" && V.ph2)) && O.cmb >= 2) { O.cmb = 0; flag("🌀 Комбо збито") }
+      if (P.copy) { dmg = Math.max(dmg, P.copy); P.copy = 0; flag("📋 Ctrl+V!") }
+      if (mv === "server") V.boost = Math.max(V.low ? .7 : .55, V.boost * .9);
+      if (mv === "protokol") { const d2 = dmg - (dmg >> 1), id = V.pkt = S.gt + 1; dmg >>= 1; later(V.low ? 4 : 2.8, () => { if (V.pkt === id && S.st === "fight") { V.pkt = 0; attack(1, d2, false, 0); hud() } }) }
+    }
     P.sup = false; P.dmg += dmg;
     attack(p, dmg, sup, P.cmb);
     keysGlow(P.q.ans, p);
-    if (typed) fb(p, "ok", `✓ Точно! <b>${esc(P.q.ans)}</b>`, .9);
+    if (typed) fb(p, "ok", `✓ Точно!${P.q.t === "order" ? "" : ` <b>${esc(P.q.ans)}</b>`}`, .9);
     P.lock = typed ? .55 : .35; lockAll(false);
     sfx("ok");
     later(P.lock, () => { P.lock = 0; if (S.st === "fight") { nextQ(p); lockAll(false) } });
   } else {
     P.bad++; P.cmb = 0;
-    if (V && p === 0) { const k = P.q.tid || S.topic.id; V.miss[k] = (V.miss[k] || 0) + 1 }
-    const dmg = 6; O.dmg += dmg;
+    if (p === 0 && solo()) S.err.push({ q: P.q.q, raw: P.q.raw, me: picked, ok: P.q.ans, tid: P.q.tid || S.topic.id });
+    let dmg = 6;
+    if (V && p === 0) {
+      const k = P.q.tid || S.topic.id; V.miss[k] = (V.miss[k] || 0) + 1;
+      if (mv === "kompiliator") { dmg = V.low ? 9 : 12; flag("🧮 Помилка ×2") }
+      if (mv === "kesh" && !task) P.queue.splice(1, 0, Object.assign({}, P.last, { back: 1 }));
+    }
+    O.dmg += dmg;
     attack(1 - p, dmg, false, 0, true);
-    fb(p, "bad", `<svg class="ic" aria-hidden="true"><use href="#mbot"/></svg><span>Майже… Правильно: <b class="${/^(Ctrl|Alt|Shift|Win)/.test(P.q.ans) ? "mono" : ""}">${esc(P.q.ans)}</b></span>`, 1.6);
-    P.lock = 1.6; lockAll(false); sfx("bad");
-    later(1.6, () => { P.lock = 0; if (S.st === "fight") { nextQ(p); lockAll(false) } });
+    const wait = V && V.low && p === 0 ? 2.8 : P.q.t === "order" && p === 0 ? 2.4 : 1.6;
+    fb(p, "bad", `<svg class="ic" aria-hidden="true"><use href="#mbot"/></svg><span>${P.q.bug ? "Майже… Помилка тут" : "Майже… Правильно"}: <b class="${/^(Ctrl|Alt|Shift|Win)/.test(P.q.ans) ? "mono" : ""}">${esc(P.q.ans)}</b></span>`, wait);
+    P.lock = wait; lockAll(false); sfx("bad");
+    later(wait, () => { P.lock = 0; if (S.st === "fight") { nextQ(p); lockAll(false) } });
   }
   hud();
 }
@@ -248,10 +289,14 @@ function fb(p, cls, html, dur) {
 /* ---------- панелі ---------- */
 function renderQ(p) {
   const P = S.p[p], q = P.q, pan = PAN[p];
-  pan.querySelector(".q.qq").textContent = q.q;
+  const V = p === 0 && vzm() && S.vz, qe = pan.querySelector(".q.qq"), say1 = V && V.low && q.raw && q.raw.v && !MUTE;
+  if (q.task && p === 0) qe.innerHTML = `<span><em class="tkt">${q.t === "order" ? "🧩 Постав по порядку" : q.bug ? "🐞 Знайди помилку" : "⌨️ Набери відповідь"}</em>${esc(q.q)}</span>`; else qe.textContent = q.q;
+  qe.classList.toggle("spk", !!say1);
   const box = pan.querySelector(".ans,.bld");
-  if (!q.t) {
-    box.className = "ans";
+  if (q.t === "order") {
+    box.className = "bld ord"; box.innerHTML = `<div class="stp">${q.ix.map((k, i) => `<button type="button" class="k st" data-s="${k}"><i></i><span>${esc(q.a[k])}</span></button>`).join("")}</div><button type="button" class="k hit" data-k="go" disabled>⚡ Удар!</button>`;
+  } else if (!q.t) {
+    box.className = "ans" + (q.bug ? " bug" : q.o.length === 3 ? " o3" : "");
     const mono = q.o.every(o => /^(Ctrl|Alt|Shift|Win|F\d|\.)/.test(o.x) || o.x.length < 6);
     box.innerHTML = q.o.map((o, i) => `<button type="button" class="o${mono ? " mono" : ""}" data-i="${i}"><kbd>${KEYS_P[p][i]}</kbd><span>${esc(o.x)}</span></button>`).join("");
   } else {
@@ -271,21 +316,29 @@ function typed(p, k) {
   if (k === "⌫") { P.inp.pop(); slot(p); return }
   if (k === "go") {
     if (!P.inp.length) return;
+    if (q.t === "order") { if (P.inp.length < q.a.length) return; answer(p, P.inp.every((x, i) => q.a[x] === q.a[i]), true, P.inp.map(x => q.a[x]).join(" → ")); return }
     let ok;
     if (q.t === "keys") { const a = canon(q.a).map(s => s.toLowerCase()).sort().join("+"), b = canon(P.inp.join("+")).map(s => s.toLowerCase()).sort().join("+"); ok = a === b }
     else { const v = P.inp.join("").toLowerCase(); ok = [q.a].concat(q.alt).some(x => String(x).toLowerCase() === v) }
-    answer(p, ok, true); return;
+    answer(p, ok, true, q.t === "keys" ? canon(P.inp.join("+")).join("+") : P.inp.join("")); return;
   }
   if (q.t === "keys") { const i = P.inp.indexOf(k); if (i >= 0) P.inp.splice(i, 1); else P.inp.push(k) }
-  else if (P.inp.length < 12) P.inp.push(k);
+  else if (P.inp.length < 14) P.inp.push(k);
   sfx("tap"); slot(p);
+}
+/* крок у послідовності: натиснув — став наступним, ще раз — прибрав */
+function step(p, k) {
+  const P = S.p[p], i = P.inp.indexOf(k); if (i >= 0) P.inp.splice(i, 1); else P.inp.push(k); sfx("tap");
+  PAN[p].querySelectorAll(".st").forEach(b => { const n = P.inp.indexOf(+b.dataset.s); b.classList.toggle("on", n >= 0); b.querySelector("i").textContent = n >= 0 ? n + 1 : "" });
+  PAN[p].querySelector(".hit").disabled = P.inp.length < P.q.a.length;
 }
 function onBtn(b) {
   const pan = b.closest(".pan"); if (!pan) return; const p = +pan.dataset.p;
   if (p === 1 && solo()) return;
-  const P = S.p[p]; if (!P || P.lock > 0 || S.st !== "fight") return;
+  const P = S.p[p]; if (!P || P.lock > 0 || S.st !== "fight" || P.hold > S.gt || b.disabled) return;
   b.classList.add("dn"); setTimeout(() => b.classList.remove("dn"), 120);
-  if (b.dataset.i != null) { const o = P.q.o[+b.dataset.i]; b.classList.add(o.ok ? "ok" : "no"); if (!o.ok) { const r = [...pan.querySelectorAll(".o")][P.q.o.findIndex(x => x.ok)]; r && r.classList.add("ok") } answer(p, o.ok, false) }
+  if (b.dataset.i != null) { const o = P.q.o[+b.dataset.i]; b.classList.add(o.ok ? "ok" : "no"); if (!o.ok) { const r = [...pan.querySelectorAll(".o")][P.q.o.findIndex(x => x.ok)]; r && r.classList.add("ok") } answer(p, o.ok, false, o.x) }
+  else if (b.dataset.s != null) step(p, +b.dataset.s);
   else if (b.dataset.k) typed(p, b.dataset.k);
 }
 PAN.forEach(pan => {
@@ -296,18 +349,27 @@ addEventListener("keydown", e => {
   if (!S.on || e.repeat) return;
   if (e.key === "Escape") { pause(!S.paused); return }
   for (let p = 0; p < 2; p++) { const i = KEYS_P[p].indexOf(e.key); if (i >= 0 && S.p[p].q && !S.p[p].q.t) { const b = PAN[p].querySelectorAll(".o")[i]; b && onBtn(b) } }
+  /* сам за комп'ютером: літери, цифри й кроки можна набирати справжньою клавіатурою */
+  const q = solo() && S.st === "fight" && !e.ctrlKey && !e.altKey && !e.metaKey && S.p[0].q; if (!q || !q.t || e.target.closest && e.target.closest(".bld")) return;
+  const bs = [...PAN[0].querySelectorAll(".bld .k")];
+  const b = e.key === "Enter" ? bs.find(x => x.dataset.k === "go") : e.key === "Backspace" ? bs.find(x => x.dataset.k === "⌫") : q.t === "order" ? bs.find((x, i) => x.dataset.s != null && i === +e.key - 1) : q.t !== "keys" && bs.find(x => x.dataset.k === e.key.toLowerCase());
+  if (b) { e.preventDefault(); onBtn(b) }
 });
+PAN[0].querySelector(".qq").addEventListener("click", () => { if (vzm() && S.vz && S.st === "fight") qSay() });
 
 /* ---------- Маскобот ---------- */
 const botL = () => vzm() && S.vz ? S.vz.bot : BOT[cfg.lv];
 function botNext() {
   if (!solo() || S.st !== "fight") return;
-  const L = botL(), d = L.t[0] + Math.random() * (L.t[1] - L.t[0]);
+  const L = botL(), V = vzm() && S.vz; let d = L.t[0] + Math.random() * (L.t[1] - L.t[0]);
+  if (V) { d *= V.boost; if (S.p[0].q && S.p[0].q.task) d *= S.p[0].q.t === "order" ? 1.9 : 1.6; if (V.stun > S.gt) d += V.stun - S.gt }
   S.bot = { t0: S.gt, d, q: S.p[1].q };
   const bq = PAN[1].querySelector(".botc .q"); bq.textContent = `${S.names[1]} думає: «${S.p[1].q.q}»`;
   later(d, () => {
     if (S.st !== "fight" || !solo()) return;
     if (S.p[1].lock > 0) { later(.4, botNext); return }
+    if (V && V.upd > 0) { bq.textContent = `${S.names[1]} ставить оновлення…`; later(.6, botNext); return }
+    if (V && V.stun > S.gt) { later(V.stun - S.gt, botNext); return }
     const ok = Math.random() < botL().acc;
     answer(1, ok, !!S.p[1].q.t);
     bq.textContent = ok ? `${S.names[1]} влучив!` : `${S.names[1]} схибив!`;
@@ -318,11 +380,13 @@ function botNext() {
 /* ---------- HUD ---------- */
 function hud() {
   S.p.forEach((P, i) => {
-    const h = $("#h" + i), w = Math.max(0, P.hp) + "%";
+    const h = $("#h" + i), w = Math.max(0, P.hp) / P.max * 100 + "%";
     h.querySelector(".bar i").style.width = w; h.querySelector(".bar s").style.width = w;
     h.querySelector(".bar b").textContent = Math.max(0, Math.ceil(P.hp));
     const c = h.querySelector(".cmb"); c.hidden = P.cmb < 2; c.textContent = `🔥 Комбо ×${P.cmb}`; c.classList.toggle("hot", P.cmb >= 3);
     h.querySelector(".sup").hidden = !P.sup;
+    if (i === 1) { const m = h.querySelector(".mvc"), V = vzm() && S.vz, t = !V ? "" : P.shield ? "🛡️ Щит" : P.copy ? "📋 Копія удару" : V.upd > 0 ? "⚙️ Оновлення" : V.pkt ? "📡 Пакет у дорозі" : V.boost < .95 ? `🗄️ Розгін ×${(1 / V.boost).toFixed(1).replace(".", ",")}` : V.node ? "🛰️ Вузол 2" : V.ph2 ? "👾 Фаза 2" : ""; m.hidden = !t; m.textContent = t }
+    else { const m = h.querySelector(".pkc"), k = vzm() && S.vz && PERK[S.vz.perk]; m.hidden = !k || (S.vz.perk === "sh" && S.vz.psh); if (k) m.textContent = `${k.ic} ${k.n}` }
     PAN[i].querySelector(".st").textContent = `✓ ${P.ok}  ✗ ${P.bad}`;
   });
   const t = $("#tmr"); t.textContent = Math.max(0, Math.ceil(S.t)); t.classList.toggle("low", S.t <= 10);
@@ -351,7 +415,7 @@ function endRound(w, ko) {
   if (ko) { S.slow = RM ? 1 : .3; setTimeout(() => { if (alive() && !S.rp) S.slow = 1 }, 900) }
   const L = w >= 0 ? F[1 - w] : null, W = w >= 0 ? F[w] : null;
   if (L) { play(L, "die", { once: true, hold: true }); L.dead = true }
-  const rp = ko && !RM && R && W && L && S.lastHit && S.lastHit.p === w && S.lastHit.clip;
+  const rp = ko && !RM && !lite() && (!vzm() || (S.vz && (S.vz.boss || S.vz.fl === 0))) && R && W && L && S.lastHit && S.lastHit.p === w && S.lastHit.clip;
   let extra = 0;
   if (rp) { extra = REPLAY_MS + 900; setTimeout(() => alive() && replay(w), 1150); setTimeout(() => alive() && winPose(w), 1150 + REPLAY_MS) }
   else if (W) setTimeout(() => alive() && winPose(w), 700);
@@ -389,12 +453,26 @@ function endMatch() {
      ${bot && i === 0 && xpNote ? `<div class="xpq"><p>⭐ ${esc(xpNote)}</p></div>` : ""}</div>`;
   };
   $("#endc").innerHTML = `<h2>${w < 0 ? "🤝 Нічия!" : `🏆 Чемпіон двобою — ${esc(S.names[w])}!`}<span>${esc(S.topic.ic || "📚")} ${esc(S.topic.n)} · раунди ${S.wins[0]} : ${S.wins[1]}</span></h2>
-   ${vicHtml(vic)}<div class="res">${card(0)}${card(1)}</div>
+   ${vicHtml(vic)}<div class="res">${card(0)}${card(1)}</div>${bot ? review() : ""}
    <div class="endb"><button type="button" class="btn big" id="agB">🔁 Реванш</button><button type="button" class="btn ghost big" id="bkB">🎯 Інша тема</button></div>`;
   setTimeout(() => { $("#end").classList.add("on"); $("#agB").focus({ preventScroll: true }) }, 1200);
   $("#endc").onclick = e => { if (e.target.id === "agB") startMatch(); if (e.target.id === "bkB") quit() };
 }
-function quit() { S.kseq = (S.kseq || 0) + 1; cine(false); music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
+/* 🔍 розбір помилок: де схибив, як правильно і чому */
+function whyOf(x) {
+  const T = PID && PID.temy.find(t => t.id === x.tid), e = x.raw && x.raw.e; let c = null, u = T && T.u;
+  if (typeof e === "string") c = e; else if (T && e != null && T.c && T.c[e]) c = `${T.c[e][0]} — ${T.c[e][1]}`;
+  if (!c && PID && PID.own) for (const k in PID.own) { const O = PID.own[k], v = O.e[x.q]; if (v != null) { c = typeof v === "string" ? v : O.c[v] && `${O.c[v][0]} — ${O.c[v][1]}`; u = O.u; break } }
+  if (!u && PID && PID.own && PID.own[x.tid]) u = PID.own[x.tid].u;
+  return { c, u, n: (topicById(x.tid) || {}).n };
+}
+function review() {
+  const E = [], seen = new Set(); (S.err || []).forEach(x => { if (!seen.has(x.q)) { seen.add(x.q); E.push(x) } }); if (!E.length) return S.p[0].tot.ok ? `<p class="rv0">🎯 Жодної помилки!</p>` : "";
+  const L = new Map(), it = x => { const w = whyOf(x); if (w.u && w.n) L.set(w.u, w.n); return `<li><b>${esc(x.q)}</b>${x.me ? `<span class="n">✗ ${esc(x.me)}</span>` : ""}<span class="y">✓ ${esc(x.ok)}</span>${w.c ? `<small>${esc(w.c)}</small>` : ""}</li>` };
+  const h = E.map(it), more = h.length - 3;
+  return `<section class="rv"><h3>🔍 Розбір помилок</h3><ol>${h.slice(0, 3).join("")}</ol>${more > 0 ? `<details><summary>Ще ${more}</summary><ol start="4">${h.slice(3).join("")}</ol></details>` : ""}${L.size ? `<p class="rvl">Повторити: ${[...L].slice(0, 3).map(([u, n]) => `<a href="${u}" target="_blank" rel="noopener">📖 ${esc(n)}</a>`).join(" ")}</p>` : ""}</section>`;
+}
+function quit() { liftEnd(); S.kseq = (S.kseq || 0) + 1; cine(false); music(""); if (VSRC) try { VSRC.stop() } catch (e) { } S.on = false; S.st = "idle"; S.ev = []; document.body.classList.remove("fight", "bot"); $("#end").classList.remove("on"); $("#pause").classList.remove("on"); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
 function pause(on) { if (!S.on || S.st === "end") return; S.paused = on; if (AC) on ? AC.suspend().catch(() => { }) : AC.resume().catch(() => { }); $("#pause").classList.toggle("on", on); if (on) $("#rsB").focus() }
 $("#psB").onclick = () => pause(true); $("#rsB").onclick = () => pause(false); $("#qtB").onclick = quit;
 $("#fsB").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }) };
@@ -418,7 +496,7 @@ function sfx(k) {
 /* ---------- музика й голоси (мелодії Suno для арени, Вежі й перемоги, свій бос; безкоштовна озвучка; файли в /infodvobii/muz/ і /infodvobii/zvuk/) ---------- */
 const VO = window.DV_VO || null, VG = ["piksel", "kursor", "kesh", "bufer", "drajver", "faiervol", "protokol", "kompiliator", "server", "klaster"];
 const BUF = {}, MUS = { k: "", want: "", src: null, g: null, tok: 0 };
-let VSRC = null, VOT = -1e9, LASTV = -1;
+let VSRC = null, VQ = false, VOT = -1e9, LASTV = -1;
 function ac() { if (MUTE) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)() } catch (e) { return null } if (AC.state === "suspended" && !S.paused) AC.resume().catch(() => { }); return AC }
 function load(u) { if (!BUF[u]) BUF[u] = fetch(u).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).catch(() => null); return BUF[u] }
 function music(k) {
@@ -433,9 +511,9 @@ function music(k) {
   });
 }
 function duck(on) { if (MUS.g && AC) MUS.g.gain.setTargetAtTime(on ? .1 : .3, AC.currentTime, .08) }
-function voice(u) {
-  const A = ac(); if (!A) return;
-  load(u).then(b => { if (!b || MUTE) return; if (VSRC) try { VSRC.stop() } catch (e) { } const s = A.createBufferSource(); s.buffer = b; s.connect(A.destination); VSRC = s; duck(true); s.onended = () => { if (VSRC === s) { VSRC = null; duck(false) } }; s.start() });
+function voice(u, q) {
+  const A = ac(); if (!A || (VSRC && VQ && !q)) return; const tok = q ? S.p[0].q : null; /* питання важливіше за вигуки бійців */
+  load(u).then(b => { if (!b || MUTE || (q && (S.p[0].q !== tok || S.st !== "fight"))) return; VQ = !!q; if (VSRC) try { VSRC.stop() } catch (e) { } const s = A.createBufferSource(); s.buffer = b; s.connect(A.destination); VSRC = s; duck(true); s.onended = () => { if (VSRC === s) { VSRC = null; duck(false) } }; s.start() });
 }
 /* хто говорить за кут p: синій — Біт; помаранчевий — охоронець вежі, Маскобот або Байт */
 function spk(p) { return p === 0 ? "bit" : vzm() && S.vz ? (S.vz.boss ? "semestron" : VG[GUARD.indexOf(S.vz.g)]) : cfg.mode === "bot" ? "bot" : "bajt" }
@@ -445,6 +523,7 @@ function say(who, key, side, force) {
   const e = document.createElement("div"); e.className = "say " + (side ? "r" : "l"); e.textContent = `«${txt}»`; $("#fx").appendChild(e); setTimeout(() => e.remove(), 2300);
   if (!MUTE) voice(`/infodvobii/zvuk/${who}-${key}.mp3?k=1`);
 }
+function qSay() { const V = vzm() && S.vz, q = S.p[0] && S.p[0].q; if (V && V.low && q && q.raw && q.raw.v) voice(`/infodvobii/zvuk/p/${q.raw.v}.mp3`, true) }
 function hitLine(p, sup, cmb) {
   if (S.st !== "fight" || S.p[1 - p].hp <= 0) return;
   const who = spk(p), G = VO && VO.guard[who];
@@ -458,18 +537,32 @@ function vicHtml(v) { return v ? `<p class="vic">«${esc(v.t)}»<small>у сти
 function vicVoice(v) { if (v && !MUTE) setTimeout(() => S.st === "end" && voice(`/infodvobii/zvuk/diktor-v${String(v.i + 1).padStart(2, "0")}.mp3?k=1`), 1900) }
 
 /* ================= 3D ================= */
+/* легка графіка: без тіней, контурів і повтору, менше часток; сама вмикається, коли пристрій не встигає */
+let LOW = false, FPS = { n: 0, t: 0, st: 0 }; try { LOW = sessionStorage.getItem("dv-low") === "1" } catch (e) { }
+const lite = () => cfg.gfx === "lite" || (cfg.gfx === "auto" && (WEAK || LOW));
+function gfx() {
+  if (!R) return; const L = lite(); R.setPixelRatio(L ? 1 : Math.min(devicePixelRatio, 2));
+  if (R.shadowMap.enabled === L) { R.shadowMap.enabled = !L; SC.userData.dl.castShadow = !L; SC.traverse(m => { if (m.material) [].concat(m.material).forEach(x => x.needsUpdate = true) }) }
+  SC.traverse(m => { if (m.userData.ink) m.visible = !L }); if (S.on) layout();
+}
+function fpsTick(ms) {
+  if (cfg.gfx !== "auto" || S.st !== "fight" || S.paused || document.hidden || ms > 900) return;
+  FPS.n++; FPS.t += ms; if (FPS.n < 70 && FPS.t < 5000) return; const avg = FPS.t / FPS.n; FPS.n = FPS.t = 0; if (avg < 36) { FPS.st = 0; return }
+  if (R.getPixelRatio() > 1) { R.setPixelRatio(1); layout(); return }
+  if (++FPS.st >= 2 && !LOW) { LOW = true; try { sessionStorage.setItem("dv-low", "1") } catch (e) { } gfx() }
+}
 let R = null, SC, CAM, F = [null, null], KEYS = [], SCR, FL = [], RING = [], BURST, CLOCK = new THREE.Clock(), shake = 0, hitstop = 0, LDR = null, MODELS = {};
 const CAMT = new THREE.Vector3(0, 1.05, 0);
 function init3d() {
   if (R !== null) return;
   const cv = $("#cv");
-  try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" }) } catch (e) { R = false; document.body.classList.add("nogl"); $("#ld").hidden = true; loop(); return }
-  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !lite(), powerPreference: "high-performance" }) } catch (e) { R = false; document.body.classList.add("nogl"); $("#ld").hidden = true; loop(); return }
+  R.setPixelRatio(lite() ? 1 : Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = !lite(); R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   SC = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(40, 2, .1, 80);
   const hl = new THREE.HemisphereLight(0xffffff, 0x556070, 1.5); SC.add(hl); SC.userData.hl = hl;
-  const dl = new THREE.DirectionalLight(0xfff4e6, 2.4); dl.position.set(-3, 7, 5); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
-  Object.assign(dl.shadow.camera, { left: -5.5, right: 5.5, top: 4.5, bottom: -2.5, near: .5, far: 20 }); dl.shadow.bias = -.0006; dl.shadow.normalBias = .02; dl.shadow.radius = 3; SC.add(dl); SC.userData.dl = dl;
+  const dl = new THREE.DirectionalLight(0xfff4e6, 2.4); dl.position.set(-3, 7, 5); dl.castShadow = !lite(); dl.shadow.mapSize.set(2048, 2048);
+  Object.assign(dl.shadow.camera, { left: -5.5, right: 5.5, top: 4.5, bottom: -2.5, near: .5, far: 20 }); dl.shadow.bias = -.0006; dl.shadow.normalBias = .02; dl.shadow.radius = 3; SC.add(dl); SC.userData.dl = dl; SC.userData.decor = [];
   const rim = new THREE.DirectionalLight(0xbfd0ff, .8); rim.position.set(4, 3, -4); SC.add(rim);
   // кольорове світло кутів ззаду: бійці чітко відділяються від фону
   SC.userData.rims = [0, 1].map(i => { const l = new THREE.PointLight(TEAM[i].l, 9, 7, 1.6); l.position.set(i ? 3.2 : -3.2, 2.6, -1.1); SC.add(l); return l });
@@ -478,18 +571,29 @@ function init3d() {
   buildSky();
   // стіл
   const desk = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0xcfd8ea, roughness: .9 }));
-  desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; SC.add(desk); SC.userData.desk = desk;
+  desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; SC.add(desk); SC.userData.desk = desk; SC.userData.decor.push(desk);
   buildKeyboard(); buildMonitor(); buildProps(); buildFx(); buildMat(); buildWave();
   addEventListener("resize", layout); new ResizeObserver(layout).observe($("#stage"));
+  $("#stage").addEventListener("pointerdown", () => { if (LIFT) LIFT.t = Math.max(LIFT.t, LIFT.d - .15) });
   loadModels(); loop();
 }
+/* поверх Вежі: серверна, мережа, хмара або дах замість столу */
+let ZN = null, ZK = "";
+function setZone(k) {
+  if (!R) return; const key = k ? k + (isDark() ? "d" : "l") + (lite() ? "0" : "1") : ""; if (ZN && ZN.set) ZN.set(1);
+  if (key === ZK) return; ZK = key; if (ZN) { SC.remove(ZN.g); drop(ZN.g) } ZN = null;
+  SC.userData.decor.forEach(m => m.visible = !k); FL.forEach(m => m.visible = !k);
+  const mn = SC.userData.mon; mn.position.z = k ? -4.5 : -3.3; mn.scale.setScalar(k ? .82 : 1);
+  if (k) { ZN = makeZone(k, { dark: isDark(), lite: lite(), rm: RM }); ZN.k = k; ZN.g.traverse(m => { if (m.isInstancedMesh) m.frustumCulled = false }); SC.add(ZN.g) }
+}
 function theme3d() {
-  if (!R) return; const d = isDark();
-  const bg = new THREE.Color(d ? 0x1b2346 : 0xd9e1f3); SC.background = bg; SC.fog = new THREE.Fog(bg, 13, 34); skyPaint(d);
+  if (!R) return; const d = isDark(); if (ZN) { const ph = ZN.ph; setZone(ZN.k); if (ph === 2) ZN.set(2) }
+  const bg = new THREE.Color(ZN ? ZN.fog : d ? 0x1b2346 : 0xd9e1f3); SC.background = bg; SC.fog = new THREE.Fog(bg, ...(ZN ? ZN.fogR : [13, 34])); skyPaint(d);
+  SC.userData.dl.intensity = ZN ? ZN.dl : 2.4; SC.userData.dl.color.set(ZN ? ZN.dlc : 0xfff4e6);
   if (SC.userData.mat) matPaint(d);
   SC.userData.rims.forEach((l, i) => { l.color.set(d ? TEAM[i].l : TEAM[i].c); l.intensity = d ? 11 : 7 });
   SC.userData.desk.material.color.set(d ? 0x1c2333 : 0xc9d3e8);
-  SC.userData.hl.intensity = d ? 1.1 : 1.5;
+  SC.userData.hl.intensity = ZN ? ZN.hl : d ? 1.1 : 1.5;
   RING.forEach((r, i) => r.material.color.set(d ? TEAM[i].l : TEAM[i].c));
 }
 /* --- клавіатура-арена --- */
@@ -507,6 +611,12 @@ function keyTex(label, w) {
   if (label.length > 2) { x.textAlign = "left"; x.fillText(label, 16, 36) } else { x.textAlign = "center"; x.fillText(label, c.width / 2, 66) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+/* клавіша-ковпачок: верх трохи вужчий; верхня грань окремо, решта одним шматком */
+function keyGeo(w, h, d) {
+  const g = new THREE.BoxGeometry(w, h, d), p = g.attributes.position, ix = [...g.index.array];
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) - Math.sign(p.getX(i)) * .035); p.setZ(i, p.getZ(i) - Math.sign(p.getZ(i)) * .035) }
+  g.setIndex(ix.slice(12, 18).concat(ix.slice(0, 12), ix.slice(18))); g.clearGroups(); g.addGroup(0, 6, 0); g.addGroup(6, 30, 1); g.computeVertexNormals(); return g;
+}
 function buildKeyboard() {
   const U = .62, G = .07, D = 5 * U;
   const kb = new THREE.Group(); kb.position.set(0, 0, .55);
@@ -518,10 +628,10 @@ function buildKeyboard() {
   KB.forEach((row, r) => {
     let x = -13 * U / 2;
     row.forEach(([lab, w]) => {
-      const kw = w * U - G, geo = new THREE.BoxGeometry(kw, .2, U - G);
+      const kw = w * U - G, geo = keyGeo(kw, .2, U - G);
       const top = new THREE.MeshStandardMaterial({ map: keyTex(lab, w), roughness: .45, emissive: 0x000000 });
-      const m = new THREE.Mesh(geo, [side, side, top, side, side, side]);
-      m.position.set(x + w * U / 2, .38, -D / 2 + U / 2 + r * U); m.castShadow = true; m.receiveShadow = true;
+      const m = new THREE.Mesh(geo, [top, side]);
+      m.position.set(x + w * U / 2, .38, -D / 2 + U / 2 + r * U); m.receiveShadow = true;
       m.userData = { lab: lab.toLowerCase(), y: .38, glow: 0, col: new THREE.Color(), top };
       kb.add(m); KEYS.push(m); x += w * U;
     });
@@ -543,7 +653,7 @@ function buildMonitor() {
   scr.position.set(0, 3.25, .16); g.add(scr);
   const neck = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.2, .3), frame.material); neck.position.set(0, .7, -.1); g.add(neck);
   const foot = new THREE.Mesh(new THREE.BoxGeometry(2.6, .12, 1.2), frame.material); foot.position.set(0, .06, 0); foot.receiveShadow = foot.castShadow = true; g.add(foot);
-  SC.add(g); document.fonts && document.fonts.load("800 60px Unbounded").then(screen3d, screen3d);
+  SC.add(g); SC.userData.mon = g; document.fonts && document.fonts.load("800 60px Unbounded").then(screen3d, screen3d);
 }
 function screen3d() {
   if (!SCR || !S.topic) return; const { c, x } = SCR, W = c.width, H = c.height;
@@ -554,7 +664,7 @@ function screen3d() {
   const t1 = "ІНФО-", t2 = "ДВОБІЙ", w1 = x.measureText(t1).width, w2 = x.measureText(t2).width, sx = W / 2 - (w1 + w2) / 2;
   x.textAlign = "left"; x.fillStyle = "#7d9bff"; x.fillText(t1, sx, 210); x.fillStyle = "#f59152"; x.fillText(t2, sx + w1, 210);
   x.textAlign = "center"; x.fillStyle = "#e8ecf4"; x.font = '800 58px Nunito, sans-serif'; x.fillText(`${S.topic.ic || "📚"} ${S.topic.n}`.slice(0, 42), W / 2, 370);
-  x.font = '800 84px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#ffb020"; x.fillText(vzm() && S.vz ? (S.vz.boss ? "БОС СЕМЕСТРУ" : `ПОВЕРХ ${S.vz.fl + 1} / ${S.vz.T.length}`) : `РАУНД ${S.round || 1}`, W / 2, 520);
+  x.font = '800 84px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#ffb020"; x.fillText(vzm() && S.vz ? (S.vz.ph2 ? "ФАЗА 2" : S.vz.boss ? "БОС СЕМЕСТРУ" : `ПОВЕРХ ${S.vz.fl + 1} / ${S.vz.T.length}`) : `РАУНД ${S.round || 1}`, W / 2, 520);
   x.font = '800 72px Unbounded, "Arial Black", sans-serif'; x.fillStyle = "#7d9bff"; x.fillText(String(S.wins[0]), W / 2 - 160, 650); x.fillStyle = "#9aa4b6"; x.fillText(":", W / 2, 650); x.fillStyle = "#f59152"; x.fillText(String(S.wins[1]), W / 2 + 160, 650);
   SCR.t.needsUpdate = true;
 }
@@ -565,9 +675,10 @@ function buildProps() {
   const wh = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .12, 16), new THREE.MeshStandardMaterial({ color: 0x2f5bea })); wh.rotation.z = Math.PI / 2; wh.position.set(5.6, .6, .15); SC.add(wh);
   const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(5.6, .2, -.1), new THREE.Vector3(5.4, .1, -1.2), new THREE.Vector3(4.3, .1, -1.8), new THREE.Vector3(3, .1, -2.4)]), 30, .05, 8), new THREE.MeshStandardMaterial({ color: 0x5b6578 }));
   SC.add(cable);
+  SC.userData.decor.push(ms, wh, cable);
   // летючі пікселі-декор
   const pg = new THREE.BoxGeometry(.22, .22, .22);
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < (lite() ? 6 : 14); i++) {
     const m = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: [0x2f5bea, 0xe0661b, 0xffb020, 0x2f9e4f][i % 4], roughness: .5 }));
     m.position.set((Math.random() - .5) * 14, 1.5 + Math.random() * 4, -2 - Math.random() * 4); m.userData.sp = .3 + Math.random() * .6; m.userData.y = m.position.y; FL.push(m); SC.add(m);
   }
@@ -581,10 +692,20 @@ function buildFx() {
   BURST.instanceMatrix.setUsage(THREE.DynamicDrawUsage); BURST.frustumCulled = false;
   const m = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < PCNT; i++) { BURST.setMatrixAt(i, m); BURST.setColorAt(i, new THREE.Color(1, 1, 1)); PART.push({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1 }) }
   SC.add(BURST);
+  /* спалах-зірка в місці удару: видно з останньої парти */
+  SC.userData.pow = [0, 1, 2].map(i => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: powTex(i), transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false })); m.visible = false; m.renderOrder = 5; SC.add(m); return m });
+  SC.userData.arc = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(.62, .92, 28, 1, 0, 2.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false })); m.visible = false; SC.add(m); return m });
   SC.userData.shock = [0, 1, 2, 3].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(.2, .28, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); r.visible = false; SC.add(r); return r });
 }
+function powTex(k) {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), n = [11, 13, 15][k]; x.translate(128, 128); x.lineJoin = "round";
+  const star = (R1, R2, f) => { x.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, r = i % 2 ? R2 : R1 * (.82 + ((i * 7) % 5) * .045); x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r) } x.closePath(); x.fillStyle = f; x.fill() };
+  star(120, 62, "#18202f"); star(108, 56, ["#ffb020", "#ff7a1a", "#f43f5e"][k]); star(76, 40, "#ffe27a"); star(44, 24, "#ffffff"); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function pow(pos, big, w) { const m = SC.userData.pow[big ? 1 : w ? 2 : 0]; m.visible = true; m.position.copy(pos); m.position.z += .35; m.material.rotation = Math.random() * 6; m.material.opacity = 1; m.userData = { t: 0, s: big ? 2.5 : 1.45 } }
+function arc(f, sup) { const m = SC.userData.arc[f.i]; m.visible = true; m.position.set(f.g.position.x + f.dir * .5, f.g.position.y + f.h * .58, .85); m.scale.set(f.dir * (sup ? 1.35 : 1), sup ? 1.35 : 1, 1); m.material.color.set(isDark() ? TEAM[f.i].l : TEAM[f.i].c).lerp(new THREE.Color(0xffffff), .45); m.userData = { t: 0, d: f.dir } }
 let PI_ = 0;
-function burst(pos, col, n) {
+function burst(pos, col, n) { if (lite()) n = Math.ceil(n * .4);
   const c1 = new THREE.Color(col), c2 = new THREE.Color(0xffb020), cw = new THREE.Color(0xffffff);
   for (let i = 0; i < n; i++) {
     const k = PI_++ % PCNT, P = PART[k]; P.life = .7 + Math.random() * .4; P.max = P.life; P.p.copy(pos);
@@ -604,6 +725,8 @@ function fxTick(dt) {
     if (P.life <= 0) BURST.setMatrixAt(i, _m.makeScale(0, 0, 0));
   }
   BURST.instanceMatrix.needsUpdate = true;
+  SC.userData.pow.forEach(m => { if (!m.visible) return; const u = m.userData; u.t += dt; const k = u.t / .3, s = u.s * (k < .3 ? .45 + k * 2.1 : 1.08 - (k - .3) * .25); m.scale.set(s, s, 1); m.material.opacity = k < .55 ? 1 : Math.max(0, 1 - (k - .55) / .45); if (k >= 1) m.visible = false });
+  SC.userData.arc.forEach(m => { if (!m.visible) return; const u = m.userData; u.t += dt; const k = u.t / .22; m.rotation.z = 1.2 - k * 2.6; m.material.opacity = Math.max(0, .85 * (1 - k)); if (k >= 1) m.visible = false });
   SC.userData.shock.forEach(r => { if (!r.visible) return; r.userData.t += dt; const k = r.userData.t / .38, s = 1 + k * (r.userData.big ? 9 : 5); r.scale.set(s, s, s); r.material.opacity = Math.max(0, 1 - k); r.lookAt(CAM.position); if (k >= 1) r.visible = false });
 }
 function dmgNum(f, txt, cls) {
@@ -623,15 +746,15 @@ function buildSky() {
 }
 function skyPaint(d) {
   const S_ = SC.userData.sky; if (!S_) return; const { c } = S_, x = c.getContext("2d");
-  x.fillStyle = grad(c, d ? [[0, "#070b18"], [.38, "#121a38"], [.5, "#2a3366"], [.56, "#1b2346"], [1, "#0d1226"]] : [[0, "#7f97cf"], [.4, "#b8c7ea"], [.5, "#e3eaf9"], [.56, "#d2dbf0"], [1, "#b9c4de"]], 0, 0, 0, 512);
+  x.fillStyle = grad(c, ZN ? ZN.sky : d ? [[0, "#070b18"], [.38, "#121a38"], [.5, "#2a3366"], [.56, "#1b2346"], [1, "#0d1226"]] : [[0, "#7f97cf"], [.4, "#b8c7ea"], [.5, "#e3eaf9"], [.56, "#d2dbf0"], [1, "#b9c4de"]], 0, 0, 0, 512);
   x.fillRect(0, 0, 64, 512);
-  for (let i = 0; i < 90; i++) { x.fillStyle = d ? `rgba(160,185,255,${.15 + Math.random() * .35})` : `rgba(255,255,255,${.2 + Math.random() * .4})`; x.fillRect(Math.random() * 64, Math.random() * 230, 1, 1) }
+  if (!ZN || ZN.k === "dakh") for (let i = 0; i < 90; i++) { x.fillStyle = d ? `rgba(160,185,255,${.15 + Math.random() * .35})` : `rgba(255,255,255,${.2 + Math.random() * .4})`; x.fillRect(Math.random() * 64, Math.random() * 230, 1, 1) }
   S_.t.needsUpdate = true;
 }
 function buildMat() {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), new THREE.MeshStandardMaterial({ map: t, roughness: .85 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(0, .005, .55); m.receiveShadow = true; SC.add(m); SC.userData.mat = { c, t, m };
+  m.rotation.x = -Math.PI / 2; m.position.set(0, .005, .55); m.receiveShadow = true; SC.add(m); SC.userData.mat = { c, t, m }; SC.userData.decor.push(m);
 }
 function matPaint(d) {
   const { c, t } = SC.userData.mat, x = c.getContext("2d"), W = c.width, H = c.height, r = 60;
@@ -825,13 +948,13 @@ function makeFighter(i) {
   if (sk === "h" && HERO[i]) f = (HERO[i].m3 && makeVol(i, g)) || makeCard(i, g);
   else if (GD) { // власна модель охоронця «Вежі»
     const o = makeGuard(GD.k), sc = (GD.boss ? 2.15 : 1.75) / o.h; o.root.scale.setScalar(sc); g.add(o.root);
-    o.root.traverse(m => { if (m.isMesh) m.frustumCulled = false });
+    o.root.traverse(m => { if (m.isMesh) m.frustumCulled = false; if (m.userData.ink) m.visible = !lite() });
     const mx = new THREE.AnimationMixer(o.root), A = {}; o.clips.forEach(c => A[c.name] = mx.clipAction(c));
     f = { g, o: o.root, mx, A, mats: o.mats, h: o.h * sc, head: o.head, own: true };
   } else if (x) {
     const o = cloneSkinned(x.scene), mats = [];
     o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material = m.material.clone(); m.material.metalness = 0; m.material.roughness = Math.max(.55, m.material.roughness); m.material.emissive = new THREE.Color(0); mats.push(m.material); m.frustumCulled = false } });
-    const h = fitTo(o, i === 1 && vzm() && S.vz && S.vz.boss ? 2.15 : 1.75); g.add(o);
+    const h = fitTo(o, i === 1 && vzm() && S.vz && S.vz.boss ? 2.15 : 1.75); g.add(o); if (!WEAK) inkHero(o, h);
     const mx = new THREE.AnimationMixer(o), A = {}; x.animations.forEach(c => A[c.name.split("|").pop().toLowerCase()] = mx.clipAction(c));
     f = { g, o, mx, A, mats, h, head: o.getObjectByName("head") };
   } else {
@@ -846,6 +969,11 @@ function makeFighter(i) {
   f.kb = { t: 9 }; f.ln = { t: 9 }; f.flash = 0;
   play(f, "idle", { ts: 1.4 });
   return f;
+}
+/* чіткий темний контур довкола бійця */
+function inkHero(o, h) {
+  const L = []; o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) L.push(m) });
+  L.forEach(m => { try { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, e = m.matrixWorld.elements, k = m.isSkinnedMesh ? h / (b.max.y - b.min.y || 1) : Math.hypot(e[0], e[1], e[2]); inkSkinned(m, .017 / (k || 1)).visible = !lite() } catch (x) { } });
 }
 function accessory(f, i) {
   const G = i === 1 && vzm() && S.vz ? S.vz.g : null;
@@ -900,15 +1028,15 @@ function play(f, n, o = {}) {
   f.back = o.once && !o.hold ? S.gt + d * .92 : 0;
   return d;
 }
-function revive(f) { f.dead = false; f.kb.t = 9; f.ln.t = 9; f.home = f.i ? HOME : -HOME; f.g.position.x = f.home; f.g.rotation.z = 0; f.pose = null; play(f, "idle", { ts: 1.4, fade: .25 }) }
+function revive(f) { f.dead = false; f.grow = 1; f.g.scale.setScalar(1); f.g.rotation.y = f.i ? -Math.PI / 2 : Math.PI / 2; f.g.position.set(0, SC.userData.kbTop, .55); f.kb.t = 9; f.ln.t = 9; f.home = f.i ? HOME : -HOME; f.g.position.x = f.home; f.g.rotation.z = 0; f.pose = null; play(f, "idle", { ts: 1.4, fade: .25 }) }
 function attack(p, dmg, sup, cmb, counter) {
   const a = F[p], v = F[1 - p];
   const clip = sup ? "attack-kick-right" : cmb >= 3 ? (cmb % 2 ? "attack-kick-left" : "attack-kick-right") : (Math.random() < .5 ? "attack-melee-right" : "attack-melee-left");
   let d = .42;
   const wv = !sup && !counter && (cmb === 3 || (cmb > 5 && cmb % 5 === 3));
-  if (a) { d = play(a, clip, { once: true, ts: sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: sup ? 1.25 : wv ? .55 : 1.0 } }
+  if (a) { d = play(a, clip, { once: true, ts: sup ? 1 : 1.25 }) || .42; a.ln = { t: 0, d: Math.max(.45, d), amp: sup ? 1.25 : wv ? .55 : 1.0 }; if (!wv && !RM) later(.08, () => F[p] === a && arc(a, sup)) }
   S.clip = S.clip || []; S.clip[p] = { clip, sup, wv };
-  if (sup && !RM) { S.slow = .35; later(.55, () => S.slow = 1); banner("⚡ СУПЕР-УДАР!", S.names[p], "s", 1.1); sfx("sup"); punch(p) }
+  if (sup && !RM) { S.slow = .35; later(.55, () => S.slow = 1); banner("⚡ СУПЕР-УДАР!", S.names[p], "s", 1.1); sfx("sup"); punch(p); const l = document.createElement("div"); l.className = "spd"; $("#fx").appendChild(l); setTimeout(() => l.remove(), 700) }
   if (cmb >= 3 && !sup) comboTag(p, cmb);
   let hitAt = Math.min(.24, d * .5);
   if (wv && R && F[p] && F[1 - p]) { hitAt = Math.max(hitAt, .1) + WAVE_T; later(Math.max(.05, hitAt - WAVE_T), () => wave(p)) }
@@ -916,17 +1044,21 @@ function attack(p, dmg, sup, cmb, counter) {
 }
 function impact(p, dmg, sup, counter) {
   const O = S.p[1 - p]; if (S.st !== "fight" && S.st !== "intro") return;
-  O.hp = Math.max(0, O.hp - dmg); hud(); sfx("hit");
+  const V = vzm() && S.vz;
+  if (V && p === 1 && V.perk === "sh" && !V.psh) { V.psh = 1; dmg = 0; flag("🛡️ Щит привалу", 1) }
+  O.hp = Math.max(0, O.hp - dmg);
+  if (V && p === 0 && V.mv === "klaster" && O.hp <= 0 && !V.node) { V.node = 1; O.hp = V.low ? 18 : 30; V.stun = S.gt + 1.2; later(.25, () => banner("🛰️ ВУЗОЛ 2", "Кластер перемкнувся на запасний вузол", "s", 1.5)) }
+  hud(); sfx("hit");
   if (vzm() && S.vz && S.vz.boss && !S.vz.ph2 && p === 0 && O.hp > 0 && O.hp <= HP / 2) vzPhase2();
   const v = F[1 - p];
   if (v) {
     v.kb = { t: 0, amp: sup ? .7 : .32 }; v.flash = 1;
     const hp = v.g.position.clone(); hp.y += v.h * .65; hp.x -= v.dir * -.1;
-    burst(hp, isDark() ? TEAM[p].l : TEAM[p].c, sup ? 46 : 18); shock(hp, sup);
+    burst(hp, isDark() ? TEAM[p].l : TEAM[p].c, sup ? 46 : 18); shock(hp, sup); pow(hp, sup, counter);
     if (sup) ripple(v.g.position.x, p); flashL(hp, p, sup ? 1 : .45);
   }
   S.lastHit = { p, sup, counter, ...(S.clip && S.clip[p] || {}) };
-  dmgNum(v, (counter ? "контрудар −" : "−") + dmg, sup ? "s" : counter ? "c" : "");
+  if (dmg) dmgNum(v, (counter ? "контрудар −" : "−") + dmg, sup ? "s" : counter ? "c" : "");
   shake = Math.max(shake, sup ? .28 : .1); hitstop = RM ? 0 : sup ? .12 : .06;
   liveSync(); checkKO(); if (S.st === "fight") hurtLine(1 - p);
 }
@@ -949,8 +1081,9 @@ function layout() {
 /* --- головний цикл --- */
 function loop() {
   requestAnimationFrame(loop);
-  const rdt = Math.min(.05, CLOCK.getDelta());
-  if (!S.on) return;
+  const raw = CLOCK.getDelta(), rdt = Math.min(.05, raw);
+  if (!S.on) return; if (R) fpsTick(raw * 1000);
+  if (LIFT) { liftTick(S.paused ? 0 : raw > .3 ? .05 : raw); return }
   let dt = S.paused ? 0 : rdt;
   if (hitstop > 0) { hitstop -= rdt; dt = 0 }
   const gdt = dt * S.slow; S.gt += gdt;
@@ -958,6 +1091,7 @@ function loop() {
   if (S.st === "fight" && !S.paused) {
     S.t -= dt; if (S.t <= 0) { S.t = 0; hud(); const d = S.p[0].hp - S.p[1].hp; endRound(d > 0 ? 0 : d < 0 ? 1 : -1, false) }
     else if ((S.t | 0) !== (S._lt | 0)) { S._lt = S.t; hud() }
+    if (S.st === "fight" && vzm() && S.vz) vzTick(gdt);
     if (S.bot && solo()) { const k = Math.min(1, (S.gt - S.bot.t0) / S.bot.d); $$(".botc u i,.botbar u i").forEach(e => e.style.width = (k * 100) + "%") }
   }
   if (R === false) { flatTick(); return }
@@ -972,6 +1106,7 @@ function loop() {
     f.kb.t += gdt; let kb = 0, tilt = 0; if (f.kb.t < .45) { const k = f.kb.t / .45; kb = Math.sin(Math.PI * Math.min(1, k * 1.4)) * f.kb.amp * (1 - k * .3); tilt = Math.sin(Math.PI * k) * f.kb.amp * .5 }
     f.g.position.x = f.home + f.dir * off - f.dir * kb; f.g.rotation.z = f.dir * tilt * .6;
     if (!f.dead && S.st === "fight") f.g.position.y = SC.userData.kbTop + Math.abs(Math.sin(S.gt * 4.2 + f.i)) * .02;
+    if (f.grow && f.g.scale.x !== f.grow) { const k = f.g.scale.x + Math.sign(f.grow - f.g.scale.x) * Math.min(Math.abs(f.grow - f.g.scale.x), gdt * .25); f.g.scale.setScalar(k) }
     if (f.vol) volTick(f, gdt, off, kb); else if (f.hero) cardTick(f, gdt, off, kb);
     if (f.flash > 0) { f.flash = Math.max(0, f.flash - gdt * 4); f.mats.forEach(m => m.emissive && m.emissive.setRGB(f.flash, f.flash * .9, f.flash * .8)) }
     accTick(f);
@@ -979,6 +1114,7 @@ function loop() {
   RING.forEach((r, i) => { const f = F[i]; if (f) r.position.x = f.g.position.x; r.material.opacity = .75 + Math.sin(S.gt * 3 + i) * .15 });
   KEYS.forEach(k => { const u = k.userData; if (u.glow > 0) { u.glow = Math.max(0, u.glow - gdt * 1.1); u.top.emissive.copy(u.col).multiplyScalar(u.glow * .9); k.position.y = u.y - u.glow * .1 } });
   FL.forEach((m, i) => { m.rotation.x += gdt * m.userData.sp; m.rotation.y += gdt * m.userData.sp * .7; m.position.y = m.userData.y + Math.sin(S.gt * m.userData.sp + i) * .25 });
+  if (ZN) { if (ZN.set) ZN.boss = F[1] && F[1].g; ZN.tick(gdt); if (ZN.ph === 2) { const l = SC.userData.dl; l.intensity = ZN.dl + ZN.flash * 1.6 } }
   fxTick(gdt); waveTick(gdt);
   camTick(rdt);
   R.render(SC, CAM);
@@ -1025,15 +1161,22 @@ function liveSync(force) {
 /* ================= Вежа: одиночне сходження поверх за поверхом ================= */
 let VZ_ALL = null;
 const hsh = s => { let h = 5381; for (const c of s) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36) };
-function vzSet() { return VZ_SETS.find(x => x.id === cfg.vs) || VZ_SETS[0] }
+function vzSet() { const v = cfg.vs; if (v === "own") return { id: v, own: true }; if (v === "top10") return { id: v, ids: TOP10 }; return { id: v, k: v[0], h: +v[2] } }
+/* тем більше, ніж поверхів: сусідні теми стають одним поверхом */
+function pack(A) {
+  if (A.length <= 10) return A; const N = Math.ceil(A.length / 2), O = [];
+  for (let i = 0, j = 0; j < N; j++) { const n = Math.round((A.length - i) / (N - j)), P = A.slice(i, i += n); O.push(n < 2 ? P[0] : { id: P.map(t => t.id).join("+"), n: P.map(t => t.n).join(" · "), ic: P[0].ic, k: P[0].k, parts: P, qs: P.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id }))), z: P.flatMap(t => (t.z || []).map(q => Object.assign({}, q, { tid: t.id }))) }) }
+  return O;
+}
+const PK = {};
 function vzTopics() {
   const st = vzSet();
   if (st.ids) return st.ids.map(topicById).filter(Boolean);
   if (st.own) return cfg.own.map(topicById).filter(Boolean);
   if (!PID) return [];
-  const all = PID.temy.filter(t => String(t.k).slice(0, 1) === st.k), half = Math.ceil(all.length / 2);
-  return (st.h === 1 ? all.slice(0, half) : all.slice(half)).slice(0, 10);
+  return PK[st.id] = PK[st.id] || pack(PID.temy.filter(t => t.k === st.k && t.h === st.h));
 }
+const vzSrc = T => T.flatMap(t => t.parts || [t]);
 function vzPlayer() { return ($("#n1").value || "").trim() || "Гравець" }
 function vzKey() { const st = vzSet(); return st.id + (st.own ? ":" + cfg.own.join(",") : "") + "|" + vzPlayer().toLowerCase() }
 function vzLoad() { if (!VZ_ALL) { try { VZ_ALL = JSON.parse(localStorage.getItem("dv-vezha") || "{}") || {} } catch (e) { VZ_ALL = {} } } return VZ_ALL }
@@ -1041,17 +1184,19 @@ function vzProg() { const A = vzLoad(), k = vzKey(); if (!A[k] || typeof A[k] !=
 function vzSave() { try { localStorage.setItem("dv-vezha", JSON.stringify(vzLoad())) } catch (e) { } }
 function vzFloor(T, i) {
   const N = T.length;
-  if (i >= N) return { g: BOSS, mv: "boss", boss: true, sk: "m" };
+  if (i >= N) return { g: BOSS, mv: "boss", boss: true, sk: "m", zone: "dakh" };
   const f = N > 1 ? i / (N - 1) : 0, gi = N > 1 ? Math.round(i * (GUARD.length - 1) / (N - 1)) : 0;
-  return { g: GUARD[gi], mv: f < .34 ? null : f < .67 ? "shield" : "steal", f, sk: gi % 2 ? "f" : "m" };
+  return { g: GUARD[gi], mv: GUARD[gi].k, f, sk: gi % 2 ? "f" : "m", zone: zoneOf(i, N) };
 }
 function vzRender() {
-  const sb = $("#vzS");
-  sb.innerHTML = VZ_SETS.map(x => { const off = !x.ids && !x.own && !PID; return `<button type="button" data-vs="${x.id}" aria-pressed="${x.id === cfg.vs}"${off ? " disabled" : ""}>${esc(x.n)}</button>` }).join("");
-  const pk = $("#vzP"), st = vzSet();
+  const st = vzSet(), kb = (at, v, on, t, off) => `<button type="button" data-${at}="${v}" aria-pressed="${on}"${off ? " disabled" : ""}>${t}</button>`;
+  $("#vzK").innerHTML = kb("vk", "top", cfg.vk === "top", "⭐ Топ-10") + KLASY.map(k => kb("vk", k, cfg.vk === k, `${k} клас`)).join("");
+  const kl = cfg.vk === "top" ? "5" : cfg.vk; $("#vzS").innerHTML = cfg.vk === "top" ? "" : [1, 2].map(h => kb("vs", `${kl}-${h}`, cfg.vs === `${kl}-${h}`, h === 1 ? "І семестр" : "ІІ семестр", !PID)).join("") + kb("vs", "own", cfg.vs === "own", "✏️ Свій набір");
+  $("#vzS").hidden = cfg.vk === "top"; $("#vzV").hidden = !(+cfg.vk < 5 && !st.own); try { localStorage.setItem("dv-vz-k", kl) } catch (e) { }
+  const pk = $("#vzP");
   pk.hidden = !st.own;
   if (st.own) {
-    const all = TEMY.concat(PID ? PID.temy : []), key = all.map(t => t.id).join();
+    const all = TEMY.concat(PID ? PID.temy : []).filter(t => cfg.own.includes(t.id) || (t.k.includes("–") ? kl === "5" || kl === "6" : t.k === kl)), key = kl + all.map(t => t.id).join();
     if (pk.dataset.k === key) pk.querySelectorAll("input").forEach(c => c.checked = cfg.own.includes(c.value));
     else pk.dataset.k = key, pk.innerHTML = all.map(t => `<label><input type="checkbox" value="${t.id}"${cfg.own.includes(t.id) ? " checked" : ""}><span>${t.ic || "📚"} ${esc(t.n)}${t.k && t.k.length === 1 ? ` <small class="mut">· ${t.k} кл.</small>` : ""}</span></label>`).join("");
   }
@@ -1060,9 +1205,11 @@ function vzRender() {
   const rows = [];
   for (let i = T.length; i >= 0; i--) {
     const F = vzFloor(T, i), cls = i < pr.f ? "ok" : i === Math.min(pr.f, T.length) && pr.f <= T.length ? "nx" : i > pr.f ? "lk" : "ok";
-    const sub = F.boss ? `Питання з усіх ${T.length} тем · дві фази` : `${T[i].ic || "📚"} ${T[i].n}${F.mv ? " · " + MOVE[F.mv].n : ""}`;
+    const sub = F.boss ? `Питання з усіх ${vzSrc(T).length} тем · дві фази` : `${T[i].ic || "📚"} ${T[i].n}`;
     const tries = pr.tries[i] ? ` · спроб: ${pr.tries[i]}` : "";
-    rows.push(`<li class="${cls}${F.boss ? " bs" : ""}"><span class="fn">${F.boss ? "👑" : i + 1}</span><span class="gi" aria-hidden="true">${F.g.ic}</span><span class="gt"><b>${esc(F.g.n)}</b><small>${esc(sub + tries)}</small></span><span class="gs">${cls === "ok" ? "✓ пройдено" : cls === "nx" ? "▶ далі" : "🔒"}</span></li>`);
+    if (!i || F.zone !== vzFloor(T, i - 1).zone) F.zl = 1;
+    if (i === Math.ceil(T.length / 2) - 1 && T.length) rows.push(`<li class="rst${pr.perk ? " ok" : ""}"><span aria-hidden="true">🏕️</span> Привал${pr.perk && PERK[pr.perk] ? `: ${PERK[pr.perk].ic} ${PERK[pr.perk].n}` : ""}</li>`);
+    rows.push(`<li class="${cls}${F.boss ? " bs" : ""} z-${F.zone}" title="${esc(MOVE[F.mv].n)}: ${esc(MOVE[F.mv].d)}"><span class="fn">${F.boss ? "👑" : i + 1}</span><span class="gi" aria-hidden="true">${F.g.ic}</span><span class="gt"><b>${esc(F.g.n)} <em>${ZONES[F.zone].join(" ")}</em></b><small>${esc(sub + tries)}</small></span><span class="gs">${cls === "ok" ? "✓ пройдено" : cls === "nx" ? "▶ далі" : "🔒"}</span></li>`);
   }
   $("#vzT").innerHTML = T.length ? rows.join("") : `<li><span class="fn">—</span><span class="gi">🗼</span><span class="gt"><b>${loading ? "Завантажуємо теми…" : "Оберіть теми"}</b><small>${st.own ? "Позначте від 3 до 10 тем — кожна стане поверхом" : "Теми з підручника не завантажились"}</small></span><span class="gs"></span></li>`;
   go.disabled = loading || T.length < 3;
@@ -1075,25 +1222,69 @@ function vzRender() {
   if (lock) { go.disabled = true; go.textContent = "🔒 Відкриття 15 грудня о 20:00"; if (!vzLkT) vzLkT = dvCountdown($("#vzLkT"), () => { vzLkT = null; vzRender() }, window.VZ_START) }
 }
 let vzLkT = null;
+/* перейти на поверх: спершу привал (раз посередині вежі), потім ліфт і бій */
+function vzGo(i, lift) {
+  const T = vzTopics(), pr = vzProg(); if (T.length < 3) return;
+  if (i >= Math.ceil(T.length / 2) && !PERK[pr.perk]) { vzRest(i, lift); return }
+  if (lift && R && !RM && F[0]) liftShow(i, () => vzStart(i)); else vzStart(i);
+}
+function vzRest(i, lift) {
+  $("#endc").innerHTML = `<h2>🏕️ Привал<span>Половина вежі позаду. Обери одну допомогу: вона діятиме до самого боса</span></h2>
+   <div class="pks">${Object.entries(PERK).map(([k, x]) => `<button type="button" class="pk" data-pk="${k}"><i aria-hidden="true">${x.ic}</i><b>${x.n}</b><span>${x.d}</span></button>`).join("")}</div>`;
+  $("#end").classList.add("on"); const f = $("#endc .pk"); f && f.focus({ preventScroll: true });
+  $("#endc").onclick = e => { const b = e.target.closest("[data-pk]"); if (!b) return; vzProg().perk = b.dataset.pk; vzSave(); $("#end").classList.remove("on"); vzGo(i, lift) };
+}
+/* 🛗 ліфт між поверхами */
+let LIFT = null;
+function liftShow(i, cb) {
+  const T = vzTopics(), N = T.length, fl = vzFloor(T, i), f = F[0]; $("#end").classList.remove("on"); S.kseq = (S.kseq || 0) + 1; S.st = "lift"; S.ev = []; S.slow = 1; cine(false); $$("#fx > *").forEach(e => e.remove()); document.body.classList.add("lift");
+  LIFT = makeLift(N, T.map((t, k) => vzFloor(T, k).g.ic).concat("👾"), { from: i - 1, to: i, won: true, dark: isDark(), lite: lite() }); LIFT.cb = cb; FXN.lift = (FXN.lift || 0) + 1;
+  revive(f); LIFT.cab.add(f.g); f.g.position.set(0, .12, 0); f.g.rotation.y = .35; if (f.acc) LIFT.sc.add(f.acc);
+  const e = document.createElement("div"); e.className = "lft"; e.innerHTML = `<b>${fl.boss ? "👑 Дах" : `⬆ Поверх ${i + 1} з ${N}`}</b><span>${ZONES[fl.zone].join(" ")} · чекає ${esc(fl.g.n)}</span>`; $("#fx").appendChild(e);
+  const c = R.getSize(new THREE.Vector2()); LIFT.resize(c.x / c.y); layout(); sfx("bell");
+}
+function liftTick(dt) {
+  const L = LIFT, f = F[0]; S.gt += dt; if (f.mx) f.mx.update(dt); if (f.vol) volTick(f, dt, 0, 0); else if (f.hero) cardTick(f, dt, 0, 0); L.sc.updateMatrixWorld(); accTick(f);
+  const end = L.tick(dt); R.render(L.sc, L.cam); if (end) { const cb = L.cb; liftEnd(); cb() }
+}
+function liftEnd() {
+  if (!LIFT) return; const L = LIFT, f = F[0]; LIFT = null; document.body.classList.remove("lift"); $$("#fx .lft").forEach(e => e.remove());
+  if (f) { SC.add(f.g); if (f.acc) SC.add(f.acc); revive(f); f.g.position.x = f.home } drop(L.sc); layout();
+}
 function vzStart(i) {
   const T = vzTopics(); if (T.length < 3) return;
-  const pr = vzProg(), F = vzFloor(T, i), ease = Math.min(3, +pr.tries[i] || 0), k = 1 + .12 * ease;
+  const pr = vzProg(), F = vzFloor(T, i), low = vzSrc(T).every(t => +t.k < 5), ease = Math.min(3, +pr.tries[i] || 0), perk = PERK[pr.perk] && i >= Math.ceil(T.length / 2) ? pr.perk : "", k = (1 + .12 * ease) * (low ? 1.45 : 1) * (perk === "tm" ? 1.12 : 1);
   let topic, bot;
   if (F.boss) {
-    topic = { id: "vz-boss", n: "Бос: усі теми", ic: "👾", qs: shuf(T.flatMap(t => shuf(t.qs).slice(0, 6).map(q => Object.assign({}, q, { tid: t.id })))) };
-    bot = { acc: .82, t: [3.8 * k, 5.4 * k] };
-  } else { topic = T[i]; bot = { acc: .55 + .3 * F.f, t: [(6.2 - 2.2 * F.f) * k, (8.6 - 3 * F.f) * k] } }
-  S.vz = { T, fl: i, boss: !!F.boss, g: F.g, mv: F.mv, sk: F.sk, topic, bot, ease, ph2: false, miss: Object.assign({}, pr.miss) };
+    const A = vzSrc(T); topic = { id: "vz-boss", n: "Бос: усі теми", ic: "👾", qs: shuf(A.flatMap(t => shuf(t.qs).slice(0, 6).map(q => Object.assign({}, q, { tid: t.id })))), z: A.flatMap(t => (t.z || []).map(q => Object.assign({}, q, { tid: t.id }))) };
+    bot = { acc: low ? .7 : .82, t: [3.8 * k, 5.4 * k] };
+  } else { topic = T[i]; bot = { acc: .55 + (low ? .15 : .3) * F.f, t: [(6.2 - 2.2 * F.f) * k, (8.6 - 3 * F.f) * k] } }
+  S.vz = { T, fl: i, boss: !!F.boss, g: F.g, mv: F.mv, sk: F.sk, zone: F.zone, topic, bot, ease, low, perk, time: (low ? 90 : 60) + (perk === "tm" ? 20 : 0), z: topic.z || [], zq: [], boost: 1, stun: 0, upd: 0, ups: 0, ph2: false, miss: Object.assign({}, pr.miss) };
   try { localStorage.setItem("dv-vz-set", cfg.vs) } catch (e) { }
   startMatch();
 }
+/* Драйвер ставить оновлення, коли здоров'я падає нижче 60 і 30 */
+function vzTick(dt) {
+  const V = S.vz, O = S.p[1]; if (V.mv !== "drajver" || O.hp <= 0) return;
+  if (V.upd > 0) { V.upd = Math.max(0, V.upd - dt); O.hp = Math.min(O.max, O.hp + dt * (V.low ? 1.5 : 3)); if ((O.hp | 0) !== V._h) { V._h = O.hp | 0; hud() } }
+  else if (V.ups < 2 && O.hp <= [60, 30][V.ups]) { V.ups++; V.upd = 7; flag("⚙️ Оновлення…"); hud() }
+}
+/* прийоми, що чіпають саме питання: розмиття й перетягування; для 2–4 класів — голос */
+function vzQ() {
+  const V = S.vz, P = S.p[0], q = P.q, pan = PAN[0]; pan.classList.remove("pix"); if (S.st !== "fight" || !q) return; qSay();
+  if (V.mv === "piksel" && P.n % 3 === 2 && !q.task) { void pan.offsetWidth; pan.classList.add("pix"); setTimeout(() => pan.classList.remove("pix"), 1500) }
+  if (V.mv === "kursor" && P.n % 3 !== 0 && !q.t && !q.bug && !q.sw) { q.sw = 1; later(V.low ? 2.6 : 1.5, () => {
+    if (P.q !== q || S.st !== "fight" || P.lock > 0) return; const [a, b] = shuf(q.o.map((x, i) => i)); [q.o[a], q.o[b]] = [q.o[b], q.o[a]]; P.hold = S.gt + .55; renderQ(0); flag("🖱️ Перетягнув!");
+    pan.querySelectorAll(".o").forEach((e, i) => { if (i === a || i === b) e.classList.add("swp") }) }) }
+}
 function vzPhase2() {
-  const V = S.vz; V.ph2 = true; S.p[1].shield = false;
-  const ids = new Set(V.T.map(t => t.id));
+  const V = S.vz, A = vzSrc(V.T); V.ph2 = true; S.p[1].shield = false;
+  if (ZN && ZN.set) { ZN.set(2); theme3d(); if (F[1]) F[1].grow = 1.16; shake = Math.max(shake, .3); KEYS.forEach(k => { k.getWorldPosition(_v); later(Math.abs(_v.x - HOME) * .12, () => { k.userData.glow = 1; k.userData.col.set(0xd946ef) }, true) }) } screen3d();
+  const ids = new Set(A.map(t => t.id));
   const weak = Object.entries(V.miss).filter(([id, n]) => n > 0 && ids.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => topicById(id)).filter(Boolean);
   let txt;
   if (weak.length) { S.bank = shuf(weak.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = `Семестрон питає теми, де ти найчастіше помилявся: <b>${weak.map(t => esc(t.n)).join(", ")}</b>` }
-  else { S.bank = shuf(V.T.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = "Помилок майже не було, тож Семестрон бере питання з усіх тем упереміш." }
+  else { S.bank = shuf(A.flatMap(t => t.qs.map(q => Object.assign({}, q, { tid: t.id })))); txt = "Помилок майже не було, тож Семестрон бере питання з усіх тем упереміш." }
   S.p.forEach(P => P.queue = []);
   banner("👾 ДРУГА ФАЗА", "", "s", 1.4); say("semestron", "faza2", 1, true); later(1.2, () => tip(txt, 3.4));
 }
@@ -1111,16 +1302,16 @@ function vzEnd(w) {
   const h = won && V.boss ? `🏆 Вежу підкорено!<span>${T.length} поверхів і Семестрон переможені · ${esc(S.names[0])}</span>`
     : won ? `✅ Поверх ${V.fl + 1} пройдено!<span>${V.g.ic} ${esc(V.g.n)} · ${esc(S.topic.n)}</span>`
       : `${V.g.ic} ${esc(V.g.n)} цього разу сильніший<span>Прогрес збережено — поверх можна пройти ще раз</span>`;
-  const btn = won && !V.boss ? `<button type="button" class="btn big" id="vzNx">${NF.boss ? "👾 На боса: Семестрон" : `⬆ Поверх ${nx + 1}: ${esc(NF.g.n)}`}</button>`
+  const btn = won && !V.boss ? `<button type="button" class="btn big" id="vzNx">${nx === Math.ceil(T.length / 2) && !pr.perk ? "🏕️ До привалу" : NF.boss ? "👾 На боса: Семестрон" : `⬆ Поверх ${nx + 1}: ${esc(NF.g.n)}`}</button>`
     : !won ? `<button type="button" class="btn big" id="vzAg">🔁 Ще раз</button>` : "";
   $("#endc").innerHTML = `<h2>${h}</h2>${vicHtml(vic)}<div class="vzE">
     ${won ? "" : `<p class="big">Наступна спроба: ${esc(V.g.n)} думатиме трохи повільніше.</p>`}
     <dl><dt>Правильно</dt><dd>✓ ${P.tot.ok}</dd><dt>Помилки</dt><dd>✗ ${P.tot.bad}</dd><dt>Найдовше комбо</dt><dd>🔥 ${P.tot.best}</dd><dt>Удари</dt><dd>${P.tot.dmg} шкоди</dd></dl>
     ${xp ? `<span class="xpb">${esc(xp)}</span>` : ""}
-    ${won && !V.boss ? `<p>Пройдено ${pr.f} з ${T.length + 1} поверхів</p>` : ""}</div>
+    ${won && !V.boss ? `<p>Пройдено ${pr.f} з ${T.length + 1} поверхів</p>` : ""}</div>${review()}
    <div class="endb">${btn}<button type="button" class="btn ghost big" id="vzBk">🗼 До вежі</button></div>`;
   setTimeout(() => { $("#end").classList.add("on"); const b = $("#vzNx") || $("#vzAg") || $("#vzBk"); b && b.focus({ preventScroll: true }) }, 1200);
-  $("#endc").onclick = e => { const id = e.target.closest("button") && e.target.closest("button").id; if (id === "vzNx") vzStart(nx); if (id === "vzAg") vzStart(V.fl); if (id === "vzBk") { quit(); syncSetup() } };
+  $("#endc").onclick = e => { const id = e.target.closest("button") && e.target.closest("button").id; if (id === "vzNx") vzGo(nx, true); if (id === "vzAg") vzStart(V.fl); if (id === "vzBk") { quit(); syncSetup() } };
 }
 function tip(html, dur) { const e = document.createElement("div"); e.className = "tq"; e.innerHTML = html; $("#fx").appendChild(e); setTimeout(() => e.remove(), dur * 1000) }
 function flag(t) { const e = document.createElement("div"); e.className = "shd"; e.textContent = t; $("#fx").appendChild(e); setTimeout(() => e.remove(), 900) }
@@ -1129,4 +1320,4 @@ function flag(t) { const e = document.createElement("div"); e.className = "shd";
 initSetup();
 if (solo()) document.body.classList.add("bot-pref");
 (function botbar() { const b = document.createElement("div"); b.className = "botbar"; b.innerHTML = '🤖 Маскобот думає <u><i></i></u>'; $("#stage").appendChild(b) })();
-window.__dv = { S, cfg, answer, F: () => F, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero, setSkins };
+window.__dv = { S, cfg, answer, F: () => F, vzGo, review, lite, zone: () => ZN, lift: () => LIFT, info: () => R && R.info.render, step, typed, vzStart, vzTopics, vzProg, HERO, FXN, CAMS, cam: () => CAM, pickHero, setSkins };

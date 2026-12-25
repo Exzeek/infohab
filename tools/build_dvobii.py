@@ -3,6 +3,7 @@
   5–9 клас — питання з банку Інфо-битви (site/ib-bank.json); пояснення («чому») — з карток уроку на ту саму тему,
              завдання «розстав», «знайди помилку», «набери» — з вправ того ж уроку (window.L на сторінках a/*/index.html);
   2–4 клас — tools/data/vezha_2_4.txt (короткі питання за темами островів).
+  «Чому» до власних тем і завдання там, де їх немає у вправах, — tools/data/vezha_dodatky.txt.
 Перевіряє власні теми в /infodvobii/temy.js: варіанти приблизно однакової довжини, правильна не найдовша.
 Запуск: python3 tools/build_dvobii.py [--check]   (ідемпотентний)
 
@@ -157,6 +158,8 @@ def bank():
             z = tasks(L)
             if z:
                 T["z"] = z
+        if T["id"] in ZAVD:
+            T["z"] = T.get("z", []) + ZAVD[T["id"]]
         out.append(T)
     # семестри: навпіл за порядком тем у підручнику (так само, як було для 5–6 класу)
     for k in "56789":
@@ -164,6 +167,32 @@ def bank():
         for i, t in enumerate(A):
             t["h"] = 1 if i < -(-len(A) // 2) else 2
     return out
+
+
+def extra():
+    """tools/data/vezha_dodatky.txt: «чому» для temy.js і завдання для тем без вправ"""
+    klav, chomu, zavd, cur = {}, {}, {}, None
+    for ln in open(ROOT + "/tools/data/vezha_dodatky.txt", encoding="utf8"):
+        ln = ln.strip()
+        if not ln or ln[0] == "#":
+            continue
+        if ln[0] == "@":
+            w = ln[1:].split()
+            cur = klav if w[0] == "klav" else {"chomu": chomu, "zavd": zavd}[w[0]].setdefault(w[1], [])
+        elif cur is klav:
+            a, b = ln.split(" = ", 1)
+            klav[a] = b
+        elif ln[0] in ">!=" and any(cur is v for v in zavd.values()):
+            f = [x.strip() for x in ln[1:].split("|")]
+            if ln[0] == ">":
+                cur.append({"q": f[0], "t": "order", "a": f[1:]})
+            elif ln[0] == "!":
+                cur.append({"q": f[0], "t": "bug", "a": f[1:-1], "e": f[-1]})
+            else:
+                cur.append({"q": f[0], "t": "num" if f[1].isdigit() else "abc", "a": f[1].lower(), "e": f[3]})
+        else:
+            cur.append(ln)
+    return klav, chomu, zavd
 
 
 def own(TM):
@@ -178,6 +207,16 @@ def own(TM):
             i = why({"q": q["q"], "o": q.get("o") or [q["a"]]}, cards)
             if i is not None:
                 e[q["q"]] = use.setdefault(i, len(use))
+        qs = next(t for t in TM if t["id"] == tid)["qs"]
+        if tid == "klav":
+            use, e = {}, {}
+            for q in qs:
+                c = q["a"] if "a" in q else next((x for x in KLAV if x in q["q"]), q["o"][0])
+                e[q["q"]] = KLAV[c]
+        elif tid in CHOMU:
+            if len(CHOMU[tid]) != len(qs):
+                sys.exit(f"❌ {tid}: пояснень {len(CHOMU[tid])}, питань {len(qs)}")
+            use, e = {}, {q["q"]: CHOMU[tid][i] for i, q in enumerate(qs)}
         out[tid] = {"u": ls[0]["u"], "c": [cards[i] for i in use], "e": e}
     return out
 
@@ -235,6 +274,8 @@ def check_temy():
             bad.append((t["id"], "", "замало питань"))
     return T, bad
 
+
+KLAV, CHOMU, ZAVD = extra()
 
 if __name__ == "__main__":
     T, bad = check_temy()

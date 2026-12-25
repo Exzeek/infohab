@@ -36,7 +36,7 @@
  /* ---- кнопка й вікно «Надіслати вчителю» ---- */
  var css=".glfab{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:6;border:0;border-radius:999px;padding:9px 14px;font:800 14px Nunito,system-ui,sans-serif;color:#18202f;background:#ffb020;box-shadow:0 4px 12px #0003;cursor:pointer;opacity:.95}"+
   ".glfab:focus-visible{outline:3px solid #fff;outline-offset:2px}.glov{position:fixed;inset:0;z-index:1000;background:#0008;display:grid;place-items:center;padding:16px}"+
-  ".glbx{background:#fff;color:#18202f;border-radius:20px;max-width:420px;width:100%;padding:20px 20px 16px;font:16px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 20px 60px #0006}"+
+  ".glbx{background:#fff;color:#18202f;border-radius:20px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:20px 20px 16px;font:16px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 20px 60px #0006}"+
   ".glbx h2{margin:0 0 8px;font:800 21px Unbounded,Nunito,sans-serif}.glbx .gls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}"+
   ".glbx .gls div{background:#f4f6fb;border-radius:12px;padding:8px;text-align:center;font-size:13px;color:#5b6578}.glbx .gls b{display:block;font-size:20px;color:#18202f}"+
   ".glbx label{display:block;font-weight:700;font-size:14px;margin-top:8px}.glbx input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #dfe4ee;border-radius:10px;font:inherit}"+
@@ -50,7 +50,7 @@
   ov.innerHTML='<div class="glbx"><h2>📤 Надіслати вчителю</h2><small>'+C.title+' · '+C.set+' · за цей сеанс</small><div class="gls"><div><b>'+r.d+' з '+r.t+'</b>'+(C.unit||"рівнів")+'</div><div><b>'+r.e+'</b>помилок</div><div><b>'+(r.g||"—")+'</b>оцінка</div></div>'+
    (r.q?'<small>'+r.q+'</small>':'')+'<div class="f"><label for="jName">Ім\'я та перша літера прізвища</label><input id="jName" autocomplete="off" maxlength="40" value="'+nm.replace(/"/g,"&quot;")+'"><label for="jCls">Клас</label><input id="jCls" autocomplete="off" maxlength="12" placeholder="'+(C.k||5)+'-А"></div>'+
    '<div class="glr"><button type="button" data-x>Закрити</button><button type="button" class="glgo" data-go>📤 Надіслати</button></div></div>';
-  document.body.appendChild(ov);var inp=ov.querySelector("#jName");setTimeout(function(){inp.focus()},50);
+  document.body.appendChild(ov);try{window.IHPROOF&&IHPROOF.paint&&IHPROOF.paint()}catch(e){}var inp=ov.querySelector("#jName");setTimeout(function(){inp.focus()},50);
   function close(){ov.remove();document.removeEventListener("keydown",esc)}function esc(e){if(e.key==="Escape")close()}document.addEventListener("keydown",esc);
   ov.onclick=function(e){if(e.target===ov||e.target.closest("[data-x]"))close();else if(e.target.closest("[data-go]")){var n=inp.value.trim();if(n.length<2){inp.focus();inp.style.borderColor="#e03131";return}
    try{localStorage.setItem("gl-name",n)}catch(x){}var c=ov.querySelector("#jCls").value.trim();window.open(FORM+encodeURIComponent(row(n,c)),"_blank","noopener");now();close()}}}

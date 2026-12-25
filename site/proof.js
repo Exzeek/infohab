@@ -44,6 +44,7 @@ function tm(ts){if(!ts)return"";var d=new Date(ts),t=d.toLocaleTimeString("uk-UA
 
 /* ---------- стан: читаємо рушій, оновлюємо запис ---------- */
 var CUR=null,KEY=null;
+IHPROOF.paint=function(){paint()};
 IHPROOF.state=function(){return{fn:!!FN,cur:CUR&&CUR.rec,row:CUR&&CUR.p}};
 function tick(){var r=row(),p=r&&parse(r);if(!p){paint();return}
   KEY=PAGE+"#"+p.t;var D=load(),A=(D[KEY]=(D[KEY]||[]).filter(function(x){return x&&typeof x==="object"})),now=Date.now();
@@ -84,7 +85,7 @@ var CSS=".ihp{--p-bg:var(--surface,#fff);--p-ink:var(--ink,#18202f);--p-mut:var(
  ".ihp .g{font:900 26px/1 var(--f-display,Unbounded),system-ui,sans-serif}.ihp .c{display:inline-block;font:800 20px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.14em;padding:2px 10px;border-radius:10px;border:2px dashed #2b8a3e;margin-left:4px;color:var(--p-ink);background:transparent}"+
  ".ihp .w{background:#fff3bf;color:#5c3c00;border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:800}.ihp .bad{background:#ffe3e3;color:#7d1414}"+
  ".ihp details{margin-top:6px}.ihp summary{cursor:pointer;font-weight:800;color:var(--p-ink)}.ihp li{margin:3px 0}.ihp ul{margin:6px 0;padding-left:20px}.ihp a{color:inherit;font-weight:800}"+
- ".ihp.top{margin:10px auto;max-width:980px;border-left-color:#1c7ed6}.ihp.ihp{padding:12px 16px!important;box-sizing:border-box}"+
+ ".ihp.ihp-top{margin:10px auto;max-width:980px;border-left-color:#1c7ed6}.ihp.ihp{padding:12px 16px!important;box-sizing:border-box}"+
  "#ihpT{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100002;background:#c92a2a;color:#fff;border-radius:16px;padding:12px 18px;font:800 17px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center}"+
  ".k-res>.ihp.ihp{padding:8px 12px!important;margin:4px 0 0;font-size:14px;border-width:1px 1px 1px 4px;border-radius:12px}.k-res>.ihp summary{font-weight:700;font-size:14px}.k-res>.ihp h4{font-size:15px;margin-top:8px}.k-res>.ihp .m{font-size:14px}"+
  "@media (max-width:640px){.ihp.ihp{padding:10px 12px 10px 14px!important;font-size:15px}.ihp .g{font-size:22px}.ihp .c{font-size:18px}}";
@@ -131,7 +132,9 @@ function paint(){if(!document.body)return;css();var html=cardHtml(),a=anchor();
   put("ihProof",a&&CUR&&CUR.rec?html:"",{place:function(el){var kr=document.getElementById("kRes");if(kr&&kr.contains(a)){if(kr.lastElementChild!==el)kr.appendChild(el);return}if(el.parentNode!==a.parentNode||el.nextSibling!==a)a.parentNode.insertBefore(el,a)}});
   /* після оновлення сторінки: якщо в цій спробі ще нічого не зроблено, а результат збережено — показуємо його вгорі */
   var c=CUR&&CUR.rec,o=(!c&&html)?html:"",t=top();
-  put("ihProofTop",o,{place:function(el){if(t){if(el.previousSibling!==t)t.parentNode.insertBefore(el,t.nextSibling)}else if(!a){var m=document.querySelector("main")||document.body;if(el.parentNode!==m)m.insertBefore(el,m.firstChild)}else return false}},"top")}
+  /* гра на весь екран (game_live.js, без шапки): картці над грою нема місця — старий результат показуємо у вікні «📤 Вчителю» */
+  if(window.GL&&!t){var w=document.querySelector(".glbx");put("ihProofTop",w?o:"",{place:function(el){if(w.lastElementChild!==el)w.appendChild(el)}},"ihp-top");return}
+  put("ihProofTop",o,{place:function(el){if(t){if(el.previousSibling!==t)t.parentNode.insertBefore(el,t.nextSibling)}else if(!a){var m=document.querySelector("main")||document.body;if(el.parentNode!==m)m.insertBefore(el,m.firstChild)}else return false}},"ihp-top")}
 function start(){tick();setInterval(function(){if(!document.hidden)tick()},2500);
   addEventListener("pagehide",function(){try{tick()}catch(e){}})}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",function(){setTimeout(start,600)}):setTimeout(start,600);

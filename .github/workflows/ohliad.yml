@@ -1,13 +1,13 @@
 name: Огляд (лише знімки, не для main)
 on:
   push:
-    branches: ["claude/ohliad-shliakh"]
+    branches: ["claude/ohliad-video"]
 permissions:
   contents: write
 jobs:
   uchen:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     if: ${{ !startsWith(github.event.head_commit.message, 'Знімки') }}
     strategy:
       fail-fast: false
@@ -26,7 +26,7 @@ jobs:
           rm -rf out && mkdir out
           if [ "${{ matrix.part }}" = misto ]; then python -u tools/ohliad/start.py > out/log-misto.txt 2>&1; python -u tools/misto_test.py http://localhost:8765 >> out/log-misto.txt 2>&1 || true
           elif [ "${{ matrix.part }}" = proba ]; then python -u tools/ohliad/proba.py "$(cat tools/ohliad/proba.txt)" > out/log-proba.txt 2>&1 || true
-          elif [ "${{ matrix.part }}" = video ]; then sudo apt-get install -y -qq ffmpeg xvfb fonts-noto-color-emoji >/dev/null; Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 3; DISPLAY=:99 python -u tools/ohliad/video.py http://localhost:8765 out/shliakh-6.mp4 > out/log-video.txt 2>&1 || true
+          elif [ "${{ matrix.part }}" = video ]; then sudo apt-get install -y -qq ffmpeg xvfb fonts-noto-color-emoji >/dev/null; Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 3; DISPLAY=:99 timeout 1200 python -u tools/ohliad/video.py http://localhost:8765 out/shliakh-6.mp4 > out/log-video.txt 2>&1 || true
           else python -u tools/shliakh_test.py http://localhost:8765 ${{ matrix.part }} out > out/log-${{ matrix.part }}.txt 2>&1 || true; fi
       - uses: actions/upload-artifact@v4
         with: {name: "o-${{ matrix.part }}", path: out/}
@@ -42,4 +42,4 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git pull -q --rebase -X theirs origin claude/ohliad-shliakh && git push
+          git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git pull -q --rebase -X theirs origin claude/ohliad-video && git push

@@ -225,7 +225,7 @@ function startRound() {
     const m = MOVE[V.mv], dur = V.ease ? 2.2 : 3.6; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, dur)); lead = 1.95 + dur;
     if (V.ease) later(.2, () => tip(`${esc(V.g.n)} втомився після попередньої спроби — думатиме трохи повільніше.`, 1.6));
   } else banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
-  later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext(); if (vzm() && S.vz) vzQ() });
+  S.go = S.gt + lead; later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext(); if (vzm() && S.vz) vzQ() });
   liveSync(true);
 }
 function lockAll(on) { PAN.forEach((p, i) => { p.classList.toggle("lock", on || S.p[i].lock > 0) }) }
@@ -574,7 +574,7 @@ function init3d() {
   desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; SC.add(desk); SC.userData.desk = desk; SC.userData.decor.push(desk);
   buildKeyboard(); buildMonitor(); buildProps(); buildFx(); buildMat(); buildWave();
   addEventListener("resize", layout); new ResizeObserver(layout).observe($("#stage"));
-  $("#stage").addEventListener("pointerdown", () => { if (LIFT) LIFT.t = Math.max(LIFT.t, LIFT.d - .15) });
+  $("#stage").addEventListener("pointerdown", () => { if (LIFT) LIFT.t = Math.max(LIFT.t, LIFT.d - .15); else if (S.st === "intro" && vzm() && S.vz && S.go - S.gt > .1) { S.ev = S.ev.filter(e => e.at >= S.go - .01); S.ev.forEach(e => e.at = S.gt); $$("#fx > *").forEach(e => e.remove()) } }); /* дотик пропускає ліфт і пояснення прийому */
   loadModels(); loop();
 }
 /* поверх Вежі: серверна, мережа, хмара або дах замість столу */

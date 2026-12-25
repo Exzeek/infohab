@@ -173,74 +173,18 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Пошуковики тепер показують зверху «відповідь від ШІ». Як з нею бути?",o:["Відкрити джерела й перевірити факти","Завжди вважати її правдою без перевірки","Копіювати її в домашнє завдання дослівно","Ніколи не читати жодних інших сайтів"],a:0}
 ],
 cards:[["Інтернет","Глобальна мережа, що об'єднує мільйони комп'ютерів для обміну інформацією."],["Інтернет-провайдер","Компанія, яка надає доступ до інтернету."],["Веббраузер","Програма, щоб шукати й переглядати інформацію в інтернеті."],["URL-адреса","Адреса вебсторінки: протокол, www, назва, розширення."],["https","Захищений протокол передачі гіпертексту."],["Пошукова система","Знаходить сайти за ключовими словами: Google, Bing."],["Лапки в пошуку","Шукають точне словосполучення."],["4 критерії надійності","Точність, авторитетність, актуальність, об'єктивність."],["Уподобання","Список улюблених сайтів для швидкого доступу."],["Гіперпосилання","Слово чи зображення, що переносить на іншу сторінку."],["Домашня сторінка","Сторінка, яку браузер відкриває першою."],["Тім Бернерс-Лі","Автор ідеї Всесвітньої павутини (1989)."]],
-mission:{tab:"Детектив",icon:"🕵️",format:"детектив джерел (латеральне читання)",title:"Детектив: справа про падіння Місяця",intro:"Справжні фактчекери не вірять одному сайту — вони перевіряють, <b>хто</b> написав і <b>що кажуть інші</b>. Пройди 4 докази й закрий справу.",
- urls:[
-  {parts:[["https","p"],["://",""],["www","w"],[".",""],["nasa","n"],[".gov","d"]],asks:[{q:"протокол",k:"p",e:"https — захищений протокол: з'єднання зашифроване."},{q:"назва організації",k:"n",e:"nasa — назва організації, космічне агентство США."},{q:"розширення, що означає уряд",k:"d",e:".gov — урядові сайти."}]},
-  {parts:[["http","p"],["://",""],["misyac-padae-zavtra","n"],[".",""],["xyz","d"]],asks:[{q:"незахищений протокол",k:"p",e:"http без «s» — з'єднання не захищене. Перший сигнал тривоги!"},{q:"основна частина адреси",k:"n",e:"Назва схожа на заголовок-сенсацію, а не на організацію."}]},
-  {parts:[["https","p"],["://",""],["www","w"],[".",""],["osvita","n"],[".ua","d"]],asks:[{q:"частина, що вказує на Україну",k:"d",e:".ua — сайти в Україні."},{q:"Всесвітня павутина",k:"w",e:"www — World Wide Web."}]}],
- queries:[
-  {goal:"Дізнатися, на якій відстані Місяць від Землі.",need:["місяц"],minWords:2,maxWords:5,e:"Короткий запит із ключовими словами — те, що треба."},
-  {goal:"Знайти сторінки саме з фразою падіння Місяця.",need:["місяц"],minWords:2,maxWords:5,quotes:true,e:"Лапки шукають точну фразу."},
-  {goal:"Перевірити новину на сайті-фактчекері (додай слово «фейк» або «правда»).",need:["місяц"],minWords:2,maxWords:6,e:"Слово «фейк» допомагає знайти перевірки фактів."}],
- caseTitle:"Перевір сайти зі справи",
- sites:[
-  {url:"http://misyac-padae-zavtra.xyz",lock:false,title:"ТЕРМІНОВО!!! Місяць впаде завтра!!!",text:"Вчені приховують правду!!! Поширь друзям, поки не видалили!!!",author:"невідомо",date:"немає",ads:"6 банерів",ok:false,bad:["Об'єктивність","Авторитетність","Точність"],e:"Немає автора, купа реклами й знаків оклику — це сенсація, а не факт."},
-  {url:"https://www.nasa.gov/moon",lock:true,title:"Місяць: факти",text:"Місяць щороку віддаляється від Землі приблизно на 3,8 см. Падіння йому не загрожує.",author:"NASA Science",date:"2026",ok:true,e:"Офіційне джерело, вказано автора й дату — можна довіряти."},
-  {url:"https://astro-blog.com.ua/2009",lock:true,title:"Новини астрономії 2009",text:"Найновіший телескоп світу запустять наступного року.",author:"Олег, астроном-аматор",date:"2009",ok:false,bad:["Актуальність"],e:"Інформація застаріла: їй майже 20 років."},
-  {url:"https://kids-space.edu.ua",lock:true,title:"Як Місяць обертається навколо Землі",text:"Місяць — природний супутник Землі. Його утримує сила тяжіння.",author:"Кафедра астрономії, університет",date:"2025",ok:true,e:"Освітній сайт (.edu), відомий автор, свіжа дата."},
-  {url:"https://super-teleskop-shop.com",lock:true,title:"Наш телескоп — найкращий у світі!",text:"Тільки наш телескоп покаже, як Місяць падає. Купуй зі знижкою!",author:"магазин",date:"2026",ads:"знижки",ok:false,bad:["Об'єктивність"],e:"Сайт продає товар — це реклама, а не наука."}],
- final:{how:"Порівняй надійні джерела й зроби висновок.",q:"Чи впаде Місяць на Землю завтра? Впиши «так» або «ні».",a:["ні","нi","no"],e:"🎉 Справу закрито! Надійні джерела кажуть: Місяць не падає, а потроху віддаляється. Новина — фейк."}}
+mission:{tab:"Детектив",icon:"🕵️",format:"жива майстерня: браузер і небо над містом",title:"Справа про падіння Місяця",scene:"detekt",project:"Місто чекає на правду",
+ intro:"Місто боїться, що Місяць упаде. Кожен твій доказ повертає його вище.",
+ stages:[
+  {type:"live",side:1,pen:.2,run:"url",icon:"🔗",title:"Збери адресу",short:"Адреса",how:"Склади вебадресу з частин і перейди за нею. Зайву частину прибере дотик у рядку адреси.",setup:{pan:.85},btn:"▶ Перейти",first:"Прочитай, куди треба потрапити.",hint:"Порядок такий: протокол, назва, закінчення. Захищений протокол має на кінці літеру s."},
+  {type:"live",run:"find",icon:"🔍",title:"Питай коротко",short:"Пошук",how:"Впиши запит просто в рядок браузера, натисни Enter і відкрий потрібну сторінку.",setup:{pan:.7},first:"Кілька головних слів працюють краще за довге речення.",hint:"Перше: місяць відстань. Друге: фраза в лапках. Третє: додай слово «фейк»."},
+  {type:"live",run:"sites",pen:.2,icon:"🧐",title:"Кому вірити?",short:"Сайти",how:"Торкайся підкреслених місць, збирай докази й став печатку.",setup:{pan:.6},first:"Детектив спершу шукає докази.",hint:"Постав чотири запитання: хто написав, коли, навіщо й чи не продає він щось."},
+  {type:"live",side:1,run:"post",icon:"📣",title:"Заспокой місто",short:"Допис",how:"Обери два факти з надійних джерел, додай свої слова й опублікуй.",setup:{pan:.45},btn:"▶ Опублікувати",first:"Місто чекає на твою відповідь.",hint:"Надійне джерело має автора й свіжу дату. Магазин і невідомий автор не підходять."}],
+ finale:{title:"🌕 Місяць на місці!",text:"Адреса, пошук, перевірка й джерела: так працює справжній фактчекер.",said:"Місто спить спокійно, а Місяць світить угорі."}}
 };
-</script><script>/* Місія «Детектив джерел»: розбір вебадреси, пошукові запити, перевірка сайтів за 4 критеріями, висновок у справі */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, total=0, errors=0;
-function rep(){ A.report({score: total?firstOk/total:0, errors, items, label:"влучно з першого разу: "+firstOk+" з "+total}); }
-function card(i,title,how){ const c=A.el("div",{class:"card"}); c.append(A.el("div",{class:"qhead"},A.el("h3",{},title),A.el("span",{class:"pill"},items[i].code)),A.el("p",{class:"how"},"👉 "+how)); A.root.append(c); return c; }
-function fin(i,c){ items[i].done=true; c.classList.add("done"); A.xp(20,c.querySelector("h3")); rep(); if(items.every(x=>x.done)) A.confetti(); }
-
-function url(){ const c=card(0,"Доказ 1. Розбери вебадресу","Натисни на частину адреси, про яку питають. Кожна частина має своє значення.");
-  let u=0, k=0; total+=C.urls.reduce((s,x)=>s+x.asks.length,0); const box=A.el("div",{style:"display:grid;gap:8px"}), out=A.el("div",{"aria-live":"polite"});
-  function draw(){ box.innerHTML=""; if(u>=C.urls.length){ out.className="fb ok"; out.textContent="Адреси розібрано! Тепер ти читаєш URL, як детектив."; fin(0,c); return; }
-    const U=C.urls[u], ask=U.asks[k]; let tries=0; const line=A.el("div",{class:"mono",style:"display:flex;flex-wrap:wrap;gap:2px;font-size:18px;background:var(--surface-2);padding:10px;border-radius:10px"});
-    U.parts.forEach((p,i)=>{ const b=A.el("button",{type:"button",class:"tool mono",style:"font-size:17px"},p[0]); b.addEventListener("click",()=>{ if(A.frozen()) return; A.start(); if(p[1]===ask.k){ if(!tries) firstOk++; A.floatAt(b,"✓"); out.className="fb ok"; out.textContent=ask.e; k++; if(k>=U.asks.length){u++;k=0;} rep(); setTimeout(draw,900); } else { tries++; errors++; items[0].err++; A.hurt(b); rep(); } }); line.append(b); });
-    box.append(A.el("p",{class:"q"},"Адреса "+(u+1)+": де тут "+ask.q+"?"),line); }
-  draw(); c.append(box,out); }
-
-function query(){ const c=card(1,"Доказ 2. Склади пошуковий запит","Впиши запит так, як ти ввів би його в пошукову систему. Пам'ятай: ключові слова, а не довге речення.");
-  total+=C.queries.length; let left=C.queries.length;
-  C.queries.forEach((Q,qi)=>{ const box=A.el("div",{class:"card flat",style:"gap:8px"}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Пошуковий запит",style:"max-width:100%",placeholder:"🔎 запит"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn small",type:"button"},"Шукати"); let tries=0, ok=false;
-    box.append(A.el("p",{style:"margin:0;font-weight:700"},"🎯 "+Q.goal),A.el("div",{class:"actions"},inp,b),out);
-    const go=()=>{ if(ok||A.frozen()) return; A.start(); const v=inp.value.trim(), low=v.toLowerCase(); const words=low.replace(/["«»]/g," ").split(/\s+/).filter(Boolean);
-      const miss=Q.need.filter(n=>!low.includes(n)); let msg="";
-      if(words.length>Q.maxWords) msg="Задовго. Залиш тільки ключові слова (до "+Q.maxWords+").";
-      else if(words.length<Q.minWords) msg="Закоротко. Додай ще слово, щоб пошук був конкретнішим.";
-      else if(miss.length) msg="Бракує важливого слова, пов'язаного з метою.";
-      else if(Q.quotes && !/["«][^"»]+["»]/.test(v)) msg="Потрібна саме ця фраза — візьми її в лапки.";
-      if(msg){ tries++; errors++; items[1].err++; out.className="fb bad"; out.textContent=msg; A.hurt(box); rep(); return; }
-      ok=true; if(!tries) firstOk++; out.className="fb ok"; out.textContent="Чудовий запит! "+Q.e; b.disabled=true; if(--left===0) fin(1,c); else rep(); };
-    b.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); c.append(box); }); }
-
-function sites(){ const c=card(2,"Доказ 3. "+C.caseTitle,"Для кожного сайту виріши: «Можна довіряти» чи «Сумнівне». Якщо сумнівне — обери, який критерій порушено: точність, авторитетність, актуальність чи об'єктивність.");
-  total+=C.sites.length; let left=C.sites.length; const crit=["Точність","Авторитетність","Актуальність","Об'єктивність"];
-  C.sites.forEach((S,si)=>{ const box=A.el("div",{class:"win"}), out=A.el("div",{"aria-live":"polite"}); let tries=0, ok=false, verdict=null;
-    const v=A.el("div",{class:"chips"}), cr=A.el("div",{class:"chips",hidden:true});
-    ["✅ Можна довіряти","⚠️ Сумнівне"].forEach((t,i)=>v.append(A.el("button",{class:"chip",type:"button",onclick:(e)=>{ if(ok||A.frozen()) return; A.start(); verdict=i; v.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===e.currentTarget)); if(i===0) judge(null); else cr.hidden=false; }},t)));
-    crit.forEach(t=>cr.append(A.el("button",{class:"chip",type:"button",onclick:()=>judge(t)},t)));
-    function judge(t){ if(ok) return; const right = S.ok ? verdict===0 : (verdict===1 && S.bad.includes(t));
-      if(right){ ok=true; if(!tries) firstOk++; out.className="fb ok"; out.textContent=S.e; box.style.borderColor="var(--ok)"; if(--left===0) fin(2,c); else rep(); }
-      else { tries++; errors++; items[2].err++; out.className="fb bad"; out.textContent= verdict===0 ? "Придивися уважніше: щось із цим сайтом не так." : (S.ok ? "Насправді цьому сайту можна довіряти. Перевір автора, дату й адресу." : "Цей критерій тут не головний. Що саме викликає сумнів?"); A.hurt(box); cr.hidden=true; v.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false")); rep(); } }
-    box.append(A.el("div",{class:"win-bar"},A.el("span",{},S.lock?"🔒":"⚠️"),A.el("span",{class:"mono",style:"font-weight:500"},S.url)),
-      A.el("div",{class:"win-body"},A.el("b",{style:"font-size:18px"},S.title),A.el("p",{style:"margin:0"},S.text),A.el("div",{class:"muted"},"✍️ "+S.author+" · 📅 "+S.date+(S.ads?" · 📢 реклама: "+S.ads:"")),v,cr,out));
-    c.append(box); }); }
-
-function verdict(){ const c=card(3,"Висновок у справі",C.final.how); total+=1; let tries=0;
-  const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"Закрити справу");
-  b.addEventListener("click",()=>{ if(items[3].done||A.frozen()) return; A.start(); if(C.final.a.map(A.norm).includes(A.norm(inp.value))){ if(!tries) firstOk++; out.className="fb ok"; out.textContent=C.final.e; b.disabled=true; fin(3,c); } else { tries++; errors++; items[3].err++; out.className="fb bad"; out.textContent="Звір із надійними джерелами вище."; A.hurt(c); rep(); } });
-  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") b.click(); });
-  c.append(A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),out); }
-return { init(api,cfg){ A=api; C=cfg; for(let i=0;i<4;i++) items.push({code:"Л"+(i+1),done:false,err:0}); url(); query(); sites(); verdict(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-net.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

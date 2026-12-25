@@ -363,6 +363,13 @@ html,body{touch-action:manipulation}
 .anq{max-width:100%}
 .aline{flex:0 1 26rem;min-width:0;width:26rem;box-sizing:border-box;overflow-wrap:anywhere}
 .anq .big{flex:none;white-space:nowrap}
+/* лічба: купка предметів мала висоту 0 і злипалась; підписи на сцені були величезні; верх блока «якщо» ховався */
+@media (max-width:900px),(max-height:600px){
+ .pile{height:min(38vh,20rem);flex:none}
+ .cube{font-size:min(6.2vh,3.4rem)}
+ .scene .it.tx{font-size:1rem!important}
+ .ifw{justify-content:safe center}
+}
 @media (max-width:900px){.facew{flex-direction:column;gap:.8rem}}
 @media (max-width:600px){
  .top .back,.top .hintbtn{padding:.4rem .7rem;font-size:.86rem;white-space:nowrap}
@@ -389,6 +396,8 @@ html,body{touch-action:manipulation}
  .fview .face{width:9rem}
  .frow{flex-wrap:nowrap;gap:.35rem}.frow b{width:3.6rem;font-size:.9rem}.fopt .face{width:3.7rem;height:3.7rem}
  .xfly{max-width:31%;padding:.35rem .3rem;font-size:.8rem;overflow-wrap:anywhere;min-height:44px}
+ .pile{width:84vw}
+ .scene .it.tx{font-size:.8rem!important;width:max-content;max-width:38%;padding:.45rem .4rem;overflow-wrap:anywhere;min-height:40px}
  .chq{flex-wrap:nowrap}.cho{width:100%;gap:.6rem}.chopt{padding:.75rem .6rem;font-size:1rem;min-width:0;overflow-wrap:anywhere;hyphens:auto}
 }
 </style></head>

@@ -23,6 +23,7 @@ function inline(){var box=document.querySelector(sel);if(!box||document.getEleme
 function toast(){if(document.getElementById("pcTip"))return;var t=0,d=document.createElement("div");d.id="pcTip";d.setAttribute("role","status");
  d.style.cssText="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9989;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#1b1e28;color:#fff;border-radius:16px;padding:8px 6px 8px 14px;box-shadow:0 6px 20px #0005;font:700 14px/1.35 Nunito,system-ui,sans-serif;transition:opacity .4s";
  d.innerHTML="<span>"+hi+" На комп'ютері ще зручніше. "+BTN+"</span><button type=\"button\" class=\"pc-x\" aria-label=\"Закрити\" style=\"all:unset;cursor:pointer;padding:6px 10px;opacity:.7\">✕</button>";
+ var hd=document.querySelector(".k-top,body>header,.un"),hb=hd?hd.getBoundingClientRect().bottom:0;if(hb>0&&hb<150)d.style.top=hb+6+"px"; /* під шапкою: інакше 9 секунд закриває 🎒 і «Назад» */
  document.body.appendChild(d);ev("show");try{sessionStorage.setItem("pctip-x","1")}catch(e){}
  function hide(){clearTimeout(t);d.style.opacity="0";setTimeout(function(){d.remove()},450)}
  d.querySelector(".pc-x").onclick=hide;d.querySelector(".pc-go").onclick=function(){clearTimeout(t);send(this);t=setTimeout(hide,4000)};

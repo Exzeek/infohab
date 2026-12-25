@@ -52,6 +52,39 @@ class FakeDB:
             self.put(path.rstrip("/") + "/" + k, x)
 
 
+def pidminyty(c, db, uid, posts):
+    """Firebase і Google Форма в цьому браузері підмінені: база db, учень чи вчитель uid, рядки форми в posts."""
+    def on_db(route, req):
+        if req.method == "OPTIONS":
+            return route.fulfill(status=204, headers=CORS)
+        path = urllib.parse.urlparse(req.url).path[:-5]   # без «.json»
+        body = req.post_data
+        if req.method == "GET" and "event-stream" in (req.headers.get("accept") or ""):
+            ev = "event: put\ndata: " + json.dumps({"path": "/", "data": db.get(path)}) + "\n\n"
+            return route.fulfill(status=200, headers={**CORS, "Content-Type": "text/event-stream"}, body=ev)
+        if req.method in ("PUT", "POST"):
+            db.put(path, json.loads(body))
+        elif req.method == "PATCH":
+            db.patch(path, json.loads(body))
+        elif req.method == "DELETE":
+            db.put(path, None)
+        route.fulfill(status=200, headers={**CORS, "Content-Type": "application/json"}, body=json.dumps(db.get(path)))
+
+    def on_auth(route, req):
+        if req.method == "OPTIONS":
+            return route.fulfill(status=204, headers=CORS)
+        j = {"idToken": "t-" + uid, "refreshToken": "r-" + uid, "localId": uid, "expiresIn": "3600",
+             "id_token": "t-" + uid, "refresh_token": "r-" + uid, "user_id": uid, "expires_in": "3600"}
+        route.fulfill(status=200, headers={**CORS, "Content-Type": "application/json"}, body=json.dumps(j))
+
+    def on_form(route, req):
+        posts.append(req.post_data or "")
+        route.fulfill(status=200, headers=CORS, body="ok")
+    c.route(DBH, on_db)
+    c.route(AUTH, on_auth)
+    c.route(FORM, on_form)
+
+
 def run(browser, base, problems, shots=None):
     db, posts, errs = FakeDB(), [], []
 
@@ -60,35 +93,7 @@ def run(browser, base, problems, shots=None):
         if forma:
             c.add_init_script("try{localStorage.setItem('uk-forma','1')}catch(e){}")
 
-        def on_db(route, req):
-            if req.method == "OPTIONS":
-                return route.fulfill(status=204, headers=CORS)
-            path = urllib.parse.urlparse(req.url).path[:-5]   # без «.json»
-            body = req.post_data
-            if req.method == "GET" and "event-stream" in (req.headers.get("accept") or ""):
-                ev = "event: put\ndata: " + json.dumps({"path": "/", "data": db.get(path)}) + "\n\n"
-                return route.fulfill(status=200, headers={**CORS, "Content-Type": "text/event-stream"}, body=ev)
-            if req.method in ("PUT", "POST"):
-                db.put(path, json.loads(body))
-            elif req.method == "PATCH":
-                db.patch(path, json.loads(body))
-            elif req.method == "DELETE":
-                db.put(path, None)
-            route.fulfill(status=200, headers={**CORS, "Content-Type": "application/json"}, body=json.dumps(db.get(path)))
-
-        def on_auth(route, req):
-            if req.method == "OPTIONS":
-                return route.fulfill(status=204, headers=CORS)
-            j = {"idToken": "t-" + uid, "refreshToken": "r-" + uid, "localId": uid, "expiresIn": "3600",
-                 "id_token": "t-" + uid, "refresh_token": "r-" + uid, "user_id": uid, "expires_in": "3600"}
-            route.fulfill(status=200, headers={**CORS, "Content-Type": "application/json"}, body=json.dumps(j))
-
-        def on_form(route, req):
-            posts.append(req.post_data or "")
-            route.fulfill(status=200, headers=CORS, body="ok")
-        c.route(DBH, on_db)
-        c.route(AUTH, on_auth)
-        c.route(FORM, on_form)
+        pidminyty(c, db, uid, posts)
         pg = c.new_page()
         pg.on("dialog", lambda d: d.accept())
         pg.on("pageerror", lambda e: errs.append(f"{pg.url.split('#')[0]}: {str(e)[:140]}"))

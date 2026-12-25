@@ -55,15 +55,23 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 #build{background:linear-gradient(#1b1446,#14102b);overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px max(14px,env(safe-area-inset-left))}
 #build .bh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px 0;padding-left:60px}#build .bh h2{font:800 20px var(--f-display);margin:0}
 #build .bb{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-#prev{background:#0e0b24;border:2px solid var(--line);border-radius:16px;height:clamp(150px,30vh,280px);padding:6px;cursor:pointer}#prev svg{width:100%;height:100%}
+#prev{background:#0e0b24;border:2px solid var(--line);border-radius:16px;height:clamp(170px,34vh,320px);padding:6px;cursor:pointer;overflow:auto;overscroll-behavior:contain}#prev{display:grid}#prev svg{display:block;margin:auto}
 #prev .gl{stroke:#ffffff22;stroke-width:.1}#prev .gt{fill:#ffffff88;font-size:1.3px;font-family:var(--f-mono)}#prev polygon{stroke:#14102b;stroke-width:.1}#prev polygon.hl{stroke:#00f0ff;stroke-width:.5}
 #prev .star{font-size:2px;text-anchor:middle}#prev .heat{fill:#ff3b3b;opacity:.75}
 .bst{font-size:15px;color:var(--muted);margin:6px 0 10px}.okt{color:var(--ok);font-weight:800}.wt{color:var(--warn);font-weight:800}
-.bg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.pw{position:relative}.pz{position:absolute;right:10px;top:10px;display:grid;gap:6px}.pz button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#2b2160;font:900 22px var(--f-body)}.pz button:disabled{opacity:.35}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.bar2 .btn{min-height:46px;padding:9px 16px}.btn:disabled{opacity:.4;cursor:default}
+#prev .gh{stroke:#fff;stroke-width:.2;stroke-dasharray:.8 .6}#prev .nz{pointer-events:none}#prev .hd{fill:#ffd166;stroke:#14102b;stroke-width:.25}#hnd{cursor:move;touch-action:none}
+.chs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px;font-weight:700}.chs span{min-width:84px}.chs button{border:2px solid var(--line);background:#231b52;border-radius:10px;padding:8px 11px;font-weight:800;min-height:42px}.chs button[aria-pressed=true]{background:var(--y);color:#14102b;border-color:var(--y)}
+#pad{display:block;width:100%;height:auto;aspect-ratio:640/300;border-radius:12px;border:2px solid #00f0ff;touch-action:none;cursor:crosshair;margin:4px 0 8px}#prm .row{margin-bottom:6px}
+#goalR{margin-top:10px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px}#goalR label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}#goalR select{font:800 16px var(--f-body);background:#231b52;color:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}#goalR input{flex:1;min-width:120px}
+#pal button{position:relative;min-width:0;text-align:left}#pal i{position:absolute;right:-3px;top:-7px;font-style:normal;font-size:11px;line-height:1.3;background:#06d6a0;color:#06231b;border-radius:6px;padding:0 5px}#pal{padding-top:6px}
+.rdy{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.rdy button{border:2px solid var(--line);background:#231b52;border-radius:14px;padding:12px 10px;display:grid;gap:2px;justify-items:center;text-align:center}.rdy span{font-size:30px}.rdy small{color:var(--muted);font-weight:700}
+.bg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.c3{grid-column:1/-1}
 #pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-bottom:10px}#pal button{border:2px solid var(--line);background:#231b52;border-radius:12px;padding:6px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}#pal button span{font-size:20px}
 #code{font:15px/1.5 var(--f-mono);background:#0e0b24;border:2px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:3px;max-height:44vh;overflow:auto}
 .cl{all:unset;display:block;padding:5px 8px;border-radius:8px;color:#e8ecf4;cursor:pointer;word-break:break-word}.cl b{color:#9fe7ff}.cl i{color:var(--y);font-style:normal}.cl.sel{background:#00f0ff22;outline:2px solid #00f0ff}.cl.fixed{opacity:.6;cursor:default}
-#prm{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ph span{display:flex;gap:4px}.ph button{border:0;background:#2b2160;border-radius:8px;width:36px;height:36px;font-size:16px}
+#prm{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ph span{display:flex;gap:4px}.ph button{border:0;background:#2b2160;border-radius:10px;width:44px;height:44px;font-size:18px}
 .pl{display:grid;grid-template-columns:1fr 1.3fr 48px;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:6px 0}.pl input[type=range]{width:100%}.pl output{font:800 15px var(--f-mono);text-align:right}
 #fnE{grid-column:span 2;font:800 17px var(--f-mono);background:#0e0b24;color:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 8px}#fnE.bad{border-color:var(--bad)}
 /* ---- гра ---- */
@@ -100,9 +108,9 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#14102b;font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;box-shadow:0 6px 20px #0008;max-width:90vw;text-align:center}
 @media (max-width:900px){#side{display:none}#edP{top:auto;bottom:136px;max-height:34vh;padding:10px 12px}#nm{font-size:18px;padding:6px 10px}.tile{height:62px;font-size:24px}
  #edGo .btn{font-size:16px;padding:11px 14px;white-space:nowrap}.hb{grid-template-columns:repeat(2,1fr)}.hb button span{font-size:26px}
- .top .pill{padding:5px 9px}.big{font-size:16px}.lbl{font-size:10px}#hS{white-space:nowrap}.bg{grid-template-columns:1fr}#build .bh{padding-left:56px}#build .bh h2{font-size:16px}#build .bb .btn{padding:8px 11px;font-size:14px}#bName{font-size:16px;padding:6px 10px}}
+ .top .pill{padding:5px 9px}.big{font-size:16px}.lbl{font-size:10px}#hS{white-space:nowrap}.bg{grid-template-columns:minmax(0,1fr)}#build .bh{padding-left:56px}#build .bh h2{font-size:16px}#build .bb .btn{padding:8px 11px;font-size:14px}#bName{font-size:16px;padding:6px 10px}}
 @media (max-width:900px) and (orientation:landscape){#edP{top:64px;max-height:none;width:340px;bottom:90px}#home .hc{bottom:8px}#home h1{font-size:34px}.hb{grid-template-columns:repeat(4,1fr)}.hb button{padding:6px}.hb button span{font-size:22px}}
-@media (max-width:560px){.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}#tip{top:calc(max(10px,env(safe-area-inset-top)) + 180px);transform:translateX(-50%)}#tip .desc{font-size:14px}#edGo{gap:6px}#edGo .btn{font-size:14px;padding:11px 10px}}
+@media (max-width:560px){.c2{order:-1}.bar2{flex-wrap:nowrap}.bar2 .btn{padding:9px 12px;font-size:15px}#hS .tp{display:block;font-size:14px}.chs span{min-width:100%}.pz button{width:40px;height:40px}.top{padding-left:84px;padding-right:76px;justify-content:flex-start}#bugBar{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}#bugBar .btn{padding:8px 12px;font-size:15px}#runName{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}.top .pill:nth-child(3){display:none}#runName{font-size:13px}#tip{top:calc(max(10px,env(safe-area-inset-top)) + 180px);transform:translateX(-50%)}#tip .desc{font-size:14px}#edGo{gap:6px}#edGo .btn{font-size:14px;padding:11px 10px}}
 </style>
 <script type="importmap">{"imports":{"three":"../site/vendor/three.module.min.js"}}</script>
 <script src="../site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
@@ -162,12 +170,14 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 <section id="build" class="mode" aria-label="Конструктор трас">
  <button class="btn ghost back" type="button" data-go="home" aria-label="Назад">←</button>
  <div class="bh"><h2>🛠 Конструктор</h2><input id="bName" maxlength="30" autocomplete="off" aria-label="Назва траси" style="max-width:260px;margin:0">
-  <div class="bb"><button class="btn" id="bTest" type="button">▶ Тест-драйв</button><button class="btn ghost" id="bSave" type="button">💾</button><button class="btn ghost" id="bShare" type="button">🔗 Поділитися</button><button class="btn ghost" id="bSkr" type="button">🎒</button><button class="btn ghost" id="bOpen" type="button">📂</button><button class="btn ghost" id="bNew" type="button">🗑 Нова</button></div></div>
- <div id="prev" title="Натисни на ділянку, щоб її змінити"></div>
+  <div class="bb"><button class="btn ghost" id="bNew" type="button">➕ Нова</button><button class="btn ghost" id="bOpen" type="button" aria-label="Відкрити трасу" title="Відкрити">📂</button><button class="btn ghost" id="bSave" type="button" aria-label="Зберегти в Мої траси" title="Зберегти">💾</button><button class="btn ghost" id="bSkr" type="button" aria-label="Покласти в рюкзак" title="У рюкзак">🎒</button><button class="btn ghost" id="bShare" type="button">🔗 Поділитися</button></div></div>
+ <div class="pw"><div id="prev" title="Натисни на ділянку, щоб її вибрати. Жовту точку можна тягнути"></div><div class="pz"><button type="button" id="zIn" aria-label="Збільшити">＋</button><button type="button" id="zOut" aria-label="Зменшити">−</button></div></div>
+ <div class="bar2"><button class="btn" id="bTest" type="button">▶ Тест-драйв</button><button class="btn ghost" id="bHere" type="button">▶ Звідси</button><button class="btn ghost" id="bUndo" type="button" aria-label="Скасувати" title="Скасувати (Ctrl+Z)">↶</button><button class="btn ghost" id="bRedo" type="button" aria-label="Повернути" title="Повернути (Ctrl+Y)">↷</button></div>
  <div class="bst"><span id="bStat"></span> <span id="heatN"></span></div>
  <div class="bg">
-  <div><div class="lbl">Траса як програма — натисни рядок, щоб змінити</div><div id="code"></div></div>
-  <div><div class="lbl">Додати після вибраного</div><div id="pal"></div><div id="prm"></div></div>
+  <div class="c1"><div class="lbl">Вибраний відрізок</div><div id="prm"></div><div id="goalR"></div></div>
+  <div class="c2"><div class="lbl">Додати після вибраного</div><div class="tabs" id="palT"></div><div id="pal"></div></div>
+  <div class="c3"><div class="lbl">Траса як програма — натисни рядок, щоб змінити</div><div id="code"></div></div>
  </div>
 </section>
 

@@ -182,7 +182,7 @@ export function step(T, S, keys, bug, ev) {
   S.t += DT; if (!(bug("timer") && S.air)) S.shown += DT;
   if (++S.steps % 8 === 0) S.rec.push(+cx.toFixed(2), +((r.y + f.y) / 2).toFixed(2), +at2(f.y - r.y, f.x - r.x).toFixed(3));
   if (B.goal && B.goal.t === "time" && S.run !== null && timeLeft(B, S) <= 0) return ev.crash("Час вийшов! Кожен баг додає " + (B.goal.add || 0) + " с.", h);
-  const sh = B.shapes, ord = B.goal && B.goal.t === "order"; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { let s = sh[i]; if (ord && i && !S.got[i - 1]) break; if (s.mv || s.run) { const q = shapeAt(B, i, S); s = { x: q[0], y: q[1] } } if (S.pts.some((p) => hyp(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; if (B.free) S.cp = { i, x: s.x, y: s.y, dir: S.dir, lay: S.lay, lp: S.lp.slice(), lpR: S.lpR.slice(), ar: S.ar }; ev.shape(i) } }
+  const sh = B.shapes, ord = B.goal && B.goal.t === "order"; for (let i = 0; i < sh.length; i++) if (!S.got[i]) { let s = sh[i]; if (ord && i && !S.got[i - 1]) break; if (s.mv || s.run) { const q = shapeAt(B, i, S); s = { x: q[0], y: q[1] } } if (S.pts.some((p) => hyp(p.x - s.x, p.y - s.y) < 1.4)) { S.got[i] = true; if (B.rt) S.cp = { i, x: s.x, y: s.y, dir: S.dir, lay: S.lay, lp: S.lp.slice(), lpR: S.lpR.slice(), ar: S.ar }; ev.shape(i) } }
   if (Math.abs(cx - B.fin.x) < 1.2 && (!B.free || (B.fin.inv ? cy < B.fin.y + .5 && cy > B.fin.y - 5 : cy > B.fin.y - .5 && cy < B.fin.y + 5))) {
     if (goalOk(B, S) || bug("gate")) return ev.fin();
     if (!S.warned) { S.warned = true; ev.early() }

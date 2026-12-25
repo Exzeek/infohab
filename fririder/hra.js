@@ -4,7 +4,7 @@
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { Music } from "./muzyka.js?v=1";
-import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
+import { SEG, GROUPS, COVER, TGOALS, DRAW0, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
 import { MAPS2 } from "./trasy2.js?v=3";
 import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft } from "./fizyka.js?v=3";
 import * as EL from "./elementy.js?v=1";
@@ -218,8 +218,8 @@ const keys = { gas: 0, brake: 0, left: 0, right: 0 };
 let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
 function reset() {
-  S = newState(T.B, P.frame);
-  T.shapeMeshes.forEach((m) => m.visible = true); if (fx.btn.length) { const B = T.B; fx.btn.forEach((g) => { world.remove(g) }); fx.btn = B.btn.map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); return g }) }
+  S = newState(T.B, P.frame); if (RUN && RUN.skip) RUN.skip.forEach((i) => S.got[i] = true);
+  T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); if (fx.btn.length) { const B = T.B; fx.btn.forEach((g) => { world.remove(g) }); fx.btn = B.btn.map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); return g }) }
   hud(); $("#msg").hidden = true; $("#tip").hidden = false; camSnap = true; puff.clear();
   if (ghost) ghost.visible = false;
 }
@@ -293,7 +293,8 @@ function win() {
     if (window.TROF && MAPS.every((d) => P.maps[d.id] && P.maps[d.id].done)) setTimeout(() => TROF.award("fririder"), 2500);
     xpN = 5 * md;
     if (window.XP && xpN) { try { const r = XP.gain(`fririder:free:${RUN.def.id}:${md}`, xpN, "fririder"); if (r) html += `<br>⭐ +${xpN} XP` } catch (e) { } }
-  } else {
+  } else if (RUN.from != null) html += "<br>Це проба з середини. Щоб поділитися трасою, проїдь її від самого старту.";
+  else {
     const h = hashTrack(RUN.def), v = P.verified[h] || (P.verified[h] = {});
     const rec = v.best == null || t < v.best; if (rec) v.best = +t.toFixed(2); v.ok = 1; save();
     html += rec ? " — новий рекорд цієї траси!" : ` (рекорд ${fmt(v.best)})`;
@@ -384,14 +385,14 @@ $("#mapGrid").onclick = (e) => {
   if (b.dataset.i != null) { const i = +b.dataset.i; mapsMode === "bug" ? startBug(i) : startRun({ mode: "free", def: ALL[i], mapIdx: i }) }
   else if (b.dataset.lock != null) toast(`🔒 Спершу доїдь до фінішу траси ${b.dataset.lock}`)
   else if (b.dataset.my != null) { const t = P.my[+b.dataset.my]; openMyMenu(+b.dataset.my, t) }
-  else if (b.dataset.new) { draft = { n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] }; draftIdx = -1; sel = 0; saveDraft(); go("build") }
+  else if (b.dataset.new) { draft = fixDraft(START()); draftIdx = -1; sel = 0; saveDraft(); go("build") }
   else if (b.dataset.code) askCode();
   else if (b.dataset.skr) trackFromSkr();
 };
 function openMyMenu(i, t) {
   modal(`<h2>🛠 ${esc(t.n)}</h2><p>${t.seg.length} відрізків. Що робимо?</p><div class="row"><button class="btn" data-a="ride">▶ Їхати</button><button class="btn ghost" data-a="edit">✏️ Змінити</button><button class="btn ghost" data-a="del">🗑 Видалити</button></div>`, (a, close) => {
     if (a === "ride") { close(); startRun({ mode: "free", def: t }) }
-    if (a === "edit") { close(); draft = JSON.parse(JSON.stringify(t)); draftIdx = i; sel = 0; saveDraft(); go("build") }
+    if (a === "edit") { close(); draft = fixDraft(JSON.parse(JSON.stringify(t))); draftIdx = i; sel = 0; saveDraft(); go("build") }
     if (a === "del") { if (confirm("Видалити трасу «" + t.n + "»?")) { P.my.splice(i, 1); save(); close(); drawMaps() } }
   });
 }
@@ -411,8 +412,11 @@ function startRun(o) {
   const con = RUN.mode === "free" && RUN.mapIdx != null ? contracts(RUN.def, RUN.mapIdx)[(P.maps[RUN.def.id] || {}).con || 0] : null;
   $("#tipD").innerHTML = (isB() && !T.B.goal ? "Збери всі фігури, потім до фінішу 🏁" : isB() ? EL.goalOf(T.B).tip(T.B.goal, T.B).replace("🐞", "").replace(/багів/g, "фігур") : EL.goalOf(T.B).tip(T.B.goal, T.B)) + (T.B.free ? " Їдь за стрілками." : "") + (news(T.B) || "<br>Не торкайся траси головою.") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "fixed" ? `✅ Виправлена версія · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
+  if (RUN.from != null) { const B = T.B, a = B.at[RUN.from + 1] || [4, 0], q = [1.6, 0, -1, -2.4, -4, -6, 3, 5]; B.start = { x: 4, y: 0 }; for (const d of q) { B.start = { x: Math.max(4, a[0] + d), y: a[1] + .1 }; if (restOk(B.start)) break } B.shapes.forEach((s, i) => { if (s.x < B.start.x - 1 && !s.run) RUN.skip = [...(RUN.skip || []), i] }); $("#runName").textContent = `🛠 Проба звідси · ${RUN.def.n}` }
   go("game"); reset();
 }
+/* чи стоїть ровер на цьому місці рівно (для проби з середини траси) */
+function restOk(st) { const n = newState({ ...T.B, start: st }, P.frame); let bad = false; const ev = { crash() { bad = true }, fin() { }, shape() { }, early() { }, trick() { } }, K = { gas: 0, brake: 0, left: 0, right: 0 }; for (let i = 0; i < 160 && !bad; i++) fizStep(T, n, K, () => false, ev); return !bad && Math.abs((n.pts[0].x + n.pts[1].x) / 2 - st.x) < 3 && n.pts[0].y > st.y - 1.5 }
 function startBug(i) {
   const G = GRADES[P.grade], def = ALL[i], gi = Object.keys(GRADES).indexOf(P.grade), lb = build(def).labels.some((l) => l.num != null);
   const pool = BUGS.filter((b) => (b.g || 0) <= gi && !(def.free && def.free.goal && ((b.id === "gate" && def.free.goal.t === "some") || (b.id === "timer" && def.free.goal.t === "time"))) && (b.need === "label" ? lb : b.need === "first" ? i < N1 : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
@@ -634,75 +638,140 @@ function askCode() {
 }
 
 /* ================= конструктор трас ================= */
-let draft = null, draftIdx = -1, sel = 0;
-function loadDraft() { try { draft = JSON.parse(localStorage.getItem("fririder-draft") || "null") } catch (e) { } if (!draft || !Array.isArray(draft.seg)) draft = { n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] } }
-function saveDraft() { try { localStorage.setItem("fririder-draft", JSON.stringify(draft)) } catch (e) { } }
+/* Палітра, поверхні, цілі й підказки беруться зі спільних списків (trasy.js: SEG, COVER, TGOALS; elementy.js: ELEM, GOALS),
+   тож новий елемент гри з'являється тут сам. */
+let draft = null, draftIdx = -1, sel = 0, palTab = "road", zoom = innerWidth < 700 ? 1 : 0, undo = [], redo = [], snap = "";
+const START = () => ({ n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] });
+const READY = [
+  ["❄️", "Крижана гірка", "лід і розгін", { seg: [{ t: "down", L: 14, h: 4 }, { t: "flat", L: 10, m: "ice" }, { t: "up", L: 14, h: 3, m: "ice", s: 1 }, { t: "flat", L: 8 }, { t: "pit", L: 18, d: 4, m: "ice", s: 1 }, { t: "flat", L: 8 }, { t: "wave", L: 24, A: 1.2, k: 2, m: "ice", s: 1 }] }],
+  ["🛗", "Завод платформ", "зачекай і заїдь", { seg: [{ t: "plat", L: 20, T: 8, s: 1 }, { t: "flat", L: 12 }, { t: "lift", h: 6, T: 8, s: 1 }, { t: "flat", L: 14, s: 1 }, { t: "plat", L: 18, T: 8, s: 1 }, { t: "land", L: 12, h: 1 }] }],
+  ["🔘", "Якщо, то…", "вимикачі й двері", { seg: [{ t: "door", L: 14, h: 1.5, s: 1 }, { t: "climb", L: 8, h: 3 }, { t: "door", L: 18, h: 3, s: 1 }, { t: "drop", h: 3, s: 1 }, { t: "flat", L: 10 }, { t: "door", L: 22, h: 4 }] }],
+  ["🎪", "Цирк", "батути, петля, трюки", { seg: [{ t: "ramp", L: 8, a: 20 }, { t: "gap", L: 4 }, { t: "spr", L: 12, s: 1 }, { t: "gap", L: 5 }, { t: "spr", L: 12, s: 1 }, { t: "gap", L: 5 }, { t: "flat", L: 14 }, { t: "loop", R: 4.6, s: 1 }, { t: "bumps", n: 3, r: 2, d: 7, s: 1 }], g: { t: "trick", n: 400 } }],
+];
+const fixDraft = (d) => { d.seg = d.seg.filter((x) => SEG[x.t]).slice(0, 40).map(clampSeg); return d };
+function loadDraft() { try { draft = JSON.parse(localStorage.getItem("fririder-draft") || "null") } catch (e) { } if (!draft || !Array.isArray(draft.seg)) draft = START(); fixDraft(draft); snap = JSON.stringify(draft) }
+/* кожна зміна запам'ятовується: ↶ скасувати, ↷ повернути. Рух повзунка — одна зміна */
+let snT = 0;
+function saveDraft(soft) {
+  try { localStorage.setItem("fririder-draft", JSON.stringify(draft)) } catch (e) { }
+  const put = () => { snT = 0; const n = JSON.stringify(draft); if (n === snap) return; undo.push(snap); if (undo.length > 60) undo.shift(); redo = []; snap = n; undoBtn() };
+  if (soft) { if (!snT) snT = -1; clearTimeout(snT); snT = setTimeout(put, 500) } else { if (snT) clearTimeout(snT); put() }
+}
+function back1(a, b) { if (snT) { clearTimeout(snT); saveDraft() } if (!a.length) return; b.push(snap); snap = a.pop(); draft = JSON.parse(snap); try { localStorage.setItem("fririder-draft", snap) } catch (e) { } drawBuild() }
+function undoBtn() { $("#bUndo").disabled = !undo.length; $("#bRedo").disabled = !redo.length }
+$("#bUndo").onclick = () => back1(undo, redo); $("#bRedo").onclick = () => back1(redo, undo);
+addEventListener("keydown", (e) => { if (mode !== "build" || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range" || document.querySelector(".ov")) return; if (e.code === "KeyZ") { e.preventDefault(); e.shiftKey ? back1(redo, undo) : back1(undo, redo) } if (e.code === "KeyY") { e.preventDefault(); back1(redo, undo) } });
 const fmtN = (v) => String(+(+v).toFixed(2)).replace(".", ",");
 function segCode(s) {
-  const d = SEG[s.t], args = s.t === "fn" ? `y = ${s.e}; ` + d.p.map(([k, n]) => `${n.split(",")[0]} ${fmtN(s[k])}`).join(", ") : d.p.map(([k, n]) => `${n.split(",")[0]} ${fmtN(s[k])}`).join(", ");
-  return `${s.rep > 1 ? `<i>повтори ${s.rep}:</i> ` : ""}<b>${d.n.toLowerCase()}</b>(${esc(args)})${s.s ? " 🐞" : ""}`;
+  const d = SEG[s.t], args = (s.t === "fn" ? `y = ${s.e}; ` : "") + d.p.map(([k, n]) => `${n.split(",")[0]} ${fmtN(s[k])}`).join(", ") + (s.m ? `, ${COVER[s.m][1]}` : "");
+  return `${s.rep > 1 ? `<i>повтори ${s.rep}:</i> ` : ""}<b>${d.n.toLowerCase()}</b>(${esc(args)})${s.s === 2 ? " 🐞↕" : s.s ? " 🐞" : ""}`;
 }
+function drawCode() { $("#code").innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>` }
+function drawStat() { const B = build(draft), v = P.verified[hashTrack(draft)]; $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · багів 🐞 ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}` }
+function drawPal() {
+  $("#palT").innerHTML = Object.entries(GROUPS).map(([k, n]) => `<button type="button" data-g="${k}" aria-selected="${k === palTab}">${n}</button>`).join("");
+  $("#pal").innerHTML = Object.entries(SEG).filter(([, d]) => d.g === palTab).map(([k, d]) => `<button type="button" data-t="${k}"><span>${d.e}</span>${d.n}${d.nw ? " <i>нове</i>" : ""}</button>`).join("");
+}
+$("#palT").onclick = (e) => { const b = e.target.closest("button"); if (b) { palTab = b.dataset.g; drawPal() } };
+function drawGoal() {
+  const g = draft.g || { t: "all" }, d = TGOALS[g.t]; $("#goalR").innerHTML = `<label>🏁 Ціль траси <select id="gSel">${Object.keys(TGOALS).map((k) => `<option value="${k}"${k === g.t ? " selected" : ""}>${EL.GOALS[k].e} ${EL.GOALS[k].n}</option>`).join("")}</select></label>` + (d ? `<label><span>${d[1]}</span><input type="range" id="gN" min="${d[2]}" max="${d[3]}" step="${d[4]}" value="${g.n}"><output>${g.n}</output></label>` : "");
+}
+$("#goalR").addEventListener("change", (e) => { if (e.target.id !== "gSel") return; const t = e.target.value, d = TGOALS[t]; if (t === "all") delete draft.g; else draft.g = d ? { t, n: d[5] } : { t }; saveDraft(); drawBuild() });
+$("#goalR").addEventListener("input", (e) => { if (e.target.id !== "gN") return; draft.g.n = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; saveDraft(true); refreshBuild() });
 function drawBuild() {
   if (!draft) loadDraft();
-  if (sel >= draft.seg.length) sel = draft.seg.length - 1;
-  $("#bName").value = draft.n;
-  $("#pal").innerHTML = Object.entries(SEG).map(([k, d]) => `<button type="button" data-t="${k}"><span>${d.e}</span>${d.n}</button>`).join("");
-  $("#code").innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>`;
-  drawParams(); drawPreview();
-  const B = build(draft), h = hashTrack(draft), v = P.verified[h];
-  $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · багів 🐞 ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}`;
+  if (sel >= draft.seg.length) sel = draft.seg.length - 1; if (sel < 0) sel = 0;
+  $("#bName").value = draft.n; drawPal(); drawGoal(); drawCode(); drawParams(); drawPreview(true); drawStat(); undoBtn();
 }
 function drawParams() {
   const s = draft.seg[sel], box = $("#prm");
   if (!s) { box.innerHTML = `<p class="desc">Додай відрізок із палітри.</p>`; return }
-  const d = SEG[s.t];
-  box.innerHTML = `<div class="ph"><b>${d.e} ${sel + 1}. ${d.n}</b><span><button type="button" data-m="up" aria-label="Вище">↑</button><button type="button" data-m="dn" aria-label="Нижче">↓</button><button type="button" data-m="dup" aria-label="Копія">⧉</button><button type="button" data-m="del" aria-label="Видалити">🗑</button></span></div>` +
+  const d = SEG[s.t], help = { plat: "mv", lift: "mv", wind: "wind", door: "dr", grav: "grav", loop: "loops", spr: "spr" }[s.t];
+  box.innerHTML = `<div class="ph"><b>${d.e} ${sel + 1}. ${d.n}</b><span><button type="button" data-m="up" aria-label="Раніше">←</button><button type="button" data-m="dn" aria-label="Пізніше">→</button><button type="button" data-m="dup" aria-label="Копія">⧉</button><button type="button" data-m="del" aria-label="Видалити">🗑</button></span></div>` +
+    (help ? `<p class="desc">${EL.ELEM[help].d}</p>` : "") +
     (s.t === "fn" ? `<label class="pl">y = <input id="fnE" value="${esc(s.e)}" maxlength="60" autocomplete="off" spellcheck="false"></label><p class="desc" id="fnM">Можна: x, числа, + − * / ^ ( ), sin, cos, abs, sqrt. Приклад: 0.5*sin(x), 0.02*x^2</p>` : "") +
+    (s.t === "draw" ? `<p class="desc">Веди пальцем або мишкою: дорога піде за лінією.</p><canvas id="pad" width="640" height="300" aria-label="Поле для малювання рельєфу"></canvas><div class="row"><button type="button" class="btn ghost sm" data-m="smooth">〰️ Згладити</button><button type="button" class="btn ghost sm" data-m="flat">➖ Вирівняти</button></div>` : "") +
     d.p.map(([k, n, mn, mx, st]) => `<label class="pl"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${s[k]}" data-k="${k}"><output>${fmtN(s[k])}</output></label>`).join("") +
-    `<label class="pl"><span>повторити разів (цикл)</span><input type="range" min="1" max="10" step="1" value="${s.rep || 1}" data-k="rep"><output>${s.rep || 1}</output></label>
-     <label class="chk"><input type="checkbox" id="segS" ${s.s ? "checked" : ""}> 🐞 Баг для ловлі над цим відрізком</label>`;
+    `<label class="pl"><span>повторити разів (цикл)</span><input type="range" min="1" max="10" step="1" value="${s.rep || 1}" data-k="rep"><output>${s.rep || 1}</output></label>` +
+    (/^(gap|spr|plat|lift)$/.test(s.t) ? "" : `<div class="chs"><span>Поверхня</span>${Object.entries(COVER).map(([k, [e, n]]) => `<button type="button" data-cov="${k}" aria-pressed="${(s.m || "") === k}">${e} ${n}</button>`).join("")}</div>`) +
+    `<div class="chs"><span>Баг 🐞</span>${[["", "немає"], ["1", "є"], ["2", "літає ↕"]].map(([k, n]) => `<button type="button" data-bug="${k}" aria-pressed="${String(s.s || "") === k}">${n}</button>`).join("")}</div>`;
+  if (s.t === "draw") padDraw();
 }
+/* малювання рельєфу: 17 точок по висоті від −6 до 8 м */
+const PY = (v) => 300 - (v + 6.5) / 15 * 300, PV = (y) => Math.max(-6, Math.min(8, +((300 - y) / 300 * 15 - 6.5).toFixed(1)));
+function padDraw() {
+  const c = $("#pad"), s = draft.seg[sel]; if (!c || s.t !== "draw") return; const x = c.getContext("2d"), Y = s.y || (s.y = DRAW0.slice()), n = Y.length - 1, X = (i) => 14 + i / n * 612;
+  x.fillStyle = "#0e0b24"; x.fillRect(0, 0, 640, 300); x.strokeStyle = "#ffffff1c"; x.lineWidth = 1; for (let v = -6; v <= 8; v += 2) { x.beginPath(); x.moveTo(0, PY(v)); x.lineTo(640, PY(v)); x.stroke() }
+  x.beginPath(); x.moveTo(X(0), 300); for (let i = 0; i <= 160; i++) { const u = i / 160 * n, k = Math.min(n - 1, Math.floor(u)), f = u - k, e = f * f * (3 - 2 * f); x.lineTo(X(u), PY(Y[k] + (Y[k + 1] - Y[k]) * e)) } x.lineTo(X(n), 300); x.closePath(); x.fillStyle = "#3f7fd6"; x.fill(); x.strokeStyle = "#e9f6ff"; x.lineWidth = 7; x.lineJoin = "round"; x.stroke();
+  x.fillStyle = "#ffd166"; Y.forEach((v, i) => { x.beginPath(); x.arc(X(i), PY(v), 6, 0, 7); x.fill() });
+}
+let padL = null;
+function padAt(e) { const c = $("#pad"), r = c.getBoundingClientRect(), s = draft.seg[sel], n = s.y.length - 1, x = (e.clientX - r.left) / r.width * 640, y = (e.clientY - r.top) / r.height * 300, i = Math.max(0, Math.min(n, (x - 14) / 612 * n)), v = PV(y); const a = padL || [i, v], lo = Math.min(a[0], i), hi = Math.max(a[0], i); for (let k = Math.ceil(lo - .5); k <= Math.floor(hi + .5); k++) if (k >= 0 && k <= n) { const t = hi - lo < .01 ? 1 : Math.max(0, Math.min(1, (k - a[0]) / (i - a[0]))); s.y[k] = +(a[1] + (v - a[1]) * t).toFixed(1) } padL = [i, v]; padDraw(); refreshBuild() }
+$("#prm").addEventListener("pointerdown", (e) => { if (e.target.id !== "pad") return; e.preventDefault(); try { e.target.setPointerCapture(e.pointerId) } catch (x) { } padL = null; padAt(e) });
+$("#prm").addEventListener("pointermove", (e) => { if (e.target.id === "pad" && padL) padAt(e) });
+["pointerup", "pointercancel"].forEach((t) => $("#prm").addEventListener(t, (e) => { if (e.target.id === "pad" && padL) { padL = null; saveDraft(); refreshBuild() } }));
 $("#prm").addEventListener("input", (e) => {
   const s = draft.seg[sel]; if (!s) return;
   if (e.target.dataset.k) { const k = e.target.dataset.k, v = +e.target.value; if (k === "rep") { if (v > 1) s.rep = v; else delete s.rep } else s[k] = v; e.target.nextElementSibling.textContent = fmtN(v) }
   if (e.target.id === "fnE") { const ok = !!compileFn(e.target.value); e.target.classList.toggle("bad", !ok); $("#fnM").textContent = ok ? "Формула працює ✅" : "Не розумію формулу. Можна: x, числа, + − * / ^ ( ), sin, cos, abs, sqrt."; if (ok) s.e = e.target.value.trim() }
-  if (e.target.id === "segS") { if (e.target.checked) s.s = 1; else delete s.s }
-  saveDraft(); refreshBuild();
+  saveDraft(true); refreshBuild();
 });
 let rbT = 0;
-function refreshBuild() { clearTimeout(rbT); rbT = setTimeout(() => { const keep = document.activeElement && document.activeElement.closest("#prm"); const f = keep ? (document.activeElement.dataset.k || document.activeElement.id) : null; const c = $("#code"); c.innerHTML = `<div class="cl fixed">0. <b>старт</b>(рівно 12 м)</div>` + draft.seg.map((s, i) => `<button type="button" class="cl${i === sel ? " sel" : ""}" data-i="${i}">${i + 1}. ${segCode(s)}</button>`).join("") + `<div class="cl fixed">${draft.seg.length + 1}. <b>фініш</b>(рівно 16 м)</div>`; drawPreview(); const B = build(draft), v = P.verified[hashTrack(draft)]; $("#bStat").innerHTML = `Довжина ${Math.round(B.len)} м · багів 🐞 ${B.shapes.length} · відрізків ${draft.seg.length} з 40 · ${v && v.ok ? `<span class="okt">✅ пройдена автором (${fmt(v.best)})</span>` : `<span class="wt">⚠ ще не пройдена — зроби тест-драйв</span>`}` }, 60) }
+function refreshBuild() { clearTimeout(rbT); rbT = setTimeout(() => { drawCode(); drawPreview(); drawStat() }, 60) }
 $("#prm").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m, a = draft.seg;
+  const b = e.target.closest("button"); if (!b) return; const m = b.dataset.m, a = draft.seg, s = a[sel];
+  if (b.dataset.cov != null) { if (b.dataset.cov) s.m = b.dataset.cov; else delete s.m }
+  if (b.dataset.bug != null) { if (b.dataset.bug) s.s = +b.dataset.bug; else delete s.s }
   if (m === "up" && sel > 0) { [a[sel - 1], a[sel]] = [a[sel], a[sel - 1]]; sel-- }
   if (m === "dn" && sel < a.length - 1) { [a[sel + 1], a[sel]] = [a[sel], a[sel + 1]]; sel++ }
   if (m === "dup" && a.length < 40) { a.splice(sel + 1, 0, JSON.parse(JSON.stringify(a[sel]))); sel++ }
-  if (m === "del") { a.splice(sel, 1); sel = Math.max(0, sel - 1) }
+  if (m === "del") { a.splice(sel, 1); sel = Math.max(0, sel - 1); toast("Видалено. Повернути: ↶") }
+  if (m === "smooth") s.y = s.y.map((v, i, q) => +((q[Math.max(0, i - 1)] + 2 * v + q[Math.min(q.length - 1, i + 1)]) / 4).toFixed(1));
+  if (m === "flat") s.y = s.y.map(() => 0);
   saveDraft(); drawBuild();
 });
 $("#pal").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return; if (draft.seg.length >= 40) return toast("Максимум 40 відрізків");
-  const d = SEG[b.dataset.t], s = { t: b.dataset.t }; d.p.forEach(([k, , , , , def]) => s[k] = def); if (b.dataset.t === "fn") s.e = d.ex;
-  draft.seg.splice(sel + 1, 0, s); sel = Math.min(sel + 1, draft.seg.length - 1); saveDraft(); drawBuild();
+  const at = draft.seg.length ? sel + 1 : 0; draft.seg.splice(at, 0, clampSeg({ t: b.dataset.t })); sel = at; saveDraft(); drawBuild();
 };
 $("#code").onclick = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; sel = +b.dataset.i; drawBuild() };
-$("#bName").oninput = (e) => { draft.n = e.target.value.slice(0, 30) || "Моя траса"; saveDraft() };
-$("#prev").onclick = (e) => { const t = e.target.closest("[data-si]"); if (!t) return; sel = +t.dataset.si; drawBuild() };
-function drawPreview() {
-  const B = build(draft), pad = 2, x0 = -4, x1 = B.len + 4; let y0 = B.minY - 2, y1 = -Infinity;
-  B.pieces.forEach((p) => p.pts.forEach((q) => { if (q[1] < 30) y1 = Math.max(y1, q[1]) })); B.shapes.forEach((s) => y1 = Math.max(y1, s.y + 1)); y1 += 2;
-  const W = x1 - x0, H = Math.max(10, y1 - y0), sy = (y) => y1 - y;
+$("#bName").oninput = (e) => { draft.n = e.target.value.slice(0, 30) || "Моя траса"; saveDraft(true) };
+/* вигляд траси: дотик вибирає відрізок, жовту точку можна тягнути, 🔍 збільшує */
+let PVW = null, drag = null;
+$("#prev").addEventListener("click", (e) => { if (drag === "done") { drag = null; return } const t = e.target.closest("[data-si]"); if (!t) return; sel = Math.max(0, Math.min(draft.seg.length - 1, +t.dataset.si)); drawBuild() });
+const num = (s, key, v) => { const q = SEG[s.t].p.find((x) => x[0] === key); if (!q) return; s[key] = +Math.max(q[2], Math.min(q[3], Math.round(v / q[4]) * q[4])).toFixed(2) };
+$("#prev").addEventListener("pointerdown", (e) => { if (!e.target.closest("#hnd")) return; e.preventDefault(); const s = draft.seg[sel], d = SEG[s.t]; drag = { x: e.clientX, y: e.clientY, k: PVW.k, id: e.pointerId, a: d.hx && s[d.hx], b: d.hy && s[d.hy.replace("-", "")], n: s.rep || 1 }; try { $("#prev").setPointerCapture(e.pointerId) } catch (x) { } });
+$("#prev").addEventListener("pointermove", (e) => {
+  if (!drag || drag === "done" || e.pointerId !== drag.id) return; e.preventDefault(); const s = draft.seg[sel], d = SEG[s.t], dx = (e.clientX - drag.x) / drag.k / drag.n, dy = (drag.y - e.clientY) / drag.k / drag.n;
+  if (d.hx) num(s, d.hx, drag.a + (d.hx === "n" ? dx / s.w : dx)); if (d.hy) { const key = d.hy.replace("-", ""), sg = d.hy[0] === "-" ? -1 : 1; num(s, key, drag.b + sg * (key === "a" ? dy * 4 : s.t === "steps" ? dy / s.n : dy)) }
+  drag.mv = 1; $$("#prm [data-k]").forEach((i) => { if (i.dataset.k !== "rep") { i.value = s[i.dataset.k]; i.nextElementSibling.textContent = fmtN(s[i.dataset.k]) } }); drawPreview();
+});
+["pointerup", "pointercancel"].forEach((t) => $("#prev").addEventListener(t, () => { if (!drag || drag === "done") return; const m = drag.mv; drag = m ? "done" : null; if (m) { saveDraft(); drawCode(); drawStat(); setTimeout(() => { if (drag === "done") drag = null }, 60) } }));
+$("#zIn").onclick = () => { zoom = Math.min(3, zoom + 1); drawPreview(true) }; $("#zOut").onclick = () => { zoom = Math.max(0, zoom - 1); drawPreview(true) };
+function drawPreview(show) {
+  const B = build(draft), box = $("#prev"), x0 = -4, x1 = B.len + 4; let y0 = B.minY - 2, y1 = -Infinity;
+  B.pieces.forEach((p) => !p.wall && !p.dr && p.pts.forEach((q) => { if (q[1] < 30) y1 = Math.max(y1, q[1]) })); B.shapes.forEach((s) => y1 = Math.max(y1, s.y + 1)); (B.loops || []).forEach((l) => y1 = Math.max(y1, l.y + l.R)); y1 += 2;
+  const W = x1 - x0, H = Math.max(10, y1 - y0), sy = (y) => y1 - y, w0 = box.clientWidth - 16, h0 = box.clientHeight - 12, fit = Math.min(w0 / W, h0 / H), k = Math.max(fit, Math.min([fit, 7, 11, 16][zoom], h0 / H)), pol = (q) => q.map((a) => `${a[0].toFixed(2)},${sy(Math.max(a[1], y0)).toFixed(2)}`).join(" ");
   let g = "";
   for (let x = 0; x <= B.len; x += 10) g += `<line x1="${x}" y1="${sy(y0)}" x2="${x}" y2="${sy(y1)}" class="gl"/><text x="${x + .3}" y="${sy(y0) - .5}" class="gt">${x}</text>`;
   for (let y = Math.ceil(y0 / 5) * 5; y <= y1; y += 5) g += `<line x1="${x0}" y1="${sy(y)}" x2="${x1}" y2="${sy(y)}" class="gl"/><text x="${x0 + .3}" y="${sy(y) - .3}" class="gt">${y}</text>`;
-  const pcs = B.pieces.filter((p) => !p.wall).map((p) => `<polygon points="${p.pts.map((q) => `${q[0]},${sy(Math.max(q[1], y0))}`).join(" ")}" fill="${p.c}" class="${p.seg - 1 === sel ? "hl" : ""}" data-si="${p.seg - 1}"/>`).join("");
-  const st = B.shapes.map((s) => `<text x="${s.x}" y="${sy(s.y)}" class="star">🐞</text>`).join("");
+  const zn = (B.grav || []).map((z) => [z, "#c23bd6"]).concat((B.wind || []).map((z) => [z, "#39c6ff"])).map(([z, c]) => `<rect x="${z[0]}" y="${sy(z[3])}" width="${z[2] - z[0]}" height="${z[3] - z[1]}" fill="${c}" opacity=".28" class="nz"/>`).join("");
+  const pcs = B.pieces.filter((p) => !p.wall).map((p) => (p.mv ? `<polygon points="${pol(p.pts.map((q) => [q[0] + p.mv[0], q[1] + p.mv[1]]))}" fill="none" class="gh"/>` : "") + `<polygon points="${pol(p.pts)}" fill="${p.c}" class="${p.seg - 1 === sel ? "hl" : ""}" data-si="${p.seg - 1}"/>`).join("");
+  const mt = coll(B).segs.filter((s) => s[7]).map((s) => `<line x1="${s[0].toFixed(2)}" y1="${sy(s[1]).toFixed(2)}" x2="${s[2].toFixed(2)}" y2="${sy(s[3]).toFixed(2)}" stroke="${{ ice: "#00e5ff", mud: "#a06bff", spr: "#ff4d8d" }[s[7]]}" stroke-width=".7" class="nz"/>`).join("");
+  const lp = (B.loops || []).map((l) => `<circle cx="${l.x}" cy="${sy(l.y)}" r="${l.R}" fill="none" stroke="#ffd98a" stroke-width=".5" class="nz"/>`).join(""), bt = (B.btn || []).map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i); return `<circle cx="${b[0]}" cy="${sy(b[1])}" r="1" fill="${d ? d.c : "#fff"}" stroke="#fff" stroke-width=".25" class="nz"/>` }).join("");
+  const st = B.shapes.map((s) => `<text x="${s.x}" y="${sy(s.y)}" class="star">${s.run ? "🏃" : "🐞"}</text>`).join("");
   const heat = (P.heat[hashTrack(draft)] || []).map(([x, y]) => `<circle cx="${x}" cy="${sy(y)}" r=".7" class="heat"/>`).join("");
-  $("#prev").innerHTML = `<svg viewBox="${x0} 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Профіль траси">${g}${pcs}${st}${heat}<text x="${B.fin.x}" y="${sy(B.fin.y + 3)}" class="star">🏁</text><text x="2" y="${sy(3)}" class="star">🚲</text></svg>`;
+  const a = B.at[sel + 1], b = B.at[sel + 2], s = draft.seg[sel], d = s && SEG[s.t], R = 13 / k, hnd = a && b && (d.hx || d.hy) ? `<g id="hnd"><circle cx="${b[0]}" cy="${sy(s.t === "wave" || s.t === "comb" || s.t === "tunnel" || s.t === "cave" || s.t === "grav" ? b[1] + 1.5 : b[1])}" r="${R * 1.7}" fill="transparent"/><circle cx="${b[0]}" cy="${sy(b[1])}" r="${R}" class="hd"/><path d="M${b[0] - R * .55} ${sy(b[1])}h${R * 1.1}${d.hy ? `M${b[0]} ${sy(b[1]) - R * .55}v${R * 1.1}` : ""}" stroke="#14102b" stroke-width="${R * .22}"/></g>` : "";
+  const sc = box.scrollLeft; box.innerHTML = `<svg viewBox="${x0} 0 ${W} ${H}" width="${(W * k).toFixed(0)}" height="${(H * k).toFixed(0)}" role="img" aria-label="Профіль траси">${g}${zn}${pcs}${mt}${lp}${bt}${st}${heat}<text x="${B.fin.x}" y="${sy(B.fin.y + 3)}" class="star">🏁</text><text x="2" y="${sy(3)}" class="star">🚲</text>${hnd}</svg>`; PVW = { k, x0 };
+  box.scrollLeft = show && a ? (((a[0] + (b ? b[0] : a[0])) / 2 - x0) * k - w0 / 2) : sc; $("#zOut").disabled = !zoom; $("#zIn").disabled = zoom > 2 || k >= h0 / H - .01;
   $("#heatN").textContent = heat ? `🔴 — де падали на тест-драйві (${(P.heat[hashTrack(draft)] || []).length})` : "";
 }
-$("#bTest").onclick = () => { if (!draft.seg.length) return toast("Додай хоча б один відрізок"); startRun({ mode: "test", def: JSON.parse(JSON.stringify(draft)) }) };
-$("#bSave").onclick = () => { const t = JSON.parse(JSON.stringify(draft)); if (draftIdx >= 0 && P.my[draftIdx]) P.my[draftIdx] = t; else { P.my.unshift(t); draftIdx = 0 } save(); toast("💾 Збережено в «Мої траси»") };
-$("#bNew").onclick = () => { if (!confirm("Почати нову трасу? Незбережені зміни зникнуть.")) return; draft = { n: "Моя траса", seg: [] }; draftIdx = -1; sel = 0; saveDraft(); drawBuild() };
+const copyDraft = () => JSON.parse(JSON.stringify(draft));
+$("#bTest").onclick = () => { if (!draft.seg.length) return toast("Додай хоча б один відрізок"); startRun({ mode: "test", def: copyDraft() }) };
+$("#bHere").onclick = () => { if (!draft.seg.length) return toast("Додай хоча б один відрізок"); startRun({ mode: "test", def: copyDraft(), from: sel }) };
+$("#bSave").onclick = () => { const t = copyDraft(); if (draftIdx >= 0 && P.my[draftIdx]) P.my[draftIdx] = t; else { P.my.unshift(t); draftIdx = 0 } save(); toast("💾 Збережено в «Мої траси»") };
+function newDraft(t) { draft = fixDraft(t); draftIdx = -1; sel = 0; saveDraft(); drawBuild() }
+$("#bNew").onclick = () => modal(`<h2>➕ Нова траса</h2><p>Почни з порожньої або візьми готову й перероби. Стару можна повернути кнопкою ↶.</p><div class="rdy"><button type="button" data-a="0"><span>⬜</span><b>Порожня</b><small>лише старт і фініш</small></button>${READY.map(([e, n, d], i) => `<button type="button" data-a="${i + 1}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div>`, (a, close) => { close(); const q = READY[+a - 1]; newDraft(q ? { n: q[1], ...JSON.parse(JSON.stringify(q[3])) } : { n: "Моя траса", seg: [] }) });
 function shareUrl() { const u = new URL(location.href); u.hash = "t=" + encodeTrack(draft); return u.toString() }
 $("#bShare").onclick = () => {
   const v = P.verified[hashTrack(draft)];
@@ -722,7 +791,7 @@ function trackThumb() {
 }
 $("#bSkr").onclick = () => {
   if (!window.SKR) return toast("Рюкзак ще завантажується");
-  const file = new Blob([JSON.stringify({ v: 1, n: draft.n, seg: draft.seg })], { type: "application/json" });
+  const file = new Blob([JSON.stringify({ v: 1, n: draft.n, seg: draft.seg, ...(draft.g ? { g: draft.g } : {}) })], { type: "application/json" });
   const p = SKR.putFileDialog ? SKR.putFileDialog({ kind: "game", file, name: draft.n, from: "fririder", ext: ".fririder", thumb: trackThumb(), open: "fririder" }) : SKR.put({ kind: "game", file, name: draft.n, from: "fririder", ext: ".fririder", thumb: trackThumb(), open: "fririder" });
   Promise.resolve(p).then((id) => { if (id) toast("🎒 Траса в рюкзаку!") });
 };

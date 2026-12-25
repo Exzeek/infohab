@@ -21,8 +21,9 @@ SEG = []; T0 = [0]; XY = [640, 360]
 def seg(v):  # швидкість від цієї миті: 0 — вирізати
     SEG.append((time.time() - T0[0], v))
 with sync_playwright() as p:
-    c = p.chromium.launch_persistent_context(tempfile.mkdtemp(), headless=False, no_viewport=True, service_workers="block", locale="uk-UA", timezone_id="Europe/Kyiv", ignore_default_args=["--enable-automation"],
-        args=["--kiosk", f"--window-size={W},{H}", "--window-position=0,0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-infobars", "--test-type"])
+    pd = tempfile.mkdtemp(); os.makedirs(pd + "/Default"); json.dump({"translate": {"enabled": False}, "intl": {"accept_languages": "uk-UA,uk", "selected_languages": "uk-UA,uk"}}, open(pd + "/Default/Preferences", "w"))
+    c = p.chromium.launch_persistent_context(pd, headless=False, no_viewport=True, service_workers="block", locale="uk-UA", timezone_id="Europe/Kyiv", ignore_default_args=["--enable-automation"],
+        args=["--kiosk", f"--window-size={W},{H}", "--window-position=0,0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-infobars", "--lang=uk", "--disable-features=Translate,TranslateUI", "--test-type"])
     c.route("**/*goatcounter*", lambda r: r.abort()); c.add_init_script(INIT); g = c.pages[0]; g.set_default_timeout(30000)
     g.on("pageerror", lambda e: print("помилка", g.url, str(e)[:200])); g.on("dialog", lambda d: d.accept())
     def w(s): g.wait_for_timeout(int(s * 1000))
@@ -32,10 +33,17 @@ with sync_playwright() as p:
         for i in range(1, n + 1):
             k = i / n; k = k * k * (3 - 2 * k); g.mouse.move(a + (x - a) * k, b + (y - b) * k); g.wait_for_timeout(11)
         XY[:] = [x, y]
+    def still(l):
+        r = None
+        for _ in range(40):
+            q = l.bounding_box()
+            if q and r and abs(q["y"] - r["y"]) < 1 and abs(q["x"] - r["x"]) < 1: return q
+            r = q; w(.12)
+        return r
     def see(l):
         l = g.locator(l).first if isinstance(l, str) else l.first
-        r = l.bounding_box()
-        if not r or r["y"] < 90 or r["y"] + r["height"] > H - 100: l.evaluate("e=>e.scrollIntoView({block:'center',behavior:'smooth'})"); w(.8)
+        l.wait_for(state="visible"); r = still(l)
+        if not r or r["y"] < 90 or r["y"] + r["height"] > H - 100: l.evaluate("e=>e.scrollIntoView({block:'center',behavior:'smooth'})"); w(.3); still(l)
         return l
     def to(l, dy=.5): l = see(l); r = l.bounding_box(); mv(r["x"] + min(r["width"] / 2, 260), r["y"] + r["height"] * dy); return l
     def tap(l, s=.45): to(l); w(.15); g.mouse.down(); w(.09); g.mouse.up(); w(s)
@@ -53,8 +61,8 @@ with sync_playwright() as p:
         seg(0); ready("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CL); w(1); g.evaluate("()=>{__LS.showTab('ex');scrollTo(0,0)}"); w(.5); seg(1)
         cap("Урок 601. Учень виконує вправи", .8); C = g.locator("#exList > .card")
         tap(C.nth(0).locator(".opt[data-i='0']")); tap(C.nth(0).get_by_role("button", name="Перевірити")); w(1.2)
-        tap(C.nth(1).locator("input"), .2); typ("слайд", 90); tap(C.nth(1).get_by_role("button", name="Перевірити")); w(1)
-        cap("Помилився двічі? Є підказка, а потім пояснення", .2); n = C.nth(5); tap(n.locator("input"), .2); typ("7"); tap(n.get_by_role("button", name="Перевірити")); w(.7); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("5"); tap(n.get_by_role("button", name="Перевірити")); w(1.7)
+        tap(".lf-f:not([hidden]) .lf-next >> visible=true", .5); tap(C.nth(1).locator("input"), .2); typ("слайд", 90); tap(C.nth(1).get_by_role("button", name="Перевірити")); w(1)
+        cap("Помилився двічі? Є підказка, а потім пояснення", .2); n = C.nth(5); tap(g.locator("#p-ex .lf-p button").nth(5), .5); tap(n.locator("input"), .2); typ("7"); tap(n.get_by_role("button", name="Перевірити")); w(.7); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("5"); tap(n.get_by_role("button", name="Перевірити")); w(1.7)
         h = n.locator(".shl-h").first; h.wait_for(timeout=6000); tap(h, 0); to(n.locator("div.shl-h"), .8); w(3.2); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("3"); tap(n.get_by_role("button", name="Перевірити")); w(1)
         cap("Решту вправ і майстерню у відео пропускаємо", 1.6); seg(0)
         g.evaluate("""()=>{const S=__LS.S,n=__LS.L.ex.length;for(let i=0;i<n;i++)if(!S.ex[i]||!S.ex[i].done)S.ex[i]={tries:0,done:true,pts:1};((S.m||{}).items||[]).forEach(x=>{x.done=true;x.pts=1});S.t0=Date.now()-15e5;S.lastTick=Date.now()}"""); w(3.2); g.evaluate("()=>{__LS.showTab('res');scrollTo(0,0)}"); w(.6); seg(1)

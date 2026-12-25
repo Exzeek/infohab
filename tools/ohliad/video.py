@@ -90,7 +90,7 @@ with sync_playwright() as p:
         except Exception: print("трофея не було")
         cap("Здав роботу: у місті новий мешканець", .1); to("#shlC"); w(2); cap("«Далі» веде до гри з цієї ж теми", .6); tap("#shlC .go", 0)
         # гра
-        seg(0); ready("window.SHL&&typeof nextQ==='function'"); w(1); g.evaluate("nextQ=(f=>()=>window.__q=f())(nextQ)"); seg(1); cap("Гра на повторення, грає сам", 1.2); w(.8); tap("#startRun", .1)
+        seg(0); ready("window.SHL&&typeof nextQ==='function'"); w(1); g.evaluate("nextQ=(f=>()=>window.__q=f())(nextQ)"); seg(1); cap("Гра на повторення, грає сам", 1.2); seg(1.5); w(.8); tap("#startRun", .1)
         gate = 0; t1 = time.time()
         while time.time() - t1 < 200 and not g.locator("#shlC").count():
             q = g.evaluate("()=>window.__q&&{q:__q.q,a:__q.o[0]}")
@@ -104,8 +104,8 @@ with sync_playwright() as p:
             w(.15)
         g.wait_for_selector("#shlC"); w(.8); seg(1); cap("Після гри на вулиці засвітився ліхтар", .3); to("#shlC"); w(3)
         # місто
-        seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1); cap("Три кроки зроблено: ціль тижня виконано", .3); to("#way .shl-wk"); w(2.4)
-        tap("#way .pic, #way a[href*='misto']", 0); seg(0); ready("window.CITYV!==undefined", 90000); ready("!!localStorage['shl-pic']", 120000); g.evaluate(CL); w(2)
+        seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1); cap("Три кроки зроблено: ціль тижня виконано", .3); to("#way .shl-wk"); w(2.4); cap("Головна кличе: місто підросло!", .2)
+        to("#way .shp"); w(1.4); tap("#way .shp", 0); seg(0); ready("window.CITYV!==undefined", 90000); ready("!!localStorage['shl-pic']", 120000); g.evaluate(CL); w(2)
         print(f"{time.time()-T0[0]:.1f} місто готове", flush=True)
         NS[0] = 3; g.evaluate("t=>__cap(t)", "Його місто росте з уроку, практики й гри"); w(1); seg(3); w(9)
         for _ in range(3): tap("#br", 5)

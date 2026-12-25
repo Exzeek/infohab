@@ -407,6 +407,10 @@ REDW = """()=>{const c=document.querySelector('#out'),d=c.getContext('2d').getIm
 
 # кут, на який повернуто намальованого героя (радіани), і чи він об'ємний
 YAW = """()=>{const r=window.__MS.rig(0);return r?r.yaw:null}"""
+def yaw_mid(pg):
+    """напрямок героя без погойдування: стоячи, він плавно хитається на ±0.16 рад, тож беремо середину розмаху за 5 с"""
+    a = pg.evaluate("async f=>{const g=eval(f),o=[],t=performance.now();while(performance.now()-t<5000){await new Promise(r=>setTimeout(r,50));o.push(g())}return o}", YAW)
+    return (min(a) + max(a)) / 2
 def turned(a, b): return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
 
 def slide(pg, sel, v):
@@ -416,15 +420,11 @@ def slide(pg, sel, v):
 @scenario("МультСтудія: намальований герой повертається на будь-який кут і крутиться в програмі")
 def _(t):
     pg = ms_open(t); ms_hero(pg)
-    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})"); a0 = pg.evaluate(YAW)
+    w0 = pg.evaluate(REDW); t.check(w0 > 60, f"намальованого героя не видно на сцені ({w0})"); a0 = yaw_mid(pg)
     t.check(pg.evaluate("()=>window.__MS.rig(0).vol"), "намальований герой не став об'ємним")
     t.shot(pg, "mult-kompiuter")
     slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW); t.shot(pg, "mult-povorot-65")
-    # герой повертається плавно: на сервері без відеокарти чекаємо, доки кут перестане змінюватись
-    a1 = pg.evaluate(YAW)
-    for _ in range(20):
-        pg.wait_for_timeout(400); a2 = pg.evaluate(YAW); done = abs(turned(a2, a1)) < .01 and turned(a2, a0) > .1; a1 = a2
-        if done: break
+    a1 = yaw_mid(pg)
     t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
     slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
     w9 = pg.evaluate(REDW); t.check(w9 > w0 * .4, f"збоку герой плаский, як картка: ширина {w0} → {w9}")
@@ -1083,8 +1083,9 @@ def fm_open(t, k=6):
     return pg
 
 def fm_day(pg):
-    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=15000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
-    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=15000)
+    # крок кадру у фермі не більший за 0,05 с, тож без відеокарти (менше 20 кадрів/с) ігровий день триває довше
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled", timeout=45000); pg.evaluate("()=>window.__ferma.next()"); pg.wait_for_timeout(200)
+    pg.wait_for_function("()=>!document.getElementById('nx').disabled||!document.getElementById('ov').hidden", timeout=45000)
 
 @scenario("Цифрова ферма: на старті «Місії» чи «Вільно», у паростків є листя, місія як раніше")
 def _(t):

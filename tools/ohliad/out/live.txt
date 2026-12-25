@@ -1,0 +1,17 @@
+ok dani/index.html 14550 14550
+ok index.html 483698 483698
+ok misto/5/index.html 10108 10108
+ok misto/7/index.html 9771 9771
+ok misto/8/index.html 11090 11090
+ok misto/9/index.html 10360 10360
+ok misto/index.html 9876 9876
+ok misto/misto.css 9206 9206
+ok misto/ui.js 22398 22398
+ok site/app.js 44236 44236
+ok site/bud.js 4617 4617
+ok site/skrynia.js 86151 86151
+ok skrynia/index.html 46167 46167
+ok sw.js 5959 5959
+ok vchyteliu/index.html 18030 18030
+версія кешу urokinfo-d9d1683dc0 відмінних 0
+{'urokinfo-d9d1683dc0': {'n': 141, 'z': []}}

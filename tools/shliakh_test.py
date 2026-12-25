@@ -33,7 +33,7 @@ with sync_playwright() as p:
     def home(g): g.goto(BASE + "/", wait_until="load"); g.wait_for_function("document.querySelector('#way').children.length>0"); g.wait_for_timeout(900)
     def lesson(g, hr):
         g.goto(BASE + hr, wait_until="load"); g.wait_for_function("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CLOSE); g.evaluate(FIN); g.wait_for_timeout(3500)
-        g.evaluate("()=>{document.getElementById('finish').click()}"); g.wait_for_selector("#uNext.shl", timeout=20000); g.evaluate(CLOSE); g.evaluate("()=>__LS.showTab&&__LS.showTab('res')"); g.wait_for_timeout(500)
+        g.evaluate("()=>{document.getElementById('finish').click()}"); g.wait_for_selector("#uNext.shl", timeout=20000, state="attached"); g.evaluate(CLOSE); g.evaluate("()=>__LS.showTab&&__LS.showTab('res')"); g.wait_for_timeout(500); ok(g.locator("#uNext").is_visible(), "картку «Далі» видно в результатах")
     def env(g, hr):
         g.goto(BASE + hr, wait_until="load"); g.wait_for_function("window.KIT&&KIT.set&&window.XP", timeout=40000); g.evaluate(CLOSE); g.wait_for_timeout(700); g.evaluate(CLOSE)
         g.evaluate("()=>{KIT.touch();SETS[KIT.set].tasks.forEach(t=>t.ok=()=>true);KIT.refresh();[...document.querySelectorAll('#kSubmit')].forEach(b=>b.click())}")

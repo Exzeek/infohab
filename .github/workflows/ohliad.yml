@@ -7,12 +7,12 @@ permissions:
 jobs:
   uchen:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     if: ${{ !startsWith(github.event.head_commit.message, 'Знімки') }}
     strategy:
       fail-fast: false
       matrix:
-        part: [nout, plan, tel]
+        part: [nout, plan, tel, video]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +25,7 @@ jobs:
       - run: |
           rm -rf out && mkdir out
           if [ "${{ matrix.part }}" = misto ]; then python -u tools/ohliad/start.py > out/log-misto.txt 2>&1; python -u tools/misto_test.py http://localhost:8765 >> out/log-misto.txt 2>&1 || true
+          elif [ "${{ matrix.part }}" = video ]; then sudo apt-get install -y -qq ffmpeg xvfb fonts-noto-color-emoji >/dev/null; Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 3; DISPLAY=:99 python -u tools/ohliad/video.py http://localhost:8765 out/shliakh-6.mp4 > out/log-video.txt 2>&1 || true
           else python -u tools/shliakh_test.py http://localhost:8765 ${{ matrix.part }} out > out/log-${{ matrix.part }}.txt 2>&1 || true; fi
       - uses: actions/upload-artifact@v4
         with: {name: "o-${{ matrix.part }}", path: out/}

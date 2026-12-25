@@ -172,66 +172,21 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Нові версії Windows мають помічника зі ШІ (Copilot). Як правильно ним користуватися?",o:["Ставити питання й перевіряти відповіді з учителем","Довіряти йому все без жодної перевірки, бо він розумний","Повідомляти йому свої паролі й адресу","Вимикати антивірус за його порадою"],a:0}
 ],
 cards:[["Операційна система","Програма, яка керує апаратним забезпеченням і створює середовище для роботи користувача."],["Microsoft Windows","Операційна система, де все відкривається у вікнах (windows — «вікна»)."],["GUI","Графічний інтерфейс: піктограми, вікна, курсор миші."],["BIOS","Базова програма, що першою перевіряє пристрої під час запуску."],["Обліковий запис","Окреме робоче середовище користувача з ім'ям і паролем."],["Робочий стіл","Головне вікно Windows: робоча область, піктограми, панель завдань."],["Кнопка Пуск","Відкриває Головне меню: усі програми, папки, налаштування."],["Панель завдань","Смуга внизу екрана з відкритими вікнами й закріпленими програмами."],["Сон","Режим енергозбереження; робота продовжується за кілька секунд."],["Перезавантажити","Комп'ютер вимикається й одразу знову вмикається."],["Зберегти як","Команда, щоб уперше зберегти файл: обрати папку й ім'я."],["Цей ПК","Місце, де видно всі диски й підключені пристрої зберігання."]],
-mission:{tab:"Квест-кімната",icon:"🔐",format:"квест-кімната (escape room)",title:"Квест-кімната: випусти Біта",intro:"Відчиняй замки по черзі. Кожен замок — головоломка про операційну систему. Підказка коштує половину замка, тож спершу подумай сам!",
- locks:[
-  {name:"Запуск",type:"order",q:"Розстав кроки запуску комп'ютера.",items:["Кнопка живлення","Перевірка BIOS","Запуск ОС","Екран входу"],letter:"В",hint:"BIOS працює ще до операційної системи.",e:"Спочатку BIOS, потім ОС."},
-  {name:"Робочий стіл",type:"hotspot",q:"Це Робочий стіл Windows. Виконуй вказівки й натискай потрібні елементи.",letter:"І",hint:"Пуск — ліворуч на панелі завдань, Кошик — на робочій області.",
-   spots:[{k:"bin",icon:"🗑️",label:"Кошик"},{k:"doc",icon:"📁",label:"Документи"},{k:"paint",icon:"🎨",label:"Paint"},{k:"start",bar:true,label:"⊞ Пуск"},{k:"search",bar:true,label:"🔍 Пошук"},{k:"task",bar:true,label:"🌐 Відкритий браузер"},{k:"clock",bar:true,label:"🔊 📶 14:05"}],
-   asks:[{q:"Натисни кнопку, яка відкриває Головне меню з усіма програмами.",k:"start"},{q:"Де шукати видалені файли?",k:"bin"},{q:"Натисни іконку, щоб швидко знайти програму за назвою.",k:"search"},{q:"Натисни на відкрите вікно на панелі завдань.",k:"task"},{q:"Де піктограми автозавантаження: звук, мережа й годинник?",k:"clock"}]},
-  {name:"Меню живлення",type:"match",q:"З'єднай команду з тим, що вона робить.",pairs:[["Сон","Енергозбереження, продовжиш за секунди"],["Завершити роботу","Повністю вимикає комп'ютер"],["Перезавантажити","Вимикає й одразу вмикає"],["Блокувати","Ховає екран під пароль"]],letter:"К",hint:"Сон — коли перерва на 10 хвилин."},
-  {name:"Збереження малюнка",type:"order",q:"Біт намалював у Paint ключ. Розстав кроки, щоб зберегти малюнок.",items:["Натиснути Файл","Обрати «Зберегти як»","Вибрати папку","Ввести ім'я файлу","Натиснути Зберегти"],letter:"Н",hint:"Спершу меню Файл, наприкінці — кнопка Зберегти."},
-  {name:"Кнопки вікна",type:"input",q:"Три кнопки в куті вікна: «–», «□», «✕». Яка з них ЗАКРИВАЄ вікно? Впиши символ або назву.",a:["✕","x","х","закрити","хрестик"],letter:"О",hint:"Це хрестик."}],
- final:{q:"Ти зібрав 5 літер. Розстав їх, щоб вийшло слово, яке є в назві Windows українською (windows — це…). Впиши слово.",word:"вікно",e:"🎉 Двері відчинено! Windows — це «вікна»: кожна програма відкривається в окремому вікні. Біт вільний!"}}
+mission:{tab:"Випусти Біта",icon:"🔐",format:"жива майстерня: Біт усередині комп'ютера",title:"Квест-кімната: випусти Біта",scene:"systema",project:"Екран, за яким сидить Біт",
+ intro:"Біт застряг усередині комп'ютера. Користуйся екраном, як справжнім: кожен етап запалює лампу над дверима.",
+ blocks:{power:{t:"Натиснути кнопку живлення",c:"ev"},bios:{t:"BIOS перевіряє пристрої",c:"mot"},os:{t:"Запускається Windows",c:"looks"},login:{t:"З'являється екран входу",c:"sc"},paint:{t:"Відкрити Paint",c:"snd"}},
+ stages:[
+  {type:"program",icon:"🔌",title:"Увімкни комп'ютер",short:"Запуск",how:"Склади порядок запуску. Комп'ютер виконає його крок за кроком і зупиниться там, де щось не так.",setup:{off:1},once:true,nodemo:true,palette:["os","paint","login","power","bios"],bankT:"Кроки: торкнись або перетягни",scrT:"Порядок запуску",empty:"Постав сюди перший крок",check:"boot",btn:"▶ Запустити",first:"Екран темний. З чого все починається?",none:"Порядок порожній, тож екран темний.",hint:"Спершу струм, далі перевірка пристроїв, і лише потім операційна система."},
+  {type:"live",run:"desk",pen:.15,icon:"🖥️",title:"Робочий стіл",short:"Стіл",how:"Біт просить, а ти робиш це просто на екрані.",setup:{lamps:1},first:"Комп'ютер працює. Прочитай, що просить Біт.",hint:"Пуск ліворуч унизу, поруч пошук, годинник праворуч унизу, Кошик на робочому столі."},
+  {type:"live",run:"power",pen:.2,icon:"⏻",title:"Меню живлення",short:"Живлення",how:"Відкрий Пуск, далі «Живлення», і обери команду, яка виконає прохання.",setup:{lamps:2},first:"Подивись на малюнок Біта: він ще не збережений (зірочка біля назви).",hint:"Сон береже роботу на перерві. Блокування ховає екран. Перезавантаження вимикає і вмикає."},
+  {type:"live",run:"save",icon:"🎨",title:"Намалюй ключ",short:"Ключ",how:"Намалюй і збережи так, щоб Біт знайшов файл.",setup:{lamps:3},first:"Малюй мишею або пальцем просто на полотні.",hint:"Файл, потім «Зберегти як». Обери Документи, впиши назву, натисни «Зберегти»."},
+  {type:"live",run:"wins",pen:.2,icon:"🪟",title:"Прибери вікна",short:"Вікна",how:"Кнопки в куті вікна: – згортає, □ розгортає, ✕ закриває.",setup:{lamps:4},first:"Дверей не видно. Наведи лад у вікнах.",hint:"Згорнуте вікно працює далі й чекає на панелі завдань. Закрите зникає разом із незбереженим."},
+  {type:"live",run:"door",icon:"🚪",title:"Відчини двері",short:"Двері",how:"Торкнись дверей і склади слово.",setup:{lamps:5},first:"П'ять ламп, п'ять літер. Торкнись дверей.",hint:"Слово windows українською, лише в однині."}],
+ finale:{title:"🎉 Біт на волі!",text:"Windows означає «вікна»: кожна програма відкривається у своєму вікні. Тепер ти знаєш, як ними керувати.",said:"Біт вийшов із комп'ютера завдяки тобі!"}}
 };
-</script><script>/* Місія «Квест-кімната»: 5 замків, кожен відкривається головоломкою й дає літеру; фінальний код — слово з літер */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, errors=0, hints=0, letters=[];
-function rep(){ const solved=items.filter(i=>i.done).length; A.report({score: Math.max(0,(firstOk - hints*0.5 + (items.length>C.locks.length&&items[C.locks.length].done?1:0)))/(C.locks.length+1), errors, items, label:"літери: "+(letters.join(" ")||"—")+(hints?" · підказок: "+hints:"")}); }
-function lockCard(L,idx){ const it={code:"Л"+(idx+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"lock"+idx}); const body=A.el("div",{style:"display:grid;gap:8px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},"🔒 Замок "+(idx+1)+". "+L.name),A.el("span",{class:"pill"},"літера ?")),A.el("p",{class:"q"},L.q));
-  if(idx>0) card.hidden=true;
-  let get, tries=0;
-  if(L.type==="order"){ let built=[]; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"});
-    const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},L.items[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-      A.shuffle(L.items.map((t,i)=>i),idx+11).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},L.items[i]))); };
-    draw(); body.append(seq,bank); get=()=>built.length===L.items.length&&built.every((v,i)=>v===i); }
-  else if(L.type==="hotspot"){ // клікабельний «робочий стіл»: послідовні запитання
-    let k=0; const ask=A.el("p",{class:"how",style:"font-weight:800;color:var(--ink)"}); const desk=A.el("div",{class:"win"});
-    const area=A.el("div",{style:"position:relative;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--class) 25%,var(--surface)),var(--surface-2));padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;align-content:start"});
-    const bar=A.el("div",{style:"display:flex;gap:6px;align-items:center;padding:6px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap"});
-    L.spots.forEach(s=>{ const b=A.el("button",{class:"tool",type:"button","data-k":s.k,style:s.bar?"":"display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:6px"},s.bar?s.label:[A.el("span",{style:"font-size:30px"},s.icon),A.el("span",{style:"font-size:12px"},s.label)]);
-      b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(s.k===L.asks[k].k){ A.floatAt(b,"✓"); k++; if(k>=L.asks.length) solve(); else ask.textContent="👉 "+L.asks[k].q; } else { tries++; errors++; it.err++; A.hurt(b); fb.className="fb bad"; fb.textContent="Не те місце. Подумай, для чого цей елемент."; rep(); } });
-      (s.bar?bar:area).append(b); });
-    ask.textContent="👉 "+L.asks[0].q; desk.append(area,bar); body.append(ask,desk); get=null; }
-  else if(L.type==="match"){ const Lc=A.el("div",{class:"col"}), Rc=A.el("div",{class:"col"}); let sel=null, ok=0;
-    L.pairs.forEach((p,i)=>Lc.append(A.el("button",{class:"mi",type:"button","data-i":i},p[0])));
-    A.shuffle(L.pairs.map((p,i)=>i),idx+4).forEach(i=>Rc.append(A.el("button",{class:"mi",type:"button","data-i":i},L.pairs[i][1])));
-    Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
-    Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||it.done) return; if(!sel) return; A.start();
-      if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.add("paired"); sel.classList.remove("sel"); sel=null; if(++ok===L.pairs.length) solve(); }
-      else { tries++; errors++; it.err++; A.hurt(b); A.hurt(sel); rep(); } });
-    body.append(A.el("div",{class:"match"},Lc,Rc)); get=null; }
-  else if(L.type==="input"){ const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Код",placeholder:L.ph||"Введи код"}); body.append(inp); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); get=()=>L.a.map(A.norm).includes(A.norm(inp.value)); }
-  const chk=A.el("button",{class:"btn",type:"button"},"Відкрити замок");
-  const hintB=A.el("button",{class:"btn ghost small",type:"button"},"🗝 Підказка (−0,5 замка)");
-  hintB.addEventListener("click",()=>{ hintB.disabled=true; hints++; fb.className="fb info"; fb.textContent="Підказка: "+L.hint; rep(); });
-  function solve(){ if(it.done) return; it.done=true; if(!tries) firstOk++; letters.push(L.letter); card.classList.add("done");
-    card.querySelector(".pill").textContent="літера "+L.letter; fb.className="fb ok"; fb.textContent="🔓 Відчинено! Твоя літера — «"+L.letter+"». "+(L.e||"");
-    chk.disabled=true; hintB.disabled=true; A.xp(20,card.querySelector("h3")); rep();
-    const nxt=document.getElementById("lock"+(idx+1)) || document.getElementById("finalLock"); if(nxt){ nxt.hidden=false; setTimeout(()=>nxt.scrollIntoView({behavior:"smooth",block:"start"}),400); } }
-  chk.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(get===null){ fb.className="fb info"; fb.textContent="Виконай завдання вище — замок відчиниться сам."; return; }
-    if(get()) solve(); else { tries++; errors++; it.err++; fb.className="fb bad"; fb.textContent="Замок не піддався. Спробуй ще!"; A.hurt(card); rep(); } });
-  card.append(body,A.el("div",{class:"actions"},get===null?null:chk,hintB),fb); A.root.append(card); }
-function finalLock(){ const it={code:"Л"+(C.locks.length+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"finalLock",hidden:true}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Фінальний код",placeholder:"Слово з літер"}), fb=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"🚪 Вийти з кімнати");
-  card.append(A.el("h3",{},"🚪 Головні двері"),A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),fb);
-  b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; if(A.norm(inp.value)===A.norm(C.final.word)){ it.done=true; card.classList.add("done"); fb.className="fb ok"; fb.textContent=C.final.e; A.xp(30,b); A.confetti(); rep(); }
-    else { errors++; it.err++; fb.className="fb bad"; fb.textContent="Двері зачинені. Розстав літери в правильному порядку: це назва, яку ти бачиш щодня."; A.hurt(card); rep(); } });
-  A.root.append(card); }
-return { init(api,cfg){ A=api; C=cfg; C.locks.forEach(lockCard); finalLock(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-systema.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

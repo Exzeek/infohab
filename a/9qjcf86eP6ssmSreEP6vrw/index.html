@@ -172,83 +172,23 @@ ex:[
  {type:"choice",lv:3,trend:true,q:"У Windows 11 у Провіднику з'явилися вкладки, як у браузері. Що вони дають?",o:["Кілька папок відкриті в одному вікні","Файли автоматично стискаються в архів","Кошик очищується без підтвердження","Ярлики перетворюються на справжні файли"],a:0}
 ],
 cards:[["Файл","Сукупність даних на носії: тексти, фото, відео, музика."],["Папка","Місце для впорядкованого зберігання файлів."],["Вкладена папка","Папка всередині іншої папки. Структура схожа на дерево."],["Копіювати (Ctrl+C)","Створює копію, оригінал залишається на місці."],["Вирізати (Ctrl+X)","Переміщує об'єкт: зі старого місця він зникне."],["Вставити (Ctrl+V)","Розміщує скопійоване чи вирізане в новому місці."],["Перейменувати (F2)","Дати файлу чи папці нову назву."],["Ярлик","Посилання на файл, папку чи програму. Має стрілочку на піктограмі."],["Стиснута папка (ZIP)","Займає менше місця, зручна для пересилання."],["Видобути все","Розпакувати файли зі стиснутої папки."],["Кошик","Тимчасове місце для видаленого. Звідти можна відновити."],["Пошук у папці","Поле вгорі праворуч, щоб знайти файл за назвою."]],
-mission:{tab:"Пісочниця",icon:"🗂️",format:"пісочниця-тренажер + «передбач, а потім перевір»",title:"Пісочниця: наведи лад у файлах газети",intro:"Виконай 9 місій у справжньому тренажері Провідника. Перед деякими місіями з'явиться питання <b>«🔮 Передбач»</b>: спершу подумай, що станеться, а потім перевір у тренажері.",keep:["план.docx","море.jpg","Розклад.docx","Новий текстовий документ.txt","Нотатки.txt"]}
+mission:{tab:"Пісочниця",icon:"🗂️",format:"жива майстерня: справжній Провідник",title:"Пісочниця: наведи лад у файлах газети",scene:"fayly",project:"Файли шкільної газети",
+ intro:"Це Провідник, у якому все відбувається по-справжньому. Файли можна перетягувати, а можна користуватися кнопками й клавішами.",
+ stages:[
+  {type:"live",run:"f1",icon:"📁",title:"Дім для газети",short:"Папка",how:"Створи в Документах папку <b>Газета</b>.",first:"Ти в Документах. Кнопка «➕ Папка» внизу.",hint:"Натисни «➕ Папка», впиши «Газета», потім «Готово»."},
+  {type:"live",run:"f2",icon:"🗃️",title:"Папка в папці",short:"Вкладена",how:"Створи папку <b>Фото</b> всередині «Газети».",first:"Спершу відкрий «Газету»: торкнись її двічі.",hint:"Подивись на рядок угорі: він каже, де ти зараз. Папка з'являється саме там."},
+  {type:"live",run:"f3",icon:"📄",title:"Копія плану",short:"Копія",how:"Поклади копію <b>план.docx</b> у «Газету», а сам план лиши на столі. Спершу вгадай.",first:"Вгадай, а тоді вибери «план.docx».",hint:"Вибери файл, «Копіювати», ліворуч відкрий «Газету», «Вставити»."},
+  {type:"live",run:"f4",icon:"✂️",title:"Фото переїжджає",short:"Переїзд",how:"Перемісти <b>море.jpg</b> у папку «Фото», щоб на столі його не було.",first:"Вгадай, а тоді перетягни фото або скористайся кнопкою «Вирізати».",hint:"Перетягни файл на «Фото» ліворуч або зроби «Вирізати», відкрий «Фото», «Вставити»."},
+  {type:"live",run:"f5",icon:"✏️",title:"Загадковий файл",short:"Назва",how:"Відкрий «Новий документ (7).txt», прочитай і дай йому назву, що розкаже про вміст.",first:"Торкнись файлу двічі, щоб прочитати.",hint:"Про що цей текст? Одного-двох слів про нього досить для назви."},
+  {type:"live",run:"f6",icon:"↗️",title:"Стежка до папки",short:"Ярлик",how:"Зроби на робочому столі ярлик для «Газети» й перевір, що буде, коли його видалити.",first:"Вибери «Газету», потім «Надіслати».",hint:"«Надіслати», «Ярлик на робочий стіл». Вибери ярлик на столі, вгадай і видали."},
+  {type:"live",run:"f7",icon:"🗜️",title:"Замала флешка",short:"Флешка",how:"Поклади газету на флешку. На ній лише 8 МБ вільно.",first:"Вибери «Газету» й спробуй надіслати її на флешку.",hint:"Стиснута папка займає менше місця. Зроби її й надішли саме її."},
+  {type:"live",run:"f8",icon:"🛟",title:"Рятуй статтю",short:"Кошик",how:"Петрик прибирав і викинув статтю разом зі сміттям. Поверни її, а решту знищ.",first:"Відкрий Кошик ліворуч.",hint:"Спершу віднови «стаття.docx», і лише потім очищуй Кошик."},
+  {type:"live",run:"f9",icon:"🧹",title:"Свій порядок",short:"Свій лад",how:"На столі сім файлів. Придумай свої папки й розклади все так, як зручно тобі. Біт спробує щось знайти.",btn:"▶ Хай Біт шукає",first:"Правильної відповіді немає: створи папки й дай їм свої назви.",hint:"Можна за видом (фото, звук, тексти), а можна за темою. Головне, щоб назви підказували вміст."}],
+ finale:{title:"🗞️ Газету надруковано!",text:"Усі файли знайшлися вчасно, тож випуск вийшов. Дай газеті свою назву.",said:"Свіжий випуск! Лад у файлах працює."}}
 };
-</script><script>/* Місія «Пісочниця»: тренажер Провідника з місіями й питаннями «Передбач, що станеться» (підхід PRIMM) */
-window.MISSION = (function(){
-let A, C, items=[], errors=0, predictOk=0;
-let N=[], seq=0, cur="docs", sel=null, clip=null, renaming=null, everDeleted=false;
-const LOC={desk:"🖥️ Робочий стіл",docs:"📁 Документи",usb:"💾 Флешка (E:)",bin:"🗑️ Кошик"};
-function add(name,type,parent,extra){ const n=Object.assign({id:++seq,name,type,parent,del:false},extra||{}); N.push(n); return n; }
-function kids(p){ return N.filter(n=>n.parent===p&&!n.del); }
-function find(name,parent){ return N.find(n=>n.name.toLowerCase()===name.toLowerCase()&&n.parent===parent&&!n.del); }
-function icon(n){ return n.type==="folder"?"📁":n.type==="zip"?"🗜️":n.type==="lnk"?"↗️":n.name.endsWith(".jpg")||n.name.endsWith(".png")?"🖼️":n.name.endsWith(".docx")?"📄":"📝"; }
-function path(id){ const out=[]; let n=N.find(x=>x.id===id); while(n){ out.unshift(n.name); n=N.find(x=>x.id===n.parent); } return out.join(" › "); }
-function where(p){ return LOC[p] || "📁 "+path(p); }
-
-/* стан перевірки місій */
-const M=[
- {t:"Створи папку «Проєкт» у Документах.", ok:()=>!!find("Проєкт","docs")},
- {t:"Усередині «Проєкт» створи вкладену папку «Фото».", ok:()=>{ const p=find("Проєкт","docs"); return p&&!!find("Фото",p.id); }},
- {t:"Скопіюй «план.docx» з Робочого столу в папку «Проєкт». Оригінал має залишитися на столі.", ok:()=>{ const p=find("Проєкт","docs"); return p&&find("план.docx",p.id)&&find("план.docx","desk"); }, predict:{q:"Передбач: що буде з «план.docx» на Робочому столі після команди Копіювати → Вставити в іншу папку?",o:["Залишиться на місці, з'явиться копія","Зникне зі столу назавжди без можливості відновити","Перетвориться на ярлик","Потрапить у Кошик"],a:0}},
- {t:"Перемісти (виріж) «море.jpg» з Робочого столу в папку «Фото».", ok:()=>{ const p=find("Проєкт","docs"), f=p&&find("Фото",p.id); return f&&find("море.jpg",f.id)&&!find("море.jpg","desk"); }, predict:{q:"Передбач: що буде з «море.jpg» на Робочому столі після команди Вирізати → Вставити?",o:["Зникне зі столу й опиниться в новій папці","Залишиться на столі, а в папці буде копія","Видалиться назавжди, навіть не потрапивши в Кошик","Стане стиснутою папкою"],a:0}},
- {t:"Перейменуй «Новий текстовий документ.txt» у Документах на «Нотатки.txt».", ok:()=>!!find("Нотатки.txt","docs")&&!find("Новий текстовий документ.txt","docs")},
- {t:"Створи на Робочому столі ярлик для «Розклад.docx» з Документів (Надіслати → Робочий стіл).", ok:()=>N.some(n=>n.type==="lnk"&&n.parent==="desk"&&!n.del&&n.name.startsWith("Розклад"))&&!!find("Розклад.docx","docs"), predict:{q:"Передбач: якщо потім видалити ярлик, що станеться з самим файлом «Розклад.docx»?",o:["Нічого, файл залишиться","Файл теж видалиться","Файл автоматично перейде на флешку","Файл стане прихованим"],a:0}},
- {t:"Стисни папку «Проєкт» (Надіслати → Стиснута папка).", ok:()=>!!find("Проєкт.zip","docs")},
- {t:"Скопіюй «Проєкт.zip» на флешку (Надіслати → Флешка).", ok:()=>!!find("Проєкт.zip","usb")},
- {t:"Видали «старе.txt» з Робочого столу, а потім віднови його з Кошика.", ok:()=>everDeleted&&!!find("старе.txt","desk")}
-];
-function rep(){ const done=items.filter(i=>i.done).length; const preds=M.filter(m=>m.predict).length;
-  A.report({score:(done/M.length)*0.8+(predictOk/preds)*0.2, errors, items, label:"передбачень правильно: "+predictOk+" з "+preds}); }
-let listBox, view, bar, crumb, fb;
-function check(){ M.forEach((m,i)=>{ if(!items[i].done && m.ok()){ items[i].done=true; A.xp(10); A.floatAt(listBox.children[i],"✓"); } }); drawList(); rep(); }
-function drawList(){ listBox.innerHTML=""; const nextI=items.findIndex(x=>!x.done);
-  M.forEach((m,i)=>{ const li=A.el("li",{class:"mstep"+(items[i].done?" ok":i===nextI?" cur":"")},A.el("span",{class:"b"},items[i].done?"✓":String(i+1)),A.el("span",{},m.t)); listBox.append(li);
-    if(i===nextI && m.predict && !m.pd){ const box=A.el("div",{class:"card flat",style:"gap:8px;margin:4px 0 8px 36px"}),o=A.el("div",{class:"chips"}); box.append(A.el("b",{},"🔮 "+m.predict.q),o);
-      A.shuffle(m.predict.o.map((t,j)=>j),i).forEach(j=>o.append(A.el("button",{class:"chip",type:"button",onclick:(e)=>{ if(m.pd) return; m.pd=true; if(j===m.predict.a){ predictOk++; e.currentTarget.classList.add("ok"); A.xp(5,e.currentTarget); } else { errors++; items[i].err++; e.currentTarget.classList.add("no"); } setTimeout(()=>{drawList();rep();},700); }},m.predict.o[j])));
-      listBox.append(box); } }); }
-function draw(){ crumb.textContent=where(cur); view.innerHTML="";
-  const list=kids(cur); if(!list.length) view.append(A.el("p",{class:"muted",style:"grid-column:1/-1"},"Папка порожня"));
-  list.forEach(n=>{ const b=A.el("button",{class:"mi",type:"button",style:"display:grid;justify-items:center;gap:2px;text-align:center;font-weight:600;font-size:14px;padding:8px;"+(sel===n.id?"border-color:var(--class)":"")+(clip&&clip.id===n.id&&clip.mode==="cut"?";opacity:.5":""),"aria-pressed":sel===n.id?"true":"false"},A.el("span",{style:"font-size:30px"},icon(n)),A.el("span",{style:"word-break:break-word"},n.name));
-    b.addEventListener("click",()=>{ sel=n.id; renaming=null; draw(); }); b.addEventListener("dblclick",()=>{ if(n.type==="folder"&&cur!=="bin"){ cur=n.id; sel=null; draw(); } }); view.append(b);
-    if(renaming===n.id){ const inp=A.el("input",{type:"text",value:n.name,"aria-label":"Нова назва",style:"grid-column:1/-1;max-width:none"}); const okb=A.el("button",{class:"btn small",type:"button",style:"grid-column:1/-1;justify-self:start"},"Готово (Enter)");
-      const doR=()=>{ const v=inp.value.trim(); if(v&&!find(v,n.parent)) n.name=v; renaming=null; draw(); check(); }; inp.addEventListener("keydown",e=>{ if(e.key==="Enter") doR(); if(e.key==="Escape"){renaming=null;draw();} }); okb.addEventListener("click",doR); view.append(inp,okb); setTimeout(()=>{inp.focus();inp.select();},0); } });
-  const s=N.find(x=>x.id===sel&&!x.del&&x.parent===cur), inBin=cur==="bin";
-  bar.querySelectorAll("[data-a]").forEach(t=>{ const a=t.dataset.a; t.disabled = A.frozen() || (inBin ? !["restore","empty","up"].includes(a) || (a==="restore"&&!s) : ["copy","cut","rename","del","lnk","zip","send"].includes(a)&&!s || a==="paste"&&!clip || ["restore","empty"].includes(a) || a==="up"&&LOC[cur]!==undefined || a==="zip"&&s&&s.type!=="folder"); }); }
-function say(t,k){ fb.className="fb "+(k||"info"); fb.textContent=t; }
-function act(a){ if(A.frozen()) return; A.start(); const s=N.find(x=>x.id===sel&&!x.del);
-  if(a==="new"){ let nm="Нова папка",k=2; while(find(nm,cur)) nm="Нова папка ("+(k++)+")"; const n=add(nm,"folder",cur); sel=n.id; renaming=n.id; say("Папку створено. Впиши назву й натисни Enter."); }
-  else if(a==="copy"||a==="cut"){ clip={id:s.id,mode:a}; say(a==="copy"?"Скопійовано (Ctrl+C). Відкрий потрібну папку й натисни «Вставити».":"Вирізано (Ctrl+X). Відкрий потрібну папку й натисни «Вставити»."); }
-  else if(a==="paste"){ const src=N.find(x=>x.id===clip.id&&!x.del); if(!src){ clip=null; say("Об'єкт уже не існує.","bad"); }
-    else if(find(src.name,cur)){ say("Тут уже є об'єкт із такою назвою.","bad"); }
-    else if(clip.mode==="cut"){ src.parent=cur; clip=null; say("Переміщено ✓","ok"); } else { cloneTo(src,cur); say("Вставлено копію ✓","ok"); } }
-  else if(a==="rename"){ renaming=s.id; }
-  else if(a==="del"){ if(C.keep.includes(s.name)&&s.type!=="lnk"){ errors++; say("Обережно: «"+s.name+"» потрібен для місій. Він у Кошику — віднови його!","bad"); }
-    s.from=s.parent; s.parent="bin"; if(s.name==="старе.txt") everDeleted=true; sel=null; if(s.type!=="lnk"||true) say("Переміщено в Кошик. Звідти можна відновити.","info"); }
-  else if(a==="restore"){ s.parent=s.from||"desk"; sel=null; say("Відновлено на місце ✓","ok"); }
-  else if(a==="empty"){ const lost=kids("bin"); if(!lost.length){ say("Кошик і так порожній."); } else { lost.forEach(n=>n.del=true); if(lost.some(n=>C.keep.includes(n.name)||n.name==="старе.txt")){ errors++; say("Кошик очищено назавжди — потрібні файли втрачено! Не очищуй Кошик, поки не переконаєшся.","bad"); } else say("Кошик очищено.","info"); } }
-  else if(a==="lnk"){ if(s.type==="lnk") return say("Це вже ярлик.","bad"); let nm=s.name.replace(/\.[^.]+$/,"")+" — ярлик"; if(!find(nm,"desk")) add(nm,"lnk","desk",{target:s.id}); say("Ярлик з'явився на Робочому столі ↗️","ok"); }
-  else if(a==="zip"){ const nm=s.name+".zip"; if(find(nm,cur)) return say("Стиснута папка вже є.","bad"); add(nm,"zip",cur); say("Створено стиснуту папку 🗜️ "+nm,"ok"); }
-  else if(a==="send"){ if(find(s.name,"usb")) return say("На флешці вже є такий об'єкт.","bad"); cloneTo(s,"usb"); say("Скопійовано на флешку 💾","ok"); }
-  else if(a==="up"){ const n=N.find(x=>x.id===cur); cur=n?n.parent:"docs"; sel=null; }
-  draw(); check(); }
-function cloneTo(src,parent){ const c=add(src.name,src.type,parent); kids(src.id).forEach(k=>cloneTo(k,c.id)); return c; }
-function init(){ N=[]; ["план.docx","море.jpg","старе.txt"].forEach(f=>add(f,"file","desk")); ["Розклад.docx","Новий текстовий документ.txt","Твір.docx"].forEach(f=>add(f,"file","docs")); add("Музика","folder","docs");
-  M.forEach((m,i)=>items.push({code:"Л"+(i+1),done:false,err:0}));
-  const tasks=A.el("div",{class:"card"}); listBox=A.el("ul",{class:"mlist"}); tasks.append(A.el("h3",{},"Місії"),listBox);
-  const win=A.el("div",{class:"win"}); const side=A.el("div",{style:"display:flex;flex-wrap:wrap;gap:6px"});
-  Object.keys(LOC).forEach(k=>side.append(A.el("button",{class:"tool",type:"button",onclick:()=>{cur=k;sel=null;renaming=null;draw();}},LOC[k])));
-  bar=A.el("div",{class:"win-bar"}); crumb=A.el("div",{class:"mono",style:"padding:4px 8px"});
-  [["up","⬆ Вгору"],["new","➕ Створити папку"],["copy","Копіювати Ctrl+C"],["cut","Вирізати Ctrl+X"],["paste","Вставити Ctrl+V"],["rename","Перейменувати F2"],["lnk","Надіслати → Робочий стіл (ярлик)"],["zip","Надіслати → Стиснута папка"],["send","Надіслати → Флешка"],["del","🗑 Видалити"],["restore","↩ Відновити"],["empty","Очистити кошик"]].forEach(([a,t])=>bar.append(A.el("button",{class:"tool",type:"button","data-a":a,onclick:()=>act(a)},t)));
-  view=A.el("div",{class:"win-body",tabindex:"0","aria-label":"Вміст папки",style:"grid-template-columns:repeat(auto-fill,minmax(110px,1fr));min-height:180px;align-content:start"});
-  view.addEventListener("keydown",e=>{ const k=e.key.toLowerCase(); if(renaming) return; if(e.ctrlKey&&(k==="c"||k==="с")){e.preventDefault();if(sel)act("copy");} else if(e.ctrlKey&&(k==="x"||k==="ч")){e.preventDefault();if(sel)act("cut");} else if(e.ctrlKey&&(k==="v"||k==="м")){e.preventDefault();if(clip)act("paste");} else if(e.key==="F2"){e.preventDefault();if(sel)act("rename");} else if(e.key==="Delete"&&sel){e.preventDefault();act("del");} else if(e.key==="Enter"&&sel){ const n=N.find(x=>x.id===sel); if(n&&n.type==="folder"){cur=n.id;sel=null;draw();} } });
-  fb=A.el("div",{"aria-live":"polite"});
-  win.append(A.el("div",{class:"win-bar"},A.el("span",{},"📂 Файловий провідник"),side),bar,crumb,view);
-  A.root.append(tasks,A.el("div",{class:"card flat"},A.el("p",{class:"how"},"👉 Натисни на об'єкт, щоб виділити його. Двічі натисни на папку (або Enter), щоб відкрити. Клавіші Ctrl+C, Ctrl+X, Ctrl+V, F2 і Delete теж працюють."),win,fb));
-  draw(); drawList(); rep(); }
-return { init(api,cfg){ A=api; C=cfg; init(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-fayly.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

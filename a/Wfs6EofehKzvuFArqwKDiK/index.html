@@ -172,72 +172,18 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Windows 11 має функцію «Прив'язка вікон» (Snap). Що вона робить?",o:["Швидко ставить вікна поруч за готовими макетами","Назавжди склеює два файли в один","Видаляє з диска вікна, які давно ніхто не відкривав","Перетворює вікна на ярлики на столі"],a:0}
 ],
 cards:[["Закріпити панель завдань","Якщо зняти позначку — панель можна перетягнути на будь-який бік."],["Розмір піктограм","Вигляд → Великі, Середні або Дрібні піктограми."],["Вікна каскадом","Вікна розташовуються одне за одним."],["Стосом / поруч","Одне над одним / усі видно одночасно."],["Диспетчер завдань","Керує запущеними програмами; закриває ту, що не відповідає."],["Витягти","Безпечне від'єднання флешки: дочекатися повідомлення."],["Пошук порад","Пошук → Веб; вводь ключові слова, а не речення."],["Властивості файлу","Тип, розмір, дата створення й зміни, розташування."],["Лише читання","Файл не можна редагувати."],["Приховані елементи","Позначка у вкладці Вигляд; приховані файли напівпрозорі."]],
-mission:{tab:"Спідран",icon:"⏱️",format:"спідран на час + змішане повторення",title:"Спідран: чемпіонат ЦифроДоп",intro:"Чотири раунди на швидкість. Третій раунд — <b>змішане повторення всього розділу</b>: коли теми перемішані, мозок краще вчиться розрізняти й пам'ятати.",
- keys:[{q:"Скопіюй виділений файл",k:"Ctrl+C"},{q:"Виріж виділену папку",k:"Ctrl+X"},{q:"Встав скопійоване",k:"Ctrl+V"},{q:"Перейменуй файл",k:"F2"},{q:"Видали виділений файл у Кошик",k:"Delete"},{q:"Підтверди нову назву файлу",k:"Enter"}],
- waves:[[["Paint","Працює",true],["Браузер","Не відповідає",false],["Калькулятор","Працює",false],["Word: твір.docx","Працює",true]],[["Музика","Працює",false],["Гра «Космогра»","Не відповідає",false],["Блокнот: нотатки","Працює",true]],[["Word: реферат.docx","Працює",true],["Провідник","Працює",false],["Відеоплеєр","Не відповідає",false],["Paint: малюнок","Працює",true],["Пошта","Працює",false]]],
- mixed:[
-  {t:"Тема 1",q:"Що зберігає дані лише поки комп'ютер увімкнений?",o:["Оперативна пам'ять","Жорсткий диск","Флешка на 64 гігабайти"],a:0},
-  {t:"Тема 2",q:"Що першим перевіряє пристрої під час запуску?",o:["BIOS","Кошик","Paint"],a:0},
-  {t:"Тема 3",q:"Ctrl + X — це…",o:["Вирізати","Копіювати","Вставити"],a:0},
-  {t:"Тема 4",q:"Що зробити шульзі з мишею?",o:["Основна кнопка — права","Вимкнути коліщатко миші","Змінити фон"],a:0},
-  {t:"Тема 5",q:"Програма зависла. Куди йти?",o:["Диспетчер завдань","Персоналізація","Мікшер гучності звуку"],a:0},
-  {t:"Тема 1",q:"Сенсорний екран — це пристрій…",o:["Введення/виведення","Лише виведення","Лише зберігання даних"],a:0},
-  {t:"Тема 3",q:"Видалили ярлик. Що з файлом?",o:["Залишився","Видалився","Стиснувся"],a:0},
-  {t:"Тема 2",q:"Яка папка — за замовчуванням для документів? Впиши.",a:["документи"]},
-  {t:"Тема 4",q:"Найменша точка зображення на екрані? Впиши.",a:["піксель","пiксель"]},
-  {t:"Тема 5",q:"Приховані файли при показі виглядають…",o:["Напівпрозорими","Червоними","Великими й жирними"],a:0},
-  {t:"Тема 1",q:"1 КБ — це скільки байтів? Впиши число.",a:["1024"]},
-  {t:"Тема 3",q:"Звідки можна відновити видалений файл? Впиши.",a:["кошик","з кошика","кошика"]}],
- usb:["Відкрити «Цей ПК»","Клацнути правою кнопкою на флешці","Натиснути «Витягти»","Дочекатися повідомлення","Витягнути флешку з USB-порту"]}
+mission:{tab:"Чемпіонат",icon:"⏱️",format:"жива майстерня: чотири раунди на час",title:"Спідран: чемпіонат ЦифроДоп",scene:"champ",project:"Стадіон ЦифроДоп",
+ intro:"Чотири раунди, і в кожному щось робиш ти сам. Час іде лише для твого рекорду, на бали він не впливає.",
+ stages:[
+  {type:"live",side:1,pen:.2,run:"keys",icon:"⌨️",title:"Парад гарячих клавіш",short:"Клавіші",how:"Зроби стрій таким, як на зразку. Працюють і справжні клавіші, і кнопки нижче.",first:"Вибери учасника й натисни потрібні клавіші.",hint:"Ctrl+C копіює, Ctrl+X вирізає, Ctrl+V вставляє, Delete видаляє, F2 перейменовує, Enter підтверджує."},
+  {type:"live",run:"tasks",pen:.2,icon:"📊",title:"Хто гальмує Біта?",short:"Диспетчер",how:"Знайди в Диспетчері завдань програму, що зависла, і заверши її.",first:"Дивись на швидкість Біта й на стан програм.",hint:"Шукай напис «Не відповідає». Програми з олівцем бережуть чиюсь роботу."},
+  {type:"live",run:"relay",pen:.12,icon:"🏃",title:"Естафета розділу",short:"Естафета",how:"Прочитай завдання й виконай його на екрані.",first:"Старт! Прочитай перше завдання.",hint:"Згадай картки: пам'ять і писк, кнопки вікна, Кошик, звук, піксель, байти, сон, властивості."},
+  {type:"live",run:"usb",icon:"🔌",title:"Врятуй ролик",short:"Флешка",how:"Не поспішай висмикувати: флешка може бути ще зайнята.",first:"Копіювання триває. Що робити далі?",hint:"Дочекайся 100 %, вибери флешку, натисни «Витягти», дочекайся повідомлення й лише тоді виймай."}],
+ finale:{title:"🏆 Чемпіонат завершено!",text:"Клавіші, Диспетчер, весь розділ і флешка: усе здолано. Підпиши кубок.",said:"Кубок твій! Розділ 1 пройдено."}}
 };
-</script><script>/* Місія «Спідран розділу»: 4 раунди на швидкість — гарячі клавіші, Диспетчер завдань, змішане повторення всього розділу, флешка */
-window.MISSION = (function(){
-let A, C, items=[], acc=[0,0,0,0], errors=0;
-function rep(){ A.report({score:acc.reduce((a,b)=>a+b,0)/4, errors, items, label:"раунди: "+acc.map(x=>Math.round(x*100)+"%").join(" · ")}); }
-function card(title,how,i){ const c=A.el("div",{class:"card"}); c.append(A.el("div",{class:"qhead"},A.el("h3",{},title),A.el("span",{class:"pill"},items[i].code)),A.el("p",{class:"how"},"👉 "+how)); A.root.append(c); return c; }
-function done(i,c,score){ items[i].done=true; acc[i]=score; c.classList.add("done"); A.xp(Math.round(20*score)+5,c.querySelector("h3")); rep(); }
-
-function hotkeys(){ const c=card("Раунд 1. Гарячі клавіші","Натисни на клавіатурі потрібну комбінацію (або натисни кнопку з комбінацією, якщо працюєш на планшеті).",0);
-  const P=A.shuffle(C.keys.concat(C.keys.slice(0,3)),5); let k=0, ok=0, startT=0; const q=A.el("p",{class:"q"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"▶ Почати раунд");
-  const pad=A.el("div",{class:"chips",hidden:true}); const zone=A.el("div",{tabindex:"0",class:"card flat",style:"text-align:center;min-height:90px;display:grid;place-items:center",hidden:true,"aria-label":"Зона для натискання клавіш"},q);
-  C.keys.map(x=>x.k).forEach(kk=>pad.append(A.el("button",{class:"chip mono",type:"button",onclick:()=>answer(kk)},kk)));
-  function show(){ if(k>=P.length){ zone.hidden=true; pad.hidden=true; const s=ok/P.length, t=(Date.now()-startT)/1000; out.className="fb ok"; out.textContent="Раунд завершено: "+ok+" з "+P.length+" за "+A.fmt(t)+"."; done(0,c,s); return; } q.textContent=(k+1)+"/"+P.length+": "+P[k].q; }
-  function answer(kk){ if(items[0].done||A.frozen()) return; if(kk===P[k].k){ ok++; A.floatAt(q,"✓"); } else { errors++; items[0].err++; out.className="fb bad"; out.textContent="Ні, «"+P[k].q+"» — це "+P[k].k+"."; A.hurt(zone); } k++; show(); rep(); }
-  zone.addEventListener("keydown",e=>{ let kk=null, key=e.key.toLowerCase(); if(e.ctrlKey&&(key==="c"||key==="с")) kk="Ctrl+C"; else if(e.ctrlKey&&(key==="x"||key==="ч")) kk="Ctrl+X"; else if(e.ctrlKey&&(key==="v"||key==="м")) kk="Ctrl+V"; else if(e.key==="F2") kk="F2"; else if(e.key==="Delete") kk="Delete"; else if(e.key==="Enter") kk="Enter"; else if(e.key==="Escape") kk="Esc"; if(kk){ e.preventDefault(); answer(kk); } });
-  b.addEventListener("click",()=>{ A.start(); b.hidden=true; zone.hidden=false; pad.hidden=false; startT=Date.now(); show(); zone.focus(); });
-  c.append(b,zone,pad,out); }
-
-function taskman(){ const c=card("Раунд 2. Диспетчер завдань","Знайди програму, яка «Не відповідає», виділи її й натисни «Завершити завдання». Не закривай програми з незбереженою роботою!",1);
-  let w=0, ok=0; const box=A.el("div"), out=A.el("div",{"aria-live":"polite"});
-  function wave(){ box.innerHTML=""; if(w>=C.waves.length){ out.className="fb ok"; out.textContent="Усі програми, що зависли, закрито: "+ok+" з "+C.waves.length+" без помилок."; done(1,c,ok/C.waves.length); return; }
-    const list=C.waves[w]; let sel=null, wrong=false; const tb=A.el("tbody");
-    list.forEach((p,i)=>{ const tr=A.el("tr",{tabindex:"0"},A.el("td",{},p[0]),A.el("td",{style:p[1]==="Не відповідає"?"color:var(--bad);font-weight:800":""},p[1]),A.el("td",{},p[2]?"✏️ незбережена робота":"—")); const pick=()=>{ sel=i; tb.querySelectorAll("tr").forEach((r,j)=>r.classList.toggle("pick",j===i)); }; tr.addEventListener("click",pick); tr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();} }); tb.append(tr); });
-    const end=A.el("button",{class:"btn",type:"button"},"Завершити завдання");
-    end.addEventListener("click",()=>{ if(sel==null||A.frozen()) return; A.start(); if(list[sel][1]==="Не відповідає"){ if(!wrong) ok++; w++; A.floatAt(end,"✓"); wave(); } else { wrong=true; errors++; items[1].err++; out.className="fb bad"; out.textContent=list[sel][2]?"Ой! «"+list[sel][0]+"» працювала, і незбережену роботу втрачено.":"«"+list[sel][0]+"» працювала нормально. Закривай лише ту, що не відповідає."; A.hurt(box); rep(); } });
-    box.append(A.el("div",{class:"win"},A.el("div",{class:"win-bar"},"📊 Диспетчер завдань · хвиля "+(w+1)+" з "+C.waves.length),A.el("div",{class:"tblwrap"},A.el("table",{class:"err"},A.el("thead",{},A.el("tr",{},A.el("th",{},"Програма"),A.el("th",{},"Стан"),A.el("th",{},"Робота"))),tb)),A.el("div",{class:"win-body"},end))); }
-  wave(); c.append(box,out); }
-
-function mixed(){ const c=card("Раунд 3. Змішане повторення розділу","Питання з усіх тем розділу впереміш. На кожне — 20 секунд. Перемішування тем допомагає краще запам'ятовувати.",2);
-  const Q=A.shuffle(C.mixed,8); let k=0, ok=0, tm=null, left=20; const box=A.el("div",{style:"display:grid;gap:8px"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"▶ Почати раунд");
-  function next(){ clearInterval(tm); if(k>=Q.length){ box.innerHTML=""; out.className="fb ok"; out.textContent="Правильно "+ok+" з "+Q.length+"."; done(2,c,ok/Q.length); return; }
-    const q=Q[k]; left=20; box.innerHTML=""; const t=A.el("div",{class:"progress"},A.el("i",{style:"width:100%;background:var(--warn)"})); const ans=A.el("div",{class:"chips"});
-    box.append(A.el("div",{class:"muted"},(k+1)+"/"+Q.length+" · "+q.t),A.el("p",{class:"q"},q.q),t,ans);
-    let answered=false; const fin=(right)=>{ if(answered) return; answered=true; clearInterval(tm); if(right){ ok++; A.floatAt(ans,"✓"); } else { errors++; items[2].err++; out.className="fb bad"; out.textContent="Правильна відповідь: "+(q.o?q.o[q.a]:q.a[0])+"."; } k++; rep(); setTimeout(next,right?350:1300); };
-    if(q.o) A.shuffle(q.o.map((x,i)=>i),k+2).forEach(i=>ans.append(A.el("button",{class:"chip",type:"button",onclick:()=>fin(i===q.a)},q.o[i])));
-    else { const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь"}); const go=A.el("button",{class:"btn small",type:"button",onclick:()=>fin(q.a.map(A.norm).includes(A.norm(inp.value)))},"OK"); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go.click(); }); ans.append(inp,go); setTimeout(()=>inp.focus(),0); }
-    tm=setInterval(()=>{ left--; t.firstChild.style.width=(left/20*100)+"%"; if(left<=0){ fin(false); } },1000); }
-  b.addEventListener("click",()=>{ A.start(); b.hidden=true; out.textContent=""; next(); }); c.append(b,box,out); }
-
-function usb(){ const c=card("Раунд 4. Безпечно витягни флешку","Розстав кроки в правильному порядку.",3);
-  let built=[], tries=0; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"}), out=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"Перевірити");
-  const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},C.usb[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-    A.shuffle(C.usb.map((t,i)=>i),3).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},C.usb[i]))); };
-  b.addEventListener("click",()=>{ if(items[3].done||A.frozen()) return; A.start(); if(built.length===C.usb.length&&built.every((v,i)=>v===i)){ out.className="fb ok"; out.textContent="Правильно! Флешку від'єднано, дані цілі."; b.disabled=true; done(3,c,tries===0?1:tries===1?0.5:0.2); if(items.every(i=>i.done)) A.confetti(); }
-    else { tries++; errors++; items[3].err++; out.className="fb bad"; out.textContent="Не той порядок. Якщо висмикнути флешку зарано, файли можуть зіпсуватися."; A.hurt(c); rep(); } });
-  draw(); c.append(seq,bank,A.el("div",{class:"actions"},b),out); }
-return { init(api,cfg){ A=api; C=cfg; for(let i=0;i<4;i++) items.push({code:"Л"+(i+1),done:false,err:0}); hotkeys(); taskman(); mixed(); usb(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-champ.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

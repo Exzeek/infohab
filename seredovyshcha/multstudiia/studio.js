@@ -980,9 +980,9 @@ function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Ex
  dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в рюкзаку. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
   b.querySelector("#nhNo").onclick=()=>closeDlg();b.querySelector("#nhYes").onclick=async()=>{closeDlg();const full=await S.get(r.id);if(full)heroFromRec(full)}})})});
 async function heroFromRec(r){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв. Прибери когось 🗑, і місце з'явиться");return}
- const was=(D.heroes||[]).find(h=>h.skr===r.id);if(was){touch();addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
+ const was=(D.heroes||[]).find(h=>h.skr===r.id);if(was){touch();if(r.trophy)was.trof=r.trophy;addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,16);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id,...(r.trophy?{trof:r.trophy}:{})});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
+ touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,24);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id,...(r.trophy?{trof:r.trophy}:{})});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
  addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
 let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;if(f==="cam")delete D.frames[curFrame].cf;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
 $("#bCamRec").onclick=()=>{if(camRec){stopPlay(true);return}camRecStart()};$("#bCamDel").onclick=()=>{delete D.camPath;camUI();save();KIT.toast("Рух камери стерто")};

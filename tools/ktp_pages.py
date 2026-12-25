@@ -134,7 +134,7 @@ for a in AU:
         ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "inLanguage": "uk", "educationalLevel": f"{k} клас", "learningResourceType": "Календарно-тематичне планування", "isAccessibleForFree": True, "about": "Інформатика", "url": f"https://urokinfo.com.ua/ktp/{k}/{a}/"}
         other = " · ".join(f'<a href="/ktp/{x}/{a}/">{x} клас</a>' for x in AU[a]['k'] if x != k)
         page = head(title, desc, f"/ktp/{k}/{a}/") + f'''<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body data-k="{k}" data-src="{a}"><main>
-<p class="mut noprint"><a href="/ktp/">← КТП усіх класів</a> · <a href="/ktp/{k}/">{k} клас за Біос</a>{" · " + other if other else ""}</p>
+<p class="mut noprint"><a href="/ktp/">← КТП усіх класів</a> · <a href="/ktp/{k}/">{k} клас за Біос</a> · <a href="/{k}-klas/{a}/">Уроки й вправи {k} класу: {E(sh)}</a>{" · " + other if other else ""}</p>
 <h1>КТП з інформатики, {k} клас — {E(sh)}</h1>
 <p class="lead">За модельною програмою {E(nm)}. {n} год у порядку програми; до кожної теми підібрано інтерактивний урок або тренажер urokinfo з кодом для учнів. Оберіть дні уроків — дати порахуються самі; будь-яку клітинку можна виправити.</p>
 <div class="card noprint" id="ctl">

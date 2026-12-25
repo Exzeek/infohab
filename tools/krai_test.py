@@ -24,7 +24,7 @@ for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[
  for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const s=getComputedStyle(p);if(+s.opacity<.05){skip=true;break}
   if(p===e)continue;
   if(/(auto|scroll)/.test(s.overflowX)&&p.scrollWidth>p.clientWidth+2&&p!==document.body){skip=true;break}
-  if(s.overflowX!=='visible'&&p!==document.body){const q=p.getBoundingClientRect();L=Math.max(L,q.left);R=Math.min(R,q.right)}
+  if(s.overflowX!=='visible'&&p!==document.body){const q=p.getBoundingClientRect();if(q.width<4||q.height<4){skip=true;break} /* згорнута панель */L=Math.max(L,q.left);R=Math.min(R,q.right)}
   if(s.position==='fixed')break}
  if(skip)continue;
  const vis=Math.max(0,Math.min(r.right,R)-Math.max(r.left,L));

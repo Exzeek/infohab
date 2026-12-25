@@ -46,6 +46,8 @@ def page(path,title,desc,h1,lead,body,crumbs,extra_ld=None,badge='Теми',top=
 {ld}{CSS}</head><body><main><nav class="bc">{bc}</nav><header class="hero"><span class="badge">{badge}</span><h1>{E(h1)}</h1><p class="lead">{lead}</p>{top}</header>{body}
 <footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками «Біос». Відкриваються без реєстрації — посилання можна давати учням. <a href="/tema/">Усі теми</a> · <a href="/start/">Старт за 5 хвилин</a> · <a href="/vse/">Уся бібліотека</a> · <a href="/">Головна</a></footer></main><script src="/site/nav.js" defer></script></body></html>'''
   d=ROOT+path;os.makedirs(d,exist_ok=True);open(d+'index.html','w',encoding='utf8').write(h)
+# додатковий текст там, де матеріалів ще мало й сторінка майже порожня
+DOD={'bazy-danykh':'<section><h2>Як вивчати бази даних у 9 класі</h2><div class="card"><p>Почніть зі зрозумілого: меню кав\'ярні чи список книжок бібліотеки. Учні бачать, що рядок таблиці — це запис, стовпець — поле, а зв\'язок між таблицями позбавляє від повторів. Далі переходьте до запитів: спершу одна умова, потім дві, потім сортування.</p><p>Завершіть проєктом у справжній програмі: Microsoft Access або безкоштовна LibreOffice Base. Там учень сам створює таблиці, форму, запити й звіт.</p></div></section>'}
 idx=[];made=[]
 for slug,name,h1w,desc,rx in TOP:
   it=items_for(rx)
@@ -68,7 +70,7 @@ for slug,name,h1w,desc,rx in TOP:
   rel=[t for t in TOP if t[0]!=slug][:0]
   title=f'{name} — інтерактивні уроки інформатики {kr}'
   lead=f'{E(desc)} Усього {len(stu)} матеріалів для {kr}: відкриваються в браузері без реєстрації, учні входять за кодом.'
-  page(f'/tema/{slug}/',title,f'{desc} {kr}, безкоштовно, без реєстрації.',f'{name}: уроки інформатики {kr}',lead,''.join(body),[('Головна','/'),('Теми','/tema/'),(name,f'/tema/{slug}/')],{"@context":"https://schema.org","@type":"ItemList","itemListElement":ilist[:100]},badge=f'Тема · {kr}',top=top)
+  page(f'/tema/{slug}/',title,f'{desc} {kr}, безкоштовно, без реєстрації.',f'{name}: уроки інформатики {kr}',lead,''.join(body)+DOD.get(slug,''),[('Головна','/'),('Теми','/tema/'),(name,f'/tema/{slug}/')],{"@context":"https://schema.org","@type":"ItemList","itemListElement":ilist[:100]},badge=f'Тема · {kr}',top=top)
   idx.append((slug,name,kr,len(stu)));made.append(slug)
 cards=''.join(f'<a class="tc" href="/tema/{s}/"><b>{E(n)}</b><small>{kr} · {c} матеріалів</small></a>' for s,n,kr,c in idx)
 page('/tema/','Теми з інформатики — уроки за темами для 2–11 класу','Інтерактивні уроки інформатики за темами: Скретч, алгоритми, Python, електронні таблиці, бази даних, презентації, безпека в інтернеті та інші — для 2–11 класу.',

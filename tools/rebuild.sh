@@ -53,6 +53,8 @@ python3 /home/claude/infohab/tools/seo_canon.py
 # «чому», підказки після помилки, «Що ми вивчили» (ігрова біблія, правила 1, 3, 9)
 python3 /home/claude/infohab/tools/misto_apply.py
 python3 /home/claude/infohab/tools/zmist_apply.py
+# 2–4 клас: екранна клавіатура й вправи вміщаються на телефоні (перевірка — krai_test.py)
+python3 /home/claude/infohab/tools/klava_apply.py
 # сигналізація поломок: буфер ранніх помилок у <head> (до site/err.js)
 python3 /home/claude/infohab/tools/err_apply.py
 # місце під шапку, щоб сторінка не стрибала, коли шапка з'являється

@@ -55,6 +55,16 @@ OVRD={'64SZxGV7eRipMZJuDjTJNj':('Справа про зниклу презент
       'Jq8sRzY3mKcW5vT2nXe7Pd':('Квест «ШІ-детективи»: справа про бота в масці','Квест «ШІ-детективи» для 6 класу: чат-боти, діпфейки, персональні дані й відповідальність за рішення ШІ. 5 справ, код сейфа, командна гра без реєстрації.')}
 for i,(nm,d) in OVRD.items():
   if i in out: out[i]['name']=nm; out[i]['desc']=d
+# назви для уроків, що збігалися зі сторінкою теми, і власні описи практичних (tools/dopysy.py)
+import sys
+sys.path.insert(0,'/home/claude/infohab/tools')
+import dopysy
+for i,(t,d) in dopysy.TITLES.items():
+  if i in out: out[i]['title']=t; out[i]['desc']=d
+for i,v in out.items():
+  if v['noindex'] or i in dopysy.TITLES: continue
+  d=dopysy.opys_prakt(i,(v['lvl'] or [''])[0])
+  if d: v['desc']=d
 import collections
 cnt=collections.Counter(v['title'] for v in out.values())
 for i,v in out.items():
@@ -64,6 +74,8 @@ for i,v in out.items():
 cnt=collections.Counter(v['title'] for v in out.values())
 for i,v in out.items():
   if cnt[v['title']]>1: v['title']=cut(v['title'][:60],60)+' · '+i[:4]
+for i,v in out.items():
+  if not v['noindex']: v['name']=dopysy.nazva_prakt(i) or v['name']
 for v in out.values(): v.pop('_tl',None)
 json.dump(out,open('/tmp/meta.json','w'),ensure_ascii=False,indent=0)
 import random

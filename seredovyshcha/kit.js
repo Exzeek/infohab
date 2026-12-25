@@ -14,8 +14,21 @@ function set(){return C.sets[setKey]}
 function fresh(){return{t0:0,tEnd:0,done:{},sub:0,res:null,err:0}}
 function save(){ls.set("env-"+C.id+"-"+setKey,S)}
 function touch(){if(!S.t0&&!S.res){S.t0=Date.now();save()}}
-function elapsed(){return S.t0?((S.tEnd||S.tAll||Date.now())-S.t0):0}
-function tick(){const t=$("#kTimer");if(t)t.textContent="⏱ "+mmss(elapsed())}
+/* ⏱ Час роботи (S.tm, мс): рахуємо лише, коли вкладка відкрита й учень щось робить; 2 хв без дій — пауза.
+   Перерва в кілька днів не стає «часом роботи» й не знімає бал. */
+const IDLE=120000;let tkAt=0,tkSave=0,actAt=Date.now();
+const acted=()=>{actAt=Date.now()};
+["keydown","pointerdown","pointermove","wheel","input","change"].forEach(ev=>document.addEventListener(ev,acted,{capture:true,passive:true}));
+/* дії всередині вбудованих сторінок (ГраЛаб, КодСтудія) теж рахуються */
+function frames(){document.querySelectorAll("#app iframe").forEach(f=>{let d=null;try{d=f.contentDocument}catch(e){}
+  if(d){if(d.__act)return;d.__act=1;["keydown","pointerdown","pointermove","wheel"].forEach(ev=>d.addEventListener(ev,acted,{capture:true,passive:true}))}
+  else if(document.activeElement===f&&f.__foc!==1){f.__foc=1;acted()}else if(document.activeElement!==f)f.__foc=0})}
+function work(){const now=Date.now(),d=Math.min(now-tkAt,5000);tkAt=now;if(!S||!S.t0||S.res||S.tAll||document.hidden||d<=0)return;frames();if(now-actAt>IDLE)return;
+  S.tm=(S.tm||0)+d;if(now-tkSave>10000){tkSave=now;save()}}
+/* старі збережені початки мають лише дату старту: беремо час до останнього виконаного завдання, але не більше за норму */
+function oldTime(){if(!S.t0||S.tm!=null)return;const norm=(set().norm||15)*60000,to=S.res?S.t0+(S.res.T||0):S.tAll||S.lp||S.t0;S.tm=Math.min(Math.max(0,to-S.t0),norm)}
+function elapsed(){return S.t0?(S.tm||0):0}
+function tick(){work();const t=$("#kTimer");if(t)t.textContent="⏱ "+mmss(elapsed())}
 function renderSide(){
   const st=set();
   {const keys=Object.keys(C.sets),i=keys.indexOf(setKey),sl=$("#kSetLine");if(sl)sl.innerHTML=keys.length>1?`<span>Набір ${i+1} з ${keys.length}: <b>${esc(st.name)}</b></span><button type="button" id="kAll2">інші набори ▸</button>`:"";const b2=$("#kAll2");if(b2)b2.onclick=openSets}
@@ -109,7 +122,7 @@ function chooseSet(k,reset){
   setKey=k;ls.set("env-last-"+C.id,k);
   try{const M={t:C.title,p:location.pathname,s:{}};Object.entries(C.sets).forEach(([sk,v])=>M.s[sk]={n:v.name,c:v.cls||C.cls,tot:v.tasks.length});ls.set("env-meta-"+C.id,M);
     const u=location.pathname+"?set="+k,h=ls.get("ui-hist",[]).filter(x=>x.u!==u);h.unshift({u,t:C.title+" · "+C.sets[k].name,ts:Date.now()});ls.set("ui-hist",h.slice(0,40))}catch(e){}
-  S=reset?fresh():ls.get("env-"+C.id+"-"+k,null)||fresh();
+  S=reset?fresh():ls.get("env-"+C.id+"-"+k,null)||fresh();oldTime();
   if(reset){save()}
   const sel=$("#kSet");if(sel)sel.value=k;
   C.onSet&&C.onSet(k,!!reset||!ls.get("env-"+C.id+"-"+k+"-started",false));
@@ -203,7 +216,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.id==="bNew"||/^[^А-ЯҐЄІЇа-яґєії]*(Нов(ий|а|е)|Чистий|Почати (з нуля|заново))/.test(t)){try{localStorage.removeItem("aw-"+C.id+"-"+setKey)}catch(x){}}else if(b.id==="bOpen"||/Відкрити/.test(t))openPend=1},true);
 ["keydown","pointerdown","input","change"].forEach(ev=>document.addEventListener(ev,()=>{lastIn=Date.now();dirty=1},true));
 setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)autoFile()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S&&S.t0&&!S.res)save();autoFile()}else{tkAt=Date.now();acted()}});
 /* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в рюкзак і візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
 function offerNext(ask){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;

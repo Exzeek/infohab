@@ -8,7 +8,7 @@ const SHELF=[['3d','🧊','3D-світи','Їдь, рибаль, захищай 
 const HUB=/^\/a\/PQn3pcmqXVtVegiS7e1DX6\/s\d+-\d+\.html$/,H4=g=>({hub:g,m:new RegExp('^/a/PQn3pcmqXVtVegiS7e1DX6/s\\d+-\\d+\\.html\\?g='+g+'$')});
 const IHRY=[
  {id:'fririder',sh:'3d',e:'🚲',c:'#1c7ed6',ti:'Фрірайдер 3D',d:'Проїдь 20 зимових трас на ровері й полови баги.',p:'fririder',v:'fririder',k:[4,5,6,7,8,9],fix:[{t:'Фрірайдер 3D',u:'/fririder/'}]},
- {id:'dvobii',sh:'3d',e:'🥊',c:'#c2255c',ti:'Інфо-двобій 3D',d:'Правильна відповідь стає ударом. Грайте вдвох або здолай Вежу.',p:'infodvobii',v:'infodvobii',k:[5,6],fix:[{t:'Двобій',l:'Удвох біля дошки або проти бота',u:'/infodvobii/'},{t:'Вежа',l:'10 поверхів, нагорі чекає бос',u:'/infodvobii/#m=vz'}]},
+ {id:'dvobii',sh:'3d',e:'🥊',c:'#c2255c',ti:'Інфо-двобій 3D',d:'Правильна відповідь стає ударом. Грайте вдвох або здолай Вежу.',p:'infodvobii',v:'infodvobii',k:[2,3,4,5,6,7,8,9],fix:[{t:'Двобій',l:'Удвох біля дошки або проти бота',u:'/infodvobii/'},{t:'Вежа',l:'Обери клас: поверхи, привал і бос нагорі',u:'/infodvobii/#m=vz'}]},
  {id:'roboarena',sh:'3d',e:'⚔️',c:'#5f3dc4',ti:'РобоАрена 3D',d:'Склади правила для робота й випусти його на арену.',p:'roboarena',v:'roboarena',kl:'4–9 клас',fix:[{k:[4],t:'Мій перший бойовий робот',u:'/seredovyshcha/roboarena/?set=a4',c:'4129'},{k:[5,6,7],t:'Стратегія перемоги',u:'/seredovyshcha/roboarena/?set=a6',c:'5141'},{k:[8,9],t:'Алгоритм-чемпіон',u:'/seredovyshcha/roboarena/?set=a8',c:'8144'}]},
  {id:'rybalka',sh:'3d',e:'🎣',c:'#0b7285',ti:'Рибалка 3D',d:'Друкуй швидко й без помилок, щоб упіймати рибу.',p:'rybalka',v:'rybalka',m:P('rybalka')},
  {id:'kosmos',sh:'3d',e:'🚀',c:'#364fc7',ti:'Космодиспетчер 3D',d:'Проведи ровер до бази програмою з блоків.',p:'kosmos',v:'kosmos',m:P('kosmos')},

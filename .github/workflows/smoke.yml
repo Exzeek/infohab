@@ -24,6 +24,8 @@ jobs:
         run: python tools/smoke.py http://localhost:8765
       - name: Міста класів як учень
         run: python tools/misto_test.py http://localhost:8765
+      - name: Шлях учня як учень (телефон)
+        run: python tools/shliakh_test.py http://localhost:8765 tel
       - name: Доступність і скриншоти (axe-core, 400px, світла й темна тема)
         if: always()
         continue-on-error: true

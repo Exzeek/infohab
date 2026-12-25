@@ -903,7 +903,7 @@ applyLite(); loadDraft();
 loadSticker().then(() => {
   const m = location.hash.match(/t=([\w-]+)/), t = m && decodeTrack(m[1]);
   if (t) { addMy(t); history.replaceState(null, "", location.pathname + location.search); startRun({ mode: "free", def: t }); toast("Траса від друга: «" + t.n + "»") }
-  else go("home");
+  else go(location.hash === "#konstruktor" ? "build" : "home");
   requestAnimationFrame(frame);
 });
 window.FR = { Music, get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), doTurn, doVolt, startRun, startBug, MAPS, MAPS2, ALL, go, P, openReport, toFlag, get T() { return T }, gcam, R };

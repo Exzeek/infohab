@@ -644,9 +644,9 @@ let draft = null, draftIdx = -1, sel = 0, palTab = "road", zoom = innerWidth < 7
 const START = () => ({ n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] });
 const READY = [
   ["❄️", "Крижана гірка", "лід і розгін", { seg: [{ t: "down", L: 14, h: 4 }, { t: "flat", L: 10, m: "ice" }, { t: "up", L: 14, h: 3, m: "ice", s: 1 }, { t: "flat", L: 8 }, { t: "pit", L: 18, d: 4, m: "ice", s: 1 }, { t: "flat", L: 8 }, { t: "wave", L: 24, A: 1.2, k: 2, m: "ice", s: 1 }] }],
-  ["🛗", "Завод платформ", "зачекай і заїдь", { seg: [{ t: "plat", L: 20, T: 8, s: 1 }, { t: "flat", L: 12 }, { t: "lift", h: 6, T: 8, s: 1 }, { t: "flat", L: 14, s: 1 }, { t: "plat", L: 18, T: 8, s: 1 }, { t: "land", L: 12, h: 1 }] }],
+  ["🛗", "Завод платформ", "зачекай і заїдь", { seg: [{ t: "plat", L: 20, T: 8, s: 1 }, { t: "flat", L: 12 }, { t: "lift", h: 6, T: 8, s: 1 }, { t: "flat", L: 14, s: 1 }, { t: "plat", L: 18, T: 8, s: 1 }, { t: "flat", L: 12 }] }],
   ["🔘", "Якщо, то…", "вимикачі й двері", { seg: [{ t: "door", L: 14, h: 1.5, s: 1 }, { t: "climb", L: 8, h: 3 }, { t: "door", L: 18, h: 3, s: 1 }, { t: "drop", h: 3, s: 1 }, { t: "flat", L: 10 }, { t: "door", L: 22, h: 4 }] }],
-  ["🎪", "Цирк", "батути, петля, трюки", { seg: [{ t: "ramp", L: 8, a: 20 }, { t: "gap", L: 4 }, { t: "spr", L: 12, s: 1 }, { t: "gap", L: 5 }, { t: "spr", L: 12, s: 1 }, { t: "gap", L: 5 }, { t: "flat", L: 14 }, { t: "loop", R: 4.6, s: 1 }, { t: "bumps", n: 3, r: 2, d: 7, s: 1 }], g: { t: "trick", n: 400 } }],
+  ["🎪", "Цирк", "батути, петля, трюки", { seg: [{ t: "ramp", L: 8, a: 20 }, { t: "gap", L: 4 }, { t: "spr", L: 14, s: 1 }, { t: "gap", L: 3 }, { t: "spr", L: 14, s: 1 }, { t: "gap", L: 3 }, { t: "flat", L: 18 }, { t: "loop", R: 4.6, s: 1 }, { t: "bumps", n: 3, r: 2, d: 7, s: 1 }], g: { t: "trick", n: 400 } }],
 ];
 const fixDraft = (d) => { d.seg = d.seg.filter((x) => SEG[x.t]).slice(0, 40).map(clampSeg); return d };
 function loadDraft() { try { draft = JSON.parse(localStorage.getItem("fririder-draft") || "null") } catch (e) { } if (!draft || !Array.isArray(draft.seg)) draft = START(); fixDraft(draft); snap = JSON.stringify(draft) }

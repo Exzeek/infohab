@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 #scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%;touch-action:none}
 .logo{font:900 clamp(20px,3.4vw,32px)/1 var(--f-display);letter-spacing:.5px;text-shadow:0 3px 0 #3a0ca3;margin:0}.logo span{color:var(--y)}.logo em{font-style:normal;color:#ff6b8b}
 .pill{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 14px}
-.lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+#hT.low{color:#ff8a80}.tp{color:#ffe08a}.tp.ok{color:#7fd283}.gl2{color:#ffe08a}.lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .big{font:800 clamp(17px,2.4vw,26px)/1.1 var(--f-mono)}
 .btn{border:0;border-radius:14px;padding:12px 20px;font:900 17px var(--f-body);background:linear-gradient(#ffd166,#ff9f1c);color:#14102b;box-shadow:0 5px 0 #b35c00;text-decoration:none;display:inline-block}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b35c00}.btn.ghost{background:#2b2160;color:#fff;box-shadow:0 5px 0 #0d0a1e}.btn.sm{padding:7px 12px;font-size:14px}
@@ -175,7 +175,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 <button type="button" id="mus" class="btn ghost" aria-label="Музика">🎵</button>
 <section id="gm" class="mode" style="pointer-events:none">
  <div class="top" aria-live="off">
-  <div class="pill"><div class="lbl">Час</div><div class="big" id="hT">00:00.0</div></div>
+  <div class="pill"><div class="lbl" id="hTL">Час</div><div class="big" id="hT">00:00.0</div></div>
   <div class="pill"><div class="lbl" id="hSL">Фігури</div><div class="big" id="hS"></div></div>
   <div class="pill"><div class="lbl">Рекорд</div><div class="big" id="hB">—</div></div>
  </div>
@@ -192,5 +192,5 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  </div>
 </section>
 <div id="toast" hidden role="status"></div>
-<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=7"></script>
+<script src="../site/trofei.js?v=1" defer></script><script type="module" src="./hra.js?v=8"></script>
 </body></html>

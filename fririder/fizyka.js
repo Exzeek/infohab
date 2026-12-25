@@ -79,7 +79,7 @@ export function coll(B, sink = -1) {
     const [x0, y0, x1, y1] = sink, dx = s[2] - s[0], dy = s[3] - s[1]; if (s[4] != null || Math.abs(dy) > Math.abs(dx) || Math.max(s[0], s[2]) <= x0 || Math.min(s[0], s[2]) >= x1) return [s];
     const at = (x) => s[1] + dy * (x - s[0]) / dx, m = at(Math.max(x0, Math.min(x1, (s[0] + s[2]) / 2))); if (m < y0 || m > y1) return [s];
     const c = [s[0], ...[x0, x1].filter((x) => (x - s[0]) * (x - s[2]) < 0).sort((a, b) => (a - b) * dx), s[2]], o = [];
-    for (let i = 1; i < c.length; i++) { const mx = (c[i - 1] + c[i]) / 2, d = mx > x0 && mx < x1 ? -.35 : 0, q = [c[i - 1], at(c[i - 1]) + d, c[i], at(c[i]) + d]; if (s[6]) q[6] = s[6]; o.push(q) }
+    for (let i = 1; i < c.length; i++) { const mx = (c[i - 1] + c[i]) / 2, d = mx > x0 && mx < x1 ? -.35 : 0, q = [c[i - 1], at(c[i - 1]) + d, c[i], at(c[i]) + d]; if (s[6]) q[6] = s[6]; if (s[7]) q[7] = s[7]; o.push(q) }
     return o;
   });
   if (B.mats) segs = mats(segs, B.mats);

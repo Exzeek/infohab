@@ -1,6 +1,6 @@
 /* Фрірайдер NY — траси, побудова траси з відрізків і банк багів для «Ловця багів». */
 
-import { buildFree } from "./trasy2.js?v=2";
+import { buildFree } from "./trasy2.js?v=3";
 
 /* Види відрізків. p — параметри: [ключ, підпис, мін, макс, крок, за замовчуванням] */
 export const SEG = {
@@ -87,7 +87,7 @@ export function build(track) {
 }
 
 /* 10 перших трас — у trasy1.js, 11–20 — у trasy2.js. Відрізки (SEG) лишаються для «Конструктора» й кодів трас. */
-export { MAPS } from "./trasy1.js?v=1";
+export { MAPS } from "./trasy1.js?v=2";
 
 /* Банк багів. sev: 3 — критичний, 2 — середній, 1 — косметичний. need — що має бути на трасі */
 export const BUGS = [

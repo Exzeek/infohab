@@ -4,9 +4,10 @@
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 import { Music } from "./muzyka.js?v=1";
-import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=5";
-import { MAPS2 } from "./trasy2.js?v=2";
-import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag } from "./fizyka.js?v=2";
+import { SEG, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
+import { MAPS2 } from "./trasy2.js?v=3";
+import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft } from "./fizyka.js?v=3";
+import * as EL from "./elementy.js?v=1";
 import * as GR from "./grafika.js?v=1";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
 const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 від легких до складних, 11–20 печери й петлі
@@ -20,7 +21,9 @@ const DEF = { name: "Кібер-Сова", frame: "tryuk", cFrame: "#06d6a0", cR
 let P = load();
 /* 23.12: перші 10 трас мають нову форму. Старий час і привид до неї не підходять, тому рекорд починається заново;
    медалі, нагороди, виклики, зірки «Ловця багів» і відкриті траси лишаються. */
-if (P.tv !== 2) { MAPS.forEach((d) => { const m = P.maps[d.id]; if (m) { if (m.best != null) m.done = 1; delete m.best } try { localStorage.removeItem("fririder-g-" + d.id) } catch (e) { } }); P.tv = 2; save() }
+if (!(P.tv >= 2)) { MAPS.forEach((d) => { const m = P.maps[d.id]; if (m) { if (m.best != null) m.done = 1; delete m.best } try { localStorage.removeItem("fririder-g-" + d.id) } catch (e) { } }); P.tv = 2; save() }
+/* 25.12: те саме з трасами 11–20: нова форма, механізми й цілі */
+if (P.tv === 2) { MAPS2.forEach((d) => { const m = P.maps[d.id]; if (m) { if (m.best != null) m.done = 1; delete m.best } try { localStorage.removeItem("fririder-g-" + d.id) } catch (e) { } }); P.tv = 3; save() }
 const passed = (id) => { const m = P.maps[id] || {}; return m.best != null || !!m.done };
 function load() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) } } catch (e) { return { ...DEF } } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)) } catch (e) { toast("Не вдалося зберегти: пам'ять браузера заповнена") } }
@@ -100,7 +103,7 @@ function makeBeetle(c) { // жучок-баг, якого ловлять у ві
 let fx = {}; // рухомі деталі траси: стрілки, зони, кристали
 function loadTrack(def, bugs) {
   world.traverse((m) => { if (m.isMesh && m.geometry && !m.userData.keep) m.geometry.dispose() }); world.clear(); $("#labels").innerHTML = "";
-  const B = build(def), cave = !!B.cave; BOT = B.bottom; fx = { arrows: [], zones: [], spin: [] };
+  const B = build(def), cave = !!B.cave; BOT = B.bottom; fx = { arrows: [], zones: [], spin: [], mov: [], btn: [] };
   groundM.position.set(B.free ? (B.x0 + B.x1) / 2 : B.len / 2, BOT, 0); GR.scenery(decor, B, BOT, P.lite); decor.children.forEach((m) => m.userData.spin && fx.spin.push(m));
   game.fog.far = B.free ? 210 : 170; decor.visible = groundM.visible = snow.visible = !cave;
   sun.intensity = cave ? .75 : 2.1; sun.userData.hemi.intensity = cave ? .62 : 1; skyM.material.uniforms.dk.value = cave ? .7 : 0; beam.intensity = cave ? 90 : 0; cone.visible = cave;
@@ -109,15 +112,17 @@ function loadTrack(def, bugs) {
   const V2 = (a) => new THREE.Vector2(a[0], a[1]), D = DEPTH / 2;
   const face = (k, c) => { const m = mat(k === "snow" ? "#dfe6ff" : c, { map: P.lite ? null : GR.surface(k), roughness: k === "ice" ? .16 : .82, metalness: k === "ice" ? .12 : .02, flatShading: false }); if (k === "snow") { m.emissive = new THREE.Color("#8fa2e8"); m.emissiveIntensity = .22 } if (k === "ice") { m.emissive = new THREE.Color(c); m.emissiveIntensity = .1 } return m };
   B.pieces.forEach((p, i) => {
+    const W = p.mv || p.dr ? new THREE.Group() : world; if (W !== world) { world.add(W); fx.mov.push({ g: W, p }); if (p.mv) world.add(EL.rail(p, DEPTH / 2)) }
     const sh = new THREE.Shape(p.pts.map(V2)); (p.holes || []).forEach((h) => sh.holes.push(new THREE.Path(h.map(V2))));
     const dep = p.lay ? 1.6 : B.free && i ? DEPTH - .08 : DEPTH, z0 = p.lay ? (p.lay === 1 ? .82 : -.82) - dep / 2 : -dep / 2, k = B.free ? p.k : p.wall ? "rock" : p.block ? "ice" : "ice";
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: false }), B.free ? face(k, p.c) : mat(p.c, { map: P.lite ? null : GR.surface(k), roughness: .3 }));
-    m.position.z = z0; m.castShadow = !cave; m.receiveShadow = true; world.add(m);
+    m.position.z = z0; m.castShadow = !cave; m.receiveShadow = true; if (p.dr) { m.material.emissive = new THREE.Color(p.c); m.material.emissiveIntensity = .55 } W.add(m); if (p.dr) return;
+    if (p.m) { GR.runs(p.pts, 0, (ny) => ny > .5).forEach((l) => l.length > 1 && W.add(EL.ribbon(p.m, l, z0, z0 + dep))); return }
     if (!B.free) { if (p.top) { const c = new THREE.Mesh(GR.snowCap(dense(p.top), -D, D), snowMat()); c.receiveShadow = true; world.add(c) } return }
     [[p.pts, 0], ...(p.holes || []).map((h) => [h, 1])].forEach(([ring, hole]) => {
-      if (k !== "wood" || p.lay == null) GR.runs(ring, hole, (ny) => ny > .5).forEach((l) => { if (l.length > 1) { const c = new THREE.Mesh(GR.snowCap(l, z0, z0 + dep), snowMat()); c.receiveShadow = true; world.add(c) } });
-      else GR.runs(ring, hole, (ny) => ny > .5).forEach((l) => { if (l.length > 1) { const c = new THREE.Mesh(GR.snowCap(l, z0, z0 + dep, .1), snowMat()); c.receiveShadow = true; world.add(c) } });
-      if (k !== "wood") GR.runs(ring, hole, (ny) => ny < -.75).forEach((l, q) => icicles(l, B, i * 7 + q + 3, dep));
+      if (k !== "wood" || p.lay == null) GR.runs(ring, hole, (ny) => ny > .5).forEach((l) => { if (l.length > 1) { const c = new THREE.Mesh(GR.snowCap(l, z0, z0 + dep), snowMat()); c.receiveShadow = true; W.add(c) } });
+      else GR.runs(ring, hole, (ny) => ny > .5).forEach((l) => { if (l.length > 1) { const c = new THREE.Mesh(GR.snowCap(l, z0, z0 + dep, .1), snowMat()); c.receiveShadow = true; W.add(c) } });
+      if (k !== "wood") GR.runs(ring, hole, (ny) => ny < -.75).forEach((l, q) => icicles(l, B, i * 7 + q + 3, dep, W));
     });
     if (cave && p.holes && p.holes.length) backWall(p, i);
   });
@@ -125,7 +130,8 @@ function loadTrack(def, bugs) {
     for (let q = 0; q < 24; q++) { const a = -Math.PI / 2 + q / 24 * Math.PI * 2, b = GR.glow(SCOL[q % 5], .9, .9); b.position.set(l.x + Math.cos(a) * (l.R + .2), l.y + Math.sin(a) * (l.R + .2), .85 - 1.7 * q / 24 + .8); world.add(b) } });
   zones(B); arrows(B, bugs.has("arrow"));
   // колізії
-  const C = coll(B, sink);
+  const C = coll(B, sink); EL.surfaces(C.segs, DEPTH / 2).forEach((m) => world.add(m));
+  (B.btn || []).forEach((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); fx.btn.push(g) });
   // фігури
   const beetles = RUN && !isB();
   const shapeMeshes = B.shapes.map((s, i) => {
@@ -134,6 +140,8 @@ function loadTrack(def, bugs) {
     else g.add(new THREE.Mesh(GEOS[i % 5](), mat(c, { emissive: c, emissiveIntensity: .8 })));
     const halo = new THREE.Mesh(new THREE.RingGeometry(.85, .95, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, side: 2 })); g.add(halo);
     { const gl = GR.glow(beetles ? BCOL[i % BCOL.length] : c, 3.4, .55); gl.position.z = -.3; g.add(gl) }
+    if (B.goal && B.goal.t === "order") { g.userData.num = EL.number(i + 1); g.add(g.userData.num) }
+    if (s.run) { g.scale.setScalar(1.25); const gl = GR.glow(0xff3b6b, 6, .55); gl.position.z = -.4; g.add(gl) }
     g.position.set(s.x, s.y, 0); world.add(g); return g;
   });
   // фініш з гірляндою
@@ -156,12 +164,12 @@ function loadTrack(def, bugs) {
 const snowMat = () => mat(0xffffff, { roughness: .92, flatShading: false, map: P.lite ? null : GR.surface("snow"), side: THREE.DoubleSide });
 function dense(t) { const o = []; for (let i = 1; i < t.length; i++) { const a = t[i - 1], b = t[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .9)); for (let k = i === 1 ? 0 : 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) } return o }
 let iceG = null;
-function icicles(line, B, seed, dep) { // бурульки лише позаду мотоцикла, щоб не здавалися перешкодою
+function icicles(line, B, seed, dep, W = world) { // бурульки лише позаду мотоцикла, щоб не здавалися перешкодою
   const rnd = GR.rng(seed), at = []; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = rnd() * 1.6; t < L; t += .5 + rnd() * (P.lite ? 4 : 1.8)) at.push([a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L]) }
   const ok = at.filter(([x, y]) => !(B.grav && B.grav.some((z) => x > z[0] && x < z[2] && y > z[1] - 1 && y < z[3] + 2))); if (!ok.length) return;
   iceG = iceG || new THREE.ConeGeometry(.13, 1, 6).rotateX(Math.PI).translate(0, -.5, 0);
   const im = new THREE.InstancedMesh(iceG, mat("#cdefff", { roughness: .08, metalness: .1, emissive: 0x69c8ff, emissiveIntensity: .25, flatShading: false }), ok.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); im.userData.keep = 1;
-  ok.forEach(([x, y], i) => { const h = .25 + rnd() * rnd() * 1.1, w = .6 + rnd() * .8; M4.compose(new THREE.Vector3(x, y + .03, -dep / 2 + .15 + rnd() * .5), q, new THREE.Vector3(w, h, w)); im.setMatrixAt(i, M4) }); im.frustumCulled = false; world.add(im);
+  ok.forEach(([x, y], i) => { const h = .25 + rnd() * rnd() * 1.1, w = .6 + rnd() * .8; M4.compose(new THREE.Vector3(x, y + .03, -dep / 2 + .15 + rnd() * .5), q, new THREE.Vector3(w, h, w)); im.setMatrixAt(i, M4) }); im.frustumCulled = false; W.add(im);
 }
 function backWall(p, seed) { // задня стіна печери, кристали й ліхтарики
   p.holes.forEach((h) => {
@@ -176,11 +184,9 @@ function crystal(x, y, a, c, rnd) {
   const g = new THREE.Group(), m = mat(c, { emissive: c, emissiveIntensity: .75, roughness: .1, metalness: .1 }); for (let i = 0; i < 4; i++) { const h = .7 + rnd() * 1.3, q = new THREE.Mesh(new THREE.CylinderGeometry(.02, .15 + rnd() * .1, h, 6), m); q.rotation.z = (i - 1.5) * .42 + (rnd() - .5) * .2; q.position.set(-Math.sin(q.rotation.z) * h * .45, Math.cos(q.rotation.z) * h * .45, (rnd() - .5) * .3); g.add(q) }
   g.position.set(x, y, -DEPTH / 2 + .35); g.rotation.z = a - Math.PI / 2; const gl = GR.glow(c, 4.6, .34); gl.position.y = .7; g.add(gl); world.add(g);
 }
-function zones(B) { // зона перевернутої гравітації: рожеве світло й стрілки вгору
-  (B.grav || []).forEach((z) => { const w = z[2] - z[0], h = z[3] - z[1], c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.strokeStyle = "#ffb3ea"; x.lineWidth = 9; x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(38, 78); x.lineTo(64, 50); x.lineTo(90, 78); x.stroke();
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 5, h / 5); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .55, depthWrite: false })); m.position.set(z[0] + w / 2, z[1] + h / 2, -DEPTH / 2 + .06); m.renderOrder = 1; world.add(m);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xc23bd6, transparent: true, opacity: .26, depthWrite: false })); f.position.copy(m.position); f.position.z -= .02; world.add(f); fx.zones.push({ t, z }) });
+function zones(B) { // зона перевернутої гравітації (рожева) і вітер (блакитний)
+  const add = (o) => { world.add(o.m, o.f); fx.zones.push(o) };
+  (B.grav || []).forEach((z) => add(EL.flow(z, DEPTH / 2, "#ffb3ea", 0xc23bd6, .55))); (B.wind || []).forEach((z) => add(EL.flow(z, DEPTH / 2, "#c9f6ff", 0x39c6ff, .6)));
 }
 let arG = null;
 function arrows(B, wrong) {
@@ -213,7 +219,7 @@ let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
 function reset() {
   S = newState(T.B, P.frame);
-  T.shapeMeshes.forEach((m) => m.visible = true);
+  T.shapeMeshes.forEach((m) => m.visible = true); if (fx.btn.length) { const B = T.B; fx.btn.forEach((g) => { world.remove(g) }); fx.btn = B.btn.map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); return g }) }
   hud(); $("#msg").hidden = true; $("#tip").hidden = false; camSnap = true; puff.clear();
   if (ghost) ghost.visible = false;
 }
@@ -221,12 +227,14 @@ const bug = (id) => RUN && RUN.bugs.has(id);
 const isB = () => !!RUN && (RUN.mode === "bug" || RUN.mode === "fixed"); // тестування: фігури замість жуків, без очок за трюки
 const EV = {
   crash: (t, p) => crash(t, p), fin: () => win(),
-  early: () => flash(isB() ? "Спершу збери всі фігури!" : "Фініш закрито: спершу злови всіх багів 🐞"),
+  early: () => flash(isB() && !T.B.goal ? "Спершу збери всі фігури!" : EL.goalOf(T.B).early(T.B.goal, T.B, S)),
+  btn: (i) => { EL.pressButton(fx.btn[i]); flash("🔘 Вимикач натиснуто: двері відчинено!"); Music.sfx("win") },
+  spring: () => { Music.sfx("catch"); const [a, b] = S.pts; for (let k = 0; k < 10; k++) puff.emit((a.x + b.x) / 2 + (Math.random() - .5) * 2, Math.min(a.y, b.y) - .4, S.z || 0, (Math.random() - .5) * 8, Math.random() * 3, Math.random() * 2 - 1, .4, .3, "#ffe14d", 6) },
   shape: (i) => {
     const first = S.got.filter(Boolean).length === 1; if (!(bug("keep") && first)) T.shapeMeshes[i].visible = false;
-    const left = S.got.filter((g) => !g).length, s = T.B.shapes[i]; Music.sfx("catch");
+    const need = T.B.goal && T.B.goal.t === "some" ? T.B.goal.n : S.got.length, left = Math.max(0, need - S.got.filter(Boolean).length), q = shapeAt(T.B, i, S), s = { x: q[0], y: q[1] }; Music.sfx("catch");
     for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; puff.emit(s.x, s.y, .2, Math.cos(a) * 5, Math.sin(a) * 5, 1, .55, .34, SCOL[k % 5], 4) }
-    flash(isB() ? "+ фігура" : left ? `🐞 +1 · ще ${left}` : "🐞 Усі баги спіймано! До фінішу 🏁"); hud();
+    const g = T.B.goal, more = g && g.t === "trick" && S.tp < g.n; flash(isB() ? "+ фігура" : left ? `🐞 +1${g && g.t === "time" ? ` · ⏳ +${g.add} с` : ""} · ще ${left}` : more ? `🐞 Багів спіймано! Ще ${g.n - S.tp} очок за трюки 🌀` : g && g.t === "some" ? "🐞 Досить! Фініш відкрито 🏁" : "🐞 Усі баги спіймано! До фінішу 🏁"); hud();
   },
   trick: (k, n, pts, combo) => {
     if (isB()) { if (k === "flip") { flash(`🌀 Сальто ×${bug("flips") ? n * 2 : n}`); Music.sfx("catch") } return }
@@ -245,13 +253,15 @@ function toFlag() { // після падіння — до останнього �
 const fmt = (t) => { if (t == null) return "—"; const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0") };
 function hud() {
   if (!S) return;
-  $("#hT").textContent = fmt(S.shown);
+  const g = T.B.goal, tl = g && g.t === "time" ? Math.max(0, timeLeft(T.B, S)) : null; $("#hTL").textContent = tl == null ? "Час" : "Лишилось"; $("#hT").textContent = fmt(tl == null ? S.shown : tl); $("#hT").classList.toggle("low", tl != null && tl < 6);
   let n = S.got.filter(Boolean).length; if (bug("count") && n > 0) n--;
-  $("#hS").innerHTML = isB() ? T.B.shapes.map((s, i) => `<span style="color:${SCOL[i % 5]};opacity:${S.got[i] ? 1 : .3}">${SICON[i % 5]}</span>`).join("") + ` ${n}/${T.B.shapes.length}` : `🐞 ${n}/${T.B.shapes.length}`;
+  $("#hS").innerHTML = isB() ? T.B.shapes.map((s, i) => `<span style="color:${SCOL[i % 5]};opacity:${S.got[i] ? 1 : .3}">${SICON[i % 5]}</span>`).join("") + ` ${n}/${T.B.shapes.length}` : `🐞 ${n}/${g && g.t === "some" ? g.n : T.B.shapes.length}` + (g && g.t === "trick" ? ` <span class="tp${S.tp >= g.n ? " ok" : ""}">🌀 ${S.tp}/${g.n}</span>` : "");
   const best = RUN.mode === "free" && RUN.mapIdx != null ? (P.maps[RUN.def.id] || {}).best : !isB() ? myBest() : null;
   $("#hB").textContent = fmt(best);
   $("#pinN").textContent = RUN.done ? Object.keys(RUN.done).filter((k) => RUN.items[k].real && RUN.done[k]).length : 0;
 }
+/* на старті пояснюємо одну річ: елемент, якого учень ще не бачив, або найголовніший */
+function news(B) { const a = EL.inTrack(B).filter((k) => k !== "cave"); if (!a.length) return ""; P.el = P.el || {}; const k = a.find((x) => !P.el[x]) || a[0]; P.el[k] = 1; save(); const x = EL.ELEM[k]; return `<br><b class="cn">${x.e} ${x.n[0].toUpperCase() + x.n.slice(1)}.</b> ${x.d}` }
 function myBest() { const h = hashTrack(RUN.def); return (P.verified[h] || {}).best }
 let flashT = 0;
 function flash(t) { const e = $("#flash"); e.textContent = t; e.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => e.hidden = true, 1300) }
@@ -343,6 +353,7 @@ function thumb(m) { // силует траси на картці
   const f = ([x, y]) => (Math.max(x0 - 2, Math.min(x1 + 2, x)) - x0).toFixed(1) + " " + ((y1 - Math.max(y0 - 2, Math.min(y1 + 2, y))) * k).toFixed(1), ring = (q) => "M" + q.map(f).join("L") + "Z";
   return TH[m.id] = `<svg class="th" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${(B.grav || []).map((z) => `<rect x="${z[0] - x0}" y="${(y1 - z[3]) * k}" width="${z[2] - z[0]}" height="${(z[3] - z[1]) * k}" fill="#c23bd6" opacity=".45"/>`).join("")}${B.pieces.map((p) => `<path d="${ring(p.pts)}${(p.holes || []).map(ring).join("")}" fill-rule="evenodd" fill="${p.c}"/>`).join("")}${(B.loops || []).map((l) => `<ellipse cx="${l.x - x0}" cy="${(y1 - l.y) * k}" rx="${l.R}" ry="${l.R * k}" fill="none" stroke="#ffd98a" stroke-width="${r.toFixed(1)}"/>`).join("")}${B.shapes.map((s) => `<circle cx="${s.x - x0}" cy="${((y1 - s.y) * k).toFixed(1)}" r="${r.toFixed(1)}" fill="#ff5d7a"/>`).join("")}</svg>`;
 }
+const tags = (m) => { const B = build(m), g = B.goal ? EL.GOALS[B.goal.t] : null, a = EL.inTrack(B).filter((k) => k !== "cave"); return (a.length ? " · " + a.slice(0, 3).map((k) => `<span title="${EL.ELEM[k].n}">${EL.ELEM[k].e}</span>`).join("") : "") + (g ? `<br><span class="gl2">${g.e} ${g.n}</span>` : "") };
 function drawMaps() {
   $("#mapsH").textContent = mapsMode === "bug" ? "🐞 Ловець багів: обери трасу" : "🚲 Вільна їзда: обери трасу";
   $("#gradeRow").hidden = mapsMode !== "bug"; $("#mapTabs").hidden = false;
@@ -354,8 +365,8 @@ function drawMaps() {
     $("#mapGrid").innerHTML = (tab === "new" ? MAPS2 : MAPS).map((m, j) => {
       const i = tab === "new" ? N1 + j : j, th = m.free ? thumb(m) : "", con = mapsMode !== "bug" && passed(m.id) ? ` · 🎯 ${P.maps[m.id].con || 0}/3` : "";
       const s = P.maps[m.id] || {}, bs = (s.bug || {})[P.grade];
-      if (mapsMode !== "bug" && !mapOpen(i)) return `<button type="button" class="mc lock" data-lock="${i}">${th}<span class="mn">🔒</span><b>${esc(m.n)}</b><small>${m.k} клас</small><span class="ms">злови всіх багів на трасі ${i}</span></button>`;
-      return `<button type="button" class="mc" data-i="${i}">${th}<span class="mn">${i + 1}</span><b>${esc(m.n)}</b><small>${m.k} клас</small>
+      if (mapsMode !== "bug" && !mapOpen(i)) return `<button type="button" class="mc lock" data-lock="${i}">${th}<span class="mn">🔒</span><b>${esc(m.n)}</b><small>${m.k} клас${tags(m)}</small><span class="ms">пройди трасу ${i} до фінішу</span></button>`;
+      return `<button type="button" class="mc" data-i="${i}">${th}<span class="mn">${i + 1}</span><b>${esc(m.n)}</b><small>${m.k} клас${tags(m)}</small>
         <span class="ms">${mapsMode === "bug" ? (bs != null ? "🐞 " + "⭐".repeat(bs) + "☆".repeat(3 - bs) : "🐞 ще не тестовано") : (s.best != null ? `${MED[s.medal || 1].split(" ")[0]} ${fmt(s.best)}${con}` : passed(m.id) ? `${s.medal ? MED[s.medal].split(" ")[0] : "✅"} траса оновлена${con}` : "ще не пройдено")}</span></button>`;
     }).join("");
   } else {
@@ -371,7 +382,7 @@ $("#mapTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) r
 $("#mapGrid").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.i != null) { const i = +b.dataset.i; mapsMode === "bug" ? startBug(i) : startRun({ mode: "free", def: ALL[i], mapIdx: i }) }
-  else if (b.dataset.lock != null) toast(`🔒 Спершу пройди трасу ${b.dataset.lock} і злови там усіх багів`)
+  else if (b.dataset.lock != null) toast(`🔒 Спершу доїдь до фінішу траси ${b.dataset.lock}`)
   else if (b.dataset.my != null) { const t = P.my[+b.dataset.my]; openMyMenu(+b.dataset.my, t) }
   else if (b.dataset.new) { draft = { n: "Моя траса", seg: [{ t: "wave", L: 20, A: 1, k: 2, s: 1 }, { t: "ramp", L: 8, a: 25 }, { t: "gap", L: 4, s: 1 }, { t: "land", L: 10, h: 3 }] }; draftIdx = -1; sel = 0; saveDraft(); go("build") }
   else if (b.dataset.code) askCode();
@@ -398,13 +409,13 @@ function startRun(o) {
   $("#bugBar").hidden = RUN.mode !== "bug";
   $("#hSL").textContent = isB() ? "Фігури" : "Баги";
   const con = RUN.mode === "free" && RUN.mapIdx != null ? contracts(RUN.def, RUN.mapIdx)[(P.maps[RUN.def.id] || {}).con || 0] : null;
-  $("#tipD").innerHTML = (isB() ? "Збери всі фігури, потім до фінішу 🏁" : "Злови всіх багів 🐞, тоді відкриється фініш 🏁") + (T.B.free ? " Їдь за стрілками." : "") + "<br>Не торкайся траси головою." + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
+  $("#tipD").innerHTML = (isB() && !T.B.goal ? "Збери всі фігури, потім до фінішу 🏁" : isB() ? EL.goalOf(T.B).tip(T.B.goal, T.B).replace("🐞", "").replace(/багів/g, "фігур") : EL.goalOf(T.B).tip(T.B.goal, T.B)) + (T.B.free ? " Їдь за стрілками." : "") + (news(T.B) || "<br>Не торкайся траси головою.") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "fixed" ? `✅ Виправлена версія · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
   go("game"); reset();
 }
 function startBug(i) {
   const G = GRADES[P.grade], def = ALL[i], gi = Object.keys(GRADES).indexOf(P.grade), lb = build(def).labels.some((l) => l.num != null);
-  const pool = BUGS.filter((b) => (b.g || 0) <= gi && (b.need === "label" ? lb : b.need === "first" ? i < N1 : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
+  const pool = BUGS.filter((b) => (b.g || 0) <= gi && !(def.free && def.free.goal && ((b.id === "gate" && def.free.goal.t === "some") || (b.id === "timer" && def.free.goal.t === "time"))) && (b.need === "label" ? lb : b.need === "first" ? i < N1 : b.need === "open" ? !(def.free && def.free.cave) : b.need === "free" ? !!def.free : true)).sort(() => Math.random() - .5);
   const sp = pool.findIndex((b) => b.hunt); if (sp > 0) pool.unshift(...pool.splice(sp, 1)); // один баг на заїзд треба шукати дослідом: трюком чи розворотом
   const on = pool.slice(0, G.bugs), off = pool.slice(G.bugs, G.bugs + G.extra), dec = DECOYS.slice().sort(() => Math.random() - .5).slice(0, G.decoys);
   const items = [...on.map((b) => ({ ...b, real: true })), ...off.map((b) => ({ ...b, real: false })), ...dec.map((b) => ({ ...b, decoy: true }))].sort(() => Math.random() - .5);
@@ -765,11 +776,11 @@ function frame(now) {
   gameRider.userData.update({ dt, lean: ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * (turned ? -1 : 1), push, air: S.air && S.run, gas: keys.gas, brake: keys.brake, v: sp });
   if (S.run && !S.over && !S.paused) wheelsFx(dt, r, f, vx, vy, sp, push); puff.step(dt, R.domElement.height / (2 * Math.tan(gcam.fov * Math.PI / 360)));
   if (cone.visible) { const d = S.dir, a = ang + (d < 0 ? Math.PI : 0), hx = cx + Math.cos(a) * 1.02 - Math.sin(ang) * 1.1, hy = cy + Math.sin(a) * 1.02 + Math.cos(ang) * 1.1; cone.position.set(hx, hy, S.z); cone.rotation.z = a - .08 * d; beam.position.set(hx, hy, S.z + .6); beam.target.position.set(hx + Math.cos(a) * 9, hy + Math.sin(a) * 9 - .8, -.6) }
-  skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => z.t.offset.y -= dt * .5); arrowStep(cx, cy + 1); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));
+  skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => { z.t.offset.x += z.vx * z.sp * dt; z.t.offset.y += z.vy * z.sp * dt }); fx.mov.forEach((o) => { const [a, b] = moved(o.p, S); o.g.position.set(a, b, 0) }); arrowStep(cx, cy + 1); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));
   if (ghost && ghostData && S.run) { const i = Math.min(Math.floor(S.t * 30), ghostData.length / 3 - 1) * 3; ghost.position.set(ghostData[i], ghostData[i + 1], -.9); ghost.rotation.z = ghostData[i + 2]; ghost.userData.update({ dt, v: 10 }) }
   S.hist.unshift([r.x, r.y]); S.hist.length = Math.min(S.hist.length, 40);
   trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], S.z - .05); m.visible = S.run && P.trail !== "iskry"; if (P.trail === "veselka" && !bug("trail")) m.material.color.setHSL((now / 1400 + i * .09) % 1, .9, .6) });
-  T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } m.position.y = T.B.shapes[i].y + Math.sin(now / 400 + i) * .15 });
+  T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } const q = shapeAt(T.B, i, S), run = T.B.shapes[i].run; if (m.userData.bug && run) c.rotation.y = q[0] < m.position.x - .001 ? Math.PI : 0; m.position.x = q[0]; m.position.y = q[1] + Math.sin(now / 400 + i) * .15; if (m.userData.num) { const nx = S.got.indexOf(false); m.userData.num.material.opacity = i === nx ? 1 : .45; m.userData.num.scale.setScalar(i === nx ? 1.5 + Math.sin(now / 180) * .2 : 1.1) } });
   moveSnow(dt, cx, cy, bug("snow"));
   const portrait = gcam.aspect < 1, dz = (portrait ? 30 : 21) + (T.B.free ? 1.5 : 0);
   v3.set(cx + S.cam, cy + (portrait ? 6 : 4.5), dz);

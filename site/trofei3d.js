@@ -157,9 +157,13 @@ robotmuz(g,k){const{M,B,C,S,O,U,E,sh,Grp,tk}=k,q=Grp(g,0,-.02,0),vl=M(0x8f6bf0,{
 };
 export const KEYS=Object.keys(MK);
 export function build(T,key,lite){if(!MK[key])return null;const g=new T.Group(),k=kit(T,lite);MK[key](g,k);g.userData.tick=t=>k.tk.forEach(f=>f(t));return g}
-/* річ на героєві гри. head: одягається (розмір ~2, центр у нулі); решта — маленький супутник поруч */
-const HEAD={fririder:1,dvobii:1,kodstudiia:1};
-export function wear(T,key){const g=build(T,key,true);return g?{g,head:!!HEAD[key]}:null}
+/* річ на героєві гри: {g — група розміром 1 (центр у нулі, лице до +z), head — чи одягається на голову, tick(t)}. Решта — маленький супутник поруч.
+   Нерухомі частини злито за матеріалами: річ додає грі 5–15 малювань, а не пів сотні */
+const HEAD={fririder:1,dvobii:1,kodstudiia:1},YAW={rybalka:PI/2,kosmos:-PI/2,korabel:-PI/2};
+function pack(T,r){const L=[],st=o=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray()];r.traverse(o=>{if(o!==r)L.push(o)});let a=null;const dy=new Set();[0,.4,1.7,3.3].forEach(t=>{r.userData.tick(t);const b=L.map(st);a&&b.forEach((q,i)=>q.some((v,j)=>Math.abs(v-a[i][j])>1e-5)&&dy.add(L[i]));a=b});r.updateMatrixWorld(true);const inv=r.matrixWorld.clone().invert(),B=new Map();
+ (function go(q){[...q.children].forEach(m=>{if(dy.has(m))return;go(m);if(m.isMesh&&!m.isInstancedMesh&&!m.children.length){const k=m.material.uuid;(B.get(k)||B.set(k,[]).get(k)).push(m)}})})(r);
+ B.forEach(A=>{if(A.length<2)return;const G=A.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();return g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld))}),o=new T.BufferGeometry();Object.keys(G[0].attributes).filter(n=>G.every(g=>g.attributes[n])).forEach(n=>{const s=G[0].attributes[n].itemSize,F=new Float32Array(G.reduce((q,g)=>q+g.attributes[n].count*s,0));let i=0;G.forEach(g=>{F.set(g.attributes[n].array,i);i+=g.attributes[n].array.length});o.setAttribute(n,new T.BufferAttribute(F,s))});r.add(new T.Mesh(o,A[0].material));A.forEach(m=>m.parent.remove(m))})}
+export function wear(T,key){const r=build(T,key,true);if(!r)return null;pack(T,r);const b=new T.Box3().setFromObject(r),v=b.getSize(new T.Vector3()),g=new T.Group();r.position.sub(b.getCenter(new T.Vector3()));const q=new T.Group();q.add(r);q.scale.setScalar(1/Math.max(v.x,v.y,v.z));q.rotation.y=YAW[key]||0;g.add(q);return{g,head:!!HEAD[key],key,tick:r.userData.tick}}
 /* ---------- картка: сцена з подіумом, промінням і сяйвом кольору сили ---------- */
 let TH=null,ENV=null;
 export async function view(box,key,o={}){

@@ -8,7 +8,7 @@ import { SEG, GROUPS, COVER, TGOALS, DRAW0, MAPS, BUGS, DECOYS, SEV, GRADES, bui
 import { MAPS2 } from "./trasy2.js?v=3";
 import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft, goalOk } from "./fizyka.js?v=3";
 import * as EL from "./elementy.js?v=1";
-import * as GR from "./grafika.js?v=1";
+import * as GR from "./grafika.js?v=2";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
 const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 від легких до складних, 11–20 печери й петлі
 
@@ -81,7 +81,17 @@ const spot = new THREE.SpotLight(0xff7eb6, 60, 30, .5, .6); spot.position.set(5,
 const shopSnow = snow.clone(); shop.add(shopSnow);
 const scam = new THREE.PerspectiveCamera(35, 1, .1, 200);
 let shopRider = null;
-function rebuildShop() { if (shopRider) shop.remove(shopRider); shopRider = makeRider(P); shopRider.position.y = .62; shop.add(shopRider) }
+/* 🏆 легендарна річ зі слота «Трофей»: шолом, корона й навушники на голові, решта летить за вершником (моделі — site/trofei3d.js) */
+let TR3 = null, legT = 0;
+function legend(r) { const k = window.SYLA && SYLA.key && SYLA.key(); if (!k) return r;
+  (TR3 = TR3 || import("../site/trofei3d.js")).then((m) => { const w = r.parent && m.wear(THREE, k), hd = r.userData.head; if (!w) return; w.g.rotation.y = Math.PI / 2;
+    if (w.head) { if (k === "fririder") { hd.children.forEach((q) => { if (q !== hd.children[0]) q.visible = false }); w.g.scale.setScalar(.86); w.g.position.set(.02, .02, 0) } else if (k === "dvobii") { w.g.scale.setScalar(.6); w.g.position.set(-.02, .42, 0) } else { w.g.scale.setScalar(.92); w.g.position.set(0, .06, 0) } hd.add(w.g) }
+    else { w.g.scale.setScalar(.95); w.g.position.set(-1.55, 2.05, 0); r.children[0].add(w.g) }
+    w.g.traverse((q) => { if (q.isMesh) q.castShadow = true }); r.userData.leg = w }).catch(() => { }); return r }
+/* корона й навушники сідають на простий шолом, бо шапка чи вуха під ними не вмістяться */
+const dress = () => { const k = window.SYLA && SYLA.key && SYLA.key(); return k === "dvobii" || k === "kodstudiia" ? { ...P, helmet: "gladkyi" } : P };
+const legTick = (r, dt) => { const w = r && r.userData.leg; if (!w) return; legT += dt; w.tick(legT); if (!w.head) w.g.position.y = 2.05 + Math.sin(legT * 2.4) * .09 };
+function rebuildShop() { if (shopRider) shop.remove(shopRider); const own = mode === "ed"; shopRider = makeRider(own ? P : dress()); shopRider.position.y = .62; shop.add(shopRider); if (!own) legend(shopRider) } /* у «Мій роверист» видно вибраний шолом */
 
 /* ================= траса ================= */
 let T = null; // поточна траса: {def, B (побудова), segs, cells, shapeMeshes, labelEls, ...}
@@ -423,7 +433,7 @@ function startRun(o) {
   RUN = { pins: [], bugs: new Set(), ...o }; RUN.sy = RUN.mode === "free" && window.SYLA ? SYLA.kind("fririder") : "";
   loadTrack(RUN.def, RUN.bugs);
   if (gameRider) game.remove(gameRider);
-  gameRider = makeRider(P, { noHelmet: bug("helmet") }); game.add(gameRider);
+  gameRider = makeRider(RUN.mode !== "bug" ? dress() : P, { noHelmet: bug("helmet") }); game.add(gameRider); if (RUN.mode !== "bug") legend(gameRider);
   let tc = P.cTrail; if (bug("trail")) tc = COLS.find((c) => c !== P.cTrail && c !== "#ffffff");
   trail.forEach((t) => t.material.color.set(tc));
   if (ghost) { game.remove(ghost); ghost = null } ghostData = null;
@@ -845,7 +855,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mode === "build") return;
   if (mode !== "game") {
-    spin += dt * .5; if (shopRider) { shopRider.rotation.y = Math.sin(spin) * .7 - .2; shopRider.userData.wheels.forEach((w) => w.rotation.z -= dt * 6); shopRider.userData.update({ dt, v: 9, lean: Math.sin(spin * 1.7) * .3 }) }
+    spin += dt * .5; if (shopRider) { shopRider.rotation.y = Math.sin(spin) * .7 - .2; shopRider.userData.wheels.forEach((w) => w.rotation.z -= dt * 6); shopRider.userData.update({ dt, v: 9, lean: Math.sin(spin * 1.7) * .3 }); legTick(shopRider, dt) }
     back.rotation.y += dt * .05; moveSnow(dt, 0, 2, false); shopSnow.geometry = snowGeo;
     const portrait = scam.aspect < 1, ed = mode === "ed";
     scam.position.set(1.4, portrait ? 3 : 3.4, portrait ? (mode === "home" ? 23 : 19) : mode === "home" ? 15 : 11); scam.lookAt(0, portrait ? (ed ? -2.4 : mode === "home" ? -2.2 : -1) : (mode === "home" ? -.2 : 1.4), 0);
@@ -863,7 +873,7 @@ function frame(now) {
   gameRider.position.set(cx, cy, S.z); gameRider.rotation.set(0, S.ry, ang, "ZYX"); const vx = (r.x - r.px + f.x - f.px) / 2 / DT, vy = (r.y - r.py + f.y - f.py) / 2 / DT, sp = Math.hypot(vx, vy);
   wk[0].rotation.z = turned ? -f.a : r.a; wk[1].rotation.z = turned ? -r.a : f.a;
   const push = S.wasA && !S.air ? Math.min(3.2, S.vN / 5) : 0; S.wasA = S.air; if (S.air) S.vN = Math.abs(vy); 
-  gameRider.userData.update({ dt, lean: ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * (turned ? -1 : 1), push, air: S.air && S.run, gas: keys.gas, brake: keys.brake, v: sp });
+  gameRider.userData.update({ dt, lean: ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * (turned ? -1 : 1), push, air: S.air && S.run, gas: keys.gas, brake: keys.brake, v: sp }); legTick(gameRider, dt);
   if (S.run && !S.over && !S.paused) wheelsFx(dt, r, f, vx, vy, sp, push); puff.step(dt, R.domElement.height / (2 * Math.tan(gcam.fov * Math.PI / 360)));
   if (cone.visible) { const d = S.dir, a = ang + (d < 0 ? Math.PI : 0), hx = cx + Math.cos(a) * 1.02 - Math.sin(ang) * 1.1, hy = cy + Math.sin(a) * 1.02 + Math.cos(ang) * 1.1; cone.position.set(hx, hy, S.z); cone.rotation.z = a - .08 * d; beam.position.set(hx, hy, S.z + .6); beam.target.position.set(hx + Math.cos(a) * 9, hy + Math.sin(a) * 9 - .8, -.6) }
   skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => { z.t.offset.x += z.vx * z.sp * dt; z.t.offset.y += z.vy * z.sp * dt }); fx.mov.forEach((o) => { const [a, b] = moved(o.p, S); o.g.position.set(a, b, 0) }); arrowStep(cx, cy + 1); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));

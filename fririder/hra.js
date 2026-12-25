@@ -302,7 +302,7 @@ function win() {
   let html = `Твій час: <b>${fmt(t)}</b>${S.falls ? ` (падінь: ${S.falls})` : ""}`, xpN = 0;
   if (RUN.mode === "free" && RUN.mapIdx != null) {
     const m = P.maps[RUN.def.id] || (P.maps[RUN.def.id] = {}), md = medalOf(RUN.def, t), rec = m.best == null || t < m.best;
-    if (rec) { m.best = +t.toFixed(2); m.sy = /^(zah|chas|pid)$/.test(RUN.sy) ? 1 : 0; saveGhost(RUN.def.id) }
+    if (rec) { m.best = +t.toFixed(2); m.sy = (sy("zah") ? S.saved : sy("chas") || sy("pid")) ? 1 : 0; saveGhost(RUN.def.id) }
     const before = golds(); m.medal = Math.max(m.medal || 0, md); save();
     html += rec ? ` · 👻 новий рекорд${m.sy ? " із силою трофея ⚡" : ""}!` : ` (рекорд ${fmt(m.best)})`;
     html += `<br>Медаль: <b>${MED[md]}</b>` + (md < 3 ? ` · золото до ${fmt(RUN.def.gold)}` : "");

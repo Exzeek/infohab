@@ -595,7 +595,9 @@ def main():
         p = f"{slug}/index.html"
         s = rd(p); o = s
         s = re.sub(r"<!--seocore-->.*?<!--/seocore-->", "", s, flags=re.S)
-        s = s.replace("</body>", block(slug, BLOCK[slug], bool(re.search(r"<h1[\s>]", s))) + "</body>", 1)
+        mark = "</main>" if slug.startswith("misto") else "</body>"  # у містах — одразу під містом, окремо від рядка скриптів
+        b = block(slug, BLOCK[slug], bool(re.search(r"<h1[\s>]", s)))
+        s = s.replace(mark, mark + b if mark == "</main>" else b + mark, 1)
         if s != o:
             wr(p, s); n += 1
     for k in range(2, 10):

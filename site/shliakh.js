@@ -92,7 +92,7 @@ function on(x){if(!x||!x.key)return;var k=norm(x.key);if(/^env:/.test(k)){if(env
 function lesson(box,s,quiz,cb){var m=/\/a\/([A-Za-z0-9]{20,})\//.exec(location.pathname),L=window.__LS&&window.__LS.L||window.L||{},k=+(L.grade||5);if(!m||k<5||k>9)return;
  bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(m[1])>=0})[0];if(!l||!box.isConnected)return;var c=who(k),o=led(c),ok=own(d,l,c);if(!ok)return;if(!o.k)o.k=k;var my=o.k===k;o.at=l.c;if(my)save(c,o);sync(d,c,o);
   var low=s.g!=null?s.g<=9:s.e>2,e=after(d,c,"l",l,Date.now()-(o.d["les:"+l.c]||0)<6*36e5,{o:o,text:low?"Деякі питання були важкі. Повтори 3 вправи, якщо хочеш закріпити.":"",more:[{t:"🔁 Повторити: 3 вправи",f:quiz}]});
-  e.id="uNext";box.replaceWith(e);if(cb)cb(e)}).catch(function(){})}
+  e.id="uNext";box.replaceWith(e);var mt=document.getElementById("mbT");if(mt&&!mt.querySelector("button"))mt.remove();if(cb)cb(e)}).catch(function(){})}
 function start(id,k){if(!(k>4&&k<10)||self!==top)return;bud().then(function(){return load(k)}).then(function(d){var l=d.L.filter(function(x){return x.i.indexOf(id)>=0})[0];if(!l)return;var c=who(k),o=led(c);if(o.k!==k||o.at===l.c||own(d,l,c))return;o.at=l.c;save(c,o)}).catch(function(){})}
 /* острів 2–4 класів: наступний крок для кнопки фіналу (site/ostrovy.js) */
 function island(k,n){return bud().then(function(){return load(k)}).then(function(d){var c=who(k),o=led(c),my=o.k===k;o.at=d.L[n-1].c;if(my)save(c,o);sync(d,c,o,!my);var s=next(d,c,o);return s&&{y:s.y,t:name(d,s),u:s.h}})}
@@ -107,10 +107,13 @@ function help(){var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L,box=document.getElementById(
 /* ---------- швидка гра розділу на одного: ?solo=1 ---------- */
 function solo(){var R=document.getElementById("result"),go=document.getElementById("go"),q=new URLSearchParams(location.search),m=/\/s(\d+-\d+)\.html/.exec(location.pathname);if(!R||!go||!m)return;var one=q.has("solo"),st=null;
  try{st=S}catch(e){}/* S — стан сторінки гри */
- if(one&&st){["nteams","names"].forEach(function(i){var e=document.getElementById(i);if(e){e.style.display="none";var p=e.previousElementSibling;if(p&&/^(H\d|LABEL|P|B)$/.test(p.tagName))p.style.display="none"}});var nm=st.names;
-  go.addEventListener("click",function(){st.n=1;st.names=["Я"]},true);R.addEventListener("click",function(e){if(e.target.id==="other"){st.n=2;st.names=nm}},true);
-  var stt=document.getElementById("status");if(stt)new MutationObserver(function(){var h=stt.innerHTML,t=h.replace(/Хід команди «Я»( — киньте кубик)?/,function(a,b){return b?"Кинь кубик":"Твій хід"}).replace(/ · хід команди «Я»/,"").replace(/Біжить команда «Я» · /,"").replace(/Грає «Я» · /,"");if(t!==h)stt.innerHTML=t}).observe(stt,{childList:true,characterData:true,subtree:true});
-  var h=document.querySelector("#setup .lead,#setup p");void h}
+ if(one&&st){["nteams","names"].forEach(function(i){var e=document.getElementById(i);if(e){e.style.display="none";var p=e.previousElementSibling;if(p&&/^(H\d|LABEL|P|B)$/.test(p.tagName))p.style.display="none"}});
+  go.addEventListener("click",function(){st.n=1;st.names=["Я"]},true);
+  /* гра з кроку «Далі» починається одразу, слова — до одного учня */
+  var L=document.querySelector("#setup .lead"),G=document.getElementById("stage"),fix=function(){[["#rq,#hq",/Натисніть «Старт», коли команда готова/,"Натисни «Старт»"],["#startRun,#hs",/^▶ Старт.*/,"▶ Старт"]].forEach(function(r){var e=G.querySelector(r[0]);if(e&&r[1].test(e.textContent))e.textContent=r[2]})};
+  if(L)L.textContent="Обери гру: питання ті самі, гра щоразу інша.";if(G)new MutationObserver(fix).observe(G,{childList:true});setTimeout(function(){go.click()},0);
+  var stt=document.getElementById("status");if(stt)new MutationObserver(function(){var h=stt.innerHTML,t=h.replace(/Хід команди «Я»( — киньте кубик)?/,function(a,b){return b?"Кинь кубик":"Твій хід"}).replace(/ · хід команди «Я»/,"").replace(/Біжить команда «Я» · /,"").replace("торкніться","торкнися").replace(/Грає «Я» · /,"");if(t!==h)stt.innerHTML=t}).observe(stt,{childList:true,characterData:true,subtree:true});
+ }
  new MutationObserver(function(){if(R.hidden||document.getElementById("shlC"))return;var w=R.querySelector(".win");if(!w)return;var md="";try{md=S.mode}catch(e){}if(one&&st&&st.n===1){var sc=R.querySelector(".podium b");w.textContent="🏆 Готово! Балів: "+(sc?sc.textContent:"");var pd=R.querySelector(".podium");if(pd)pd.remove();var a=R.querySelector("#again");if(a)a.className="ghost"}
   if(one||(g("env-shl")||{}).k)hit("arc:"+m[1]+":"+(md||q.get("g")))}).observe(R,{childList:true,attributes:true,attributeFilter:["hidden"]})}
 /* сторінка без здачі (Python-лабораторія, «Зламай шифр»…): крок зараховано після 4 хв справжньої роботи */

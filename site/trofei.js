@@ -85,6 +85,8 @@ var L=[
  {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса",d:"Найхитріша риба озера. Клює лише на швидкі й точні пальці."},
  {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу",d:"Найспокійніша капібара з мандаринкою на голові. Їй добре там, де датчики й умови працюють самі."},
  {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси",d:"Подряпин безліч, а цілий. Шолом того, хто проїхав усі траси й жодної не кинув."}];
+/* сила трофея живе в site/syla.js: довантажуємо поруч, де її ще немає */
+function needSyla(){return window.SYLA?Promise.resolve():new Promise(function(res,rej){var s=document.createElement("script");s.src=(window.SKR&&SKR.href?SKR.href("/site/syla.js"):"/site/syla.js")+"?v=1";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 var TROF={list:L,by:function(k){return L.filter(function(t){return t.k===k})[0]||null},
  svg:function(k){var t=TROF.by(k);return t?(t.ost?TROF.yearSvg(t.ost):ART[t.a]):""},
  url:function(k){return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(TROF.svg(k))}};
@@ -179,11 +181,14 @@ function css(){if(document.getElementById("trofCss"))return;var s=document.creat
 TROF.show=function(o){return new Promise(function(res){css();var w=document.createElement("div");w.className="trof-w";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label",o.title);
  w.innerHTML='<div class="trof-c"><small>'+o.tag+'</small><h3>'+o.title+'</h3><p>'+o.text+'</p><img src="'+o.img+'" alt="'+o.title+'"><p>'+o.note+'</p><div class="row">'+(o.links||[]).map(function(l){return'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'}).join("")+'<button type="button">Закрити</button></div></div>';
  document.body.appendChild(w);var b=w.querySelector("button"),end=0,close=function(){if(end)return;end=1;w.remove();res()};b.onclick=close;w.addEventListener("click",function(e){if(e.target===w)close()});w.addEventListener("keydown",function(e){if(e.key==="Escape")close()});try{b.focus({preventScroll:true})}catch(e){}try{window.IHFX&&IHFX.win&&IHFX.win({stars:3,el:w.querySelector("img")})}catch(e){}})};
+/* щойно здобутий трофей сам стає в порожній слот «Трофей»; чужого вибору не чіпаємо */
+function wear(k){try{var e=JSON.parse(localStorage.getItem("inv-eq")||"{}")||{};if(!e.trofK&&!e.trof){e.trofK=k;localStorage.setItem("inv-eq",JSON.stringify(e))}}catch(x){}}
+function pow(k){return window.SYLA&&SYLA.OF[k]?SYLA.KIND[SYLA.OF[k]]:null}
 function show(t){var h=(window.SKR&&SKR.href)?SKR.href("/skrynia/"):"/skrynia/";
- return TROF.show({tag:"🏆 Легендарний трофей",title:t.n,text:(t.ost?"Усі частини зібрано: ":"За повне проходження: ")+t.env+". Трофей уже у твоєму рюкзаку 🎒",img:TROF.url(t.k),note:"Візьми його в мультик, гру чи презентацію, як будь-який предмет.",links:[["🎒 До рюкзака",h]]})}
+ return TROF.show({tag:"🏆 Легендарний трофей",title:t.n,text:(t.ost?"Усі частини зібрано: ":"За повне проходження: ")+t.env+". Трофей уже у твоєму рюкзаку 🎒",img:TROF.url(t.k),note:(pow(t.k)?pow(t.k).e+" <b>"+pow(t.k).n+".</b> "+pow(t.k).d+" Сила вмикається сама в іграх. ":"")+"Ще його можна взяти в мультик, гру чи презентацію.",links:[["🎒 До рюкзака",h]]})}
 var busy={};
 TROF.award=function(k,wait){var t=TROF.by(k),g=got();if(!t||g[k]||busy[k])return Promise.resolve(false);busy[k]=1;
- return needSkr().then(function(){return png(k)}).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})}).then(function(){g=got();g[k]=Date.now();try{localStorage.setItem("trofei",JSON.stringify(g))}catch(e){}busy[k]=0;var w=show(t);return wait?w.then(function(){return true}):true},function(){busy[k]=0;return false})};
+ return needSkr().then(function(){return png(k)}).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})}).then(function(){g=got();g[k]=Date.now();try{localStorage.setItem("trofei",JSON.stringify(g))}catch(e){}busy[k]=0;wear(k);var w=show(t);return wait?w.then(function(){return true}):true},function(){busy[k]=0;return false})};
 /* де трофей уже працює: у рюкзаку він «предмет», тож його бере кожне середовище, де є вибір предмета з рюкзака (SKR.pick з kinds "item").
    Нове місце — новий рядок: [значок, назва, адреса, що натиснути й що вийде] */
 TROF.places=[
@@ -208,9 +213,11 @@ TROF.open=function(k){var t=TROF.by(k);if(!t)return;var on=!!got()[k],old=docume
  "#trofBig .bk{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:2px solid #ffd43b;background:transparent;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}@media (min-width:560px){#trofBig ul{grid-template-columns:1fr 1fr}}@media (max-width:520px){#trofBig{width:100vw;height:100dvh;border-width:0;border-radius:0}}";document.head.appendChild(s)}
  var H=function(u){return window.SKR&&SKR.href?SKR.href(u):u},d=document.createElement("dialog");d.id="trofBig";d.className=on?"":"no";d.setAttribute("aria-label",t.n);
  d.innerHTML='<button type="button" class="tx" aria-label="Закрити">✕</button><div class="tb"><img class="ti" src="'+TROF.url(k)+'" alt="'+(on?t.n:"Силует трофея")+'"><span class="tg">'+(on?"🏆 Легендарний трофей":"🔒 Ще не здобуто")+'</span><h3>'+t.n+'</h3>'+
-  (on?'<p>'+t.d+'</p><p><b>'+(t.ost?'Усі частини зібрано':'Здобуто за повне проходження')+':</b> '+t.env+'.</p><h4>Де застосувати</h4><p class="ts">Трофей лежить у рюкзаку. Відкрий середовище, натисни кнопку 🎒 і вибери його у вкладці «🏆 Трофеї».</p>':'<p><b>Як здобути:</b> '+t.how+' ('+t.env+').</p><h4>Де його можна буде застосувати</h4>')+
+  (on?'<p>'+t.d+'</p>'+(window.SYLA?'<div class="sw"></div>'+SYLA.card(k,H):'')+'<p><b>'+(t.ost?'Усі частини зібрано':'Здобуто за повне проходження')+':</b> '+t.env+'.</p><h4>🎒 Куди взяти як предмет</h4><p class="ts">Трофей лежить у рюкзаку. Відкрий середовище, натисни кнопку 🎒 і вибери його у вкладці «🏆 Трофеї».</p>':'<p><b>Як здобути:</b> '+t.how+' ('+t.env+').</p>'+(window.SYLA?SYLA.card(k,H):'')+'<h4>🎒 Куди можна буде взяти як предмет</h4>')+
   '<ul>'+TROF.places.map(function(p){return'<li><a href="'+H(p[2])+'"><i aria-hidden="true">'+p[0]+'</i><span><b>'+p[1]+'</b><span>'+p[3]+'</span></span></a></li>'}).join("")+'</ul></div>';
- document.body.appendChild(d);var x=function(){if(d.open)d.close();d.remove()};d.querySelector(".tx").onclick=x;d.addEventListener("click",function(e){if(e.target===d)x()});d.addEventListener("close",function(){d.remove()});
+ document.body.appendChild(d);
+ var sw=d.querySelector(".sw");if(sw)(function dr(){var cur=SYLA.key()===k;sw.innerHTML='<button type="button" class="bk" aria-pressed="'+cur+'">'+(cur?"⚡ Сила ввімкнена · вимкнути":"⚡ Увімкнути цю силу")+"</button>";sw.firstChild.onclick=function(){TROF.wear(cur?"":k);dr();sw.firstChild.focus()}})();
+ var x=function(){if(d.open)d.close();d.remove()};d.querySelector(".tx").onclick=x;d.addEventListener("click",function(e){if(e.target===d)x()});d.addEventListener("close",function(){d.remove()});
  if(d.showModal)d.showModal();else d.setAttribute("open","");
  /* трофей видалили з рюкзака, але він здобутий: можна покласти знову */
  if(on)needSkr().then(function(){return SKR.list({kind:"item"})}).then(function(a){if(a.some(function(r){return r.trophy===k})||!d.isConnected)return;var p=d.querySelector(".ts");p.textContent="Зараз трофея в рюкзаку немає. Поклади його знову, і зможеш узяти в ці середовища.";
@@ -221,6 +228,8 @@ var CHK={fortetsia:function(){var s=J("fort-save",{}).stars||{};return Object.ke
  ferma:function(){var s=J("ferma-save",{});return Object.keys(s).some(function(k){return Array.isArray(s[k])&&s[k].filter(Boolean).length>=7})},
  rybalka:function(){var t=J("ryb-save",{}).trophy||{};return Object.keys(t).some(function(k){return!/^L\d+$/.test(k)})}};
 TROF.watch=function(k){var f=CHK[k];if(!f)return;var run=function(){try{if(!got()[k]&&f())TROF.award(k)}catch(e){}};run();setInterval(run,4000);document.addEventListener("visibilitychange",run)};
-window.TROF=TROF;
+/* який трофей діє в іграх: "" — жоден. Рюкзак слухає подію "skrynia" й перемальовує слот */
+TROF.wear=function(k){try{var e=JSON.parse(localStorage.getItem("inv-eq")||"{}")||{};e.trofK=k||"";delete e.trof;localStorage.setItem("inv-eq",JSON.stringify(e));dispatchEvent(new Event("skrynia"))}catch(x){}};
+window.TROF=TROF;needSyla().catch(function(){});
 var me=document.currentScript&&document.currentScript.dataset.watch;if(me)TROF.watch(me);
 })();

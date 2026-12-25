@@ -138,14 +138,17 @@ function drawCheck(){const C=check(G);$("#chk").innerHTML=C.I.map(([ok,p,t])=>`<
  window.GL&&GL.ping&&GL.ping()}
 
 /* ---------- гра (логіка на сітці) ---------- */
+/* ⚡ сила трофея (site/syla.js): лише в грі друга й не під час тестування, щоб не заважати перевіряти свою гру; «Сцена» діє всюди */
+function sila(){const k=window.SYLA?SYLA.kind("hramaisternia"):"";return k==="sts"||(friend&&!TR)?k:""}
+const tMax=()=>G.r.time+(P&&P.sy==="chas"&&G.r.time?10:0);
 function start(){const C=check(G);if(count(G,"H")!==1){toast("Постав героя 🙂");return}
  if(G.r.win!=="all"&&count(G,"F")!==1){toast("Постав фініш 🏁 або обери правило «зібрав усі 🪙»");return}
  if((G.r.win==="all"||G.r.win==="finall")&&count(G,"c")<1){toast("Постав монети 🪙");return}
  if(G.r.win==="quiz"&&count(G,"Q")<1){toast("Постав персонажа 🧙 з питанням");return}
  trStart();const m=G.m.slice(),h=m.indexOf("H");m[h]=".";const en=[];m.forEach((c,i)=>{if(c==="E"){en.push({i,s:i,d:1,p:i});m[i]="."}});
- P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,ans:0,qt:count(G,"Q"),ask:null,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0};mode="play";if(TR)TR.v[h]=Math.min(35,TR.v[h]+1);
+ P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,ans:0,qt:count(G,"Q"),ask:null,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0,sy:sila()};mode="play";if(TR)TR.v[h]=Math.min(35,TR.v[h]+1);
  $("#bPlay").textContent="↻ Заново";$("#bStop").hidden=!!friend;$("#pad").hidden=false;$("#camB").hidden=true;camT=0;
- drawGrid();build3d();hud();msg(`<h3>${esc(G.n)}</h3><p>${genre(G)} · ❤️ ${G.r.lives}${G.r.time?` · ⏱ ${G.r.time} с`:""}<br>${G.r.win==="all"?"Збери всі монети 🪙":G.r.win==="finall"?"Збери всі монети 🪙 і дійди до фінішу 🏁":G.r.win==="quiz"?"Відповідай персонажам 🧙 і дійди до фінішу 🏁":"Дійди до фінішу 🏁"}</p><button class="btn go" id="goB" type="button">▶ Старт</button>`);
+ drawGrid();build3d();hud();msg(`<h3>${esc(G.n)}</h3><p>${genre(G)} · ❤️ ${G.r.lives}${G.r.time?` · ⏱ ${G.r.time} с`:""}<br>${G.r.win==="all"?"Збери всі монети 🪙":G.r.win==="finall"?"Збери всі монети 🪙 і дійди до фінішу 🏁":G.r.win==="quiz"?"Відповідай персонажам 🧙 і дійди до фінішу 🏁":"Дійди до фінішу 🏁"}</p>${P.sy?SYLA.chip("hramaisternia")+"<br>":""}<button class="btn go" id="goB" type="button">▶ Старт</button>`);
  $("#goB").onclick=run;$("#goB").focus()}
 function run(){if(!P||P.end)return;$("#ov").hidden=true;P.run=true;P.t0=performance.now();P.last=0;if(TR){TR.lm=P.t0;TR.a++}$("#cv").focus&&$("#vw").focus()}
 function stop(){mode="edit";P=null;$("#bPlay").textContent="▶ Пройти гру";$("#bStop").hidden=true;$("#pad").hidden=true;$("#camB").hidden=false;$("#ov").hidden=true;drawGrid();build3d();hud()}
@@ -156,7 +159,7 @@ function step(dx,dy){if(!P||!P.run||P.end||P.ask)return;const now=performance.no
  if(c==="Q")return ask(j);
  if(c==="D"){if(P.keys>0){P.keys--;P.m[j]=".";fx("door",j);sfx(520,.12)}else{toast("Потрібен ключ 🔑");fx("bump");trB();return}}
  P.prev=P.h;P.h=j;trM();
- if(c==="c"){P.m[j]=".";P.coins++;P.score+=G.r.coin;fx("coin",j);sfx(880,.08);if(G.r.win==="all"&&P.coins>=P.tot)return win()}
+ if(c==="c"){P.m[j]=".";P.coins++;P.score+=G.r.coin*(P.sy==="uda"?2:1);fx("coin",j);sfx(880,.08);if(G.r.win==="all"&&P.coins>=P.tot)return win()}
  if(c==="k"){P.m[j]=".";P.keys++;fx("key",j);sfx(660,.1)}
  if(c==="T"){const o=tOther(P.m,j);if(o>=0&&!P.en.some(z=>z.i===o)){P.h=o;P.tp=1;trM();sfx(1200,.15);fx("tp")}}
  if(c==="^")hurt(G.r.spike,"шипи 🔺");
@@ -164,14 +167,14 @@ function step(dx,dy){if(!P||!P.run||P.end||P.ask)return;const now=performance.no
   if(G.r.win==="quiz"){if(P.ans>=P.qt)return win();toast(`Спершу відповідай усім персонажам 🧙: ${P.ans} з ${P.qt}`)}}
  if(!P.end)touchEnemy();hud();drawGrid()}
 /* 🧙 персонаж питає: гра на паузі, 3 варіанти в перемішаному порядку */
-function ask(j){const k=qIdx(G,j),x=G.q[k]||QDEF;P.ask={j,k,at:performance.now()};const ord=[0,1,2].sort(()=>Math.random()-.5);sfx(600,.1);
+function ask(j){const k=qIdx(G,j),x=G.q[k]||QDEF;P.ask={j,k,at:performance.now()};let ord=[0,1,2].sort(()=>Math.random()-.5);if(P.sy==="pid"){const z=ord.find(o=>o!==x[2]);ord=ord.filter(o=>o!==z)}sfx(600,.1);
  msg(`<h3>🧙 ${esc(x[0])}</h3><div class="row" style="justify-content:center">${ord.map(o=>`<button class="btn" type="button" data-a="${o}">${esc(x[1][o]||"—")}</button>`).join("")}</div>`);
  $$("#ovB [data-a]").forEach(b=>b.onclick=()=>answer(+b.dataset.a));const f=$("#ovB [data-a]");f&&f.focus()}
 function answer(o){if(!P||!P.ask)return;const {j,k,at}=P.ask,x=G.q[k]||QDEF;P.ask=null;$("#ov").hidden=true;P.t0+=performance.now()-at;if(TR)TR.lm=performance.now();
  if(o===x[2]){P.m[j]=".";P.ans++;P.score+=10;fx("coin",j);sfx(990,.12);toast("✅ Правильно! +10");hud();drawGrid();return}
  if(G.r.quiz==="retry"){P.fails++;trF("Q");sfx(180,.2);toast("❌ Ні, подумай і спробуй ще");return}
  hurt(G.r.quiz,"неправильна відповідь 🧙")}
-function hurt(kind,why){if(!P||P.end)return;const now=performance.now();if(now<P.inv)return;sfx(180,.2);fx("hurt");P.fails++;trF(/шип/.test(why)?"^":/ворог/.test(why)?"E":"Q");
+function hurt(kind,why){if(!P||P.end)return;const now=performance.now();if(now<P.inv)return;if(P.sy==="zah"&&!P.saved&&kind==="life"){P.saved=1;P.inv=now+1500;sfx(700,.2);SYLA.say("Трофей урятував: життя лишилося");return}sfx(180,.2);fx("hurt");P.fails++;trF(/шип/.test(why)?"^":/ворог/.test(why)?"E":"Q");
  if(kind==="over")return lose("Тебе зупинили "+why);
  if(kind==="start"){P.h=P.s;P.inv=now+900;toast("Назад на старт!")}
  else{P.lives--;P.inv=now+1200;if(P.lives<=0)return lose("Скінчилися життя ❤️")}
@@ -188,13 +191,13 @@ function nextTo(a,b){if(a===b)return a;const prev=new Array(NN()).fill(-1);prev[
  if(prev[b]<0)return-1;let i=b;while(prev[i]!==a)i=prev[i];return i}
 function tick(){if(!P||!P.run||P.end||P.ask)return;const now=performance.now();P.acc+=100;
  if(P.acc>=(G.r.emove==="chase"?700:500)){P.acc=0;enemyTick()}
- if(G.r.time){const left=G.r.time-(now-P.t0)/1000;if(left<=0)return lose("Час вийшов ⏱")}hud()}
+ if(G.r.time){const left=tMax()-(now-P.t0)/1000;if(left<=0)return lose("Час вийшов ⏱")}hud()}
 setInterval(tick,100);
 function hud(){const h=$("#hud");if(!P){h.innerHTML=mode==="edit"&&!friend?`<span>🛠 Редактор · ${genre(G)}</span>`:"";return}
- const left=G.r.time?Math.max(0,Math.ceil(G.r.time-(P.run?(performance.now()-P.t0)/1000:0))):null;
+ const left=G.r.time?Math.max(0,Math.ceil(tMax()-(P.run?(performance.now()-P.t0)/1000:0))):null;
  h.innerHTML=`<span>❤️ ${P.lives}</span>${P.tot?`<span>🪙 ${P.coins}/${P.tot}</span>`:""}${P.keys?`<span>🔑 ${P.keys}</span>`:""}${P.qt?`<span>🧙 ${P.ans}/${P.qt}</span>`:""}<span>⭐ ${P.score}</span>${left!=null?`<span>⏱ ${left}</span>`:""}`}
 function msg(html){$("#ovB").innerHTML=html;$("#ov").hidden=false}
-function win(){P.end="win";P.run=false;trEnd(1);sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
+function win(){P.end="win";P.run=false;if(P.sy==="sts")SYLA.salut();trEnd(1);sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
  let extra="";
  if(friend&&TR){extra=`<p>Гру «${esc(G.n)}» пройдено. Тепер напиши автору звіт: що було важко чи незрозуміло.</p><button class="btn go" id="trR" type="button">📝 Звіт автору</button> `}
  else if(friend){window.XP&&XP.bump("hra:play",15,60,"hra");extra=`<p>Гра «${esc(G.n)}» пройдена! +15 XP</p><button class="btn go" id="rmx" type="button">🛠 Ремікс: зробити свою версію</button> `}

@@ -67,7 +67,7 @@
 @media (prefers-reduced-motion:reduce){.an-fade,.an-fly,.an-zoom,.tr-fade,.tr-push,.tr-zoom{animation:none}}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.thumbs{flex-direction:row;overflow-x:auto}.th{min-width:110px}.notes{grid-column:1}}
 @media (max-width:700px){.pl{gap:6px;padding:6px;min-height:0;height:auto}.fbar{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.fbar::-webkit-scrollbar{display:none}.fbar input.fname{min-width:0;width:34vw}.fbar .ext{display:none}.fbar button{flex:none}.fbar button .t{display:none}.tb{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px;border-radius:12px;scrollbar-width:thin}.tb>*{flex:none}.tb label{white-space:nowrap}.tb button,.tb select{padding:6px 9px}.tb .sep{display:none}.thumbs{gap:6px}.th{min-width:92px}.props{padding:6px;gap:6px}}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7cfc624d85bd.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/syla.js?v=1" defer></script><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7cfc624d85bd.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="pl">
  <div class="fbar">
@@ -232,7 +232,7 @@ function showDraw(tr){const s=P.slides[showI],box=$("#showSl");box.style.backgro
  const A=animEls(s);A.forEach((e,k)=>{const d=box.querySelector(`[data-id="${e.id}"]`);if(k>=showStep)d.classList.add("hid");else if(k===showStep-1)d.classList.add("an-"+e.anim)});
  if(tr&&s.tr!=="none"){box.classList.remove("tr-fade","tr-push","tr-zoom");void box.offsetWidth;box.classList.add("tr-"+s.tr)}}
 function showNext(){const s=P.slides[showI];if(showStep<animEls(s).length){showStep++;showDraw(false);return}
- if(showI<P.slides.length-1){showI++;showStep=0;showDraw(true);if(showI===P.slides.length-1&&!animEls(P.slides[showI]).length)P.shownEnd=1}else{P.shownEnd=1;showExit()}save()}
+ if(showI<P.slides.length-1){showI++;showStep=0;showDraw(true);if(showI===P.slides.length-1&&window.SYLA&&SYLA.has("prezentatsiia","sts"))SYLA.salut(4200);if(showI===P.slides.length-1&&!animEls(P.slides[showI]).length)P.shownEnd=1}else{P.shownEnd=1;showExit()}save()}
 function showPrev(){if(showStep>0){showStep--;showDraw(false);return}if(showI>0){showI--;showStep=0;showDraw(false)}}
 function showExit(){$("#show").classList.remove("on");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}draw()}
 $("#bShow").onclick=()=>{KIT.touch();P.shown=(P.shown||0)+1;showI=0;showStep=0;$("#show").classList.add("on");showDraw(true);try{$("#show").requestFullscreen?.().catch(()=>{})}catch(e){}save()};

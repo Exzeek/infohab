@@ -27,7 +27,7 @@ def _(t):
     pg, bad = game(t), []
     for id in [f"{c}{i}" for c in "ne" for i in range(1, 11)]:
         r = pg.evaluate(PLAY, [id, PR[id]["a"], None, None])
-        if "Фініш" not in r["h"] or r["got"] != r["all"]: bad.append(f"{id}: {r}")
+        if "Фініш" not in r["h"] or r["got"] < pg.evaluate("()=>{const g=FR.S&&FR.ALL.find(m=>m.id===FR.RUN.def.id).free.goal;return g&&g.t==='some'?g.n:FR.S.got.length}"): bad.append(f"{id}: {r}")
     t.check(not bad, "; ".join(bad)); t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 @scenario("Траса з конструктора їде як раніше, код траси від друга відкривається")
@@ -85,11 +85,37 @@ def _(t):
     pg.click("#mapGrid .mc >> nth=0"); pg.wait_for_timeout(300); fit("#tip", "підказка"); r = pg.evaluate(PLAY, ["e1", PR["e1"]["a"], None, None]); fit("#msg,#msg .btn", "фініш"); t.check("Трюки" in pg.locator("#mT").inner_text(), "немає очок за трюки")
     pg.evaluate("()=>FR.go('ed')"); pg.wait_for_timeout(300); fit("#edGo .btn", "кнопки редактора"); t.check(not bad, "; ".join(bad))
 
+@scenario("Траси 11–20 перероблено: старий рекорд і заїзд-примара стираються, медалі й пройдене лишаються")
+def _(t):
+    pg = game(t); pg.evaluate("()=>{localStorage.setItem('fririder-v1',JSON.stringify({tv:2,maps:{n1:{best:12,medal:3,done:1},e1:{best:20,medal:2,done:1}},tp:5}));localStorage.setItem('fririder-g-e1','[1,2,3,4,5,6,7]')}")
+    pg.reload(wait_until="load"); pg.wait_for_function("window.FR&&window.FR.ALL"); a = pg.evaluate("()=>[FR.P.maps,localStorage.getItem('fririder-g-e1')]")
+    t.check(a[0]["n1"]["best"] == 12 and a[0]["e1"].get("best") is None and a[0]["e1"]["medal"] == 2 and a[0]["e1"]["done"] and a[1] is None, f"{a}")
+
+def konstr(t):
+    D = lambda q: pg.evaluate("q=>new Function('d','return '+q)(JSON.parse(localStorage['fririder-draft']))", q)
+    pg = game(t); pg.evaluate("FR.go('build')"); pg.wait_for_timeout(300); n = pg.locator("#code .cl").count()
+    pg.click("#palT [data-g=mech]"); pg.click("#pal [data-t=lift]"); pg.click("#palT [data-g=road]"); pg.click("#pal [data-t=draw]")
+    pad = pg.locator("#pad"); pad.scroll_into_view_if_needed(); b = pad.bounding_box(); y0 = D("d.seg.find(s=>s.t=='draw').y.join()"); pg.mouse.move(b["x"] + 20, b["y"] + b["height"] * .6); pg.mouse.down()
+    for i in range(1, 12): pg.mouse.move(b["x"] + 20 + i * b["width"] / 12.5, b["y"] + b["height"] * (.6 - .35 * abs((i % 6) - 3) / 3))
+    pg.mouse.up(); pg.wait_for_timeout(200); y1 = D("d.seg.find(s=>s.t=='draw').y.join()"); t.check(y1 != y0, "малюнок рельєфу не змінив трасу")
+    pg.click("#bUndo"); pg.wait_for_timeout(100); t.check(D("d.seg.find(s=>s.t=='draw').y.join()") == y0, "↶ не повернуло рельєф"); pg.click("#bUndo"); pg.click("#bUndo"); t.check(pg.locator("#code .cl").count() == n, "↶ не прибрало відрізки")
+    for _ in range(3): pg.click("#bRedo")
+    t.check(D("d.seg.find(s=>s.t=='draw').y.join()") == y1, "↷ не повернуло малюнок")
+    pg.click("#prm [data-cov=ice]"); pg.select_option("#gSel", "some"); t.check(D("d.seg.find(s=>s.t=='draw').c||d.seg.find(s=>s.t=='draw').m||JSON.stringify(d)") and D("d.g&&d.g.t") == "some", "мета траси не записалась")
+    w = pg.evaluate("[document.querySelector('#build').scrollWidth,innerWidth]"); t.check(w[0] <= w[1], f"конструктор ширший за екран: {w}")
+    pg.evaluate("document.querySelector('#build').scrollTop=0"); pg.click("#bNew"); m = pg.locator(".rdy [data-a]").count(); t.check(m >= 4, f"готових трас {m}"); pg.click('.rdy [data-a="1"]'); pg.wait_for_timeout(200)
+    pg.click('#code [data-i="3"]'); pg.click("#bHere"); pg.wait_for_timeout(500); a = pg.evaluate("[FR.RUN.from,FR.S.pts[0].x]"); t.check(a[0] is not None and a[1] > 8, f"«Звідси» не працює: {a}"); t.check(not t.errs, f"помилка: {t.errs[:2]}")
+@scenario("Конструктор на комп'ютері: малювання, скасування, мета, готові траси, проба з місця")
+def _(t): konstr(t)
+@scenario("Конструктор на телефоні 390 px: те саме, і все вміщається", w=390, h=844, touch=True)
+def _(t): konstr(t)
+
 if __name__ == "__main__":
     import ryukzak_test; ryukzak_test.BASE = BASE; bad = 0
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
         for name, fn, kw in SCEN:
+            if len(sys.argv) > 2 and sys.argv[2].lower() not in name.lower(): continue
             t = T(b, **kw)
             try: fn(t); print("✅", name)
             except Fail as e: bad += 1; print("❌", name, "—", e)

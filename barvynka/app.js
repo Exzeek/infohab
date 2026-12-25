@@ -45,7 +45,7 @@ const PAL=[["#e03131","червоний"],["#ff6b6b","світло-червон�
 const CNAME=Object.fromEntries(PAL);
 const BUCKET="<svg viewBox=\"0 0 24 24\" style=\"width:1.25em;height:1.25em;vertical-align:-.25em\" aria-hidden=\"true\"><path d=\"M4.5 10.5l6-6 7.5 7.5-6 6a2.1 2.1 0 0 1-3 0l-4.5-4.5a2.1 2.1 0 0 1 0-3z\" fill=\"#ffd43b\" stroke=\"#5b3cc4\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M4 11h14\" stroke=\"#5b3cc4\" stroke-width=\"1.6\"/><path d=\"M19.5 14c1.6 2.1 2.2 3.2 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1 .6-2.1 2.2-4.2z\" fill=\"#4dabf7\"/></svg>";
 const TOOLS=[["fill",BUCKET,"Заливка","F"],["brush","🖌️","Пензель","B"],["line","✒️","Контур","L"],["eraser","🧽","Гумка","E"],["picker","💧","Піпетка","I"],["shape","🔷","Фігури","G"],["text","🔤","Текст","T"],["sticker","⭐","Наліпки","S"],["hand","✋","Рука","H"]];
-const BRUSHES=[["marker","Фломастер",1],["pencil","Олівець",.95],["water","Акварель",.9],["chalk","Пастель",1],["glitter","Блискітки",1],["rainbow","Веселка",1],["spray","Розпилювач",1],["smudge","Палець",1]];
+const BRUSHES=[["marker","Фломастер",1],["pencil","Олівець",.95],["water","Акварель",.9],["chalk","Пастель",1],["glitter","Блискітки",1],["rainbow","Веселка",1],["spray","Розпилювач",1],["stars","Зірковий слід",1],["smudge","Палець",1]];
 const SYMS=[["0","Вимк"],["m","↔"],["4","4"],["6","6✦"],["8","8✦"],["12","12✦"],["16","16✦"]];
 
 /* ---------- стан аркуша ---------- */
@@ -106,7 +106,7 @@ function freshA(){if(reT){clearTimeout(reT);reT=0;reanalyze();updProg()}}
    ink — скільки в пікселі саме мазка (0…255), wall — суцільна лінія мазка (олівець і крейда мають дірочки, а межа — ні).
    F — ділянки з урахуванням контурів і мазків; рахуємо лише тоді, коли на аркуші є мазки. */
 let ink=new Uint8Array(0),wall=ink,hasInk=false,F=null,inkT=0,lineDirty=false;
-const BWALL={marker:1,glitter:1,rainbow:1,pencil:.76,water:.8,chalk:.9,spray:.9};
+const BWALL={marker:1,glitter:1,stars:1,rainbow:1,pencil:.76,water:.8,chalk:.9,spray:.9};
 function inkReset(){hasInk=false;F=null;clearTimeout(inkT);ink=new Uint8Array(W*H);wall=new Uint8Array(W*H)}
 function fillMap(){if(!hasInk||pix)return A;if(F)return F;const al=lineAlpha();for(let i=0;i<al.length;i++)if(wall[i]>al[i])al[i]=wall[i];
   F=C.analyze(al,W,H,{gap:S.gap});if(C.seal)F=C.seal(F,al,{gap:Math.max(S.gap,2)+4});return F}
@@ -323,6 +323,10 @@ function seg(ctx,kind,x0,y0,x1,y1,w,col,R,s){const len=Math.hypot(x1-x0,y1-y0);
     if(kind==="glitter"){const n=Math.ceil(len*w/90)+1;for(let i=0;i<n;i++){const t=R(),x=x0+(x1-x0)*t+(R()-.5)*w*.8,y=y0+(y1-y0)*t+(R()-.5)*w*.8;
       ctx.fillStyle=R()<.5?"#fff":rgba(C.rgb2hex(...C.mix(C.hex2rgb(col),[255,255,255],.55)),1);const r=1+R()*2.2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
     return}
+  if(kind==="stars"){ /* зірковий слід: пензель сили трофея «Сцена» (site/syla.js); у готовому малюнку видно всім */
+    const gap=Math.max(8,w*1.15);if(s.sd==null)s.sd=gap;let d=gap-s.sd;for(;d<=len;d+=gap){const t=len?d/len:0,x=x0+(x1-x0)*t+(R()-.5)*w*.5,y=y0+(y1-y0)*t+(R()-.5)*w*.5,q=w*(.34+R()*.3),a0=R()*6.283;
+      ctx.beginPath();for(let k=0;k<10;k++){const a=a0+k*Math.PI/5,m=k%2?q*.45:q;ctx[k?"lineTo":"moveTo"](x+Math.cos(a)*m,y+Math.sin(a)*m)}ctx.closePath();ctx.fillStyle="hsl("+(s.hue%360)+",90%,60%)";ctx.fill();ctx.lineJoin="round";ctx.lineWidth=Math.max(1,w*.06);ctx.strokeStyle="#fff";ctx.stroke();s.hue+=37}
+    s.sd=len-(d-gap);return}
   const gapPx=kind==="water"?Math.max(1,w*.12):kind==="pencil"?1:Math.max(1,w*.22);const n=Math.max(1,Math.ceil(len/gapPx));
   for(let i=1;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;
     if(kind==="water"){if(!s.stamp||s.stampW!==Math.round(w)){s.stamp=waterStamp(w,col);s.stampW=Math.round(w)}ctx.drawImage(s.stamp,x-s.stamp.width/2,y-s.stamp.height/2)}
@@ -526,7 +530,7 @@ function brushPreview(c,key){const x=c.getContext("2d");x.fillStyle="#fff";x.fil
   x.save();x.globalAlpha=(BRUSHES.find(b=>b[0]===key)||[0,0,1])[2];for(let i=1;i<pts.length;i++)seg(x,key,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],key==="spray"?7:key==="water"?12:10,S.color,R,s);x.restore()}
 function renderTools(){const T=S.tool,el=$("#tools");let h='<div class="sec keep"><h2>Інструменти</h2><div class="grid3">'+TOOLS.map(t=>'<button class="tool" data-tool="'+t[0]+'" title="'+t[2]+' ('+t[3]+')" aria-pressed="'+(T===t[0])+'"><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>').join("")+'</div></div>';
   if(T==="fill")h+='<div class="sec wide"><h2>Фарба для заливки</h2><div class="paints">'+C.PAINT_ORDER.map(k=>'<button class="paint" data-paint="'+k+'" aria-pressed="'+(S.paint===k)+'"><canvas width="84" height="30" data-pp="'+k+'"></canvas>'+C.PAINTS[k].name+'</button>').join("")+'</div></div>';
-  if(T==="brush")h+='<div class="sec wide"><h2>Пензель</h2><div class="paints">'+BRUSHES.map(b=>'<button class="paint" data-brush="'+b[0]+'" aria-pressed="'+(S.brush===b[0])+'"><canvas width="84" height="30" data-bp="'+b[0]+'"></canvas>'+b[1]+'</button>').join("")+'</div></div>';
+  if(T==="brush")h+='<div class="sec wide"><h2>Пензель</h2><div class="paints">'+BRUSHES.filter(b=>b[0]!=="stars"||S.brush==="stars"||(window.SYLA&&SYLA.has("barvynka","sts"))).map(b=>'<button class="paint" data-brush="'+b[0]+'" aria-pressed="'+(S.brush===b[0])+'"><canvas width="84" height="30" data-bp="'+b[0]+'"></canvas>'+b[1]+'</button>').join("")+'</div></div>';
   if(["brush","eraser","line","shape"].includes(T)){const key=T==="line"||T==="shape"?"line":T==="eraser"?"eraser":"brush",v=S.sizes[key];
     h+='<div class="sec"><h2>Товщина</h2><div class="size"><input type="range" min="'+(T==="line"||T==="shape"?3:4)+'" max="'+(T==="line"||T==="shape"?30:120)+'" value="'+v+'" id="sz" aria-label="Товщина"><i aria-hidden="true"><b id="szDot" style="width:'+Math.min(40,v)+'px;height:'+Math.min(40,v)+'px"></b></i></div></div>'}
   if(T==="eraser")h+='<div class="sec"><h2>Що стирати</h2><div class="opts"><div class="seg"><button data-ew="paint" aria-pressed="'+(S.eraseWhat==="paint")+'">Фарбу</button><button data-ew="line" aria-pressed="'+(S.eraseWhat==="line")+'">Контури</button></div></div></div>';

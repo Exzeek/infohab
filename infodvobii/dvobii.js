@@ -182,6 +182,7 @@ function nextQ(p) {
   }
   if (!P.queue.length) { P.queue = shuf(S.bank); if (P.last && P.queue[0] === P.last && P.queue.length > 1) P.queue.push(P.queue.shift()) }
   P.last = P.queue.shift(); P.q = prep(P.last); P.inp = [];
+  if (p === 0 && S.syQ && P.q.o && P.q.o.length > 2) { S.syQ = false; const z = P.q.o.find(x => !x.ok); P.q.o = P.q.o.filter(x => x !== z) }
   renderQ(p); if (V) vzQ();
 }
 
@@ -198,6 +199,7 @@ function startMatch() {
   try { localStorage.setItem("dv-names", JSON.stringify([$("#n1").value.trim(), $("#n2").value.trim()])) } catch (e) { }
   S.p = [pl(0), pl(1)]; S.wins = [0, 0]; S.round = 0; S.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
   S.cheerUsed = [0, 0]; S.err = [];
+  S.sy = solo() && !cfg.live && window.SYLA ? SYLA.kind("dvobii") : ""; S.syUsed = 0; /* ⚡ сила трофея (site/syla.js): лише проти комп'ютера, не вдвох і не в матчі класу */
   if (vzm() && S.vz && S.vz.perk === "hp") S.p[0].max = 125;
   document.body.classList.add("fight"); document.body.classList.toggle("bot", solo()); document.body.classList.toggle("vzf", vzm() && !!S.vz);
   if (vzm() && S.vz) { $("#h1 .nm em").textContent = S.vz.boss ? "Бос" : `Поверх ${S.vz.fl + 1}`; $(".botbar").firstChild.textContent = `${S.vz.g.ic} ${S.vz.g.n} думає `; $("#gic").textContent = S.vz.g.ic } else { $("#h1 .nm em").textContent = "Байт"; $(".botbar").firstChild.textContent = "🤖 Маскобот думає " }
@@ -212,7 +214,7 @@ function startMatch() {
   startRound();
 }
 function startRound() {
-  S.round++; S.t = vzm() && S.vz ? S.vz.time : ROUND_T; S.st = "intro"; S.ev = [];
+  S.round++; S.t = (vzm() && S.vz ? S.vz.time : ROUND_T) + (S.sy === "chas" ? 15 : 0); S.syQ = S.sy === "pid"; S.st = "intro"; S.ev = [];
   S.p.forEach(P => { P.hurt = 0; P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.hp = P.max; P.cmb = 0; P.ok = 0; P.bad = 0; P.dmg = 0; P.lock = 0; P.inp = [] });
   S.p.forEach((P, i) => { P.sup = P.sup && S.live; nextQ(i) });
   F.forEach(f => f && revive(f)); camMode("arena"); cine(false);
@@ -225,6 +227,7 @@ function startRound() {
     const m = MOVE[V.mv], dur = V.ease ? 2.2 : 3.6; later(1.85, () => tip(`Прийом охоронця: <b>${esc(m.n)}</b><br>${esc(m.d)}`, dur)); lead = 1.95 + dur;
     if (V.ease) later(.2, () => tip(`${esc(V.g.n)} втомився після попередньої спроби — думатиме трохи повільніше.`, 1.6));
   } else banner(`Раунд ${S.round}`, S.topic.n, "", 1.3);
+  if (S.sy && S.round === 1) SYLA.say(`${SYLA.name(SYLA.key())}: ${SYLA.fx("dvobii", S.sy)}`);
   S.go = S.gt + lead; later(lead, () => { banner("БІЙ!", "", "", .9); sfx("bell"); S.st = "fight"; lockAll(false); if (solo()) botNext(); if (vzm() && S.vz) vzQ() });
   liveSync(true);
 }
@@ -240,6 +243,7 @@ function answer(p, ok, typed, picked) {
     const sup = P.sup || P.cmb % 5 === 0;
     let dmg = 10 + Math.min(8, 2 * (P.cmb - 1)) + (task ? 7 : typed ? 4 : 0);
     if (sup) dmg = Math.round(dmg * 1.6);
+    if (p === 0 && S.sy === "uda") dmg += 2;
     if (V && p === 0) {
       if (P.last.back) { dmg *= 2; flag("🗂️ Кеш очищено ×2") }
       if (O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .9 : .6))); flag("🛡️ Щит!") }
@@ -436,7 +440,7 @@ function endMatch() {
   S.st = "end"; lockAll(true);
   S.p.forEach(P => { P.tot.ok += P.ok; P.tot.bad += P.bad; P.tot.dmg += P.dmg; P.tot.best = Math.max(P.tot.best, P.best); P.ok = P.bad = P.dmg = 0 });
   let w = S.wins[0] > S.wins[1] ? 0 : S.wins[1] > S.wins[0] ? 1 : (S.p[0].tot.dmg > S.p[1].tot.dmg ? 0 : S.p[1].tot.dmg > S.p[0].tot.dmg ? 1 : -1);
-  S.winner = w; liveSync(true);
+  S.winner = w; liveSync(true); if (w === 0 && S.sy === "sts") SYLA.salut(4200);
   const human = w === 0 || (w === 1 && !solo());
   music(human ? "peremoha" : "");
   if (vzm() && S.vz) { vzEnd(w); return }
@@ -1045,7 +1049,8 @@ function attack(p, dmg, sup, cmb, counter) {
 function impact(p, dmg, sup, counter) {
   const O = S.p[1 - p]; if (S.st !== "fight" && S.st !== "intro") return;
   const V = vzm() && S.vz;
-  if (V && p === 1 && V.perk === "sh" && !V.psh) { V.psh = 1; dmg = 0; flag("🛡️ Щит привалу", 1) }
+  if (p === 1 && S.sy === "zah" && !S.syUsed && dmg > 0) { S.syUsed = 1; dmg = 0; flag("🛡️ Трофей урятував!", 1) }
+  if (V && dmg && p === 1 && V.perk === "sh" && !V.psh) { V.psh = 1; dmg = 0; flag("🛡️ Щит привалу", 1) }
   O.hp = Math.max(0, O.hp - dmg);
   if (V && p === 0 && V.mv === "klaster" && O.hp <= 0 && !V.node) { V.node = 1; O.hp = V.low ? 12 : 20; V.stun = S.gt + 1.2; later(.25, () => banner("🛰️ ВУЗОЛ 2", "Кластер перемкнувся на запасний вузол", "s", 1.5)) }
   hud(); sfx("hit");

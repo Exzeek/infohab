@@ -5,7 +5,7 @@
      --povtor    лише відтворює записані проїзди (швидко, для щоденної перевірки) */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const dir = path.dirname(fileURLToPath(import.meta.url)), F = path.join(dir, "../fririder/");
-const { coll, newState, step, doTurn, doVolt, cloneState, fromFlag, DT } = await import(F + "fizyka.js");
+const { coll, newState, step, doTurn, doVolt, cloneState, fromFlag, shapeAt, goalOk, moved, DT } = await import(F + "fizyka.js");
 const { build, MAPS } = await import(F + "trasy.js"); const { MAPS2 } = await import(F + "trasy2.js");
 /* траса з «Конструктора» (так було зроблено траси 1–10 до 23.12): стереже, щоб учнівські траси й коди їхали як раніше */
 export const KONSTR = { id: "k1", n: "Траса з конструктора", k: 5, seg: JSON.parse(fs.readFileSync(path.join(dir, "fririder_konstr.json"), "utf8")) };
@@ -24,23 +24,29 @@ export function route(B) {
   const R = []; let rt = B.rt; // старі траси: їдемо по верху відрізків
   if (!rt) { rt = [[B.start.x, B.start.y + 1]]; B.pieces.forEach((p) => p.top && p.top.forEach(([x, y]) => { if (x > rt[rt.length - 1][0] + 1 && x < B.fin.x) rt.push([x, y + 1.2]) })); rt.push([B.fin.x, B.fin.y + 1.2]) }
   for (let i = 1; i < rt.length; i++) { const a = rt[i - 1], b = rt[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L)); for (let k = i === 1 ? 0 : 1; k <= n; k++) R.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
-  const at = B.shapes.map((s) => { let j = 0, d = 1e9; R.forEach((q, i) => { const e = Math.hypot(q[0] - s.x, q[1] - s.y); if (e < d - .3) { d = e; j = i } }); return j });
-  return { R, at };
+  const some = B.goal && B.goal.t === "some", at = B.shapes.map((s) => { if (s.run) return 1e9; let j = 0, d = 1e9; R.forEach((q, i) => { const e = Math.hypot(q[0] - s.x, q[1] - s.y); if (e < d - .3) { d = e; j = i } }); return some ? 1e9 : j }); // за ціллю «N із M» баги дають бал, а не межу
+  const bt = (B.btn || []).map((b) => { let j = 0, d = 1e9; R.forEach((q, i) => { const e = Math.hypot(q[0] - b[0], q[1] - b[1]); if (e < d - .3) { d = e; j = i } }); return j });
+  // точки, де під колесами буває лише рухома платформа: туди можна, тільки коли вона там
+  const mv = R.map(([x, y]) => { const m = B.pieces.filter((p) => { if (!p.mv) return false; const a = Math.min(...p.pts.map((q) => q[0])), b = Math.max(...p.pts.map((q) => q[0])), t = Math.max(...p.pts.map((q) => q[1])); return x > a + Math.min(0, p.mv[0]) && x < b + Math.max(0, p.mv[0]) && y > t + Math.min(0, p.mv[1]) - 1 && y < t + Math.max(0, p.mv[1]) + 3.5 }); return m.length ? m.map((p) => ({ p, a: Math.min(...p.pts.map((q) => q[0])), b: Math.max(...p.pts.map((q) => q[0])), t: Math.max(...p.pts.map((q) => q[1])) })) : null });
+  return { R, at, bt, mv };
 }
 function advance(rt, S, pi) { // найдальша точка маршруту, до якої доїхав (вікно вперед 7 м)
   const x = (S.pts[0].x + S.pts[1].x + S.pts[2].x) / 3, y = (S.pts[0].y + S.pts[1].y + S.pts[2].y) / 3;
   let cap = rt.R.length - 1; for (let i = 0; i < rt.at.length; i++) if (!S.got[i]) cap = Math.min(cap, rt.at[i]);
-  let best = pi, bd = 3.2; for (let i = pi + 1; i <= Math.min(cap, pi + 7); i++) { const d = Math.hypot(rt.R[i][0] - x, rt.R[i][1] - y); if (d < bd) { best = i } }
+  let btn = -1; rt.bt.forEach((a, i) => { if (!S.bt[i] && a < cap) { cap = a; btn = i } }); if (rt.B.goal && !goalOk(rt.B, S)) cap = Math.min(cap, rt.R.length - 6);
+  let best = pi, bd = 3.2; for (let i = pi + 1; i <= Math.min(cap, pi + 7); i++) { const u = rt.mv[i]; if (u && !u.some((m) => { const [a, b] = moved(m.p, S); return x > m.a + a - 3 && x < m.b + a + 3 && Math.abs(m.t + b + 1.2 - rt.R[i][1]) < 2.6 && rt.R[i][0] < m.b + a })) break; const d = Math.hypot(rt.R[i][0] - x, rt.R[i][1] - y); if (d < bd) { best = i } }
+  if (best === pi && rt.B.goal && rt.B.goal.t === "some") for (let i = pi + 8; i <= Math.min(cap, pi + 30); i++) if (Math.hypot(rt.R[i][0] - x, rt.R[i][1] - y) < 2.4) best = i;
   const nx = rt.R[Math.min(rt.R.length - 1, best + 1)]; let d = Math.hypot(nx[0] - x, nx[1] - y);
-  if (best >= cap) { const i = rt.at.findIndex((a, j) => !S.got[j] && a === cap); if (i >= 0) d = Math.min(...S.pts.map((p) => Math.hypot(p.x - rt.B.shapes[i].x, p.y - rt.B.shapes[i].y))) }
+  if (btn >= 0 && best >= cap) { const b = rt.B.btn[btn]; d = Math.min(...S.pts.map((p) => Math.hypot(p.x - b[0], p.y - b[1]))) } else if (best >= cap && rt.B.goal && rt.B.goal.t === "some") d = Math.min(...rt.B.shapes.map((b, i) => S.got[i] ? 99 : Math.hypot(b.x - x, b.y - y))); else if (best >= cap) { const i = rt.at.findIndex((a, j) => !S.got[j] && a === cap); if (i >= 0) d = (() => { const q = shapeAt(rt.B, i, S); return Math.min(...S.pts.map((p) => Math.hypot(p.x - q[0], p.y - q[1]))) })() }
   const q = rt.R[Math.min(rt.R.length - 1, best + 3)], c = rt.R[best], L = Math.hypot(q[0] - c[0], q[1] - c[1]) || 1, vx = (S.pts[0].x - S.pts[0].px + S.pts[1].x - S.pts[1].px) / 2 / DT, vy = (S.pts[0].y - S.pts[0].py + S.pts[1].y - S.pts[1].py) / 2 / DT;
-  return [best, best - Math.min(rt.far || 12, d) + .12 * (vx * (q[0] - c[0]) + vy * (q[1] - c[1])) / L];
+  const plus = rt.B.goal && rt.B.goal.t === "some" ? 12 * S.got.filter(Boolean).length : rt.B.goal && rt.B.goal.t === "trick" ? Math.min(rt.B.goal.n, S.tp) / 60 : 0;
+  return [best, plus + best - Math.min(rt.far || 12, d) + .12 * (vx * (q[0] - c[0]) + vy * (q[1] - c[1])) / L];
 }
 function score(S, v) {
   const [r, f] = S.pts, ang = Math.atan2(f.y - r.y, f.x - r.x), g = S.g || 1; let da = ang - (S.air ? (g < 0 ? Math.PI : 0) : S.slope); while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
   return v - Math.abs(da) * (S.air ? .5 : .8) - Math.abs(S.om || 0) * .12;
 }
-const key = (S) => { const [r, f] = S.pts; return [r.x * 1.4, r.y * 1.4, Math.atan2(f.y - r.y, f.x - r.x) * 4, (r.x - r.px) / DT / 2.5, (r.y - r.py) / DT / 2.5, (S.om || 0) / 1.5, S.dir].map(Math.round).join() };
+const key = (S) => { const [r, f] = S.pts; return [r.x * 1.4, r.y * 1.4, Math.atan2(f.y - r.y, f.x - r.x) * 4, (r.x - r.px) / DT / 2.5, (r.y - r.py) / DT / 2.5, (S.om || 0) / 1.5, S.dir, S.got.filter(Boolean).length, S.bt ? S.bt.filter(Boolean).length : 0, S.tp / 200].map(Math.round).join() };
 function expand(T, rt, nodes, n) {
   const out = [];
   for (const N of nodes) for (const a of ACTS) {
@@ -55,11 +61,11 @@ const pick = (L, w) => { // 65 % найкращих + решта з різних
   return o.concat(rest.slice(0, w - o.length));
 };
 /* чи можна прожити ще 0,6 с хоч якоюсь простою дією */
-function alive(T, N) { for (const m of [N.a, 9, 5, 0, 8, 4]) { const S = cloneState(N.S), ev = mkEv(S); apply(T, S, m & 15, 144, N.a, ev); if (S.over !== "crash") return true } return false }
+function alive(T, N) { for (const m of [N.a, 9, 5, 0, 8, 4, 2]) { const S = cloneState(N.S), ev = mkEv(S); apply(T, S, m & 15, T.mov.length ? 480 : T.B.mats ? 264 : 144, N.a, ev); if (S.over !== "crash") return true } return false }
 export function solve(T, frame, w, n = 40, maxT = 170) {
   const rt = route(T.B); rt.B = T.B; const S = newState(T.B, frame); let beam = [{ S, a: 0, pi: 0, v: 0, p: null, m: 0 }], best = beam[0], stall = 0;
   for (let t = 0; t < maxT / (n * DT); t++) {
-    const C = pick(expand(T, rt, beam, n), Math.round(w * 1.5)); for (const x of C) if (!x.S.over && !alive(T, x)) x.v -= 9; const L = pick(C, w); if (!L.length) return { ok: false, best, rt };
+    const C = pick(expand(T, rt, beam, n), Math.round(w * 1.5)); for (const x of C) if (!x.S.over && !alive(T, x)) x.v -= T.mov.length ? 40 : 9; const L = pick(C, w); if (!L.length) return { ok: false, best, rt };
     if (L[0].S.over === "win") return { ok: true, best: L[0], rt };
     if (L[0].pi > best.pi || L[0].S.got.filter(Boolean).length > best.S.got.filter(Boolean).length) { best = L[0]; stall = 0 } else if (++stall > 9 / (n * DT)) return { ok: false, best, rt }; beam = L;
   }

@@ -1,5 +1,6 @@
 // Гра «Цифрова ферма» — дані, таблиці й автоматизація в 3D-теплиці. Збірка: bash tools/build_ferma.sh
 import * as THREE from 'three';
+import { legenda } from "./legenda.js";
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CROPS, TRAYS, PRICE, POWER, MISSIONS, SENS, ACTS, newTray, climate, step, harvest, sow, clean, applyRules, evalFormula } from './ferma_core.js';
 
@@ -125,7 +126,9 @@ let dayT=.5, power=true, heat=0; // dayT: 0..1 — час доби для неб
 function applyEnv(){ const s=set(); lamps.forEach((l,k)=>l.material.emissiveIntensity=power&&s.lamp>0?2.2:0); lampLights.forEach(L=>L.intensity=power&&s.lamp>0?1.6:0);
  heater.material.emissiveIntensity=s.heat?1.2:0; gen.visible=!!(mis&&mis.power); }
 let last=performance.now(); const tweens=[]; const tween=(d,fn)=>new Promise(r=>tweens.push({t:0,d,fn,r}));
-function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
+/* 🏆 легендарна річ поруч зі стелажем */
+const legTick=legenda(scene,g=>{ g.scale.setScalar(.85); g.position.set(2.15,0,.35); g.rotation.y=.42; });
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000; legTick(t,camera.aspect);
  for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt*1000; const k=Math.min(1,w.t/w.d); w.fn(k); if(k>=1){ tweens.splice(i,1); w.r(); } }
  const s=set(); if(s.fan||auto) fan.userData.bl.rotation.z+= (s.fan?14:0)*dt;
  { const to=((s.mist&&!busyDay)||mistOn)?.55:0; mist.material.opacity+=(to-mist.material.opacity)*Math.min(1,dt*2); } for(let i=0;i<MISTN;i++){ mistP[i*3+1]-=dt*.3; if(mistP[i*3+1]<0) mistP[i*3+1]=3; } mistG.attributes.position.needsUpdate=true;

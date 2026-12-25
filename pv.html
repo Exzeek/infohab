@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: 3D-місто й легендарні речі</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:24px 0 4px}
+a.k,.p button{display:block;box-sizing:border-box;width:100%;text-align:left;font:800 17px/1.5 system-ui,sans-serif;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;cursor:pointer}.k span{display:block;font-weight:400;color:#454b5c;font-size:15px}a.k:hover{border-color:#5b3cc4}
+.p{display:grid;gap:8px;grid-template-columns:1fr 1fr}.p button{margin:0;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}.p img{width:44px;height:44px;flex:none}.p button[aria-pressed=true]{border-color:#5b3cc4;background:#efeaff}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,.k span{color:#c3c8d6}a.k,.p button{background:#1b1e28;border-color:#2c3040;color:#eef0f5}.p button[aria-pressed=true]{background:#33275f;border-color:#b9a6ff}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: 3D-місто й легендарні речі</h1><p>Це не живий сайт. Міста тут уже забудовані, а всі трофеї лежать у рюкзаку. Твій справжній прогрес не змінюється.</p>
+<p id="st">Готую копію…</p>
+<h2>🏙️ Міста</h2><p>Натисни «🚶 Прогулятись». На телефоні лівий палець веде, правий озирається. На комп'ютері стрілки або WASD і мишка. Щоб зайти в споруду, підійди до дверей.</p>
+<a class="k" href="misto/index.html">🚶 Місто 6 класу<span>У Студії презентацій висять роботи з рюкзака, в Обсерваторії зала трофеїв.</span></a>
+<a class="k" href="misto/5/index.html">🏡 Місто 5 класу</a><a class="k" href="misto/7/index.html">🏝️ Місто 7 класу</a><a class="k" href="misto/8/index.html">🌆 Місто 8 класу</a><a class="k" href="misto/9/index.html">🛰️ Місто 9 класу</a>
+<h2>🏆 Легендарні речі</h2>
+<a class="k" href="skrynia/index.html">🎒 Рюкзак<span>Натисни на трофей: він об'ємний, крути його пальцем чи мишкою.</span></a>
+<p>Вибери річ, а тоді відкрий гру й подивись на неї там.</p><div class="p" id="p"></div>
+<a class="k" href="fririder/index.html">🏍️ Фрірайдер</a><a class="k" href="infodvobii/index.html#m=bot">⚔️ Інфо-двобій з Байтом</a><a class="k" href="hramaisternia/index.html">🎮 ГраМайстерня</a><a class="k" href="rybalka/index.html">🎣 Рибалка</a><a class="k" href="ferma/index.html">🌱 Цифрова ферма</a><a class="k" href="fortetsia/index.html">🏰 Кібер-фортеця</a>
+</main><script>window.__lp=function(){return location.pathname}</script><script>
+(async()=>{const st=document.getElementById("st"),B=location.pathname.replace(/pv\.html$/,""),L=s=>new Promise((r,j)=>{const e=document.createElement("script");e.src=B+s;e.onload=r;e.onerror=j;document.head.append(e)}),S=(k,v)=>localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v)),J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ await L("site/syla.js");await L("site/skrynia.js");await L("site/trofei.js");localStorage.removeItem("live");
+ const g=TROF.got();TROF.list.forEach((t,i)=>{g[t.k]=g[t.k]||i+1});S("trofei",g);if(!SYLA.key()||!localStorage.getItem("inv-eq"))TROF.wear("fririder");
+ S("mb-list",Object.assign(J("mb-list",{}),{solo:1}));[5,6,7,8,9].forEach(k=>{const c=J("env-misto"+k,{});if((c.from||0)<28)S("env-misto"+k,{done:{},from:28,seen:[[8,0],[8,0],[8,0],[8,0],[8,0],[8,0]]})});
+ const v=J("fririder-v1",{});v.tv=3;v.maps=v.maps||{};"ne".split("").forEach(c=>{for(let i=1;i<=10;i++){const m=v.maps[c+i]=v.maps[c+i]||{};m.done=1}});S("fririder-v1",v);
+ const P=document.getElementById("p"),dr=()=>{P.innerHTML=TROF.list.map(t=>'<button type="button" data-k="'+t.k+'" aria-pressed="'+(SYLA.key()===t.k)+'"><img src="'+TROF.url(t.k)+'" alt="">'+t.n+"</button>").join("")};dr();P.onclick=e=>{const b=e.target.closest("button");if(b){TROF.wear(b.dataset.k);dr()}};
+ st.textContent="✅ Копія готова.";
+ const all=await SKR.list(),have=all.map(r=>r.trophy);for(const t of TROF.list)if(!have.includes(t.k)){const c=await new Promise((r,j)=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(i,0,0,512,512);r(c)};i.onerror=j;i.src=TROF.url(t.k)});await SKR.put({kind:"item",name:t.n,img:c,from:t.k,origin:"reward",trophy:t.k})}
+ if(!all.some(r=>/^Приклад: /.test(r.name)))for(const [e,c,w,h,n,k] of [["🐱","#ffd8a8",500,500,"кіт","hero"],["🏔️","#a5d8ff",800,450,"гори","bg"],["🚀","#d0bfff",450,600,"постер","poster"],["🤖","#b2f2bb",500,500,"робот","hero"]]){const q=document.createElement("canvas");q.width=w;q.height=h;const x=q.getContext("2d");x.fillStyle=c;x.fillRect(0,0,w,h);x.font=h*.6+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,w/2,h/2);await SKR.put({kind:k,name:"Приклад: "+n,img:q,from:"barvynka"})}
+}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

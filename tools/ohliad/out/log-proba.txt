@@ -1,0 +1,6 @@
+✅ копія готова ck.com/Exzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/pv.html
+✅ головна com/Exzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/index.html
+❌ зупинка xzeek/infohab/1725f19d30c4075f3c1e1afa07774cb675553a88/a/4Mr3Y6HsAvQqmEue3qFSD8/ Page.inner_text: Timeout 45000ms exceeded.
+Call log:
+  - waiting for locator("#uNext h3")
+

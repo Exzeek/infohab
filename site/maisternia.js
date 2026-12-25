@@ -140,7 +140,7 @@ function final(){stop();if(views[cur].off)views[cur].off();cur=C.stages.length;r
 function full(on){L_.classList.toggle("ms-full",on);document.documentElement.classList.toggle("ms-lock",on);try{if(on&&L_.requestFullscreen)L_.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}const b=L_.querySelector(".ms-fs");b.textContent=on?"✕":"⛶";b.setAttribute("aria-label",on?"Закрити повний екран":"Сцена на весь екран")}
 
 const CSS=`
-#p-mission.ms-on{width:min(1180px,100vw - 32px);margin-left:calc((100% - min(1180px,100vw - 32px))/2)}#p-mission.ms-on>.card.flat{display:none}#p-mission.ms-on>.btn{justify-self:end;background:var(--surface-2)!important;color:var(--ink)!important}#p-mission.ms-on>.btn:hover{background:var(--line)}/* свої підказки є поруч зі сценою, спливна картка закривала б її */body:has(#p-mission.ms-on:not([hidden])) .unt{display:none!important}
+#p-mission.ms-on{width:min(1180px,100vw - 32px);margin-left:calc((100% - min(1180px,100vw - 32px))/2)}#p-mission.ms-on>.card.flat{display:none}#p-mission.ms-on>.btn,#p-mission.ms-on>:not(.card):not(#mRoot) .btn{justify-self:end;background:var(--surface-2)!important;color:var(--ink)!important}/* свої підказки є поруч зі сценою, спливна картка закривала б її */body:has(#p-mission.ms-on:not([hidden])) .unt{display:none!important}
 .ms{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
 .ms-l{position:sticky;top:var(--ms-top,60px);z-index:4;display:grid;gap:8px;min-width:0;max-width:calc((100vh - var(--ms-top,60px) - 190px)*1.6);min-width:min(100%,380px);width:100%;justify-self:center}
 .ms-win{border:2px solid #5f3dc4;border-radius:14px;overflow:hidden;background:#5f3dc4}

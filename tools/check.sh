@@ -15,4 +15,5 @@ node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
 python3 tools/shliakh_test.py http://localhost:$PORT tel
 python3 tools/smoke.py http://localhost:$PORT
+python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px
 # версію кешу sw.js тепер рахує tools/sw_version.py у rebuild.sh — вручну піднімати не треба

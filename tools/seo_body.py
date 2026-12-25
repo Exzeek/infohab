@@ -41,6 +41,7 @@ for t in T:
 import sys; sys.path.insert(0, '/home/claude/infohab/tools')
 from ih_style import KC
 from temy import temy_for, MAPS
+from dopysy import dopys, za_html
 # Блок «Про цей урок» у стилі «Інфо-хаб»: токени лише всередині .uis (сторінка уроку має власну палітру),
 # колір класу — клас .kN на секції. Тексти й розмітка блоку не залежать від стилю.
 CSS = ('<style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;'
@@ -82,6 +83,7 @@ def block(i):
     p.append(f'<p>{E(m["desc"])}</p>')
     story = clean(L.get('story'))
     if story: p.append(f'<p>{E(story)}</p>')
+    p += dopys(i, ctx, [x[1] for x in order.get((ctx[0]['k'], ctx[0]['r']), [])] if ctx else [])
     # що всередині
     items = []
     if L:
@@ -105,6 +107,7 @@ def block(i):
     if L.get('pages'):
         p.append(f'<p>За підручником «Інформатика» (Біос), {E(L.get("grade") or (ctx[0]["k"] if ctx else ""))} клас, с. {E(L["pages"])}. '
                  'Працює в браузері на комп\'ютері, планшеті й телефоні — без реєстрації.</p>')
+    p.append(za_html(i))
     # інші контексти (ігри для кількох класів)
     others = [(t, r) for t, r in studs[1:] if t['k'] in CL]
     if others:
@@ -122,15 +125,15 @@ def block(i):
         lst = order.get((ctx[0]['k'], ctx[0]['r']), [])
         ids = [x[0] for x in lst]
         if len(lst) > 1:
-            li = []
+            li = []; same = [x[1] for x in lst]
             for j, tt, lab in lst[:20]:
-                name = tt if tt else lab
+                name = lab if lab and same.count(tt) > 1 else tt if tt else lab  # «Практичні роботи Тимка» ×10 → назва самої роботи
                 li.append(f'<li aria-current="page">{E(name)}</li>' if j == i else f'<li><a href="/a/{j}/">{E(name)}</a></li>')
             p.append('<h3>Інші теми розділу</h3><ul>' + ''.join(li) + '</ul>')
             if i in ids:
-                x = ids.index(i); nx = []
-                if x > 0: nx.append(f'<a href="/a/{ids[x-1]}/" rel="prev">← {E(lst[x-1][1])}</a>')
-                if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(lst[x+1][1])} →</a>')
+                x = ids.index(i); nx = []; nm = lambda y: y[2] if y[2] and same.count(y[1]) > 1 else y[1]
+                if x > 0: nx.append(f'<a href="/a/{ids[x-1]}/" rel="prev">← {E(nm(lst[x-1]))}</a>')
+                if x < len(ids) - 1: nx.append(f'<a href="/a/{ids[x+1]}/" rel="next">{E(nm(lst[x+1]))} →</a>')
                 if nx: nxh = '<div class="nx">' + ''.join(nx) + '</div>'
     # добірки за темою: той самий матеріал в інших класах (tools/temy.py)
     tg = []

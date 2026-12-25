@@ -1,6 +1,6 @@
 /* 🏆 Трофеї: легендарні предмети в «Мій рюкзак» за повне проходження середовища чи гри.
    Власні малюнки urokinfo (SVG), без чужих персонажів і брендів. Усе лише в браузері учня.
-   TROF.list — усі трофеї; TROF.award(key) — видати (раз), святкове вікно; TROF.partSvg / yearSvg — частини й трофеї островів 2–4 класу; TROF.svg(key) — малюнок; TROF.watch() — ігри, що самі зберігають прогрес */
+   TROF.list — усі трофеї; TROF.award(key) — видати (раз), святкове вікно; TROF.partSvg / yearSvg — частини й трофеї островів 2–4 класу; TROF.svg(key) — малюнок; TROF.open(key) — картка на весь екран (опис, де застосувати); TROF.watch() — ігри, що самі зберігають прогрес */
 (function(){if(window.TROF)return;
 var O='stroke="#1b1e28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"';
 function W(defs,body){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512"><defs>'+defs+'<radialGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+body+'</svg>'}
@@ -75,23 +75,23 @@ sholom:W(lg("h1","#ff6b6b","#e03131","#a61e4d")+lg("h2","#4dabf7","#1864ab")+lg(
  '<path d="M62 194h146v24H62z" fill="#3a3f55" '+O+'/><g fill="#ffd43b"><rect x="78" y="200" width="12" height="12"/><rect x="102" y="200" width="12" height="12"/><rect x="126" y="200" width="12" height="12"/><rect x="150" y="200" width="12" height="12"/><rect x="174" y="200" width="12" height="12"/></g>'+
  '<circle cx="190" cy="94" r="20" fill="#fff" stroke="#1b1e28" stroke-width="4"/><text x="190" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="24" fill="#e03131">1</text>'+spark(226,36,12,"#ffd43b")+spark(30,200,9))};
 var L=[
- {k:"prezentatsiia",a:"mic",n:"Неоновий мікрофон",env:"ПрезентаціяЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу"},
- {k:"dokument",a:"pero",n:"Перо фенікса",env:"ДокументЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу"},
- {k:"tablytsi",a:"kryst",n:"Кристал даних",env:"Таблиці",how:"Виконай усі завдання будь-якого набору й здай роботу"},
- {k:"dyzain",a:"penzel",n:"Веселковий пензель",env:"ДизайнЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу"},
- {k:"kodstudiia",a:"navush",n:"Котячі RGB-навушники",env:"КодСтудія",how:"Виконай усі завдання будь-якого набору й здай роботу"},
- {k:"dvobii",a:"korona",n:"Корона Семестрона",env:"Інфо-двобій",how:"Підкори Вежу: переможи боса Семестрона"},
- {k:"fortetsia",a:"shchyt",n:"Кібер-щит",env:"Кібер-фортеця",how:"Пройди всі 11 рівнів фортеці для свого класу"},
- {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса"},
- {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу"},
- {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси"}];
+ {k:"prezentatsiia",a:"mic",n:"Неоновий мікрофон",env:"ПрезентаціяЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Світиться, коли виступ готовий: думка ясна, слайди короткі, голос упевнений."},
+ {k:"dokument",a:"pero",n:"Перо фенікса",env:"ДокументЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Легке, але пише без помилок. Дістається тому, хто оформив документ до останнього абзацу."},
+ {k:"tablytsi",a:"kryst",n:"Кристал даних",env:"Таблиці",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Усередині одиниці й нулі. Кристал ясніє, коли формули в таблиці рахують правильно."},
+ {k:"dyzain",a:"penzel",n:"Веселковий пензель",env:"ДизайнЛаб",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Залишає слід усіх кольорів одразу. Його власник знає, як поєднати колір, шрифт і порожнє місце."},
+ {k:"kodstudiia",a:"navush",n:"Котячі RGB-навушники",env:"КодСтудія",how:"Виконай усі завдання будь-якого набору й здай роботу",d:"Котячі вушка мигають у такт, коли код запускається без помилок."},
+ {k:"dvobii",a:"korona",n:"Корона Семестрона",env:"Інфо-двобій",how:"Підкори Вежу: переможи боса Семестрона",d:"Її носив Семестрон, бос останнього поверху Вежі. Тепер вона в того, хто відповів краще."},
+ {k:"fortetsia",a:"shchyt",n:"Кібер-щит",env:"Кібер-фортеця",how:"Пройди всі 11 рівнів фортеці для свого класу",d:"Тримає удар вірусів і фішингових листів. На ньому замок, бо сильний пароль захищає найкраще."},
+ {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса",d:"Найхитріша риба озера. Клює лише на швидкі й точні пальці."},
+ {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу",d:"Найспокійніша капібара з мандаринкою на голові. Їй добре там, де датчики й умови працюють самі."},
+ {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси",d:"Подряпин безліч, а цілий. Шолом того, хто проїхав усі траси й жодної не кинув."}];
 var TROF={list:L,by:function(k){return L.filter(function(t){return t.k===k})[0]||null},
  svg:function(k){var t=TROF.by(k);return t?(t.ost?TROF.yearSvg(t.ost):ART[t.a]):""},
  url:function(k){return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(TROF.svg(k))}};
 /* трофеї року з островів: малюнок складається з частин (нижче) */
-L.push({k:"korabel",ost:2,n:"Корабель Піксика",env:"Карта року, 2 клас",how:"Збери всі 5 частин на островах 2 класу"},
- {k:"raketa",ost:3,n:"Поштова ракета Тимка",env:"Щоденник Тимка, 3 клас",how:"Збери всі 6 частин у щоденнику 3 класу"},
- {k:"robotmuz",ost:4,n:"Робот-хранитель музею",env:"Музей Сортика, 4 клас",how:"Збери всі 4 частини в музеї 4 класу"});
+L.push({k:"korabel",ost:2,n:"Корабель Піксика",env:"Карта року, 2 клас",how:"Збери всі 5 частин на островах 2 класу",d:"Зібраний з п’яти частин: кожен розділ 2 класу додав свою."},
+ {k:"raketa",ost:3,n:"Поштова ракета Тимка",env:"Щоденник Тимка, 3 клас",how:"Збери всі 6 частин у щоденнику 3 класу",d:"Возить листи швидше за вітер. Кожен розділ 3 класу додав їй одну частину."},
+ {k:"robotmuz",ost:4,n:"Робот-хранитель музею",env:"Музей Сортика, 4 клас",how:"Збери всі 4 частини в музеї 4 класу",d:"Береже експонати музею Сортика. Кожен розділ 4 класу додав йому одну частину."});
 /* ---------- 🏝️ трофеї року з островів 2–4 класу: кожен складається з частин (розділів) ----------
    Малюнок у полі 512×512; частина — той самий малюнок, вирізаний за box. g=1 — золота частина (після практичної розділу) */
 var OSN='stroke="#1b1e28" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
@@ -184,6 +184,37 @@ function show(t){var h=(window.SKR&&SKR.href)?SKR.href("/skrynia/"):"/skrynia/";
 var busy={};
 TROF.award=function(k,wait){var t=TROF.by(k),g=got();if(!t||g[k]||busy[k])return Promise.resolve(false);busy[k]=1;
  return needSkr().then(function(){return png(k)}).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})}).then(function(){g=got();g[k]=Date.now();try{localStorage.setItem("trofei",JSON.stringify(g))}catch(e){}busy[k]=0;var w=show(t);return wait?w.then(function(){return true}):true},function(){busy[k]=0;return false})};
+/* де трофей уже працює: у рюкзаку він «предмет», тож його бере кожне середовище, де є вибір предмета з рюкзака (SKR.pick з kinds "item").
+   Нове місце — новий рядок: [значок, назва, адреса, що натиснути й що вийде] */
+TROF.places=[
+ ["🎬","МультСтудія 3D","/seredovyshcha/multstudiia/","«🎒 З рюкзака»: стане героєм або предметом мультика"],
+ ["🤖","РобоАрена 3D","/seredovyshcha/roboarena/","«🎒 Мій герой — робот»: вийде на арену замість робота"],
+ ["🏍️","Фрірайдер","/fririder/","«🎒 Взяти героя з рюкзака»: стане прапорцем на ровері"],
+ ["🎮","ГраМайстерня 3D","/hramaisternia/","«🎒 Мій герой»: ним гратимуть у твоїй грі"],
+ ["🖍️","Барвинка","/barvynka/","Наліпки → «Мої персонажі»: наклей на малюнок"],
+ ["🧊","Простір 3D","/prostir-3d/","«🎒 З рюкзака»: постав у свою 3D-сцену"],
+ ["🏙️","Місто класу","/misto/","«🎒 Мій малюнок із рюкзака»: прикрась своє місто"],
+ ["📷","ФотоЛаб","/seredovyshcha/fotolab/","«🎒 Свій герой з рюкзака»: сфотографуй у студії"],
+ ["🖥️","ПрезентаціяЛаб","/seredovyshcha/prezentatsiia/","«🎒 З рюкзака»: встав на слайд"],
+ ["📄","ДокументЛаб","/seredovyshcha/dokument/","«🎒 З рюкзака»: встав у документ"]];
+/* картка трофея на весь екран: великий малюнок, опис, як здобути, де застосувати */
+TROF.open=function(k){var t=TROF.by(k);if(!t)return;var on=!!got()[k],old=document.getElementById("trofBig");if(old)old.remove();
+ if(!document.getElementById("trofBigCss")){var s=document.createElement("style");s.id="trofBigCss";s.textContent=
+ "#trofBig{box-sizing:border-box;width:min(620px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:0;border:4px solid #ffd43b;border-radius:26px;background:linear-gradient(160deg,#2d2366,#1b1e33);color:#fff;font:17px/1.45 Nunito,system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}#trofBig::backdrop{background:rgba(18,14,40,.8)}"+
+ "#trofBig .tb{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}#trofBig .tx{position:sticky;top:10px;float:right;z-index:2;width:48px;height:48px;margin:10px 10px 0 0;border-radius:14px;border:2px solid #ffd43b;background:#2d2366;color:#fff;font:800 22px Nunito,sans-serif;cursor:pointer}"+
+ "#trofBig .ti{display:block;width:min(74vw,44dvh,360px);aspect-ratio:1;margin:0 auto 6px;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(255,212,59,.45))}#trofBig.no .ti{filter:brightness(0) invert(1) opacity(.28)}"+
+ "#trofBig .tg{display:table;margin:0 auto;padding:3px 14px;border-radius:999px;background:#ffd43b;color:#1b1e28;font-weight:800;font-size:15px}#trofBig h3{margin:10px 0 6px;text-align:center;font:800 24px/1.2 Unbounded,Nunito,system-ui,sans-serif;color:#fff}#trofBig p{margin:6px 0;color:#f1edff}#trofBig h4{margin:16px 0 8px;font:800 18px/1.25 Unbounded,Nunito,sans-serif;color:#ffd43b}"+
+ "#trofBig ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#trofBig li a{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 12px;border-radius:16px;background:#fff;color:#1b1e28;text-decoration:none}#trofBig li a:focus-visible,#trofBig button:focus-visible{outline:4px solid #74c0fc;outline-offset:2px}#trofBig li i{font-style:normal;font-size:28px;flex:none}#trofBig li b{display:block;font-weight:800}#trofBig li span span{display:block;font-size:15px;line-height:1.35;color:#3d4354}"+
+ "#trofBig .bk{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:2px solid #ffd43b;background:transparent;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}@media (min-width:560px){#trofBig ul{grid-template-columns:1fr 1fr}}@media (max-width:520px){#trofBig{width:100vw;height:100dvh;border-width:0;border-radius:0}}";document.head.appendChild(s)}
+ var H=function(u){return window.SKR&&SKR.href?SKR.href(u):u},d=document.createElement("dialog");d.id="trofBig";d.className=on?"":"no";d.setAttribute("aria-label",t.n);
+ d.innerHTML='<button type="button" class="tx" aria-label="Закрити">✕</button><div class="tb"><img class="ti" src="'+TROF.url(k)+'" alt="'+(on?t.n:"Силует трофея")+'"><span class="tg">'+(on?"🏆 Легендарний трофей":"🔒 Ще не здобуто")+'</span><h3>'+t.n+'</h3>'+
+  (on?'<p>'+t.d+'</p><p><b>'+(t.ost?'Усі частини зібрано':'Здобуто за повне проходження')+':</b> '+t.env+'.</p><h4>Де застосувати</h4><p class="ts">Трофей лежить у рюкзаку. Відкрий середовище, натисни кнопку 🎒 і вибери його у вкладці «🏆 Трофеї».</p>':'<p><b>Як здобути:</b> '+t.how+' ('+t.env+').</p><h4>Де його можна буде застосувати</h4>')+
+  '<ul>'+TROF.places.map(function(p){return'<li><a href="'+H(p[2])+'"><i aria-hidden="true">'+p[0]+'</i><span><b>'+p[1]+'</b><span>'+p[3]+'</span></span></a></li>'}).join("")+'</ul></div>';
+ document.body.appendChild(d);var x=function(){if(d.open)d.close();d.remove()};d.querySelector(".tx").onclick=x;d.addEventListener("click",function(e){if(e.target===d)x()});d.addEventListener("close",function(){d.remove()});
+ if(d.showModal)d.showModal();else d.setAttribute("open","");
+ /* трофей видалили з рюкзака, але він здобутий: можна покласти знову */
+ if(on)needSkr().then(function(){return SKR.list({kind:"item"})}).then(function(a){if(a.some(function(r){return r.trophy===k})||!d.isConnected)return;var p=d.querySelector(".ts");p.textContent="Зараз трофея в рюкзаку немає. Поклади його знову, і зможеш узяти в ці середовища.";
+  var b=document.createElement("button");b.type="button";b.className="bk";b.textContent="🎒 Покласти в рюкзак";p.after(b);b.onclick=function(){b.disabled=true;png(k).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})}).then(function(){b.textContent="✅ Уже в рюкзаку"},function(){b.disabled=false;b.textContent="Не вдалося, спробуй ще раз"})}}).catch(function(){})};
 /* ігри з власним збереженням: перевіряємо прогрес, який вони вже пишуть у браузер */
 function J(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}}
 var CHK={fortetsia:function(){var s=J("fort-save",{}).stars||{};return Object.keys(s).some(function(k){return(s[k]||[]).filter(Boolean).length>=11})},

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: відгук на паузі</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:22px 0 4px}
+a{display:block;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;font-weight:800}a span{display:block;font-weight:400;color:#454b5c;font-size:15px}a:hover{border-color:#5b3cc4}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,a span{color:#c3c8d6}a{background:#1b1e28;border-color:#2c3040;color:#eef0f5}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: відгук на паузі</h1><p>Це не живий сайт. Тут замість 15 хвилин досить 15 секунд, а пауза в 2 тижні скидається з кожним натисканням нижче. Відповіді лишаються у твоєму браузері.</p>
+<p id="st">Готую копію…</p>
+<h2>Учень</h2>
+<a href="index.html" data-s="u">🙂 Питання на паузі<span>Ніби учень 15 хвилин працював у Таблицях і вийшов на головну. Зачекай 3 секунди.</span></a>
+<a href="seredovyshcha/tablytsi/index.html" data-s="0">⏱️ Перевірити відлік самому<span>Поклацай у Таблицях 20 секунд: питання не з'явиться. Тоді вийди в «Середовища».</span></a>
+<a href="fririder/index.html" data-s="0">🏍️ Фінал гри<span>Проїдь першу трасу. На комп'ютері питання буде під фінішем, на телефоні зачекає, поки вийдеш із гри.</span></a>
+<h2>Учитель і батьки</h2>
+<a href="vchyteliu/index.html" data-s="v">🍎 Картка для дорослих<span>Ті самі обличчя й поле «що покращити». На копії текст нікуди не надсилається.</span></a>
+<h2>Зведення для тебе</h2>
+<a href="vidhuky/index.html">📊 Твої відповіді з цієї копії<span>Натисни кілька відповідей вище й глянь, як вони рахуються.</span></a>
+<a href="vidhuky/index.html#pryklad">📊 Приклад на 186 відповідей<span>Вигадані числа, щоб побачити вигляд.</span></a>
+</main><script>window.__lp=function(){return location.pathname}</script><script>document.querySelectorAll("[data-s]").forEach(function(a){a.addEventListener("click",function(){localStorage.setItem("vh-t","1");localStorage.removeItem("live");
+var n=Date.now(),v=a.dataset.s==="u"?{s:960,at:n-5000,pg:{"/seredovyshcha/tablytsi/":{t:"ТаблиціЛаб",k:"env",s:900}}}:a.dataset.s==="v"?{as:1000,ad:1000,tc:n}:{};localStorage.setItem("vh",JSON.stringify(v))})})</script><script>
+(async()=>{const st=document.getElementById("st");try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ st.textContent="✅ Копія готова."}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

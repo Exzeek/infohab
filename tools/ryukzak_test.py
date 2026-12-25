@@ -1168,6 +1168,26 @@ def _(t):
     t.check("рекорд" in pg.locator("#ov .sc3").inner_text(), "другий раз не показано рекорд")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
+@scenario("Космодиспетчер: за всі 10 рівнів класу в рюкзак іде трофей «Золотий марсохід», за 9 — ні")
+def _(t):
+    pg = t.page("/kosmos/?k=5")
+    pg.evaluate("()=>localStorage.setItem('kos-save',JSON.stringify({5:[3,2,3,1,3,3,2,3,3]}))"); pg.reload(wait_until="load")
+    pg.wait_for_function("()=>window.TROF"); pg.wait_for_timeout(4500)
+    t.check(pg.locator(".trof-w").count() == 0 and not pg.evaluate("()=>TROF.got().kosmos"), "трофей видано за 9 рівнів")
+    pg.evaluate("()=>localStorage.setItem('kos-save',JSON.stringify({5:[3,2,3,1,3,3,2,3,3,2]}))")
+    pg.wait_for_selector(".trof-w", timeout=20000)
+    t.check("Золотий марсохід" in pg.locator(".trof-w").inner_text(), "не те вікно трофея")
+    n = pg.evaluate("()=>SKR.list({kind:'item'}).then(a=>a.filter(r=>r.trophy==='kosmos').length)")
+    t.check(n == 1, f"трофеїв у рюкзаку: {n}")
+    t.shot(pg, "kosmos-trofei"); pg.click(".trof-w button")
+    pg.reload(wait_until="load"); pg.wait_for_function("()=>window.TROF"); pg.wait_for_timeout(4500)
+    t.check(pg.locator(".trof-w").count() == 0, "трофей видано вдруге")
+    pg.goto(pg.url.split("/kosmos/")[0] + "/skrynia/", wait_until="load"); pg.wait_for_function("()=>window.TROF")
+    pg.evaluate("()=>TROF.open('kosmos')"); pg.wait_for_selector("#trofBig[open]")
+    t.check("Золотий марсохід" in pg.locator("#trofBig").inner_text() and pg.locator("#trofBig li a").count() >= 5, "на великій картці немає опису чи місць, де застосувати")
+    pg.wait_for_timeout(500); t.shot(pg, "kosmos-trofei-kartka")
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
 @scenario("Космодиспетчер вільно: відкрита планета без рівнів і заліку, ровер їде далі з того самого місця")
 def _(t):
     pg = kos_open(t, 4)

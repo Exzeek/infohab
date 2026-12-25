@@ -6,7 +6,7 @@ import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": im
 import { Music } from "./muzyka.js?v=1";
 import { SEG, GROUPS, COVER, TGOALS, DRAW0, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
 import { MAPS2 } from "./trasy2.js?v=3";
-import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft } from "./fizyka.js?v=3";
+import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft, goalOk } from "./fizyka.js?v=3";
 import * as EL from "./elementy.js?v=1";
 import * as GR from "./grafika.js?v=1";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
@@ -217,9 +217,28 @@ let S = null, RUN = null; // RUN: {mode:"free"|"bug"|"test", def, mapIdx, bugs:S
 const keys = { gas: 0, brake: 0, left: 0, right: 0 };
 let gameRider = null, ghost = null, ghostData = null;
 const trail = Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.14 - i * .011, 8, 6), new THREE.MeshBasicMaterial({ color: P.cTrail, transparent: true, opacity: .85 - i * .08 })); game.add(m); return m });
+function btnMesh() { if (!fx.btn.length) return; const B = T.B; fx.btn.forEach((g) => { world.remove(g) }); fx.btn = B.btn.map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); if (S.bt && S.bt[i]) EL.pressButton(g); return g }) }
+/* ⚡ сила трофея (site/syla.js): діє в заїздах своїми трасами й трасами друзів; у тестуванні й тест-драйві спить */
+const sy = (k) => !!RUN && RUN.sy === k;
+let snaps = [], snapN = 0;
+const compass = (() => { const g = new THREE.Group(), s = new THREE.Shape(); s.moveTo(.75, 0); s.lineTo(-.45, .55); s.lineTo(-.15, 0); s.lineTo(-.45, -.55); const m = (k, c, z) => { const q = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: c, depthTest: false, transparent: true })); q.scale.setScalar(k); q.position.set(0, 0, z * .01); q.renderOrder = 8 + z; g.add(q) }; m(1.35, 0x1b1e28, 0); m(1, 0xffd43b, 1); g.visible = false; game.add(g); return g })();
+/* захист: стан ровера раз на чверть секунди; після першого падіння вертаємось туди, де він ще стояв на колесах */
+function snapS() { if (!sy("zah") || S.saved || ++snapN % 60) return; const { F, rec, hist, ...o } = S; snaps.push({ o: structuredClone(o), n: rec.length }); if (snaps.length > 24) snaps.shift() }
+function rewind() {
+  if (!sy("zah") || S.saved || !snaps.length) return false;
+  const old = snaps.slice(0, -6), q = old.reverse().find((x) => !x.o.air && !x.o.turn && Math.abs(x.o.pts[1].y - x.o.pts[0].y) < 1.4 && x.o.pts[2].y > x.o.pts[0].y) || snaps[Math.max(0, snaps.length - 9)];
+  const { F, rec } = S; rec.length = q.n; S = { ...q.o, F, rec, hist: [], saved: 1, run: false, over: false }; snaps = [];
+  T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); btnMesh(); keysOff(); hud(); camSnap = true; puff.clear(); Music.sfx("win"); SYLA.say("Перемотка! Це падіння не рахується. Тисни газ, коли готово"); return true;
+}
+/* підказка: стрілка біля ровериста на найближчого бага (у порядку — на наступного), далі на фініш */
+function compassStep(cx, cy) {
+  compass.visible = false; if (!sy("pid") || S.over) return; const B = T.B, ord = B.goal && B.goal.t === "order"; let t = null, bd = 1e9;
+  if (goalOk(B, S)) t = [B.fin.x, B.fin.y + 1.5]; else for (let i = 0; i < S.got.length; i++) if (!S.got[i]) { const q = shapeAt(B, i, S), d = Math.hypot(q[0] - cx, q[1] - cy); if (d < bd) { bd = d; t = q } if (ord) break }
+  if (!t) return; const dx = t[0] - cx, dy = t[1] - cy, d = Math.hypot(dx, dy); if (d < 6) return; compass.visible = true; compass.position.set(cx + dx / d * 3.6, cy + 1 + dy / d * 3.6, 1.6); compass.rotation.z = Math.atan2(dy, dx);
+}
 function reset() {
-  S = newState(T.B, P.frame); if (RUN && RUN.skip) RUN.skip.forEach((i) => S.got[i] = true);
-  T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); if (fx.btn.length) { const B = T.B; fx.btn.forEach((g) => { world.remove(g) }); fx.btn = B.btn.map((b, i) => { const d = B.pieces.find((p) => p.dr && p.dr[0] === i), g = EL.button(d ? d.c : "#ffd166"); g.position.set(b[0], b[1], 0); world.add(g); return g }) }
+  snaps = []; S = newState(T.B, P.frame); if (sy("chas") && T.B.goal && T.B.goal.t === "time") S.tx = 5; if (RUN && RUN.skip) RUN.skip.forEach((i) => S.got[i] = true);
+  T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); btnMesh();
   hud(); $("#msg").hidden = true; $("#tip").hidden = false; camSnap = true; puff.clear();
   if (ghost) ghost.visible = false;
 }
@@ -237,16 +256,17 @@ const EV = {
     const g = T.B.goal, more = g && g.t === "trick" && S.tp < g.n; flash(isB() ? "+ фігура" : left ? `🐞 +1${g && g.t === "time" ? ` · ⏳ +${g.add} с` : ""} · ще ${left}` : more ? `🐞 Багів спіймано! Ще ${g.n - S.tp} очок за трюки 🌀` : g && g.t === "some" ? "🐞 Досить! Фініш відкрито 🏁" : "🐞 Усі баги спіймано! До фінішу 🏁"); hud();
   },
   trick: (k, n, pts, combo) => {
+    if (sy("uda")) { const x = pts >> 1; S.tp += x; pts += x }
     if (isB()) { if (k === "flip") { flash(`🌀 Сальто ×${bug("flips") ? n * 2 : n}`); Music.sfx("catch") } return }
     flash(`${TRICKN[k]}${k === "flip" && n > 1 ? " ×" + n : ""} +${pts}${combo > 1 ? ` · комбо ×${combo}` : ""}`); if (k !== "wheel2") Music.sfx("catch");
   },
 };
-function step() { fizStep(T, S, keys, bug, EV) }
+function step() { fizStep(T, S, keys, bug, EV); snapS() }
 function doTurn() { if (fizTurn(S)) startMove() }
 function doVolt(k) { fizVolt(S, k) }
 function toFlag() { // після падіння — до останнього прапорця
   const n = S && S.over && fromFlag(T, S, P.frame); if (!n) return reset(); const c = [(n.pts[0].x + n.pts[1].x) / 2, (n.pts[0].y + n.pts[1].y) / 2, 0]; for (let i = 0; i < 90; i++) n.rec.push(...c);
-  S = n; T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); keysOff(); hud(); $("#msg").hidden = true; camSnap = true; puff.clear(); flash("⚑ Їдемо далі! +3 с");
+  n.saved = S.saved; snaps = []; S = n; T.shapeMeshes.forEach((m, i) => m.visible = !S.got[i]); keysOff(); hud(); $("#msg").hidden = true; camSnap = true; puff.clear(); flash("⚑ Їдемо далі! +3 с");
 }
 
 /* ================= гра: інтерфейс ================= */
@@ -266,6 +286,7 @@ function myBest() { const h = hashTrack(RUN.def); return (P.verified[h] || {}).b
 let flashT = 0;
 function flash(t) { const e = $("#flash"); e.textContent = t; e.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => e.hidden = true, 1300) }
 function crash(t, p) {
+  if (!/^Час/.test(t) && rewind()) return;
   S.over = true; keysOff();
   if (RUN.mode === "test") { const h = hashTrack(RUN.def), a = P.heat[h] || (P.heat[h] = []); a.push([+p.x.toFixed(1), +p.y.toFixed(1)]); if (a.length > 60) a.shift(); save() }
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 6; puff.emit(p.x, p.y, 0, Math.cos(a) * v, Math.sin(a) * v + 2, Math.random() * 3 - 1, .7, .4, i % 3 ? "#ffffff" : P.cTrail) }
@@ -274,16 +295,16 @@ function crash(t, p) {
 function medalOf(def, t) { if (!def.gold) return 0; return t <= def.gold ? 3 : t <= def.silver ? 2 : 1 }
 const MED = ["", "🥉 бронза", "🥈 срібло", "🥇 золото"];
 function win() {
-  S.over = true; keysOff(); Music.sfx("win");
+  S.over = true; keysOff(); Music.sfx("win"); if (sy("sts")) SYLA.salut(4000);
   const t = S.shown, shownT = bug("finish") ? t + 5 : t;
   if (RUN.mode === "bug") { showMsg("🏁 Фініш!", `Час: <b>${fmt(shownT)}</b>.<br>Тепер заповни звіт тестувальника: що в цій збірці працювало не так?`, "bugfin"); return }
   if (RUN.mode === "fixed") { showMsg("✅ Виправлення перевірено", `Час: <b>${fmt(t)}</b>. Ти проїхав ту саму трасу після виправлень. Тестувальники називають це <b>регресійним тестуванням</b>.` + `<span class="fx">${RUN.fixed.map((b) => `<span>🔧 ${esc(b.n)}: <b>більше немає</b></span>`).join("")}</span>`, "win"); try { window.XP && XP.gain("fririder:fixed:" + RUN.def.id, 5, "fririder") } catch (e) { } return }
   let html = `Твій час: <b>${fmt(t)}</b>${S.falls ? ` (падінь: ${S.falls})` : ""}`, xpN = 0;
   if (RUN.mode === "free" && RUN.mapIdx != null) {
     const m = P.maps[RUN.def.id] || (P.maps[RUN.def.id] = {}), md = medalOf(RUN.def, t), rec = m.best == null || t < m.best;
-    if (rec) { m.best = +t.toFixed(2); saveGhost(RUN.def.id) }
+    if (rec) { m.best = +t.toFixed(2); m.sy = /^(zah|chas|pid)$/.test(RUN.sy) ? 1 : 0; saveGhost(RUN.def.id) }
     const before = golds(); m.medal = Math.max(m.medal || 0, md); save();
-    html += rec ? " · 👻 новий рекорд!" : ` (рекорд ${fmt(m.best)})`;
+    html += rec ? ` · 👻 новий рекорд${m.sy ? " із силою трофея ⚡" : ""}!` : ` (рекорд ${fmt(m.best)})`;
     html += `<br>Медаль: <b>${MED[md]}</b>` + (md < 3 ? ` · золото до ${fmt(RUN.def.gold)}` : "");
     if (before < 3 && golds() >= 3) html += "<br>👑 Відкрито шолом «Корона»!";
     const nx = RUN.mapIdx + 1 === N1 ? null : ALL[RUN.mapIdx + 1];
@@ -399,7 +420,7 @@ function openMyMenu(i, t) {
 
 /* ---- запуск заїзду ---- */
 function startRun(o) {
-  RUN = { pins: [], bugs: new Set(), ...o };
+  RUN = { pins: [], bugs: new Set(), ...o }; RUN.sy = RUN.mode === "free" && window.SYLA ? SYLA.kind("fririder") : "";
   loadTrack(RUN.def, RUN.bugs);
   if (gameRider) game.remove(gameRider);
   gameRider = makeRider(P, { noHelmet: bug("helmet") }); game.add(gameRider);
@@ -410,7 +431,7 @@ function startRun(o) {
   $("#bugBar").hidden = RUN.mode !== "bug";
   $("#hSL").textContent = isB() ? "Фігури" : "Баги";
   const con = RUN.mode === "free" && RUN.mapIdx != null ? contracts(RUN.def, RUN.mapIdx)[(P.maps[RUN.def.id] || {}).con || 0] : null;
-  $("#tipD").innerHTML = (isB() && !T.B.goal ? "Збери всі фігури, потім до фінішу 🏁" : isB() ? EL.goalOf(T.B).tip(T.B.goal, T.B).replace("🐞", "").replace(/багів/g, "фігур") : EL.goalOf(T.B).tip(T.B.goal, T.B)) + (T.B.free ? " Їдь за стрілками." : "") + (news(T.B) || "<br>Не торкайся траси головою.") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
+  $("#tipD").innerHTML = (isB() && !T.B.goal ? "Збери всі фігури, потім до фінішу 🏁" : isB() ? EL.goalOf(T.B).tip(T.B.goal, T.B).replace("🐞", "").replace(/багів/g, "фігур") : EL.goalOf(T.B).tip(T.B.goal, T.B)) + (T.B.free ? " Їдь за стрілками." : "") + (news(T.B) || "<br>Не торкайся траси головою.") + (con ? `<br><b class="cn">🎯 Виклик: ${con.t}</b>` : "") + (RUN.sy ? `<br><b class="cn">${SYLA.KIND[RUN.sy].e} ${SYLA.KIND[RUN.sy].n}:</b> ${SYLA.fx("fririder", RUN.sy)}` : "") + (RUN.mode === "fixed" ? `<br><b class="cn">🔧 Виправлено: ${RUN.fixed.map((b) => esc(b.s || b.n)).join("; ")}</b><br>Проїдь ще раз і перевір, що тепер усе працює.` : "");
   $("#runName").textContent = RUN.mode === "bug" ? `🐞 Тестова збірка · ${RUN.def.n}` : RUN.mode === "fixed" ? `✅ Виправлена версія · ${RUN.def.n}` : RUN.mode === "test" ? `🛠 Тест-драйв · ${RUN.def.n}` : RUN.def.n;
   if (RUN.from != null) { const B = T.B, a = B.at[RUN.from + 1] || [4, 0], q = [1.6, 0, -1, -2.4, -4, -6, 3, 5]; B.start = { x: 4, y: 0 }; for (const d of q) { B.start = { x: Math.max(4, a[0] + d), y: a[1] + .1 }; if (restOk(B.start)) break } B.shapes.forEach((s, i) => { if (s.x < B.start.x - 1 && !s.run) RUN.skip = [...(RUN.skip || []), i] }); $("#runName").textContent = `🛠 Проба звідси · ${RUN.def.n}` }
   go("game"); reset();
@@ -563,7 +584,7 @@ $$(".tb").forEach((b) => {
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", (e) => e.preventDefault());
 });
-function startMove() { if (!S.run) { S.run = true; $("#tip").hidden = true; if (ghost) ghost.visible = true } }
+function startMove() { if (!S.run) { if (sy("chas") && !S.t) for (const p of S.pts) p.px = p.x - 7 * DT; S.run = true; $("#tip").hidden = true; if (ghost) ghost.visible = true } }
 
 /* ================= редактор ровериста ================= */
 function stats() { const F = FRAMES[P.frame]; return [["Швидкість", F.acc / 36, "#ffd166"], ["Контроль у повітрі", F.lean / 10, "#06d6a0"], ["Зчеплення", F.grip / .8, "#4cc9f0"]] }
@@ -832,7 +853,7 @@ function frame(now) {
     R.render(shop, scam); return;
   }
   if (S.paused && !document.querySelector(".ov")) S.paused = false;
-  if (S.run && !S.over && !S.paused && !window.__frHold) { acc += dt; while (acc >= DT && !S.over) { step(); acc -= DT } } else acc = 0;
+  if (S.run && !S.over && !S.paused && !window.__frHold) { acc += dt; while (acc >= DT && !S.over && S.run) { step(); acc -= DT } } else acc = 0;
   const [r, f] = S.pts, cx = (r.x + f.x) / 2, cy = (r.y + f.y) / 2, ang = Math.atan2(f.y - r.y, f.x - r.x);
   S.ry += ((S.dir > 0 ? 0 : Math.PI) - S.ry) * Math.min(1, dt * 12); S.cam += (4 * S.dir - S.cam) * Math.min(1, dt * 2);
   const turned = S.ry > Math.PI / 2, wk = gameRider.userData.wheels;
@@ -847,8 +868,9 @@ function frame(now) {
   if (cone.visible) { const d = S.dir, a = ang + (d < 0 ? Math.PI : 0), hx = cx + Math.cos(a) * 1.02 - Math.sin(ang) * 1.1, hy = cy + Math.sin(a) * 1.02 + Math.cos(ang) * 1.1; cone.position.set(hx, hy, S.z); cone.rotation.z = a - .08 * d; beam.position.set(hx, hy, S.z + .6); beam.target.position.set(hx + Math.cos(a) * 9, hy + Math.sin(a) * 9 - .8, -.6) }
   skyM.position.set(gcam.position.x, gcam.position.y - 6, 0); skyM.material.uniforms.t.value = now / 1000; fx.spin.forEach((m) => { m.rotation.y += dt * m.userData.spin }); fx.zones.forEach((z) => { z.t.offset.x += z.vx * z.sp * dt; z.t.offset.y += z.vy * z.sp * dt }); fx.mov.forEach((o) => { const [a, b] = moved(o.p, S); o.g.position.set(a, b, 0) }); arrowStep(cx, cy + 1); fx.arrows.forEach((m, i) => m.material.opacity = .45 + .45 * Math.max(0, Math.sin(now / 260 - i * .9)));
   if (ghost && ghostData && S.run) { const i = Math.min(Math.floor(S.t * 30), ghostData.length / 3 - 1) * 3; ghost.position.set(ghostData[i], ghostData[i + 1], -.9); ghost.rotation.z = ghostData[i + 2]; ghost.userData.update({ dt, v: 10 }) }
+  compassStep(cx, cy);
   S.hist.unshift([r.x, r.y]); S.hist.length = Math.min(S.hist.length, 40);
-  trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], S.z - .05); m.visible = S.run && P.trail !== "iskry"; if (P.trail === "veselka" && !bug("trail")) m.material.color.setHSL((now / 1400 + i * .09) % 1, .9, .6) });
+  trail.forEach((m, i) => { const p = S.hist[Math.min(S.hist.length - 1, i * 3 + 2)]; m.position.set(p[0], p[1], S.z - .05); m.visible = S.run && (P.trail !== "iskry" || sy("sts")); if ((P.trail === "veselka" || sy("sts")) && !bug("trail")) m.material.color.setHSL((now / 1400 + i * .09) % 1, .9, .6) });
   T.shapeMeshes.forEach((m, i) => { const c = m.children[0]; if (m.userData.bug) { c.rotation.y = Math.sin(now / 500 + i) * .9; c.rotation.z = Math.sin(now / 130 + i) * .08 } else { c.rotation.x += dt; c.rotation.y += dt * 1.3 } const q = shapeAt(T.B, i, S), run = T.B.shapes[i].run; if (m.userData.bug && run) c.rotation.y = q[0] < m.position.x - .001 ? Math.PI : 0; m.position.x = q[0]; m.position.y = q[1] + Math.sin(now / 400 + i) * .15; if (m.userData.num) { const nx = S.got.indexOf(false); m.userData.num.material.opacity = i === nx ? 1 : .45; m.userData.num.scale.setScalar(i === nx ? 1.5 + Math.sin(now / 180) * .2 : 1.1) } });
   moveSnow(dt, cx, cy, bug("snow"));
   const portrait = gcam.aspect < 1, dz = (portrait ? 30 : 21) + (T.B.free ? 1.5 : 0);

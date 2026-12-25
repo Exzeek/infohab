@@ -173,7 +173,12 @@ function prefill(n,crops){ // попередні дні з історією
  for(let d=0;d<n;d++){ const s=defaultSet(); st.trays.forEach((t,i)=>{ if(t.m<50) s.water.add(i); }); const o=Math.round(rnd(17,25)); const c=climate(st,s,o); if(c.T>25) s.fan=true; s.lamp=Math.round(rnd(10,16)); step(st,s,o); }
  const ms=shuffle([31,38,46,53,61,69]); st.trays.forEach((t,i)=>{ t.h=Math.max(t.h,90); t.m=ms[i]+Math.round(rnd(-2,2)); }); }
 function order(){ const o=Object.assign({},mis.order); if(K<=6){ o.goroh=1.4; o.redys=.9; } return o; }
-function startMission(i){ FREE=false; try{ sessionStorage.setItem("ferma-mode","0") }catch(e){} if(!$("#msn")) $("#msb").innerHTML='🗺️ <span id="msn">1</span>/8'; MI=i; lastKinds=[]; const c=ls.get("ferma-cur",{}); c[K]=i; ls.set("ferma-cur",c); ls.set("ferma-k",K); mis=MISSIONS[i];
+/* ⚡ сила трофея (site/syla.js). saved і bonus рахують допомогу: учителеві йде результат без неї, тож на оцінку сила не впливає */
+let SY="", saved=0, savedI=-1, savedH=0, bonus=0;
+const sila=()=>window.SYLA?SYLA.kind("ferma"):"", chipS=()=>window.SYLA?SYLA.chip("ferma"):"";
+function helpedBy(){ const g=mis.goal||{}; if(saved) return !!(g.alive||g.noMould||(g.aliveMin&&aliveN()-saved<g.aliveMin)||(g.harvest&&harvested-savedH<g.harvest)); if(bonus) return !!(g.money&&st.money-bonus<g.money); return SY==="chas"&&mis.xd&&dIdx>mis.days-1; }
+function startMission(i){ FREE=false; try{ sessionStorage.setItem("ferma-mode","0") }catch(e){} if(!$("#msn")) $("#msb").innerHTML='🗺️ <span id="msn">1</span>/8'; MI=i; lastKinds=[]; const c=ls.get("ferma-cur",{}); c[K]=i; ls.set("ferma-cur",c); ls.set("ferma-k",K); mis=MISSIONS[i]; SY=sila(); saved=savedH=bonus=0; savedI=-1;
+ if(SY==="chas"&&mis.goal&&(mis.goal.harvest||mis.goal.order||mis.goal.quiz)) mis=Object.assign({},mis,{days:mis.days+1,xd:1});
  st=newState(); dIdx=0; selTray=null; quizOk=0; quizN=0; deaths=0; harvested=0; delivered=false; auto=false; errs=0; heat=0; power=true; dayT=.45;
  if(mis.humid) st.humid=mis.humid;
  if(mis.k==="sheet"){ tab="sheet"; sheetState=makeSheet(); }
@@ -187,7 +192,7 @@ function startMission(i){ FREE=false; try{ sessionStorage.setItem("ferma-mode","
  $("#tkind").textContent=`Місія ${i+1} з 8 · ${mis.boss?"⚡ Випробування":kinds[mis.k]||"Місія"} · ${K} клас`;
  $("#tname").textContent=mis.e+" "+mis.n; $("#tsay").textContent=mis.id==="order"?`Ресторан замовив ${fmt(order().goroh)} кг гороху й ${fmt(order().redys)} кг редиски до ${mis.days}-го дня. Горох росте ~10 днів, редиска ~7. Виконай замовлення і май 550+ грн.`:mis.say;
  drawPlants(); applyEnv(); render();
- showOv(`<div style="font-size:52px">${mis.e}</div><h2>${mis.boss?"⚡ ":""}${mis.n}</h2><p>${esc($("#tsay").textContent)}</p>${i===0?`<p style="font-size:14.5px;color:#5c6f62">Обери лоток (у списку або на 3D-стелажі) → «Посіяти». Налаштуй світло й полив, тоді тисни «☀️ Наступний день». Рослини люблять 18–26 °C, вологість ґрунту 40–80 % і 12–16 год світла.</p>`:""}<div class="row"><button class="pr" data-a="go">Почати</button></div>`,()=>{ if(mis.id==="mould") investigate(); else if(mis.quiz) morningQuiz(); });
+ showOv(`<div style="font-size:52px">${mis.e}</div><h2>${mis.boss?"⚡ ":""}${mis.n}</h2><p>${esc($("#tsay").textContent)}</p>${i===0?`<p style="font-size:14.5px;color:#5c6f62">Обери лоток (у списку або на 3D-стелажі) → «Посіяти». Налаштуй світло й полив, тоді тисни «☀️ Наступний день». Рослини люблять 18–26 °C, вологість ґрунту 40–80 % і 12–16 год світла.</p>`:""}${chipS()}${SY==="pid"?`<p style="font-size:16px"><b>Порада агронома.</b> ${tipFor().replace("💡 ","")}</p>`:""}<div class="row"><button class="pr" data-a="go">Почати</button></div>`,()=>{ if(mis.id==="mould") investigate(); else if(mis.quiz) morningQuiz(); });
 }
 function goalsHTML(){ if(!mis) return ""; const g=mis.goal||{}; const out=[]; const alive=st.trays.filter(t=>t.crop&&!t.dead).length;
  if(FREE){ const nx=AUTO.find(a=>!autoOn.has(a.k)); return [`🌿 вільно`,`✂️ зібрано ${harvested}`,autoOn.size?`🤖 ${AUTO.filter(a=>autoOn.has(a.k)).map(a=>a.e).join("")}`:"",nx?`🔓 ${nx.e} після ${nx.n} врожаїв`:"🏆 уся автоматика"].filter(Boolean).map(x=>`<span>${x}</span>`).join(""); }
@@ -273,10 +278,10 @@ async function nextDay(s,fast){ busyDay=true; render(); const o=outTemp(dIdx); i
  const g1=st.trays.map(t=>t.crop?t.g:0); mistOn=s.mist;
  const d0=dayT; await tween(fast?700:1500,k=>{ dayT=(d0+k)%1; drawPlants(g0.map((g,i)=>g+(g1[i]-g)*k)); });
  dayT=.45; power=true; mistOn=false; busyDay=false; shownG=g1;
- res.ev.forEach(ev=>{ if(ev.k==="dead"){ deaths++; toast(`💀 Лоток ${ev.i+1} загинув: ${why(st.hist[st.hist.length-1],st.trays[ev.i])}`,4200); } if(ev.k==="mould") toast(`🍄 На лотку ${ev.i+1} з'явилась цвіль! Забагато вологи.`,4200); });
+ res.ev.forEach(ev=>{ if(ev.k==="dead"&&SY==="zah"&&!saved){ saved=1; savedI=ev.i; Object.assign(st.trays[ev.i],{dead:false,h:45,m:50,mould:0}); SYLA.say(`Лоток ${ev.i+1} мав загинути, але одужав`); return; } if(ev.k==="dead"){ deaths++; toast(`💀 Лоток ${ev.i+1} загинув: ${why(st.hist[st.hist.length-1],st.trays[ev.i])}`,4200); } if(ev.k==="mould") toast(`🍄 На лотку ${ev.i+1} з'явилась цвіль! Забагато вологи.`,4200); });
  const ready=st.trays.filter(t=>t.crop&&!t.dead&&t.g>=1).length; if(ready&&!fast) setTimeout(()=>toast(`✂️ Готово до збору: ${ready} лот.`),res.ev.length?4300:0);
  render(); return res; }
-function doHarvest(list){ let kg=0,n=0; list.forEach(i=>{ const r=harvest(st,i); if(r){ n++; kg+=r.kg; harvested++; } }); if(n) toast(`✂️ Зібрано ${n} лот. — ${fmt(kg)} кг. Урожай на складі, його можна продати.`,3500); render(); checkWin(); }
+function doHarvest(list){ let kg=0,n=0; list.forEach(i=>{ const r=harvest(st,i); if(r){ n++; kg+=r.kg; harvested++; if(i===savedI){ savedH=1; savedI=-1; } if(SY==="uda"){ st.money+=15; bonus+=15; } } }); if(n) toast(`✂️ Зібрано ${n} лот. — ${fmt(kg)} кг. Урожай на складі, його можна продати.${SY==="uda"?` 🍀 Премія +${n*15} грн.`:""}`,3500); render(); checkWin(); }
 function why(rec,t){ if(rec.T>32) return "перегрів (понад 32°)"; if(t.m<15) return "пересохла земля"; if(t.mould>=2) return "цвіль"; if(rec.lamp<6) return "замало світла"; return "поганий догляд"; }
 function aliveN(){ return st.trays.filter(t=>t.crop&&!t.dead).length; }
 function checkWin(){ if(FREE) return; const g=mis.goal; if(g.harvest&&harvested>=g.harvest) endMission(); if(g.order&&delivered&&dIdx>0&&st.money>=g.money) endMission(); }
@@ -291,8 +296,9 @@ function endMission(){ const g=mis.goal||{}; let ok=true, why2=[];
  finish(ok,why2); }
 const glInit=()=>window.GL&&GL.init({id:"ferma",title:"Цифрова ферма",k:K,set:K+" клас",total:MISSIONS.length,unit:"місій"});
 function finish(ok,why2,extra){ auto=false; let s=0; if(ok){ s=3; if(deaths>0) s--; if(deaths>1||errs>2) s--; if(mis.quiz){ const wrong=quizN-quizOk; s=wrong===0?3:wrong===1?2:1; if(deaths) s=Math.max(1,s-1); } s=Math.max(1,s); const a=starsOf(K); a[MI]=Math.max(a[MI]||0,s); ls.set("ferma-save",SAVE); }
- { const qw=mis.quiz?Math.max(0,quizN-quizOk):0, W={}; if(deaths) W["загинули лотки"]=deaths; if(qw) W["хибна відповідь на планірці"]=qw; if(errs) W["помилка в розрахунках"]=errs; if(!ok) (why2||[]).forEach(t=>{ t=String(t).replace(/[|~,:]/g," ").slice(0,50); W[t]=(W[t]||0)+1; });
-  window.GL&&GL.lv(MI,{ok,s,e:deaths+qw+errs+(ok?0:1),w:W}); }
+ { const helped=ok&&helpedBy(), d1=deaths+saved; let s1=s; if(ok&&saved){ s1=mis.quiz?Math.max(1,s-1):Math.max(1,3-(d1>0)-(d1>1||errs>2)); }
+  const qw=mis.quiz?Math.max(0,quizN-quizOk):0, W={}; if(d1) W["загинули лотки"]=d1; if(helped) W["допомогла сила трофея"]=1; if(qw) W["хибна відповідь на планірці"]=qw; if(errs) W["помилка в розрахунках"]=errs; if(!ok) (why2||[]).forEach(t=>{ t=String(t).replace(/[|~,:]/g," ").slice(0,50); W[t]=(W[t]||0)+1; });
+  window.GL&&GL.lv(MI,{ok:ok&&!helped,s:s1,e:d1+qw+errs+(ok?0:1),w:W}); if(ok&&SY==="sts") SYLA.salut(); }
  showOv(ok?`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${mis.boss?"🏆 Випробування пройдено!":"Місію виконано!"}</h2>${extra||""}<p>На рахунку: <b>${Math.round(st.money)} грн</b>${deaths?` · загинуло лотків: ${deaths}`:""}</p>${MI===7?`<p>🎉 Ти пройшов усі місії ${K} класу — справжній агро-інженер!</p>`:""}<div class="row"><button data-a="photo">📸 Облетіти ферму й зняти</button><button data-a="again">🔁 Спробуй ще</button>${MI<7?`<button class="pr" data-a="next">Далі ▶</button>`:""}</div>`
   :`<div style="font-size:48px">🥀</div><h2>Не вийшло</h2>${extra||""}<p>${why2.map(esc).join("<br>")}</p><p style="font-size:14.5px;color:#5c6f62">${tipFor()}</p><div class="row"><button class="pr" data-a="again">🔁 Спробуй ще</button></div>`,a=>{ if(a==="photo"){ const ov=$("#ov"), keep=ov.innerHTML, cb=ov.onclick; photoToBag().then(()=>{ ov.innerHTML=keep; ov.onclick=cb; ov.hidden=false; }); return; } if(a==="next") startMission(MI+1); else startMission(MI); }); }
 function tipFor(){ return {heat:"💡 У спеку вмикай вентилятор і туман, зменш світло до 10–12 год і поливай щодня.",mould:"💡 Цвіль любить вологе повітря й мокру землю: вентилятор щодня і полив лише тих лотків, де земля нижче 45 %.",power:"💡 Найбільше енергії їсть світло. Скороти години світла, а вентилятор вмикай лише в теплі дні.",order:"💡 Горох посій одразу (3 лотки), редиску — до 5-го дня (2–3 лотки). Не забувай поливати й збирати.",auto:"💡 Потрібні правила на спеку (вентилятор, туман), на сухий ґрунт (полив) і на холод (обігрів).",data:"💡 Відповідь шукай у вкладці «📈 Дані»: там графіки й таблиця по днях."}[mis.id]||"💡 Тримай 18–26 °C, ґрунт 40–80 % і 12–16 год світла."; }

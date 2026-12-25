@@ -204,6 +204,10 @@ const FXC={card:0,unmask:0};
 /* ---------- кадр ---------- */
 let cur=null;   // поточний гінець {obj, p, dur, m, state}
 let shake=0, domeHit=0, hp=3, hpMax=3;
+/* ⚡ сила трофея (site/syla.js). vhp/vres рахують, як ішло б без сили: учителеві йде саме цей результат, тож на оцінку сила не впливає */
+let SY="",vhp=3,vres=0,late=0,run5=0;
+const sila=()=>window.SYLA?SYLA.kind("fortetsia"):"", chipS=()=>window.SYLA?SYLA.chip("fortetsia"):"";
+function hurtHp(){ hp--; run5=0; if(--vhp<=0){ vhp=3; vres++; } updHp(); }
 let cp=0, respawns=0, lastHint=""; /* Бульбик-чекпоінт */
 const tweens=[]; const tween=(dur,fn)=>new Promise(r=>tweens.push({t:0,dur,fn,r}));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -252,9 +256,9 @@ function freeDay(){ const d=FR.day, nw=RULES[Math.min(d,RULES.length-1)], known=
  const near=m=>m.g<=Math.max(5,K+1); const of=f=>{ const a=MSG.filter(m=>f(m)&&near(m)); return a.length?a:MSG.filter(f); };
  const nb=shuffle(of(m=>m.bad&&m.sg===nw)).slice(0,fresh?3:2), ob=shuffle(of(m=>m.bad&&known.includes(m.sg)&&m.sg!==nw)).slice(0,fresh?d?2:0:3), ok=shuffle(of(m=>!m.bad)).slice(0,8-nb.length-ob.length);
  return { rule:nw, fresh, q:shuffle(nb.concat(ob,ok)) }; }
-function startFree(){ FREE=true; try{ sessionStorage.setItem("fort-mode","1") }catch(e){} FR.day=0; FR.caught=0; FR.streak=0; hp=hpMax=3; updHp(); $("#stb").innerHTML="🌿 ∞"; dayIntro(); }
+function startFree(){ FREE=true; try{ sessionStorage.setItem("fort-mode","1") }catch(e){} FR.day=0; FR.caught=0; FR.streak=0; hp=hpMax=3; SY=sila(); updHp(); $("#stb").innerHTML="🌿 ∞"; dayIntro(); }
 function dayIntro(){ removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext); const D=freeDay(); stage={k:"wave",n:"Вільно"}; mistakes=0; const sg=SIGNS[D.rule];
- showOv(`<div style="font-size:50px">🌿</div><h2>День ${FR.day+1}</h2>${D.fresh?`<p>Нове правило на сьогодні:</p><div class="rule"><span>${sg.e}</span><div><b>${esc(sg.n)}</b><small>${esc(sg.d)}</small></div></div>`:`<p>Сьогодні всі правила разом. Розглядай кожного гінця 🔍</p>`}<p style="font-size:14px;opacity:.85">Вільний режим: без життів і без кінця. Викрито шахраїв: <b>${FR.caught}</b> · найдовша серія: <b>${FR.best}</b></p><div class="row"><button type="button" class="pr" data-a="go">Почати день</button></div>`,
+ showOv(`<div style="font-size:50px">🌿</div><h2>День ${FR.day+1}</h2>${D.fresh?`<p>Нове правило на сьогодні:</p><div class="rule"><span>${sg.e}</span><div><b>${esc(sg.n)}</b><small>${esc(sg.d)}</small></div></div>`:`<p>Сьогодні всі правила разом. Розглядай кожного гінця 🔍</p>`}<p style="font-size:14px;opacity:.85">Вільний режим: без життів і без кінця. Викрито шахраїв: <b>${FR.caught}</b> · найдовша серія: <b>${FR.best}</b></p>${FR.day===0&&(SY==="chas"||SY==="pid")?chipS():""}<div class="row"><button type="button" class="pr" data-a="go">Почати день</button></div>`,
   a=>{ if(a==="go"){ queue=D.q; qi=0; nextCourier(); } }); }
 const card=$("#card");
 function pool(){ // переважно повідомлення свого класу й на клас нижче, трохи простіших для розминки
@@ -268,10 +272,10 @@ function updHp(){ $("#hp").textContent=FREE?"🛡️ ∞":"🛡️ "+"💙".repe
 function updTimer(f){ const i=card.querySelector(".timer i"); if(i) i.style.width=(f*100)+"%"; }
 
 function startStage(i){ FREE=false; try{ sessionStorage.setItem("fort-mode","0") }catch(e){} SI=i; if(!$("#stn")) $("#stb").innerHTML='🗺️ <span id="stn">1</span>/12'; const c=ls.get("fort-cur",{}); c[K]=i; ls.set("fort-cur",c); ls.set("fort-k",K); $("#stn").textContent=i+1;
- stage=STAGES[i]; mistakes=0; glW={}; cp=0; respawns=0; lastHint=""; hp=hpMax=3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
+ stage=STAGES[i]; mistakes=0; glW={}; cp=0; respawns=0; lastHint=""; SY=sila(); vhp=3; vres=late=run5=0; hp=hpMax=SY==="zah"?4:3; updHp(); removeCur(); cur=null; card.hidden=true; clearTimeout(autoNext);
  const intro={wave:"Гінці йдуть до воріт. Розглянь кожного й виріши: пропустити чи заблокувати.",pw:"До фортеці йде Зламник паролів! Встанови пароль, який він не зламає.",drag:"Летить зграя вірусів-драконів! На кожному — назва файлу чи сайту. Сортуй швидко.",bank:"Біля воріт — «працівник банку» з телефоном. Не дай себе обдурити.",fake:"Хтось телефонує по відео… Схоже на друга. Але чи це справді він?"}[stage.k];
  const boss=stage.k!=="wave";
- showOv(`<div style="font-size:50px">${boss?{pw:"🗿",drag:"🐉",bank:"🕵️",fake:"🎭"}[stage.k]:"🏰"}</div><h2>${boss?"⚡ БОС: ":""}${stage.n}</h2><p>Етап ${i+1} з 12 · ${K} клас</p><p>${intro}</p><div class="row"><button type="button" class="pr" data-a="go">${boss?"До бою!":"Почати"}</button></div>`, a=>{ if(a==="go") begin(); });
+ showOv(`<div style="font-size:50px">${boss?{pw:"🗿",drag:"🐉",bank:"🕵️",fake:"🎭"}[stage.k]:"🏰"}</div><h2>${boss?"⚡ БОС: ":""}${stage.n}</h2><p>Етап ${i+1} з 12 · ${K} клас</p><p>${intro}</p>${chipS()}<div class="row"><button type="button" class="pr" data-a="go">${boss?"До бою!":"Почати"}</button></div>`, a=>{ if(a==="go") begin(); });
 }
 function begin(){ if(stage.k==="wave"){ queue=pool().slice(0,GRADE[K].n); qi=0; nextCourier(); }
  else if(stage.k==="drag"){ queue=shuffle(DRAGONS).slice(0,12).map(d=>Object.assign({c:"dragon",drag:1},d)); qi=0; nextCourier(); }
@@ -282,8 +286,8 @@ function respawnOrEnd(){ if(respawns<2&&window.GG){ respawns++; GG.respawn({titl
 function nextCourier(){ clearTimeout(autoNext); removeCur(); if(FREE){ if(qi>=queue.length){ FR.day++; return dayIntro(); } } else { if(hp<=0) return respawnOrEnd(); if(qi>=queue.length) return stageEnd(true); }
  if(qi%4===0) cp=qi;
  const m=queue[qi++]; looked=false; busy=false;
- const sec=GRADE[K].sec*(m.drag?.42:1)*(FREE?1.4:1);
- cur={m,obj:makeCourier(m.c),p:0,dur:sec,state:"walk"}; cur.obj.position.copy(road.getPointAt(0)); if(!m.drag) addPlate(cur.obj,m); SFX.msg();
+ const base=GRADE[K].sec*(m.drag?.42:1)*(FREE?1.4:1), sec=base*(SY==="chas"?1.33:1); if(SY==="pid"&&qi===1&&!m.drag) looked=true;
+ cur={m,obj:makeCourier(m.c),p:0,dur:sec,base,state:"walk"}; cur.obj.position.copy(road.getPointAt(0)); if(!m.drag) addPlate(cur.obj,m); SFX.msg();
  renderCard(); }
 function renderCard(){ const m=cur.m; card.hidden=false;
  if(m.drag){ card.innerHTML=`<div class="hdr"><span class="ch">🐉</span><div><div class="from">Дракон ${qi} з ${queue.length}</div><div class="addr hid">Небезпечний файл чи сайт — або звичайний?</div></div></div><div class="big">${esc(m.t)}</div><div class="timer"><i></i></div><div class="acts"><button class="bOk" data-a="ok">✅ Пропустити</button><button class="bNo" data-a="no">🛡️ Блок</button></div>`; return; }
@@ -303,7 +307,8 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(right && m.sg && m.sg!=="ok"){ SAVE.signs[m.sg]=(SAVE.signs[m.sg]||0)+1; save(); }
  if(right&&m.sg==="ok"){ SAVE.signs.ok=(SAVE.signs.ok||0)+1; save(); }
  if(FREE){ if(right){ FR.streak++; if(m.bad) FR.caught++; if(FR.streak>FR.best){ FR.best=FR.streak; ls.set("fort-free-best",FR.best); } } else FR.streak=0; }
- if(!right&&!FREE){ mistakes++; hp--; updHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); lastHint=(sg0?sg0.e+" "+sg0.n+": ":"")+(m.why||""); }
+ if(right&&!FREE){ if(m.bad&&cur.p*cur.dur>cur.base) late++; if(SY==="uda"&&++run5>=5){ run5=0; if(hp<hpMax){ hp++; updHp(); SYLA.say("П'ять правильних поспіль: серце повернулося"); } } }
+ if(!right&&!FREE){ mistakes++; hurtHp(); const sg0=SIGNS[m.sg||(m.bad?"file":"ok")]; glMiss(allow?"пропустив "+(sg0?sg0.n:"пастку"):"заблокував справжнє"); lastHint=(sg0?sg0.e+" "+sg0.n+": ":"")+(m.why||""); }
  // результат на картці
  const sg=SIGNS[m.sg||(m.bad?"file":"ok")];
  const title = right ? (allow?"✅ Правильно — це справжнє повідомлення":"🛡️ Влучно! Загрозу зупинено") : (allow?(timeout?"⏰ Не встиг — і всередину пробралась загроза!":"💥 Ой! Це була пастка"):"😕 Це було справжнє повідомлення");
@@ -314,8 +319,9 @@ async function decide(allow,timeout){ busy=true; const m=cur.m; const right = al
  if(m.drag) autoNext=setTimeout(nextCourier,1800);
 }
 function stageEnd(win){ clearTimeout(autoNext); removeCur(); cur=null; card.hidden=true;
- window.GL&&GL.lv(SI,win?{ok:true,s:mistakes===0?3:mistakes===1?2:1,e:mistakes,w:glW}:{ok:false,e:mistakes,w:glW});
- if(win){ const s=mistakes===0?3:mistakes===1?2:1; const a=starsOf(K); a[SI]=Math.max(a[SI]||0,s); save(); SFX.win(); burst(new THREE.Vector3(0,8,9),"#ffd43b",120,8,8,2);
+ { const e=mistakes+late, helped=win&&(SY==="zah"||SY==="uda")&&vres>(stage.k==="pw"?0:2); if(helped) glW["допомогла сила трофея"]=1;
+  window.GL&&GL.lv(SI,win&&!helped?{ok:true,s:e===0?3:e===1?2:1,e,w:glW}:{ok:false,e,w:glW}); }
+ if(win){ const s=mistakes===0?3:mistakes===1?2:1; const a=starsOf(K); a[SI]=Math.max(a[SI]||0,s); save(); SFX.win(); if(SY==="sts") SYLA.salut(); burst(new THREE.Vector3(0,8,9),"#ffd43b",120,8,8,2);
   showOv(`<div class="stars">${"⭐".repeat(s)}${"<s>⭐</s>".repeat(3-s)}</div><h2>${stage.k==="wave"?"Хвилю відбито!":"🏆 Боса переможено!"}</h2><p>Помилок: <b>${mistakes}</b>. ${s<3?"Спробуй без жодної — розглядай уважно 🔍":"Бездоганна оборона! 🛡️"}</p>${SI===11?`<p>🎉 Ти пройшов усю кампанію ${K} класу! Тепер ти справжній кібервартовий.</p>`:""}
    <div class="row"><button type="button" data-a="again">🔁 Спробуй ще</button>${SI<11?`<button type="button" class="pr" data-a="next">Далі ▶</button>`:`<button type="button" class="pr" data-a="book">📖 Книга ознак</button>`}</div>`,a=>{ if(a==="next") startStage(SI+1); else if(a==="again") startStage(SI); else if(a==="book") openBook(); });
  } else { SFX.bad(); showOv(`<div style="font-size:50px">💔</div><h2>Щит зруйновано</h2><p>Фортеця пропустила забагато загроз. Перечитай пояснення в 📖 Книзі ознак і спробуй ще раз.</p><div class="row"><button type="button" data-a="book">📖 Книга ознак</button><button type="button" class="pr" data-a="again">🔁 Спробуй ще</button></div>`,a=>{ if(a==="again") startStage(SI); else if(a==="book") openBook(()=>startStage(SI)); }); }
@@ -350,7 +356,7 @@ function bossPw(){ golem={obj:makeCourier("golem"),p:0}; golem.obj.position.copy
   const o=golem.obj; const a=o.position.clone(), b=new THREE.Vector3(0,0,3.5); await tween(1600,k=>o.position.lerpVectors(a,b,k));
   if(r.sec>=need){ for(let i=0;i<3;i++){ SFX.laser(); towerTops.forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,o.position.clone().setY(2.5),"#7ee0ff"); }); await wait(250); }
    SFX.boom(); burst(o.position.clone().setY(2.5),"#adb5bd",120,6,5,1.6); shake=.5; scene.remove(o); SAVE.signs.code=(SAVE.signs.code||0)+1; save(); toast(`Пароль ламали б ${human(r.sec)} — Зламник розсипався!`,3500); await wait(900); stageEnd(true); }
-  else { SFX.boom(); shake=.8; domeHit=1; hp--; updHp(); mistakes++; glMiss("слабкий пароль"); burst(new THREE.Vector3(0,3,6),"#ff4d4d",60,5,5,1.2); toast(`Зламано за ${human(r.sec)}! Потрібно щонайменше ${human(need)}.`,3800); await wait(1200);
+  else { SFX.boom(); shake=.8; domeHit=1; hurtHp(); mistakes++; glMiss("слабкий пароль"); burst(new THREE.Vector3(0,3,6),"#ff4d4d",60,5,5,1.2); toast(`Зламано за ${human(r.sec)}! Потрібно щонайменше ${human(need)}.`,3800); await wait(1200);
    if(hp<=0){ scene.remove(o); stageEnd(false); return; } await tween(800,k=>o.position.lerpVectors(b,a,k)); ov.hidden=false; ov.classList.add("pwov"); inp.value=""; upd(); inp.focus(); } };
 }
 
@@ -373,7 +379,7 @@ async function bossChat(kind){ const steps=kind==="bank"?BANK:FAKE; const fig=ma
  const ask=()=>{ const s=steps[si]; tel(); bub(s.q,"l"); SFX.msg(); cho.innerHTML=shuffle(s.o).map(o=>`<button type="button" data-i="${s.o.indexOf(o)}">${esc(o.t)}</button>`).join(""); };
  cho.onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const o=steps[si].o[+b.dataset.i]; cho.innerHTML="";
   bub(o.t,"r"+(o.s?"":" bad")); await wait(500); bub((o.s?"✅ ":"⚠️ ")+o.r,"n");
-  if(!o.s){ mistakes++; hp--; updHp(); glMiss("повірив шахраю"); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); if(respawns<2&&window.GG){ respawns++; ov.hidden=true; GG.respawn({title:"Щит тріснув — Бульбик латає!",where:`Повертаю тебе до чекпоінта: крок ${si+1} з ${steps.length} розмови. Щит відновлено.`,hint:o.r+" Подивись на табличку «Наступний хід боса» — вона підказує прийом.",keep:"Пройдені кроки розмови збережено. Помилки рахуються лише для зірок, XP не знімаю.",onGo:()=>{ hp=hpMax; updHp(); ov.hidden=false; ask(); }}); return; } vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
+  if(!o.s){ mistakes++; hurtHp(); glMiss("повірив шахраю"); SFX.bad(); domeHit=.8; glitch=.3; if(hp<=0){ await wait(1600); if(respawns<2&&window.GG){ respawns++; ov.hidden=true; GG.respawn({title:"Щит тріснув — Бульбик латає!",where:`Повертаю тебе до чекпоінта: крок ${si+1} з ${steps.length} розмови. Щит відновлено.`,hint:o.r+" Подивись на табличку «Наступний хід боса» — вона підказує прийом.",keep:"Пройдені кроки розмови збережено. Помилки рахуються лише для зірок, XP не знімаю.",onGo:()=>{ hp=hpMax; updHp(); ov.hidden=false; ask(); }}); return; } vidOn=false; ov.hidden=true; scene.remove(fig); stageEnd(false); return; } await wait(1400); ask(); return; }
   SFX.good(); si++; glitch+=.12;
   if(si>=steps.length){ await wait(1200); if(kind==="fake"){ reveal=1; glitch=.6; bub("🤖 Обличчя «Максима» розсипалось на пікселі — це був діпфейк!","n"); await wait(2200); vidOn=false; }
    ov.hidden=true; if(kind==="bank"){ SFX.laser(); towerTops.slice(0,2).forEach(tt=>{ const p=new THREE.Vector3(); tt.getWorldPosition(p); beam(p,fig.position.clone().setY(2),"#7ee0ff"); }); await wait(200); burst(fig.position.clone().setY(2),"#7ee0ff",90,5,5,1.4); }

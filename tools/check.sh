@@ -13,5 +13,6 @@ trap "kill $SRV 2>/dev/null" EXIT
 sleep 1
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
+python3 tools/shliakh_test.py http://localhost:$PORT tel
 python3 tools/smoke.py http://localhost:$PORT
 # версію кешу sw.js тепер рахує tools/sw_version.py у rebuild.sh — вручну піднімати не треба

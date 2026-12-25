@@ -103,7 +103,7 @@ function answer(v){var a=v.a;try{if(v.type==="number")return String(a).replace("
  if(v.type==="match")return v.pairs.map(function(q){return q[0]+": "+q[1]}).join("; ");if(v.type==="order")return v.items.join(" → ");if(v.type==="errors")return"помилки тут: "+v.rows.filter(function(q){return q[q.length-1]}).map(function(q){return q[0]}).join("; ")}catch(e){}return""}
 function help(){var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L,box=document.getElementById("exList");if(!S||!L||!S.ex||!box)return;var C=box.querySelectorAll(":scope > .card");
  L.ex.forEach(function(x,i){var s=S.ex[i],c=C[i];if(!s||!c||s.done||s.tries<2||x.hl||c.querySelector(".shl-h"))return;var v=x.v&&x.v.length?Object.assign({},x,x.v[s.vi||0]):x,t=v.e||x.e,r=t||v.hint?"":answer(v);if(!t&&!v.hint&&!r)return;css();
-  var b=el("button","btn ghost shl-h","🆘 Поясни мені");b.type="button";b.style.cssText="margin-top:10px;min-height:46px";b.onclick=function(){var p=el("div","shl shl-h");p.style.borderColor="#f08c00";p.setAttribute("role","status");
+  var b=el("button","btn ghost shl-h","🆘 Поясни мені");b.type="button";b.style.cssText="margin-top:10px;min-height:46px";b.onclick=function(){var u=document.querySelector(".unt");if(u)u.remove();var p=el("div","shl shl-h");p.style.borderColor="#f08c00";p.setAttribute("role","status");
    p.innerHTML='<b class="t">💡 Розбираємо разом</b>'+(v.hint?"<p><b>Куди дивитися:</b> "+esc(v.hint)+"</p>":"")+(t?"<p><b>Чому так:</b> "+esc(t)+"</p>":"")+(r?"<p><b>Правильно так:</b> "+esc(r)+"</p>":"")+"<p>Прочитай ще раз завдання й спробуй. Бали за це не знімаються.</p>";b.replaceWith(p);p.scrollIntoView({block:"nearest",behavior:"smooth"});track("poiasny")};
   var a=c.querySelector(".fb")||c.lastElementChild;a.after(b)})}
 

@@ -242,7 +242,7 @@ function answer(p, ok, typed, picked) {
     if (sup) dmg = Math.round(dmg * 1.6);
     if (V && p === 0) {
       if (P.last.back) { dmg *= 2; flag("🗂️ Кеш очищено ×2") }
-      if (O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .8 : .5))); flag("🛡️ Щит!") }
+      if (O.shield) { O.shield = false; dmg = Math.max(4, Math.round(dmg * (P.cmb >= 3 || sup ? .9 : .6))); flag("🛡️ Щит!") }
       if (O.copy) { O.copy = 0; flag("📋 Копію стерто") } else if (mv === "bufer" && P.cmb >= 3) { O.copy = Math.min(V.low ? 14 : 20, dmg); flag("📋 Удар скопійовано") }
       if (V.upd > 0) { V.upd = 0; V.stun = S.gt + 1.5; flag("⚙️ Оновлення перервано") }
       if (V.pkt) { V.pkt = 0; flag("📡 Пакет загублено") }
@@ -251,9 +251,9 @@ function answer(p, ok, typed, picked) {
     }
     if (V && p === 1) {
       if (mv === "faiervol" || (mv === "boss" && !V.ph2)) P.shield = true;
-      if ((mv === "klaster" || (mv === "boss" && V.ph2)) && O.cmb >= 2) { O.cmb = 0; flag("🌀 Комбо збито") }
+      if ((mv === "klaster" || (mv === "boss" && V.ph2)) && O.cmb >= 3) { O.cmb = 0; flag("🌀 Комбо збито") }
       if (P.copy) { dmg = Math.max(dmg, P.copy); P.copy = 0; flag("📋 Ctrl+V!") }
-      if (mv === "server") V.boost = Math.max(V.low ? .7 : .55, V.boost * .9);
+      if (mv === "server") V.boost = Math.max(V.low ? .75 : .65, V.boost * .92);
       if (mv === "protokol") { const d2 = dmg - (dmg >> 1), id = V.pkt = S.gt + 1; dmg >>= 1; later(V.low ? 4 : 2.8, () => { if (V.pkt === id && S.st === "fight") { V.pkt = 0; attack(1, d2, false, 0); hud() } }) }
     }
     P.sup = false; P.dmg += dmg;
@@ -364,7 +364,7 @@ function botNext() {
   const L = botL(), V = vzm() && S.vz; let d = L.t[0] + Math.random() * (L.t[1] - L.t[0]);
   if (V) { d *= V.boost; if (S.p[0].q && S.p[0].q.task) d *= S.p[0].q.t === "order" ? 1.9 : 1.6; if (V.stun > S.gt) d += V.stun - S.gt }
   S.bot = { t0: S.gt, d, q: S.p[1].q };
-  const bq = PAN[1].querySelector(".botc .q"); bq.textContent = `${S.names[1]} думає: «${S.p[1].q.q}»`;
+  const bq = PAN[1].querySelector(".botc .q"); bq.textContent = `${S.names[1]} думає: «${S.p[1].q.q.replace(/\s*—$/, "…")}»`;
   later(d, () => {
     if (S.st !== "fight" || !solo()) return;
     if (S.p[1].lock > 0) { later(.4, botNext); return }
@@ -1047,7 +1047,7 @@ function impact(p, dmg, sup, counter) {
   const V = vzm() && S.vz;
   if (V && p === 1 && V.perk === "sh" && !V.psh) { V.psh = 1; dmg = 0; flag("🛡️ Щит привалу", 1) }
   O.hp = Math.max(0, O.hp - dmg);
-  if (V && p === 0 && V.mv === "klaster" && O.hp <= 0 && !V.node) { V.node = 1; O.hp = V.low ? 18 : 30; V.stun = S.gt + 1.2; later(.25, () => banner("🛰️ ВУЗОЛ 2", "Кластер перемкнувся на запасний вузол", "s", 1.5)) }
+  if (V && p === 0 && V.mv === "klaster" && O.hp <= 0 && !V.node) { V.node = 1; O.hp = V.low ? 12 : 20; V.stun = S.gt + 1.2; later(.25, () => banner("🛰️ ВУЗОЛ 2", "Кластер перемкнувся на запасний вузол", "s", 1.5)) }
   hud(); sfx("hit");
   if (vzm() && S.vz && S.vz.boss && !S.vz.ph2 && p === 0 && O.hp > 0 && O.hp <= HP / 2) vzPhase2();
   const v = F[1 - p];
@@ -1209,7 +1209,7 @@ function vzRender() {
     const tries = pr.tries[i] ? ` · спроб: ${pr.tries[i]}` : "";
     if (!i || F.zone !== vzFloor(T, i - 1).zone) F.zl = 1;
     if (i === Math.ceil(T.length / 2) - 1 && T.length) rows.push(`<li class="rst${pr.perk ? " ok" : ""}"><span aria-hidden="true">🏕️</span> Привал${pr.perk && PERK[pr.perk] ? `: ${PERK[pr.perk].ic} ${PERK[pr.perk].n}` : ""}</li>`);
-    rows.push(`<li class="${cls}${F.boss ? " bs" : ""} z-${F.zone}" title="${esc(MOVE[F.mv].n)}: ${esc(MOVE[F.mv].d)}"><span class="fn">${F.boss ? "👑" : i + 1}</span><span class="gi" aria-hidden="true">${F.g.ic}</span><span class="gt"><b>${esc(F.g.n)} <em>${ZONES[F.zone].join(" ")}</em></b><small>${esc(sub + tries)}</small></span><span class="gs">${cls === "ok" ? "✓ пройдено" : cls === "nx" ? "▶ далі" : "🔒"}</span></li>`);
+    rows.push(`<li class="${cls}${F.boss ? " bs" : ""} z-${F.zone}" title="${esc(MOVE[F.mv].n)}: ${esc(MOVE[F.mv].d)}"><span class="fn">${F.boss ? "👑" : i + 1}</span><span class="gi" aria-hidden="true">${F.g.ic}</span><span class="gt"><b>${esc(F.g.n)} <em>${ZONES[F.zone][0]}<u> ${ZONES[F.zone][1]}</u></em></b><small>${esc(sub + tries)}</small></span><span class="gs">${cls === "ok" ? "✓ пройдено" : cls === "nx" ? "▶ далі" : "🔒"}</span></li>`);
   }
   $("#vzT").innerHTML = T.length ? rows.join("") : `<li><span class="fn">—</span><span class="gi">🗼</span><span class="gt"><b>${loading ? "Завантажуємо теми…" : "Оберіть теми"}</b><small>${st.own ? "Позначте від 3 до 10 тем — кожна стане поверхом" : "Теми з підручника не завантажились"}</small></span><span class="gs"></span></li>`;
   go.disabled = loading || T.length < 3;
@@ -1257,8 +1257,8 @@ function vzStart(i) {
   let topic, bot;
   if (F.boss) {
     const A = vzSrc(T); topic = { id: "vz-boss", n: "Бос: усі теми", ic: "👾", qs: shuf(A.flatMap(t => shuf(t.qs).slice(0, 6).map(q => Object.assign({}, q, { tid: t.id })))), z: A.flatMap(t => (t.z || []).map(q => Object.assign({}, q, { tid: t.id }))) };
-    bot = { acc: low ? .7 : .82, t: [3.8 * k, 5.4 * k] };
-  } else { topic = T[i]; bot = { acc: .55 + (low ? .15 : .3) * F.f, t: [(6.2 - 2.2 * F.f) * k, (8.6 - 3 * F.f) * k] } }
+    bot = { acc: low ? .68 : .74, t: [4.8 * k, 6.6 * k] };
+  } else { topic = T[i]; bot = { acc: .55 + (low ? .12 : .2) * F.f, t: [(6.2 - 1.3 * F.f) * k, (8.6 - 1.9 * F.f) * k] } }
   S.vz = { T, fl: i, boss: !!F.boss, g: F.g, mv: F.mv, sk: F.sk, zone: F.zone, topic, bot, ease, low, perk, time: (low ? 90 : 60) + (perk === "tm" ? 20 : 0), z: topic.z || [], zq: [], boost: 1, stun: 0, upd: 0, ups: 0, ph2: false, miss: Object.assign({}, pr.miss) };
   try { localStorage.setItem("dv-vz-set", cfg.vs) } catch (e) { }
   startMatch();

@@ -1,0 +1,6 @@
+5 data:image/webp;base64 13159
+6 data:image/webp;base64 12059
+7 data:image/webp;base64 11607
+8 data:image/webp;base64 15411
+9 data:image/webp;base64 14631
+✅ Міста класів: 5 міст, двоє учнів за одним ПК, рюкзак, Пульт

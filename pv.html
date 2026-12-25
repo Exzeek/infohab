@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: Фрірайдер і сила трофеїв</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:24px 0 4px}
+a.k,.p button{display:block;box-sizing:border-box;width:100%;text-align:left;font:800 17px/1.5 system-ui,sans-serif;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;cursor:pointer}.k span,.p span{display:block;font-weight:400;color:#454b5c;font-size:15px}a.k:hover{border-color:#5b3cc4}
+.p{display:grid;gap:8px}.p button{margin:0;padding:10px 14px}.p button[aria-pressed=true]{border-color:#5b3cc4;background:#efeaff}
+#st{font-weight:700;color:#5b3cc4}@media (min-width:560px){.p{grid-template-columns:1fr 1fr}}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,.k span,.p span{color:#c3c8d6}a.k,.p button{background:#1b1e28;border-color:#2c3040;color:#eef0f5}.p button[aria-pressed=true]{background:#33275f;border-color:#b9a6ff}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: Фрірайдер і сила трофеїв</h1><p>Це не живий сайт. Усі 20 трас тут відкриті, а трофеї вже в рюкзаку. Твій справжній прогрес не змінюється.</p>
+<p id="st">Готую копію…</p>
+<h2>🏍️ Фрірайдер</h2>
+<a class="k" href="fririder/index.html">🚲 Нові траси 11–20<span>«Вільна їзда», вкладка нових трас: лід, липкий сніг, ліфти, вітер, батути, двері з вимикачем, біглий баг.</span></a>
+<a class="k" href="fririder/index.html#konstruktor">🛠 Конструктор<span>Малюй дорогу пальцем, постав нові елементи, вибери мету й натисни «▶ Звідси».</span></a>
+<h2>⚡ Сила трофея</h2><p>Вибери силу, а тоді відкрий гру й подивись, як вона працює.</p>
+<div class="p" id="p"></div>
+<a class="k" href="fririder/index.html">🏍️ Фрірайдер</a><a class="k" href="rybalka/index.html">🎣 Рибалка</a><a class="k" href="ferma/index.html">🌱 Цифрова ферма</a><a class="k" href="fortetsia/index.html">🏰 Кібер-фортеця</a><a class="k" href="infodvobii/index.html#m=bot">⚔️ Інфо-двобій з Байтом</a>
+<a class="k" href="skrynia/index.html">🎒 Рюкзак<span>Під спорядженням видно силу. Натисни «Де діє», і відкриється картка трофея.</span></a>
+</main><script>window.__lp=function(){return location.pathname}</script><script>
+(async()=>{const st=document.getElementById("st"),B=location.pathname.replace(/pv\.html$/,""),L=s=>new Promise((r,j)=>{const e=document.createElement("script");e.src=B+s;e.onload=r;e.onerror=j;document.head.append(e)});
+try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ await L("site/syla.js");await L("site/skrynia.js");await L("site/trofei.js");localStorage.removeItem("live");
+ const T=["fririder","korabel","dokument","rybalka","prezentatsiia"],g=TROF.got();TROF.list.forEach((t,i)=>{g[t.k]=g[t.k]||i+1});localStorage.setItem("trofei",JSON.stringify(g));if(!SYLA.key()||!localStorage.getItem("inv-eq"))TROF.wear("fririder");
+ let v={};try{v=JSON.parse(localStorage.getItem("fririder-v1")||"{}")||{}}catch(e){}v.tv=3;v.maps=v.maps||{};"ne".split("").forEach(c=>{for(let i=1;i<=10;i++){const m=v.maps[c+i]=v.maps[c+i]||{};m.done=1}});localStorage.setItem("fririder-v1",JSON.stringify(v));
+ const dr=()=>{document.getElementById("p").innerHTML=T.map(k=>{const q=SYLA.KIND[SYLA.OF[k]];return'<button type="button" data-k="'+k+'" aria-pressed="'+(SYLA.OF[SYLA.key()]===SYLA.OF[k])+'">'+q.e+" "+q.n+"<span>"+TROF.list.filter(t=>SYLA.OF[t.k]===SYLA.OF[k]).map(t=>t.n).join(", ")+"</span></button>"}).join("")};dr();document.getElementById("p").onclick=e=>{const b=e.target.closest("button");if(b){TROF.wear(b.dataset.k);dr()}};
+ st.textContent="✅ Копія готова.";
+ const have=(await SKR.list({kind:"item"})).map(r=>r.trophy);for(const t of TROF.list)if(!have.includes(t.k)){const c=await new Promise((r,j)=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(i,0,0,512,512);r(c)};i.onerror=j;i.src=TROF.url(t.k)});await SKR.put({kind:"item",name:t.n,img:c,from:t.k,origin:"reward",trophy:t.k})}
+}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

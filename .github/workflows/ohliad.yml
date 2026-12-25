@@ -11,6 +11,7 @@ jobs:
     if: ${{ !startsWith(github.event.head_commit.message, 'Знімки') }}
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -18,7 +19,7 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - run: rm -rf tools/ohliad/out && mkdir -p tools/ohliad/out && (python tools/misto_test.py http://localhost:8765 > tools/ohliad/out/misto.txt 2>&1 & python -u tools/ohliad/sc.py > tools/ohliad/out/log.txt 2>&1; wait)
+      - run: rm -rf tools/ohliad/out && mkdir -p tools/ohliad/out && (python -u tools/ohliad/live.py > tools/ohliad/out/live.txt 2>&1; python tools/misto_test.py https://urokinfo.com.ua > tools/ohliad/out/misto.txt 2>&1 & python -u tools/ohliad/sc.py > tools/ohliad/out/log.txt 2>&1; wait)
       - if: always()
         run: |
           git config user.name "github-actions[bot]"

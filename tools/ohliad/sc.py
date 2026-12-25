@@ -6,7 +6,7 @@ V = {"nout": (1366, 768, False), "plan": (820, 1180, True), "tel": (390, 844, Tr
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     for n, (w, h, t) in V.items():
-        c = b.new_context(viewport={"width": w, "height": h}, has_touch=t, service_workers="block", locale="uk-UA"); g = c.new_page(); er = []
+        c = b.new_context(viewport={"width": w, "height": h}, has_touch=t, service_workers="block", locale="uk-UA"); c.route("**/*goatcounter*", lambda r: r.abort()); g = c.new_page(); er = []
         g.on("pageerror", lambda e: er.append(str(e)[:200]))
         def step(name, f):
             try: f(); g.wait_for_timeout(700); g.screenshot(path=f"{O}{n}-{name}.jpg", type="jpeg", quality=60)

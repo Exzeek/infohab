@@ -1759,7 +1759,7 @@ function overview(){
     // «Зараз вивчаємо» — розділ; де розділів немає (2–4 клас, математика, читання) — що є в класі: усі картки однакові заввишки
     const rs=items.flatMap(t=>visibleRes(t)),cnt=(q,...w)=>{const m=q==="Гра"&&GK[k]||rs.filter(r=>r.kind===q).length;return m?[m+"\u00a0"+plural(m,...w)]:[]};
     // скільки різних ігор у класі — як у вкладці «Ігри» (site/stats.json, вписує stats_apply.py)
-    const GK=/*gk*/{"2":7,"3":9,"4":15,"5":19,"6":17,"7":12,"8":12,"9":13,"10":1,"12":2}/*gk*/;
+    const GK=/*gk*/{"2":8,"3":10,"4":16,"5":19,"6":17,"7":13,"8":13,"9":14,"10":1,"12":2}/*gk*/;
     const has=k===1?rs.length+" "+plural(rs.length,"матеріал","матеріали","матеріалів"):[...cnt("Гра","гра","гри","ігор"),...cnt("Середовище","середовище","середовища","середовищ"),...cnt("Практична","практична","практичні","практичних")].join(" · ");
     const now=cur!=null?`<div class="now"><small>Зараз вивчаємо</small>Розділ ${cur} · ${esc(secName(k,cur))}</div>`:`<div class="now"><small>Усередині</small>${has||esc(c.story)}</div>`;
     return `<article class="ovc" style="--c:var(${c.c})"><div class="ovh"><h3${k===12||k===1||!k?` class="w"`:""}>${name}</h3>${pic(k,k===10?NET:"")}</div><span class="ks">${esc(k===1?"Букви, слова, тексти":c.story)} · ${nTop} ${plural(nTop,"тема","теми","тем")}</span>${now}<div class="btns">${cur!=null?`<button class="pri" data-go="${k}|${cur}">Поточний розділ →</button><button data-go="${k}|" aria-label="Усі розділи, ${k===10?"10–11":k} клас">Усі</button>`:`<button class="pri" data-go="${k}|">Відкрити →</button>`}</div></article>`;

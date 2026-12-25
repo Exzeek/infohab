@@ -152,7 +152,7 @@ function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4
    '<div class="e" style="color:#c92a2a;font-weight:800;min-height:1.4em;margin:6px 0"></div>'+
    '<div style="display:flex;gap:8px"><button style="flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;background:#2b8a3e;color:#fff;cursor:pointer">Надіслати</button><button type="button" class="x" style="flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;background:#eef0f5;color:#1b1e28;cursor:pointer">Скасувати</button></div>'+
    '<p style="margin:10px 0 0;font-size:14px;color:#5c6375">Немає коду? Покажи вчителю екран з результатом. <a href="/dani/" target="_blank" style="color:#5c6375">Які дані надсилаються</a></p></form>';
-  document.body.appendChild(m);var F=m.querySelector("form");var w=nm.split(/\s+/).filter(Boolean);F.n.value=(w.length>=2?w[1]+" "+w[0].charAt(0)+".":nm).slice(0,40);F.c.focus();
+  document.body.appendChild(m);var F=m.querySelector("form");var w=nm.split(/\s+/).filter(Boolean);F.n.value=(w.length>=2&&!/^.\.?$/.test(w[1])?w[1]+" "+w[0].charAt(0)+".":nm).slice(0,40);F.c.focus();
   m.querySelector(".x").onclick=function(){m.remove()};m.onclick=function(e){if(e.target===m)m.remove()};
   F.onsubmit=function(e){e.preventDefault();var b=F.querySelector("button");b.disabled=true;F.querySelector(".e").textContent="";
     join(F.c.value,F.n.value).then(function(){m.remove();badge();hookLesson();return meta(me().code).then(function(x){META=x;TI=taskIdx(x);drawBadge()})}).then(function(){deliver(row)})

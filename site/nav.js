@@ -30,6 +30,7 @@
    '.unb [aria-current],.unb [aria-expanded=true]{background:var(--un-hov,#eef0f6);color:var(--un-ink,#1b1e28);font-weight:800}'+
    '.unm.on{display:block;position:fixed;inset:0;z-index:59;background:#0007}.unm>div{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;padding:16px 14px calc(76px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--un-bg,#fff);display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
    '.unm a,.unm button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--un-line,#d6d9e3);border-radius:14px;background:none;color:var(--un-ink,#1b1e28);font:700 15px/1.25 Nunito,system-ui,sans-serif;text-align:left;text-decoration:none}.unm [hidden]{display:none}.unm .w{grid-column:1/-1;background:#c2255c;border-color:#c2255c;color:#fff;font-weight:800}}'+
+   '@media screen and (max-width:560px){#glFab,#toast,#hraT,#zalT,#s2pc{bottom:calc(76px + env(safe-area-inset-bottom))!important}}'+
    '@media (prefers-color-scheme:dark){.unb,.unm{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}}@media print{.unb,.unm{display:none!important}}';
    document.head.appendChild(cs);
    var b=document.createElement("nav"),m=document.createElement("div");b.className="unb";b.setAttribute("aria-label","Меню внизу");m.className="unm";m.id="unM";

@@ -24,7 +24,9 @@ var css=mk("style");css.id="lfCss";css.textContent=
 ".lf-a{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted,var(--ink));text-decoration:underline;font:inherit;font-size:14px;padding:10px;cursor:pointer}"+
 ".lf-i{font-size:14px;margin-top:8px}.lf-i summary{cursor:pointer;padding:8px 0;font-weight:700}"+
 "@media screen{.lf-1>.lf-off{display:none!important}}"+
-"@media (max-width:560px){html.lf #hudXp{display:none}html.lf nav.tabs button{padding:6px 3px;font-size:12.5px;letter-spacing:-.01em}html.lf nav.tabs{gap:3px}.lf-n{font-size:14px;border-radius:9px}}"+
+"@media (max-width:560px){html.lf #hudXp{display:none}html.lf nav.tabs button{padding:6px 3px;font-size:12.5px;letter-spacing:-.01em}html.lf nav.tabs{gap:3px}html.lf nav.tabs button{flex:1 0 auto}html.lf nav.tabs [data-t=mission]{flex:1 1 44px;min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf-n{font-size:14px;border-radius:9px}"+
+/* «З'єднай пари» на телефоні: стовпчики вміщаються, довге слово переноситься, а не лягає під сусідній стовпчик */
+"html body .match{column-gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html body .match .col{grid-template-columns:minmax(0,1fr)}html body .match .mi{min-width:0;padding:9px 7px;font-size:15px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}}"+
 "@media (prefers-reduced-motion:reduce){.lf-next.hot{animation:none}}";
 D.head.append(css);
 /* ---- шапка ---- */

@@ -243,7 +243,7 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
   if(c){var b=document.createElement("button");b.type="button";b.textContent="Це не я";b.style.cssText="margin-top:6px;min-height:44px;padding:8px 18px;border:2px solid #ffffff80;border-radius:12px;background:none;color:#fff;font:inherit;font-size:16px;cursor:pointer";
    /* повертаємо чужому місту те, що було, а зроблене переходить тому, хто назветься */
    b.onclick=function(){var v=localStorage.getItem(K);was0===null?localStorage.removeItem(K):localStorage.setItem(K,was0);var o=JSON.parse(v),p=was0?JSON.parse(was0).done:{};Object.keys(p).forEach(function(k){var S=window.__LS.S,i=+k.slice(1)-1,x=k[0]==="v"?S.ex[i]:(S.m&&S.m.items||[])[i];if(!(x&&x.done&&!x.skip))delete o.done[k]});localStorage.setItem("env-les-"+P,JSON.stringify(o));BUD.out();location.href=a.href};d.append(b)}
-  document.body.append(d);setTimeout(function(){d.remove()},c?15000:9000)}
+  var tb=document.querySelector("nav.tabs"),y=tb?tb.getBoundingClientRect().bottom:0;if(y>50&&y<innerHeight*.4)d.style.top=y+8+"px";/* не поверх вкладок уроку */document.body.append(d);setTimeout(function(){d.remove()},c?15000:9000)}
  function shl(){if(window.SHL||document.getElementById("shlJs"))return;var s=document.createElement("script");s.id="shlJs";s.src="/site/shliakh.js";document.head.append(s)}
  function go(){shl();setInterval(rec,3000);addEventListener("pagehide",rec);document.addEventListener("visibilitychange",rec)}
  if(window.BUD)go();else{var s=document.createElement("script");s.src="/site/bud.js";s.onload=go;document.head.append(s)}})();

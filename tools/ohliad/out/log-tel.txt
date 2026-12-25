@@ -1,0 +1,10 @@
+  ✅ перший вхід: 8 класів на вибір
+  ✅ головна не ширша за екран
+  ✅ поле коду видно без прокрутки
+  ✅ 6 клас: перший крок — урок 601: /a/4Mr3Y6HsAvQqmEue3qFSD8/
+  ❌ зупинка: Page.wait_for_selector: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator("#uNext.shl") to be visible
+    38 × locator resolved to hidden <section id="uNext" class="shl" role="status" aria-label="Що далі">…</section>
+
+❌ Шлях учня: 1 tel

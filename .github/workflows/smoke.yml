@@ -20,6 +20,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Запустити локальний сервер
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Кнопки за краєм екрана (360 і 800 px)
+        run: python tools/krai_test.py http://localhost:8765
       - name: Димовий тест (уроки, середовища, коди)
         run: python tools/smoke.py http://localhost:8765
       - name: Міста класів як учень

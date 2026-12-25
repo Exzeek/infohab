@@ -183,7 +183,7 @@ for k in ORDER:
     sh1=f'Інформатика {cname} — {title_sec}' if 2<=k<=10 else f'{cname} — {title_sec}'
     sdesc=f'{title_sec}: інтерактивні уроки, вправи, ігри й практичні роботи з інформатики, {cname}. Теми: {names}'
     sdesc=sdesc if len(sdesc)<=158 else sdesc[:157].rsplit(' ',1)[0]+'…'
-    slead=E(f'{len(lst)} тем розділу «{sname}» для {cname}у. Натисніть на тему — відкриється все до неї: урок і середовища для учнів, презентація та готовий план для вчителя. Усе відкривається в браузері без реєстрації.') if 2<=k<=10 else E(f'{sname}: матеріали для уроку, що відкриваються в браузері без реєстрації.')
+    slead=E(f'{len(lst)} {"тема" if len(lst)%10==1 and len(lst)%100!=11 else "теми" if len(lst)%10 in (2,3,4) and len(lst)%100 not in (12,13,14) else "тем"} розділу «{sname}» для {cname}у. Натисніть на тему — відкриється все до неї: урок і середовища для учнів, презентація та готовий план для вчителя. Усе відкривається в браузері без реєстрації.') if 2<=k<=10 else E(f'{sname}: матеріали для уроку, що відкриваються в браузері без реєстрації.')
     if rt: sdesc,slead=rt['desc'],E(rt['lead'])
     stitle=(f'{title_sec} — інформатика {cname} | інтерактивні уроки' if 2<=k<=10 else f'{title_sec} — {cname} | інтерактивні уроки')
     page(spath,stitle,sdesc,sh1,slead,body,crumbs+[(title_sec,spath)],k,f'<span class="badge">{E(cname)}</span>')

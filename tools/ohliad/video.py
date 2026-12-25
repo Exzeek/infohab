@@ -106,7 +106,7 @@ with sync_playwright() as p:
         # місто
         seg(0); g.goto(BASE + "/", wait_until="load"); g.wait_for_selector("#way.on"); w(1); g.evaluate("document.querySelector('#way').scrollIntoView({block:'center'})"); w(.3); seg(1); cap("Три кроки зроблено: ціль тижня виконано", .3); to("#way .shl-wk"); w(2.4)
         tap("#way .pic, #way a[href*='misto']", 0); seg(0); ready("window.CITYV!==undefined", 90000); ready("!!localStorage['shl-pic']", 120000); g.evaluate(CL); w(2)
-print(f"{time.time()-T0[0]:.1f} місто готове", flush=True)
+        print(f"{time.time()-T0[0]:.1f} місто готове", flush=True)
         NS[0] = 3; g.evaluate("t=>__cap(t)", "Його місто росте з уроку, практики й гри"); w(1); seg(3); w(9)
         for _ in range(3): tap("#br", 5)
         w(4); g.evaluate("t=>__cap(t)", "Дальші теми під замком: відкриваються по черзі"); w(1.5)

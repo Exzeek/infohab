@@ -1,14 +1,15 @@
-✅ копія готова ck.com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/pv.html
-✅ головна com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/index.html
+✅ копія готова ck.com/Exzeek/infohab/203fa7fc6b15a59b94a5df669944c2c45afeb140/pv.html
+✅ головна com/Exzeek/infohab/203fa7fc6b15a59b94a5df669944c2c45afeb140/index.html
 ✅ урок: 🏗️ Збудовано: Поміст, Стіни студії
 
-Деяк hab/35dd4260e3d7aa276956a1d4785021d61b1b6534/a/4Mr3Y6HsAvQqmEue3qFSD8/
+Деяк hab/203fa7fc6b15a59b94a5df669944c2c45afeb140/a/4Mr3Y6HsAvQqmEue3qFSD8/
    смуга «скопійовано»: 0
 ✅ практика: 🧑‍🌾 У місті новий мешканець!
 
-Біля спору 60e3d7aa276956a1d4785021d61b1b6534/seredovyshcha/prezentatsiia/?set=t1
-✅ гра 56a1d4785021d61b1b6534/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
+Біля спору fc6b15a59b94a5df669944c2c45afeb140/seredovyshcha/prezentatsiia/?set=t1
+✅ гра a5df669944c2c45afeb140/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
 ✅ гра: 🏮 У місті засвітився ліхтар!
 
-Біля спору 56a1d4785021d61b1b6534/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
-❌ зупинка //raw.githack.com/Exzeek/infohab/35dd4260e3d7aa276956a1d4785021d61b1b6534/misto/ Page.wait_for_function: Timeout 60000ms exceeded.
+Біля спору a5df669944c2c45afeb140/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html?g=run&solo=1
+✅ місто: Твій наступний крок  Урок 602: «Переходи та анімація» Споруд ack.com/Exzeek/infohab/203fa7fc6b15a59b94a5df669944c2c45afeb140/misto/
+✅ код 616 hab/203fa7fc6b15a59b94a5df669944c2c45afeb140/a/CRqWacxbguYmouWeepj2Vu/

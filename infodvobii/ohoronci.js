@@ -5,11 +5,52 @@
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
 
 const DARK = 0x18202f, WHITE = 0xf4f6fb;
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+/* коробка зі скругленими ребрами: кути м'яко ловлять світло, а контур виходить суцільним */
+function B(w, h, d) {
+  const r = Math.min(.05, Math.min(w, h, d) * .3), g = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2];
+  for (let i = 0; i < p.count; i++) {
+    const c = [p.getX(i), p.getY(i), p.getZ(i)].map((v, a) => Math.abs(v) > .4 ? Math.sign(v) * H[a] : Math.sign(v) * (H[a] - r)), q = c.map((v, a) => Math.max(-H[a] + r, Math.min(H[a] - r, v)));
+    const e = c.map((v, a) => v - q[a]), l = Math.hypot(...e) || 1; n.setXYZ(i, e[0] / l, e[1] / l, e[2] / l); p.setXYZ(i, q[0] + e[0] / l * r, q[1] + e[1] / l * r, q[2] + e[2] / l * r);
+  }
+  return g;
+}
+/* зливаємо деталі однієї частини тіла: замість десятків маленьких моделей — одна на матеріал */
+function flat(list) {
+  let nv = 0, ni = 0; const S = list.map(m => { m.updateMatrix(); const g = m.geometry, c = g.attributes.position.count; nv += c; ni += g.index ? g.index.count : c; return { g, x: m.matrix, c } });
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let o = 0, k = 0;
+  S.forEach(({ g, x, c }) => {
+    const p = g.attributes.position, n = g.attributes.normal; nm.getNormalMatrix(x);
+    for (let i = 0; i < c; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x).toArray(P, (o + i) * 3); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N, (o + i) * 3) }
+    if (g.index) for (let i = 0; i < g.index.count; i++) I[k++] = g.index.getX(i) + o; else for (let i = 0; i < c; i++) I[k++] = i + o; o += c; g.dispose();
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+}
+/* усереднені нормалі в однакових точках: контур не рветься на ребрах */
+export function smooth(g) {
+  const p = g.attributes.position, n = g.attributes.normal, M = new Map(), K = new Array(p.count), A = new Float32Array(p.count * 3), v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { const k = K[i] = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`, a = M.get(k) || M.set(k, new THREE.Vector3()).get(k); a.add(v.fromBufferAttribute(n, i)) }
+  M.forEach(a => a.normalize()); K.forEach((k, i) => M.get(k).toArray(A, i * 3)); return new THREE.BufferAttribute(A, 3);
+}
+const INK = () => new THREE.MeshBasicMaterial({ color: 0x10151f, side: THREE.BackSide });
+function bake(root, w) {
+  const G = []; root.traverse(o => { if (!o.isMesh && o.children.some(c => c.isMesh)) G.push(o) }); const ink = INK();
+  G.forEach(g => {
+    const ms = g.children.filter(c => c.isMesh), by = new Map(); ms.forEach(m => { by.has(m.material) || by.set(m.material, []); by.get(m.material).push(m) }); ms.forEach(m => g.remove(m));
+    const all = []; by.forEach((l, mat) => { const o = new THREE.Mesh(flat(l), mat); o.castShadow = o.receiveShadow = true; g.add(o); all.push(o) });
+    const h = flat(all.map(o => new THREE.Mesh(o.geometry.clone(), ink))), n = smooth(h), p = h.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w);
+    const e = new THREE.Mesh(h, ink); e.userData.ink = true; g.add(e);
+  });
+}
+/* контур для бійців з кістками: та сама модель, трохи роздута назовні */
+export function inkSkinned(m, w) {
+  const mat = INK(); mat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 inkN;").replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += inkN * ${w.toFixed(5)};`) }; mat.customProgramCacheKey = () => "ink" + w.toFixed(5);
+  if (!m.geometry.attributes.inkN) m.geometry.setAttribute("inkN", smooth(m.geometry));
+  const o = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat); if (m.isSkinnedMesh) o.bind(m.skeleton, m.bindMatrix); o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.frustumCulled = false; o.userData.ink = true; m.parent.add(o); return o;
+}
 
 function kit() {
   const mats = [], glow = [];
-  const M = (c, o = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .62, metalness: 0, flatShading: true }, o)); (o.emissive ? glow : mats).push(m); return m };
+  const M = (c, o = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .5, metalness: 0 }, o)); (o.emissive ? glow : mats).push(m); return m };
   const E = (c, k = .9) => M(c, { emissive: c, emissiveIntensity: k, roughness: .4 });
   const add = (p, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; o.receiveShadow = true; p.add(o); return o };
   const node = (p, name, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); p.add(g); return g };
@@ -211,6 +252,6 @@ function clips(root) {
 export const GUARD_IDS = Object.keys(BUILD);
 /* повертає { root, clips, mats, head, h } — h у метрах сцени до масштабу */
 export function makeGuard(id) {
-  const K = kit(), r = (BUILD[id] || BUILD.piksel)(K);
+  const K = kit(), r = (BUILD[id] || BUILD.piksel)(K); bake(r.root, .016);
   return { root: r.root, clips: clips(r.root), mats: K.mats, head: r.head, h: 1.75 };
 }

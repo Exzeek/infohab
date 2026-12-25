@@ -860,7 +860,7 @@ def _(t):
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 def dv_combo(t, phone):
-    pg = dv_hero(t); dv_fight(pg)
+    pg = dv_hero(t); pg.evaluate("()=>{window.__dv.cfg.gfx='full'}"); dv_fight(pg)  # повна графіка: у «Легкій» повтору немає
     dv_ok(pg, 3); pg.wait_for_timeout(700)
     if phone:
         t.check(not dv_overlap(pg, ".botbar", ".tools"), "кнопки звуку й паузи лежать на «Маскобот думає»")
@@ -903,9 +903,100 @@ def _(t): dv_combo(t, True)
 @scenario("Інфо-двобій: Вежа зі звичайним бійцем стартує, нокаут без помилок")
 def _(t):
     pg = t.page("/infodvobii/#m=vz"); pg.wait_for_function("()=>window.__dv", timeout=15000)
-    pg.evaluate("()=>{const d=window.__dv;d.vzStart(0)}"); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=25000)
+    pg.evaluate("()=>{const d=window.__dv;d.vzStart(0)}"); pg.wait_for_function("()=>window.__dv.S.st==='intro'"); pg.wait_for_timeout(700)
+    pg.click("#stage", position={"x": 200, "y": 200}); pg.wait_for_function("()=>window.__dv.S.st==='fight'", timeout=9000)  # дотик пропускає пояснення
     pg.evaluate("()=>{window.__dv.S.bot=null;window.__dv.S.p[1].hp=5}"); dv_ok(pg, 1)
     pg.wait_for_function("()=>window.__dv.S.st==='end'", timeout=15000)
+    t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- Вежа: усі класи, прийоми охоронців, завдання, розбір, привал ---
+VZ_FULL = r"""async()=>{const d=__dv,S=d.S,W=ms=>new Promise(r=>setTimeout(r,ms)),log=[],kinds={};
+const btn=(s)=>document.querySelector(s);const press=b=>b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
+btn('#vzGo').click();let guard=0;
+while(guard++<900){ if(S.st==='fight'){const P=S.p[0],q=P.q,pan=btn('#pa');if(P.lock>0||(P.hold||0)>S.gt){d.adv(.3);await W(0);continue}
+   kinds[q.t||(q.bug?'bug':'vybir')]=(kinds[q.t||(q.bug?'bug':'vybir')]||0)+1;
+   if(q.t==='order'){for(let i=0;i<q.a.length;i++){const b=[...pan.querySelectorAll('.k.st')].find(b=>q.a[+b.dataset.s]===q.a[i]&&!b.classList.contains('on'));press(b)}press(pan.querySelector('.hit'))}
+   else if(q.t){for(const c of (q.t==='keys'?q.a.split('+'):q.a.toLowerCase().split(''))){const b=[...pan.querySelectorAll('.k')].find(b=>b.dataset.k===c);if(!b){log.push('НЕМАЄ КЛАВІШІ '+c+' у '+q.q);break}press(b)}press(pan.querySelector('.hit'))}
+   else{const wrong=S.vz.fl===0&&S.err.length<1;press(pan.querySelectorAll('.o')[q.o.findIndex(o=>wrong?!o.ok:o.ok)])}
+   d.adv(2.2);await W(0)}
+ else if(btn('#end.on')){const p=btn('[data-pk=tm]');if(p){log.push('привал');p.click();await W(30);continue}
+   const nx=btn('#vzNx'),ag=btn('#vzAg');log.push((nx?'✓':ag?'✗':'🏆')+(S.vz.fl+1)+' '+S.vz.g.n+' '+S.vz.zone+' '+document.querySelectorAll('.rv li').length+'пом');if(nx)nx.click();else if(ag)ag.click();else break;await W(30)}
+ else{if(d.lift())d.lift().t=9;d.adv(2);await W(60)} }
+return {log,kinds,pr:d.vzProg(),lifts:d.FXN.lift,g:guard,xp:document.querySelectorAll('.xpb').length}}"""
+VZ_MOVES = r"""async()=>{const d=__dv,S=d.S,out={},W=ms=>new Promise(r=>setTimeout(r,ms));
+const start=async(fl,o={})=>{d.vzStart(fl);Object.assign(S.vz,o);d.adv(9);for(let i=0;i<20&&S.st!=='fight';i++){d.adv(3);await W(20)}S.vz.bot.acc=0;S.p[1].lock=1e9;S.ev=[]};
+const hit=n=>{for(let i=0;i<n;i++){S.p[0].lock=0;d.answer(0,true,false);d.adv(.45)}};const miss=()=>{S.p[0].lock=0;d.answer(0,false,false,'x');d.adv(3)};const g=()=>{S.p[1].lock=0;d.answer(1,true,false);d.adv(.45);S.p[1].lock=1e9};
+const mv=k=>({mv:k,z:[]});
+await start(0,mv('kesh'));miss();let back=S.p[0].queue.some(q=>q.back);S.p[0].last={back:1};let h=S.p[1].hp;hit(1);out.kesh=[back,h-S.p[1].hp];
+await start(0,mv('bufer'));hit(3);let c=S.p[1].copy;h=S.p[0].hp;g();out.bufer=[c,h-S.p[0].hp,S.p[1].copy];hit(0);S.p[1].copy=15;hit(1);out.bufer.push(S.p[1].copy);
+await start(0,mv('drajver'));S.p[1].hp=58;d.adv(2);let u=S.vz.upd,hp=S.p[1].hp;hit(1);out.drajver=[u,hp,S.vz.upd,S.vz.stun>S.gt];
+await start(0,mv('faiervol'));g();h=S.p[1].hp;let sh=S.p[1].shield;hit(1);out.faiervol=[sh,h-S.p[1].hp,S.p[1].shield];
+await start(0,mv('protokol'));h=S.p[0].hp;g();let a=h-S.p[0].hp;d.adv(4);let b=h-S.p[0].hp;h=S.p[0].hp;g();hit(1);d.adv(4);out.protokol=[a,b,h-S.p[0].hp];
+await start(0,mv('kompiliator'));h=S.p[0].hp;miss();out.kompiliator=[h-S.p[0].hp];hit(3);out.kompiliator.push(S.vz.stun>S.gt);
+await start(0,mv('server'));g();g();g();out.server=[S.vz.boost];hit(3);out.server.push(S.vz.boost);
+await start(0,mv('klaster'));S.p[1].hp=5;hit(1);out.klaster=[S.p[1].hp,S.st,S.vz.node];S.p[1].hp=5;hit(1);out.klaster.push(S.st);
+await start(0,{mv:'kursor',z:[]});S.p[0].n=1;let q=S.p[0].q,o=q.o.map(x=>x.x).join();const pn=()=>S.p[0].q.o.map(x=>x.x).join();
+d.nextQ(0);S.p[0].n=1;d.nextQ(0);q=S.p[0].q;o=pn();d.adv(1.8);out.kursor=[o!==pn(),S.p[0].hold>S.gt];
+await start(0,{mv:'piksel',z:[],perk:'sh'});h=S.p[0].hp;miss();let m1=h-S.p[0].hp;miss();out.perk=[m1,h-S.p[0].hp];
+await start(d.vzTopics().length);S.p[1].hp=55;hit(1);out.boss=[S.vz.ph2,d.zone()&&d.zone().ph];d.adv(2);S.t=0.01;await W(700);out.end=S.st;
+return out}"""
+
+def vz_open(t, h, gfx="lite"):
+    t.ctx.add_init_script(f"localStorage.setItem('dv-gfx','{gfx}')")
+    pg = t.page("/infodvobii/#m=vz&" + h); pg.wait_for_function("()=>window.__dv&&__dv.vzTopics().length>2", timeout=20000); pg.set_default_timeout(120000)
+    return pg
+
+@scenario("Вежа: у кожному класі 2–9 є обидва семестри, теми, завдання й пояснення; старі набори 5–6 класу ті самі", w=500, h=700)
+def _(t):
+    pg = vz_open(t, "k=2&s=1")
+    r = pg.evaluate("()=>{const d=__dv,o={};for(const k of '23456789')for(const h of '12'){d.cfg.vs=k+'-'+h;const T=d.vzTopics();o[k+h]=[T.length,T.every(x=>(x.z||[]).length>0),T.every(x=>x.qs.length>7),T.map(x=>x.id).join()]}return o}")
+    for k, (n, z, q, ids) in r.items():
+        t.check(3 <= n <= 10, f"{k[0]} клас, семестр {k[1]}: поверхів {n}"); t.check(z and q, f"{k[0]} клас, семестр {k[1]}: є тема без завдань чи з малою кількістю питань")
+    t.check([r[x][0] for x in ("51", "52", "61", "62")] == [7, 7, 9, 9], "набори 5–6 класу змінили розмір: старий прогрес зсунеться")
+    for k in "79":
+        pg.click(f'[data-vk="{k}"]'); t.check(pg.locator("#vzT li").count() > 4, f"{k} клас: вежа не намалювалась")
+
+@scenario("Вежа 3 класу: від першого поверху до боса справжніми натисканнями, з привалом, ліфтом і розбором", w=500, h=700)
+def _(t):
+    pg = vz_open(t, "k=3&s=1"); r = pg.evaluate(VZ_FULL); L = " ".join(r["log"])
+    t.check("🏆" in L and "привал" in L, f"вежу не пройдено: {r['log']}"); t.check("НЕМАЄ" not in L, f"не вистачає клавіші: {r['log']}")
+    t.check("1пом" in r["log"][0], f"після бою немає розбору помилки: {r['log'][0]}"); t.check(r["lifts"] == 4, f"ліфт їхав {r['lifts']} разів замість 4")
+    t.check(r["pr"].get("perk") == "tm" and r["pr"]["f"] == 5, f"прогрес чи допомога не збереглись: {r['pr']}"); t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Вежа: прийом кожного охоронця спрацьовує, і його можна перебити", w=500, h=700)
+def _(t):
+    pg = vz_open(t, "k=5&s=1"); r = pg.evaluate(VZ_MOVES)
+    T = {"kesh": r["kesh"][0] and r["kesh"][1] >= 20, "bufer": r["bufer"][0] > 0 and r["bufer"][2] == 0 and r["bufer"][3] == 0, "drajver": r["drajver"][0] > 0 and r["drajver"][1] > 58 and r["drajver"][2] == 0, "faiervol": r["faiervol"][0] and r["faiervol"][1] < 10,
+         "protokol": r["protokol"][1] > r["protokol"][0] >= r["protokol"][2] - 1, "kompiliator": r["kompiliator"] == [12, True], "server": r["server"][0] < 1 and r["server"][1] == 1, "klaster": r["klaster"][0] > 0 and r["klaster"][3] == "ko", "kursor": all(r["kursor"]), "perk": r["perk"] == [0, 6], "boss": r["boss"] == [True, 2]}
+    bad = [k for k, v in T.items() if not v]; t.check(not bad, f"не спрацювали: {bad} {r}"); t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+@scenario("Вежа: старий прогрес 6 класу лишився, поразка показує розбір і не забирає поверх", w=500, h=700)
+def _(t):
+    t.ctx.add_init_script("if(!localStorage.getItem('dv-vezha'))localStorage.setItem('dv-vezha',JSON.stringify({'6-1|гравець':{f:2,tries:{},miss:{}}}))")
+    pg = vz_open(t, "k=6&s=1"); t.check(pg.evaluate("()=>__dv.vzProg().f") == 2, "старий прогрес зник")
+    pg.click("#vzGo"); pg.evaluate("async()=>{for(let i=0;i<30&&__dv.S.st!=='fight';i++){__dv.adv(1);await new Promise(r=>setTimeout(r,20))}const S=__dv.S;S.p[0].hp=4;__dv.answer(0,false,false,'не те')}")
+    pg.wait_for_selector("#end.on"); t.check(pg.locator(".rv li").count() == 1 and "не те" in pg.locator(".rv .n").inner_text(), "у розборі немає помилки")
+    t.check(pg.evaluate("()=>__dv.vzProg().f") == 2 and pg.locator("#vzAg").is_visible(), "поразка зачепила прогрес"); t.check(not t.errs, f"помилка: {t.errs[:2]}")
+
+# --- час роботи в середовищах ---
+@scenario("Середовище: перерва в кілька днів не рахується в час роботи й не знімає бал")
+def _(t):
+    pg = t.page("/seredovyshcha/tablytsi/"); K = pg.evaluate("()=>localStorage.getItem('env-last-tablytsi')?'env-tablytsi-'+JSON.parse(localStorage.getItem('env-last-tablytsi')):null")
+    t.check(K, "середовище не записало, який набір відкрито")
+    pg.evaluate("K=>{const n=Date.now(),d=5*864e5;const v=JSON.stringify({t0:n-d,tEnd:0,done:{0:1},sub:0,res:null,err:0,lastN:1,lp:n-d+240000});localStorage.setItem(K,v)}", K)
+    # переходимо без збереження поточного стану
+    pg.context.add_init_script("window.__v=1"); st = pg.evaluate("K=>localStorage.getItem(K)", K)
+    p2 = t.ctx.new_page(); p2.on("dialog", lambda d: d.accept()); p2.on("pageerror", lambda e: t.errs.append(str(e)[:160])); pg.close()
+    p2.goto(BASE + "/seredovyshcha/tablytsi/", wait_until="load"); p2.evaluate("([K,v])=>localStorage.setItem(K,v)", [K, st]); p2.wait_for_timeout(300)
+    p2.clock.install(); p2.reload(wait_until="load"); p2.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    T = lambda: p2.evaluate("K=>JSON.parse(localStorage.getItem(K)).tm", K)
+    p2.mouse.move(300, 300); p2.clock.run_for(12000); a = T(); t.check(240000 <= a <= 262000, f"старий початок: час {a} мс замість близько 4 хв")
+    p2.clock.fast_forward("48:00:00"); p2.clock.run_for(15000); b = T(); t.check(b - a < 40000, f"дві доби перерви додали {b - a} мс")
+    p2.clock.run_for(400000); c = T(); t.check(c - b < 150000, f"без жодної дії час іде далі: +{c - b} мс")
+    p2.mouse.move(320, 330); p2.clock.run_for(30000); d = T(); t.check(15000 <= d - c <= 45000, f"під час роботи час не йде: +{d - c} мс")
+    p2.click("#kSubmit"); p2.clock.run_for(1500); b2 = p2.locator("dialog[open] .btn, dialog[open] button").first
+    r = p2.evaluate("K=>JSON.parse(localStorage.getItem(K)).res", K); t.check(r and r["timePen"] == 0 and r["T"] < 900000, f"при здачі час знову рахує перерву: {r}")
+    row = p2.evaluate("()=>KIT.line('Тест','8-А')"); t.check(row.startswith("v1|") and "|5:" in row or "|4:" in row or "5 хв" in row or "4 хв" in row, f"у рядку журналу не час роботи: {row}")
     t.check(not t.errs, f"помилка: {t.errs[:2]}")
 
 # --- Кібер-фортеця: місії чи вільно, правило дня, викриття шахрая ---

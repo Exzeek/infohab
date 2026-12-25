@@ -241,8 +241,44 @@ body.vzm .sg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 .vzE .big{font:800 clamp(18px,2vw,28px) var(--f-body);color:var(--ink);margin:0}
 .vzE p{margin:0;color:var(--muted);font-weight:700;font-size:clamp(15px,1.3vw,20px)}
 .vzE .xpb{background:var(--send);color:var(--send-ink);border-radius:999px;padding:4px 14px;font:800 clamp(15px,1.3vw,20px) var(--f-body)}
-.vzE dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:0;font-size:clamp(15px,1.3vw,20px)}.vzE dt{color:var(--muted);font-weight:700;text-align:right}.vzE dd{margin:0;font-weight:800;text-align:left;color:var(--ink)}
+.vzE dl{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:2px clamp(14px,2.4vw,34px);margin:0;font-size:clamp(14px,1.2vw,18px);text-align:center}.vzE dt{color:var(--muted);font-weight:700}.vzE dd{margin:0;font-weight:800;font-size:1.15em;color:var(--ink)}@media (max-width:480px){.vzE dl{font-size:12.5px;gap:2px 12px}}
 @media (max-width:980px){.vzW{grid-template-columns:minmax(0,1fr)}body.vzm .sg{grid-template-columns:minmax(0,1fr)}}
+.vzK{gap:6px;align-items:center}.vzK b{margin:0 2px 0 4px}.vzK button{padding:8px 0;min-width:44px}.vzK button:first-child{padding:8px 14px}body.vzm .pls{grid-template-columns:1fr}
+.vzT li .gt em{font:800 11px var(--f-body);font-style:normal;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.vzT li .gt em u{text-decoration:none}@media (max-width:520px){.vzT li .gt em u{display:none}}@media (orientation:portrait) and (max-width:700px){.vzf .hp.r .nm em{display:none}}
+.vzT li.z-serverna{border-left:6px solid #3b82f6}.vzT li.z-merezha{border-left:6px solid #0891b2}.vzT li.z-khmara{border-left:6px solid #93b4ff}.vzT li.z-dakh{border-left:6px solid #8b5cf6}
+.vzT li.rst{display:flex;justify-content:center;gap:8px;min-height:30px;padding:2px 10px;background:none;border:2px dashed var(--line);box-shadow:none;color:var(--muted);font-weight:800;font-size:14px}.vzT li.rst.ok{color:var(--ok)}
+.gfx{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:15px}.gfx .seg button{min-height:44px;padding:6px 14px}
+.cheer[hidden]{display:none}.gic{display:none;font-size:clamp(40px,4.4vw,72px);line-height:1.1}.vzf .gic{display:block}.vzf .bico{display:none}
+/* сам: своя панель ширша, охоронцева вужча */
+@media (orientation:landscape){.bot #game{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}}
+.ans.o3{grid-template-columns:repeat(3,1fr)}.ans.bug{grid-template-columns:1fr 1fr}.ans.bug .o{font-size:clamp(15px,1.35vw,24px)}
+.tkt{display:block;width:max-content;font:800 clamp(12px,1vw,16px) var(--f-body);font-style:normal;background:var(--send);color:var(--send-ink);border-radius:999px;padding:2px 12px;margin-bottom:4px}
+.qq.spk{cursor:pointer}.qq.spk::after{content:"🔊";flex:none;margin-left:10px;font-size:.8em;opacity:.75}
+.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(6px,.7vw,10px)}
+.k.st{display:flex;align-items:center;gap:10px;text-align:left;font:800 clamp(15px,1.25vw,22px)/1.2 var(--f-body);padding:6px 12px;min-height:clamp(46px,6.4vh,72px)}
+.k.st i{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;border:2px dashed var(--muted);font:800 .85em var(--f-display);font-style:normal}
+.k.st.on{border-color:var(--p1);background:var(--p1-soft)}.k.st.on i{border:0;background:var(--p1);color:var(--p1-ink)}
+.ord .hit{grid-column:auto;justify-self:start;padding:0 26px}.k:disabled{opacity:.45;cursor:default}
+.pix .qq,.pix .ans{animation:pix 1.4s steps(5) both}@keyframes pix{0%{filter:blur(11px)}60%{filter:blur(7px)}100%{filter:blur(0)}}
+.o.swp{animation:swp .5s cubic-bezier(.3,1.5,.5,1)}@keyframes swp{0%{transform:scale(.86) rotate(-2deg);border-color:var(--accent)}100%{transform:none}}
+.spd{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.55) 0 1.1deg,transparent 1.1deg 7deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 30%,#000 75%);mask:radial-gradient(circle at 50% 52%,transparent 30%,#000 75%);animation:spd .65s ease-out both}@keyframes spd{0%{opacity:0;transform:scale(1.25)}30%{opacity:1}100%{opacity:0;transform:scale(1)}}
+/* ліфт */
+.lift #game{grid-template-rows:0 minmax(0,1fr) 0!important}.lift #hud,.lift .pan,.lift .botbar{visibility:hidden;height:0;overflow:hidden;padding:0;border:0}
+@media (orientation:portrait){.lift #game{grid-template-rows:0 0 minmax(0,1fr) 0!important}}
+.lft{position:absolute;left:50%;top:5%;transform:translateX(-50%);text-align:center;background:var(--surface);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:.6em 1.2em;font:800 clamp(16px,1.7vw,26px)/1.3 var(--f-body);max-width:92%;animation:fbIn .3s ease-out}
+.lft b{display:block;font:800 clamp(20px,2.6vw,42px)/1.2 var(--f-display)}.lft span{color:var(--muted)}
+/* привал */
+.pks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pk{display:grid;gap:6px;justify-items:center;text-align:center;border:3px solid var(--line);background:var(--surface-2);border-radius:18px;padding:18px 12px;cursor:pointer;box-shadow:0 5px 0 var(--line);color:var(--ink)}
+.pk i{font-style:normal;font-size:clamp(40px,5vw,68px);line-height:1.1}.pk b{font:800 clamp(18px,1.8vw,28px) var(--f-display)}.pk span{font:700 clamp(15px,1.2vw,19px)/1.35 var(--f-body)}.pk:hover,.pk:focus-visible{border-color:var(--accent)}
+@media (max-width:640px){.pks{grid-template-columns:1fr}.pk{grid-template-columns:auto 1fr;justify-items:start;text-align:left;padding:12px 14px}.pk i{grid-row:span 2}}
+/* розбір помилок */
+.rv{border:2px solid var(--line);border-radius:16px;background:var(--surface-2);padding:12px 16px;text-align:left}.rv h3{margin:0 0 8px;font:800 clamp(16px,1.5vw,22px) var(--f-display)}
+.rv ol{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:clamp(16px,1.25vw,19px)}.rv li b{display:block}.rv li span{display:inline-block;margin:3px 12px 0 0;font-weight:800;border-radius:8px;padding:1px 8px}
+.rv .n{background:var(--bad-bg);color:var(--bad)}.rv .y{background:var(--ok-bg);color:var(--ok)}.rv li small{display:block;margin-top:3px;font-size:.95em;font-weight:700;color:var(--ink)}
+.rv summary{cursor:pointer;font-weight:800;padding:8px 0;min-height:44px}.rvl{margin:10px 0 0;font-weight:800}.rvl a{color:var(--accent);margin-right:10px;display:inline-block;padding:6px 0}.rv0{margin:0;text-align:center;font:800 clamp(16px,1.4vw,22px) var(--f-body);color:var(--ok)}
+.endb{position:sticky;bottom:0;background:var(--surface);padding:8px 0 4px;z-index:1}
+@media (orientation:portrait){.ans.o3,.ans.bug{grid-template-columns:1fr}.ans.bug .o,.ans.o3 .o{min-height:46px;font-size:clamp(15px,2.4vw,24px)}.stp{grid-template-columns:1fr}.k.st{min-height:44px;font-size:clamp(14px,3.8vw,20px)}}
 /* ---------- до старту ---------- */
 #soon{display:none}
 html.soon #soon{display:grid;position:fixed;inset:0;z-index:40;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:var(--bg)}
@@ -266,7 +302,7 @@ html.soon #setup,html.soon #game{visibility:hidden}
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/6f0b237bfc4b.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <section id="soon" aria-labelledby="snH"><div class="snc">
  <h2 id="snH">🥊 Інфо-двобій відкривається <span style="white-space:nowrap">15 грудня о 9:15</span></h2>
- <p>3D-файтинг для 5–6 класу: двоє гравців біля дошки відповідають на питання з інформатики, і кожна правильна відповідь — удар.</p>
+ <p>3D-файтинг для 2–9 класів: двоє гравців біля дошки відповідають на питання з інформатики, і кожна правильна відповідь — удар.</p>
  <video src="/media/demo/infodvobii.mp4" poster="/media/demo/infodvobii.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Анонс: як виглядає Інфо-двобій"></video>
  <div class="snw">До старту:</div><div class="dvtm" id="snT" role="timer"></div>
  <a class="btn ghost" href="/">← На головну</a>
@@ -299,23 +335,26 @@ html.soon #setup,html.soon #game{visibility:hidden}
   </section>
   <section class="card vzOn" id="vzC" aria-labelledby="h2v"><h2 id="h2v">🗼 Вежа: поверх за поверхом</h2>
    <p class="vzl">Кожен поверх стереже свій охоронець зі своєю темою. Перемагаєш — піднімаєшся вище, а на вершині чекає бос <b>Семестрон</b> з питаннями з усіх тем.</p>
+   <div class="seg vzS vzK" id="vzK" role="group" aria-label="Клас"></div>
    <div class="seg vzS" id="vzS" role="group" aria-label="Набір тем вежі"></div>
+   <p class="vzl" id="vzV" hidden>🔊 Питання звучать уголос, а охоронці думають довше.</p>
    <div class="vzP" id="vzP" hidden></div>
    <div class="vzLk" id="vzLk" hidden><b>🔒 «Вежа» відкривається 15 грудня о 20:00.</b><span>Поки можна роздивитися поверхи й обрати теми. До старту:</span><div class="dvtm" id="vzLkT" role="timer"></div></div>
    <div class="vzW"><ol class="vzT" id="vzT" reversed aria-label="Поверхи вежі"></ol>
     <div class="vzR"><button type="button" class="btn big" id="vzGo">⬆ На поверх 1</button><p class="vzN" id="vzN"></p>
-     <ul class="vzI"><li><b>Один раунд</b> на поверх, приблизно хвилина.</li><li><b>Поразка не забирає прогрес.</b> Поверх можна пройти ще раз, і охоронець щоразу думатиме трохи повільніше.</li><li><b>+10 XP</b> за кожен поверх, <b>+40 XP</b> за боса (раз на день).</li></ul>
+     <ul class="vzI"><li><b>Один раунд</b> на поверх, приблизно хвилина. У кожного охоронця свій прийом.</li><li><b>Посередині — привал:</b> обираєш одну допомогу до кінця вежі.</li><li><b>Після бою — розбір:</b> де помилка й чому.</li><li><b>Поразка не забирає прогрес.</b> Поверх можна пройти ще раз, і охоронець щоразу думатиме трохи повільніше.</li><li><b>+10 XP</b> за кожен поверх, <b>+40 XP</b> за боса (раз на день).</li></ul>
      <button type="button" class="lnk" id="vzRs">↺ Почати цю вежу з першого поверху</button></div></div>
   </section>
  </div>
+<div class="gfx"><b>Графіка</b><div class="seg" role="group" aria-label="Графіка"><button type="button" data-gfx="auto" aria-pressed="true">Авто</button><button type="button" data-gfx="full" aria-pressed="false">Повна</button><button type="button" data-gfx="lite" aria-pressed="false">Легка</button></div><span class="mut">«Легка» — для слабких комп'ютерів: без тіней і повтору.</span></div>
 <div class="go vzOff"><button type="button" class="btn big" id="goB">🥊 До бою!</button><span class="mut" id="goH"></span></div>
 </main>
 
 <div id="game" aria-label="Інфо-двобій">
  <div id="hud">
-  <div class="hp" id="h0"><div class="nm"><em>Біт</em><span>Гравець 1</span></div><div class="bar"><s></s><i></i><b>100</b></div><div class="sub"><span class="chip cmb" hidden></span><span class="chip sup" hidden>⚡ Супер готовий</span><span class="cheer" hidden>📣<u><i></i></u></span></div></div>
+  <div class="hp" id="h0"><div class="nm"><em>Біт</em><span>Гравець 1</span></div><div class="bar"><s></s><i></i><b>100</b></div><div class="sub"><span class="chip cmb" hidden></span><span class="chip sup" hidden>⚡ Супер готовий</span><span class="chip pkc" hidden></span><span class="cheer" hidden>📣<u><i></i></u></span></div></div>
   <div class="mid"><div class="tmr" id="tmr" aria-label="Час раунду">75</div><div class="pips" id="pips"></div><div class="tl" id="tl"></div></div>
-  <div class="hp r" id="h1"><div class="nm"><em>Байт</em><span>Гравець 2</span></div><div class="bar"><s></s><i></i><b>100</b></div><div class="sub"><span class="chip cmb" hidden></span><span class="chip sup" hidden>⚡ Супер готовий</span><span class="cheer" hidden>📣<u><i></i></u></span></div></div>
+  <div class="hp r" id="h1"><div class="nm"><em>Байт</em><span>Гравець 2</span></div><div class="bar"><s></s><i></i><b>100</b></div><div class="sub"><span class="chip cmb" hidden></span><span class="chip sup" hidden>⚡ Супер готовий</span><span class="chip mvc" hidden></span><span class="cheer" hidden>📣<u><i></i></u></span></div></div>
   <div class="tools"><button type="button" id="psB" title="Пауза" aria-label="Пауза">⏸</button><button type="button" id="fsB" title="На весь екран" aria-label="На весь екран">⛶</button></div>
  </div>
  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div class="flat" aria-hidden="true"><div id="f0">🧑‍💻</div><div id="f1">🦸</div></div><div id="fx" aria-hidden="true"></div><div class="ld" id="ld">Завантажуємо арену…</div><div class="rply" id="rply" hidden><i aria-hidden="true"></i>Повтор удару</div></div>
@@ -329,7 +368,7 @@ html.soon #setup,html.soon #game{visibility:hidden}
   <div class="ph"><b>Гравець 2</b><span class="st"></span></div>
   <div class="q qq" aria-live="polite"></div>
   <div class="ans"></div>
-  <div class="botc"><svg class="bico" viewBox="0 0 64 64" aria-hidden="true"><use href="#mbot"/></svg><div class="q">Маскобот думає…</div><u><i></i></u></div>
+  <div class="botc"><span class="gic" id="gic" aria-hidden="true"></span><svg class="bico" viewBox="0 0 64 64" aria-hidden="true"><use href="#mbot"/></svg><div class="q">Маскобот думає…</div><u><i></i></u></div>
   <div class="fb" role="status" aria-live="polite"></div>
  </section>
 </div>
@@ -340,5 +379,5 @@ html.soon #setup,html.soon #game{visibility:hidden}
  <symbol id="mbot" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="38" rx="12" fill="#9aa4b6" stroke="#18202f" stroke-width="2"/><rect x="8" y="24" width="48" height="12" rx="6" fill="#18202f"/><circle cx="22" cy="30" r="4" fill="#fff"/><circle cx="42" cy="30" r="4" fill="#fff"/><path d="M24 43q8 5 16 0" fill="none" stroke="#18202f" stroke-width="3" stroke-linecap="round"/><path d="M32 14V6" stroke="#18202f" stroke-width="2"/><circle cx="32" cy="5" r="3" fill="#ffb020" stroke="#18202f" stroke-width="2"/></symbol>
  <symbol id="bulb" viewBox="0 0 64 64"><circle cx="32" cy="36" r="22" fill="#e03131" stroke="#18202f" stroke-width="2"/><path d="M32 14v44" stroke="#18202f" stroke-width="2"/><circle cx="23" cy="30" r="4" fill="#18202f"/><circle cx="41" cy="30" r="4" fill="#18202f"/><circle cx="24" cy="46" r="4" fill="#18202f"/><circle cx="40" cy="46" r="4" fill="#18202f"/><circle cx="32" cy="14" r="10" fill="#18202f"/><circle cx="28" cy="12" r="2.5" fill="#fff"/><circle cx="36" cy="12" r="2.5" fill="#fff"/></symbol>
 </svg>
-<script src="/infodvobii/zvuk/repliky.js?v=1"></script><script src="/site/trofei.js?v=1" defer></script><script type="module" src="/infodvobii/dvobii.js?v=8"></script>
+<script src="/infodvobii/zvuk/repliky.js?v=1"></script><script src="/site/trofei.js?v=1" defer></script><script type="module" src="/infodvobii/dvobii.js?v=9"></script>
 </body></html>

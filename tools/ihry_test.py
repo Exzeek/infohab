@@ -62,7 +62,7 @@ with sync_playwright() as p:
         # пошук за темою і кодом
         g.fill("#q", "спрайт"); wait(g); g.locator('#fk [data-k=""]').click(); wait(g); chk(g.locator('.gc[data-g="shchodennyk"] .hit a').count() >= 1, T("пошук «спрайт» не знаходить сторінку Тимка")); shot(g, e + "-7-poshuk")
         # бібліотека: картки класу згруповані
-        g.goto(B + "/vse/?k=2"); wait(g, 700); chk(g.locator('section[data-k="2"] .c.t-game').count() == 5, T("2 клас: ігор " + str(g.locator('section[data-k="2"] .c.t-game').count()))); chk(not g.evaluate(OVF), T("2 клас вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-8-biblioteka-2kl")
+        g.goto(B + "/vse/?k=2"); wait(g, 700); chk(g.locator('section[data-k="2"] .c.t-game').count() == 6, T("2 клас: ігор " + str(g.locator('section[data-k="2"] .c.t-game').count()))); chk(not g.evaluate(OVF), T("2 клас вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-8-biblioteka-2kl")
         g.evaluate("()=>localStorage.removeItem('vse-k')"); g.goto(B + "/vse/"); wait(g, 700); chk(g.locator("#pk button").count() > 10 and not g.evaluate(OVF), T("«Який клас?» вилазить " + str(g.evaluate(OVF)))); shot(g, e + "-9-yakyi-klas")
         g.goto(B + "/"); wait(g, 1500); shot(g, e + "-holovna"); chk(f"{len(IG)}" in g.inner_text("#hstat"), T("головна: " + g.inner_text("#hstat")))
         if e == "pk": t = g.evaluate("()=>[...document.querySelectorAll('.ovc')].map(x=>x.innerText.replace(/\\s+/g,' ')).join(' | ')"); chk(all(f"{sum(1 for g_ in IG.values() if k in g_['k'])}\u00a0" in t or f"{sum(1 for g_ in IG.values() if k in g_['k'])} і" in t for k in (2, 3, 4)), T("картки класів: " + t[:400]))

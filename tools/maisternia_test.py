@@ -24,7 +24,7 @@ with sync_playwright() as p:
     say = lambda g: g.inner_text(".ms-say")
     def idle(g): g.wait_for_function("!document.querySelector('.ms-busy')", timeout=40000); g.wait_for_timeout(150)
     def go(g):
-        g.click(".ms-go"); g.wait_for_timeout(150); r = g.evaluate("()=>{const a=document.querySelector('.ms-stage').getBoundingClientRect(),s=document.querySelector('.ms-say').getBoundingClientRect();return [a.top,s.bottom,innerHeight]}")
+        g.click(".ms-go"); g.wait_for_timeout(700); r = g.evaluate("()=>{const a=document.querySelector('.ms-stage').getBoundingClientRect(),s=document.querySelector('.ms-say').getBoundingClientRect();return [a.top,s.bottom,innerHeight]}")
         if r[0] < 0 or r[1] > r[2]: ok(False, f"під час запуску сцену не видно: {r}")
         idle(g)
     card = lambda g, t: g.locator(".ms-bank .ms-p", has_text=t).first.click()

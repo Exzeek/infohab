@@ -1,0 +1,42 @@
+name: Огляд (лише знімки, не для main)
+on:
+  push:
+    branches: ["claude/ohliad-maisternia"]
+permissions:
+  contents: write
+jobs:
+  uchen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    if: ${{ !startsWith(github.event.head_commit.message, 'Знімки') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [nout, dark, plan, tel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - run: |
+          rm -rf out && mkdir out
+          python -u tools/maisternia_test.py http://localhost:8765 ${{ matrix.part }} out > out/log-${{ matrix.part }}.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        with: {name: "o-${{ matrix.part }}", path: out/}
+  zibraty:
+    needs: uchen
+    if: ${{ !cancelled() && needs.uchen.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p tools/ohliad/out
+      - uses: actions/download-artifact@v4
+        with: {path: tools/ohliad/out, merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/ohliad/out && git commit -qm "Знімки огляду" && git pull -q --rebase -X theirs origin claude/ohliad-maisternia && git push

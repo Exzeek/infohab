@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style id="ihSp">@media screen{html.ub-w body{border-top:51px solid transparent}}@media screen and (max-width:560px){html.ub-w body{border-top:50px solid transparent}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Що кажуть учні — зведення відгуків urokinfo</title><meta name="description" content="Для автора сайту: де учням важко, нудно чи щось зламалось, за відповідями на коротке питання після уроку, гри або 15 хвилин роботи.">
+<link rel="canonical" href="https://urokinfo.com.ua/vidhuky/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/site/fonts.css">
+<style>
+:root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#565d6f;--line:#e3e6ee;--acc:#5b3cc4;--f1:#ff8a65;--f2:#ffca45;--f3:#57c46b;--soft:#f3f0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#b4bac8;--line:#2c3040;--acc:#b197fc;--soft:#2a2740}}
+:root[data-theme=dark]{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#b4bac8;--line:#2c3040;--acc:#b197fc;--soft:#2a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:22px 16px 40px}h1{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;margin:0 0 6px}
+h2{font:800 19px/1.25 Unbounded,sans-serif;margin:0 0 4px}main p{margin:0 0 10px}.mut{color:var(--mut)}main a{color:var(--acc);font-weight:800;overflow-wrap:anywhere}
+.box{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bar button,.bar select{min-height:44px;border:2px solid var(--line);border-radius:999px;padding:8px 16px;font:800 16px Nunito,system-ui,sans-serif;background:var(--s);color:var(--ink);cursor:pointer}.bar button[aria-pressed=true]{background:#5b3cc4;border-color:#5b3cc4;color:#fff}
+.sum{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sum .n{font:800 44px/1 Unbounded,sans-serif}.st{flex:1 1 300px}
+.stk{display:flex;height:30px;border-radius:10px;overflow:hidden;gap:2px}.stk i{display:block;min-width:4px}.lg{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:8px;font-weight:700}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.g .box{margin:0}.g ol{list-style:none;margin:8px 0 0;padding:0}.g li{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;margin:4px 0;border-radius:10px;background:linear-gradient(to right,var(--soft) var(--p),transparent var(--p))}.g li b{white-space:nowrap}
+.dem{border:2px dashed var(--acc)}
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
+<h1>💬 Що кажуть учні</h1>
+<p class="mut">Одне питання на паузі, один-два дотики. Тут лише кількість відповідей: без імен, класів і пристроїв.</p>
+<div class="bar" role="group" aria-label="Хто відповідав"><button data-r="u">🎒 Учні</button><button data-r="v">🍎 Учителі</button><button data-r="b">👪 Батьки</button><select id="mo" aria-label="Місяць"></select></div>
+<div id="out" aria-live="polite"><p>Завантажую…</p></div>
+</main>
+<script src="/site/nav.js" defer></script><script src="/site/live.js" defer></script>
+<script>
+/* Зведення відгуків: лічильники vh/<місяць>/<роль>/<сторінка>/<позначка> (пише site/feedback.js, UFB.cnt).
+   На копії сайту показує відповіді з цього браузера (vh-log); #pryklad — вигадані числа, щоб побачити вигляд. */
+(function(){
+var $=function(s){return document.querySelector(s)},HOST=/(^|\.)urokinfo\.com\.ua$/.test(location.hostname),R="u",M="",D={},T={};
+var DEM=location.hash==="#pryklad";
+var NM={"/":"Головна","/rybalka/":"Рибалка","/fortetsia/":"Кібер-фортеця","/ferma/":"Цифрова ферма","/kosmos/":"Космодиспетчер","/fririder/":"Фрірайдер","/infodvobii/":"Інфо-двобій","/infobytva/":"Інфо-битва","/bah-dnia/":"Баг дня","/barvynka/":"Барвинка","/prostir-3d/":"Простір 3D","/hramaisternia/":"ГраМайстерня","/pult/":"Пульт після уроку","/vchyteliu/":"Кабінет учителя","/tyzhden/":"Мій тиждень","/konstruktor/":"Конструктор уроку"};
+var MN=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function path(k){return k.replace(/~/g,"/")}
+function title(p){return NM[p]||T[p]||p}
+function pl(n,a){var m=n%10,h=n%100;return a[m===1&&h!==11?0:m>=2&&m<=4&&(h<12||h>14)?1:2]}
+function pct(x,n){return n?Math.round(100*x/n):0}
+function merge(){var o={};(M?[M]:Object.keys(D)).forEach(function(m){var r=(D[m]||{})[R]||{};Object.keys(r).forEach(function(k){var g=o[k]=o[k]||{};Object.keys(r[k]).forEach(function(x){g[x]=(g[x]||0)+(+r[k][x]||0)})})});return o}
+function top(o,x,ttl,sub){var L=Object.keys(o).filter(function(k){return o[k][x]}).sort(function(a,b){return o[b][x]-o[a][x]}).slice(0,10);if(!L.length)return'<div class="box"><h2>'+ttl+'</h2><p class="mut">Поки жодної відповіді.</p></div>';
+ var mx=o[L[0]][x];return'<div class="box"><h2>'+ttl+'</h2><p class="mut">'+sub+"</p><ol>"+L.map(function(k){var p=path(k),g=o[k],all=(g.f1||0)+(g.f2||0)+(g.f3||0);return'<li style="--p:'+Math.max(4,Math.round(100*g[x]/mx))+'%"><a href="'+esc(p)+'">'+esc(title(p))+"</a><b>"+g[x]+" з "+Math.max(all,g[x])+"</b></li>"}).join("")+"</ol></div>"}
+function draw(){document.querySelectorAll("[data-r]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.r===R)});
+ var o=merge(),f=[0,0,0];Object.keys(o).forEach(function(k){[1,2,3].forEach(function(n){f[n-1]+=o[k]["f"+n]||0})});var n=f[0]+f[1]+f[2];
+ var h=DEM?'<div class="box dem"><b>Приклад із вигаданими числами.</b> Так виглядатиме зведення, коли надійдуть відповіді.</div>':!HOST?'<div class="box dem"><b>Пробна копія.</b> Тут лише ваші власні відповіді з цього браузера.</div>':"";
+ if(!n)h+='<div class="box"><h2>Ще немає відповідей</h2><p class="mut">Вони з\'являться, щойно хтось відповість на питання за цей час.</p></div>';
+ else{var C=["Не дуже","Так собі","Клас!"];h+='<div class="box sum"><div><div class="n">'+n+'</div><div class="mut">'+pl(n,["відповідь","відповіді","відповідей"])+'</div></div><div class="st"><div class="stk" role="img" aria-label="'+C.map(function(c,i){return c+" "+pct(f[i],n)+"%"}).join(", ")+'">'+f.map(function(x,i){return x?'<i style="flex:'+x+';background:var(--f'+(i+1)+')"></i>':""}).join("")+'</div><div class="lg">'+C.map(function(c,i){return'<span><i style="background:var(--f'+(i+1)+')"></i>'+c+" "+pct(f[i],n)+"%</span>"}).join("")+"</div></div></div>";
+  h+='<div class="g">'+(R==="u"?top(o,"zlam","🐞 Щось зламалось","Про кожен випадок приходить і лист від сигналізації.")+top(o,"vazhko","😰 Було важко","Скільки разів і з якої кількості відповідей.")+top(o,"nudno","🥱 Нудно","Перші кандидати на переробку.")+top(o,"super","🌟 Усе супер","Що варто показувати першим."):top(o,"f1","Не дуже","Текст, якщо його написали, приходить на пошту.")+top(o,"f2","Так собі","Сторінка, на якій спитали.")+top(o,"f3","Клас!","Сторінка, на якій спитали."))+"</div>"}
+ $("#out").innerHTML=h}
+function months(){var k=Object.keys(D).sort().reverse();$("#mo").innerHTML='<option value="">За весь час</option>'+k.map(function(m){return'<option value="'+m+'">'+MN[+m.slice(5)-1]+" "+m.slice(0,4)+"</option>"}).join("")}
+function demo(){return{"2026-12":{u:{"~seredovyshcha~tablytsi~":{f1:4,f2:9,f3:21,vazhko:9,zlam:2,super:18},"~fririder~":{f2:6,f3:38,vazhko:4,nudno:3,super:33},"~rybalka~":{f1:2,f2:8,f3:15,nudno:7,vazhko:3,super:12},"~infodvobii~":{f1:1,f2:3,f3:27,super:24,zlam:3},"~seredovyshcha~merezha~":{f1:7,f2:8,f3:6,vazhko:12,nudno:2,super:4},"~barvynka~":{f2:2,f3:29,super:28,zlam:1}},v:{"~pult~":{f1:1,f2:2,f3:9},"~vchyteliu~":{f3:4}},b:{"~":{f2:1,f3:3}}}}}
+document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){R=b.dataset.r;draw()}});$("#mo").onchange=function(){M=this.value;draw()};addEventListener("hashchange",function(){location.reload()});
+function load(){if(DEM)return Promise.resolve(demo());if(!HOST){try{return Promise.resolve(JSON.parse(localStorage.getItem("vh-log")||"{}"))}catch(e){return Promise.resolve({})}}
+ return LIVE.api("vh")}
+addEventListener("load",function(){fetch("/site/catalog.json").then(function(r){return r.json()}).then(function(c){c.forEach(function(x){var u=String(x.u||"").split(/[?#]/)[0];if(u&&!T[u])T[u]=x.ti||x.n})},function(){}).then(load).then(function(d){D=d||{};months();draw()},function(e){
+ $("#out").innerHTML='<div class="box"><h2>'+(e&&(e.status===401||e.status===403)?"Лічильники ще не ввімкнено":"Не вдалося завантажити")+'</h2><p>'+(e&&(e.status===401||e.status===403)?"Вставте оновлені правила бази в консоль Firebase: Realtime Database → Rules → увесь текст файлу tools/firebase-rules/database.rules.json → Publish.":"Перевірте інтернет і оновіть сторінку.")+"</p></div>"})});
+})();
+</script></body></html>

@@ -89,7 +89,7 @@
   var nb=check(o),ru=rank(o.t||0).i>r0;sv(o);if(quiet){quiet.nb=quiet.nb.concat(nb);quiet.ru=quiet.ru||ru}else if(add||nb.length)toast(add,nb,ru);if(add||nb.length)report(o);return add}
  window.XP={
   /* найкращий результат за ключем: XP = amt, повтор додає лише приріст */
-  gain:function(key,amt,src,flags){return commit(ld(),key,amt,src,flags)},
+  gain:function(key,amt,src,flags){var r=commit(ld(),key,amt,src,flags);/* пройдено рівень чи набір: site/vidhuk.js може спитати «як тобі?» */try{window.dispatchEvent(new CustomEvent("ih-done",{detail:{key:key,src:src||""}}))}catch(e){}return r},
   /* кілька нагород разом (острови, пройдені раніше): [[ключ, xp]…], одне спільне «+N XP» */
   gainAll:function(list,src){var q={nb:[],ru:false},sum=0;list.forEach(function(x){sum+=commit(ld(),x[0],x[1],src,null,q)});if(sum||q.nb.length)toast(sum,q.nb,q.ru);return sum},
  /* лічильник із денною стелею (Рибалка): +step до cap за день */
@@ -116,3 +116,5 @@
  /* у живому уроці — одразу показати Пульту, скільки вже є */
  setTimeout(function(){report(ld())},1500);
 })();
+/* 💬 відгук учня на паузі (site/vidhuk.js) */
+(function(){if(window.__vh||document.getElementById("vhJs"))return;var s=document.createElement("script"),b=(location.pathname.match(/^\/Exzeek\/infohab\/[^/]+(?=\/)/)||[""])[0];s.id="vhJs";s.src=b+"/site/vidhuk.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();

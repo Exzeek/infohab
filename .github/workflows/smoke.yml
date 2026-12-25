@@ -28,6 +28,8 @@ jobs:
         run: python tools/misto_test.py http://localhost:8765
       - name: Шлях учня як учень (телефон)
         run: python tools/shliakh_test.py http://localhost:8765 tel
+      - name: Відгук на паузі (коли питає й коли мовчить)
+        run: python tools/vidhuk_test.py http://localhost:8765
       - name: Доступність і скриншоти (axe-core, 400px, світла й темна тема)
         if: always()
         continue-on-error: true

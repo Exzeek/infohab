@@ -90,13 +90,26 @@
         }
       }
     },
+    "vh": {
+      ".read": "auth != null",
+      "$month": {
+        "$role": {
+          "$page": {
+            "$mark": {
+              ".write": "$month.matches(/^20[0-9][0-9]-[01][0-9]$/) && $role.matches(/^[uvb]$/) && $page.matches(/^[A-Za-z0-9~_-]{1,100}$/) && $mark.matches(/^(f1|f2|f3|vazhko|nudno|zlam|super|inshe)$/) && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
+    },
     "err": {
       ".read": "auth != null",
       ".indexOn": ["ts"],
       "$id": {
         ".write": "(!data.exists() && newData.exists()) || (auth != null && !newData.exists() && data.child('ts').val() < now - 172800000)",
         ".validate": "newData.hasChildren(['k', 'm', 'p', 'ts'])",
-        "k": { ".validate": "newData.isString() && newData.val().matches(/^(js|promise|res|empty)$/)" },
+        "k": { ".validate": "newData.isString() && newData.val().matches(/^(js|promise|res|empty|uchen)$/)" },
         "m": { ".validate": "newData.isString() && newData.val().length <= 220" },
         "p": { ".validate": "newData.isString() && newData.val().beginsWith('/') && newData.val().length <= 130" },
         "s": { ".validate": "newData.isString() && newData.val().length <= 130" },

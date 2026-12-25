@@ -420,7 +420,12 @@ def _(t):
     t.check(pg.evaluate("()=>window.__MS.rig(0).vol"), "намальований герой не став об'ємним")
     t.shot(pg, "mult-kompiuter")
     slide(pg, "#rotS", 65); w1 = pg.evaluate(REDW); t.shot(pg, "mult-povorot-65")
-    a1 = pg.evaluate(YAW); t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
+    # герой повертається плавно: на сервері без відеокарти чекаємо, доки кут перестане змінюватись
+    a1 = pg.evaluate(YAW)
+    for _ in range(20):
+        pg.wait_for_timeout(400); a2 = pg.evaluate(YAW); done = abs(turned(a2, a1)) < .01 and turned(a2, a0) > .1; a1 = a2
+        if done: break
+    t.check(.75 < turned(a1, a0) < 1.55, f"повзунок не повернув героя: кут {a0} → {a1}")
     slide(pg, "#rotS", 90); white = pg.evaluate("""()=>{const o=document.querySelector('#out').getContext('2d').getImageData(0,0,1280,720).data;return o.length}"""); t.shot(pg, "mult-povorot-90")
     w9 = pg.evaluate(REDW); t.check(w9 > w0 * .4, f"збоку герой плаский, як картка: ширина {w0} → {w9}")
     slide(pg, "#rotS", 0); w2 = pg.evaluate(REDW)

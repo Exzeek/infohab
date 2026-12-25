@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: Рибалка</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:24px 0 4px}
+a.k,.p button{display:block;box-sizing:border-box;width:100%;text-align:left;font:800 17px/1.5 system-ui,sans-serif;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;cursor:pointer}.k span,.p span{display:block;font-weight:400;color:#454b5c;font-size:15px}a.k:hover{border-color:#5b3cc4}
+.p{display:grid;gap:8px}.p button{margin:0;padding:10px 14px}.p button[aria-pressed=true]{border-color:#5b3cc4;background:#efeaff}
+#st{font-weight:700;color:#5b3cc4}@media (min-width:560px){.p{grid-template-columns:1fr 1fr}}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,.k span,.p span{color:#c3c8d6}a.k,.p button{background:#1b1e28;border-color:#2c3040;color:#eef0f5}.p button[aria-pressed=true]{background:#33275f;border-color:#b9a6ff}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: Рибалка</h1><p>Це не живий сайт. Твій справжній прогрес не змінюється. Тут уже спіймано 5 видів риб і збережено старий результат, як на твоєму знімку.</p>
+<p id="st">Готую копію…</p>
+<a class="k" href="rybalka/index.html?k=3">🎣 Рибалка<span>Старий результат більше не лягає поверх гри. Він у вікні «📤 Вчителю».</span></a>
+<a class="k" href="rybalka/index.html?k=3#sadok">🐠 Садок і акваріум<span>Те саме, що кнопка з рибкою вгорі гри: акваріум перший, риби справжні.</span></a>
+<a class="k" href="kosmos/index.html">🚀 Космодиспетчер<span>Тут була така сама поломка.</span></a>
+<a class="k" href="ferma/index.html">🌱 Цифрова ферма</a><a class="k" href="fortetsia/index.html">🏰 Кібер-фортеця</a>
+<a class="k" href="skrynia/index.html">🎒 Рюкзак<span>«Трофей у Рибалці» тепер веде одразу в садок.</span></a>
+</main><script>
+(async()=>{const st=document.getElementById("st");
+try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ localStorage.removeItem("live");localStorage.setItem("ryb-k","3");localStorage.setItem("ryb-save","{\"caught\":{\"plitka\":{\"n\":4,\"best\":0.31},\"karas\":{\"n\":2,\"best\":0.64},\"okun\":{\"n\":3,\"best\":0.72},\"korop\":{\"n\":1,\"best\":3.4},\"shchuka\":{\"n\":1,\"best\":5.5}},\"total\":11,\"lost\":2,\"best\":{\"cpm\":62},\"xp\":4,\"junk\":{\"chobit\":1},\"trophy\":{},\"bossCD\":0}");localStorage.setItem("ih-proof","{\"/rybalka/#Рибалка · 3 клас\":[{\"at\":\"1\",\"g\":3,\"sc\":\"2 з 10\",\"e\":1,\"T\":\"4 хв\",\"f\":0,\"n\":\"\",\"ts\":1798006320000,\"c\":\"RWBD\",\"s\":\"YQLTYZ\"}],\"/kosmos/#Космодиспетчер · 3 клас\":[{\"at\":\"1\",\"g\":3,\"sc\":\"2 з 10\",\"e\":1,\"T\":\"4 хв\",\"f\":0,\"n\":\"\",\"ts\":1798006320000,\"c\":\"E52K\",\"s\":\"JL28P8\"}]}");for(const k of Object.keys(sessionStorage))if(/^gl-/.test(k))sessionStorage.removeItem(k);
+ st.textContent="✅ Копія готова.";
+}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

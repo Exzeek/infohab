@@ -77,6 +77,9 @@ with sync_playwright() as p:
         c, g = ctx(); g.goto(BASE + D[6]["b"][3]["les"][0]["u"], wait_until="load"); g.wait_for_function("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CLOSE); g.evaluate("()=>{__LS.S.ex[0].tries=2;document.querySelector('#exList')}"); g.wait_for_selector(".shl-h", state="attached"); g.evaluate("()=>{__LS.showTab&&__LS.showTab('ex');document.querySelector('.shl-h').click()}"); g.wait_for_timeout(700); ok("Чому так" in g.evaluate("document.querySelector('div.shl-h').textContent"), "🆘 пояснення після другої помилки"); shot(g, "dopomoha", "div.shl-h"); c.close()
         # 3D-гра: картка згори після перемоги
         c, g = ctx(); g.add_init_script("localStorage['env-shl']=localStorage['env-shl']||JSON.stringify({k:6,d:{},sk:{},at:'610'})"); g.goto(BASE + "/ferma/?k=6", wait_until="load"); g.wait_for_function("window.XP", timeout=40000); g.wait_for_timeout(1500); g.evaluate("XP.gain('game:ferma:6:0',30,'ferma')"); g.wait_for_selector(".shl-t"); g.wait_for_timeout(500); shot(g, "hra-3d"); ok("ліхтар" in g.inner_text(".shl-t"), "3D-гра: ліхтар і «Далі»"); c.close()
+        # старий ПК без 3D: список тем і наступний крок працюють
+        b2 = p.chromium.launch(args=["--disable-3d-apis"]); g2 = b2.new_context(viewport={"width": W, "height": HH}, service_workers="block").new_page(); g2.goto(BASE + "/misto/", wait_until="load"); g2.wait_for_timeout(3500)
+        ok(g2.locator("#bd li").count() > 3 and g2.locator("#nx .go").count() == 1, "без 3D місто показує теми й наступний крок"); b2.close()
     except Exception as e:
         bad.append("зупинка: " + str(e)[:400]); print("  ❌ зупинка:", str(e)[:600])
         try: shot(g, "ZUPYNKA")

@@ -53,12 +53,12 @@ with sync_playwright() as p:
         env(g, u); shot(g, "praktyka-final", "#shlC"); u, t = nxt(g, "#shlC"); ok(u == L[0]["g"][2], "після практики — гра: " + t); ok("мешканець" in g.inner_text("#shlC"), "після практики новий мешканець")
         g.goto(BASE + u, wait_until="load"); g.wait_for_function("window.SHL"); g.wait_for_timeout(500); g.wait_for_timeout(900); shot(g, "hra-ide"); ok(g.locator("#startRun").is_visible() and g.inner_text("#startRun") == "▶ Старт", "гра відкривається одразу, без вибору команд")
         ok(g.evaluate("S.n") == 1, "швидка гра на одного"); g.evaluate("T[0].score=85;finish('')"); g.wait_for_selector("#shlC"); g.wait_for_timeout(600); shot(g, "hra-final", "#shlC"); ok("85" in g.inner_text(".win"), "бали гри видно"); u, t = nxt(g, "#shlC"); ok(u == L[1]["u"], "після гри — наступний урок: " + t)
-        home(g); shot(g, "holovna-tsil", ".codebox"); ok("виконано" in g.inner_text("#way .shl-wk"), "ціль тижня після трьох кроків: " + g.inner_text("#way .shl-wk"))
+        home(g); shot(g, "holovna-tsil", ".codebox"); ok("підросло" in g.inner_text("#way .shp"), "головна кличе подивитися місто"); ok("виконано" in g.inner_text("#way .shl-wk"), "ціль тижня після трьох кроків: " + g.inner_text("#way .shl-wk"))
         # місто: мешканець, ліхтар, замки, знімок на головній
         g.goto(BASE + "/misto/", wait_until="load"); g.wait_for_function("window.CITYV!==undefined", timeout=60000); g.wait_for_function("!!localStorage['shl-pic']", timeout=90000); g.wait_for_timeout(1500); shot(g, "misto-6")
         x = g.inner_text("#bd"); ok("1 мешканець" in x and "1 ліхтар" in x, "у місті мешканець і ліхтар"); ok(g.locator("#bd .lk").count() >= 2, "дальші теми замкнені"); ok("602" in g.inner_text("#nx"), "місто веде до уроку 602")
         ok(g.locator("#fr option[disabled]").count() > 5, "до останньої теми не перестрибнути"); shot(g, "misto-panel", "#bd")
-        home(g); ok(g.locator("#way img[src^='data:']").count() == 1, "на головній картинка мого міста"); shot(g, "holovna-misto", ".codebox")
+        home(g); ok(g.locator("#way img[src^='data:']").count() == 1, "на головній картинка мого міста"); ok("Моє місто" in g.inner_text("#way .shp"), "після міста напис спокійний"); shot(g, "holovna-misto", ".codebox")
         # код учителя: інший урок стає поточним
         g.fill("#codeIn", "616"); g.press("#codeIn", "Enter"); g.wait_for_url("**/a/**"); ok(True, "код 616 відкриває урок"); g.wait_for_function("window.__LS&&__LS.S&&window.SHL"); g.wait_for_timeout(800); g.evaluate("()=>{__LS.S.ex[0]={tries:0,done:true,pts:1}}"); g.wait_for_timeout(3600); home(g)
         ok("616" in g.inner_text("#way"), "головна продовжує урок від учителя: " + g.inner_text("#way .shi b"))

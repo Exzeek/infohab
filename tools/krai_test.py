@@ -68,6 +68,9 @@ async def one(ctx, kind, url, w, res):
                 await look("вправа %d (%s)" % (i + 1, t))
         else:
             await look("перший екран")
+            # 🎒 у шапці середовища видно одразу: рядок гортається вбік, тож пошук вище його не бачить (25.12.2026)
+            if "/seredovyshcha/" in url and not await pg.evaluate("()=>{const b=document.querySelector('#kSkrB');if(!b)return true;const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}"):
+                res.append((w, url, "шапка", ["🎒 Мій рюкзак за краєм"]))
             n = await pg.locator("[role=tab]:visible").count()
             for i in range(min(n, 10)):
                 try:

@@ -48,6 +48,12 @@ export function start(box,opt){
   if(k==="w"){g=new T.Group();[-.75,.75].forEach(x=>C(g,.06,.07,1.7,0x6b4423,x,0,-.09,6));const tx=id==="gerb"?fT:new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const m=B(g,1.95,1.3,.09,0xffffff,0,.75,0);m.material=[0,1,2,3].map(()=>M(0x6b4423)).concat(new T.MeshStandardMaterial({map:tx,roughness:.8,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.28}),M(0x8a5a34));g.position.set(p[0],0,p[1])}
   else{g=make(id,{...H0,anim:a});k==="r"?g.position.set(...p):g.position.set(p[0],0,p[1])}
   anim.push(...a);b.g.add(g);b.d[k]={g,a,id};const y0=g.position.y;tween(480,x=>{const e=1-Math.pow(1-x,3);g.position.y=y0+(1-e)*3;g.scale.setScalar(Math.max(.01,e+Math.sin(x*Math.PI)*.15))},()=>{g.position.y=y0;g.scale.setScalar(1)})}
+ /* 🧑‍🌾 мешканці (практики) і 🏮 ліхтарі (ігри) біля споруди: site/shliakh.js */
+ const RA=[38,-72,58,-90,78,-108,98,118],LA=[48,-81,68,-99,88,-117,108,28],RC=[0xe8590c,0x1c7ed6,0xc2255c,0x2f9e44,0x7048e8,0xf08c00,0x0b7285,0x495057];
+ function life(i,r,l){const b=BL[i];if(b.lf){b.g.remove(b.lf);b.la.forEach(f=>{const q=anim.indexOf(f);q>=0&&anim.splice(q,1)})}const g=b.lf=new T.Group();b.la=[];const at=(m,d,q)=>{const a=d*Math.PI/180;m.position.set(Math.sin(a)*q,0,Math.cos(a)*q)};
+  for(let j=0;j<Math.min(r,8);j++){const m=new T.Group();C(m,.2,.3,.62,RC[(i+j)%8],0,.12,0,8);S(m,.24,0xffd8b0,0,.96,0,{},1);C(m,.27,.27,.1,RC[(i+j+3)%8],0,1.06,0,8);[-.1,.1].forEach(x=>C(m,.07,.07,.14,0x343a46,x,0,0,6));at(m,RA[j],4.35);m.scale.setScalar(1.15);m.rotation.y=j;g.add(m);b.la.push(t=>{const s=Math.sin(t*.5+j*1.7);at(m,RA[j]+s*5,4.35);m.position.y=Math.abs(Math.sin(t*3+j))*.07;m.rotation.y=Math.cos(t*.5+j*1.7)>0?1.4:-1.4})}
+  for(let j=0;j<Math.min(l,8);j++){const m=new T.Group();C(m,.05,.08,1.5,0x4a5263,0,0,0,6);C(m,.2,.12,.1,0x4a5263,0,1.42,0,6);S(m,.2,0xffe08a,0,1.68,0,{emissive:0xffb81f,emissiveIntensity:dusk?1.3:.75},1);at(m,LA[j],4.72);g.add(m)}
+  b.g.add(g);anim.push(...b.la)}
  const paint=(i,c)=>BL[i].main.color.set(c||opt.colors[i]);
  const snap=()=>{const r=rn.getPixelRatio();rn.setPixelRatio(Math.max(1.5,r));rn.setSize(w,h,false);rn.render(sc,cam);const c=document.createElement("canvas");c.width=rn.domElement.width;c.height=rn.domElement.height;c.getContext("2d").drawImage(rn.domElement,0,0);rn.setPixelRatio(r);rn.setSize(w,h,false);return c};
  /* герой */
@@ -73,4 +79,4 @@ export function start(box,opt){
   lab.forEach((e,i)=>{tmp.copy(pos[i]).setY(-.2);tmp.x+=-Math.sin(yaw)*4.6;tmp.z+=Math.cos(yaw)*4.6;if(Math.abs(yaw%6.2832)<.3&&zT<1.2)tmp.x+=Math.abs(pos[i].z)<5?Math.sign(pos[i].x)*2.6:0;tmp.project(cam);let lx=(tmp.x+1)/2*w;const hw=e.offsetWidth/2+4;if(lx>-20&&lx<w+20)lx=Math.max(hw,Math.min(w-hw,lx));e.style.transform=`translate(-50%,-10%) translate(${lx.toFixed(1)}px,${((1-tmp.y)/2*h).toFixed(1)}px)`});
   if(++fr===50){const a=performance.now();if(dt>.075&&!slow){slow=1;rn.setPixelRatio(1);rn.shadowMap.enabled=false;sun.castShadow=false;mats.forEach(m=>m.needsUpdate=true);size()}fr=0}}
  requestAnimationFrame(frame);
- return{put,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},get info(){return rn.info.render}}}
+ return{put,life,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},get info(){return rn.info.render}}}

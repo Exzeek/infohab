@@ -92,7 +92,7 @@ def page(k):
 <details><summary>❓ Як росте місто</summary><p>Кожна пройдена тема (7 із 10 завдань і більше) додає споруді нові частини. Проєкт розділу робить її золотою. Монет і крамниці тут немає: будує лише навчання.</p><p>Нові теми відкривають і прикраси: торкнись споруди та натисни «Прикрасити». Прапор можна змінити будь-коли.</p><p>За одним комп'ютером можуть будувати кілька учнів: торкнись 👤 угорі й обери своє ім'я.</p><p>Місто живе в цьому браузері. Щоб забрати його додому, збережи файл у «Моєму рюкзаку».</p></details></section></div>
 </main><dialog class="fl" id="fd" aria-labelledby="fh"></dialog>
 <script>window.CITY={data};</script>
-<script src="/site/bud.js"></script><script type="module" src="/misto/ui.js"></script><script src="/site/xp.js" defer></script><script src="/site/nav.js" defer></script></body></html>
+<script src="/site/bud.js"></script><script src="/site/shliakh.js"></script><script type="module" src="/misto/ui.js"></script><script src="/site/xp.js" defer></script><script src="/site/nav.js" defer></script></body></html>
 '''
 if __name__ == "__main__":
     P = {k: page(k) for k in CITY}

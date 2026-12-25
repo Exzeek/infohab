@@ -58,7 +58,7 @@ with sync_playwright() as p:
         cap("Клас обирають один раз", .6); tap("#way [data-k='6']"); g.wait_for_selector("#way.on"); w(1)
         cap("Сайт сам показує перший крок і що за нього збудується", 1); to("#way h3, #way .shi b"); w(2.6); tap("#way .shgo", 0)
         # урок
-        seg(0); ready("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CL); w(1); g.evaluate("()=>{__LS.showTab('ex');scrollTo(0,0)}"); w(.5); seg(1)
+        seg(0); ready("window.__LS&&__LS.S&&window.SHL"); g.evaluate(CL); w(1); g.evaluate("()=>{__LS.showTab('ex')}"); w(1.5); g.evaluate("document.querySelector('#p-ex .lf-p').scrollIntoView({block:'start'});scrollBy(0,-70)"); w(1.5); seg(1)
         cap("Урок 601. Учень виконує вправи", .8); C = g.locator("#exList > .card")
         w(.6); O1 = C.nth(0).locator(".opt[data-i='0']"); tap(O1)
         if O1.get_attribute("aria-pressed") != "true": print("вибір не став", O1.get_attribute("aria-pressed")); tap(O1)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
         cap("Помилився двічі? Є підказка, а потім пояснення", .2); n = C.nth(5); tap(g.locator("#p-ex .lf-p button").nth(5), .5); tap(n.locator("input"), .2); typ("7"); tap(n.get_by_role("button", name="Перевірити")); w(.7); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("5"); tap(n.get_by_role("button", name="Перевірити")); w(1.7)
         h = n.locator(".shl-h").first; h.wait_for(timeout=6000); tap(h, 0); to(n.locator("div.shl-h"), .8); w(3.2); tap(n.locator("input"), .1); g.keyboard.press("Control+A"); typ("3"); tap(n.get_by_role("button", name="Перевірити")); w(1)
         cap("Решту вправ і майстерню у відео пропускаємо", 1.6); seg(0)
-        g.evaluate("""()=>{const S=__LS.S,n=__LS.L.ex.length;for(let i=0;i<n;i++)if(!S.ex[i]||!S.ex[i].done)S.ex[i]={tries:0,done:true,pts:1};((S.m||{}).items||[]).forEach(x=>{x.done=true;x.pts=1});S.t0=Date.now()-15e5;S.lastTick=Date.now()}"""); w(3.2); g.evaluate("()=>{__LS.showTab('res');scrollTo(0,0)}"); w(.6); seg(1)
+        g.evaluate("""()=>{const S=__LS.S,n=__LS.L.ex.length;for(let i=0;i<n;i++)if(!S.ex[i]||!S.ex[i].done)S.ex[i]={tries:0,done:true,pts:1};((S.m||{}).items||[]).forEach(x=>{x.done=true;x.pts=1});if(S.m)S.m.score=1;S.t0=Date.now()-15e5;S.lastTick=Date.now()}"""); w(3.2); g.evaluate("()=>{__LS.showTab('res');scrollTo(0,0)}"); w(.6); seg(1)
         cap("Урок закінчено: одразу видно, що збудовано", .4); tap("#finish"); g.wait_for_selector("#uNext.shl", state="attached"); w(.5); g.evaluate(CL); to("#uNext"); w(3); cap("І одна кнопка «Далі»: тепер практика", .8); tap("#uNext .go", 0)
         # практика
         seg(0); ready("window.KIT&&KIT.set&&window.XP&&document.querySelector('#slide')"); g.evaluate(CL); w(1.2); g.evaluate(CL); w(.4); seg(1); cap("Практика: справжня презентація з нуля", 1); seg(1.7)
@@ -85,7 +85,10 @@ with sync_playwright() as p:
         for i in range(8):
             if not g.evaluate("document.querySelector('#show').classList.contains('on')"): break
             g.keyboard.press("ArrowRight"); w(.9)
-        w(.4); print("завдання:", g.evaluate("SETS[KIT.set].tasks.map(t=>!!t.ok())")); seg(1); cap("Здав роботу: у місті новий мешканець", .2); tap("#kSubmit", 0); g.wait_for_selector("#shlC"); w(.6); g.evaluate(CL); w(.4); to("#shlC"); w(2.8); cap("«Далі» веде до гри з цієї ж теми", .6); tap("#shlC .go", 0)
+        w(.4); print("завдання:", g.evaluate("SETS[KIT.set].tasks.map(t=>!!t.ok())")); seg(1); cap("Здав роботу: у місті новий мешканець", .2); tap("#kSubmit", 0); g.wait_for_selector("#shlC"); w(.6); g.evaluate(CL); w(.4); to("#shlC"); w(1)
+        try: g.wait_for_selector(".trof-w", timeout=8000); cap("Усі завдання виконано: ще й трофей у рюкзак", 1.6); tap(".trof-w button", .6)
+        except Exception: print("трофея не було")
+        cap("Здав роботу: у місті новий мешканець", .1); to("#shlC"); w(2); cap("«Далі» веде до гри з цієї ж теми", .6); tap("#shlC .go", 0)
         # гра
         seg(0); ready("window.SHL&&typeof nextQ==='function'"); w(1); g.evaluate("nextQ=(f=>()=>window.__q=f())(nextQ)"); seg(1); cap("Гра на повторення, грає сам", 1.2); w(.8); tap("#startRun", .1)
         gate = 0; t1 = time.time()

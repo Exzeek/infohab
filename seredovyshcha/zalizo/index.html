@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="../kit.css">
 <style>
 :root{--acc:#5f3dc4}@media (prefers-color-scheme:dark){:root{--acc:#9775fa}}
-.zw{display:grid;grid-template-columns:270px 1fr;gap:12px;padding:10px 12px 14px}
-@media (max-width:900px){.zw{grid-template-columns:1fr}}
+.zw[hidden],#svc[hidden]{display:none!important}.zw{display:grid;grid-template-columns:270px 1fr;gap:12px;padding:10px 12px 14px}
+@media (max-width:900px){.zw{grid-template-columns:minmax(0,1fr)}
+/* телефон і планшет: плата вгорі, деталі одразу під нею плитками, щоб не гортати між ними */
+#buildV .mid{display:contents}#svc{order:1;margin:0!important}#buildV .boardw{order:2}#buildV .ctl{order:4}#shop{order:3}#buildV .scr{order:5}#bench{order:6}
+#shop{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:none;padding:8px;gap:7px}#shop h3{display:none}#shop .part{grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px;align-content:start;padding:6px 4px;min-height:64px}#shop .part i{line-height:1.1}}
 .shop{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;max-height:640px;overflow:auto}
 .shop h3{margin:6px 2px 2px;font:800 13px var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .part{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 9px;font:700 13px/1.25 var(--f-body);cursor:pointer}
@@ -21,7 +24,7 @@
 #board{display:block;width:100%;height:auto;user-select:none}
 #board text{font-family:var(--f-body)}
 .slot{cursor:pointer}
-.hint{position:absolute;left:10px;top:8px;right:10px;font:800 13px var(--f-body);color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);border-radius:10px;padding:6px 10px;pointer-events:none}
+.boardw .hint{position:absolute;left:10px;top:8px;right:10px;font:800 13px var(--f-body);color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);border-radius:10px;padding:6px 10px;pointer-events:none}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ctl button{border:0;border-radius:12px;padding:11px 16px;font:800 15px var(--f-body);cursor:pointer;background:var(--acc);color:#fff}
 .ctl button.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
@@ -54,7 +57,7 @@
  <aside class="shop" id="shop" aria-label="Магазин комплектуючих"></aside>
  <div class="mid">
   <div id="svc" hidden></div>
-  <div class="boardw s3"><div class="v3d"><div class="v3h">🖱️ Обери деталь ліворуч і клацни слот · тягни — обертай · колесо — ближче</div></div><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
+  <div class="boardw s3"><div class="v3d"><div class="v3h">🖱️ Обери деталь і клацни слот · тягни — обертай · колесо — ближче</div></div><svg id="board" viewBox="0 0 640 580" role="img" aria-label="Материнська плата в корпусі"></svg><div class="hint" id="hint"></div></div>
   <div class="ctl"><button type="button" id="bPow">⚡ Увімкнути ПК</button><button type="button" class="g" id="bTest">📊 Тести швидкодії</button><button type="button" class="g" data-3d hidden>🧊 3D-вигляд</button>
    <div class="meter"><span id="tBud"></span><div class="m"><i id="mBud"></i></div></div>
    <div class="meter"><span id="tPow"></span><div class="m"><i id="mPow"></i></div></div></div>
@@ -62,6 +65,7 @@
   <div class="bench" id="bench"></div>
  </div>
 </div>
+<div id="fixV" hidden></div>
 <div class="zw arch" id="archV" hidden style="grid-template-columns:1fr">
  <div class="boardw"><svg id="asvg" viewBox="0 0 760 330" role="img" aria-label="Архітектура фон Неймана"></svg></div>
  <div class="ctl"><button type="button" id="aLoad">💾 Завантажити програму в RAM</button><button type="button" id="aStep">▶ Крок</button><button type="button" class="g" id="aRun">⏩ До кінця</button><button type="button" class="g" id="aPow">🔌 Вимкнути й увімкнути</button></div>
@@ -75,6 +79,7 @@
 </div>
 </main>
 <script src="../kit.js"></script>
+<script src="remont.js"></script>
 <script>
 const $=s=>document.querySelector(s),E=s=>KIT.esc(s);
 /* ---------- каталог ---------- */
@@ -115,7 +120,7 @@ const SL={cpu:{x:200,y:95,w:130,h:130,l:"Сокет процесора"},cool:{x
  sata1:{x:555,y:300,w:40,h:22,l:"SATA1"},sata2:{x:555,y:340,w:40,h:22,l:"SATA2"},
  psu:{x:40,y:502,w:230,h:62,l:"Відсік блока живлення"}};
 let R,hand=null,boot=null,bench=null;
-function fresh(k){const st=SETS[k];const r={board:st.board,slot:{},spent:0,on:false,boots:0,tests:0,heat:false};
+function fresh(k){const st=SETS[k];if(st.rem)return{board:"b650",slot:{},rem:REMONT.fresh(k)};const r={board:st.board,slot:{},spent:0,on:false,boots:0,tests:0,heat:false};
  if(k==="upgrade")Object.assign(r.slot,{cpu:"i5o",cool:"box",A1:"d4_4",sata1:"hddo",psu:"p400"});
  if(st.servis){r.cs={};r.spentS=0;r.extra=0;svcLoad(r,0)}
  r.arch={loaded:false,mem:Array(16).fill(0),pc:0,ir:null,acc:0,stage:0,cycles:0,halted:false,runs:[],pw:0,quiz:null};return r}
@@ -163,7 +168,7 @@ function draw(){const sv=$("#board"),b=B();let s=`<rect x="10" y="10" width="620
  if(R.on&&boot&&boot.ok)s+=`<circle cx="600" cy="30" r="7" fill="#69db7c"/><text x="590" y="34" text-anchor="end" font-size="11" font-weight="800" fill="#69db7c">працює</text>`;
  if(R.heat)s+=`<text x="265" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#ff6b6b">🔥 ${R.heat}°C</text>`;
  sv.innerHTML=s;meters();shop();
- $("#hint").textContent=hand?`У руці: ${PARTS[hand].n}. Клацни підсвічений слот (червоний — не підійде).`:"Обери деталь зліва, потім — слот на платі. Клацни встановлену деталь, щоб зняти."}
+ $("#hint").textContent=hand?`У руці: ${PARTS[hand].n}. Торкнись підсвіченого слота (червоний не підійде).`:"Обери деталь, потім слот на платі. Торкнись установленої деталі, щоб зняти."}
 function meters(){const st=SETS[KIT.set],bud=st.budget||0,c=cost();if(st.servis){const s=R.spentS||0;$("#tBud").innerHTML=`💰 Витрачено на ремонти: <b>${s.toLocaleString("uk-UA")} грн</b> / бюджет зміни ${bud.toLocaleString("uk-UA")}`;const mb=$("#mBud");mb.style.width=Math.min(100,100*s/bud)+"%";mb.style.background=s>bud?"#e03131":"#2b8a3e";const w=watts(),P=psu();$("#tPow").innerHTML=`⚡ Споживання ~<b>${w} Вт</b>${P?` / БЖ ${P.w} Вт`:" / БЖ не встановлено"}`;$("#mPow").style.width=P?Math.min(100,100*w/P.w)+"%":"0";svcDraw();return}else{const el=document.getElementById("svc");if(el)el.hidden=true}
  $("#tBud").innerHTML=`💰 Вартість: <b>${c.toLocaleString("uk-UA")} грн</b>${bud?` / бюджет ${bud.toLocaleString("uk-UA")}`:""}`;const mb=$("#mBud");mb.style.width=Math.min(100,bud?100*c/bud:0)+"%";mb.style.background=bud&&c>bud?"#e03131":"#2b8a3e";
  const w=watts(),P=psu();$("#tPow").innerHTML=`⚡ Споживання ~<b>${w} Вт</b>${P?` / БЖ ${P.w} Вт · запас ${Math.round(100*(P.w-w)/w)}%`:" / БЖ не встановлено"}`;const mp=$("#mPow");mp.style.width=P?Math.min(100,100*w/P.w)+"%":"0";mp.style.background=P&&P.w<w*1.3?"#f08c00":"#2b8a3e";if(P&&P.w<w)mp.style.background="#e03131"}
@@ -247,14 +252,14 @@ function save(){KIT.store(R);if(KIT.set==="arch")adraw();else draw();KIT.refresh
 const has=(t)=>Object.values(R.slot).some(id=>PARTS[id].t===t);
 const SETS={
  k5a:{name:"5 клас. Перша збірка: 4 головні деталі",cls:5,lvl:1,norm:8,board:"b650",budget:0,shop:["r5","box","d5_8","ssd","p450"],
-  story:"Познайомся з головними деталями комп'ютера. Обери деталь зліва й клацни підсвічений слот. Підказка: наведи на деталь — побачиш, навіщо вона.",
+  story:"Познайомся з головними деталями комп'ютера. Обери деталь і торкнись підсвіченого слота. Підказка: наведи на деталь — побачиш, навіщо вона.",
   tasks:[
   {t:"Встав <b>процесор</b> у сокет і накрий його <b>кулером</b>.",ok:()=>!!R.slot.cpu&&!!R.slot.cool},
   {t:"Встав модуль <b>оперативної пам'яті</b> — «робочий стіл» процесора.",ok:()=>rams().length>0},
   {bit:{say:"Якщо вимкнути комп'ютер, усе з оперативної пам'яті збережеться.",ok:false,why:"Оперативна пам'ять тимчасова: без живлення вона очищується. Файли зберігаються на накопичувачі."},t:"Встав <b>накопичувач SSD</b>, щоб зберігати файли.",ok:()=>drives().length>0},
   {t:"Встав <b>блок живлення</b> і натисни <b>«⚡ Увімкнути ПК»</b>.",ok:()=>!!R.slot.psu&&R.on}]},
  k5:{name:"5 клас. Що всередині системного блока",cls:5,lvl:2,norm:12,board:"b650",budget:0,shop:["r5","box","d5_8","nvme","hdd","p450"],
-  story:"Перед тобою порожній корпус і материнська плата. Встав деталі на свої місця: обери деталь зліва, потім клацни підсвічений слот. Потім натисни «Увімкнути» — комп'ютер сам перевірить, чи все на місці.",
+  story:"Перед тобою порожній корпус і материнська плата. Встав деталі на свої місця: обери деталь, потім торкнись підсвіченого слота. Потім натисни «Увімкнути» — комп'ютер сам перевірить, чи все на місці.",
   tasks:[
   {t:"Встав <b>процесор</b> — «мозок» комп'ютера — у сокет.",ok:()=>!!R.slot.cpu},
   {bit:{say:"Процесор можна вмикати й без кулера — він не нагрівається.",ok:false,why:"Процесор сильно гріється, без кулера він перегріється за кілька секунд."},t:"Постав <b>кулер</b> на процесор.",ok:()=>!!R.slot.cool},
@@ -323,11 +328,14 @@ const SETS={
   {t:"Апгрейд коштує <b>не більше 6 000 грн</b>.",ok:()=>R.on&&cost()<=6000}]}
 };
 /* запам'ятовуємо порівняння HDD/SSD і «стару» швидкість */
+/* майстерня (remont.js): нові набори стають поруч зі схожими, старі лишаються як були */
+const ALL={};Object.keys(SETS).forEach(k=>{ALL[k]=SETS[k];if(k==="k5")ALL.kabeli=REMONT.SETS.kabeli;if(k==="servis")ALL.svc2=REMONT.SETS.svc2});ALL.svc3=REMONT.SETS.svc3;Object.assign(SETS,REMONT.SETS);REMONT.mount($("#fixV"));
 const _post=post;post=function(){const r=_post();if(r.ok){const d=bootDrive();if(KIT.set==="k5"){if(d.t==="sata")R.bt5h=r.bt;else R.bt5s=r.bt}if(KIT.set==="upgrade"&&d===PARTS.hddo)R.btOld=r.bt}return r};
 /* для 3D-вигляду (zalizo3d.js): лише читає стан; кліки передаються в ті самі слоти SVG */
 window.ZLAB={get R(){return R},get hand(){return hand},get boot(){return boot},SL,PARTS,B,why,slotType,slotsOf,
  click(sid){const g=document.querySelector('#board .slot[data-s="'+sid+'"]');if(g){g.dispatchEvent(new MouseEvent("click",{bubbles:true}));return true}return false}};
-KIT.start({id:"zalizo",title:"ЗалізоЛаб",sub:"збери ПК · архітектура · апгрейд",cls:8,sets:SETS,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);hand=null;boot=null;
+KIT.start({id:"zalizo",title:"ЗалізоЛаб",sub:"збери ПК · архітектура · апгрейд",cls:8,sets:ALL,onSet(k,fr){const d=!fr&&KIT.load(null);R=d||fresh(k);hand=null;boot=null;
+ const fx=!!SETS[k].rem;$("#fixV").hidden=!fx;if(fx){$("#buildV").hidden=$("#archV").hidden=true;if(!R.rem)R=fresh(k);REMONT.show(R.rem,()=>{KIT.store(R);KIT.refresh()});return}
  const ar=!!SETS[k].arch;$("#buildV").hidden=ar;$("#archV").hidden=!ar;$("#bench").innerHTML="";
  if(ar){$("#alog").innerHTML="";alog("Натисни «💾 Завантажити програму в RAM».");adraw()}else{out([["Збери ПК і натисни «⚡ Увімкнути ПК».","d"]]);if(R.on){boot=post();if(boot.ok)benchRun(false)}draw()}}});
 </script>

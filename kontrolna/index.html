@@ -48,7 +48,7 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <!--og--><meta property="og:title" content="Семестрова контрольна з інформатики онлайн — НУШ, з автоперевіркою"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/kontrolna/"><meta property="og:description" content="Семестрова контрольна робота з інформатики онлайн за НУШ: завдання з автоперевіркою, результати учнів у Пульті й журналі. Безкоштовно."><meta property="og:image" content="https://urokinfo.com.ua/media/og/011f44f4d5dc.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head>
 <body>
-<main id="app"><p class="mut">Завантаження…</p></main>
+<main id="app"><h1>Семестрова контрольна з інформатики</h1><p class="mut">Завантаження…</p></main>
 <script>
 "use strict";
 const COL={5:"#c2255c",6:"#2f9e44",7:"#364fc7",8:"#e0661b",9:"#0f8a8a"};
@@ -163,7 +163,7 @@ function result(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S&&!S.fin&&S.t0){S.leave=(S.leave||0)+1;save()}});
 
-fetch("/kontrolna/data/"+K+"-"+SEM+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;document.title="Семестрова контрольна · "+K+" клас · "+D.name+" — urokinfo.com.ua";
+fetch("/kontrolna/data/"+K+"-"+SEM+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;if(/[?&]k=/.test(location.search))document.title="Семестрова контрольна · "+K+" клас · "+D.name+" — urokinfo.com.ua";
   const s=load();if(s&&s.v&&s.v.items){S=s;if(S.fin)result();else quiz()}else start()})
  .catch(()=>{app.innerHTML="<p>Контрольну для цього класу ще не підготовлено.</p>"});
 </script>

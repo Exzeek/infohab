@@ -68,7 +68,7 @@ def page(path,title,desc,h1,lead,body,crumbs,k=None,top=''):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
 <script type="application/ld+json">{json.dumps(bl,ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(cp,ensure_ascii=False)}</script>
 {CSS}{cvars(k)}</head><body><main><nav class="bc">{bc}</nav><header class="hero">{top}<h1>{E(h1)}</h1><p class="lead">{lead}</p><nav class="cl">{cls}</nav></header>{body}
-<footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками Біос. Відкриваються без реєстрації — посилання можна давати учням. <a href="/vse/">Усі матеріали одним списком</a> · <a href="/">Головна</a></footer></main></body></html>'''
+<footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками Біос. Відкриваються без реєстрації — посилання можна давати учням. <a href="/vse/">Усі матеріали одним списком</a> · <a href="/bah-dnia/">Баг дня</a> · <a href="/tyzhden/">Мій тиждень для вчителя</a> · <a href="/">Головна</a></footer></main></body></html>'''
   d=ROOT+path;os.makedirs(d,exist_ok=True);open(d+'index.html','w',encoding='utf8').write(h)
 # «усе до теми»: матеріали теми + середовища з готового уроку + план у Конструкторі
 CODES=json.load(open(ROOT+'/tools/data/codes.json'));U2C={}

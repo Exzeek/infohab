@@ -64,7 +64,7 @@ window.P={"grade": 3, "color": "#1971c2", "color2": "#d0ebff", "hero": "🧒", "
 <script>
 (function(){
 const P=window.P, app=document.getElementById("app");
-document.title=P.title;
+
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){const v=a[x];if(v==null)continue;if(x==="class")e.className=v;else if(x==="html")e.innerHTML=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v);}k.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e;};
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const KEY="prak-"+P.id; let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}

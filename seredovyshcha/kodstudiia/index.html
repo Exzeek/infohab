@@ -236,7 +236,7 @@ function fact(list){facts=list;$("#facts").innerHTML=(xyT?[xyT]:[]).concat(list)
 addEventListener("message",e=>{const m=e.data;if(!m||!m.ks||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const G=D.log,d=m.d||{},c=D.code;
  /* бібліотека не завантажилась чи немає 3D-графіки: це не помилка в коді учня */
  if(m.t==="err"&&/не завантажився$/.test(d.m)){frame.__no=1;$("#errs").innerHTML="<li><b>Твій код ні до чого.</b> Потрібна бібліотека не завантажилась: перевір інтернет і натисни «▶ Запустити» ще раз.</li>";swap(frame);KIT.reveal($("#errs"));return}
- if(m.t==="err"&&!GL&&/webgl/i.test(d.m)||m.t==="err"&&frame.__no)return;
+ if(m.t==="err"&&!GL&&mode==="aframe"&&/webgl|^script error/i.test(d.m)||m.t==="err"&&frame.__no)return;
  if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;if(frame)swap(frame);KIT.reveal($("#errs"));return}
  if(m.t==="xy"){xyT=`👆 x <b>${d.x}</b>, y <b>${d.y}</b>`;fact(facts);return}
  if(m.t==="p5"){if(d.frames>0){G.ran=1;swap(frame)}

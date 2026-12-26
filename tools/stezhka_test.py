@@ -104,7 +104,7 @@ def run(name):
             step = "політ"; g.wait_for_timeout(1500); shot("8"); g.wait_for_selector("#zn", timeout=30000); g.wait_for_timeout(1200); shot("9")
             it = g.evaluate("SKR.list({kind:'item'}).then(L=>L.map(x=>x.name))"); need(it == ["Ракета Піксика"], f"у рюкзаку {it}")
             lv = g.evaluate("STZH.S.lv"); need(max(lv.values()) == 2, f"складність не росте {lv}")
-            step = "дорослим"; tap("#dor"); shot("d"); tap("#dOk"); tap("#zn", 60); need(n() == 0, "«почати спочатку» не працює"); need(not err, f"помилки сторінки {err[:3]}")
+            step = "дорослим"; tap("#dor"); shot("d"); g.evaluate("document.querySelector('#dOk').scrollIntoView({block:'end'})"); tap("#dOk"); tap("#zn", 60); need(n() == 0, "«почати спочатку» не працює"); need(not err, f"помилки сторінки {err[:3]}")
             return f"✅ {name}: сім справ, політ і рюкзак, {time.time() - t0:.0f} с"
         except Exception as e:
             try: g.screenshot(path=f"/tmp/stezhka-{name}.png")

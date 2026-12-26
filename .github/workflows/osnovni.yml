@@ -81,3 +81,19 @@ jobs:
         env:
           BASE: ${{ inputs.base }}
         run: python3 tools/live_files.py "$BASE"
+  google:
+    name: Сторінки для Google наживо
+    if: inputs.base != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Карта, назви, текст
+        run: python -u tools/google_live.py "${{ inputs.base }}"

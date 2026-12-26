@@ -9,33 +9,45 @@
 <link rel="stylesheet" href="../kit.css">
 <style>
 :root{--acc:#e8590c}@media (prefers-color-scheme:dark){:root{--acc:#ff922b}}
-.gw{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px;padding:12px;height:100%;min-height:600px}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(270px,1.2fr) minmax(230px,1fr);gap:12px;padding:12px;height:100%;min-height:600px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .card h3{margin:0;padding:8px 12px;font:800 14px var(--f-display);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .card h3 small{font:600 13px var(--f-body);color:var(--muted)}
 .tabs{display:flex;gap:4px;padding:6px 8px 0}
 .tabs button{border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);color:var(--ink);font:700 13px var(--f-mono);padding:5px 10px}
 .tabs button.cur{background:var(--surface);color:var(--acc)}
-.tabs button .st{color:#e67700;margin-left:4px}
-.ed{flex:1;font:14px/1.5 var(--f-mono);border:0;border-top:1px solid var(--line);padding:10px 12px;background:var(--surface);color:var(--ink);resize:none;min-height:170px;outline:none}
-.term{grid-column:1/-1;background:#16181f;color:#d7dae0;border-radius:14px;display:flex;flex-direction:column;min-height:260px;font:14px/1.5 var(--f-mono)}
+.tabs button .st{color:#c2410c;margin-left:4px}
+.ed{flex:1;font:14px/1.5 var(--f-mono);border:0;border-top:1px solid var(--line);padding:10px 12px;background:var(--surface);color:var(--ink);resize:none;min-height:120px;outline:none}
+.term{background:#16181f;border:2.5px solid #18202f;color:#d7dae0;border-radius:14px;display:flex;flex-direction:column;min-height:0;font:14px/1.5 var(--f-mono)}
 .term .out{flex:1;overflow:auto;padding:10px 14px;white-space:pre-wrap}
 .term .in{display:flex;gap:8px;padding:8px 14px;border-top:1px solid #2a2d38;align-items:center}
 .term .in span{color:#69db7c;white-space:nowrap}
 .term input{flex:1;background:transparent;border:0;color:#fff;font:15px var(--f-mono);outline:none;min-width:0}
 .term .c{color:#ffd43b}.term .e{color:#ff8787}.term .g{color:#69db7c}.term .m{color:#91a7ff}.term .d{color:#868e96}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}.chips button{background:#242733;color:#d7dae0;border:1px solid #343849;border-radius:8px;font:13px var(--f-mono);padding:3px 8px}
-#graph{flex:1;overflow:auto;padding:8px}
-#graph svg{display:block}
-@media (max-width:820px){.gw{grid-template-columns:1fr}}
+.gc{scroll-margin:60px;grid-column:1/-1;background:#f4f7ff;color:#18202f;border:2.5px solid #18202f}.gc h3{border-color:#c9d3ea}.gc h3 small{color:#44506a}
+.flow{flex:1;display:grid;grid-template-columns:172px 172px minmax(0,1fr);min-height:0}
+.zn{padding:8px 10px;border-right:2.5px dashed #aebbd6;display:flex;flex-direction:column;gap:6px;min-width:0}.zn b{font:800 14px var(--f-body)}.zn i{font:700 13px var(--f-mono);color:#44506a}
+.zn.w{background:#fff4e6}.zn.x{background:#e6fcf5}
+.fc{display:flex;align-items:center;gap:7px;background:#fff;border:2.5px solid #18202f;border-radius:10px;padding:4px 8px;font:700 13px var(--f-mono);min-width:0}.fc svg{width:20px;height:24px;flex:none}.fc span{overflow:hidden;text-overflow:ellipsis}.fc.n{background:#fff3bf}.fc.o{background:#eef1f7;border-color:#8a94ab;color:#44506a}
+.zn p{margin:0;font:700 13px/1.35 var(--f-body);color:#44506a}
+#graph{overflow:auto;padding:4px 8px;display:flex;flex-direction:column;min-height:0}#graph svg{display:block;flex:none;margin:auto 0}
+#graph .em{margin:auto;text-align:center;font:800 16px/1.4 var(--f-body);color:#44506a}
+#graph [data-c]{cursor:pointer}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}#graph .new{animation:pop .5s .45s backwards;transform-box:fill-box;transform-origin:center}
+.gi{margin:0;padding:6px 12px;border-top:2px solid #c9d3ea;font:700 14px/1.35 var(--f-body);background:#fff}.gi[hidden]{display:none}.gi code{font:700 13px var(--f-mono)}
+.fly{position:fixed;z-index:60;pointer-events:none}
+#site{flex:1;border:0;border-top:1px solid var(--line);background:#fff;min-height:120px;width:100%}[hidden]{display:none!important}
+.cf{margin:0;padding:7px 12px;background:#fff3bf;color:#5c3c00;border-top:2px solid #18202f;font:700 14px/1.35 var(--f-body)}
+.hk{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+@media (max-width:820px){.gw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto;padding:8px;gap:8px}.flow{grid-template-columns:1fr 1fr}.zn{border-bottom:2.5px dashed #aebbd6;padding:6px 8px;gap:4px;min-height:92px}.zn.x{border-right:0}#graph{grid-column:1/-1;min-height:150px}.term{order:1;height:262px;scroll-margin:60px}.term .out{padding:8px 12px}.chips{flex-wrap:nowrap;overflow-x:auto;padding:0 10px 8px}.chips button{white-space:nowrap;min-height:38px;padding:3px 12px}.term input{font-size:16px;min-height:34px}.gc h3 small{display:none}.gw>.card:not(.gc){order:2}.ed{min-height:170px}.tabs{overflow-x:auto}.tabs button{min-height:38px;white-space:nowrap}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/94e3f3b0d326.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="gw">
- <section class="card"><h3>📁 Робоча папка «site-ligy» <small id="wst"></small></h3><div class="tabs" id="tabs"></div><textarea class="ed" id="ed" spellcheck="false"></textarea></section>
- <section class="card"><h3>🌳 Граф комітів <small id="head"></small></h3><div id="graph"></div></section>
+ <section class="card gc"><h3>🌳 Історія версій <small id="head"></small></h3><div class="flow"><div class="zn w"><b>📝 Змінено</b><div id="zw" style="display:contents"></div></div><div class="zn x"><b>📦 Підготовлено</b><div id="zx" style="display:contents"></div></div><div id="graph"></div></div><p class="gi" id="gi" role="status" hidden></p></section>
+ <section class="card"><h3>📁 site-ligy <small id="wst"></small></h3><div class="tabs" id="tabs"></div><p class="cf" id="cf" hidden></p><textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Вміст файлу"></textarea><iframe id="site" title="Як виглядає сайт" sandbox="" hidden></iframe></section>
  <section class="term"><div class="out" id="out" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <div class="in"><span id="ps">site-ligy $</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="введи команду, напр. git init  (help — список команд)" aria-label="Команда"></div></section>
+  <div class="in"><span id="ps">site-ligy $</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="напр. git init" aria-label="Команда"></div></section>
 </div>
 </main>
 <script src="../kit.js"></script>
@@ -76,7 +88,7 @@ const HELP=`Команди:
   git diff                 — зміни, ще не додані через add
   clear                    — очистити екран`;
 function run(line){
-  const raw=line.trim();if(!raw)return;outH(`<span class="g">${KIT.esc($("#ps").textContent)}</span> ${KIT.esc(raw)}`);KIT.touch();R.log.push(raw);
+  const raw=line.trim().replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'").replace(/(^|\s)[—–](?=\S)/g,(m,p)=>p+(/[—–]m\b|[—–]c\b|[—–]b\b/.test(line)&&!/[—–]oneline/.test(line)?"-":"--")).replace(/^Git\b/,"git").replace(/^Help$/,"help");if(!raw)return;outH(`<span class="g">${KIT.esc($("#ps").textContent)}</span> ${KIT.esc(raw)}`);KIT.touch();R.log.push(raw);
   if(raw==="clear"){$("#out").innerHTML="";return}
   if(raw==="help"||raw==="git help"||raw==="git"){out(HELP,"d");return}
   const args=raw.match(/"[^"]*"|'[^']*'|\S+/g).map(a=>a.replace(/^["']|["']$/g,""));
@@ -117,27 +129,51 @@ function run(line){
    case"diff":{const s=snap();let any=false;Object.keys(R.work).forEach(f=>{const base=R.index[f]??s[f]??"";if(base!==R.work[f]){any=true;outH(`<span class="m">--- ${f}</span>`);
        const a=base.split("\n"),b=R.work[f].split("\n");a.filter(x=>!b.includes(x)&&x).forEach(x=>outH(`<span class="e">- ${KIT.esc(x)}</span>`));b.filter(x=>!a.includes(x)&&x).forEach(x=>outH(`<span class="g">+ ${KIT.esc(x)}</span>`))}});if(!any)out("Змін немає","d");break}
    default:out(`git: '${c}' — невідома команда. Введи help`,"e")}
-  draw();save()}
+  file=file===SITE||R.work[file]!=null?file:"index.html";const er=($("#out").lastElementChild||{}).className==="e";draw(c);save();if(!er&&innerWidth<=820&&/^(init|add|commit|switch|checkout|merge|branch)$/.test(c))document.querySelector(".gc").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}
 /* ---------- малювання ---------- */
-function tabs(){const s=R.init?status():{unst:[],untr:[]};$("#tabs").innerHTML=Object.keys(R.work).map(f=>`<button data-f="${f}" class="${f===file?"cur":""}">${f}${R.init&&(s.unst.some(x=>x.endsWith(f))||s.untr.includes(f))?'<span class="st">●</span>':""}</button>`).join("");$("#ed").value=R.work[file]??""}
+const SITE="👁 Сайт",RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function page(){const h=R.work["index.html"]||"";return`<!doctype html><meta charset="utf-8"><style>body{font:18px/1.45 system-ui,sans-serif;margin:14px;color:#18202f;background:#fff}h1{font-size:30px;margin:0 0 8px}img{float:right;height:110px;margin:0 0 6px 10px}</style><style>${(R.work["style.css"]||"").replace(/</g,"")}</style>${R.pic?`<img src="${R.pic}" alt="Талісман">`:""}${h}`}
+function tabs(){const s=R.init?status():{unst:[],untr:[]};$("#tabs").innerHTML=Object.keys(R.work).concat(SITE).map(f=>`<button data-f="${f}" class="${f===file?"cur":""}">${f}${R.init&&(s.unst.some(x=>x.endsWith(f))||s.untr.includes(f))?'<span class="st">●</span>':""}</button>`).join("");
+  const w=file===SITE;$("#ed").hidden=w;$("#site").hidden=!w;if(w)$("#site").srcdoc=page();else if($("#ed").value!==(R.work[file]??""))$("#ed").value=R.work[file]??"";
+  const cf=/<<<<<<<|=======|>>>>>>>/.test(R.work[file]||"");$("#cf").hidden=!cf;if(cf)$("#cf").textContent="⚔️ Конфлікт. Вище за ======= твоя гілка "+R.head+", нижче друга гілка. Залиш потрібні рядки й видали три рядки з позначками."}
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(b){file=b.dataset.f;tabs()}};
-$("#ed").addEventListener("input",()=>{R.work[file]=$("#ed").value;KIT.touch();clearTimeout(window._t);window._t=setTimeout(()=>{tabs();save()},300)});
-function graph(){const g=$("#graph");if(!R.init){g.innerHTML='<p style="color:var(--muted);padding:8px">Репозиторію ще немає. Виконай <b>git init</b>.</p>';return}
-  if(!R.commits.length){g.innerHTML='<p style="color:var(--muted);padding:8px">Комітів ще немає.</p>';return}
-  const lanes={};let ln=0;const order=[...R.commits].sort((a,b)=>a.t-b.t);order.forEach(c=>{if(!(c.branch in lanes))lanes[c.branch]=ln++});
-  const X=c=>30+order.indexOf(c)*70,Y=c=>28+lanes[c.branch]*56,W=60+order.length*70,H=50+ln*56;
-  let s=`<svg width="${W}" height="${H}" font-family="JetBrains Mono,monospace" font-size="11">`;
-  order.forEach(c=>c.parents.forEach(p=>{const P=C(p);s+=`<path d="M${X(P)} ${Y(P)} C${X(P)+35} ${Y(P)},${X(c)-35} ${Y(c)},${X(c)} ${Y(c)}" stroke="#adb5bd" stroke-width="3" fill="none"/>`}));
-  const col=b=>["#e8590c","#1c7ed6","#2b8a3e","#c2255c","#7048e8"][lanes[b]%5];
-  order.forEach(c=>{s+=`<circle cx="${X(c)}" cy="${Y(c)}" r="11" fill="${col(c.branch)}"><title>${KIT.esc(c.id+" "+c.msg)}</title></circle><text x="${X(c)}" y="${Y(c)+26}" text-anchor="middle" fill="currentColor">${c.id.slice(0,5)}</text>`});
-  Object.entries(R.br).forEach(([b,id])=>{const c=C(id);if(!c)return;const off=Object.entries(R.br).filter(([bb,ii])=>ii===id).findIndex(([bb])=>bb===b);s+=`<text x="${X(c)}" y="${Y(c)-16-off*13}" text-anchor="middle" font-weight="700" fill="${b===R.head?"#e8590c":"currentColor"}">${b===R.head?"HEAD→":""}${b}</text>`});
-  g.innerHTML=s+"</svg>"}
-function draw(){tabs();graph();$("#ps").textContent="site-ligy"+(R.init?" ("+R.head+(R.merging?"|MERGING":"")+")":"")+" $";$("#head").textContent=R.init?"HEAD → "+R.head:"";
-  const s=R.init?status():null;$("#wst").textContent=!R.init?"не під контролем Git":(s.unst.length+s.untr.length?"є незбережені зміни":(s.staged.length?"зміни підготовлено":"чисто ✓"))}
+$("#ed").addEventListener("input",()=>{R.work[file]=$("#ed").value;KIT.touch();clearTimeout(window._t);window._t=setTimeout(()=>{tabs();zones();wst();save()},300)});
+/* файли як картки: змінено → підготовлено → версія в історії */
+const FI=f=>`<svg viewBox="0 0 20 24"><path d="M2 2h11l5 5v15H2z" fill="${/html/.test(f)?"#ffc078":/css/.test(f)?"#74c0fc":"#b2f2bb"}" stroke="#18202f" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 12h8M6 16h6" stroke="#18202f" stroke-width="2" stroke-linecap="round"/></svg>`;
+const card=(f,c)=>`<div class="fc ${c||""}" data-f="${f}">${FI(f)}<span>${f}</span></div>`;
+function zones(){if(!R.init){$("#zw").innerHTML=Object.keys(R.work).map(f=>card(f,"o")).join("");$("#zx").innerHTML="<p>Спершу <i>git init</i></p>";return}
+  const s=status(),nm=x=>x.replace(/^[^:]+: /,"");$("#zw").innerHTML=s.unst.map(x=>card(nm(x))).concat(s.untr.map(f=>card(f,"n"))).join("")||"<p>Усе збережено ✓</p>";
+  $("#zx").innerHTML=s.staged.map(x=>card(nm(x))).join("")||"<p>Порожньо. Сюди кладе <i>git add</i></p>"}
+let seen=null,info=null;
+const HL='stroke="#f4f7ff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"',cutT=(t,n)=>t.length>n?t.slice(0,n-1)+"…":t;
+function graph(){const g=$("#graph");if(!R.init||!R.commits.length){seen=new Set();g.innerHTML=`<p class="em">${R.init?"Версій ще немає.<br>Зберегти першу: git commit":"Історії ще немає.<br>Почни з git init"}</p>`;return}
+  const nar=innerWidth<=820,lanes={};let ln=0;const order=[...R.commits].sort((a,b)=>a.t-b.t);order.forEach(c=>{if(!(c.branch in lanes))lanes[c.branch]=ln++});
+  const at={};Object.entries(R.br).forEach(([b,id])=>(at[id]=at[id]||[]).push(b));
+  const up=[],dn=62;for(let i=0;i<ln;i++)up[i]=Math.max(1,...order.filter(c=>lanes[c.branch]===i).map(c=>(at[c.id]||[]).length))*27+26;
+  const yl=[];let y=0;for(let i=0;i<ln;i++){y+=up[i];yl[i]=y;y+=dn}
+  const st=nar?112:128,X=c=>66+order.indexOf(c)*st,Y=c=>yl[lanes[c.branch]],W=Math.max(66+order.length*st,40),H=y;
+  const col=b=>["#ff922b","#4dabf7","#51cf66","#f783ac","#9775fa"][lanes[b]%5],O='stroke="#18202f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',fresh=c=>seen&&!seen.has(c.id);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Nunito,sans-serif">`;
+  order.forEach(c=>c.parents.forEach((p,i)=>{const P=C(p),d=`M${X(P)} ${Y(P)}C${X(P)+st*.5} ${Y(P)},${X(c)-st*.5} ${Y(c)},${X(c)} ${Y(c)}`;s+=`<path d="${d}" stroke="#18202f" stroke-width="10" fill="none"/><path d="${d}" stroke="${col(i?P.branch:c.branch)}" stroke-width="5" fill="none"/>`}));
+  order.forEach(c=>{const x=X(c),y0=Y(c),m=c.msg.split(" ");let l1="",l2="";m.forEach(w=>{if(!l2&&(l1+" "+w).trim().length<=15)l1=(l1+" "+w).trim();else l2=(l2+" "+w).trim()});
+    s+=`<g data-c="${c.id}" tabindex="0" role="button" aria-label="${KIT.esc(c.msg)}"><g${fresh(c)?' class="new"':""}><circle cx="${x}" cy="${y0}" r="21" fill="${info===c.id?"#fff3bf":"#fff"}" ${O}/><circle cx="${x}" cy="${y0}" r="14" fill="${col(c.branch)}" ${O}/>${c.parents.length>1?`<path d="M${x-6} ${y0-6}l6 6v7M${x+6} ${y0-6}l-6 6" fill="none" ${O}/>`:`<path d="M${x-6} ${y0}l4 5 8-9" fill="none" ${O}/>`}</g>`+
+     `<text x="${x}" y="${y0+36}" text-anchor="middle" font-size="14" font-weight="800" fill="#18202f" ${HL}>${KIT.esc(cutT(l1||c.msg,16))}</text><text x="${x}" y="${y0+52}" text-anchor="middle" font-size="13" font-weight="700" fill="#44506a" ${HL}>${KIT.esc(l2?cutT(l2,16):c.id.slice(0,5))}</text></g>`});
+  Object.entries(at).forEach(([id,bs])=>{const c=C(id);if(!c)return;bs.forEach((b,i)=>{const h=b===R.head,t=(h?"HEAD ▸ ":"")+b,w=t.length*7.6+18,yy=Y(c)-38-i*27;s+=`<g><rect x="${X(c)-w/2}" y="${yy-13}" width="${w}" height="24" rx="8" fill="${h?"#18202f":"#fff"}" ${O} stroke-width="2.5"/><text x="${X(c)}" y="${yy+4}" text-anchor="middle" font-size="13" font-weight="800" fill="${h?"#fff":"#18202f"}">${b.length>14&&!h?cutT(b,14):t}</text></g>`})});
+  g.innerHTML=s+"</svg>";const hc=headC();if(hc)g.scrollLeft=X(hc)-g.clientWidth+st*.7;seen=new Set(R.commits.map(c=>c.id))}
+/* торкнись версії — що в ній */
+$("#graph").addEventListener("click",e=>{const n=e.target.closest("[data-c]");if(!n)return;const c=C(n.dataset.c),l=$("#graph").scrollLeft;info=info===c.id?null:c.id;graph();$("#graph").scrollLeft=l;const p=C(c.parents[0]),ch=Object.keys(c.snap).filter(f=>!p||p.snap[f]!==c.snap[f]);$("#gi").hidden=!info;$("#gi").innerHTML=`<code>${c.id}</code> «${KIT.esc(c.msg)}», гілка ${c.branch}. ${c.parents.length>1?"Злиття двох гілок.":"Змінено: "+(ch.join(", ")||"нічого")+"."}`});
+function wst(){const s=R.init?status():null;$("#wst").textContent=!R.init?"не під контролем Git":(s.unst.length+s.untr.length?"є незбережені зміни":(s.staged.length?"зміни підготовлено":"чисто ✓"))}
+/* картки летять: add → у «Підготовлено», commit → у нову версію */
+function fly(old,cmd){if(RM||!old.length)return;old.forEach(o=>{let to=null;if(cmd==="add"&&o.z==="w")to=[...document.querySelectorAll("#zx .fc")].find(x=>x.dataset.f===o.f);if(cmd==="commit"&&o.z==="x")to=$("#graph .new");if(!to)return;
+  const a=o.r,b=to.getBoundingClientRect(),c=o.el;c.className+=" fly";c.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px`;document.body.append(c);const add=cmd==="add";if(add)to.style.opacity=0;
+  c.animate([{transform:"none"},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-24}px) scale(1.06)`},{transform:`translate(${b.left-a.left-(add?0:a.width/2-b.width/2)}px,${b.top-a.top}px) scale(${add?1:.2})`,opacity:add?1:.4}],{duration:480,easing:"ease-in-out"}).onfinish=()=>{c.remove();if(add)to.style.opacity=""}})}
+function draw(cmd){const old=[];if(cmd==="add"||cmd==="commit")["w","x"].forEach(z=>document.querySelectorAll("#z"+z+" .fc").forEach(el=>old.push({z,f:el.dataset.f,r:el.getBoundingClientRect(),el:el.cloneNode(true)})));
+  info=null;$("#gi").hidden=true;tabs();zones();graph();fly(old,cmd);$("#ps").textContent=(innerWidth<=820?"":"site-ligy")+(R.init?" ("+R.head+(R.merging?"|MERGING":"")+")":"")+" $";$("#head").textContent=R.init?"HEAD → "+R.head:"";wst()}
+addEventListener("resize",()=>{if(R)graph()});
 function save(){KIT.store(R);KIT.refresh()}
 $("#cmd").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=e.target.value;e.target.value="";if(v.trim()){hist.push(v);hi=hist.length}run(v)}else if(e.key==="ArrowUp"){if(hi>0){hi--;e.target.value=hist[hi]}e.preventDefault()}else if(e.key==="ArrowDown"){if(hi<hist.length-1){hi++;e.target.value=hist[hi]}else{hi=hist.length;e.target.value=""}e.preventDefault()}});
-$("#chips").innerHTML=["git status","git add .","git log --oneline","git branch","help"].map(c=>`<button data-c="${c}">${c}</button>`).join("");
-$("#chips").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.c)};
+$("#chips").innerHTML=["git status","git add .",'git commit -m "…"',"git diff","git log --oneline","git branch","help"].map(c=>`<button data-c="${KIT.esc(c)}">${KIT.esc(c)}</button>`).join("");
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;if(/…/.test(c)){const i=$("#cmd");i.value=c.replace("…","");i.focus();i.setSelectionRange(i.value.length-1,i.value.length-1)}else run(c)};
 /* ---------- завдання ---------- */
 const commitsOn=b=>R.br[b]?[...ancestors(R.br[b])].map(C):[];
 const SETS={
@@ -163,8 +199,8 @@ const SETS={
   {t:"Переконайся командою, що робоча папка чиста.",ok:()=>R.commits.some(c=>c.parents.length===2)&&R.log.slice(R.log.findIndex(l=>/^git commit/.test(l))+1).some(l=>l==="git status")&&!R.merging}]}
 };
 const snapOf=b=>C(R.br[b])?.snap||{};
-KIT.start({id:"git",title:"Git-тренажер",sub:"система контролю версій",cls:8,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||fresh_(k);file="index.html";$("#out").innerHTML="";
-  out(k==="conflict"?"Репозиторій уже створено: гілки main і tablo. Почни з git status.":"Ласкаво просимо! Папка site-ligy ще не під контролем Git. Почни з git init. Список команд — help.","d");draw();if(!d)save();setTimeout(()=>$("#cmd").focus(),50)}});
+KIT.start({id:"git",title:"Git-тренажер",sub:"система контролю версій",cls:8,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||fresh_(k);file="index.html";seen=null;$("#out").innerHTML="";
+  out(k==="conflict"?"Репозиторій уже створено: гілки main і tablo. Почни з git status.":"Ласкаво просимо! Папка site-ligy ще не під контролем Git. Почни з git init. Список команд — help.","d");draw();if(!d)save();if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("#cmd").focus({preventScroll:true}),50)}});
 function fresh_(k){return fresh(k)}
 </script>
 <!--envseo--><style>.envt.seoc-off{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);border:0}.envt summary h2{font:800 1rem/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:0;flex:1;color:inherit;text-transform:none;letter-spacing:0}.envt .seoc-q{font-weight:800;margin:10px 0 2px}.envt .seoc-rel a{display:inline-block;margin:0 10px 4px 0}</style><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}.envt{margin:16px auto 28px;padding:0;border-top-width:3px}.envt>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px}.envt>details>summary::-webkit-details-marker{display:none}.envt>details>summary h1{font-size:1rem;margin:0;flex:1}.envt .envt-m{font:700 13px Nunito,system-ui,sans-serif;color:#5b6578;white-space:nowrap}.envt .envt-m::after{content:" ▾";display:inline-block;transition:transform .2s}.envt>details[open]>summary .envt-m::after{transform:rotate(180deg)}.envt>details[open]>summary{border-bottom:1px solid #dfe4ee}.envt .envt-b{padding:4px 18px 14px}.envt>details>summary:focus-visible{outline:3px solid #2f5bea;outline-offset:2px;border-radius:12px}@media (max-width:560px){.envt .envt-m{display:none}.envt>details>summary::after{content:"▾";color:#5b6578}}:root[data-theme="dark"] .envt .envt-m{color:#9aa4b6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt .envt-m{color:#9aa4b6}}</style><section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">Git-тренажер — контроль версій онлайн для 8 класу</h1><span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b"><p>Справжні команди git init, status, add, commit, branch, switch і merge у терміналі на сторінці. Кожен коміт одразу з&#x27;являється на графі, тож видно, як розходяться й зливаються гілки.</p><p><b>Що всередині:</b> Справжні команди git, гілки, злиття й конфлікт.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 8 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Почніть із перших кроків, наступного разу візьміть гілки, а наприкінці конфлікт злиття. Попросіть учнів писати зрозумілі описи комітів і порівняйте їх на дошці. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fgit%2F&amp;title=Git-%D1%82%D1%80%D0%B5%D0%BD%D0%B0%D0%B6%D0%B5%D1%80%20%E2%80%94%20%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%20%D0%B2%D0%B5%D1%80%D1%81%D1%96%D0%B9%20%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD%20%D0%B4%D0%BB%D1%8F%208%20%D0%BA%D0%BB%D0%B0%D1%81%D1%83&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B9%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%B7%D0%B0%D0%B2%D0%B4%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B2%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D1%96.&amp;itemtype=assignment" style="display:inline-flex;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a> <small>Або обери окремий набір нижче.</small></p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/git/?set=basics">Коміти й гілки</a> <small>· 8 кл · код 8109</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fgit%2F%3Fset%3Dbasics&amp;title=%D0%9A%D0%BE%D0%BC%D1%96%D1%82%D0%B8%20%D0%B9%20%D0%B3%D1%96%D0%BB%D0%BA%D0%B8&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%208109&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/git/?set=conflict">Конфлікт злиття</a> <small>· 8 кл · код 8110</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fgit%2F%3Fset%3Dconflict&amp;title=%D0%9A%D0%BE%D0%BD%D1%84%D0%BB%D1%96%D0%BA%D1%82%20%D0%B7%D0%BB%D0%B8%D1%82%D1%82%D1%8F&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%208110&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li></ul><!--seocfaq--><h2>Часті питання</h2><p class="seoc-q">Чи треба встановлювати Git?</p><p>Ні, термінал, робоча папка й граф комітів працюють у браузері. Команди ті самі, що й у справжньому Git.</p><p class="seoc-q">Що таке коміт простими словами?</p><p>Це збережена версія проєкту з коротким описом. До неї можна повернутися, якщо щось зламалося.</p><p class="seoc-q">Як пояснити конфлікт злиття?</p><p>Двоє змінили той самий рядок у різних гілках, і Git просить людину вибрати, що лишити. В останньому наборі учень розв&#x27;язує такий конфлікт сам.</p><h2>Схожі середовища</h2><p class="seoc-rel"><a href="/a/A3ufM1tpL6uhWQmQ3Jhakb/">Контроль версій: урок 8 класу</a><a href="/tema/python/">Python</a><a href="/bah-dnia/">Баг дня</a><a href="/seredovyshcha/kodstudiia/">КодСтудія</a></p><!--/seocfaq--><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section><!--/envseo--></body></html>

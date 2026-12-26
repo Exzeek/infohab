@@ -169,7 +169,7 @@ function build(){
 <input id="kName" placeholder="Прізвище та ім'я" autocomplete="name"><input id="kCls" placeholder="Клас, напр. 8-Б"><a class="btn send" id="kSend" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📤 Надіслати вчителю</a><div class="msg" id="kMsg"></div></div>`;
   wrap.append(side);document.body.insertBefore(top,wrap);
   envtIn();
-  const bar=document.createElement("div");bar.id="kDone";bar.className="k-done";bar.innerHTML='<span>🎉 Усі завдання виконано!</span><button class="btn" type="button">Здати роботу й отримати оцінку</button>';document.body.append(bar);
+  const bar=document.createElement("div");bar.id="kDone";bar.className="k-done";bar.innerHTML='<span>🎉 Усі завдання виконано!</span><button class="btn" type="button">Здати роботу<span> й отримати оцінку</span></button>';document.body.append(bar);
   bar.querySelector("button").onclick=()=>{side.classList.remove("min");const tg=$("#kTog");if(tg)tg.textContent="згорнути";submit();bar.classList.remove("on")};
   $("#kSet").onchange=e=>chooseSet(e.target.value,false);
   if($("#kAll"))$("#kAll").onclick=openSets;

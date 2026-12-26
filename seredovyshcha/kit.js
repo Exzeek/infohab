@@ -49,7 +49,7 @@ function refresh(){
     const li=$("#kt"+i);if(li){li.classList.toggle("ok",ok);li.classList.toggle("skip",skp);li.classList.toggle("miss",!!S.res&&!ok);const b=li.querySelector(".kskip");if(b)b.hidden=!(stuck&&!ok&&!skp)}if(ok)n++});
   if(n!==(S.lastN||0)){S.lastN=n;S.lp=Date.now()}
   $("#kProg").style.width=(100*n/st.tasks.length)+"%";$("#kCount").textContent=n+" / "+st.tasks.length;
-  const all=n+sk===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
+  const all=n+sk===st.tasks.length&&!S.res;if(all&&!S.tAll){S.tAll=Date.now();if(!$("#kDone"))toast("🎉 Усі завдання виконано! Натисни «Здати роботу».",4000)}
   const db=$("#kDone");if(db)db.classList.toggle("on",all);
   try{const msg={type:"kit-progress",id:C.id,set:setKey,d:n,t:st.tasks.length,g:S.res?S.res.grade:null};if(window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.opener&&!window.opener.closed)window.opener.postMessage(msg,location.origin)}catch(e){}
   if(window.LIVE){const W=[];st.tasks.forEach((x,i)=>{if(S.skip[i]&&!S.done[i])W.push("С"+(i+1)+"~⏭ пропущено~1");if(S.bw&&S.bw[i])W.push("С"+(i+1)+"~Біт: хибна думка~1")});LIVE.report({env:C.title,set:st.name,d:n,t:st.tasks.length,g:S.res?S.res.grade:null,m:Math.floor(elapsed()/60000),w:W.join("|")||null})}

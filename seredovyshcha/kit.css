@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
  .k-wrap{flex-direction:column}
  .k-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46vh}
  .k-side.min .k-tasks,.k-side.min .story,.k-side.min .k-prog{display:none}
- .k-side.min .k-act,.k-side.min .k-res{display:none}
+ .k-side.min .k-act,.k-side.min .k-res,.k-side.min #pcTip{display:none}
  .k-side.min{max-height:none}.k-side h2{cursor:pointer;padding:10px 14px}
  .k-top{padding:6px 10px;gap:6px}.k-top .sub:not(label){display:none}.k-top .k-h1{font-size:16px}
  #uSpeak{bottom:62px!important}
@@ -59,7 +59,7 @@ button{font:inherit;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.k-done{position:fixed;left:50%;bottom:16px;transform:translate(-50%,150%);z-index:80;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--surface);color:var(--ink);border:2px solid var(--ok,#2f9e44);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px #0004;font-weight:800;transition:transform .3s;max-width:94vw}
+.k-done{position:fixed;left:50%;bottom:16px;transform:translate(-50%,150%);z-index:80;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--surface);color:var(--ink);border:2px solid var(--ok,#2f9e44);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px #0004;font-weight:800;transition:transform .3s;width:max-content;max-width:94vw}
 .k-done.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.k-done{transition:none}}
 

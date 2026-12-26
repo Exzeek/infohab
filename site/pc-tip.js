@@ -1,7 +1,7 @@
 /* 💻 М'яка підказка для телефона: «працює й тут, а на комп'ютері ще зручніше» + надіслати собі посилання.
    Нічого не блокує. Два способи:
    1) рядок усередині блоку: <script src="/site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
-   2) без data-in — коротка смужка зверху на ігрових сторінках і в середовищах після першого дотику, коли інших вікон немає (сама ховається, раз за сеанс).
+   2) без data-in — коротка смужка зверху на ігрових сторінках після першого дотику, коли інших вікон немає (сама ховається, раз за сеанс).
       Її підвантажують site/app.js і site/live.js. */
 (function(){try{
 var me=document.currentScript;if(!me||window.__pcTip)return;
@@ -20,10 +20,12 @@ function inline(){var box=document.querySelector(sel);if(!box||document.getEleme
  p.style.cssText="flex:1 1 100%;margin:12px auto 0;max-width:520px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.14);font:700 14px/1.4 Nunito,system-ui,sans-serif;text-align:center;color:inherit";
  p.innerHTML=hi+" На комп'ютері чи великому екрані ще зручніше. "+BTN;
  box.appendChild(p);ev("show");p.querySelector(".pc-go").onclick=function(){send(this)}}
-function toast(){if(document.getElementById("pcTip"))return;var t=0,d=document.createElement("div");d.id="pcTip";d.setAttribute("role","status");
+/* у середовищах — рядок у панелі «Завдання», а не плаваюча смужка: 9 секунд вона закривала екранні клавіші, кошик, кнопки (26.12) */
+function panel(){var s=document.querySelector(".k-side");if(!s||document.getElementById("pcTip"))return!!s;var p=document.createElement("p");p.id="pcTip";
+ p.style.cssText="margin:0;padding:8px 14px 12px;font:700 14px/1.4 Nunito,system-ui,sans-serif;text-align:center;color:var(--muted)";p.innerHTML=hi+" На комп'ютері ще зручніше. "+BTN;s.appendChild(p);ev("show");p.querySelector(".pc-go").onclick=function(){send(this)};return true}
+function toast(){if(panel()||document.getElementById("pcTip"))return;var t=0,d=document.createElement("div");d.id="pcTip";d.setAttribute("role","status");
  d.style.cssText="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9989;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#1b1e28;color:#fff;border-radius:16px;padding:8px 6px 8px 14px;box-shadow:0 6px 20px #0005;font:700 14px/1.35 Nunito,system-ui,sans-serif;transition:opacity .4s";
  d.innerHTML="<span>"+hi+" На комп'ютері ще зручніше. "+BTN+"</span><button type=\"button\" class=\"pc-x\" aria-label=\"Закрити\" style=\"all:unset;cursor:pointer;padding:6px 10px;opacity:.7\">✕</button>";
- if(document.querySelector(".k-top")){d.style.top="auto";d.style.bottom="calc(66px + env(safe-area-inset-bottom))"} /* у середовищі знизу над «Завдання»: згори 9 секунд закривала 🎒 і «Назад» */
  document.body.appendChild(d);ev("show");try{sessionStorage.setItem("pctip-x","1")}catch(e){}
  function hide(){clearTimeout(t);d.style.opacity="0";setTimeout(function(){d.remove()},450)}
  d.querySelector(".pc-x").onclick=hide;d.querySelector(".pc-go").onclick=function(){clearTimeout(t);send(this);t=setTimeout(hide,4000)};

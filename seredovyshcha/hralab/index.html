@@ -104,16 +104,19 @@ const SETS={
    {t:"Вороги <b>з'являються самі</b> раз на кілька секунд: <code>loop(…)</code>.",ok:()=>!!D.log.loop}]}
 };
 let D,view=null,ta=null,frame=null,runId=0;
+/* KAPLAY малює через WebGL. Де його немає (слабкий ПК, вимкнене прискорення), гра йде на простому 2D-рушії hra2d.js з тими самими командами */
+let GL=(()=>{if(/[?&]no3d=/.test(location.search))return false;try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(!g)return false;const x=g.getExtension("WEBGL_lose_context");if(x)x.loseContext();return true}catch(e){return false}})();
+const ENG=()=>new URL(GL?"../../site/vendor/kaplay/kaplay.js":"hra2d.js",location.href).href;
 
 /* ---------- що виконується в рамці (окреме походження, без доступу до сайту) ---------- */
 function srcdoc(code){const bg="[165,220,255]",hero=KIT.hero.get()?JSON.stringify(KIT.hero.get()):"\"\"";
  const pre=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:rgb(${bg.slice(1,-1)})}canvas{display:block}<\/style><\/head><body>
-<script src="${location.origin}/site/vendor/kaplay/kaplay.js"><\/script>
+<script src="${ENG()}"><\/script>
 <script>
 (function(){const ID=${runId},send=(t,d)=>parent.postMessage({hl:1,id:ID,t,d},"*");window.__send=send;
 window.addEventListener("error",e=>{send("err",{m:String(e.message||e.error||"помилка"),l:e.lineno||0});});
-if(typeof kaplay!=="function"){send("err",{m:"KAPLAY не завантажився",l:0});return}
-kaplay({width:640,height:360,letterbox:true,background:${bg},global:true,debug:false,focus:true,font:"sans-serif"});
+if(typeof kaplay!=="function"){send("noeng",{gl:0});return}
+try{kaplay({width:640,height:360,letterbox:true,background:${bg},global:true,debug:false,focus:true,font:"sans-serif"})}catch(e){send("noeng",{gl:/webgl/i.test(e.message)?1:0});return}
 const tagsOf=c=>c.filter(x=>typeof x==="string"),HERO=${hero};
 const IM={coin:'<circle cx="32" cy="32" r="27" fill="#ffd43b" stroke="#18202f" stroke-width="5"/><circle cx="32" cy="32" r="17" fill="none" stroke="#e67700" stroke-width="4"/><path d="M20 20q5-6 12-6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',enemy:'<path d="M6 58V34C6 4 58 4 58 34v24l-9-7-8 7-9-7-9 7-8-7z" fill="#fa5252" stroke="#18202f" stroke-width="5" stroke-linejoin="round"/><path d="M16 22l12 7M48 22l-12 7" stroke="#18202f" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="34" r="6" fill="#fff"/><circle cx="41" cy="34" r="6" fill="#fff"/><circle cx="24" cy="35" r="3"/><circle cx="40" cy="35" r="3"/>',robot:'<path d="M20 50v10M44 50v10" stroke="#18202f" stroke-width="8" stroke-linecap="round"/><rect x="8" y="12" width="48" height="40" rx="12" fill="#4dabf7" stroke="#18202f" stroke-width="5"/><rect x="16" y="21" width="32" height="18" rx="7" fill="#18202f"/><circle cx="25" cy="30" r="4" fill="#8ce99a"/><circle cx="39" cy="30" r="4" fill="#8ce99a"/><path d="M32 12V4" stroke="#18202f" stroke-width="5" stroke-linecap="round"/>'};
 Object.keys(IM).forEach(k=>loadSprite(k,"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'+IM[k]+"</svg>")));
@@ -167,9 +170,11 @@ function saveCode(){D.code=code();KIT.store(D);KIT.touch()}
 function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";D.run={coins:0,score:0};
  if(frame)frame.remove();frame=document.createElement("iframe");frame.title="Гра";frame.setAttribute("sandbox","allow-scripts");
  const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);if(innerWidth<=900)$("#gb").scrollIntoView({block:"start",behavior:"smooth"});else KIT.reveal(st);
- frame.onload=()=>{try{frame.focus()}catch(e){}};D.log.ran=1;if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();setTimeout(()=>{if(!$("#errs").children.length)$("#errs").innerHTML='<li class="ok">✓ Гра запущена. Керуй '+(matchMedia("(pointer:fine)").matches?"стрілками, стрибок: пробіл.":"кнопками під грою.")+'</li>'},900)}
+ frame.onload=()=>{try{frame.focus()}catch(e){}};D.log.ran=1;if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();setTimeout(()=>{if(!$("#errs").children.length)$("#errs").innerHTML='<li class="ok">✓ Гра запущена. Керуй '+(matchMedia("(pointer:fine)").matches?"стрілками, стрибок: пробіл.":"кнопками під грою.")+(GL?"":" Цей пристрій не показує 3D-графіку, тож гра йде в простому режимі, а код працює так само.")+'</li>'},900)}
 addEventListener("message",e=>{const m=e.data;if(!m||!m.hl||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const L=D.log,d=m.d||{};
- if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;KIT.reveal($("#errs"))}
+ /* рушій не стартував: один раз пробуємо простий, а якщо й він не завантажився, кажемо про мережу, а не про код учня */
+ if(m.t==="noeng"){if(GL){GL=false;run();return}frame.__no=1;$("#errs").innerHTML="<li><b>Твій код ні до чого.</b> Рушій гри не завантажився: перевір інтернет і натисни «▶ Запустити» ще раз.</li>";KIT.reveal($("#errs"));return}
+ if(m.t==="err"){if(frame.__no||$("#errs li:not(.ok)"))return;const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;KIT.reveal($("#errs"))}
  else if(m.t==="moved")L.moved=1;
  else if(m.t==="add"){if(d.tg.includes("player")&&d.col&&String(d.col)!=="47,91,234")L.recolor=1;if(d.tg.includes("coin"))L.coin=1;if(d.tg.includes("enemy")){L.enemy=1;if(d.mv)L.enemyMove=1}}
  else if(m.t==="enemyMove")L.enemyMove=1;

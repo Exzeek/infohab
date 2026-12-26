@@ -135,7 +135,7 @@ def index_data():
     return out
 
 
-def block(slug, h1, what, how, d):
+def block(slug, h1, what, how, d, own_h1=False):
     sets = d.get("sets") or []
     from urllib.parse import quote as _q
     def cr(h, t, body):  # 📚 офіційне посилання «Поділитися в Google Classroom» (без входу й ключів)
@@ -143,7 +143,9 @@ def block(slug, h1, what, how, d):
                 + '&body=' + _q(body, safe='') + '&itemtype=assignment')
     li = "".join(f'<li><a href="{E(h)}">{E(n)}</a> <small>· {E(b)}</small> <a class="cr" target="_blank" rel="noopener" href="{E(cr(h, n, "Відкрий посилання, впиши ім'я й першу літеру прізвища та виконай набір. " + b.split("·")[-1].strip()))}" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li>' for n, b, h in sets)
     cls = d.get("cls") or ""
-    parts = [f'<section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">{E(h1)}</h1>'
+    parts = [f'<section class="envt" aria-labelledby="envt-h"><details><summary>' + (f'<h2 id="envt-h" style="font:800 1rem/1.2 Unbounded,Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:inherit;margin:0;flex:1">{E(h1)}</h2>'
+             if own_h1 else f'<h1 id="envt-h">{E(h1)}</h1>') +  # на сторінці один h1: якщо він уже є в середовищі, тут h2
+            
              '<span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b">',
              f"<p>{E(what)}</p>"]
     if d.get("desc"): parts.append(f"<p><b>Що всередині:</b> {E(d['desc'])}.</p>")
@@ -184,7 +186,8 @@ def main():
         if not os.path.exists(p): continue
         s = open(p, encoding="utf-8").read(); o = s
         s = re.sub(r"<!--envseo-->.*?<!--/envseo-->", "", s, flags=re.S)
-        s = s.replace("</body>", block(slug, h1, what, how, data.get(slug, {})) + "</body>", 1)
+        own = bool(re.search(r"<h1[\s>]", re.sub(r"(?s)<script\b.*?</script>", "", s)))
+        s = s.replace("</body>", block(slug, h1, what, how, data.get(slug, {}), own) + "</body>", 1)
         m = re.search(r"<title>([^<]*)</title>", s)
         if m and len(html.unescape(m.group(1)).strip()) < 25:
             s = s.replace(m.group(0), f"<title>{E(h1)}</title>", 1)

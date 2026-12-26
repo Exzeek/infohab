@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ігри розділу: 6 клас · Створюємо презентацію</title><link rel="canonical" href="https://urokinfo.com.ua/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html"><meta name="description" content="Командні ігри на великий екран до розділу «Створюємо презентацію», 6 клас: питання з інформатики, кілька форматів гри, таймер і рахунок команд.">
+<title>Гра-вікторина «Створюємо презентацію» — інформатика 6 клас</title><link rel="canonical" href="https://urokinfo.com.ua/a/PQn3pcmqXVtVegiS7e1DX6/s6-1.html"><meta name="description" content="Командна гра на великий екран для 6 класу: питання розділу «Створюємо презентацію», 5 тем. Кілька форматів, таймер і рахунок команд. Без реєстрації.">
 <style>
 :root{--cl:#2f9e4f;--cd:#51cf66;--bg:#f6f7fb;--ink:#1f2433;--muted:#5c6378;--card:#fff;--line:#e3e6ee;--ok:#276b2b;--bad:#c92a2a;--A:#1c7ed6;--B:#e8590c;--C:#2f9e44;--D:#9c36b5;--r:16px;
   font-size:clamp(15px,1.45vw,26px)}
@@ -127,7 +127,7 @@ main{padding:1rem;max-width:1500px;margin:0 auto}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="/site/app.js" defer></script></head>
+<script src="/site/app.js" defer></script><meta property="og:image" content="https://urokinfo.com.ua/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"></head>
 <body>
 <header class="top">
   <div class="t"><small id="eyebrow"></small><b id="htitle"></b></div>
@@ -137,7 +137,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
 </header>
 <main>
 <section class="screen" id="setup">
-  <h1 id="stitle"></h1>
+  <h1 id="stitle"><!--ekr-->Ігри розділу «Створюємо презентацію», 6 клас<!--/ekr--></h1>
   <p class="lead">Ігри для великого екрана: команди по черзі відповідають на питання розділу. Оберіть формат — питання ті самі, гра щоразу інша.</p>
   <div class="modes" id="modes"></div>
   <div class="row"><b>Команди:</b><span id="nteams"></span></div>
@@ -180,7 +180,7 @@ const S={mode:"block",n:2,names:DEFN.slice(),topics:new Set(G.topics.map((_,i)=>
 try{const s=JSON.parse(localStorage.getItem("arc:"+G.id)||"null");if(s){S.mode=s.mode||S.mode;S.n=s.n||2;S.names=s.names||S.names;S.time=s.time||30}}catch(e){}
 const saveS=()=>{try{localStorage.setItem("arc:"+G.id,JSON.stringify({mode:S.mode,n:S.n,names:S.names,time:S.time}))}catch(e){}};
 $("#eyebrow").textContent=`Інформатика · ${G.grade} клас · Розділ ${G.section}`;
-$("#htitle").textContent=G.title;$("#stitle").textContent=G.title;document.title=G.title;
+$("#htitle").textContent=G.title;$("#stitle").textContent=G.title;
 /* ---------- sound ---------- */
 let AC=null;const tone=(seq)=>{if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}};
 const sOk=()=>tone([[660,.12],[880,.18]]),sBad=()=>tone([[220,.25,"sawtooth"]]),sWin=()=>tone([[523,.15],[659,.15],[784,.15],[1047,.35]]),sTick=()=>tone([[1200,.03,"square"]]);
@@ -368,5 +368,5 @@ function Hole(){
 renderSetup();show("setup");
 window.__arc={start,S,T:()=>T};
 </script>
-</body>
+<!--ekr--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}@media print{.uis{display:none!important}}main:has(>#setup[hidden])~.uis{display:none}</style><section class="uis k6" aria-label="Про цю сторінку"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/6-klas/">6 клас</a> › <a href="/6-klas/rozdil-1/">Розділ 1. Створюємо презентацію</a></nav><h2>Гра на повторення розділу «Створюємо презентацію», 6 клас</h2><p>Відкрийте сторінку на дошці чи проєкторі, оберіть формат гри, кількість команд і теми. Команди відповідають по черзі, а час і рахунок веде сторінка. Коли клас знає не все, зніміть позначку з тем, яких ще не було.</p><p>Гра підходить для повторення перед контрольною або для останніх десяти хвилин уроку.</p><h3>Уроки розділу</h3><ul><li><a href="/a/4Mr3Y6HsAvQqmEue3qFSD8/">Тема 1. Цікава презентація</a></li><li><a href="/a/HJjmmQxFWAadPEARzkEjDq/">Тема 2. Переходи та анімація</a></li><li><a href="/a/Lj3WDcFtEkGRD3aCCK2dvd/">Тема 3. Звук і відео</a></li><li><a href="/a/Vv2NbYyXxxkyXboqAHJ9wh/">Тема 4. Діаграми та графіки</a></li><li><a href="/a/PVd5K2nispavnLRa8pLiSQ/">Тема 5. Поради та рекомендації</a></li></ul><div class="nx"><a href="/a/F8CqbBk7kxnBzTjFpTHVuV/p6-1.html">Проєкт розділу</a><a href="/a/PQn3pcmqXVtVegiS7e1DX6/">Усі ігри розділів</a></div></section><!--/ekr--></body>
 </html>

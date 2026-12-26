@@ -69,7 +69,7 @@ body{font-size:18px}
  .k.srv,.k.long{font-size:13px}.k.sm{font-size:13px;height:32px}.kbw.let .k.srv{font-size:13px}
  .nav{--u:calc((100vw - 10px)/9 - 4px);--g:4px;--h:38px}.nav .k{font-size:13px}
  .kbw{position:sticky;bottom:0;z-index:5;background:var(--bg);margin:0 auto!important;padding:6px 0!important;gap:4px!important;box-shadow:0 -8px 12px -10px #0006}
- .chips{margin:3px 0}.chips span{font-size:13px;padding:1px 8px}.task small{display:none}.combo{margin:2px 8px;font-size:20px}.lay:empty,.say:empty{display:none}.info{min-height:0;padding:6px 10px;font-size:15px;line-height:1.3}.info .ik{min-width:44px;font-size:18px;padding:3px 5px}.hands{display:none}.tools{margin:10px 0}
+ #app[data-kind=explore] .info small{display:none}.chips{margin:3px 0}.chips span{font-size:13px;padding:1px 8px}.task small{display:none}.combo{margin:2px 8px;font-size:20px}.lay:empty,.say:empty{display:none}.info{min-height:0;padding:6px 10px;font-size:15px;line-height:1.3}.info .ik{min-width:44px;font-size:18px;padding:3px 5px}.hands{display:none}.tools{margin:10px 0}
  .typ{padding:2px 8px}.target{font-size:25px;padding:6px 10px}.track{height:46px;margin:4px auto}.track .car{width:66px;height:39px}
  .task{padding:8px 10px 0;font-size:17px}.lvbar{padding:6px 8px;gap:5px}.lvbar button{font-size:14px;padding:5px 10px}
  #app[data-kind=balloons] .task small{display:none}
@@ -193,7 +193,7 @@ const COMBOS=[
  {q:"Показати робочий стіл (згорнути все)",c:"Win+KeyD",n:"Win + D",why:"D — desktop, робочий стіл.",scr:true},{q:"Відкрити Провідник (папки й файли)",c:"Win+KeyE",n:"Win + E",why:"E — explorer, провідник.",scr:true},
  {q:"Велика літера «Т»",c:"Shift+KeyN",n:"Shift + Т",why:"Shift робить літеру великою."},{q:"Знак питання «?» (українська розкладка)",c:"Shift+Digit7",n:"Shift + 7",why:"В українській розкладці ? — на сімці."}];
 const LV={
- explore:{name:"Дослідник",t:"Натискай клавіші й читай пояснення. Знайди 10 різних, серед них чотири головні",kind:"explore",need:10,must:["Space","Enter","Backspace","Shift"]},
+ explore:{name:"Дослідник",t:"Читай пояснення до клавіш і знайди 10 різних, серед них чотири головні",kind:"explore",need:10,must:["Space","Enter","Backspace","Shift"]},
  find2:{name:"Знайди клавішу",t:"Натисни клавішу, про яку питають (на клавіатурі або на екрані)",kind:"find",bank:FIND2,n:7},
  zones:{name:"Групи клавіш",t:"Торкнись на екранній клавіатурі всіх клавіш групи",kind:"zones"},
  bal2:{name:"Кульки",t:"Лопай кульки: натискай літеру, яка на кульці. Не дай кулькам відлетіти!",kind:"balloons",pool:"аоіфвлдж",goal:15,speed:30},
@@ -218,7 +218,7 @@ const curKind=()=>cur?LV[cur].kind:"";
 function lvbar(){const s=SETS[KIT.set];$("#lvbar").innerHTML=s.lv.map((k,i)=>`<button data-k="${k}" class="${done[k]?"done":""} ${k===cur?"cur":""}" aria-label="${i+1}. ${LV[k].name}">${i+1}<span>. ${LV[k].name}</span></button>`).join("")}
 $("#lvbar").onclick=e=>{const b=e.target.closest("button");if(b)load(b.dataset.k)};
 function win(msg){if(!done[cur]){done[cur]=1;KIT.store(Object.assign(KIT.load({}),{done}));KIT.refresh()}lvbar();say(msg||"Молодець! Рівень пройдено 🎉");const s=SETS[KIT.set];const nx=s.lv.find(k=>!done[k]);const was=cur;if(nx)setTimeout(()=>{if(cur===was)load(nx)},1800)}
-function load(k){if(cleanup){cleanup();cleanup=null}handler=null;cur=k;lvbar();say("");hi(null);const L=LV[k];(LETK.includes(L.kind)||PHONE.matches&&L.kind!=="editor"?$("#area"):$("#app .tools")).after($("#kbw"));if(!PHONE.matches||L.kind!=="explore")$("#area").after(...(LETK.includes(L.kind)||PHONE.matches?[$("#kbw")]:[]),$("#info"));else{$("#task").after($("#info"));$("#area").after($("#kbw"))}drawKB();$("#task").innerHTML=L.t+(L.kind==="editor"?"":"<small>Друкуй на клавіатурі або торкайся екранної</small>");
+function load(k){if(cleanup){cleanup();cleanup=null}handler=null;cur=k;lvbar();say("");hi(null);const L=LV[k];(LETK.includes(L.kind)||PHONE.matches&&L.kind!=="editor"?$("#area"):$("#app .tools")).after($("#kbw"));if(!PHONE.matches||L.kind!=="explore")$("#area").after(...(LETK.includes(L.kind)||PHONE.matches?[$("#kbw")]:[]),$("#info"));else $("#area").after($("#info"),$("#kbw"));drawKB();$("#task").innerHTML=L.t+(L.kind==="editor"?"":"<small>Друкуй на клавіатурі або торкайся екранної</small>");
  const a=$("#area");a.innerHTML="";({explore,find,zones,balloons,drill,learn,type,combo,editor,race})[L.kind](L,a);focusMob()}
 /* — Дослідник — */
 function explore(L,a){const seen=new Set();const must=()=>L.must.every(m=>[...seen].some(c=>c.startsWith(m)));

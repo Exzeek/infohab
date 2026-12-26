@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/site/fonts.css">
 <link rel="stylesheet" href="../kit.css">
 <style>
-:root{--acc:#2f9e44}@media (prefers-color-scheme:dark){:root{--acc:#69db7c}}
+:root{--acc:#237a35}@media (prefers-color-scheme:dark){:root{--acc:#69db7c}}
 .pl{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:10px;padding:10px;height:100%;min-height:620px}
 .tb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
 .tb button,.tb select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 10px;font:700 14px var(--f-body);cursor:pointer}
@@ -64,7 +64,8 @@
 .an-fade{animation:a-fade .6s both}.an-fly{animation:a-fly .6s both}.an-zoom{animation:a-zoom .6s both}
 @keyframes t-fade{from{opacity:0}}@keyframes t-push{from{transform:translateX(100%)}}@keyframes t-zoom{from{transform:scale(.2);opacity:0}}
 .tr-fade{animation:t-fade .7s}.tr-push{animation:t-push .6s}.tr-zoom{animation:t-zoom .6s}
-@media (prefers-reduced-motion:reduce){.an-fade,.an-fly,.an-zoom,.tr-fade,.tr-push,.tr-zoom{animation:none}}
+.show .gb{animation:gb .8s cubic-bezier(.2,1.3,.5,1) both;animation-delay:calc(var(--i)*.12s + .2s);transform-origin:0 210px}.show .gr{animation:gr .5s ease-out both;animation-delay:calc(var(--i)*.14s + .2s)}.show .ln{stroke-dasharray:1;animation:ln 1.2s ease-out .2s both}@keyframes gb{from{transform:scaleY(0)}}@keyframes gr{from{opacity:0}}@keyframes ln{from{stroke-dashoffset:1}}
+@media (prefers-reduced-motion:reduce){.show .gb,.show .gr,.show .ln,.an-fade,.an-fly,.an-zoom,.tr-fade,.tr-push,.tr-zoom{animation:none}}
 @media (max-width:760px){.pl{grid-template-columns:1fr}.thumbs{flex-direction:row;overflow-x:auto}.th{min-width:110px}.notes{grid-column:1}}
 @media (max-width:700px){.pl{gap:6px;padding:6px;min-height:0;height:auto}.fbar{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.fbar::-webkit-scrollbar{display:none}.fbar input.fname{min-width:0;width:34vw}.fbar .ext{display:none}.fbar button{flex:none}.fbar button .t{display:none}.tb{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px;border-radius:12px;scrollbar-width:thin}.tb>*{flex:none}.tb label{white-space:nowrap}.tb button,.tb select{padding:6px 9px}.tb .sep{display:none}.thumbs{gap:6px}.th{min-width:92px}.props{padding:6px;gap:6px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/syla.js?v=1" defer></script><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7cfc624d85bd.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
@@ -80,25 +81,25 @@
   <select id="tLay" aria-label="Макет нового слайда"><option value="title">Титульний</option><option value="tt" selected>Заголовок і текст</option><option value="two">Два об'єкти</option><option value="only">Лише заголовок</option><option value="blank">Порожній</option></select>
   <button class="pri" id="bAdd">＋ Слайд</button><button id="bDup" title="Дублювати слайд" aria-label="Дублювати слайд"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg></button><button id="bUp" title="Слайд вище">↑</button><button id="bDn" title="Слайд нижче">↓</button><button id="bDel" title="Видалити слайд">🗑</button><span class="sep"></span>
   <button id="iText">🔤 Текст</button><button id="iPic">🖼️ Зображення</button><button id="iImgF" title="Вставити фото з комп'ютера">📁 Фото</button><button id="iImgS" title="Вставити свого героя, предмет, фон чи постер з рюкзака">🎒 З рюкзака</button><button id="iShape">⬛ Фігура</button><button id="iChart">📊 Діаграма</button><button id="iMedia">🎵 Звук/відео</button><span class="sep"></span>
-  <label>Тема <select id="tTheme"><option value="light">Біла</option><option value="dark">Нічна</option><option value="eco">Еко</option><option value="sky">Небо</option></select></label>
+  <label>Тема <select id="tTheme"><option value="light">Біла</option><option value="dark">Нічна</option><option value="eco">Еко</option><option value="sky">Небо</option><option value="space">Космос</option><option value="sunset">Захід</option><option value="berry">Ягідна</option></select></label>
   <label>Перехід <select id="tTr"><option value="none">Немає</option><option value="fade">Згасання</option><option value="push">Зсув</option><option value="zoom">Наближення</option><option value="wipe">Витирання</option><option value="split">Розділення</option><option value="cover">Наплив</option></select></label>
   <button id="bTrAll" title="Застосувати перехід до всіх слайдів">до всіх</button><span class="sep"></span><label title="Колір фону цього слайда">Фон <input type="color" id="tBg" value="#ffffff"></label><button id="bBg0" title="Фон як у темі">↺</button><span class="sep"></span>
   <button id="bLint">🩺 Перевірка дизайну</button><button class="pri" id="bShow">▶ Показ</button>
  </div>
  <div class="thumbs" id="thumbs" aria-label="Слайди"></div>
  <div class="stage"><div class="slide ed" id="slide"></div><div class="props" id="props"></div><div class="lint" id="lint" hidden></div></div>
- <div class="notes"><textarea id="notes" placeholder="Нотатки доповідача: що скажете на цьому слайді (бачите лише ви)"></textarea></div>
+ <div class="notes"><textarea id="notes" placeholder="Нотатки доповідача: що скажете на цьому слайді (бачиш лише ти)"></textarea></div>
 </div>
 </main>
 <div class="dlg" id="dlg"><div id="dlgBox"></div></div>
-<div class="show" id="show"><div class="slide" id="showSl"></div><div class="hint">Клацніть або → далі · ← назад · Esc вихід</div></div>
+<div class="show" id="show"><div class="slide" id="showSl"></div><div class="hint">Торкнись або → далі · ← назад · Esc вихід</div></div>
 <script src="../zip.js"></script>
 <script src="../pptx.js"></script>
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const TH={light:{bg:"#ffffff",ink:"#1b1e28",acc:"#2f9e44"},dark:{bg:"#1b1e28",ink:"#f1f3f5",acc:"#69db7c"},eco:{bg:"linear-gradient(160deg,#ebfbee,#b2f2bb)",ink:"#1b4332",acc:"#2b8a3e",solid:"#d3f9d8"},sky:{bg:"linear-gradient(160deg,#e7f5ff,#a5d8ff)",ink:"#0b3d6b",acc:"#1c7ed6",solid:"#cfe8ff"}};
-const PH={t:"Клацніть, щоб додати заголовок",s:"Клацніть, щоб додати підзаголовок",b:"Перший пункт\nДругий пункт\nТретій пункт"};
+const TH={light:{bg:"#ffffff",ink:"#1b1e28",acc:"#2f9e44"},dark:{bg:"#1b1e28",ink:"#f1f3f5",acc:"#69db7c"},eco:{bg:"linear-gradient(160deg,#ebfbee,#b2f2bb)",ink:"#1b4332",acc:"#2b8a3e",solid:"#d3f9d8"},sky:{bg:"linear-gradient(160deg,#e7f5ff,#a5d8ff)",ink:"#0b3d6b",acc:"#1c7ed6",solid:"#cfe8ff"},space:{bg:"linear-gradient(160deg,#1b1444,#4a2f9e)",ink:"#ffffff",acc:"#ffd43b",solid:"#2f2070"},sunset:{bg:"linear-gradient(160deg,#fff4e6,#ffcba4)",ink:"#5c2a0a",acc:"#c2410c",solid:"#ffe0c7"},berry:{bg:"linear-gradient(160deg,#fff0f6,#fcc2d7)",ink:"#5c0f35",acc:"#c2255c",solid:"#fdd9e7"}};
+const PH={t:"Торкнись, щоб додати заголовок",s:"Торкнись, щоб додати підзаголовок",b:"Перший пункт\nДругий пункт\nТретій пункт"};
 const PICS=[["🌱","Паросток"],["🥬","Мікрозелень"],["💧","Полив"],["☀️","Сонце"],["🌡️","Температура"],["📏","Лінійка"],["🧪","Дослід"],["👩‍🔬","Дослідниця"],["📈","Ріст"],["🏫","Школа"],["🎉","Свято"],["❓","Питання"]];
 const MEDIA=[["audio","🎵","Пташиний спів","0:12"],["audio","🎹","Фонова мелодія","1:05"],["video","🎬","Як росте горох","0:45"],["video","📹","Наша ферма","1:20"]];
 let P,cur=0,sel=null,uid=1,showI=0,showStep=0;
@@ -113,14 +114,15 @@ function txtEl(o){return Object.assign({id:id(),type:"text",x:10,y:30,w:60,h:14,
 /* ---------- рендер ---------- */
 function bg(s){return s&&s.bg||TH[P.theme].bg}
 function col(e){return e.color==="auto"?TH[P.theme].ink:e.color}
-function chartSVG(c,ink,acc){const R=c.rows.filter(r=>r[0]!==""),mx=Math.max(1,...R.map(r=>+r[1]||0)),C=[acc,"#f59f00","#1c7ed6","#e8590c","#7048e8","#c2255c"];
- let s=`<svg viewBox="0 0 400 240"><text x="200" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">${esc(c.title||"")}</text>`;
- if(c.type==="pie"){let a=-Math.PI/2;const tot=R.reduce((t,r)=>t+(+r[1]||0),0)||1;R.forEach((r,i)=>{const v=(+r[1]||0)/tot*Math.PI*2,x1=140+90*Math.cos(a),y1=130+90*Math.sin(a);a+=v;const x2=140+90*Math.cos(a),y2=130+90*Math.sin(a);
-   s+=`<path d="M140 130 L${x1} ${y1} A90 90 0 ${v>Math.PI?1:0} 1 ${x2} ${y2}Z" fill="${C[i%6]}"/><rect x="250" y="${44+i*22}" width="14" height="14" fill="${C[i%6]}"/><text x="270" y="${56+i*22}" font-size="13" fill="${ink}">${esc(r[0])}</text>`})}
- else{const bw=300/R.length;s+=`<line x1="50" y1="210" x2="380" y2="210" stroke="${ink}" opacity=".4"/>`;
-  if(c.type==="line")s+=`<polyline fill="none" stroke="${acc}" stroke-width="4" points="${R.map((r,i)=>`${60+bw*i+bw/2},${210-(+r[1]||0)/mx*170}`).join(" ")}"/>`;
-  R.forEach((r,i)=>{const h=(+r[1]||0)/mx*170,x=60+bw*i;if(c.type!=="line")s+=`<rect x="${x+bw*.15}" y="${210-h}" width="${bw*.7}" height="${h}" fill="${C[i%6]}" rx="3"/>`;else s+=`<circle cx="${x+bw/2}" cy="${210-h}" r="5" fill="${acc}"/>`;
-   s+=`<text x="${x+bw/2}" y="228" text-anchor="middle" font-size="12" fill="${ink}">${esc(r[0])}</text><text x="${x+bw/2}" y="${204-h}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${esc(r[1])}</text>`})}
+/* діаграма: чіткий обвід, підписи значень, найбільше значення виділене; на показі стовпчики ростуть */
+function chartSVG(c,ink,acc){const R=c.rows.filter(r=>r[0]!==""),mx=Math.max(1,...R.map(r=>+r[1]||0)),C=[acc,"#f59f00","#1c7ed6","#e8590c","#7048e8","#e64980"],K='stroke="#18202f" stroke-width="2" stroke-linejoin="round"',cut=(t,n)=>{t=String(t);return esc(t.length>n?t.slice(0,n-1)+"…":t)};
+ let s=`<svg viewBox="0 0 400 240"><text x="200" y="20" text-anchor="middle" font-size="17" font-weight="800" fill="${ink}">${esc(c.title||"")}</text>`;
+ if(c.type==="pie"){let a=-Math.PI/2;const tot=R.reduce((t,r)=>t+Math.max(0,+r[1]||0),0)||1;R.forEach((r,i)=>{const p=Math.max(0,+r[1]||0)/tot,v=p*Math.PI*2,x1=130+92*Math.cos(a),y1=132+92*Math.sin(a),m=a+v/2;a+=v;const x2=130+92*Math.cos(a),y2=132+92*Math.sin(a);
+   s+=(p>.999?`<circle cx="130" cy="132" r="92" fill="${C[i%6]}" ${K}/>`:p?`<path class="gr" style="--i:${i}" d="M130 132L${x1} ${y1}A92 92 0 ${v>Math.PI?1:0} 1 ${x2} ${y2}Z" fill="${C[i%6]}" ${K}/>`:"")+(p>=.07?`<text x="${130+58*Math.cos(m)}" y="${137+58*Math.sin(m)}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" stroke="#18202f" stroke-width="3" paint-order="stroke">${Math.round(p*100)}%</text>`:"")+`<rect x="244" y="${46+i*26}" width="17" height="17" rx="4" fill="${C[i%6]}" ${K}/><text x="269" y="${60+i*26}" font-size="14" font-weight="700" fill="${ink}">${cut(r[0],16)}</text>`})}
+ else{const bw=330/Math.max(1,R.length),H=v=>(+v||0)/mx*158;for(let k=1;k<=4;k++)s+=`<path d="M46 ${210-k*39.500}H384" stroke="${ink}" opacity=".16" stroke-dasharray="4 5"/>`;
+  if(c.type==="line")s+=`<path d="M${R.map((r,i)=>`${50+bw*i+bw/2} ${210-H(r[1])}`).join("L")}V210H${50+bw/2}Z" fill="${acc}" opacity=".18"/><polyline class="ln" pathLength="1" fill="none" stroke="${acc}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" points="${R.map((r,i)=>`${50+bw*i+bw/2},${210-H(r[1])}`).join(" ")}"/>`;
+  R.forEach((r,i)=>{const h=H(r[1]),x=50+bw*i;if(c.type!=="line")s+=h>0?`<path class="gb" style="--i:${i}" d="M${x+bw*.16} 210V${210-h+Math.min(7,h)}q0-${Math.min(7,h)} 7-${Math.min(7,h)}h${Math.max(1,bw*.68-14)}q7 0 7 ${Math.min(7,h)}V210z" fill="${C[i%6]}" ${K}/>`:"";else s+=`<circle cx="${x+bw/2}" cy="${210-h}" r="6.500" fill="#fff" stroke="${acc}" stroke-width="4"/>`;
+   s+=`<text x="${x+bw/2}" y="229" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${cut(r[0],Math.max(4,Math.floor(bw/7.5)))}</text><text x="${x+bw/2}" y="${202-h}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">${esc(r[1])}</text>`});s+=`<path d="M46 210H384" stroke="${ink}" stroke-width="2.500" stroke-linecap="round"/>`}
  return s+"</svg>"}
 function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%;`+(e.rot||e.mir?`transform:rotate(${e.rot||0}deg)${e.mir&&e.type!=="text"?" scaleX(-1)":""};`:"");const ink=TH[P.theme].ink,acc=TH[P.theme].acc;
  if(e.type==="text"){const lines=e.text.split("\n");const inner=e.list?`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:lines.map(esc).join("<br>");
@@ -147,7 +149,7 @@ let fst={saved:false,savedName:"",opened:false};
 function curS(){return P.slides[cur]}
 function E(){return sel&&curS()?curS().els.find(e=>e.id===sel):null}
 /* ---------- властивості ---------- */
-function props(){const e=E(),p=$("#props");if(!e){p.innerHTML=`<span style="color:var(--muted)">Клацніть об'єкт на слайді, щоб змінити його. Текст редагується просто на слайді.</span>`;return}
+function props(){const e=E(),p=$("#props");if(!e){p.innerHTML=`<span style="color:var(--muted)">Торкнись об'єкта на слайді, щоб змінити його. Текст редагується просто на слайді.</span>`;return}
  const anim=`<label>Анімація <select data-p="anim"><option value="none">немає</option><option value="fade">поява</option><option value="fly">виліт знизу</option><option value="zoom">збільшення</option></select></label><label>Порядок <input type="number" min="0" max="9" data-p="ao" value="${e.ao||0}"></label>`;
  const tr=`<span class="rot"><button data-t="rl" title="Повернути на 15°" aria-label="Повернути ліворуч">⟲</button><button data-t="rr" title="Повернути на 15°" aria-label="Повернути праворуч">⟳</button><label>Поворот <input type="number" min="-180" max="180" step="5" data-p="rot" value="${e.rot||0}">°</label>${e.type!=="text"?`<button data-t="mir" title="Дзеркально">${e.mir?"↔️ Дзеркало ✓":"↔️ Дзеркало"}</button>`:""}</span>`;
  let h="";if(e.type==="text")h=`<label>Розмір <input type="number" min="8" max="96" data-p="size" value="${e.size}"></label><button data-t="bold">${e.bold?"<b>Ж ✓</b>":"Ж"}</button><button data-t="ital">${e.ital?"<i>К ✓</i>":"<i>К</i>"}</button><button data-t="und">${e.und?"<u>Ч ✓</u>":"<u>Ч</u>"}</button><button data-t="list">${e.list?"• список ✓":"• список"}</button>

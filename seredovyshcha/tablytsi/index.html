@@ -528,20 +528,30 @@ $("#sFn").onchange=e=>{const n=e.target.value;e.target.value="";if(!n)return;con
 $("#bHelp").onclick=()=>$("#dHelp").showModal();
 /* ---------- діаграма ---------- */
 function rangeVals(s){try{const[a,b]=s.toUpperCase().replace(/\$/g,"").split(":").map(parseRef);if(!a)return null;const B=b||a;const out=[];for(let r=Math.min(a.r,B.r);r<=Math.max(a.r,B.r);r++)for(let c=Math.min(a.c,B.c);c<=Math.max(a.c,B.c);c++)out.push(sh.value(refStr(c,r)));return out}catch(e){return null}}
-function drawChart(){const w=$("#chartw");if(!chart){w.hidden=true;return}w.hidden=false;
-  const cv=$("#cv"),x=cv.getContext("2d"),W=cv.width,Hh=cv.height;x.clearRect(0,0,W,Hh);
-  const ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#0f8a5f";
-  const Ls=(rangeVals(chart.lab)||[]).map(v=>fmt(v)),Vv=(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0);
-  x.fillStyle=ink;x.font="700 15px Nunito,sans-serif";x.fillText(chart.title||"Діаграма",14,22);
-  const pal=["#0f8a5f","#5b3cc4","#e67e22","#c2255c","#1c7ed6","#f2b705","#2b8a3e","#868e96"];
-  if(chart.type==="pie"){const tot=Vv.reduce((s,v)=>s+Math.max(0,v),0)||1;let a=-Math.PI/2;const cx=150,cy=165,R=110;
-    Vv.forEach((v,i)=>{const d=2*Math.PI*Math.max(0,v)/tot;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,a+d);x.closePath();x.fillStyle=pal[i%pal.length];x.fill();a+=d;
-      x.fillRect(300,50+i*24,14,14);x.fillStyle=ink;x.font="14px Nunito,sans-serif";x.fillText((Ls[i]||"")+" — "+fmt(v)+" ("+Math.round(100*Math.max(0,v)/tot)+"%)",322,62+i*24)});return}
-  const max=Math.max(1,...Vv),n=Vv.length||1,left=56,bot=Hh-40,top=40,bw=(W-left-20)/n;
-  x.strokeStyle="#8888";x.beginPath();x.moveTo(left,top);x.lineTo(left,bot);x.lineTo(W-10,bot);x.stroke();
-  x.font="12px JetBrains Mono,monospace";x.fillStyle=ink;for(let i=0;i<=4;i++){const yv=max*i/4,y=bot-(bot-top)*i/4;x.fillText(fmt(Math.round(yv)),4,y+4)}
-  if(chart.type==="line"){x.strokeStyle=acc;x.lineWidth=3;x.beginPath();Vv.forEach((v,i)=>{const X=left+bw*i+bw/2,Y=bot-(bot-top)*v/max;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.lineWidth=1}
-  Vv.forEach((v,i)=>{const X=left+bw*i,h=(bot-top)*v/max;if(chart.type!=="line"){x.fillStyle=pal[i%pal.length];x.fillRect(X+bw*.15,bot-h,bw*.7,h)}x.fillStyle=ink;x.font="12px Nunito,sans-serif";const l=String(Ls[i]||"");x.fillText(l.length>12?l.slice(0,11)+"…":l,X+bw*.1,bot+16)})}
+/* діаграма: на телефоні малюється вужчою, щоб підписи лишалися читабельними; стовпчики ростуть, коли дані змінились */
+let chKey="",chT=0;
+function drawChart(k){const w=$("#chartw");if(!chart){w.hidden=true;return}w.hidden=false;
+  const cv=$("#cv"),x=cv.getContext("2d"),INK="#18202f",W=Math.min(680,Math.max(300,w.clientWidth-(innerWidth<700?14:30))),Hh=W<480?280:320,q=Math.max(2,devicePixelRatio||1);
+  const Ls=(rangeVals(chart.lab)||[]).map(v=>String(fmt(v))),Vv=(rangeVals(chart.val)||[]).map(v=>typeof v==="number"?v:0);
+  const key=JSON.stringify([chart,Vv,Ls]);if(typeof k!=="number"){if(key!==chKey&&!matchMedia("(prefers-reduced-motion:reduce)").matches){chKey=key;cancelAnimationFrame(chT);const t0=performance.now(),st=t=>{const p=Math.min(1,Math.max(0,(t-t0)/600));if(chart)drawChart(1-Math.pow(1-p,3));if(p<1)chT=requestAnimationFrame(st)};chT=requestAnimationFrame(st);if(document.hidden)drawChart(1);return}cancelAnimationFrame(chT);k=1}
+  cv.width=W*q;cv.height=Hh*q;cv.style.width=W+"px";cv.style.height=Hh+"px";x.setTransform(q,0,0,q,0,0);
+  const cs=getComputedStyle(document.body),ink=cs.color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#0f8a5f",cut=(t,m)=>{if(x.measureText(t).width<=m)return t;while(t.length>1&&x.measureText(t+"…").width>m)t=t.slice(0,-1);return t+"…"};
+  x.fillStyle=ink;x.textAlign="center";x.font="800 17px Nunito,sans-serif";x.fillText(cut(chart.title||"Діаграма",W-20),W/2,25);
+  const pal=["#12a06f","#7048e8","#f59f00","#e64980","#1c7ed6","#ffd43b","#e8590c","#868e96","#0ca678","#f783ac","#74c0fc","#a0673a"];x.lineJoin="round";
+  if(chart.type==="pie"){const tot=Vv.reduce((s,v)=>s+Math.max(0,v),0)||1,R=Math.min(Hh/2-32,W*.24),cx=R+18,cy=Hh/2+14;let a=-Math.PI/2;
+    Vv.forEach((v,i)=>{const p=Math.max(0,v)/tot,d=2*Math.PI*p*k,m=a+d/2;if(!p)return;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,a+d);x.closePath();x.fillStyle=pal[i%12];x.fill();x.strokeStyle=INK;x.lineWidth=2.5;x.stroke();a+=d;
+      if(p>=.07&&k===1){x.font="800 14px Nunito,sans-serif";x.lineWidth=4;const X=cx+R*.63*Math.cos(m),Y=cy+R*.63*Math.sin(m)+5,t=Math.round(100*p)+"%";x.strokeText(t,X,Y);x.fillStyle="#fff";x.fillText(t,X,Y)}});
+    const st=Math.min(26,(Hh-56)/Math.max(1,Vv.length)),lx=cx+R+20;x.textAlign="left";Vv.forEach((v,i)=>{const Y=50+i*st;x.fillStyle=pal[i%12];x.beginPath();x.rect(lx,Y,14,14);x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=ink;x.font="700 13px Nunito,sans-serif";x.fillText(cut((Ls[i]||"")+": "+fmt(v),W-lx-30),lx+21,Y+12)});return}
+  const mx=Math.max(1,...Vv),pw=Math.pow(10,Math.floor(Math.log10(mx))),max=[1,1.5,2,3,4,5,7.5,10].map(n=>n*pw).find(n=>n>=mx*1.02)||mx,n=Vv.length||1,big=v=>String(fmt(Math.round(v*100)/100)).replace(".",",");
+  x.font="700 13px Nunito,sans-serif";const left=16+Math.max(...[0,1,2,3,4].map(i=>x.measureText(big(max*i/4)).width)),bw=(W-left-14)/n,sl=Ls.some(l=>x.measureText(l).width>bw-2)&&bw<70,bot=Hh-(sl?66:34),top=50;
+  x.textAlign="right";for(let i=0;i<=4;i++){const Y=bot-(bot-top)*i/4;x.strokeStyle=ink;x.globalAlpha=i?.16:1;x.lineWidth=i?1.5:2.5;x.setLineDash(i?[4,5]:[]);x.beginPath();x.moveTo(left,Y);x.lineTo(W-10,Y);x.stroke();x.globalAlpha=1;x.setLineDash([]);x.fillStyle=ink;x.fillText(big(max*i/4),left-6,Y+4)}
+  const XY=Vv.map((v,i)=>[left+bw*i+bw/2,bot-(bot-top)*Math.max(0,v)/max*k]);x.textAlign="center";
+  if(chart.type==="line"){x.beginPath();XY.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.strokeStyle=acc;x.lineWidth=5;x.lineCap="round";x.stroke();if(n>1){x.lineTo(XY[n-1][0],bot);x.lineTo(XY[0][0],bot);x.closePath();x.globalAlpha=.16;x.fillStyle=acc;x.fill();x.globalAlpha=1}}
+  Vv.forEach((v,i)=>{const[X,Y]=XY[i],b=Math.min(76,bw*.72);
+    if(chart.type==="line"){x.beginPath();x.arc(X,Y,6,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle=acc;x.lineWidth=4;x.stroke()}
+    else if(bot-Y>.5){x.beginPath();const r=Math.min(7,b/2,bot-Y);x.moveTo(X-b/2,bot);x.lineTo(X-b/2,Y+r);x.quadraticCurveTo(X-b/2,Y,X-b/2+r,Y);x.lineTo(X+b/2-r,Y);x.quadraticCurveTo(X+b/2,Y,X+b/2,Y+r);x.lineTo(X+b/2,bot);x.closePath();x.fillStyle=pal[i%12];x.fill();x.strokeStyle=INK;x.lineWidth=2.5;x.stroke()}
+    x.fillStyle=ink;x.font="800 13px Nunito,sans-serif";if(k===1&&x.measureText(fmt(v)).width<bw+8)x.fillText(fmt(v),X,Y-(chart.type==="line"?13:7));x.font="700 13px Nunito,sans-serif";if(sl){if(bw>=15||!(i%Math.ceil(15/bw))){x.save();x.translate(X+4,bot+15);x.rotate(-.7);x.textAlign="right";x.fillText(cut(Ls[i]||"",74),0,0);x.restore()}}else x.fillText(cut(Ls[i]||"",bw-2),X,bot+20)})}
+addEventListener("resize",()=>{if(chart)drawChart()});
 $("#bChart").onclick=()=>{const b=selBox();const d=$("#dChart");
   if(chart){$("#cType").value=chart.type;$("#cLab").value=chart.lab;$("#cVal").value=chart.val;$("#cTitle").value=chart.title||""}
   else{$("#cLab").value=b.c2>b.c1?refStr(b.c1,b.r1)+":"+refStr(b.c1,b.r2):"";$("#cVal").value=refStr(b.c2,b.r1)+":"+refStr(b.c2,b.r2);$("#cTitle").value=""}d.showModal()};

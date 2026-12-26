@@ -26,3 +26,9 @@ class S8(G):
         for i in range(0,len(a),2):
             assert a[i] in x,(a[i],x);x=x.replace(a[i],a[i+1],1)
         s.W(x)
+    def T3(s,x,y,z):
+        "торкнутися точки 3D-світу"
+        s.vis(".t9 canvas");s.still();q=s.p.evaluate("p=>{const c=document.querySelector('.t9 canvas'),r=c.getBoundingClientRect(),v=c._T.proj(p);return [r.left+v[0],r.top+v[1]]}",[x,y,z]);s.p.wait_for_timeout(40)
+        (s.p.touchscreen.tap if s.scr in("plan","tel","mal","m412") else s.p.mouse.click)(*q);s.p.wait_for_timeout(60)
+    def turn(s,dx,dy=0):
+        s.vis(".t9 canvas");s.still();b=s.p.locator(".t9 canvas").bounding_box();x=b["x"]+b["width"]/2-dx/2;y=b["y"]+b["height"]/2-dy/2;m=s.p.mouse;m.move(x,y);m.down();m.move(x+dx/2,y+dy/2,steps=3);m.move(x+dx,y+dy,steps=3);m.up();s.p.wait_for_timeout(60)

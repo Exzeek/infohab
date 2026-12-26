@@ -11,6 +11,7 @@ PORT=$((8800 + RANDOM % 100))
 python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!
 trap "kill $SRV 2>/dev/null" EXIT
 sleep 1
+node tools/pomichnyk_test.js
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
 python3 tools/misto_klas_test.py http://localhost:$PORT   # місії змінюють район, місто класу від Пульту до учня

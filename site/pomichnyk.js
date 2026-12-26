@@ -1,0 +1,153 @@
+/* Помічник учителя: знаходить урок за класом, темою, автором підручника чи кодом і відповідає на часті питання.
+   Працює в браузері з каталогу сайту, без сервера й без ШІ. Нічого не зберігає і нікуди не надсилає.
+   POM.ask(текст, дані) — відповідь об'єктом (той самий код піде в бота); POM.mount(елемент) — поле на сторінці;
+   POM.rank(текст, рядки) — нестрогий пошук для головної. Перевірка: node tools/pomichnyk_test.js */
+(function(G){
+"use strict";
+var low=function(s){return String(s||"").toLowerCase().replace(/[’`ʼ]/g,"'").replace(/ё/g,"е")};
+/* як кажуть учителі → як написано в каталозі */
+var SYN=[[/скретч\S*|скреч\S*/g,"scratch"],[/пайтон\S*|пітон\S*|питон\S*/g,"python"],[/електронн\S* таблиц\S*/g,"таблиці"],[/умовн\S* (оператор|перех|констр)\S*|розгалужен\S*/g," умови розгалуження рішень"],[/(кібер)?булінг\S*|нетикет\S*|етикет\S*/g,"поводження цифровому просторі"],[/авторськ\S* прав\S*|плагіат\S*/g,"інтелектуальна власність"],[/комп'?ютерн\S* мереж\S*|локальн\S* мереж\S*/g,"мережа"],[/ексел\S*|эксел\S*|excel|calc|калк/g,"таблиці формули"],[/ворд\S*|\bword\b/g,"документ форматування тексту"],
+[/павер\s?по[їі]нт\S*|powerpoint|\bслайди?\b/g,"презентація"],[/штучн\S* інтелект\S*|нейромереж\S*|чат\s?gpt|chatgpt|(^|\s)(ші|ai|шi)(?=[-\s]|$)/g," штучний інтелект"],[/блендер\S*/g,"blender"],[/канв[аіиу]\S*/g,"canva"],
+[/мікробіт\S*|micro:?bit/g,"micro:bit"],[/чпу|тримірн\S*|тривимірн\S*|3д/g,"3d"],[/імейл\S*|e-?mail|електронн\S* пошт\S*|(^|\s)пошт[аиу]/g," пошта"],[/хакер\S*|вірус\S*|шахра\S*|кібербезпе\S*/g,"безпека захист"],
+[/будов\S*\s+(комп'?ютер\S*|пк)/g,"архітектура комп'ютера пристрої"],[/залізо(?=\s|$)|системник\S*|складання пк/g,"залізолаб системного блока"],[/(^|\s)пк(?=\s|$)|(^|\s)комп(?=\s|$)/g," комп'ютер"],[/сайтобудув\S*|вебсайт\S*|веб-сайт\S*|верстк\S*/g,"сайт вебсторінка"],
+[/(^|\s)(субд|access)(?=\s|$)|баз\S* дан\S*/g," база даних"],[/формул\S*/g,"формули обчислення"],[/гіпертекст\S*/g,"html вебсторінка"],[/растров\S*/g,"типи формати зображень"],[/друк\S* наосліп|швидк\S* друк\S*|клавіатурн\S*|набір тексту/g,"клавіатура"],[/мультик\S*|мультфільм\S*/g,"мультик мультстудія анімація"],[/графік\S* і діаграм\S*/g,"діаграми"],
+[/тестуванн\S* програм\S*/g,"тестування"],[/малюва\S*|малюн\S*/g,"малювання графічний"],[/інтернет[- ]?реч\S*|розумн\S* (дім|буди\S*)/g,"інтернет речей"]];
+var STOP="задати задавати створення створити зробити створювати робота роботи роботу вивчити навчити а або без будь був бути в вже ви від все всі де для до є ж за зі з із і й його її їх коли котрий мати маю мені ми на над наш не немає ні но о об ось по при про під та так такий там те ти то тобто тут у цей це ця ці чи що щоб щось як який яка які якесь я нам хочу хотів хотіла треба потрібен потрібна потрібно потрібні дай дайте дати знайди знайти знайдіть покажи шукаю підкажіть будь ласка допоможіть привіт добрий день вітаю можна маєте якийсь якась урок урока уроку уроки уроків заняття заняттю тема теми тему темі темою клас класу класі класів класам матеріал матеріали матеріалів завдання вправи вправа інформатика інформатики інформатиці учні учням учнів діти дітям дітей нуш код кодом другий перший початку вивчення повторення закріплення семестр семестру таке такого простий проста легкий цікавий цікаве гарне хороше основи основ".split(" ");
+var ST={};STOP.forEach(function(w){ST[w]=1});
+/* корінь слова: досить грубий, щоб «таблиці», «таблицями» й «таблиця» збігалися */
+function root(w){if(/^[a-z0-9:+#.]+$/.test(w))return w;if(w.length>6)w=w.replace(/(ами|ями|ах|ях|ів|ою|ею|ові|ого|ому|ими|іми)$/,"");if(w.length<=4)return w.length===4?w.slice(0,/[аеиіоуяюєїьй]$/.test(w)?3:4):w;return w.length<=6?w.slice(0,4):w.length===7?w.slice(0,5):w.slice(0,6)}
+function words(s){return low(s).match(/[a-z0-9:+#]+|[а-яіїєґ']+/g)||[]}
+function norm(q){q=" "+low(q)+" ";SYN.forEach(function(p){q=q.replace(p[0]," "+p[1]+" ")});return q}
+var EX={};
+function keys(q){var o={},r=[];EX={};words(norm(q)).forEach(function(w){if(ST[w]||/^\d+$/.test(w)&&w.length<3||w.length<2)return;var k=root(w);if(!o[k]){o[k]=1;EX[k]=w;r.push(k)}});return r}
+/* «корінь» є в слові тексту від його початку; короткі корені лише точно */
+function has(set,k){if(set.L[k])return EX[k]&&set.L[EX[k]]?1.2:1;if(k.length<4)return 0;for(var i=0;i<set.A.length;i++)if(set.A[i].indexOf(k)===0||k.length>5&&set.A[i].length>4&&k.indexOf(set.A[i])===0)return .9;return 0}
+function bag(s){var A=words(s),L={};A.forEach(function(w){L[w]=1;L[root(w)]=1});return{A:A,L:L}}
+var NUMW={"перш":1,"друг":2,"трет":3,"четверт":4,"п'ят":5,"шост":6,"сьом":7,"восьм":8,"дев'ят":9,"десят":10,"одинадцят":11};
+function klas(q){q=low(q);var m=q.match(/(?:^|[^\d])(1[01]|[1-9])\s*(?:-|–)?\s*(?:[аiі]?го|му|й|ий|а|б|в|г)?\s*кл/)||q.match(/клас[іиу]?\s*(1[01]|[1-9])(?!\d)/);
+ m=m||q.match(/(?:^|\s)(1[01]|[1-9])\s?-?\s?[абвг](?=\s|$|,)/);if(m)return +m[1];for(var w in NUMW)if(new RegExp("(^|\\s)"+w+"\\S*\\s+клас").test(q))return NUMW[w];return /першач|першокласник/.test(q)?1:/п'ятиклас/.test(q)?5:0}
+var AUT=[["rivkind",/ривк[іи]нд\S*|лисенко/],["morze",/морзе|барн[аиу](?=\s|$)|оріон/],["korsh",/коршунов\S*|завадськ\S*/]];
+var TYPE=[["slides",/презентац|слайд/],["game",/(^|\s)(гр[аиу]|ігр|ігор|погра|двобій|вікторин)/],["env",/тренажер|середовищ|симулятор|лаборатор|практичн/],["proj",/про[єе]кт(?!ор)/]];
+
+/* часті питання. Кожна відповідь перевірена за сторінкою, на яку веде кнопка */
+var FAQ=[
+ {id:"start",chip:"🚀 Як почати",re:/(як|куди|де).{0,18}(зайти|заходит|увійти|ввести|вводит)|як (почати|розпочати|користуват|працю|провести|проводити)|з чого (почати|починати)|вперше|перший раз|інструкц|я нов(ий|а|енька)/,t:"Перший урок за три кроки",a:["Знайдіть тему тут і відкрийте урок.","Напишіть код уроку на дошці.","Учні вводять його на головній у полі «Я учень», без реєстрації."],b:[["Старт за 5 хвилин","/start/"],["Готовий урок на 45 хв","/konstruktor/#ready"]]},
+ {id:"broken",chip:"🛠️ Не відкривається",re:/не\s?(відкрива|працю|завантаж|вантаж|запуска|видно|грає|показу|реагу|натиска)|зависа|завис|глюч|помилк[аиу] (на|в|у)|поламал|зламал|біл(ий|ого) екран|чорн(ий|ого) екран|баг на|повільно/,t:"Якщо урок не відкривається",a:["Оновіть сторінку: F5 на комп'ютері, на телефоні потягніть униз.","Відкрийте в Chrome, Edge, Firefox або Safari, не всередині іншого застосунку.","Не допомогло? Напишіть, який урок і пристрій. Лист прийде автору сайту."],b:[["Повідомити про поломку","@bug"]]},
+ {id:"offline",re:/без (інтернет|мереж|світла|вай|wi)|офлайн|offline|нема[є]? (інтернет|світла)|поган(ий|им|ого) інтернет/,t:"Урок без інтернету",a:["Поки інтернет є, знайдіть тему на головній і натисніть на картці «📥 Зберегти для роботи без інтернету».","Потім відкривайте сайт на тому самому пристрої як звичайно."],b:[["Обрати тему на головній","/#q"]]},
+ {id:"marks",re:/оцінк[аиу]? (учн|де|як|прих)|(де|як).{0,25}(оцінк|результат)|журнал|здати роботу|надіслати вчител|куди приход/,t:"Де побачити оцінки",a:["Проведіть урок через Пульт: прогрес і оцінки видно одразу.","Оцінки з Пульта самі записуються в журнал на вашому комп'ютері."],b:[["Пульт уроку","/pult/"],["Журнал","/zhurnal/"]]},
+ {id:"pult",re:/пульт|наживо|живий урок|5[- ]?(значн|цифр)|п'ятизначн/,t:"Живий урок у Пульті",a:["Натисніть «Почати урок» і покажіть учням 5-значний код.","Ви бачите прогрес кожного й найважчі завдання."],b:[["Відкрити Пульт","/pult/"],["Відео, як провести","/start/#video"]]},
+ {id:"ktp",chip:"🗓️ КТП і розклад",re:/ктп|календарн|планування|розклад|навчальн\S* програм|річн\S* план/,t:"КТП і розклад",a:["КТП для 5–9 класів рахує дати під ваші уроки й канікули, його можна завантажити у Word чи Excel.","«Мій тиждень» щодня показує, яка тема в кожного класу."],b:[["КТП 5–9 клас","/ktp/"],["Мій тиждень","/tyzhden/"]]},
+ {id:"kontr",re:/контрольн|семестров|підсумков\S* (робот|оцін)|самостійн|(^|\s)тест(и|у|ів|ування знань)?(?=\s|$)/,t:"Семестрова контрольна, 5–9 клас",a:["12 завдань на 40 хвилин, у кожного учня свій варіант.","Бали рахуються самі, запускати краще через Пульт."],b:[["Контрольна","/kontrolna/"]]},
+ {id:"hw",re:/домашн|на дім|додому|дистанц/,t:"Домашнє завдання",a:["У Пульті задайте матеріал із терміном здачі, учні відкриють його за кодом."],b:[["Задати домашнє","/pult/#hw"]]},
+ {id:"reg",re:/реєстрац|зареєстр|акаунт|логін|парол\S* (для|від) (сайт|вход)|увійти|кошту|ціна|платн|безкоштовн|скільки коштує/,t:"Реєстрація й ціна",a:["Усе безкоштовно. Учням не потрібні ні пошта, ні реєстрація, лише код уроку."],b:[["Які дані збираються","/pro-proekt/#dani"]]},
+ {id:"cody",re:/(^|\s)(усі |всі )?код[иів]+(\s|$)|де взяти код|qr/,t:"Коди для учнів",a:["3 цифри це урок теми, 4 цифри гра, середовище чи проєкт, 5 цифр живий урок у Пульті."],b:[["Усі коди за класами","/kody/"]]},
+ {id:"warm",re:/розминк|на \d{1,2}\s?хв|(п'ять|десять|п'ятнадцять) хвилин|початок уроку|руханк|чим зайняти|заміна урок|заміщен/,t:"Коротке заняття",a:["«Баг дня»: одна помилка в коді, 5 хвилин, 5–9 клас.","«Інфо-битва»: командна вікторина на проєкторі з тем вашого класу."],b:[["Баг дня","/bah-dnia/"],["Інфо-битва","/infobytva/"]]},
+ {id:"gram",re:/грамот|сертифікат|диплом/,t:"Грамоти для учнів",a:["Шаблони є серед інструментів для уроку."],b:[["Інструменти для уроку","/instrumenty/"]]},
+ {id:"mal",re:/дошкіл|садоч|садок|садку|дитсад|не вмі\S* читати|не чита/,t:"Для малят і 1 класу",a:["«Стежка Піксика»: п'ять днів по сім коротких озвучених справ, без оцінок і таймера."],b:[["Відкрити стежку","/stezhka/"]]},
+ {id:"sviat",re:/нов(ий|ого|им|орічн)\S*(\s+р(ік|оку|оком))?|різдв|зимов\S* свят|до свят/,t:"До зимових свят",a:["Святкові розмальовки й новорічні траси Фрірайдера."],b:[["Розмальовки","/rozmalovky/svyata/"],["Фрірайдер","/fririder/"]]},
+ {id:"mist",re:/зв'язат|написати автор|ідея|пропозиц|відгук|подяк/,t:"Написати автору",a:["Сайт робить учитель, він читає кожен лист."],b:[["Написати","@idea"]]}
+];
+var KN={game:"Гра",env:"Тренажер",ex:"Урок",slides:"Презентація",proj:"Проєкт",other:"Матеріал"};
+function kl(k){return k===10?"10–11 клас":k===12?"Математика":k?k+" клас":""}
+function idf(D,ks){var n={},N=D.length;ks.forEach(function(k){n[k]=0;D.forEach(function(d){if(has(d.T,k)||has(d.X,k))n[k]++})});return function(k){return n[k]?Math.log(1+N/n[k]):0}}
+/* рядки {title,text} → [{i,s,c}] за спаданням; c — частка слів запиту, що знайшлися */
+function rank(q,rows,opt){var ks=keys(q);if(!ks.length)return[];var D=rows.map(function(r){return r._b||(r._b={T:bag(norm(r.title)),X:bag(norm(r.text))})}),w=idf(D,ks),tot=0;ks.forEach(function(k){tot+=w(k)||3});
+ return D.map(function(d,i){var s=0,got=0,th=0;ks.forEach(function(k){var a=has(d.T,k),b=has(d.X,k);if(a)th=1;if(a||b){s+=w(k)*Math.max(2*a,b);got+=w(k)}});if(s&&d.T.A.length)s+=1.5*Math.min(1,ks.length/d.T.A.length)*(got/tot);return{i:i,s:s,c:got/tot,t:th}}).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s})}
+function prep(D){if(D._p)return D._p;var by={};D.catalog.forEach(function(x){if(!x.ti||/^Архів/.test(x.n))return;var t=x.ti.replace(/^[^\wА-Яа-яІіЇїЄєҐґ«]+/,"").trim();(by[x.k+"|"+low(t)]=by[x.k+"|"+low(t)]||[]).push(x)});
+ /* один рядок пошуку = одна тема класу; презентації й ігри з тією самою назвою прикріплено до уроку */
+ var R=[];for(var key in by){var L=by[key],o={ex:0,env:1,game:2,proj:3,other:4,slides:5};
+  var env=L.filter(function(x){return x.y==="env"||x.y==="proj"});if(env.length>1&&env.length===L.length)L.forEach(function(x){R.push(row([x],x.l))});else{L.sort(function(a,b){return(o[a.y]-o[b.y])||(b.c?1:0)-(a.c?1:0)});R.push(row(L))}}
+ function row(L,sub){var x=L[0],t=x.ti.replace(/^[^\wА-Яа-яІіЇїЄєҐґ«]+/,"").trim();return{k:x.k,L:L,title:t+(sub?" "+sub:""),name:t,text:L.map(function(y){return y.l+" "+y.s}).join(" ")}}
+ var au=D.authors||{};var A=[];for(var a in au)for(var k in au[a].k)au[a].k[k].s.forEach(function(s,si){s.rows.forEach(function(r,ri){A.push({a:a,k:+k,r:si+1,n:ri+1,title:r.t,text:s.name,m:r.m,au:au[a].name})})});
+ var CU={};D.catalog.forEach(function(x){if(x.c)CU[x.c]=CU[x.c]||x});
+ return D._p={R:R,A:A,CU:CU}}
+function item(x,L){var s=(L||[]).filter(function(y){return y.y==="slides"&&y!==x})[0],p=(L||[]).filter(function(y){return/Провести урок/.test(y.l)&&y!==x})[0];
+ return{title:x.ti.replace(/^[^\wА-Яа-яІіЇїЄєҐґ«]+/,"").trim(),k:x.k,kl:kl(x.k),kind:KN[x.y]||"Матеріал",about:x.l.replace(/^[^\wА-Яа-яІіЇїЄєҐґ«]+/,"").replace(/^Canva-презентація$/,"Слайди в Canva"),code:x.c||"",u:x.u,slides:s?s.u:"",plan:p?p.u:""}}
+function pick(q,code){return low(q).match(code)}
+function ask(q,D){
+ var P=prep(D),raw=String(q||"").trim(),l=low(raw),k=klas(raw),out={q:raw,k:k,items:[],faq:null,note:""};if(!raw)return out;
+ /* код */
+ var m=l.match(/(?:^|[^\d])(\d{3,5})(?!\d)/);
+ if(m&&!/(19|20)\d\d\s*(р|рік|\/)/.test(l)){var c=m[1];if(c.length===5){out.faq=byId("pult");out.note="5 цифр це живий урок у Пульті. Такий код діє, поки вчитель не завершить урок.";return out}
+  if(D.codes[c]){var x=P.CU[c];out.items=[x?item(x,same(P,x)):{title:"Матеріал за кодом "+c,kl:"",kind:"Матеріал",about:"",code:c,u:D.codes[c],slides:"",plan:""}];out.exact=true;if(FAQ[1].re.test(l))out.faq=FAQ[1];return out}
+  out.note="Коду "+c+" немає. Перевірте цифри або напишіть тему.";out.faq=byId("cody");return out}
+ var ty="";TYPE.forEach(function(t){if(!ty&&t[1].test(l))ty=t[0]});if(ty==="slides"&&(/(створ|зроб|редаг|роб)\S* (\S+ )?(презентац|слайд)/.test(l)||!keys(l.replace(/презентац\S*|слайд\S*/g," ")).length))ty="";
+ var f=null;FAQ.forEach(function(x){if(!f&&x.re.test(l))f=x});
+ var au="";AUT.forEach(function(a){if(a[1].test(l))au=a[0]});
+ /* підручник: «Ривкінд 7 клас тема 3», «Морзе таблиці 6 клас» */
+ if(au){var A=P.A.filter(function(r){return r.a===au&&(!k||r.k===k)}),n=(l.match(/тем\S*\s*№?\s*(\d{1,2})/)||l.match(/(\d{1,2})\s*тем/)||[])[1],rz=(l.match(/розділ\S*\s*№?\s*(\d)/)||l.match(/(\d)\s*розділ/)||[])[1],hit=[];
+  if(n&&k){var B=rz?A.filter(function(r){return r.r===+rz}):A;if(B[n-1])hit=[B[n-1]]}
+  if(!hit.length){var qq=l;AUT.forEach(function(a){qq=qq.replace(new RegExp(a[1].source,"g")," ")});var rr=rank(qq,A);hit=rr.filter(function(x){return x.c>.5}).slice(0,1).map(function(x){return A[x.i]})}
+  if(hit.length){var h=hit[0];out.note=h.au.replace(/\s*\(.*/,"")+", "+h.k+" клас, «"+h.title+"». До цієї теми підходить:";
+   h.m.slice(0,3).forEach(function(y){var x=y.c&&P.CU[y.c];out.items.push(x?item(x,same(P,x)):{title:y.l,kl:"",kind:"Матеріал",about:"",code:y.c||"",u:y.u,slides:"",plan:""})});if(out.items.length)return out}
+  if(!A.length){out.note="Для "+k+" класу цього підручника на сайті ще немає. Можна шукати за назвою теми.";out.faq=byId("ktp");return out}
+  if(!keys(l.replace(/ривк\S*|морзе|барн\S*|коршунов\S*|завадськ\S*|підручник\S*/g," ")).length){out.faq=byId("ktp");out.note="Теми цього підручника з уроками зібрано в КТП.";return out}}
+ var ql=l.replace(/ривк\S*|морзе|барн\S*|коршунов\S*|завадськ\S*|підручник\S*|тренажер\S*|середовищ\S*|симулятор\S*|презентац\S* (про|на тем|до)|слайд\S*|(^|\s)гр[аиу](?=\s)|проєкт\S* (про|на)|\d+\s?хв\S*|хвилин\S*/g," ");
+ if(/презентац/.test(l)&&!keys(ql).length)ql=l;
+ if(ty&&!keys(ql).length){ty="";ql=l}
+ var soft=f&&/^(warm|cody|gram|kontr|reg|hw)$/.test(f.id);if(soft)ql=ql.replace(new RegExp(f.re.source,"g")," ");
+ if(k===1){out.faq=byId("mal");return out}
+ /* «7 клас розділ 2 тема 3», «8 клас тема 5» */
+ var nr=(l.match(/розділ\S*\s*№?\s*(\d)(?!\d)/)||l.match(/(?:^|\s)(\d)\S*\s+розділ/)||[])[1],nt=(l.match(/тем\S*\s*№?\s*(\d{1,2})(?!\d)/)||[])[1];
+ if(!au&&k>4&&k<10&&(nr||nt)&&!keys(ql.replace(/розділ\S*/g," ")).length){
+  var T=P.R.filter(function(r){return r.k===k&&/^\d{3}$/.test(r.L[0].c)&&(!nr||r.L[0].s.indexOf("Р"+nr+".")===0)}).sort(function(a,b){return a.L[0].c-b.L[0].c});
+  if(nt&&T[nt-1])T=[T[nt-1]];if(T.length){T.slice(0,3).forEach(function(r){out.items.push(item(r.L[0],r.L))});if(nr)out.more=["Усі теми розділу "+nr,"/#k"+k+"-r"+nr];return out}}
+ var ks=keys(ql),strong=f&&(!soft||!ks.length);
+ var R=P.R.filter(function(r){return r.k&&(!k||r.k===k||k===11&&r.k===10)}),rs=rank(ql,R);
+ rs.forEach(function(x){var r=R[x.i];if(ty){x.s+=r.L.some(function(y){return y.y===ty})?1.6:-.4}else if(r.L[0].y==="ex"&&x.t)x.s=x.s*1.3+1.2;else if(/Лаб|студія|щит/i.test(r.name))x.s+=.2;if(r.L[0].c)x.s+=.4});
+ rs.sort(function(a,b){return b.s-a.s});
+ var best=rs.filter(function(x){return x.c>=(k?.4:ks.length>2?.51:.46)});
+ if(f&&(strong||!best.length||best[0].c<.99)){out.faq=f;if(strong||!best.length||best[0].c<.8)return out}
+ if(ty){var bt=best.filter(function(x){return R[x.i].L.some(function(y){return y.y===ty})});if(bt.length)best=bt}
+ var seen={},dup={};best.forEach(function(x){if(out.items.length>=3||best[0].s-x.s>best[0].s*.55)return;var r=R[x.i],L=r.L,y=ty&&L.filter(function(z){return z.y===ty})[0]||L[0];if(seen[y.u]||dup[r.title])return;seen[y.u]=dup[r.title]=1;out.items.push(item(y,L))});
+ if(!out.items.length){
+  if(k){var any=P.R.filter(function(r){return r.k}),o=rank(ql,any).filter(function(x){return x.c>=.55});o.forEach(function(x){x.s-=.5*Math.abs(any[x.i].k-k)});o.sort(function(a,b){return b.s-a.s});
+   if(o.length){out.note="Для "+k+" класу такої теми немає. Є в інших класах:";o.slice(0,3).forEach(function(x){out.items.push(item(any[x.i].L[0],any[x.i].L))});return out}
+   if(!ks.length){out.grade=k;return out}}
+  out.none=true}
+ return out}
+function same(P,x){for(var i=0;i<P.R.length;i++)if(P.R[i].L.indexOf(x)>=0)return P.R[i].L;return[x]}
+function byId(id){for(var i=0;i<FAQ.length;i++)if(FAQ[i].id===id)return FAQ[i]}
+
+/* ---------- вигляд ---------- */
+var CSS='#pom{margin:0 0 18px;padding:16px;border-radius:22px;background:var(--s);border:1px solid var(--line);scroll-margin-top:64px}#pom h2{margin:0 0 10px;font-size:20px}#pom [hidden]{display:none!important}'+
+'#pom form{display:flex;gap:8px}#pom input{flex:1;min-width:0;box-sizing:border-box;height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:700 17px Nunito,system-ui,sans-serif}#pom input:focus{outline:none;border-color:var(--acc)}'+
+'#pom button,#pom .pb{font:800 16px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;border-radius:14px}#pom .go,#pom .pb.m{border:0;background:var(--acc);color:var(--pt,#fff)}#pom .go{height:52px;padding:0 20px}'+
+'#pom .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pom .ch button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:none;color:var(--ink);font-size:15px}#pom .ch button:hover{border-color:var(--acc)}'+
+'#pom .r{margin-top:14px;font-size:17px;line-height:1.45;color:var(--ink)}#pom .n{margin:0 0 10px;font-weight:700}#pom .c1{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:start;padding:14px 16px;border:2px solid var(--acc);border-radius:18px;background:var(--bg)}#pom .c1+.c1,#pom .c1+.f,#pom .f+.c1{margin-top:12px}'+
+'#pom .k{margin:0;font-size:15px;font-weight:800;color:var(--mut)}#pom h3{margin:2px 0 4px;font-size:21px;line-height:1.25;overflow-wrap:anywhere}#pom .ab{margin:-4px 0 0;grid-column:1/-1;overflow-wrap:anywhere}#pom .cd{text-align:center;font-size:14px;font-weight:700;color:var(--mut)}#pom .cd b{display:block;font:800 32px/1.1 Unbounded,sans-serif;color:var(--ink)}'+
+'#pom .bs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}#pom .pb{display:inline-flex;align-items:center;min-height:46px;box-sizing:border-box;padding:8px 18px;border:2px solid var(--line);background:none;color:var(--ink);text-decoration:none}#pom .pb:hover{border-color:var(--acc)}'+
+'#pom .al{margin:14px 0 6px;font-weight:800}#pom .o{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;min-height:56px;padding:8px 14px;margin-top:8px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}#pom .o:hover{border-color:var(--acc)}#pom .o b{font-size:17px;overflow-wrap:anywhere}#pom .o span{font-size:15px;color:var(--mut);grid-column:1}#pom .o i{font:800 18px Unbounded,sans-serif;grid-row:1/3;grid-column:2}'+
+'#pom .f{padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:var(--bg)}#pom .f h3{margin-top:0}#pom .f ul{margin:6px 0 12px;padding-left:22px}#pom .f li{margin:4px 0}'+
+'@media (prefers-color-scheme:dark){#pom{--pt:#1b1e28}}@media (max-width:560px){#pom{padding:14px 12px}#pom.has .ch{display:none}#pom .go{padding:0 14px}#pom .c1{padding:12px}#pom h3{font-size:19px}#pom .cd b{font-size:27px}#pom .c1 .pb{flex:1 1 auto;justify-content:center;padding:8px 12px}}';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function link(u){return/^https?:/.test(u)?' href="'+esc(u)+'" target="_blank" rel="noopener"':' href="'+esc(u)+'"'}
+function card(x){return'<div class="c1"><div><p class="k">'+esc([x.kind,x.kl].filter(Boolean).join(" · "))+'</p><h3>'+esc(x.title)+'</h3>'+'</div>'+(x.code?'<div class="cd">Код учням<b>'+esc(x.code)+'</b></div>':"<div></div>")+(x.about&&x.about!==x.title?'<p class="ab">'+esc(x.about)+'</p>':"")+
+ '<div class="bs"><a class="pb m"'+link(x.u)+'>Відкрити</a>'+(x.slides?'<a class="pb"'+link(x.slides)+'>Презентація</a>':"")+(x.plan?'<a class="pb"'+link(x.plan)+'>Готовий план</a>':"")+'</div></div>'}
+function row2(x){return'<a class="o"'+link(x.u)+'><b>'+esc(x.title)+'</b><span>'+esc([x.kl,x.kind,x.about&&x.about.length<70?x.about:""].filter(Boolean).join(" · "))+'</span>'+(x.code?'<i>'+esc(x.code)+'</i>':"")+'</a>'}
+function faqH(f){return'<div class="f"><h3>'+esc(f.t)+'</h3><ul>'+f.a.map(function(a){return'<li>'+esc(a)+'</li>'}).join("")+'</ul><div class="bs">'+f.b.map(function(b,i){return b[1][0]==="@"?'<button type="button" class="pb'+(i?"":" m")+'" data-fb="'+b[1].slice(1)+'">'+esc(b[0])+'</button>':'<a class="pb'+(i?"":" m")+'"'+link(b[1])+'>'+esc(b[0])+'</a>'}).join("")+'</div></div>'}
+function html(r){var h=r.note?'<p class="n">'+esc(r.note)+'</p>':"";
+ if(r.faq)h+=faqH(r.faq);
+ if(r.items.length){h+=card(r.items[0]);if(r.items.length>1)h+='<p class="al">Ще підходить</p>'+r.items.slice(1).map(row2).join("")}
+ if(r.more)h+='<div class="bs" style="margin-top:12px"><a class="pb"'+link(r.more[1])+'>'+esc(r.more[0])+'</a></div>';
+ if(r.grade)h+='<p class="n">Допишіть тему, наприклад «'+r.grade+' клас безпека».</p><div class="bs"><a class="pb m" href="/'+(r.grade>9?"10-11":r.grade)+'-klas/">Усі уроки, '+kl(r.grade>9?10:r.grade)+'</a></div>';
+ if(r.none)h+='<div class="f"><h3>Такого уроку не знайшов</h3><ul><li>Спробуйте одне-два головні слова: «таблиці», «Scratch цикли».</li><li>Або напишіть, якої теми бракує, автор прочитає.</li></ul><div class="bs"><button type="button" class="pb m" data-fb="idea">Написати, чого бракує</button><a class="pb" href="/vse/?w=t">Уся бібліотека</a></div></div>';
+ return h}
+var DATA=null;
+function load(){if(!DATA){var g=function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})};DATA=Promise.all([g("/site/catalog.json"),g("/site/codes.json"),g("/site/ktp_authors.json").catch(function(){return{}})]).then(function(a){return{catalog:a[0],codes:a[1],authors:a[2]}});DATA.catch(function(){DATA=null})}return DATA}
+function mount(el){if(!el||el._pom)return;el._pom=1;var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
+ el.innerHTML='<h2>Знайти урок</h2><form autocomplete="off"><input type="search" enterkeyhint="search" maxlength="120" aria-label="Клас, тема або питання" placeholder="7 клас таблиці"><button class="go" type="submit">Знайти</button></form><div class="ch">'+FAQ.filter(function(f){return f.chip}).map(function(f){return'<button type="button" data-faq="'+f.id+'">'+f.chip+'</button>'}).join("")+'</div><div class="r" role="status" aria-live="polite" hidden></div>';
+ var I=el.querySelector("input"),B=el.querySelector(".r"),n=0;
+ function show(h){B.innerHTML=h;B.hidden=!h;el.classList.toggle("has",!!h);if(!h)return;var r=B.getBoundingClientRect();if(r.top>innerHeight*.6||r.top<60)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+ function run(q){q=q.trim();if(!q){I.focus();return}var me=++n;if(!DATA)show('<p class="n">Шукаю…</p>');
+  load().then(function(D){if(me!==n)return;show(html(ask(q,D)));try{history.replaceState(null,"","#q="+encodeURIComponent(q))}catch(e){}},function(){if(me===n)show('<p class="n">Не вдалося завантажити список уроків. Перевірте інтернет і натисніть «Знайти» ще раз.</p>')})}
+ el.querySelector("form").onsubmit=function(e){e.preventDefault();I.blur();run(I.value)};
+ I.addEventListener("focus",function(){load().catch(function(){})});I.addEventListener("input",function(){if(!I.value){n++;show("")}});
+ el.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;if(b.dataset.faq){n++;I.value="";show(faqH(byId(b.dataset.faq)))}else if(b.dataset.fb&&window.UFBgo)UFBgo(b.dataset.fb)});
+ function fromHash(){var m=location.hash.match(/^#q=(.+)/);if(m){try{I.value=decodeURIComponent(m[1])}catch(e){return}run(I.value)}}
+ addEventListener("hashchange",fromHash);fromHash()}
+
+G.POM={ask:ask,mount:mount,html:html,rank:rank,keys:keys,klas:klas,FAQ:FAQ};
+if(typeof module!=="undefined"&&module.exports)module.exports=G.POM;
+if(typeof document!=="undefined"){var go=function(){mount(document.getElementById("pom"))};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()}
+})(typeof window!=="undefined"?window:globalThis);

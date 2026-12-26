@@ -344,6 +344,22 @@ def mk_tab(w):
             pg, p = go(t, u, 700); x = p.where(".un nav a", "рюкзак"); t.check(not x.get("err"), f"{u}: {x.get('err')}"); pg.close()
 for w in (600, 768, 820, 1024): mk_tab(w)
 
+# ---------- 7a. Помічник учителя й пошук на головній ----------
+@scenario("Помічник учителя: запит своїми словами, код і кнопка «Відкрити» веде в урок")
+def _(t):
+    pg, p = go(t, "/vchyteliu/", 1200)
+    p.type("#pom input", "5 клас Scratch алгоритми"); p.tap("#pom button.go", wait=300)
+    p.till("()=>{const b=document.querySelector('#pom .cd b');return b&&b.textContent.trim()==='517'}", "не знайшов урок 517")
+    p.tap("#pom .c1 a", "Відкрити", wait=1500); t.check("/a/A5F7QdrJfhdMaaFkBNdjRb/" in pg.url, "«Відкрити» не відкрило урок"); pg.close()
+    pg, p = go(t, "/vchyteliu/", 1200)
+    p.tap("#pom .ch button", "Не відкривається"); p.tap("#pom .f button", "Повідомити", wait=1500); t.check(pg.locator(".ufb").count() == 1, "форма поломки не відкрилась"); done(t)
+@scenario("Головна: пошук звичайною фразою, а не лише дослівно")
+def _(t):
+    pg, p = go(t, "/", 1200)
+    for q in ("фішинг і паролі", "5 клас Scratch алгоритми", "таблиці"):
+        pg.fill("#q", q); pg.wait_for_timeout(500); t.check(pg.locator("#list article").count() > 0, f"«{q}» нічого не знайшов")
+    pg.fill("#q", "абвгдеж"); pg.wait_for_timeout(300); t.check("Нічого не знайдено" in pg.inner_text("#list"), "немає слів «нічого не знайдено»"); done(t)
+
 # ---------- 8. Пульт учителя й учень з телефоном ----------
 @scenario("Пульт: почати урок, учень входить за кодом, отримує завдання, учитель бачить учня")
 def _(t):

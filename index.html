@@ -211,7 +211,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 #runDlg .ra{display:grid;gap:8px;padding:14px 20px 20px}#runDlg .ra a,#runDlg .ra button{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font:800 15px var(--f-body);cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}#runDlg .ra a.pri{background:var(--c);color:#fff;border-color:transparent}#runDlg .ra small{display:block;font-weight:600;font-size:13px;opacity:.85}
 
 .warn{font-size:13px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:2px 7px;margin-top:4px;display:inline-block}
-.empty{color:var(--muted);padding:30px 0;text-align:center}
+.empty{color:var(--muted);padding:30px 0;text-align:center}.nearq{margin:6px 0 14px;font:800 17px var(--f-body);color:var(--ink)}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
 /* розділи */
 .ktoc{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 4px}
@@ -1794,6 +1794,11 @@ function overview(){
   $("#count").textContent=n+" "+plural(n,"картка","картки","карток")+(st.mode==="t"?" для вчителя":" для учнів");
   $("#list").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const [k,r]=b.dataset.go.split("|");st.k=k;st.f="all";st.sel=r?{k,r,t:null}:null;location.hash=r?`k${k}-r${r}`:"k"+k;});
 }
+const litQ=(t,q)=>(t.title+" "+t.story+" "+t.t+" "+secName(t.k,t.r)).toLowerCase().includes(q);
+function nearQ(q,L){const S=new Set(),u=/^\d{3,4}$/.test(q)&&CODES[q];if(u){L.forEach(t=>{if(visibleRes(t).some(r=>r.url===u||"/"+r.url===u))S.add(t)});return S}
+  if(!window.POM)return S;const k=POM.klas(q);if(k)L=L.filter(t=>t.k===k||k===11&&t.k===10);
+  const R=POM.rank(q.replace(/\d+\s*-?\s*(й|го|му)?\s*клас\S*/g," "),L.map(t=>t["_p"+st.mode]||(t["_p"+st.mode]={title:t.title,text:t.story+" "+secName(t.k,t.r)+" "+visibleRes(t).map(r=>r.label).join(" ")}))).filter(x=>x.c>=.46);if(k&&!POM.keys(q).length)L.forEach(t=>S.add(t));
+  R.slice(0,12).forEach(x=>{if(x.s>=R[0].s*.4)S.add(L[x.i])});return S}
 function render(){
   document.documentElement.dataset.mode=st.mode;
   {const sh=document.getElementById("show");if(sh)sh.hidden=!(st.k==="all"&&!st.q);}
@@ -1815,11 +1820,14 @@ function render(){
   const order=[2,3,4,5,6,7,8,9,10,12,1,0];
   const single=st.k!=="all"&&st.k!=="arch";
   let n=0, html="";
+  /* немає дослівного збігу — показуємо найближче за змістом (site/pomichnyk.js): «5 клас Scratch алгоритми», «фішинг і паролі» */
+  const inK=t=>visibleRes(t).length&&(single?String(st.k)===String(t.k):t.k!==undefined);
+  let near=null;if(q&&!TOPICS.some(t=>inK(t)&&litQ(t,q))){near=nearQ(q,TOPICS.filter(inK));if(near.size)html+=`<p class="nearq">Дослівно такого немає. Ось найближче:</p>`}
   for(const k of order){
     if(single&&String(st.k)!==String(k)) continue;
     const c=CLASSES[k];
     const all=TOPICS.filter(t=>t.k===k&&visibleRes(t).length);
-    const items=all.filter(t=>!q||(t.title+" "+t.story+" "+t.t+" "+secName(k,t.r)).toLowerCase().includes(q));
+    const items=all.filter(t=>!q||(near?near.has(t):litQ(t,q)));
     if(!items.length) continue;
     const cur=curSec(k);
     const secs=(SECT[k]||[]).map(s=>s[0]).filter(r=>items.some(t=>t.r===r));
@@ -1859,7 +1867,7 @@ function render(){
     }
     html+=`</section>`;
   }
-  $("#list").innerHTML=html||`<p class="empty">Нічого не знайдено. Спробуйте інше слово або оберіть «Усі класи».</p>`;
+  $("#list").innerHTML=html||`<p class="empty">Нічого не знайдено. Спробуйте інше слово або оберіть «Усі класи».${st.mode==="t"&&q?` <a href="/vchyteliu/#q=${encodeURIComponent(st.q.trim())}">Запитати помічника</a>`:""}</p>`;
   $("#count").textContent=n+" "+plural(n,"картка","картки","карток")+(st.mode==="t"?" для вчителя":" для учнів");
   $("#list").querySelectorAll("[data-sel]").forEach(a=>a.onclick=e=>{e.preventDefault();const [k,r,t]=a.dataset.sel.split("|");st.sel={k,r,t:t||null};st.k=k;st.q="";$("#q").value="";render();goTo(t||"sel"+k)});
   $("#list").querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{const [k,r]=b.dataset.chip.split("|");if(st.sel&&st.sel.r===r&&!st.sel.t){st.sel=null;render();goTo("toc"+k);return}st.sel={k,r,t:null};render();goTo("sel"+k)});
@@ -1893,7 +1901,7 @@ render();
 if(jump) setTimeout(()=>goTo(jump),80);
 </script>
 
-<script src="/site/nav.js" defer></script><script>fetch("/site/stats.json").then(r=>r.json()).then(n=>{
+<script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script><script>fetch("/site/stats.json").then(r=>r.json()).then(n=>{
 const pg=n=>{const m=n%10,h=n%100;return m===1&&h!==11?"гра":m>1&&m<5&&(h<10||h>20)?"гри":"ігор"};
 const L=[["📘",n.ex,"уроків і вправ","vse/?t=ex"],["🎮",n.game,pg(n.game),"vse/?t=game"],["🧪",n.env,"середовищ і наборів","vse/?t=env"],["🛠️",n.proj,"проєктів","vse/?t=proj"],["🖥️",n.slides,"презентацій","vse/?t=slides&w=t"]];
 const h=document.getElementById("hstat");if(h)h.innerHTML=L.filter(x=>x[1]).map(x=>`<a href="${x[3]}">${x[0]} <b>${x[1]}</b>${x[2]}</a>`).join("");const pl=(n,a)=>{const m=n%10,h=n%100;return a[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||h>=20)?1:2]};const t=document.getElementById("htot");if(t&&n.cards)t.textContent=`Разом ${n.cards} ${pl(n.cards,["картка","картки","карток"])} · ${n.items} ${pl(n.items,["матеріал","матеріали","матеріалів"])} · ${n.codes} ${pl(n.codes,["код","коди","кодів"])}. В одній картці буває кілька матеріалів, наприклад урок і презентація.`}).catch(()=>{});</script><script>(function(){try{if(localStorage.getItem("seen-start")||localStorage.getItem("newb-x"))return}catch(e){return}var b=document.getElementById("newb");if(!b)return;b.hidden=false;document.getElementById("newbX").onclick=function(){b.remove();try{localStorage.setItem("newb-x","1")}catch(e){}}})()</script>

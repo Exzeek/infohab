@@ -1,0 +1,20 @@
+import sys;sys.path.insert(0,"/home/claude/w")
+from shot import *
+with sync_playwright() as p:
+    g=G(p,55,sys.argv[1]);q=g.p;C=lambda s:g.C('.ms '+s)
+    def R(n):g.vis(".ms-go");g.go();g.pr(n)
+    def F(k,v):g.vis('.ms [data-f="%s"]'%k);q.fill('.ms [data-f="%s"]'%k,v)
+    for t in ["len","mas","col"]:C('[data-t=%s]'%t);C('.kl-o [data-o="0"]')
+    F("len","4 см");F("mas","18");F("col","зелений");R(1);F("col","Червоний");R(1);C('[data-t=mat]')
+    C('.kl-o [data-o="1"]');g.shot("55a");R(1);C('.kl-o [data-o="3"]');R(1);g.next()
+    g.put("c","r");g.put("i","b");g.put("g","g");R(2);g.shot("55b");C('.kl-s [aria-label=візок]');C('.kl-s [aria-label=сокира]');g.put("i","g");g.put("g","b");R(2)
+    g.put("l","i");g.put("i","m");g.put("j","p");R(2);g.put("j","s");g.put("l","l");g.put("c","s");R(2);g.next()
+    for a,b in dict(ros="a",pri="b",tra="a1",ovo="a2",dat="b1",lam="b2",baz="l").items():
+        g.put(a,{"tra":"a2","ovo":"a1"}.get(a,b))
+    R(3);C('.kl-n[data-dz=a1]');C('.kl-n[data-dz=a2]');g.put("tra","a1");g.put("ovo","a2");R(3)
+    for a,b in dict(ros="a1",str="b",pah="a1",mir="b1",inv="r").items():g.put(a,b)
+    R(3);g.shot("55c");C('[data-t=cl]')
+    for a,b in dict(ros="a",str="b",pah="a1",mir="b1",inv="r").items():g.put(a,b)
+    R(3);g.next()
+    def S(k,v):g.vis('.ms [data-s="%s"]'%k);q.select_option('.ms [data-s="%s"]'%k,v)
+    R(4);g.shot("55d");S("v0","#e03131");R(4);S("p0","d");q.fill('.ms [data-s=v0]',"7");R(4);S("v0","#e03131");C('[data-t=add]');q.fill('.ms [data-s=v1]',"7");g.shot("55e");R(4);g.end("55")

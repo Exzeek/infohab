@@ -173,64 +173,87 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Платформи на кшталт Microsoft Power Apps допомагають модернізувати старі бази Access. Що вони дають змогу створити?",o:["Мобільні й вебзастосунки з даними","Лише паперові звіти для друку на принтері","Нові віруси для перевірки","Ігри без жодних даних"],a:0}
 ],
 cards:[["Імпорт","Перенесення даних з іншої програми чи файлу в базу."],["Експорт","Передавання даних з бази в інший формат: Excel, CSV."],["Зовнішні дані","Вкладка Access з групами Імпорт і Експорт."],["CSV","Текстовий формат: значення розділені комами."],["Заголовки стовпців","Опція «Перший рядок містить заголовки» під час імпорту."],["Первинний ключ при імпорті","Можна обрати власний, дозволити Access або без ключа."],["Зв'язана таблиця","Зміни в Excel застосовуються в Access, але не навпаки."],["Імпорт об'єктів Access","Таблиці, запити, форми, звіти з іншої бази (.accdb)."],["Аналоги Access","AppSheet, LibreOffice Base, Airtable, Power Apps, PostgreSQL, Zoho Creator."],["Low-code / no-code","Створення застосунків з мінімумом коду або без нього."]],
-mission:{tab:"Переїзд",icon:"🚚",format:"квест-кімната + повторення розділу 3",title:"Квест-кімната: переїзд бази «Байта»",intro:"Кожен замок — завдання з імпорту, експорту або повторення розділу. Підказка коштує половину замка. Літери складуть кодове слово.",
- locks:[
-  {name:"Експорт для бухгалтерії",type:"order",q:"Бухгалтерка чекає таблицю Замовлення в Excel. Розстав дії.",items:["Обрати таблицю Замовлення","Зовнішні дані → Експорт → Excel","Ввести ім'я файлу Замовлення.xlsx","Натиснути ОК і Закрити"],letter:"О",hint:"Обрати об'єкт → Експорт → ім'я → ОК."},
-  {name:"Формати",type:"match",q:"З'єднай формат файлу з призначенням.",pairs:[[".xlsx","Таблиця для аналізу в Excel"],[".csv","Текст, значення через коми"],[".accdb","Файл бази даних Access"]],letter:"Б",hint:"accdb — Access database."},
-  {name:"Повторення: типи полів",type:"match",q:"Мокко перевіряє нову базу. З'єднай поле з типом даних.",pairs:[["ID_гостя","Автонумерація"],["Ціна","Грошова одиниця"],["Чи є в наявності","Так / Ні"]],letter:"М",hint:"Згадай тему 1 розділу."},
-  {name:"Повторення: запит",type:"input",q:"Напиши критерій для поля Клас, щоб побачити 9-А або 9-Б (як у Конструкторі запиту).",a:["9-а or 9-б","9а or 9б","\"9-а\" or \"9-б\""],letter:"І",hint:"Між класами — англійське слово «або»."},
-  {name:"Імпорт у нову кав'ярню",type:"order",q:"Нова кав'ярня отримує таблиці Меню й Гості з бази Bait.accdb. Розстав дії.",items:["Створити порожню базу даних","Зовнішні дані → Нове джерело даних → Із бази даних → Access","Обрати файл Bait.accdb","Позначити таблиці Меню й Гості","Натиснути ОК і Закрити"],letter:"Н",hint:"Порожня база → джерело → файл → об'єкти → ОК."}],
- final:{q:"У тебе 5 літер. Склади слово — що відбувається з даними, коли їх імпортують і експортують між програмами. Впиши слово.",word:"обмін",e:"🎉 Переїзд завершено! Бухгалтерія має Excel, партнери — CSV, а нова кав'ярня — готову базу. Мокко відкриває сервер."}}
+mission:{
+ "tab": "Переїзд",
+ "icon": "🚚",
+ "format": "жива майстерня: п'ять замків на шляху даних",
+ "title": "Переїзд бази «Байта»",
+ "scene": "obmin9",
+ "project": "Склад даних",
+ "blocks": {},
+ "intro": "«Байт» переїздить у нове приміщення, і база теж. Відчини п'ять замків: файли, формати, зв'язки й кодове слово.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "csv",
+   "icon": "📄",
+   "title": "Зіпсований файл",
+   "short": "CSV",
+   "how": "Виправ текст файлу.",
+   "btn": "▶ Імпортувати",
+   "first": "У кожному рядку має бути два розділювачі.",
+   "hint": "Какао;45;так / Чай;25;так / Смузі;70;ні"
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "maister",
+   "icon": "🧙",
+   "title": "Каша в базі",
+   "short": "Майстер",
+   "how": "Налаштуй майстер імпорту.",
+   "btn": "▶ Далі",
+   "first": "Почни з літер, потім стовпці.",
+   "hint": "UTF-8, крапка з комою, перший рядок з назвами."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "formaty",
+   "icon": "🚚",
+   "title": "Чотири вантажівки",
+   "short": "Формати",
+   "how": "Обери формат для кожного.",
+   "btn": "▶ Відправити",
+   "first": "Що отримувач робитиме з файлом?",
+   "hint": "Excel, PDF, CSV, Access."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "zviazok",
+   "icon": "🔗",
+   "title": "Копія чи зв'язок",
+   "short": "Зв'язок",
+   "how": "Обери спосіб і подивись.",
+   "btn": "▶ Минуло три дні",
+   "first": "Чи зміняться дані завтра?",
+   "hint": "Зв'язати з файлом. Нові номери."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "slovo",
+   "icon": "🔐",
+   "title": "Останній замок",
+   "short": "Слово",
+   "how": "Дай п'ять відповідей.",
+   "btn": "▶ Повернути ключ",
+   "first": "Згадай увесь розділ.",
+   "hint": "Грошова, ключове, 9-А or 9-Б, імпорт, обмін."
+  }
+ ],
+ "finale": {
+  "title": "🚚 База вдома!",
+  "text": "CSV, кодування, формати, зв'язок і слово «обмін».",
+  "said": "Мокко: «Коробки ще в машині, а дані вже на місці»."
+ }
+}
 };
-</script><script>/* Місія «Квест-кімната»: 5 замків, кожен відкривається головоломкою й дає літеру; фінальний код — слово з літер */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, errors=0, hints=0, letters=[];
-function rep(){ const solved=items.filter(i=>i.done).length; A.report({score: Math.max(0,(firstOk - hints*0.5 + (items.length>C.locks.length&&items[C.locks.length].done?1:0)))/(C.locks.length+1), errors, items, label:"літери: "+(letters.join(" ")||"—")+(hints?" · підказок: "+hints:"")}); }
-function lockCard(L,idx){ const it={code:"Л"+(idx+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"lock"+idx}); const body=A.el("div",{style:"display:grid;gap:8px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},"🔒 Замок "+(idx+1)+". "+L.name),A.el("span",{class:"pill"},"літера ?")),A.el("p",{class:"q"},L.q));
-  if(idx>0) card.hidden=true;
-  let get, tries=0;
-  if(L.type==="order"){ let built=[]; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"});
-    const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},L.items[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-      A.shuffle(L.items.map((t,i)=>i),idx+11).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},L.items[i]))); };
-    draw(); body.append(seq,bank); get=()=>built.length===L.items.length&&built.every((v,i)=>v===i); }
-  else if(L.type==="hotspot"){ // клікабельний «робочий стіл»: послідовні запитання
-    let k=0; const ask=A.el("p",{class:"how",style:"font-weight:800;color:var(--ink)"}); const desk=A.el("div",{class:"win"});
-    const area=A.el("div",{style:"position:relative;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--class) 25%,var(--surface)),var(--surface-2));padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;align-content:start"});
-    const bar=A.el("div",{style:"display:flex;gap:6px;align-items:center;padding:6px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap"});
-    L.spots.forEach(s=>{ const b=A.el("button",{class:"tool",type:"button","data-k":s.k,style:s.bar?"":"display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:6px"},s.bar?s.label:[A.el("span",{style:"font-size:30px"},s.icon),A.el("span",{style:"font-size:12px"},s.label)]);
-      b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(s.k===L.asks[k].k){ A.floatAt(b,"✓"); k++; if(k>=L.asks.length) solve(); else ask.textContent="👉 "+L.asks[k].q; } else { tries++; errors++; it.err++; A.hurt(b); fb.className="fb bad"; fb.textContent="Не те місце. Подумай, для чого цей елемент."; rep(); } });
-      (s.bar?bar:area).append(b); });
-    ask.textContent="👉 "+L.asks[0].q; desk.append(area,bar); body.append(ask,desk); get=null; }
-  else if(L.type==="match"){ const Lc=A.el("div",{class:"col"}), Rc=A.el("div",{class:"col"}); let sel=null, ok=0;
-    L.pairs.forEach((p,i)=>Lc.append(A.el("button",{class:"mi",type:"button","data-i":i},p[0])));
-    A.shuffle(L.pairs.map((p,i)=>i),idx+4).forEach(i=>Rc.append(A.el("button",{class:"mi",type:"button","data-i":i},L.pairs[i][1])));
-    Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
-    Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||it.done) return; if(!sel) return; A.start();
-      if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.add("paired"); sel.classList.remove("sel"); sel=null; if(++ok===L.pairs.length) solve(); }
-      else { tries++; errors++; it.err++; A.hurt(b); A.hurt(sel); rep(); } });
-    body.append(A.el("div",{class:"match"},Lc,Rc)); get=null; }
-  else if(L.type==="input"){ const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Код",placeholder:L.ph||"Введи код"}); body.append(inp); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); get=()=>L.a.map(A.norm).includes(A.norm(inp.value)); }
-  const chk=A.el("button",{class:"btn",type:"button"},"Відкрити замок");
-  const hintB=A.el("button",{class:"btn ghost small",type:"button"},"🗝 Підказка (−0,5 замка)");
-  hintB.addEventListener("click",()=>{ hintB.disabled=true; hints++; fb.className="fb info"; fb.textContent="Підказка: "+L.hint; rep(); });
-  function solve(){ if(it.done) return; it.done=true; if(!tries) firstOk++; letters.push(L.letter); card.classList.add("done");
-    card.querySelector(".pill").textContent="літера "+L.letter; fb.className="fb ok"; fb.textContent="🔓 Відчинено! Твоя літера — «"+L.letter+"». "+(L.e||"");
-    chk.disabled=true; hintB.disabled=true; A.xp(20,card.querySelector("h3")); rep();
-    const nxt=document.getElementById("lock"+(idx+1)) || document.getElementById("finalLock"); if(nxt){ nxt.hidden=false; setTimeout(()=>nxt.scrollIntoView({behavior:"smooth",block:"start"}),400); } }
-  chk.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(get===null){ fb.className="fb info"; fb.textContent="Виконай завдання вище — замок відчиниться сам."; return; }
-    if(get()) solve(); else { tries++; errors++; it.err++; fb.className="fb bad"; fb.textContent="Замок не піддався. Спробуй ще!"; A.hurt(card); rep(); } });
-  card.append(body,A.el("div",{class:"actions"},get===null?null:chk,hintB),fb); A.root.append(card); }
-function finalLock(){ const it={code:"Л"+(C.locks.length+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"finalLock",hidden:true}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Фінальний код",placeholder:"Слово з літер"}), fb=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"🚪 Вийти з кімнати");
-  card.append(A.el("h3",{},"🚪 Головні двері"),A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),fb);
-  b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; if(A.norm(inp.value)===A.norm(C.final.word)){ it.done=true; card.classList.add("done"); fb.className="fb ok"; fb.textContent=C.final.e; A.xp(30,b); A.confetti(); rep(); }
-    else { errors++; it.err++; fb.className="fb bad"; fb.textContent="Двері зачинені. Розстав літери в правильному порядку: це назва, яку ти бачиш щодня."; A.hurt(card); rep(); } });
-  A.root.append(card); }
-return { init(api,cfg){ A=api; C=cfg; C.locks.forEach(lockCard); finalLock(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-web8.js"></script><script src="/site/maisternia-kav9.js"></script><script src="/site/maisternia-baza9.js"></script><script src="/site/maisternia-zap9.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)
@@ -452,4 +475,4 @@ renderWarm(); renderEx(); renderCards(); showTab("warm"); hud();
 window.__LS={api:api,S:S,L:L,start:start,showTab:showTab}; if(window.MISSION) MISSION.init(api, L.mission);
 })();
 </script></body></html>
-<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k9" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/9-klas/">9 клас</a> › <a href="/9-klas/rozdil-3/">Розділ 3. Упорядкування даних</a></nav><h1>Імпорт та експорт даних</h1><div class="nx"><a class="lp" href="/9-klas/rozdil-3/tema-5/">📋 План уроку для вчителя</a><a href="/a/HiS4H7PB76aRmRa66apzHM/" rel="prev">← Звіти</a><a href="/a/Y35Bt6ZpwoMGTnu8nkpF13/" rel="next">База даних кав&#x27;ярні «Байт» →</a></div><div class="nx" style="align-items:center"><b>🗂️ Більше на цю тему:</b><a href="/tema/bazy-danykh/">Бази даних</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FJuGFtw9mNB64EAszGBmeRU%2F&amp;title=%D0%86%D0%BC%D0%BF%D0%BE%D1%80%D1%82%20%D1%82%D0%B0%20%D0%B5%D0%BA%D1%81%D0%BF%D0%BE%D1%80%D1%82%20%D0%B4%D0%B0%D0%BD%D0%B8%D1%85&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 9 клас, розділ «Упорядкування даних». Кав&#x27;ярня «Байт», епізод 15. Безкоштовно, без реєстрації.</p><p>Епізод 15. Великий переїзд. Бухгалтерія хоче дані «Байта» в Excel, мережа партнерів — у CSV, а нова кав&#x27;ярня має отримати готову базу з таблицями й запитами. Мокко замкнув сервер, доки дані не переїдуть правильно. Відчини 5 замків — і повтори весь розділ.</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (10)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «Квест-кімната: переїзд бази «Байта»» — квест-кімната + повторення розділу 3</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>Імпорт</b> — Перенесення даних з іншої програми чи файлу в базу.</li><li><b>Експорт</b> — Передавання даних з бази в інший формат: Excel, CSV.</li><li><b>Зовнішні дані</b> — Вкладка Access з групами Імпорт і Експорт.</li><li><b>CSV</b> — Текстовий формат: значення розділені комами.</li><li><b>Заголовки стовпців</b> — Опція «Перший рядок містить заголовки» під час імпорту.</li><li><b>Первинний ключ при імпорті</b> — Можна обрати власний, дозволити Access або без ключа.</li><li><b>Зв&#x27;язана таблиця</b> — Зміни в Excel застосовуються в Access, але не навпаки.</li><li><b>Імпорт об&#x27;єктів Access</b> — Таблиці, запити, форми, звіти з іншої бази (.accdb).</li><li><b>Аналоги Access</b> — AppSheet, LibreOffice Base, Airtable, Power Apps, PostgreSQL, Zoho Creator.</li><li><b>Low-code / no-code</b> — Створення застосунків з мінімумом коду або без нього.</li></ul><p>За підручником «Інформатика» (Біос), 9 клас, с. 80–85. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>Інші теми розділу</h3><ul><li><a href="/a/4sK7DExZwdcjUFpVzJV2Bk/">Власна база даних у «БазаЛаб»</a></li><li><a href="/a/LAZ58AvN2fwCgpUVaGGt9e/">Структурування інформації</a></li><li><a href="/a/3YFcFcaJYmkdauWNWtQoDc/">Форми для введення даних</a></li><li><a href="/a/URm4HU649AWN2YCRrjEVdv/">Запити</a></li><li><a href="/a/HiS4H7PB76aRmRa66apzHM/">Звіти</a></li><li aria-current="page">Імпорт та експорт даних</li><li><a href="/a/Y35Bt6ZpwoMGTnu8nkpF13/">База даних кав&#x27;ярні «Байт»</a></li><li><a href="/a/KZB2be21vpFrUoVyftqD3i/">Конструктор бази кав&#x27;ярні</a></li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>
+<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k9" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/9-klas/">9 клас</a> › <a href="/9-klas/rozdil-3/">Розділ 3. Упорядкування даних</a></nav><h1>Імпорт та експорт даних</h1><div class="nx"><a class="lp" href="/9-klas/rozdil-3/tema-5/">📋 План уроку для вчителя</a><a href="/a/HiS4H7PB76aRmRa66apzHM/" rel="prev">← Звіти</a><a href="/a/Y35Bt6ZpwoMGTnu8nkpF13/" rel="next">База даних кав&#x27;ярні «Байт» →</a></div><div class="nx" style="align-items:center"><b>🗂️ Більше на цю тему:</b><a href="/tema/bazy-danykh/">Бази даних</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FJuGFtw9mNB64EAszGBmeRU%2F&amp;title=%D0%86%D0%BC%D0%BF%D0%BE%D1%80%D1%82%20%D1%82%D0%B0%20%D0%B5%D0%BA%D1%81%D0%BF%D0%BE%D1%80%D1%82%20%D0%B4%D0%B0%D0%BD%D0%B8%D1%85&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 9 клас, розділ «Упорядкування даних». Кав&#x27;ярня «Байт», епізод 15. Безкоштовно, без реєстрації.</p><p>Епізод 15. Великий переїзд. Бухгалтерія хоче дані «Байта» в Excel, мережа партнерів — у CSV, а нова кав&#x27;ярня має отримати готову базу з таблицями й запитами. Мокко замкнув сервер, доки дані не переїдуть правильно. Відчини 5 замків — і повтори весь розділ.</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (10)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «Переїзд бази «Байта»» — жива майстерня: п&#x27;ять замків на шляху даних</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>Імпорт</b> — Перенесення даних з іншої програми чи файлу в базу.</li><li><b>Експорт</b> — Передавання даних з бази в інший формат: Excel, CSV.</li><li><b>Зовнішні дані</b> — Вкладка Access з групами Імпорт і Експорт.</li><li><b>CSV</b> — Текстовий формат: значення розділені комами.</li><li><b>Заголовки стовпців</b> — Опція «Перший рядок містить заголовки» під час імпорту.</li><li><b>Первинний ключ при імпорті</b> — Можна обрати власний, дозволити Access або без ключа.</li><li><b>Зв&#x27;язана таблиця</b> — Зміни в Excel застосовуються в Access, але не навпаки.</li><li><b>Імпорт об&#x27;єктів Access</b> — Таблиці, запити, форми, звіти з іншої бази (.accdb).</li><li><b>Аналоги Access</b> — AppSheet, LibreOffice Base, Airtable, Power Apps, PostgreSQL, Zoho Creator.</li><li><b>Low-code / no-code</b> — Створення застосунків з мінімумом коду або без нього.</li></ul><p>За підручником «Інформатика» (Біос), 9 клас, с. 80–85. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>Інші теми розділу</h3><ul><li><a href="/a/4sK7DExZwdcjUFpVzJV2Bk/">Власна база даних у «БазаЛаб»</a></li><li><a href="/a/LAZ58AvN2fwCgpUVaGGt9e/">Структурування інформації</a></li><li><a href="/a/3YFcFcaJYmkdauWNWtQoDc/">Форми для введення даних</a></li><li><a href="/a/URm4HU649AWN2YCRrjEVdv/">Запити</a></li><li><a href="/a/HiS4H7PB76aRmRa66apzHM/">Звіти</a></li><li aria-current="page">Імпорт та експорт даних</li><li><a href="/a/Y35Bt6ZpwoMGTnu8nkpF13/">База даних кав&#x27;ярні «Байт»</a></li><li><a href="/a/KZB2be21vpFrUoVyftqD3i/">Конструктор бази кав&#x27;ярні</a></li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>

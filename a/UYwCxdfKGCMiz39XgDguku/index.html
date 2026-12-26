@@ -208,242 +208,75 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"За звітом ООН Global E-waste Monitor 2024, світ створив 62 млн тонн е-відходів за рік. Яку частку задокументовано переробили?",o:["Менше чверті (≈22 %)","Майже все (≈99 %)","Рівно половину від усього","Нічого взагалі не переробили"],a:0}
 ],
 cards:[["E-waste","Електронні відходи: викинуті телефони, ПК, телевізори."],["Токсичні речовини","Свинець, ртуть, кадмій, миш'як забруднюють ґрунт, воду, повітря."],["Батарейки","Одна Li-ion батарея може забруднити до 60 000 л води."],["Правило трьох R","Зменшуй, використовуй повторно, переробляй."],["Trade-in","Обмін старого пристрою на новий зі знижкою."],["Переробка","Відновлення компонентів для нових продуктів."],["3D-друк на замовлення","Точна кількість матеріалу, менше відходів."],["3D-будівельний друк","Будинки з бетону; у Львові так звели школу."],["Блейд-сервер","Модульний енергоефективний сервер у стійці."],["Охолодження дата-центрів","Біля річок або в холодних країнах — менше енергії."],["Кодування й архітектура","Біти, розряди, ЦП, RAM, ROM — основа розділу."],["ОС і захист","Процеси, облікові записи, брандмауер, антивірус."]],
-mission:{tab:"Спідран",icon:"⚡",format:"спідран на час + перемішане повторення розділу 1",title:"Спідран: еколіга і весь розділ 1",intro:"Чотири швидкі етапи з <b>усіх тем розділу</b> вперемішку. Менше помилок — більше зірок!",
- stages:[
-  {type:"sort",icon:"🗂️",title:"Розклади по темах розділу",how:"Кожне поняття — до своєї теми.",bins:["Кодування","Архітектура","ОС","Збереження","Захист","Технології","Екологія"],items:[["RGB",0],["Шістнадцяткова система",0],["АЛП",1],["ROM",1],["Процес",2],["Ліцензійний ключ",2],["RLE",3],["Бекап",3],["Ботнет",4],["Брандмауер",4],["NFC",5],["Кубіт",5],["E-waste",6],["Trade-in",6]]},
-  {type:"choose",icon:"⚡",title:"Бліц",caseLabel:"Бліц",cases:[
-    {q:"Двійкове 1000 = ?",o:["8","10","16","1000"],a:0},
-    {q:"Пам'ять, що стирається без живлення:",o:["RAM","ROM","SSD","HDD"],a:0},
-    {q:"Стан процесу, коли бракує лише ЦП:",o:["Готовність","Очікування","Завершення","Новий"],a:0},
-    {q:"Стиснення з втратами для звуку:",o:["MP3","ZIP","RLE","NTFS"],a:0},
-    {q:"Сам розсилає себе контактам:",o:["Хробак","Троян","Антивірус","Драйвер"],a:0}]},
-  {type:"config",icon:"♻️",title:"Розпорядись технікою штабу",win:"♻️ Еко-план ліги",how:"Обери найекологічніше рішення для кожної речі.",fields:[
-    {label:"Старий, але робочий монітор",opts:["Віддати в молодшу школу","Викинути на найближче звалище","Розбити й закопати"],a:0,why:"повторне використання"},
-    {label:"Батарейки з пультів",opts:["У спецконтейнер магазину","У звичайний смітник біля школи","Спалити у вогнищі"],a:0,why:"безпечна переробка"},
-    {label:"Смартфон з розбитим екраном",opts:["Замінити екран у сервісі","Купувати новий смартфон щомісяця","Викинути в річку"],a:0,why:"ремонт"},
-    {label:"Комп'ютери штабу на ніч",opts:["Вимикати","Лишати увімкненими","Вмикати яскравість на максимум"],a:0,why:"економія енергії"}],button:"Затвердити",okText:"Ліга стала зеленою!"},
-  {type:"input",icon:"🏁",title:"Фініш: термінологічний ривок",how:"Одне слово.",qs:[{q:"Мінімальна одиниця інформації:",a:["біт"]},{q:"Мережевий екран:",a:["брандмауер","брандмауер","файрвол","брандмауєр"]},{q:"Електронні відходи англ.: e-…",a:["waste"]},{q:"Резервна копія англ.:",a:["backup","бекап"]}]}],
- finale:{title:"🏆 Розділ 1 пройдено!",text:"Ти знаєш, як комп'ютер кодує, обробляє, зберігає й захищає дані — і як не шкодити планеті. Далі — розділ 2: працюємо з числами ліги в електронних таблицях!"}}
+mission:{
+ "tab": "Еколіга",
+ "icon": "♻️",
+ "format": "жива майстерня: техніка, струм і весь розділ",
+ "title": "Спідран: еколіга",
+ "scene": "eko8",
+ "project": "Зелений штаб",
+ "blocks": {},
+ "intro": "Сезон закінчується. Полагодь замість викинути, приборкай рахунок за світло й увімкни вежі знаннями з усього розділу.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "remont",
+   "icon": "🔧",
+   "title": "Полагодити чи викинути?",
+   "short": "Ремонт",
+   "how": "Обери дії для кожної речі. Іноді потрібно кілька.",
+   "btn": "▶ До роботи",
+   "first": "Порахуй, що дешевше: деталь чи нова річ.",
+   "hint": "1: екран. 2: пил, SSD і батарея. 3: контейнер, а павербанк окремо."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "nich",
+   "icon": "🌙",
+   "title": "Хто працює вночі?",
+   "short": "Доба",
+   "how": "Обери стан і торкайся годин на сцені.",
+   "btn": "▶ Прожити добу",
+   "first": "Дивись на кВт·год угорі.",
+   "hint": "Ніч і вечір вимкнути, 12-та година сон, решта працює."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "datatsentr",
+   "icon": "🏢",
+   "title": "Дата-центр без спеки",
+   "short": "Дата-центр",
+   "how": "Обери місце, охолодження й кількість шаф.",
+   "btn": "▶ Запустити",
+   "first": "Сервери гріються, як праски.",
+   "hint": "12 шаф, північний фіорд, вода + басейн."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "finish",
+   "icon": "🏁",
+   "title": "Шість веж стадіону",
+   "short": "Фініш",
+   "how": "Кожна правильна відповідь вмикає вежу. Теми з усього розділу.",
+   "btn": "▶ Увімкнути вежу",
+   "first": "Можна підглянути в картки.",
+   "hint": "1100; 4А2Б; #0000FF; RAM; 3; NFC."
+  }
+ ],
+ "finale": {
+  "title": "🏁 Розділ 1 пройдено!",
+  "text": "Від бітів до батарейок: штаб ліги працює, захищений і не марнує енергії.",
+  "said": "Ліга: «До зустрічі в наступному сезоні!»"
+ }
+}
 };
-
 </script>
-<script>
-const XL=(()=>{
- const FN={SUM:"SUM",СУМ:"SUM",СУММ:"SUM",AVERAGE:"AVERAGE",СРЗНАЧ:"AVERAGE",СЕРЗНАЧ:"AVERAGE",MAX:"MAX",МАКС:"MAX",MIN:"MIN",МІН:"MIN",МИН:"MIN",COUNT:"COUNT",РАХУНОК:"COUNT",СЧЁТ:"COUNT",СЧЕТ:"COUNT",COUNTA:"COUNTA",РАХУНОКЗ:"COUNTA",СЧЁТЗ:"COUNTA",COUNTIF:"COUNTIF",СЧЁТЕСЛИ:"COUNTIF",СЧЕТЕСЛИ:"COUNTIF",РАХУНОКЯКЩО:"COUNTIF",SUMIF:"SUMIF",СУММЕСЛИ:"SUMIF",СУМЯКЩО:"SUMIF",IF:"IF",ЯКЩО:"IF",ЕСЛИ:"IF",AND:"AND",І:"AND",И:"AND",OR:"OR",АБО:"OR",ИЛИ:"OR",ROUND:"ROUND",ОКРУГЛ:"ROUND",POWER:"POWER",СТЕПІНЬ:"POWER",СТЕПЕНЬ:"POWER",ABS:"ABS",LEN:"LEN",ДЛСТР:"LEN",LEFT:"LEFT",ЛЕВСИМВ:"LEFT",RIGHT:"RIGHT",ПРАВСИМВ:"RIGHT",MID:"MID",ПСТР:"MID",CONCATENATE:"CONCATENATE",СЦЕПИТЬ:"CONCATENATE",ЗЧЕПИТИ:"CONCATENATE"};
- const colN=s=>{let n=0;for(const ch of s)n=n*26+(ch.charCodeAt(0)-64);return n-1;}, colL=n=>{let s="";n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;};
- const REF=/(\$?)([A-Z]{1,2})(\$?)(\d+)/y;
- function tok(f){ const semi=f.includes(";"); const t=[]; let i=0, depth=0; const s=f.toUpperCase();
-  while(i<f.length){ const ch=f[i];
-   if(/\s/.test(ch)){i++;continue;}
-   if(ch==='"'){ let j=i+1; while(j<f.length&&f[j]!=='"') j++; t.push({k:"str",v:f.slice(i+1,j)}); i=j+1; continue; }
-   if(/[0-9]/.test(ch)||(ch==="."&&/[0-9]/.test(f[i+1]||""))){ const dec=semi||depth===0; let m=f.slice(i).match(dec?/^[0-9]+([.,][0-9]+)?/:/^[0-9]+(\.[0-9]+)?/); t.push({k:"num",v:parseFloat(m[0].replace(",","."))}); i+=m[0].length; continue; }
-   REF.lastIndex=i; const rm=REF.exec(s); if(rm && !/[A-ZА-ЯІЇЄҐЁ(]/.test(s[i+rm[0].length]||"")){ let a={k:"ref",v:rm[0]}; i+=rm[0].length; if(s[i]===":"){ REF.lastIndex=i+1; const r2=REF.exec(s); if(r2){ a={k:"rng",v:rm[0]+":"+r2[0]}; i+=1+r2[0].length; } } t.push(a); continue; }
-   const nm=s.slice(i).match(/^[A-ZА-ЯІЇЄҐЁ][A-ZА-ЯІЇЄҐЁ0-9.]*/); if(nm){ t.push({k:"name",v:nm[0]}); i+=nm[0].length; continue; }
-   const op=f.slice(i).match(/^(<>|<=|>=|[-+*/^&=<>(),;%])/); if(op){ let v=op[0]; if(v==="(") depth++; if(v===")") depth--; if(v===";"||(v===","&&!semi)) t.push({k:"sep"}); else if(v===",") t.push({k:"sep"}); else t.push({k:"op",v}); i+=v.length; continue; }
-   throw new Error("#ПОМИЛКА у символі «"+ch+"»"); }
-  return t; }
- function parse(tk){ let p=0; const pk=()=>tk[p], nx=()=>tk[p++], isop=v=>pk()&&pk().k==="op"&&pk().v===v;
-  function cmp(){ let a=cat(); while(pk()&&pk().k==="op"&&["=","<>","<",">","<=",">="].includes(pk().v)){ const o=nx().v,b=cat(); a={t:"bin",o,a,b}; } return a; }
-  function cat(){ let a=add(); while(isop("&")){ nx(); a={t:"bin",o:"&",a,b:add()}; } return a; }
-  function add(){ let a=mul(); while(isop("+")||isop("-")){ const o=nx().v; a={t:"bin",o,a,b:mul()}; } return a; }
-  function mul(){ let a=pow(); while(isop("*")||isop("/")){ const o=nx().v; a={t:"bin",o,a,b:pow()}; } return a; }
-  function pow(){ let a=un(); while(isop("^")){ nx(); a={t:"bin",o:"^",a,b:un()}; } return a; }
-  function un(){ if(isop("-")){ nx(); return {t:"neg",a:un()}; } if(isop("+")){ nx(); return un(); } let a=prim(); if(isop("%")){ nx(); a={t:"bin",o:"/",a,b:{t:"num",v:100}}; } return a; }
-  function prim(){ const x=nx(); if(!x) throw new Error("#ПОМИЛКА: формула обірвалася");
-   if(x.k==="num") return {t:"num",v:x.v}; if(x.k==="str") return {t:"str",v:x.v};
-   if(x.k==="ref") return {t:"ref",v:x.v}; if(x.k==="rng") return {t:"rng",v:x.v};
-   if(x.k==="op"&&x.v==="("){ const e=cmp(); if(!isop(")")) throw new Error("#ПОМИЛКА: бракує «)»"); nx(); return e; }
-   if(x.k==="name"){ if(x.v==="TRUE"||x.v==="ІСТИНА") return {t:"num",v:true}; if(x.v==="FALSE"||x.v==="ХИБНІСТЬ") return {t:"num",v:false};
-     if(!isop("(")) throw new Error("#ІМ'Я? «"+x.v+"»"); nx(); const args=[]; if(!isop(")")){ args.push(cmp()); while(pk()&&pk().k==="sep"){ nx(); args.push(cmp()); } } if(!isop(")")) throw new Error("#ПОМИЛКА: бракує «)»"); nx();
-     const f=FN[x.v.replace(/\./g,"")]; if(!f) throw new Error("#ІМ'Я? функції «"+x.v+"» немає"); return {t:"fn",f,args}; }
-   throw new Error("#ПОМИЛКА у формулі"); }
-  const e=cmp(); if(p<tk.length) throw new Error("#ПОМИЛКА: зайві символи"); return e; }
- function addrRC(a){ const m=a.replace(/\$/g,"").match(/^([A-Z]+)(\d+)$/); return [parseInt(m[2])-1,colN(m[1])]; }
- function cellVal(data,a,formulaOf,stack){ a=a.replace(/\$/g,""); if(stack.includes(a)&&stack[stack.length-1]!==a) throw new Error("#ЦИКЛ у "+a);
-  const f=formulaOf(a); if(f!=null){ if(f==="") return ""; if(f.startsWith("=")){ if(stack.filter(x=>x===a).length>1) throw new Error("#ЦИКЛ"); return evalStr(f,data,formulaOf,stack.concat(a)); } const n=parseFloat(f.replace(",",".")); return isNaN(n)?f:n; }
-  const [r,c]=addrRC(a); const v=(data[r]||[])[c]; if(typeof v==="string"&&v.startsWith("=")) return evalStr(v,data,formulaOf,stack.concat(a)); return v==null?"":v; }
- function evalStr(f,data,formulaOf,stack){ const ast=parse(tok(f.replace(/^=/,""))); return ev(ast,{data,formulaOf,stack}); }
- function range(rng,E){ const [a,b]=rng.split(":"); const [r1,c1]=addrRC(a),[r2,c2]=addrRC(b); const out=[]; for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++) for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++) out.push(cellVal(E.data,colL(c)+(r+1),E.formulaOf,E.stack)); return out; }
- const num=v=>{ if(typeof v==="number") return v; if(typeof v==="boolean") return v?1:0; if(v===""||v==null) return 0; const n=parseFloat(String(v).replace(",",".")); if(isNaN(n)) throw new Error("#ЗНАЧ! текст замість числа"); return n; };
- const flat=(args,E)=>args.flatMap(x=> x.t==="rng"? range(x.v,E) : [ev(x,E)]);
- const nums=(args,E)=>args.flatMap(x=> x.t==="rng"? range(x.v,E).filter(v=>typeof v==="number") : [num(ev(x,E))]);
- function crit(c){ if(typeof c==="number") return v=>v===c; const m=String(c).match(/^(<>|<=|>=|<|>|=)?(.*)$/); const op=m[1]||"=", rhs=m[2]; const rn=parseFloat(rhs.replace(",","."));
-  const isN=!isNaN(rn)&&/^-?[0-9.,]+$/.test(rhs.trim());
-  return v=>{ if(isN){ if(typeof v!=="number") return op==="<>"; return {"=":v===rn,"<>":v!==rn,"<":v<rn,">":v>rn,"<=":v<=rn,">=":v>=rn}[op]; } const s=String(v).toLowerCase(), r=rhs.toLowerCase(); return op==="<>"? s!==r : s===r; }; }
- function ev(n,E){ switch(n.t){
-  case "num": case "str": return n.v;
-  case "ref": return cellVal(E.data,n.v,E.formulaOf,E.stack);
-  case "rng": throw new Error("#ЗНАЧ! діапазон без функції");
-  case "neg": return -num(ev(n.a,E));
-  case "bin": { const a=ev(n.a,E), b=ev(n.b,E);
-    switch(n.o){ case "+": return num(a)+num(b); case "-": return num(a)-num(b); case "*": return num(a)*num(b);
-     case "/": if(num(b)===0) throw new Error("#ДІЛ/0!"); return num(a)/num(b); case "^": return Math.pow(num(a),num(b)); case "&": return String(a)+String(b);
-     default: { const A_=typeof a==="string"?a.toLowerCase():a, B_=typeof b==="string"?b.toLowerCase():b; return {"=":A_==B_,"<>":A_!=B_,"<":A_<B_,">":A_>B_,"<=":A_<=B_,">=":A_>=B_}[n.o]; } } }
-  case "fn": { const a=n.args;
-   switch(n.f){
-    case "SUM": return nums(a,E).reduce((s,x)=>s+x,0);
-    case "AVERAGE": { const v=nums(a,E); if(!v.length) throw new Error("#ДІЛ/0!"); return v.reduce((s,x)=>s+x,0)/v.length; }
-    case "MAX": return Math.max(...nums(a,E)); case "MIN": return Math.min(...nums(a,E));
-    case "COUNT": return flat(a,E).filter(v=>typeof v==="number").length;
-    case "COUNTA": return flat(a,E).filter(v=>v!==""&&v!=null).length;
-    case "COUNTIF": { if(a[0].t!=="rng") throw new Error("#ЗНАЧ! перший аргумент — діапазон"); const f=crit(ev(a[1],E)); return range(a[0].v,E).filter(f).length; }
-    case "SUMIF": { const f=crit(ev(a[1],E)); const r=range(a[0].v,E), s=a[2]?range(a[2].v,E):r; return r.reduce((t,v,k)=>t+(f(v)?num(s[k]):0),0); }
-    case "IF": { const c=ev(a[0],E); const tr=(typeof c==="boolean")?c:num(c)!==0; return tr? (a[1]?ev(a[1],E):true) : (a[2]?ev(a[2],E):false); }
-    case "AND": return flat(a,E).every(v=>v===true||(typeof v==="number"&&v!==0));
-    case "OR": return flat(a,E).some(v=>v===true||(typeof v==="number"&&v!==0));
-    case "ROUND": { const k=Math.pow(10,num(ev(a[1]||{t:"num",v:0},E))); return Math.round(num(ev(a[0],E))*k)/k; }
-    case "POWER": return Math.pow(num(ev(a[0],E)),num(ev(a[1],E)));
-    case "ABS": return Math.abs(num(ev(a[0],E)));
-    case "LEN": return String(ev(a[0],E)).length;
-    case "LEFT": return String(ev(a[0],E)).slice(0,a[1]?num(ev(a[1],E)):1);
-    case "RIGHT": { const s=String(ev(a[0],E)), k=a[1]?num(ev(a[1],E)):1; return s.slice(s.length-k); }
-    case "MID": return String(ev(a[0],E)).substr(num(ev(a[1],E))-1,num(ev(a[2],E)));
-    case "CONCATENATE": return flat(a,E).join("");
-   } } }
-  throw new Error("#ПОМИЛКА"); }
- function shift(f,from,to){ const [r0,c0]=addrRC(from),[r1,c1]=addrRC(to); const dr=r1-r0, dc=c1-c0;
-  return f.replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)(?![A-ZА-ЯІЇЄҐ(])/gi,(m,d1,col,d2,row)=>{ col=col.toUpperCase(); const nc=d1?col:colL(colN(col)+dc), nr=d2?row:String(parseInt(row)+dr); return d1+nc+d2+nr; }); }
- function usesFn(f,fn){ const up=f.toUpperCase(); return Object.keys(FN).some(k=>FN[k]===fn && new RegExp("(^|[^A-ZА-ЯІЇЄҐЁ])"+k+"\\s*\\(").test(up)); }
- function same(v,exp){ if(typeof exp==="number") return typeof v==="number"&&Math.abs(v-exp)<0.011; if(typeof exp==="boolean") return v===exp; return String(v).trim().toLowerCase()===String(exp).trim().toLowerCase(); }
- function show(v){ if(typeof v==="number") return String(Math.round(v*100)/100).replace(".",","); if(v===true) return "ІСТИНА"; if(v===false) return "ХИБНІСТЬ"; return String(v); }
- return {cellVal,evalStr,shift,usesFn,same,show,tok};
-})();
-
-</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
-window.MISSION = (function(){
-let A, C, items=[], errors=0, scores=[], cards=[];
-function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0)/n;
-  A.report({score:s, errors, items, label:"етапів: "+items.filter(i=>i.done).length+" з "+n}); }
-function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done"); const SR=C.stages[i]; if(SR&&SR.reward) cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));
-  A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
-  if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
-function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
-function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
-
-const T={
- sort(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b:r[1],w:r[2]||"",k}))); let sel=null, first=0, placed=0;
-  const bank=A.el("div",{class:"chips"}), bins=A.el("div",{class:"bins"});
-  const boxes=S.bins.map((name,b)=>{ const list=A.el("div",{class:"bin-list"}); const btn=A.el("button",{class:"bin",type:"button"},A.el("b",{},name),list);
-    btn.addEventListener("click",()=>{ if(sel==null||A.frozen()||items[i].done) return; A.start(); const it=P[sel];
-      if(it.b===b){ if(!it.tried) first++; placed++; list.append(A.el("span",{class:"chip ok"},it.t)); it.node.remove(); sel=null; fb.className="fb ok"; fb.textContent="✓ "+(it.w||"Правильно!"); A.floatAt(btn,"✓");
-        if(placed===P.length) finish(i,first/P.length); }
-      else { it.tried=true; miss(i,btn,"Не сюди. "+(S.hintWrong||"Подумай ще раз, що робить цей об'єкт."),fb); } });
-    bins.append(btn); return btn; });
-  P.forEach((it,k)=>{ it.node=A.el("button",{class:"chip",type:"button","aria-pressed":"false"},it.t); it.node.addEventListener("click",()=>{ sel=k; bank.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===it.node?"true":"false")); }); bank.append(it.node); });
-  body.append(A.el("p",{class:"how"},"Обери картку, потім — потрібну групу."),bank,bins); },
-
- choose(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(box);
-  const prog=A.el("div",{class:"muted"});
-  function show(){ box.innerHTML=""; if(k>=S.cases.length){ finish(i,first/S.cases.length); return; }
-    const c=S.cases[k]; let tried=false; prog.textContent=(S.caseLabel||"Ситуація")+" "+(k+1)+" з "+S.cases.length;
-    const q=A.el("div",{class:"ticket"},c.from?A.el("div",{class:"muted"},c.from):"",A.el("p",{class:"q"},c.q));
-    const opts=A.el("div",{class:"opts"}); A.shuffle(c.o.map((t,j)=>({t,j}))).forEach(o=>{ const b=A.el("button",{class:"opt",type:"button"},o.t);
-      b.addEventListener("click",()=>{ if(A.frozen()) return; A.start(); if(o.j===c.a){ if(!tried) first++; b.classList.add("ok"); fb.className="fb ok"; fb.textContent="✓ "+(c.e||"Правильно!"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); A.floatAt(b,"✓"); k++; setTimeout(show,A.reduced?200:900); }
-        else { tried=true; b.classList.add("bad"); b.disabled=true; miss(i,b,"Не найкращий варіант. "+(c.hint||""),fb); } }); opts.append(b); });
-    box.append(prog,q,opts); }
-  show(); },
-
- config(S,i,body,fb){ let checks=0; const rows=S.fields.map(f=>{ let ctl;
-    if(f.opts){ ctl=A.el("select",{"aria-label":f.label},A.el("option",{value:""},"— обери —"),...A.shuffle(f.opts.map((o,j)=>({o,j}))).map(x=>A.el("option",{value:String(x.j)},x.o))); }
-    else { ctl=A.el("input",{type:"text",autocomplete:"off",placeholder:f.ph||"","aria-label":f.label}); }
-    const row=A.el("label",{class:"cfg-row"},A.el("span",{},f.label),ctl); return {f,ctl,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Зберегти налаштування");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; let bad=[];
-    rows.forEach(r=>{ const v=r.ctl.value; const ok=r.f.opts? v!==""&&+v===r.f.a : new RegExp(r.f.re,r.f.flags??"i").test(v.trim()); r.row.classList.toggle("bad",!ok); r.row.classList.toggle("ok",ok); if(!ok) bad.push(r.f); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Усе налаштовано правильно!"); rows.forEach(r=>r.ctl.disabled=true); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Перевір: "+bad.map(b=>b.label+(b.why?" — "+b.why:"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(r=>r.row),btn))); },
-
- order(S,i,body,fb){ let built=[], tries=0; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"}), btn=A.el("button",{class:"btn",type:"button"},"Перевірити порядок");
-  const mix=A.shuffle(S.items.map((t,k)=>k));
-  const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((k,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},S.items[k]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-    mix.filter(k=>!built.includes(k)).forEach(k=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(k);draw();}},S.items[k]))); };
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); if(built.length===S.items.length&&built.every((v,p)=>v===p)){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Правильний порядок!"); btn.disabled=true; finish(i,tries===0?1:tries===1?0.6:0.3); }
-    else { tries++; miss(i,btn,built.length<S.items.length?"Розстав усі кроки.":"Порядок не той. "+(S.hint||""),fb); } });
-  draw(); body.append(frame(S,A.el("div",{style:"display:grid;gap:8px"},seq,bank,btn))); },
-
- toggle(S,i,body,fb){ let checks=0; const rows=S.rows.map(r=>{ const sw=A.el("button",{class:"sw",type:"button",role:"switch","aria-checked":"false","aria-label":r.label}); sw.addEventListener("click",()=>{ if(items[i].done) return; sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")==="true"?"false":"true"); });
-    const row=A.el("div",{class:"cfg-row"},A.el("span",{},r.label),sw); return {r,sw,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Застосувати");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; const bad=rows.filter(x=>(x.sw.getAttribute("aria-checked")==="true")!==x.r.need);
-    rows.forEach(x=>{ const ok=!bad.includes(x); x.row.classList.toggle("bad",!ok); x.row.classList.toggle("ok",ok); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Налаштовано безпечно!"); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Неправильно: "+bad.map(x=>x.r.label+(x.r.why?" ("+x.r.why+")":"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(x=>x.row),btn))); },
-
- meet(S,i,body,fb){ let k=0, first=0, tried=false; const st={mic:true,cam:true};
-  const tiles=A.el("div",{class:"tiles"},...S.people.map(p=>A.el("div",{class:"tile"},A.el("span",{class:"ava"},p[0]),A.el("small",{},p))));
-  const task=A.el("div",{class:"ticket"}), sub=A.el("div",{class:"opts"}), bar=A.el("div",{class:"mbar"});
-  const say=()=>{ if(k>=S.tasks.length){ task.innerHTML=""; task.append(A.el("b",{},"✅ Зустріч проведено!")); bar.querySelectorAll("button").forEach(b=>b.disabled=true); finish(i,first/S.tasks.length); return; }
-    task.innerHTML=""; task.append(A.el("div",{class:"muted"},"Завдання ведучого "+(k+1)+" з "+S.tasks.length),A.el("p",{class:"q"},S.tasks[k].q)); };
-  const next=()=>{ if(!tried) first++; tried=false; k++; sub.innerHTML=""; say(); };
-  S.controls.forEach(c=>{ const b=A.el("button",{class:"mbtn",type:"button","data-k":c.k},A.el("span",{},c.icon),A.el("small",{},c.label));
-    b.addEventListener("click",()=>{ if(A.frozen()||k>=S.tasks.length) return; A.start(); const t=S.tasks[k];
-      if(c.k!==t.k){ tried=true; miss(i,b,"Не та кнопка. "+(t.hint||""),fb); return; }
-      if(c.k==="mic"){ st.mic=!st.mic; b.classList.toggle("off",!st.mic); } if(c.k==="cam"){ st.cam=!st.cam; b.classList.toggle("off",!st.cam); }
-      if(t.sub){ sub.innerHTML=""; sub.append(A.el("p",{class:"how"},t.sub.q)); A.shuffle(t.sub.o.map((o,j)=>({o,j}))).forEach(x=>{ const ob=A.el("button",{class:"opt",type:"button"},x.o);
-          ob.addEventListener("click",()=>{ if(x.j===t.sub.a){ fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(ob,"✓"); next(); } else { tried=true; ob.disabled=true; miss(i,ob,"Не той варіант. "+(t.sub.hint||""),fb); } }); sub.append(ob); }); }
-      else { fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(b,"✓"); next(); } }); bar.append(b); });
-  body.append(task,A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win||"🎥 Онлайн-зустріч"),A.el("div",{class:"win-body"},tiles,bar)),sub); say(); },
-
- sheet(S,i,body,fb){ const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(frame(S,box));
-  const ncol=Math.max(...S.data.map(r=>r.length)), L_=n=>String.fromCharCode(65+n);
-  const inputs={}; const tasks=S.tasks; let tried=false, done=false;
-  const tw=A.el("div",{class:"tblwrap"}), tb=A.el("table",{class:"xl"}); tw.append(tb);
-  const hr=A.el("tr",{},A.el("th",{class:"rn"},""),...Array.from({length:ncol},(_,c)=>A.el("th",{},L_(c)))); tb.append(hr);
-  const taskAt={}; tasks.forEach((t,k)=>taskAt[t.cell]=k); const fillOf={}; tasks.forEach(t=>(t.fill||[]).forEach(fl=>fillOf[fl.cell]=t.cell)); const fillTd={}; /* копіювання вниз на всі рядки колонки, як у справжній таблиці (перевіряються лише t.fill) */ const tRows=new Set(tasks.map(t=>+t.cell.slice(1))); tasks.forEach(t=>{ if(!t.fill||!t.fill.length) return; const col=t.cell.charCodeAt(0)-65, r0=+t.cell.slice(1); for(let r=r0+1;r<=S.data.length;r++){ if(tRows.has(r)) break; const v=(S.data[r-1]||[])[col]; if(v!==""&&!(L_(col)+r in fillOf)) break; if(!(L_(col)+r in fillOf)) fillOf[L_(col)+r]=t.cell; } });
-  S.data.forEach((row,r)=>{ const tr=A.el("tr",{},A.el("th",{class:"rn"},String(r+1)));
-    for(let c=0;c<ncol;c++){ const addr=L_(c)+(r+1); const v=row[c];
-      if(addr in taskAt){ const inp=A.el("input",{type:"text",class:"xlin",autocomplete:"off",spellcheck:"false","aria-label":"Комірка "+addr,placeholder:"="}); inputs[addr]=inp; const res=A.el("div",{class:"xlres"},""); tr.append(A.el("td",{class:"xltask"},inp,res)); inp._res=res; }
-      else if(addr in fillOf){ const td=A.el("td",{class:"num xlfill",title:"Сюди скопіюється формула з "+fillOf[addr]},"↓"); fillTd[addr]=td; tr.append(td); }
-      else if(typeof v==="string"&&v.startsWith("=")){ let shown; try{ shown=XL.show(XL.cellVal(S.data,addr,()=>null,[])); }catch(e){ shown="#"; } tr.append(A.el("td",{class:"num xlf",title:v},shown)); }
-      else tr.append(A.el("td",{class:(r===0&&S.head!==false)?"xlh":(typeof v==="number"?"num":"")},v==null?"":String(v))); }
-    tb.append(tr); });
-  const list=A.el("ol",{class:"xltasks"},...tasks.map(t=>A.el("li",{},A.el("b",{style:"font-family:var(--f-mono)"},t.cell),": "+t.q)));
-  const hint=A.el("p",{class:"muted",style:"margin:0;font-size:14px"},"Формули можна писати англійською (SUM, AVERAGE, IF) або українською (СУМ, СРЗНАЧ, ЯКЩО); роздільник — «;» або «,».");
-  const go=A.el("button",{class:"btn",type:"button"},S.button||"Перевірити таблицю");
-  box.append(tw,list,hint,go); /* живий перерахунок: результат видно одразу, без «Перевірити» */ const liveCalc=()=>{ Object.keys(inputs).forEach(a=>{ const inp=inputs[a], f=inp.value.trim(); inp.closest("td").className="xltask"; if(!f.startsWith("=")){ inp._res.textContent=f?"✗ починай з «=»":""; return; } let v; try{ v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#ПОМИЛКА"; } inp._res.textContent="= "+v; }); Object.keys(fillTd).forEach(a=>{ let v="↓"; try{ if(inputs[fillOf[a]].value.trim().startsWith("=")) v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#"; } fillTd[a].textContent=v; }); }; let liveT=null; Object.values(inputs).forEach(inp=>inp.addEventListener("input",()=>{ if(done) return; clearTimeout(liveT); liveT=setTimeout(liveCalc,300); }));
-  const formulaOf=a=> inputs[a]?inputs[a].value.trim(): (fillOf[a]&&inputs[fillOf[a]].value.trim().startsWith("=")? XL.shift(inputs[fillOf[a]].value.trim(),fillOf[a],a) : null);
-  go.addEventListener("click",()=>{ if(A.frozen()||done) return; A.start();
-    const env={get:(a,stack)=>XL.cellVal(S.data,a,formulaOf,stack)};
-    let bad=[];
-    tasks.forEach(t=>{ const inp=inputs[t.cell]; const f=inp.value.trim(); let ok=true, msg="", val;
-      if(!f.startsWith("=")){ ok=false; msg="починай з «=»"; }
-      else { try{ val=XL.cellVal(S.data,t.cell,formulaOf,[]); }catch(e){ ok=false; msg=e.message||"#ПОМИЛКА"; }
-        if(ok && t.fn){ const need=[].concat(t.fn); if(!need.every(fn=>XL.usesFn(f,fn))){ ok=false; msg="потрібна функція "+need.join(", "); } }
-        if(ok && t.abs && !/\$/.test(f)){ ok=false; msg="потрібне абсолютне посилання ($)"; }
-        if(ok && !XL.same(val,t.val)){ ok=false; msg="результат "+XL.show(val)+" — не те"; }
-        if(ok && t.fill){ for(const fl of t.fill){ let v2; try{ v2=XL.evalStr(XL.shift(f,t.cell,fl.cell),S.data,formulaOf,[fl.cell]); }catch(e){ v2="#ПОМИЛКА"; } if(!XL.same(v2,fl.val)){ ok=false; msg="після копіювання в "+fl.cell+" вийде "+XL.show(v2)+" — перевір посилання"; break; } } } }
-      inp._res.textContent= ok? "✓ "+XL.show(val) : (val!==undefined&&msg.indexOf("результат")<0? XL.show(val)+" · ":"")+"✗ "+msg;
-      inp.closest("td").className="xltask "+(ok?"ok":"bad"); if(!ok) bad.push(t.cell); });
-    Object.keys(fillTd).forEach(a=>{ let v; try{ v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#"; } fillTd[a].textContent=v; });
-    if(!bad.length){ done=true; fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Усі формули працюють!"); finish(i,tried?0.6:1); }
-    else { tried=true; miss(i,go,"Перевір комірки: "+bad.join(", ")+". Підказка: "+(S.hint||"подивись на завдання ще раз."),fb); } }); },
- input(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:8px"}); body.append(frame(S,box));
-  function show(){ box.innerHTML=""; if(k>=S.qs.length){ finish(i,first/S.qs.length); return; } const q=S.qs[k]; let tried=false;
-    const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь",placeholder:q.ph||""}), go=A.el("button",{class:"btn small",type:"button"},"Перевірити");
-    const chk=()=>{ if(A.frozen()) return; A.start(); const v=inp.value.trim(); const ok=q.re? new RegExp(q.re,q.flags??"i").test(v) : q.a.map(A.norm).includes(A.norm(v));
-      if(ok){ if(!tried) first++; fb.className="fb ok"; fb.textContent="✓ "+(q.e||"Правильно!"); A.floatAt(go,"✓"); k++; setTimeout(show,A.reduced?200:800); }
-      else { tried=true; miss(i,inp,"Ще не так. "+(q.hint||""),fb); } };
-    go.addEventListener("click",chk); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk(); });
-    box.append(A.el("div",{class:"muted"},(k+1)+" з "+S.qs.length),A.el("p",{class:"q"},q.q),A.el("div",{class:"row"},inp,go)); setTimeout(()=>{},0); }
-  show(); }
-};
-
-function addSkip(i){ if(items[i].done||!cards[i]||cards[i].querySelector(".skipb")) return; const sb=A.el("button",{class:"btn ghost small skipb",type:"button",style:"margin-top:8px"},"⏭ Пропустити етап (0 балів)"); sb.addEventListener("click",()=>{ if(items[i].done) return; items[i].skip=true; sb.remove(); finish(i,0); const n=A.el("div",{class:"fb info"},"⏭ Етап пропущено. Розбери його з учителем — далі можна продовжувати."); cards[i].append(n); }); cards[i].append(sb); }
-function stageCard(S,i){ items.push({code:"Л"+(i+1),done:false,err:0}); scores.push(0);
-  const card=A.el("div",{class:"card"}), body=A.el("div",{style:"display:grid;gap:10px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},(S.icon||"⭐")+" Етап "+(i+1)+". "+S.title),A.el("span",{class:"pill"},S.tag||"")),S.how?A.el("p",{class:"how"},S.how):"",body,fb);
-  if(i>0) card.hidden=true; cards.push(card); A.root.append(card); T[S.type](S,i,body,fb); addSkip(i); }
-
-return { init(api,cfg){ A=api; C=cfg; A.reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const st=document.createElement("style"); st.textContent=`.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.bin{display:grid;gap:6px;align-content:start;text-align:left;min-height:84px;padding:10px;border-radius:12px;border:2px dashed var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.bin:hover{border-color:var(--class)}.bin-list{display:flex;flex-wrap:wrap;gap:4px}.bin-list .chip{font-size:13px;padding:3px 8px;cursor:default}.chip.ok{border-color:var(--ok);background:var(--ok-bg)}.ticket{border-left:4px solid var(--class);background:color-mix(in srgb,var(--class) 6%,var(--surface));border-radius:10px;padding:10px 12px}.cfg{display:grid;gap:8px}.cfg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.cfg-row.ok{border-color:var(--ok);background:var(--ok-bg)}.cfg-row.bad{border-color:var(--bad);background:var(--bad-bg)}.cfg-row select,.cfg-row input{width:100%;min-width:0;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.sw{justify-self:end;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked="true"]{background:var(--class)}.sw[aria-checked="true"]::after{left:25px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.tile{display:grid;place-items:center;gap:4px;padding:12px 4px;border-radius:10px;background:#1f2533;color:#e8ecf4}.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--class);color:#fff;font-weight:800}.mbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.mbtn{display:grid;justify-items:center;gap:2px;min-width:64px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.mbtn small{font-size:11px;line-height:1.1}.mbtn.off{background:var(--bad-bg);border-color:var(--bad)}@media (max-width:480px){.cfg-row{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}`;
-  document.head.append(st);
-  if(C.intro2) A.root.append(A.el("p",{class:"how"},C.intro2));
-  C.stages.forEach(stageCard); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-eko8.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)
@@ -681,4 +514,4 @@ renderWarm(); renderEx(); renderCards(); showTab("warm"); hud();
 window.__LS={api:api,S:S,L:L,start:start,showTab:showTab}; if(window.MISSION) MISSION.init(api, L.mission);
 })();
 </script></body></html>
-<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k8" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/8-klas/">8 клас</a> › <a href="/8-klas/rozdil-1/">Розділ 1. Основи інформатики</a></nav><h1>Технології та навколишнє середовище</h1><div class="nx"><a class="lp" href="/8-klas/rozdil-1/tema-7/">📋 План уроку для вчителя</a><a href="/a/12KHdEtH8MmaYzqGG2QhgG/" rel="prev">← Сучасні технології</a><a href="/a/BrDBvPuVhVUPUd6RmXFzxx/" rel="next">Технічний паспорт комп&#x27;ютера класу →</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FUYwCxdfKGCMiz39XgDguku%2F&amp;title=%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D1%96%D1%97%20%D1%82%D0%B0%20%D0%BD%D0%B0%D0%B2%D0%BA%D0%BE%D0%BB%D0%B8%D1%88%D0%BD%D1%94%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D0%B5&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 8 клас, розділ «Основи інформатики». Ліга класу, епізод 7: Еколіга. Безкоштовно, без реєстрації.</p><p>Епізод 7. Еколіга. Після сезону в штабі зібралася гора старої техніки: розбиті смартфони, старий монітор, батарейки з пультів табло. Ліга хоче стати «зеленою». Пройди спідран: реши, що робити з технікою, і повтори весь розділ «Основи інформатики».</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (12)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «Спідран: еколіга і весь розділ 1» — спідран на час + перемішане повторення розділу 1</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>E-waste</b> — Електронні відходи: викинуті телефони, ПК, телевізори.</li><li><b>Токсичні речовини</b> — Свинець, ртуть, кадмій, миш&#x27;як забруднюють ґрунт, воду, повітря.</li><li><b>Батарейки</b> — Одна Li-ion батарея може забруднити до 60 000 л води.</li><li><b>Правило трьох R</b> — Зменшуй, використовуй повторно, переробляй.</li><li><b>Trade-in</b> — Обмін старого пристрою на новий зі знижкою.</li><li><b>Переробка</b> — Відновлення компонентів для нових продуктів.</li><li><b>3D-друк на замовлення</b> — Точна кількість матеріалу, менше відходів.</li><li><b>3D-будівельний друк</b> — Будинки з бетону; у Львові так звели школу.</li><li><b>Блейд-сервер</b> — Модульний енергоефективний сервер у стійці.</li><li><b>Охолодження дата-центрів</b> — Біля річок або в холодних країнах — менше енергії.</li><li><b>Кодування й архітектура</b> — Біти, розряди, ЦП, RAM, ROM — основа розділу.</li><li><b>ОС і захист</b> — Процеси, облікові записи, брандмауер, антивірус.</li></ul><p>За підручником «Інформатика» (Біос), 8 клас, с. 42–45. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>Інші теми розділу</h3><ul><li><a href="/a/AYg2d8XrhgQtK36pNUNE4q/">Кодування даних</a></li><li><a href="/a/QMiu51Zf6TzckaCZQaUPp4/">Архітектура комп&#x27;ютера</a></li><li><a href="/a/K8MkKZpC69zWZXeJFxJm8C/">Операційні системи</a></li><li><a href="/a/5JDvyNwoqUUK5aH2h49V9F/">Збереження даних</a></li><li><a href="/a/VH8MnvDeVEXYMdkwg2GWU1/">Захист цифрових пристроїв та інформації</a></li><li><a href="/a/12KHdEtH8MmaYzqGG2QhgG/">Сучасні технології</a></li><li aria-current="page">Технології та навколишнє середовище</li><li><a href="/a/BrDBvPuVhVUPUd6RmXFzxx/">Технічний паспорт комп&#x27;ютера класу</a></li><li><a href="/a/QYjj812CR6dnXKACHsWgMM/">Логічна майстерня</a></li><li><a href="/a/FG1PUVAtWpCQycVoZhEue6/">Маленький комп&#x27;ютер</a></li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>
+<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k8" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/8-klas/">8 клас</a> › <a href="/8-klas/rozdil-1/">Розділ 1. Основи інформатики</a></nav><h1>Технології та навколишнє середовище</h1><div class="nx"><a class="lp" href="/8-klas/rozdil-1/tema-7/">📋 План уроку для вчителя</a><a href="/a/12KHdEtH8MmaYzqGG2QhgG/" rel="prev">← Сучасні технології</a><a href="/a/BrDBvPuVhVUPUd6RmXFzxx/" rel="next">Технічний паспорт комп&#x27;ютера класу →</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FUYwCxdfKGCMiz39XgDguku%2F&amp;title=%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D1%96%D1%97%20%D1%82%D0%B0%20%D0%BD%D0%B0%D0%B2%D0%BA%D0%BE%D0%BB%D0%B8%D1%88%D0%BD%D1%94%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D0%B5&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 8 клас, розділ «Основи інформатики». Ліга класу, епізод 7: Еколіга. Безкоштовно, без реєстрації.</p><p>Епізод 7. Еколіга. Після сезону в штабі зібралася гора старої техніки: розбиті смартфони, старий монітор, батарейки з пультів табло. Ліга хоче стати «зеленою». Пройди спідран: реши, що робити з технікою, і повтори весь розділ «Основи інформатики».</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (12)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «Спідран: еколіга» — жива майстерня: техніка, струм і весь розділ</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>E-waste</b> — Електронні відходи: викинуті телефони, ПК, телевізори.</li><li><b>Токсичні речовини</b> — Свинець, ртуть, кадмій, миш&#x27;як забруднюють ґрунт, воду, повітря.</li><li><b>Батарейки</b> — Одна Li-ion батарея може забруднити до 60 000 л води.</li><li><b>Правило трьох R</b> — Зменшуй, використовуй повторно, переробляй.</li><li><b>Trade-in</b> — Обмін старого пристрою на новий зі знижкою.</li><li><b>Переробка</b> — Відновлення компонентів для нових продуктів.</li><li><b>3D-друк на замовлення</b> — Точна кількість матеріалу, менше відходів.</li><li><b>3D-будівельний друк</b> — Будинки з бетону; у Львові так звели школу.</li><li><b>Блейд-сервер</b> — Модульний енергоефективний сервер у стійці.</li><li><b>Охолодження дата-центрів</b> — Біля річок або в холодних країнах — менше енергії.</li><li><b>Кодування й архітектура</b> — Біти, розряди, ЦП, RAM, ROM — основа розділу.</li><li><b>ОС і захист</b> — Процеси, облікові записи, брандмауер, антивірус.</li></ul><p>За підручником «Інформатика» (Біос), 8 клас, с. 42–45. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>Інші теми розділу</h3><ul><li><a href="/a/AYg2d8XrhgQtK36pNUNE4q/">Кодування даних</a></li><li><a href="/a/QMiu51Zf6TzckaCZQaUPp4/">Архітектура комп&#x27;ютера</a></li><li><a href="/a/K8MkKZpC69zWZXeJFxJm8C/">Операційні системи</a></li><li><a href="/a/5JDvyNwoqUUK5aH2h49V9F/">Збереження даних</a></li><li><a href="/a/VH8MnvDeVEXYMdkwg2GWU1/">Захист цифрових пристроїв та інформації</a></li><li><a href="/a/12KHdEtH8MmaYzqGG2QhgG/">Сучасні технології</a></li><li aria-current="page">Технології та навколишнє середовище</li><li><a href="/a/BrDBvPuVhVUPUd6RmXFzxx/">Технічний паспорт комп&#x27;ютера класу</a></li><li><a href="/a/QYjj812CR6dnXKACHsWgMM/">Логічна майстерня</a></li><li><a href="/a/FG1PUVAtWpCQycVoZhEue6/">Маленький комп&#x27;ютер</a></li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>

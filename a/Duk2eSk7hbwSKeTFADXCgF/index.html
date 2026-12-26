@@ -180,257 +180,87 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Як у 2025 році ШІ допомагає тестувальникам?",o:["Генерує чернетки тест-кейсів","Скасовує всі тести назавжди","Сам вирішує, коли реліз","Видаляє знайдені баги з журналу"],a:0}
 ],
 cards:[["Тестування","Систематичний пошук помилок і перевірка вимог."],["Налагодження","Знаходження причини бага та його виправлення."],["Баг","Помилка: програма поводиться не так, як задумано."],["Тест-кейс","Вхідні дані + очікуваний результат."],["Чекліст","Перелік кроків, які треба перевірити."],["Нормальні дані","Типові значення, з якими програма працює щодня."],["Граничні дані","Значення на межі: 1 і 10 для діапазону 1–10."],["Недійсні дані","Неправильні: 0, −5, текст замість числа."],["assert","Перевірка в коді: assert total([1]) == 1."],["Регресія","Повторні тести після виправлення: чи не зламалося інше."],["Види помилок","Синтаксичні, виконання, логічні, інтерфейсні."],["Відгуки","Продовження тестування в реальних умовах."],["Відлагоджувач","Інструмент IDE: точки зупинки, крок за кроком."]],
-mission:{tab:"Спідран розділу",icon:"⏱️",format:"спідран на час + перемішане повторення розділу 4",title:"QA-лабораторія",
- intro:"П'ять етапів — увесь розділ «Програмні проєкти». Помилки знижують бал, а час іде!",
- stages:[
-  {type:"sort",icon:"🧪",title:"Тест-кейси для «кількість чашок 1–10»",tag:"Т7",bins:["Нормальні","Граничні","Недійсні"],hintWrong:"Межі — 1 і 10.",
-   items:[["5",0,"Типове."],["1",1,"Нижня межа."],["10",1,"Верхня межа."],["11",2,"За межею."],["-2",2,"Від'ємне."],["\"дві\"",2,"Текст."]]},
-  {type:"code",icon:"🐞",title:"Налагодь функцію кошика",tag:"Т7",task:"Функція має рахувати суму замовлення й повертати 0 для порожнього кошика. Виправ код і допиши тест.",
-   lines:["def total(prices):","    s = {0}","    for p in prices:","        s {1} p","    return s","{2} total([20, 30]) == 50","assert total([]) == 0"],
-   blanks:[{a:["0"],hint:"Початкова сума."},{a:["+="],hint:"Додати до суми."},{a:["assert"],hint:"Перевірка в коді."}],
-   out:">>> (усі тести пройдено)",okText:"Баг виправлено, тести зелені!"},
-  {type:"choose",icon:"⚡",title:"Бліц по розділу",tag:"Т1–Т6",caseLabel:"Питання",
-   cases:[{q:"menu = (\"лате\", \"чай\") — це…",o:["Кортеж","Список","Словник","Множина"],a:0},
-          {q:"sorted([3, 1, 2], reverse=True)",o:["[3, 2, 1]","[1, 2, 3]","None","[3, 1, 2]"],a:0},
-          {q:"\"ба-на-на\".count(\"на\")",o:["2","3","1","0"],a:0},
-          {q:"Установити всі залежності проєкту:",o:["pip install -r requirements.txt","pip list --all-installed-packages","import requirements as req","python requirements.txt"],a:0},
-          {q:"Де в проєкті лежить опис для новачка?",o:["README.md","main.py","tests/","setup.exe"],a:0}]},
-  {type:"input",icon:"🔮",title:"Передбач результат",tag:"Т1–Т4",take:3,
-   qs:[{q:"d = {\"лате\": 45}\nd[\"чай\"] = 20\nprint(len(d))",a:["2"],hint:"Два ключі."},
-       {q:"s = \"Байт\"\nprint(s[::-1])",a:["тйаб"],hint:"Задом наперед."},
-       {q:"import math\nprint(math.ceil(7.2))",a:["8"],hint:"Вгору."},
-       {q:"p = [5, 2, 8]\np.sort()\nprint(p[-1])",a:["8"],hint:"Найбільший в кінці."}]},
-  {type:"order",icon:"🚀",title:"Реліз: фінальний чекліст",tag:"Т5–Т7",hint:"Від тестів до релізу й збору відгуків.",
-   items:["Запустити всі автотести","Пройти ручний чекліст інтерфейсу","Виправити знайдені баги","Повторно запустити тести (регресія)","Оновити README і CHANGELOG","Випустити версію й збирати відгуки"]}],
- finale:{title:"🏆 Розділ 4 пройдено!",text:"Ти пройшов увесь шлях програмного проєкту: дані, алгоритми, текст, бібліотеки, продукт, документація й тестування. Попереду розділ 5 — 3D-моделювання у Blender!"}}
+mission:{
+ "tab": "QA",
+ "icon": "🧪",
+ "format": "жива майстерня: лови вади, перш ніж їх знайдуть гості",
+ "title": "QA-лабораторія",
+ "scene": "qa9",
+ "project": "QA-лабораторія",
+ "blocks": {},
+ "intro": "Завтра реліз. П'ять випробувань покажуть, чи готовий «Байт» до справжніх гостей.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "mezhi",
+   "icon": "🎯",
+   "title": "Шість спроб, три вади",
+   "short": "Межі",
+   "how": "Вводь значення й лови вади.",
+   "btn": "▶ Ввести",
+   "first": "Вади люблять ховатися на межі.",
+   "hint": "10, 0 і слово «дві»."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "lovets",
+   "icon": "🪤",
+   "title": "Пастки з assert",
+   "short": "Assert",
+   "how": "Допиши тести під функцією.",
+   "btn": "▶ Запустити тести",
+   "first": "Які кошики бувають незвичайні?",
+   "hint": "assert total([20, 20]) == 40 і assert total([]) == 0"
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "nalah",
+   "icon": "🐞",
+   "title": "Чому каса бреше?",
+   "short": "Налагодження",
+   "how": "Дивись на змінні й виправляй.",
+   "btn": "▶ Запустити",
+   "first": "Порівняй s і n з тим, що мало бути.",
+   "hint": "n = 0, s = s + c. Потім if len(checks) == 0: return 0."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "blits",
+   "icon": "⚡",
+   "title": "Бліц по розділу",
+   "short": "Бліц",
+   "how": "Обчисли без запуску.",
+   "btn": "▶ Відповісти",
+   "first": "Рахуй у голові, як Python.",
+   "hint": "2, тйаБ, 8, 8, 2."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "regres",
+   "icon": "🚦",
+   "title": "Три зелені лампи",
+   "short": "Реліз",
+   "how": "Зроби всі тести зеленими.",
+   "btn": "▶ Запустити всі тести",
+   "first": "Знижка лише для тих, у кого school.",
+   "hint": "s = sum(prices), потім if school: s = s * 0.9"
+  }
+ ],
+ "finale": {
+  "title": "🚀 Байт 2.0 випущено!",
+  "text": "Межі, тести, налагодження і регресія.",
+  "said": "Мокко: «Жодної скарги за годину. Це рекорд»."
+ }
+}
 };
-</script><script id="ihZm">(function(z){var L=window.L;(L.ex||[]).forEach(function(x,i){var P=function(y,p){if(p){if(!y.e)y.e=p[0];if(!y.hint)y.hint=p[1]}},b=[z.e[i],z.h[i]];if(x.v&&x.v.length)x.v.forEach(function(y,j){P(y,j?(z.v[i]||{})[j]:b)});else P(x,b)});var f=(L.mission||{}).finale;if(f){if(!f.learned)f.learned=z.learned;if(!f.reflect)f.reflect=z.reflect}})({"e":["Тест показує, що помилка є, а налагодження знаходить причину й прибирає її.","Після виправлення перевіряють усе знову: могло зламатися інше.","На межі — граничні, поза нею чи не число — недійсні.","Мова, збій, логіка чи зручність — чотири різні місця для помилки.","assert мовчить, коли умова істинна, і спиняє програму, коли хибна.","Список кроків не дає пропустити перевірку, його використовують і пілоти.","Пройдені ділимо на всі й множимо на 100.","Порівнюють через ==, знижка 10 % лишає 90 % ціни, а ціна — число без лапок.","Програма працює, але незручна — це теж привід її покращити.","ШІ швидко пропонує варіанти перевірок, а обирає людина."],"h":["Шукати й виправляти — одне й те саме?","З чого починають, поки код ще не запускали?","Порівняй з 1 і 10.","Чи працює програма? Чи правильно? Чи зручно?","Чи дорівнює результат очікуваному?","Перевірка + список англійською.","34 ÷ 40 × 100.","Порахуй вручну ціну зі знижкою для 50.","Чи зламана програма?","Що нудно писати вручну?"],"v":{"0":{"1":["«Жучком» називають будь-яку помилку в роботі програми.","Перекладай bug — «жучок»."]},"4":{"1":["Виправлення одного місця може зламати інше, що вже працювало.","Чи могло зламатися щось поруч?"]}},"learned":["Тест знаходить, налагодження виправляє","Після виправлення тестуємо все знову","Перевіряй межі"],"reflect":"Що ти протестував би у своєму проєкті?"})</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
-window.MISSION = (function(){
-let A, C, items=[], errors=0, scores=[], cards=[];
-function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0)/n;
-  A.report({score:s, errors, items, label:"етапів: "+items.filter(i=>i.done).length+" з "+n}); }
-function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done"); const SR=C.stages[i]; if(SR&&SR.reward) cards[i].append(A.el("div",{class:"fb ok",style:"font-size:18px"},"🔑 "+SR.reward));
-  A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
-  if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
-function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
-function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
-
-const T={
- sort(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b:r[1],w:r[2]||"",k}))); let sel=null, first=0, placed=0;
-  const bank=A.el("div",{class:"chips"}), bins=A.el("div",{class:"bins"});
-  const boxes=S.bins.map((name,b)=>{ const list=A.el("div",{class:"bin-list"}); const btn=A.el("button",{class:"bin",type:"button"},A.el("b",{},name),list);
-    btn.addEventListener("click",()=>{ if(sel==null||A.frozen()||items[i].done) return; A.start(); const it=P[sel];
-      if(it.b===b){ if(!it.tried) first++; placed++; list.append(A.el("span",{class:"chip ok"},it.t)); it.node.remove(); sel=null; fb.className="fb ok"; fb.textContent="✓ "+(it.w||"Правильно!"); A.floatAt(btn,"✓");
-        if(placed===P.length) finish(i,first/P.length); }
-      else { it.tried=true; miss(i,btn,"Не сюди. "+(S.hintWrong||"Подумай ще раз, що робить цей об'єкт."),fb); } });
-    bins.append(btn); return btn; });
-  P.forEach((it,k)=>{ it.node=A.el("button",{class:"chip",type:"button","aria-pressed":"false"},it.t); it.node.addEventListener("click",()=>{ sel=k; bank.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===it.node?"true":"false")); }); bank.append(it.node); });
-  body.append(A.el("p",{class:"how"},"Обери картку, потім — потрібну групу."),bank,bins); },
-
- choose(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(box);
-  const prog=A.el("div",{class:"muted"});
-  function show(){ box.innerHTML=""; if(k>=S.cases.length){ finish(i,first/S.cases.length); return; }
-    const c=S.cases[k]; let tried=false; prog.textContent=(S.caseLabel||"Ситуація")+" "+(k+1)+" з "+S.cases.length;
-    const q=A.el("div",{class:"ticket"},c.from?A.el("div",{class:"muted"},c.from):"",A.el("p",{class:"q",style:c.q.includes("\n")?"white-space:pre-wrap;font-family:var(--f-mono);font-size:15px":""},c.q));
-    const opts=A.el("div",{class:"opts"}); A.shuffle(c.o.map((t,j)=>({t,j}))).forEach(o=>{ const b=A.el("button",{class:"opt",type:"button"},o.t);
-      b.addEventListener("click",()=>{ if(A.frozen()) return; A.start(); if(o.j===c.a){ if(!tried) first++; b.classList.add("ok"); fb.className="fb ok"; fb.textContent="✓ "+(c.e||"Правильно!"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); A.floatAt(b,"✓"); k++; setTimeout(show,A.reduced?200:900); }
-        else { tried=true; b.classList.add("bad"); b.disabled=true; miss(i,b,"Не найкращий варіант. "+(c.hint||""),fb); } }); opts.append(b); });
-    box.append(prog,q,opts); }
-  show(); },
-
- config(S,i,body,fb){ let checks=0; const rows=S.fields.map(f=>{ let ctl;
-    if(f.opts){ ctl=A.el("select",{"aria-label":f.label},A.el("option",{value:""},"— обери —"),...A.shuffle(f.opts.map((o,j)=>({o,j}))).map(x=>A.el("option",{value:String(x.j)},x.o))); }
-    else { ctl=A.el("input",{type:"text",autocomplete:"off",placeholder:f.ph||"","aria-label":f.label}); }
-    const row=A.el("label",{class:"cfg-row"},A.el("span",{},f.label),ctl); return {f,ctl,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Зберегти налаштування");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; let bad=[];
-    rows.forEach(r=>{ const v=r.ctl.value; const ok=r.f.opts? v!==""&&+v===r.f.a : new RegExp(r.f.re,r.f.flags??"i").test(v.trim()); r.row.classList.toggle("bad",!ok); r.row.classList.toggle("ok",ok); if(!ok) bad.push(r.f); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Усе налаштовано правильно!"); rows.forEach(r=>r.ctl.disabled=true); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Перевір: "+bad.map(b=>b.label+(b.why?" — "+b.why:"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(r=>r.row),btn))); },
-
- order(S,i,body,fb){ let built=[], tries=0; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"}), btn=A.el("button",{class:"btn",type:"button"},"Перевірити порядок");
-  const mix=A.shuffle(S.items.map((t,k)=>k));
-  const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((k,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},S.items[k]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-    mix.filter(k=>!built.includes(k)).forEach(k=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(k);draw();}},S.items[k]))); };
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); if(built.length===S.items.length&&built.every((v,p)=>v===p)){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Правильний порядок!"); btn.disabled=true; finish(i,tries===0?1:tries===1?0.6:0.3); }
-    else { tries++; miss(i,btn,built.length<S.items.length?"Розстав усі кроки.":"Порядок не той. "+(S.hint||""),fb); } });
-  draw(); body.append(frame(S,A.el("div",{style:"display:grid;gap:8px"},seq,bank,btn))); },
-
- toggle(S,i,body,fb){ let checks=0; const rows=S.rows.map(r=>{ const sw=A.el("button",{class:"sw",type:"button",role:"switch","aria-checked":"false","aria-label":r.label}); sw.addEventListener("click",()=>{ if(items[i].done) return; sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")==="true"?"false":"true"); });
-    const row=A.el("div",{class:"cfg-row"},A.el("span",{},r.label),sw); return {r,sw,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Застосувати");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; const bad=rows.filter(x=>(x.sw.getAttribute("aria-checked")==="true")!==x.r.need);
-    rows.forEach(x=>{ const ok=!bad.includes(x); x.row.classList.toggle("bad",!ok); x.row.classList.toggle("ok",ok); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Налаштовано безпечно!"); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Неправильно: "+bad.map(x=>x.r.label+(x.r.why?" ("+x.r.why+")":"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(x=>x.row),btn))); },
-
- meet(S,i,body,fb){ let k=0, first=0, tried=false; const st={mic:true,cam:true};
-  const tiles=A.el("div",{class:"tiles"},...S.people.map(p=>A.el("div",{class:"tile"},A.el("span",{class:"ava"},p[0]),A.el("small",{},p))));
-  const task=A.el("div",{class:"ticket"}), sub=A.el("div",{class:"opts"}), bar=A.el("div",{class:"mbar"});
-  const say=()=>{ if(k>=S.tasks.length){ task.innerHTML=""; task.append(A.el("b",{},"✅ Зустріч проведено!")); bar.querySelectorAll("button").forEach(b=>b.disabled=true); finish(i,first/S.tasks.length); return; }
-    task.innerHTML=""; task.append(A.el("div",{class:"muted"},"Завдання ведучого "+(k+1)+" з "+S.tasks.length),A.el("p",{class:"q"},S.tasks[k].q)); };
-  const next=()=>{ if(!tried) first++; tried=false; k++; sub.innerHTML=""; say(); };
-  S.controls.forEach(c=>{ const b=A.el("button",{class:"mbtn",type:"button","data-k":c.k},A.el("span",{},c.icon),A.el("small",{},c.label));
-    b.addEventListener("click",()=>{ if(A.frozen()||k>=S.tasks.length) return; A.start(); const t=S.tasks[k];
-      if(c.k!==t.k){ tried=true; miss(i,b,"Не та кнопка. "+(t.hint||""),fb); return; }
-      if(c.k==="mic"){ st.mic=!st.mic; b.classList.toggle("off",!st.mic); } if(c.k==="cam"){ st.cam=!st.cam; b.classList.toggle("off",!st.cam); }
-      if(t.sub){ sub.innerHTML=""; sub.append(A.el("p",{class:"how"},t.sub.q)); A.shuffle(t.sub.o.map((o,j)=>({o,j}))).forEach(x=>{ const ob=A.el("button",{class:"opt",type:"button"},x.o);
-          ob.addEventListener("click",()=>{ if(x.j===t.sub.a){ fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(ob,"✓"); next(); } else { tried=true; ob.disabled=true; miss(i,ob,"Не той варіант. "+(t.sub.hint||""),fb); } }); sub.append(ob); }); }
-      else { fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(b,"✓"); next(); } }); bar.append(b); });
-  body.append(task,A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win||"🎥 Онлайн-зустріч"),A.el("div",{class:"win-body"},tiles,bar)),sub); say(); },
-
- blocks(S,i,body,fb){ let runs=0, act=null, solved=false, predicted=S.predict?false:true; const fill={};
-  const keys=Object.keys(S.need);
-  const KN={bool:"шестикутний блок-умову",stack:"блок-команду",rep:"овальний блок-значення"};
-  const scr=A.el("div",{class:"scr"}), pal=A.el("div",{class:"pal"}), stage=A.el("div",{class:"stg"}), ctl=A.el("div",{class:"row",style:"flex-wrap:wrap"});
-  const blk=(b,h)=>{ const n=A.el("span",{class:"blk "+b.k+" "+(b.c||"")}); const parts=b.t.split("{p}");
-    n.append(parts[0]); if(parts.length>1){ if(h){ const sel=A.el("select",{"aria-label":"Параметр"},...b.p.map((x,j)=>A.el("option",{value:String(j)},x))); sel.value=String(fill[h].p||0); sel.addEventListener("change",()=>{fill[h].p=+sel.value;}); sel.addEventListener("click",e=>e.stopPropagation()); n.append(sel); } else n.append(A.el("i",{class:"pp"},b.p[0])); n.append(parts[1]); }
-    return n; };
-  function drawScript(){ scr.innerHTML="";
-    S.script.forEach(L=>{ const line=A.el("div",{class:"ln "+(L.c||""),style:"margin-left:"+(18*(L.i||0))+"px"});
-      if(L.t) line.append(A.el("span",{class:"blk "+(L.c||"")},L.t));
-      else { const wrap=A.el("span",{class:"blk "+(L.c||"stack")}); L.parts.forEach(p=>{ if(typeof p==="string"){ wrap.append(p); return; }
-          const f=fill[p.h]; const hole=A.el("button",{class:"hole "+p.k+(act===p.h?" act":""),type:"button","aria-label":"Поле для блока: "+KN[p.k]});
-          if(f){ const b=S.palette.find(x=>x.id===f.id); hole.classList.add("full"); hole.append(blk(b,p.h),A.el("b",{class:"x","aria-label":"Прибрати"},"✕")); }
-          else hole.append(p.k==="bool"?"⬡ умова":p.k==="rep"?"◯ значення":"▭ команда");
-          hole.addEventListener("click",e=>{ if(solved) return; if(e.target.classList.contains("x")){ delete fill[p.h]; act=p.h; drawScript(); return; } act=p.h; drawScript(); fb.className="fb info"; fb.textContent="Тепер обери в палітрі "+KN[p.k]+"."; });
-          wrap.append(hole); });
-        if(L.parts.length===1&&typeof L.parts[0]!=="string") line.append(...wrap.childNodes); else line.append(wrap); }
-      scr.append(line); }); }
-  S.palette.forEach(b=>{ const btn=A.el("button",{class:"pb",type:"button"},blk(b)); btn.addEventListener("click",()=>{ if(solved||A.frozen()) return; A.start();
-      if(!act){ fb.className="fb info"; fb.textContent="Спершу клацни сіре поле в скрипті."; return; }
-      const kind=S.script.flatMap(L=>L.parts||[]).find(p=>p&&p.h===act).k;
-      if(kind!==b.k){ fb.className="fb info"; fb.textContent="Сюди не підходить: тут потрібен "+KN[kind]+"."; A.hurt(btn); return; }
-      fill[act]={id:b.id,p:0}; const nx=keys.find(k=>!fill[k]); act=nx||null; drawScript(); fb.textContent=""; }); pal.append(btn); });
-  const match=(want)=>keys.every(k=>fill[k]&&fill[k].id===want[k].id&&(want[k].p==null||(fill[k].p||0)===want[k].p));
-  const good=()=>match(S.need)||(S.alt&&match(S.alt));
-  const cond=(f,cell,idx,n)=>{ if(!f) return false; if(f.id==="tcol") return cell===["🟩","🟫","🟦"][f.p||0]; if(f.id==="edge") return idx===n-1; return false; };
-  const sayTxt=f=>{ if(!f) return ""; const b=S.palette.find(x=>x.id===f.id); return b.p?b.p[f.p||0]:b.t; };
-  // --- сцени
-  function runRow(done){ const C=S.sim.cells; stage.innerHTML=""; const row=A.el("div",{class:"cells"}); const cs=C.map(c=>{ const d=A.el("div",{class:"cell"},A.el("span",{class:"bg"},c)); row.append(d); return d; }); stage.append(row);
-    const bug=A.el("div",{class:"actor"},S.sim.actor); let k=0, said=[];
-    const step=()=>{ if(k>=C.length){ done(said); return; } cs[k].append(bug); if(cond(fill.h1,C[k],k,C.length)&&fill.h2&&fill.h2.id==="say"){ said.push(k); cs[k].append(A.el("div",{class:"bub"},sayTxt(fill.h2))); } k++; setTimeout(step,A.reduced?60:420); };
-    step(); }
-  function runAsk(done){ stage.innerHTML=""; const f1=fill.h1, b1=f1&&S.palette.find(x=>x.id===f1.id); const bug=A.el("div",{class:"actor big"},S.sim.actor); stage.append(bug);
-    const fin=(name)=>{ const v=fill.h2? (fill.h2.id==="ans"?name:fill.h2.id==="timer"?"3,2":"−45"):""; stage.append(A.el("div",{class:"bub st"},"Привіт, "+v)); done(); };
-    if(f1&&f1.id==="ask"){ const inp=A.el("input",{type:"text",placeholder:"Впиши ім'я гравця","aria-label":"Відповідь гравця"}), ok=A.el("button",{class:"btn small",type:"button"},"✔");
-      stage.append(A.el("div",{class:"bub st"},b1.p[f1.p||0]),A.el("div",{class:"row"},inp,ok)); inp.focus(); const go=()=>{ const n=inp.value.trim()||"Гравець"; inp.disabled=true; ok.disabled=true; fin(n); }; ok.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-    else { if(f1) stage.append(A.el("div",{class:"bub st"},sayTxt(f1))); fin(""); } }
-  function runKeys(done){ const n=S.sim.cells; let x=S.sim.start; stage.innerHTML=""; const row=A.el("div",{class:"cells"}); const cs=[]; for(let j=0;j<n;j++){ const d=A.el("div",{class:"cell"},j===S.sim.goal?A.el("span",{class:"bg"},S.sim.goalE):""); cs.push(d); row.append(d); }
-    const bug=A.el("div",{class:"actor"},S.sim.actor); cs[x].append(bug); const L=A.el("button",{class:"btn small",type:"button","aria-label":"Стрілка вліво"},"⬅"), R=A.el("button",{class:"btn small",type:"button","aria-label":"Стрілка вправо"},"➡");
-    const press=(key)=>{ [["h1","h2"],["h3","h4"]].forEach(([c,a])=>{ const fc=fill[c], fa=fill[a]; if(fc&&fc.id==="key"&&["➡","⬅","пропуск"][fc.p||0]===key&&fa&&fa.id==="chx"){ x=Math.max(0,Math.min(n-1,x+((fa.p||0)===0?1:-1))); } }); cs[x].append(bug);
-      if(x===S.sim.goal){ document.removeEventListener("keydown",kd); L.disabled=R.disabled=true; cs[x].append(A.el("div",{class:"bub"},"Ура!")); done(true); } };
-    const kd=e=>{ if(e.key==="ArrowRight"){ e.preventDefault(); press("➡"); } if(e.key==="ArrowLeft"){ e.preventDefault(); press("⬅"); } };
-    L.addEventListener("click",()=>press("⬅")); R.addEventListener("click",()=>press("➡")); document.addEventListener("keydown",kd);
-    stage.append(row,A.el("div",{class:"row",style:"justify-content:center"},L,R));
-    if(!good()){ setTimeout(()=>{ document.removeEventListener("keydown",kd); L.disabled=R.disabled=true; if(x!==S.sim.goal){ done(false); } },A.reduced?1500:6000); } }
-  const pv=f=>{ if(!f) return null; const b=S.palette.find(x=>x.id===f.id); return b&&b.p? b.p[f.p||0] : null; };
-  function runLoop(done){ const n=S.sim.cells; stage.innerHTML=""; const row=A.el("div",{class:"cells"}); const cs=[]; for(let j=0;j<n;j++){ const d=A.el("div",{class:"cell"},A.el("span",{class:"bg"},S.sim.bg||"🟫")); cs.push(d); row.append(d); }
-    const bug=A.el("div",{class:"actor"},S.sim.actor); cs[0].append(bug); stage.append(row);
-    const f1=fill[S.sim.loop||"h1"], f2=fill[S.sim.act||"h2"]; const times=!f1?1: f1.id===(S.sim.loopId||"rep")? (pv(f1)!=null? parseInt(pv(f1))||0 : n) : f1.id==="rep"? parseInt(pv(f1))||0 : 1; let k=0, pos=0;
-    const step=()=>{ if(k>=times||pos>=n){ const done1=cs.filter(c=>c.dataset.w).length; stage.append(A.el("div",{class:"bub st"},(S.sim.label||"Полито")+": "+done1+" з "+n)); done(); return; }
-      cs[pos].append(bug); if(f2&&f2.id===(S.sim.actId||"water")){ cs[pos].dataset.w=1; cs[pos].querySelector(".bg").textContent=S.sim.grow||"🌱"; } else if(f2&&f2.id==="say"){ cs[pos].append(A.el("div",{class:"bub"},pv(f2)||"…")); }
-      k++; pos++; setTimeout(step,A.reduced?60:380); };
-    step(); }
-  function runVar(done){ stage.innerHTML=""; const name=S.sim.name||"врожай"; const mon=A.el("div",{class:"bub st",style:"font-size:18px"},name+": ?"); const bug=A.el("div",{class:"actor big"},S.sim.actor); stage.append(mon,bug);
-    const f1=fill.h1, f2=fill.h2, f3=fill.h3; let v=f1&&f1.id==="set"? parseFloat(pv(f1)) : NaN; const times=S.sim.times||1; const st=f2&&f2.id==="chg"? parseFloat(String(pv(f2)).replace("−","-")) : 0; let k=0;
-    mon.textContent=name+": "+(isNaN(v)?"(не задано)":v);
-    const step=()=>{ if(k>=times){ if(f3&&f3.id==="sayv") bug.after(A.el("div",{class:"bub st"},isNaN(v)?"???":String(v))); else if(f3) bug.after(A.el("div",{class:"bub st"},pv(f3)||name)); done(); return; }
-      if(!isNaN(v)) v+=st; else v=st; mon.textContent=name+": "+v; A.floatAt(mon,(st>=0?"+":"")+st); k++; setTimeout(step,A.reduced?60:450); };
-    setTimeout(step,A.reduced?60:400); }
-  const runBtn=A.el("button",{class:"btn",type:"button"},"▶ Запустити");
-  runBtn.addEventListener("click",()=>{ if(solved||A.frozen()) return; A.start(); if(!predicted){ fb.className="fb info"; fb.textContent="Спершу дай відповідь-передбачення вгорі ☝️"; return; }
-    const empty=keys.filter(k=>!fill[k]); if(empty.length){ fb.className="fb info"; fb.textContent="Заповни всі сірі поля скрипта."; act=empty[0]; drawScript(); return; }
-    runs++; runBtn.disabled=true; const ok=good();
-    const end=()=>{ runBtn.disabled=false; if(ok){ solved=true; runBtn.disabled=true; fb.className="fb ok"; fb.textContent="✓ "+S.okText; finish(i,runs===1?1:runs===2?0.6:0.3); } else miss(i,runBtn,S.bad,fb); };
-    if(S.sim.kind==="row") runRow(end); else if(S.sim.kind==="ask") runAsk(end); else if(S.sim.kind==="loop") runLoop(end); else if(S.sim.kind==="var") runVar(end); else { fb.className="fb info"; fb.textContent=ok?"Веди Бульбика до 🥕 кнопками ⬅ ➡ або стрілками.":"Спробуй повести Бульбика…"; let fired=false; runKeys(r=>{ if(fired) return; if(ok&&r){ fired=true; end(); } else if(!ok){ fired=true; end(); } }); } });
-  if(S.predict){ const P=S.predict, box=A.el("div",{class:"ticket"},A.el("div",{class:"muted"},"🔮 Передбач (до запуску)"),A.el("p",{class:"q"},P.q)); const o=A.el("div",{class:"opts"});
-    A.shuffle(P.o.map((t,j)=>({t,j}))).forEach(x=>{ const b=A.el("button",{class:"opt",type:"button"},x.t); b.addEventListener("click",()=>{ if(predicted) return; A.start(); predicted=true; o.querySelectorAll("button").forEach(y=>y.disabled=true); b.classList.add(x.j===P.a?"ok":"bad");
-        box.append(A.el("p",{class:"how"},x.j===P.a?"Твоє передбачення правильне — перевір запуском!":"Запам'ятай свою думку і перевір запуском: правильно — «"+P.o[P.a]+"».")); }); o.append(b); }); box.append(o); body.append(box); }
-  body.append(A.el("div",{class:"ide"},A.el("div",{},A.el("div",{class:"muted"},"Палітра"),pal),A.el("div",{},A.el("div",{class:"muted"},"Скрипт Бульбика"),scr,runBtn),A.el("div",{class:"stgwrap"},A.el("div",{class:"muted"},"Сцена"),stage)));
-  act=keys[0]; drawScript(); (()=>{ const sm=S.sim||{}, C=Array.isArray(sm.cells)?sm.cells:(typeof sm.cells==="number"?Array.from({length:sm.cells},(_,j)=>j===sm.goal&&sm.goalE?sm.goalE:(sm.bg||"")):null);
-    if(C&&C.length){ const row=A.el("div",{class:"cells"}); C.forEach((c,j)=>{ const d=A.el("div",{class:"cell"},A.el("span",{class:"bg"},c)); if(j===(sm.start||0)) d.append(A.el("div",{class:"actor"},sm.actor)); row.append(d); }); stage.append(row,A.el("div",{class:"muted",style:"font-size:13px"},"👆 Так виглядає сцена до запуску. Склади скрипт і натисни ▶ Запустити.")); }
-    else stage.append(A.el("div",{class:"actor big"},sm.actor)); })(); },
- sheet(S,i,body,fb){ const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(frame(S,box));
-  const ncol=Math.max(...S.data.map(r=>r.length)), L_=n=>String.fromCharCode(65+n);
-  const inputs={}; const tasks=S.tasks; let tried=false, done=false;
-  const tw=A.el("div",{class:"tblwrap"}), tb=A.el("table",{class:"xl"}); tw.append(tb);
-  const hr=A.el("tr",{},A.el("th",{class:"rn"},""),...Array.from({length:ncol},(_,c)=>A.el("th",{},L_(c)))); tb.append(hr);
-  const taskAt={}; tasks.forEach((t,k)=>taskAt[t.cell]=k); const fillOf={}; tasks.forEach(t=>(t.fill||[]).forEach(fl=>fillOf[fl.cell]=t.cell)); const fillTd={}; /* копіювання вниз на всі рядки колонки, як у справжній таблиці (перевіряються лише t.fill) */ const tRows=new Set(tasks.map(t=>+t.cell.slice(1))); tasks.forEach(t=>{ if(!t.fill||!t.fill.length) return; const col=t.cell.charCodeAt(0)-65, r0=+t.cell.slice(1); for(let r=r0+1;r<=S.data.length;r++){ if(tRows.has(r)) break; const v=(S.data[r-1]||[])[col]; if(v!==""&&!(L_(col)+r in fillOf)) break; if(!(L_(col)+r in fillOf)) fillOf[L_(col)+r]=t.cell; } });
-  S.data.forEach((row,r)=>{ const tr=A.el("tr",{},A.el("th",{class:"rn"},String(r+1)));
-    for(let c=0;c<ncol;c++){ const addr=L_(c)+(r+1); const v=row[c];
-      if(addr in taskAt){ const inp=A.el("input",{type:"text",class:"xlin",autocomplete:"off",spellcheck:"false","aria-label":"Комірка "+addr,placeholder:"="}); inputs[addr]=inp; const res=A.el("div",{class:"xlres"},""); tr.append(A.el("td",{class:"xltask"},inp,res)); inp._res=res; }
-      else if(addr in fillOf){ const td=A.el("td",{class:"num xlfill",title:"Сюди скопіюється формула з "+fillOf[addr]},"↓"); fillTd[addr]=td; tr.append(td); }
-      else if(typeof v==="string"&&v.startsWith("=")){ let shown; try{ shown=XL.show(XL.cellVal(S.data,addr,()=>null,[])); }catch(e){ shown="#"; } tr.append(A.el("td",{class:"num xlf",title:v},shown)); }
-      else tr.append(A.el("td",{class:(r===0&&S.head!==false)?"xlh":(typeof v==="number"?"num":"")},v==null?"":String(v))); }
-    tb.append(tr); });
-  const list=A.el("ol",{class:"xltasks"},...tasks.map(t=>A.el("li",{},A.el("b",{style:"font-family:var(--f-mono)"},t.cell),": "+t.q)));
-  const hint=A.el("p",{class:"muted",style:"margin:0;font-size:14px"},"Формули можна писати англійською (SUM, AVERAGE, IF) або українською (СУМ, СРЗНАЧ, ЯКЩО); роздільник — «;» або «,».");
-  const go=A.el("button",{class:"btn",type:"button"},S.button||"Перевірити таблицю");
-  box.append(tw,list,hint,go); /* живий перерахунок: результат видно одразу, без «Перевірити» */ const liveCalc=()=>{ Object.keys(inputs).forEach(a=>{ const inp=inputs[a], f=inp.value.trim(); inp.closest("td").className="xltask"; if(!f.startsWith("=")){ inp._res.textContent=f?"✗ починай з «=»":""; return; } let v; try{ v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#ПОМИЛКА"; } inp._res.textContent="= "+v; }); Object.keys(fillTd).forEach(a=>{ let v="↓"; try{ if(inputs[fillOf[a]].value.trim().startsWith("=")) v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#"; } fillTd[a].textContent=v; }); }; let liveT=null; Object.values(inputs).forEach(inp=>inp.addEventListener("input",()=>{ if(done) return; clearTimeout(liveT); liveT=setTimeout(liveCalc,300); }));
-  const formulaOf=a=> inputs[a]?inputs[a].value.trim(): (fillOf[a]&&inputs[fillOf[a]].value.trim().startsWith("=")? XL.shift(inputs[fillOf[a]].value.trim(),fillOf[a],a) : null);
-  go.addEventListener("click",()=>{ if(A.frozen()||done) return; A.start();
-    const env={get:(a,stack)=>XL.cellVal(S.data,a,formulaOf,stack)};
-    let bad=[];
-    tasks.forEach(t=>{ const inp=inputs[t.cell]; const f=inp.value.trim(); let ok=true, msg="", val;
-      if(!f.startsWith("=")){ ok=false; msg="починай з «=»"; }
-      else { try{ val=XL.cellVal(S.data,t.cell,formulaOf,[]); }catch(e){ ok=false; msg=e.message||"#ПОМИЛКА"; }
-        if(ok && t.fn){ const need=[].concat(t.fn); if(!need.every(fn=>XL.usesFn(f,fn))){ ok=false; msg="потрібна функція "+need.join(", "); } }
-        if(ok && t.abs && !/\$/.test(f)){ ok=false; msg="потрібне абсолютне посилання ($)"; }
-        if(ok && !XL.same(val,t.val)){ ok=false; msg="результат "+XL.show(val)+" — не те"; }
-        if(ok && t.fill){ for(const fl of t.fill){ let v2; try{ v2=XL.evalStr(XL.shift(f,t.cell,fl.cell),S.data,formulaOf,[fl.cell]); }catch(e){ v2="#ПОМИЛКА"; } if(!XL.same(v2,fl.val)){ ok=false; msg="після копіювання в "+fl.cell+" вийде "+XL.show(v2)+" — перевір посилання"; break; } } } }
-      inp._res.textContent= ok? "✓ "+XL.show(val) : (val!==undefined&&msg.indexOf("результат")<0? XL.show(val)+" · ":"")+"✗ "+msg;
-      inp.closest("td").className="xltask "+(ok?"ok":"bad"); if(!ok) bad.push(t.cell); });
-    Object.keys(fillTd).forEach(a=>{ let v; try{ v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#"; } fillTd[a].textContent=v; });
-    if(!bad.length){ done=true; fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Усі формули працюють!"); finish(i,tried?0.6:1); }
-    else { tried=true; miss(i,go,"Перевір комірки: "+bad.join(", ")+". Підказка: "+(S.hint||"подивись на завдання ще раз."),fb); } }); },
- code(S,i,body,fb){ let runs=0, solved=false; const inputs=[];
-  const pre=A.el("pre",{class:"codebox"}), out=A.el("pre",{class:"console",hidden:true});
-  S.lines.forEach(L=>{ const line=A.el("div",{class:"cl"}); const parts=L.split(/(\{\d+\})/);
-    parts.forEach(p=>{ const m=/^\{(\d+)\}$/.exec(p); if(m){ const b=S.blanks[+m[1]]; const inp=A.el("input",{type:"text",class:"cblank",autocomplete:"off",spellcheck:"false","aria-label":"Пропуск у коді "+(+m[1]+1),size:String(b.w||Math.max(4,(b.a[0]||"").length+1)),placeholder:b.ph||"…"}); inp.dataset.k=m[1]; inputs[+m[1]]=inp; line.append(inp); } else if(p) line.append(p); });
-    pre.append(line); });
-  const nrm=v=>String(v).replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/'/g,'"').replace(/\s+/g," ").replace(/\s*([(),=+\-*/<>:\[\]])\s*/g,"$1").trim().toLowerCase();
-  const go=A.el("button",{class:"btn",type:"button"},"▶ "+(S.runText||"Запустити"));
-  go.addEventListener("click",()=>{ if(solved||A.frozen()) return; A.start(); runs++; let bad=0;
-    S.blanks.forEach((b,k)=>{ const v=inputs[k].value; const ok=b.re? new RegExp(b.re,"i").test(v.trim()) : b.a.some(x=>nrm(x)===nrm(v)); inputs[k].classList.toggle("ok",ok); inputs[k].classList.toggle("bad",!ok); if(!ok) bad++; });
-    out.hidden=false;
-    if(!bad){ solved=true; out.className="console ok"; out.textContent=S.out; inputs.forEach(x=>x.disabled=true); [...pre.children].forEach(l=>l.classList.remove("look")); fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Програма працює!"); finish(i,runs===1?1:runs===2?0.6:0.3); }
-    else { out.className="console bad"; out.textContent=S.err||"Traceback: програма не працює як треба"; const h=S.blanks.map((b,k)=>inputs[k].classList.contains("bad")&&b.hint?b.hint:null).filter(Boolean); const fl=[...pre.children].findIndex(l=>l.querySelector("input.cblank.bad")); [...pre.children].forEach((l,n)=>l.classList.toggle("look",n===fl)); miss(i,go,(fl>=0?"👀 Дивись на рядок "+(fl+1)+" — там перша помилка. ":"")+"Перевір пропуски з червоною рамкою. "+(h[0]||""),fb); } });
-  if(S.task) body.append(A.el("p",{class:"q",html:S.task}));
-  body.append(frame(S,A.el("div",{style:"display:grid;gap:8px"},pre,go,out))); },
-
- input(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:8px"}); body.append(frame(S,box));
-  function show(){ box.innerHTML=""; if(k>=S.qs.length){ finish(i,first/S.qs.length); return; } const q=S.qs[k]; let tried=false;
-    const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь",placeholder:q.ph||""}), go=A.el("button",{class:"btn small",type:"button"},"Перевірити");
-    const chk=()=>{ if(A.frozen()) return; A.start(); const v=inp.value.trim(); const ok=q.re? new RegExp(q.re,q.flags??"i").test(v) : q.a.map(A.norm).includes(A.norm(v));
-      if(ok){ if(!tried) first++; fb.className="fb ok"; fb.textContent="✓ "+(q.e||"Правильно!"); A.floatAt(go,"✓"); k++; setTimeout(show,A.reduced?200:800); }
-      else { tried=true; miss(i,inp,"Ще не так. "+(q.hint||""),fb); } };
-    go.addEventListener("click",chk); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk(); });
-    box.append(A.el("div",{class:"muted"},(k+1)+" з "+S.qs.length),A.el("p",{class:"q",style:q.q.includes("\n")?"white-space:pre-wrap;font-family:var(--f-mono);font-size:15px;background:var(--surface-2);padding:10px;border-radius:10px":""},q.q),A.el("div",{class:"row"},inp,go)); setTimeout(()=>{},0); }
-  show(); }
-};
-
-function addSkip(i){ if(items[i].done||!cards[i]||cards[i].querySelector(".skipb")) return; const sb=A.el("button",{class:"btn ghost small skipb",type:"button",style:"margin-top:8px"},"⏭ Пропустити етап (0 балів)"); sb.addEventListener("click",()=>{ if(items[i].done) return; items[i].skip=true; sb.remove(); finish(i,0); const n=A.el("div",{class:"fb info"},"⏭ Етап пропущено. Розбери його з учителем — далі можна продовжувати."); cards[i].append(n); }); cards[i].append(sb); }
-function stageCard(S,i){ items.push({code:"Л"+(i+1),done:false,err:0}); scores.push(0);
-  const card=A.el("div",{class:"card"}), body=A.el("div",{style:"display:grid;gap:10px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},(S.icon||"⭐")+" Етап "+(i+1)+". "+S.title),A.el("span",{class:"pill"},S.tag||"")),S.how?A.el("p",{class:"how"},S.how):"",body,fb);
-  if(i>0) card.hidden=true; cards.push(card); A.root.append(card); T[S.type](S,i,body,fb); addSkip(i); }
-
-return { init(api,cfg){ A=api; C=cfg; A.reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const st=document.createElement("style"); st.textContent=`.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.bin{display:grid;gap:6px;align-content:start;text-align:left;min-height:84px;padding:10px;border-radius:12px;border:2px dashed var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.bin:hover{border-color:var(--class)}.bin-list{display:flex;flex-wrap:wrap;gap:4px}.bin-list .chip{font-size:13px;padding:3px 8px;cursor:default}.chip.ok{border-color:var(--ok);background:var(--ok-bg)}.ticket{border-left:4px solid var(--class);background:color-mix(in srgb,var(--class) 6%,var(--surface));border-radius:10px;padding:10px 12px}.cfg{display:grid;gap:8px}.cfg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.cfg-row.ok{border-color:var(--ok);background:var(--ok-bg)}.cfg-row.bad{border-color:var(--bad);background:var(--bad-bg)}.cfg-row select,.cfg-row input{width:100%;min-width:0;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.sw{justify-self:end;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked="true"]{background:var(--class)}.sw[aria-checked="true"]::after{left:25px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.tile{display:grid;place-items:center;gap:4px;padding:12px 4px;border-radius:10px;background:#1f2533;color:#e8ecf4}.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--class);color:#fff;font-weight:800}.mbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.mbtn{display:grid;justify-items:center;gap:2px;min-width:64px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.mbtn small{font-size:11px;line-height:1.1}.mbtn.off{background:var(--bad-bg);border-color:var(--bad)}@media (max-width:480px){.cfg-row{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}.ide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:10px}@media (max-width:760px){.ide{grid-template-columns:1fr}}.pal,.scr{display:grid;gap:6px;align-content:start;padding:8px;border-radius:12px;background:var(--surface-2);min-height:120px}.pb{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit}.blk{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;background:#4c97ff;line-height:1.3}.blk.bool{background:#5cb1d6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);padding:6px 16px}.blk.rep{background:#5cb1d6;border-radius:999px}.blk.stack{background:#5cb1d6}.blk.ev{background:#ffbf00;color:#2a1a00;border-radius:14px 14px 8px 8px}.blk.ctl{background:#ffab19;color:#2a1a00}.blk.mot{background:#4c97ff}.blk.looks{background:#9966ff}.blk.var{background:#ff8c1a}.pb .blk.stack[data-x]{}.pb:hover .blk,.pb:focus-visible .blk{outline:3px solid var(--class);outline-offset:2px}.blk select{font:inherit;font-size:13px;border-radius:6px;border:0;padding:1px 4px;max-width:120px}.pp{font-style:normal;background:#fff3;border-radius:6px;padding:0 6px}.ln{display:flex}.hole{display:inline-flex;align-items:center;gap:4px;min-width:90px;min-height:30px;padding:2px 8px;border-radius:8px;border:2px dashed #ffffffaa;background:#00000022;color:inherit;font:inherit;font-size:13px;cursor:pointer}.ln>.hole{border-color:var(--muted);color:var(--muted);background:var(--surface)}.hole.act{border-style:solid;border-color:var(--send);box-shadow:0 0 0 3px color-mix(in srgb,var(--send) 40%,transparent)}.hole.full{border:0;background:none;padding:0}.hole .x{font-size:12px;opacity:.8;color:var(--ink)}.stgwrap{display:grid;gap:6px;align-content:start}.stg{min-height:150px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(#e7f5ff 0 55%,#d8f5a2 55%);padding:10px;display:grid;gap:8px;align-content:center;justify-items:center;color:#18202f}.cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;width:100%}.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;font-size:20px;background:#ffffffaa;border-radius:6px}.cell .bg{position:absolute;inset:0;display:grid;place-items:center;opacity:.9}.actor{position:relative;z-index:2;font-size:22px;transition:transform .2s}.actor.big{font-size:44px}.bub{position:absolute;z-index:3;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#18202f;border:2px solid #18202f;border-radius:10px;padding:0 4px;font-size:10px;font-weight:800}.bub.st{position:static;transform:none;font-size:15px}@media (prefers-reduced-motion:reduce){.actor{transition:none}}.codebox{margin:0;padding:12px;border-radius:10px;background:#1e2230;color:#e6edf3;font:14px/1.7 var(--f-mono);overflow-x:auto;white-space:pre}.codebox .cl{min-height:1.7em}.codebox .cl.look{background:rgba(255,176,32,.22);box-shadow:inset 4px 0 0 #ffb020;outline:2px dashed #ffb020;outline-offset:1px;border-radius:4px}.cblank{font:inherit;font-size:14px;padding:1px 6px;border-radius:6px;border:2px dashed #ffd43b;background:#2b3245;color:#ffe066;min-width:3ch;max-width:100%}.cblank.ok{border:2px solid #69db7c;color:#b2f2bb}.cblank.bad{border:2px solid #ff8787}
-input.cblank[type=text]{background:#2b3245;color:#ffe066;border:2px dashed #ffd43b;padding:3px 8px;border-radius:6px;font-size:14px}input.cblank.ok[type=text]{border:2px solid #69db7c;color:#b2f2bb}input.cblank.bad[type=text]{border:2px solid #ff8787;color:#ffe066}.console{margin:0;padding:10px 12px;border-radius:10px;font:14px/1.5 var(--f-mono);white-space:pre-wrap;background:#0f1117;color:#c9d1d9}.console.ok{color:#8ce99a}.console.bad{color:#ffa8a8}`;
-  document.head.append(st);
-  if(C.intro2) A.root.append(A.el("p",{class:"how"},C.intro2));
-  const R=n=>Math.floor(Math.random()*n), SH=x=>{x=x.slice();for(let q=x.length-1;q>0;q--){const j=R(q+1);[x[q],x[j]]=[x[j],x[q]];}return x;};
-  C.stages=C.stages.map(S=>{ if(S.v&&S.v.length){ S=Object.assign({},S,S.v[R(S.v.length)]); }
-    if(S.take){ ["cases","qs","items","rows"].forEach(f=>{ if(Array.isArray(S[f])&&S[f].length>S.take) S[f]=SH(S[f]).slice(0,S.take); }); }
-    return S; });
-  C.stages.forEach(stageCard); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script><script id="ihZm">(function(z){var L=window.L;(L.ex||[]).forEach(function(x,i){var P=function(y,p){if(p){if(!y.e)y.e=p[0];if(!y.hint)y.hint=p[1]}},b=[z.e[i],z.h[i]];if(x.v&&x.v.length)x.v.forEach(function(y,j){P(y,j?(z.v[i]||{})[j]:b)});else P(x,b)});var f=(L.mission||{}).finale;if(f){if(!f.learned)f.learned=z.learned;if(!f.reflect)f.reflect=z.reflect}})({"e":["Тест показує, що помилка є, а налагодження знаходить причину й прибирає її.","Після виправлення перевіряють усе знову: могло зламатися інше.","На межі — граничні, поза нею чи не число — недійсні.","Мова, збій, логіка чи зручність — чотири різні місця для помилки.","assert мовчить, коли умова істинна, і спиняє програму, коли хибна.","Список кроків не дає пропустити перевірку, його використовують і пілоти.","Пройдені ділимо на всі й множимо на 100.","Порівнюють через ==, знижка 10 % лишає 90 % ціни, а ціна — число без лапок.","Програма працює, але незручна — це теж привід її покращити.","ШІ швидко пропонує варіанти перевірок, а обирає людина."],"h":["Шукати й виправляти — одне й те саме?","З чого починають, поки код ще не запускали?","Порівняй з 1 і 10.","Чи працює програма? Чи правильно? Чи зручно?","Чи дорівнює результат очікуваному?","Перевірка + список англійською.","34 ÷ 40 × 100.","Порахуй вручну ціну зі знижкою для 50.","Чи зламана програма?","Що нудно писати вручну?"],"v":{"0":{"1":["«Жучком» називають будь-яку помилку в роботі програми.","Перекладай bug — «жучок»."]},"4":{"1":["Виправлення одного місця може зламати інше, що вже працювало.","Чи могло зламатися щось поруч?"]}},"learned":["Тест знаходить, налагодження виправляє","Після виправлення тестуємо все знову","Перевіряй межі"],"reflect":"Що ти протестував би у своєму проєкті?"})</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/piton.js"></script><script src="/site/maisternia-piton.js"></script><script src="/site/maisternia-kod7.js"></script><script src="/site/maisternia-kav9.js"></script><script src="/site/maisternia-pyt9.js"></script><script src="/site/maisternia-web8.js"></script><script src="/site/maisternia-pyt9b.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)
@@ -676,4 +506,4 @@ renderWarm(); renderEx(); renderCards(); showTab("warm"); hud();
 window.__LS={api:api,S:S,L:L,start:start,showTab:showTab}; if(window.MISSION) MISSION.init(api, L.mission);
 })();
 </script></body></html>
-<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k9" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/9-klas/">9 клас</a> › <a href="/9-klas/rozdil-4/">Розділ 4. Програмні проєкти</a></nav><h1>Тестування та налагодження</h1><div class="nx"><a class="lp" href="/9-klas/rozdil-4/tema-7/">📋 План уроку для вчителя</a><a href="/a/MDihV2rzXHGDyeTvGAUXnv/" rel="prev">← Документація програмного проєкту</a></div><div class="nx" style="align-items:center"><b>🗂️ Більше на цю тему:</b><a href="/tema/python/">Python</a><a href="/tema/alhorytmy/">Алгоритми</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FDuk2eSk7hbwSKeTFADXCgF%2F&amp;title=%D0%A2%D0%B5%D1%81%D1%82%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F%20%D1%82%D0%B0%20%D0%BD%D0%B0%D0%BB%D0%B0%D0%B3%D0%BE%D0%B4%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт», епізод 22: QA-лабораторія. Безкоштовно, без реєстрації.</p><p>Епізод 22. QA-лабораторія. Перед великим релізом застосунку «Байт» — фінальна перевірка якості. Ти — QA-інженер: складаєш тест-кейси, підбираєш граничні дані, ловиш баги й перевіряєш виправлення. А потім — спідран по всьому розділу «Програмні проєкти»!</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (13)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «QA-лабораторія» — спідран на час + перемішане повторення розділу 4</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>Тестування</b> — Систематичний пошук помилок і перевірка вимог.</li><li><b>Налагодження</b> — Знаходження причини бага та його виправлення.</li><li><b>Баг</b> — Помилка: програма поводиться не так, як задумано.</li><li><b>Тест-кейс</b> — Вхідні дані + очікуваний результат.</li><li><b>Чекліст</b> — Перелік кроків, які треба перевірити.</li><li><b>Нормальні дані</b> — Типові значення, з якими програма працює щодня.</li><li><b>Граничні дані</b> — Значення на межі: 1 і 10 для діапазону 1–10.</li><li><b>Недійсні дані</b> — Неправильні: 0, −5, текст замість числа.</li><li><b>assert</b> — Перевірка в коді: assert total([1]) == 1.</li><li><b>Регресія</b> — Повторні тести після виправлення: чи не зламалося інше.</li><li><b>Види помилок</b> — Синтаксичні, виконання, логічні, інтерфейсні.</li><li><b>Відгуки</b> — Продовження тестування в реальних умовах.</li><li><b>Відлагоджувач</b> — Інструмент IDE: точки зупинки, крок за кроком.</li></ul><p>За підручником «Інформатика» (Біос), 9 клас, с. 126–131. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>За іншими підручниками</h3><ul><li><a href="/7-klas/morze/#t6-4">Морзе, 7 клас</a>: Налагодження алгоритмів. Порівняння величин</li><li><a href="/7-klas/korsh/#t4-3">Коршунова, 7 клас</a>: Виправлення помилок у програмах</li></ul><h3>Інші теми розділу</h3><ul><li><a href="/a/F8CqbBk7kxnBzTjFpTHVuV/">Застосунок замовлень «Байта»</a></li><li><a href="/a/BQCGFyghNZ4WKrrqaRfaok/">Списки та кортежі</a></li><li><a href="/a/S4dg8SUBParR5HB6g8mP5B/">Сортування</a></li><li><a href="/a/LbomQuGGCksuBPRfUocE9B/">Опрацювання текстових даних</a></li><li><a href="/a/WbURtdmEfbx9JWdajiQs8N/">Бібліотеки мови програмування</a></li><li><a href="/a/SF9RFW5VFAH9NhizaRqxgE/">Технологія створення програмних продуктів</a></li><li><a href="/a/MDihV2rzXHGDyeTvGAUXnv/">Документація програмного проєкту</a></li><li aria-current="page">Тестування та налагодження</li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>
+<!--seobody--><style>.uis{--u-bg:#fff;--u-2:#e9edf5;--u-ink:#18202f;--u-mut:#5b6578;--u-line:#dfe4ee;--u-c:#2f5bea;box-sizing:border-box;width:calc(100% - 20px);max-width:860px;margin:28px auto 20px;padding:12px 18px 14px;border:1px solid var(--u-line);border-top:4px solid var(--u-c);border-radius:16px;font:15px/1.55 Nunito,system-ui,sans-serif;color:var(--u-mut);background:var(--u-bg);text-align:left}.uis.k2{--u-c:#d9480f}.uis.k3{--u-c:#1e8fd6}.uis.k4{--u-c:#7a4fd8}.uis.k5{--u-c:#c2255c}.uis.k6{--u-c:#2f9e4f}.uis.k7{--u-c:#3b5bdb}.uis.k8{--u-c:#e0661b}.uis.k9{--u-c:#0f8a8a}.uis.k10{--u-c:#5f3dc4}.uis a{color:var(--u-c);font-weight:700;text-decoration:none}.uis a:hover{text-decoration:underline}.uis h1,.uis h2{font:700 18px/1.3 Unbounded,Nunito,system-ui,sans-serif;color:var(--u-ink);margin:8px 0 8px;letter-spacing:-.01em}.uis h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--u-mut);margin:16px 0 6px}.uis .bc{font-size:13px;color:var(--u-mut)}.uis .bc a{color:var(--u-mut);font-weight:400;text-decoration:underline}.uis b{color:var(--u-ink)}.uis details{margin-top:8px}.uis summary{cursor:pointer;font:800 14px Nunito,system-ui,sans-serif;color:var(--u-ink);padding:6px 12px;border-radius:999px;background:var(--u-2);display:inline-block;list-style-position:inside}.uis summary:hover{color:var(--u-c)}.uis details[open] summary{margin-bottom:6px}.uis ul{margin:4px 0;padding-left:20px;display:block}.uis li{display:list-item;margin:3px 0}.uis li[aria-current]{font-weight:800;color:var(--u-ink)}.uis .nx{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uis .nx a{padding:5px 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg)}@media (prefers-color-scheme:dark){.uis{--u-bg:#1a1f2a;--u-2:#232a38;--u-ink:#e8ecf4;--u-mut:#9aa4b6;--u-line:#2b3242;--u-c:#7d9bff}.uis.k2{--u-c:#ff922b}.uis.k3{--u-c:#5ab6f0}.uis.k4{--u-c:#a98af0}.uis.k5{--u-c:#f06595}.uis.k6{--u-c:#5cc77a}.uis.k7{--u-c:#7c94ff}.uis.k8{--u-c:#f59152}.uis.k9{--u-c:#3cc0bf}.uis.k10{--u-c:#b197fc}}</style><section class="uis k9" aria-label="Про цей матеріал"><nav class="bc" aria-label="Навігація"><a href="/">Головна</a> › <a href="/9-klas/">9 клас</a> › <a href="/9-klas/rozdil-4/">Розділ 4. Програмні проєкти</a></nav><h1>Тестування та налагодження</h1><div class="nx"><a class="lp" href="/9-klas/rozdil-4/tema-7/">📋 План уроку для вчителя</a><a href="/a/MDihV2rzXHGDyeTvGAUXnv/" rel="prev">← Документація програмного проєкту</a></div><div class="nx" style="align-items:center"><b>🗂️ Більше на цю тему:</b><a href="/tema/python/">Python</a><a href="/tema/alhorytmy/">Алгоритми</a></div><p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fa%2FDuk2eSk7hbwSKeTFADXCgF%2F&amp;title=%D0%A2%D0%B5%D1%81%D1%82%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F%20%D1%82%D0%B0%20%D0%BD%D0%B0%D0%BB%D0%B0%D0%B3%D0%BE%D0%B4%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D0%B9%D0%B4%D0%B8%20%D1%80%D0%BE%D0%B7%D0%BC%D0%B8%D0%BD%D0%BA%D1%83%2C%20%D0%B2%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%20%D0%B9%20%D0%BC%D1%96%D1%81%D1%96%D1%8E%2C%20%D0%B0%20%D0%BD%D0%B0%D0%BF%D1%80%D0%B8%D0%BA%D1%96%D0%BD%D1%86%D1%96%20%D0%BD%D0%B0%D1%82%D0%B8%D1%81%D0%BD%D0%B8%20%C2%AB%D0%9D%D0%B0%D0%B4%D1%96%D1%81%D0%BB%D0%B0%D1%82%D0%B8%20%D0%B2%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8E%C2%BB.&amp;itemtype=assignment" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a></p><details><summary>ℹ️ Про цей урок (для вчителя)</summary><p>Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт», епізод 22: QA-лабораторія. Безкоштовно, без реєстрації.</p><p>Епізод 22. QA-лабораторія. Перед великим релізом застосунку «Байт» — фінальна перевірка якості. Ти — QA-інженер: складаєш тест-кейси, підбираєш граничні дані, ловиш баги й перевіряєш виправлення. А потім — спідран по всьому розділу «Програмні проєкти»!</p><h3>Що всередині</h3><ul><li>розминка на повторення (3 питання)</li><li>картки з поняттями (13)</li><li>10 інтерактивних вправ із різними варіантами при кожному проходженні</li><li>місія «QA-лабораторія» — жива майстерня: лови вади, перш ніж їх знайдуть гості</li><li>оцінка з урахуванням часу й помилок, результат можна надіслати вчителю</li></ul><h3>Ключові поняття</h3><ul><li><b>Тестування</b> — Систематичний пошук помилок і перевірка вимог.</li><li><b>Налагодження</b> — Знаходження причини бага та його виправлення.</li><li><b>Баг</b> — Помилка: програма поводиться не так, як задумано.</li><li><b>Тест-кейс</b> — Вхідні дані + очікуваний результат.</li><li><b>Чекліст</b> — Перелік кроків, які треба перевірити.</li><li><b>Нормальні дані</b> — Типові значення, з якими програма працює щодня.</li><li><b>Граничні дані</b> — Значення на межі: 1 і 10 для діапазону 1–10.</li><li><b>Недійсні дані</b> — Неправильні: 0, −5, текст замість числа.</li><li><b>assert</b> — Перевірка в коді: assert total([1]) == 1.</li><li><b>Регресія</b> — Повторні тести після виправлення: чи не зламалося інше.</li><li><b>Види помилок</b> — Синтаксичні, виконання, логічні, інтерфейсні.</li><li><b>Відгуки</b> — Продовження тестування в реальних умовах.</li><li><b>Відлагоджувач</b> — Інструмент IDE: точки зупинки, крок за кроком.</li></ul><p>За підручником «Інформатика» (Біос), 9 клас, с. 126–131. Працює в браузері на комп'ютері, планшеті й телефоні — без реєстрації.</p><h3>За іншими підручниками</h3><ul><li><a href="/7-klas/morze/#t6-4">Морзе, 7 клас</a>: Налагодження алгоритмів. Порівняння величин</li><li><a href="/7-klas/korsh/#t4-3">Коршунова, 7 клас</a>: Виправлення помилок у програмах</li></ul><h3>Інші теми розділу</h3><ul><li><a href="/a/F8CqbBk7kxnBzTjFpTHVuV/">Застосунок замовлень «Байта»</a></li><li><a href="/a/BQCGFyghNZ4WKrrqaRfaok/">Списки та кортежі</a></li><li><a href="/a/S4dg8SUBParR5HB6g8mP5B/">Сортування</a></li><li><a href="/a/LbomQuGGCksuBPRfUocE9B/">Опрацювання текстових даних</a></li><li><a href="/a/WbURtdmEfbx9JWdajiQs8N/">Бібліотеки мови програмування</a></li><li><a href="/a/SF9RFW5VFAH9NhizaRqxgE/">Технологія створення програмних продуктів</a></li><li><a href="/a/MDihV2rzXHGDyeTvGAUXnv/">Документація програмного проєкту</a></li><li aria-current="page">Тестування та налагодження</li></ul><p class="bc"><a href="/vse/">Усі матеріали</a> · <a href="/kody/">Коди уроків</a> · <a href="/vchyteliu/">Як провести урок</a></p></details></section><!--/seobody--></body></html>

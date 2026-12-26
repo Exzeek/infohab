@@ -233,7 +233,7 @@ window.IHFIN=function(F){var out=[],D=document,mk=function(t,c,x){var e=D.create
   /* спільний ПК, ім'я ще не вибрано: старе чуже «без імені» не змішуємо з новим */
   if(!c&&BUD.asked()&&!BUD.solo()){var o=BUD.g(K);if(o&&T0-(o.t||0)>36e5){localStorage.removeItem(K);was0=null}}}
  function rec(){try{var Q=window.__LS,S=Q&&Q.S,L=Q&&Q.L;if(!S||!L||!S.ex||!window.BUD)return;var g=L.grade||5;key(g);var o=JSON.parse(localStorage.getItem(K)||"null")||{done:{}},b=Object.keys(o.done).length,I=S.m&&S.m.items||[],n=L.ex.length+I.length;
-  L.ex.forEach(function(x,i){var s=S.ex[i];if(s&&s.done&&!s.skip)o.done["v"+(i+1)]=1});I.forEach(function(x,i){if(x&&x.done)o.done["m"+(i+1)]=1});
+  L.ex.forEach(function(x,i){var s=S.ex[i];if(s&&s.done&&!s.skip)o.done["v"+(i+1)]=1});I.forEach(function(x,i){if(x&&x.done&&!x.skip)o.done["m"+(i+1)]=1});
   var c=Object.keys(o.done).length;if(c===b&&(was>=0||!c)){was=c;return}was=c;if(!c)return;o.n=Math.max(n,o.n||0);o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));if(who)BUD.touch();if(window.SHL)SHL.start(P,g);
   if(!told&&b/o.n<.7&&c/o.n>=.7&&g>4&&g<10){told=1;toast(g)}
  }catch(e){}}

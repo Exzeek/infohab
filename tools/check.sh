@@ -24,4 +24,7 @@ python3 tools/krai_test.py http://localhost:$PORT   # кнопки за крає
 # основні дії справжніми дотиками на телефоні 360 px, чотири частини водночас: кнопку сховано чи дію не завершити — не викладати
 P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/osnovni_test.py http://localhost:$PORT >/tmp/osnovni.$i 2>&1 & P+=($!); done
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/osnovni.[1-4]; [ $R = 0 ] || { echo "❌ основні дії не проходять"; exit 1; }
+# майстерні уроків під справжнім пальцем: дотик ставить блок, стрічка й сторінка гортаються, ↑ ↓ ✕, стоячи й лежачи
+P=(); for i in 0 1 2 3; do V=360x654; [ $((i%2)) = 1 ] && V=740x340; python3 -u tools/palets_test.py http://localhost:$PORT $V $((i/2))/2 >/tmp/palets.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/palets.[0-3]; [ $R = 0 ] || { echo "❌ майстерні на телефоні не проходять"; exit 1; }
 # версію кешу sw.js тепер рахує tools/sw_version.py у rebuild.sh — вручну піднімати не треба

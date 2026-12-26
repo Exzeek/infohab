@@ -12,3 +12,9 @@ class S8(G):
     def B(s,*a):[(s.c(x),s.busy(),s.pr(s.k)) for x in a]
     def N(s):s.next();s.k+=1
     def sh(s,l):s.shot(s.n+l)
+    def f(s,id,**a):
+        s.K_("L"+id);[s.F("v"+k,v) for k,v in a.items()]
+    def at(s,x,y,w=320,h=200):
+        b=s.p.locator(".ms .vg svg").bounding_box();z=min(b["width"]/(w+12),b["height"]/(h+12));return b["x"]+b["width"]/2+(x-w/2)*z,b["y"]+b["height"]/2+(y-h/2)*z
+    def dr(s,a,b,w=320,h=200):
+        q=s.p;s.vis(".ms .vg svg");q.mouse.move(*s.at(*a,w,h));q.mouse.down();q.mouse.move(*s.at((a[0]+b[0])/2,(a[1]+b[1])/2,w,h));q.mouse.move(*s.at(*b,w,h),steps=3);q.mouse.up();q.wait_for_timeout(60)

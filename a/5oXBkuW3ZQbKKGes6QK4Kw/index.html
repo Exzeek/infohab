@@ -173,65 +173,99 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Деякі кав'ярні аналізують продажі за погодою й прогнозують, скільки напоїв приготувати. Що вони створюють із даних?",o:["Знання для рішень","Нові сирі дані","Резервні копії чеків","Паролі для каси"],a:0}
 ],
 cards:[["Дані","Зібрані факти, ще не оброблені й не організовані."],["Сирі дані","Щойно зібрані з різних джерел, не оброблені."],["Інформація","Упорядковані чи оброблені дані, що мають зміст."],["Знання","Розуміння, що з'являється завдяки критичному мисленню й оцінці інформації."],["Хто, що, коли, де","Питання, на які відповідає інформація."],["Як і чому","Питання, на які відповідають знання."],["Прогнозування","Знання дають змогу передбачати й ухвалювати рішення."],["Ланцюжок","Дані → інформація → знання → рішення."],["Інформація як дані","Результат одного аналізу може стати даними для іншого."],["Контекст","Те, що перетворює число на інформацію (17.05.2008 — дата народження)."]],
-mission:{tab:"Сейф",icon:"🔐",format:"квест-кімната (escape room)",title:"Квест-кімната: відчини сейф «Байта»",intro:"Кожен замок — задача аналітика. Підказка коштує половину замка. Літери з замків складуть кодове слово.",
- locks:[
-  {name:"Сирі дані",type:"input",q:"Мокко показує число «150920». Це дата 15.09.20? Без пояснення воно лише… Впиши одне слово (які це дані?).",a:["сирі","сирі дані","необроблені"],letter:"З",hint:"Так називають дані без контексту й обробки."},
-  {name:"Від даних до звіту",type:"order",q:"Розстав кроки, як із чеків кав'ярні отримати звіт.",items:["Зібрати всі чеки за тиждень","Записати продажі в таблицю","Підрахувати суму для кожного напою","Побудувати діаграму продажів"],letter:"Н",hint:"Спершу збираємо, потім упорядковуємо, рахуємо й показуємо."},
-  {name:"Три рівні",type:"match",q:"З'єднай приклад із рівнем.",pairs:[["«лате, какао, лате, чай»","Дані"],["«Лате продали 2 рази, какао — 1»","Інформація"],["«Лате найпопулярніше зранку, бо поспішають на урок»","Знання"]],letter:"А",hint:"Знання пояснюють «чому»."},
-  {name:"Питання рівнів",type:"match",q:"На яке питання відповідає кожен рівень?",pairs:[["Інформація","Що й коли продали?"],["Знання","Чому продажі впали?"],["Рішення","Що змінити в меню?"]],letter:"Н",hint:"Інформація — хто/що/коли/де, знання — як/чому."},
-  {name:"Середній бал",type:"input",q:"Оцінки за тест: 8, 10, 9, 11, 7. Середній бал — це вже інформація. Обчисли його (впиши число).",a:["9"],letter:"Н",hint:"Сума 45 поділена на 5."},
-  {name:"Рішення",type:"input",q:"Знання: какао продається краще в холодні дні. Прогноз на завтра −5 °C. Який напій приготувати більше? (одне слово)",a:["какао"],letter:"Я",hint:"Знання дають змогу прогнозувати."}],
- final:{q:"У тебе 6 літер. Склади слово — те, що з'являється, коли інформацію осмислюють і застосовують. Впиши слово.",word:"знання",e:"🎉 Сейф відчинено! Звіт продажів у тебе, а Мокко вже готує більше какао на холодний день."}}
+mission:{
+ "tab": "Сейф",
+ "icon": "🔐",
+ "format": "жива майстерня: шість замків, які відчиняє аналітик",
+ "title": "Сейф «Байта»",
+ "scene": "dan9",
+ "project": "Сейф «Байта»",
+ "blocks": {},
+ "intro": "Рецепт фірмового какао замкнено в сейфі. Перетвори числа на інформацію, інформацію на знання і збери код.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "zmist",
+   "icon": "🧾",
+   "title": "Числа без змісту",
+   "short": "Зміст",
+   "how": "Роздивися чек і дай числам зміст.",
+   "btn": "▶ Прочитати",
+   "first": "Підказки намальовано на чеку.",
+   "hint": "Чашок какао, з понеділка до п'ятниці, у кав'ярні «Байт»."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "serednie",
+   "icon": "⚖️",
+   "title": "Розлий порівну",
+   "short": "Середнє",
+   "how": "Зрівняй стовпчики й впиши середнє.",
+   "btn": "▶ Перевірити",
+   "first": "Бери з високого, став на низький.",
+   "hint": "45 чашок на 5 днів, буде 9."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "lantsiug",
+   "icon": "🏭",
+   "title": "Конвеєр даних",
+   "short": "Конвеєр",
+   "how": "Постав кроки по черзі.",
+   "btn": "▶ Увімкнути конвеєр",
+   "first": "Починається все із запису.",
+   "hint": "Записати, прибрати помилки, графік, висновок, замовити."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "prohnoz",
+   "icon": "📈",
+   "title": "Какао на завтра",
+   "short": "Прогноз",
+   "how": "Проведи лінію й скажи прогноз.",
+   "btn": "▶ Настав ранок",
+   "first": "Холодніше надворі, більше какао.",
+   "hint": "19 чашок при 0 °C, 1 на градус, прогноз 24."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "pytannia",
+   "icon": "❓",
+   "title": "Правильне питання",
+   "short": "Питання",
+   "how": "Склади питання з двох частин.",
+   "btn": "▶ Запитати систему",
+   "first": "«Скільки» дає число, «чому» дає причину.",
+   "hint": "Скільки… вчора. Чому… у мороз. Як підготувати… на тиждень."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "seif",
+   "icon": "🔓",
+   "title": "Код сейфа",
+   "short": "Код",
+   "how": "Набери два числа й слово.",
+   "btn": "▶ Повернути ручку",
+   "first": "Обидва числа вже були в тебе.",
+   "hint": "9, 24, знання."
+  }
+ ],
+ "finale": {
+  "title": "🔓 Сейф відчинено!",
+  "text": "Дані, інформація, знання і какао за рецептом.",
+  "said": "Мокко: «Там були лише какао й щіпка солі?!»"
+ }
+}
 };
-</script><script>/* Місія «Квест-кімната»: 5 замків, кожен відкривається головоломкою й дає літеру; фінальний код — слово з літер */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, errors=0, hints=0, letters=[];
-function rep(){ const solved=items.filter(i=>i.done).length; A.report({score: Math.max(0,(firstOk - hints*0.5 + (items.length>C.locks.length&&items[C.locks.length].done?1:0)))/(C.locks.length+1), errors, items, label:"літери: "+(letters.join(" ")||"—")+(hints?" · підказок: "+hints:"")}); }
-function lockCard(L,idx){ const it={code:"Л"+(idx+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"lock"+idx}); const body=A.el("div",{style:"display:grid;gap:8px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},"🔒 Замок "+(idx+1)+". "+L.name),A.el("span",{class:"pill"},"літера ?")),A.el("p",{class:"q"},L.q));
-  if(idx>0) card.hidden=true;
-  let get, tries=0;
-  if(L.type==="order"){ let built=[]; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"});
-    const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},L.items[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-      A.shuffle(L.items.map((t,i)=>i),idx+11).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},L.items[i]))); };
-    draw(); body.append(seq,bank); get=()=>built.length===L.items.length&&built.every((v,i)=>v===i); }
-  else if(L.type==="hotspot"){ // клікабельний «робочий стіл»: послідовні запитання
-    let k=0; const ask=A.el("p",{class:"how",style:"font-weight:800;color:var(--ink)"}); const desk=A.el("div",{class:"win"});
-    const area=A.el("div",{style:"position:relative;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--class) 25%,var(--surface)),var(--surface-2));padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;align-content:start"});
-    const bar=A.el("div",{style:"display:flex;gap:6px;align-items:center;padding:6px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap"});
-    L.spots.forEach(s=>{ const b=A.el("button",{class:"tool",type:"button","data-k":s.k,style:s.bar?"":"display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:6px"},s.bar?s.label:[A.el("span",{style:"font-size:30px"},s.icon),A.el("span",{style:"font-size:12px"},s.label)]);
-      b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(s.k===L.asks[k].k){ A.floatAt(b,"✓"); k++; if(k>=L.asks.length) solve(); else ask.textContent="👉 "+L.asks[k].q; } else { tries++; errors++; it.err++; A.hurt(b); fb.className="fb bad"; fb.textContent="Не те місце. Подумай, для чого цей елемент."; rep(); } });
-      (s.bar?bar:area).append(b); });
-    ask.textContent="👉 "+L.asks[0].q; desk.append(area,bar); body.append(ask,desk); get=null; }
-  else if(L.type==="match"){ const Lc=A.el("div",{class:"col"}), Rc=A.el("div",{class:"col"}); let sel=null, ok=0;
-    L.pairs.forEach((p,i)=>Lc.append(A.el("button",{class:"mi",type:"button","data-i":i},p[0])));
-    A.shuffle(L.pairs.map((p,i)=>i),idx+4).forEach(i=>Rc.append(A.el("button",{class:"mi",type:"button","data-i":i},L.pairs[i][1])));
-    Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
-    Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||it.done) return; if(!sel) return; A.start();
-      if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.add("paired"); sel.classList.remove("sel"); sel=null; if(++ok===L.pairs.length) solve(); }
-      else { tries++; errors++; it.err++; A.hurt(b); A.hurt(sel); rep(); } });
-    body.append(A.el("div",{class:"match"},Lc,Rc)); get=null; }
-  else if(L.type==="input"){ const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Код",placeholder:L.ph||"Введи код"}); body.append(inp); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); get=()=>L.a.map(A.norm).includes(A.norm(inp.value)); }
-  const chk=A.el("button",{class:"btn",type:"button"},"Відкрити замок");
-  const hintB=A.el("button",{class:"btn ghost small",type:"button"},"🗝 Підказка (−0,5 замка)");
-  hintB.addEventListener("click",()=>{ hintB.disabled=true; hints++; fb.className="fb info"; fb.textContent="Підказка: "+L.hint; rep(); });
-  function solve(){ if(it.done) return; it.done=true; if(!tries) firstOk++; letters.push(L.letter); card.classList.add("done");
-    card.querySelector(".pill").textContent="літера "+L.letter; fb.className="fb ok"; fb.textContent="🔓 Відчинено! Твоя літера — «"+L.letter+"». "+(L.e||"");
-    chk.disabled=true; hintB.disabled=true; A.xp(20,card.querySelector("h3")); rep();
-    const nxt=document.getElementById("lock"+(idx+1)) || document.getElementById("finalLock"); if(nxt){ nxt.hidden=false; setTimeout(()=>nxt.scrollIntoView({behavior:"smooth",block:"start"}),400); } }
-  chk.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(get===null){ fb.className="fb info"; fb.textContent="Виконай завдання вище — замок відчиниться сам."; return; }
-    if(get()) solve(); else { tries++; errors++; it.err++; fb.className="fb bad"; fb.textContent="Замок не піддався. Спробуй ще!"; A.hurt(card); rep(); } });
-  card.append(body,A.el("div",{class:"actions"},get===null?null:chk,hintB),fb); A.root.append(card); }
-function finalLock(){ const it={code:"Л"+(C.locks.length+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"finalLock",hidden:true}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Фінальний код",placeholder:"Слово з літер"}), fb=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"🚪 Вийти з кімнати");
-  card.append(A.el("h3",{},"🚪 Головні двері"),A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),fb);
-  b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; if(A.norm(inp.value)===A.norm(C.final.word)){ it.done=true; card.classList.add("done"); fb.className="fb ok"; fb.textContent=C.final.e; A.xp(30,b); A.confetti(); rep(); }
-    else { errors++; it.err++; fb.className="fb bad"; fb.textContent="Двері зачинені. Розстав літери в правильному порядку: це назва, яку ти бачиш щодня."; A.hurt(card); rep(); } });
-  A.root.append(card); }
-return { init(api,cfg){ A=api; C=cfg; C.locks.forEach(lockCard); finalLock(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-web8.js"></script><script src="/site/maisternia-kav9.js"></script><script src="/site/maisternia-dan9.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

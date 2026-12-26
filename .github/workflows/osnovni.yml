@@ -102,3 +102,19 @@ jobs:
         env:
           BASE: ${{ inputs.base }}
         run: python3 tools/live_files.py "$BASE"
+  vyklad:
+    name: Переадресації й назви наживо
+    if: inputs.base != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python -u tools/release_live.py "${{ inputs.base }}"
+      - if: always()
+        run: python -u tools/google_live.py "${{ inputs.base }}"

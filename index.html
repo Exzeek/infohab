@@ -907,8 +907,8 @@ const TOPICS=[
  {k:3,r:"a",t:"Інтернет",title:"Для чого використовують браузер?",story:"Тимко і браузер",res:[
    {kind:"Уроки",label:"Вправи, квест, тренажер браузера",url:T("zapytiv34"),short:"zapytiv34",who:"s"},
    {kind:"Слайди",label:"Canva-презентація",url:T("zapytiv034"),short:"zapytiv034",who:"t"}]},
- {k:1,r:"g",t:"🤖 Малюкам",title:"Стежка Піксика",story:"Дошкілля й 1 клас: сім коротких озвучених справ для дітей, які ще не читають",res:[
-   {kind:"Гра",label:"День «Летимо до зірок»: лічба, фігури, літери, стрілки, фарби",url:"stezhka/",who:"s"}]},
+ {k:1,r:"g",t:"🤖 Малюкам",title:"Стежка Піксика",story:"Дошкілля й 1 клас: п'ять днів по сім коротких озвучених справ для дітей, які ще не читають",res:[
+   {kind:"Гра",label:"П'ять днів: зірки, море, ліс, концерт і свято",url:"stezhka/",who:"s"}]},
  {k:1,r:"g",t:"🧭 Тест",title:"Яка сходинка моя?",story:"Не знаєш, з чого почати? 9 завдань (~3 хв) — і гра підкаже твою сходинку",res:[
    {kind:"Тест",label:"Знайти свою сходинку",url:A("JJCbP3mKvqg2Ko29R4t7e2"),who:"s"}]},
  {k:1,r:"g",t:"🌱 Сходинка 1",title:"Старт: Читанка з Тимком",story:"Букви, склади, перші слова й речення",res:[
@@ -1784,7 +1784,7 @@ function overview(){
   }).join("");
   // дошкілля й 1 клас: окремий вхід на «Стежку Піксика», одразу до гри
   const BOT=`<path d="M120 20v14"/><circle class="f" stroke="none" cx="120" cy="17" r="7"/><rect class="s" x="86" y="34" width="68" height="50" rx="16"/><circle class="f" stroke="none" cx="107" cy="57" r="6"/><circle class="f" stroke="none" cx="133" cy="57" r="6"/><path d="M108 70q12 8 24 0"/><rect class="t" x="94" y="88" width="52" height="36" rx="12"/><path d="M28 122q26-34 50-10M162 112q26-30 50-52"/>`+SP(214,40),
-    MAL=`<article class="ovc" style="--c:var(--c2)"><div class="ovh"><h3 class="w"><b class="w">Малюкам</b></h3>${pic(2,BOT)}</div><span class="ks">Дошкілля й 1 клас · Стежка Піксика</span><div class="now"><small>Усередині</small>7 озвучених справ, читати не треба</div><div class="btns"><a class="pri" style="background:#a86a00;border-color:#a86a00" href="/stezhka/">Почати →</a></div></article>`,
+    MAL=`<article class="ovc" style="--c:var(--c2)"><div class="ovh"><h3 class="w"><b class="w">Малюкам</b></h3>${pic(2,BOT)}</div><span class="ks">Дошкілля й 1 клас · Стежка Піксика</span><div class="now"><small>Усередині</small>5 днів по 7 озвучених справ</div><div class="btns"><a class="pri" style="background:#a86a00;border-color:#a86a00" href="/stezhka/">Почати →</a></div></article>`,
     MALT=`<a class="ovp" style="--c:var(--c2)" href="/stezhka/"><span class="ovb">${pic(2,BOT)}</span><span class="ovs">Малюкам<small>Дошкілля й 1 клас</small></span><span class="ovg">Почати →</span></a>`;
   // телефон: картки однієї висоти з однією дією; учень іде на сторінку класу, учитель — до матеріалів класу з презентаціями
   const tel=MALT+ks.map(k=>{const c=CLASSES[k],m=TOPICS.filter(t=>t.k===k&&!t.sum&&visibleRes(t).length).length,num=k>1&&k<12,nm=k===12?"Математика":k===1?"Читання та інше":"Для вчителя",sub=k===12||!k?c.story:m+" "+plural(m,"тема","теми","тем");

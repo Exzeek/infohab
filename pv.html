@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: живе місто, частина 2</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:24px 0 4px}
+a.k,button.k,.p button{display:block;box-sizing:border-box;width:100%;text-align:left;font:800 17px/1.5 system-ui,sans-serif;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;cursor:pointer}.k span{display:block;font-weight:400;color:#454b5c;font-size:15px}a.k:hover{border-color:#5b3cc4}
+.p{display:grid;gap:8px;grid-template-columns:1fr 1fr}.p button{margin:0;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}.p img{width:44px;height:44px;flex:none}.p button[aria-pressed=true]{border-color:#5b3cc4;background:#efeaff}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,.k span{color:#c3c8d6}a.k,button.k,.p button{background:#1b1e28;border-color:#2c3040;color:#eef0f5}.p button[aria-pressed=true]{background:#33275f;border-color:#b9a6ff}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: живе місто, частина 2</h1><p>Це не живий сайт. Приклади вигадані, твій справжній прогрес і журнал не змінюються.</p>
+<p id="st">Готую копію…</p>
+<h2>🔧 Місія змінює район</h2>
+<button class="k" type="button" data-m="0" data-k="6">🌑 1. До місії<span>6 клас: у районі Вежі зв'язку темно. Торкнись вежі.</span></button>
+<button class="k" type="button" data-m="1" data-k="6">✨ 2. Одразу після місії<span>Учень полагодив мережу й повернувся в місто.</span></button>
+<p>Усі райони вже ожили:</p>
+<div class="p"><button type="button" data-m="2" data-k="5">🏡 5 клас</button><button type="button" data-m="2" data-k="6">🐞 6 клас</button><button type="button" data-m="2" data-k="7">🚀 7 клас</button><button type="button" data-m="2" data-k="8">🏀 8 клас</button><button type="button" data-m="2" data-k="9">☕ 9 клас</button></div>
+<h2>👥 Місто класу</h2>
+<a class="k" href="misto/index.html#klas=1~6~6-%D0%90~24~187~85320~10000~01100~0.2.5.1.6~24.22.17.9.0">🏰 Місто 6-А<span>Так його бачать учні й екран у класі. Імен і оцінок немає.</span></a>
+<a class="k" href="misto/8/index.html#klas=1~8~8-%D0%91~20~90~864210~000000~110000~0.3.5.1.6.4~20.20.15.9.4.1">🏰 Місто 8-Б</a>
+<a class="k" href="zhurnal/index.html">📒 Журнал учителя<span>Унизу картка «Місто класу». Така сама є в Пульті під списком учнів.</span></a>
+</main><script>window.__lp=function(){return location.pathname}</script><script>
+(async()=>{const st=document.getElementById("st"),S=(k,v)=>localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));
+try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ localStorage.removeItem("live");S("mb-list",{solo:1});
+ const N=["Ада","Богдан","Віра","Гліб","Дана","Єва","Захар","Іра","Лев","Мія","Назар","Оля","Петро","Рита","Сашко","Тарас","Уляна","Яна"].map(n=>n+" (приклад)");
+ const D=await(await fetch("site/shliakh/6.json")).json(),L={},day=864e5;let c=0;
+ D.b.slice(0,4).forEach((b,i)=>b.les.slice(0,[6,5,4,2][i]).forEach((l,j)=>{const p=l.e||l.g,T=[["Урок: "+l.t,l.u]].concat(p?[[p[1],p[2]]]:[]),x={};c++;N.forEach((n,z)=>{const g=5+(z*7+c*3)%8,d=g>=7?T.map((_,q)=>q):[];x["u"+z]={n:n,g:g,gn:0,of:T.length,p:g>6?100:45,d:d}});L["9"+(1000+c)+"-"+c]={c:String(91000+c),t:Date.now()-(30-c)*day,lbl:"6-А, "+l.t,hw:0,due:0,tasks:T.map(t=>t[0]),u:T.map(t=>t[1]),st:x}}));
+ S("pult-jrnl",{v:1,L:L});S("pult-jrnl-cls","6-А");localStorage.removeItem("mk-hi");
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.k,m=+b.dataset.m,d={},{MIS}=await import("./misto/misii.js"),J=await(await fetch("site/shliakh/"+k+".json")).json();
+  J.b.forEach((q,i)=>{const w=MIS[k][i],p=q.les[w.j][w.y];if(p&&(m===2||m===1&&i===2))d[p[3]]=Date.now()});
+  S("env-shl",{k:k,d:d});S("env-misto"+k,{done:{},from:60,seen:Array(6).fill([8,0]),ms:m===2?undefined:Array(6).fill(0)});location.href=(k===6?"misto/":"misto/"+k+"/")+"index.html"});
+ st.textContent="✅ Копія готова."
+}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

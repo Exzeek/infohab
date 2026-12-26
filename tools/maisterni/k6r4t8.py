@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,"/home/claude/w")
 from sc7 import *
 with sync_playwright() as p:
     g=S7(p,52,sys.argv[1],2);q=g.p;C=g.C;A,N,T,O,R=g.A,g.N,g.T,g.O,g.R
-    R(1);g.rm(1);A("setv");n=q.locator('.ms-scr li[data-k]').count()-1;g.sel(n);q.locator('.ms-scr li[data-k].on > .ms-row [aria-label="Вище"]').click();q.locator('.ms-scr li[data-k].on [data-num]').first.fill("0");R(1)
+    R(1);g.rm(1);A("setv");g.first("задати");q.locator('.ms-scr li[data-k].on [data-num]').first.fill("0");R(1)
     g.sel(2);A("edge");g.shot("52a");R(1);
     k=[i for i in range(q.locator('.ms-scr li[data-k]').count()) if "те саме" in q.locator('.ms-scr li[data-k]').nth(i).inner_text()][-1]
     g.sel(k);q.locator('.ms-scr li[data-k].on > .ms-row [aria-label="Прибрати"]').click();g.sel(k-2);A("rnd");R(1)

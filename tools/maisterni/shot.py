@@ -3,6 +3,22 @@ from playwright.sync_api import sync_playwright
 import re as _r
 IDS={int(a):b for a,b in _r.findall(r'(\d+):\("(\w+)",\[',open("/home/claude/w/wire.py").read())}
 SCR={"nout":(1366,768,0),"dark":(1366,768,0),"plan":(820,1180,1),"tel":(390,844,1),"mal":(360,654,1),"m412":(412,892,1)}
+PRE="""e=>{if(!(innerWidth<=860||innerHeight<=500)||!e.closest('.ms-r')||e.closest('.ms-act'))return;const st=e.closest('.ms-strip');if(st){const r=e.getBoundingClientRect(),q=st.getBoundingClientRect();if(r.left<q.left)st.scrollLeft-=q.left-r.left+4;else if(r.right>q.right)st.scrollLeft+=Math.min(r.right-q.right+4,r.left-q.left-4)}
+ const land=innerHeight<=500&&innerWidth>=560,l=document.querySelector('.ms-l').getBoundingClientRect(),t=land?0:Math.max(0,l.bottom),b=Math.min(innerHeight,...[...document.querySelectorAll('.ms-bank,.ms-act')].filter(n=>!n.contains(e)&&n.offsetParent&&getComputedStyle(n).position==='sticky').map(n=>n.getBoundingClientRect().top)),r=e.getBoundingClientRect();if(r.top<t||r.bottom>b)scrollBy(0,r.height>b-t?r.top-t-4:(r.top+r.bottom)/2-(t+b)/2)}"""
+from playwright.sync_api import Locator as _L,Page as _P
+def _pre(l):
+    try:l.evaluate(PRE,timeout=4000)
+    except Exception:pass
+def _w(n):
+    f=getattr(_L,n)
+    def g(s,*a,**k):_pre(s.first if n!="fill" else s);return f(s,*a,**k)
+    setattr(_L,n,g)
+for _n in("click","tap","fill"):_w(_n)
+def _wp(n):
+    f=getattr(_P,n)
+    def g(s,sel,*a,**k):_pre(s.locator(sel).first);return f(s,sel,*a,**k)
+    setattr(_P,n,g)
+for _n in("click","tap","fill"):_wp(_n)
 class G:
     def __init__(s,p,k,scr="nout",fast=4):
         W,H,T=SCR[scr];s.scr=scr
@@ -24,6 +40,7 @@ class G:
             y=z;s.p.wait_for_timeout(90)
     def vis(s,sel):
         e=s.p.locator(sel).first;e.wait_for(state="attached",timeout=4000)
+        if e.evaluate("e=>{const t=e.closest('.ms-strip');if(!t||getComputedStyle(t).display==='contents')return 0;const r=e.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left)t.scrollLeft-=q.left-r.left+4;else if(r.right>q.right)t.scrollLeft+=Math.min(r.right-q.right+4,r.left-q.left-4);return 0}"):return
         e.evaluate("""e=>{const R=e.closest('.fy-r,.pk-b,.fy-l');if(R){const a=e.getBoundingClientRect(),b=R.getBoundingClientRect();if(a.bottom>b.bottom)R.scrollTop+=a.bottom-b.bottom+4;else if(a.top<b.top)R.scrollTop-=b.top-a.top+4}const r=e.getBoundingClientRect(),n=document.querySelector('nav.tabs').getBoundingClientRect(),L=document.querySelector('.ms-l').getBoundingClientRect(),inn=!!e.closest('.ms-l');const st=getComputedStyle(document.querySelector('nav.tabs')).position=='sticky';const top=inn?(st?n.bottom:0):innerWidth<=860?L.bottom:60;
           if(inn){if(r.top<top||r.bottom>innerHeight)scrollBy(0,document.querySelector('.ms').getBoundingClientRect().top-(st?n.height+6:8))}
           else{const ac=document.querySelector('.ms-act'),bt=ac&&!ac.contains(e)&&getComputedStyle(ac).position=='sticky'?Math.min(innerHeight-70,ac.getBoundingClientRect().top):innerHeight-70;if(r.top<top)scrollBy(0,r.top-top-30);else if(r.bottom>bt)scrollBy(0,r.bottom-bt+20)}}""")
@@ -34,6 +51,30 @@ class G:
         q.mouse.move(a["x"]+a["width"]/2,a["y"]+a["height"]/2);q.mouse.down();q.mouse.move(b["x"]+b["width"]/2-20,b["y"]+b["height"]/2,steps=4);q.mouse.move(b["x"]+b["width"]/2,b["y"]+b["height"]/2,steps=2);q.mouse.up();q.wait_for_timeout(60)
     def tap(s,sel,to):
         s.vis(sel);s.still();s.K(s.p.locator(sel).first);s.K(s.p.locator(to).first,force=True);s.p.wait_for_timeout(60)
+    # де блок .on: [ключ контейнера, місце серед сусідів]
+    def _at(s):return s.p.evaluate("()=>{const l=document.querySelector('.ms-scr li[data-k].on');if(!l)return null;return [l.parentNode.dataset.o||'0',[...l.parentNode.children].filter(x=>x.dataset.k).indexOf(l)]}")
+    def up(s):
+        """↑ на вибраному блоці: на комп'ютері перестрибує цикл, на телефоні проходить крізь нього"""
+        a=s._at()
+        for _ in range(16):
+            s.p.locator('.ms-scr li[data-k].on > .ms-row [aria-label="Вище"]').click();s.p.wait_for_timeout(60);b=s._at()
+            if b==[a[0],a[1]-1] or b==a:return
+    def first(s,t):
+        """вибрати останній блок з текстом t і підняти під «коли …»"""
+        q=s.p;j=q.evaluate("t=>{const a=[...document.querySelectorAll('.ms-scr li[data-k]')];return a.map((e,i)=>[e.querySelector(':scope>.ms-row .ms-bt').innerText.trim().startsWith(t),i]).filter(x=>x[0]).pop()[1]}",t)
+        if not q.locator('.ms-scr li[data-k]').nth(j).evaluate("e=>e.classList.contains('on')"):q.locator('.ms-scr li[data-k]').nth(j).locator('> .ms-row .ms-bt').click(position={"x":8,"y":6});q.wait_for_timeout(80)
+        for _ in range(16):
+            if s._at()==['0',1]:return
+            q.locator('.ms-scr li[data-k].on > .ms-row [aria-label="Вище"]').click();q.wait_for_timeout(60)
+    def off(s):
+        """зняти вибір: далі блок лягає в кінець"""
+        l=s.p.locator('.ms-scr li[data-k].on > .ms-row .ms-bt')
+        if l.count():l.click(position={"x":8,"y":6});s.p.wait_for_timeout(80)
+    def row(s,i,n):
+        """кнопка n («Прибрати», «Нижче»…) i-го рядка; на телефоні спершу вибрати рядок"""
+        l=s.p.locator('.ms-scr li[data-k]').nth(i);b=l.locator('> .ms-row [aria-label="%s"]'%n)
+        if not b.count():l.locator('> .ms-row .ms-bt').click(position={"x":8,"y":6});s.p.wait_for_timeout(80)
+        b.click();s.p.wait_for_timeout(60)
     def go(s,t=30000):
         s.p.click(".ms-go");s.p.wait_for_timeout(80);s.p.wait_for_function("!document.querySelector('.ms-busy')",timeout=t);return s.say()
     def busy(s,t=15000):s.p.wait_for_timeout(70);s.p.wait_for_function("!document.querySelector('.ms-busy')",timeout=t);s.p.wait_for_timeout(40)

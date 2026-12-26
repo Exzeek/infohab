@@ -33,6 +33,7 @@ with sync_playwright() as p:
           return {top:Math.round(a.top),tabs:Math.round(t.bottom),stH:Math.round(a.height),stW:Math.round(a.width),say:Math.round(s.bottom),h3:Math.round(k.top),act:Math.round(c.bottom),wide:document.documentElement.scrollWidth-innerWidth,vh:innerHeight}}""")
         print("     ", t, r); ok(r["top"] >= r["tabs"] - 3 and r["say"] <= r["vh"], t + ": сцена й підказка на екрані"); ok(r["h3"] < r["vh"] * .75, t + ": завдання видно поруч"); ok(r["wide"] <= 0, t + ": сторінка не ширша за екран")
     def drag(g, src, dst, name=None):
+        g.locator(src).first.evaluate("e=>{const t=e.closest('.ms-strip');if(t)t.scrollLeft+=e.getBoundingClientRect().left-t.getBoundingClientRect().left-6}"); g.wait_for_timeout(60)
         a = g.locator(src).first.bounding_box(); z = g.locator(dst).first.bounding_box(); x, y, X, Y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2, z["x"] + z["width"] / 2, z["y"] + z["height"] / 2
         if TOUCH:
             s = g.context.new_cdp_session(g); f = lambda t, q: s.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": q}); f("touchStart", [{"x": x, "y": y}])
@@ -50,7 +51,9 @@ with sync_playwright() as p:
         card(g, "Вклонитися"); g.wait_for_timeout(350); ok("порожній залі" in say(g), "уклін першим: " + say(g)); shot(g, "uklin-pershyi"); g.wait_for_timeout(400)
         for t in ["Відкрити завісу", "Вийти на", "сказати", "грати"]: card(g, t); g.wait_for_timeout(900 if t != "грати" else 1200)
         shot(g, "usi-kartky"); go(g); ok(g.evaluate("__LS.S.m.errors") == 1, "помилка порядку порахована: " + say(g))
-        for _ in range(4): g.locator(".ms-scr > li", has_text="Вклонитися").locator("[data-d]").click(); g.wait_for_timeout(80)
+        uk = g.locator(".ms-scr > li", has_text="Вклонитися")
+        if not uk.locator("[data-d]").count(): uk.locator(".ms-bt").click(); g.wait_for_timeout(80)  # на телефоні стрілки лише на вибраному рядку
+        for _ in range(4): uk.locator("[data-d]").click(); g.wait_for_timeout(80)
         g.click(".ms-go"); g.wait_for_timeout(1900); shot(g, "repetytsiia-ide"); idle(g); ok("Оплески" in say(g), "порядок добрий: " + say(g)); shot(g, "repetytsiia-hotovo")
         g.click(".ms-next"); g.wait_for_timeout(500); seen(g, "Сцена"); shot(g, "stsena-porozhnia")
         drag(g, it("космос"), ".ms-stage", "tiahnu-kosmos"); drag(g, it("Біт"), ".ms-sprs"); g.wait_for_timeout(250); shot(g, "bit-u-kosmosi"); ok("космосі" in say(g) or "спрайтів" in say(g), "космос: " + say(g))

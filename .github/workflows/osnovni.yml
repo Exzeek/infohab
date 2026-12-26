@@ -48,6 +48,28 @@ jobs:
           name: osnovni-${{ strategy.job-index }}
           path: shots/
           retention-days: 7
+  palets:
+    name: Майстерні уроків під пальцем
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ekran: ["360x654", "740x340"]
+        part: ["0/3", "1/3", "2/3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Скласти, гортати, перетягнути й прибрати блок на кожному етапі
+        run: python -u tools/palets_test.py "${{ inputs.base || 'http://localhost:8765' }}" ${{ matrix.ekran }} ${{ matrix.part }}
   faily:
     name: Живі файли збігаються з main
     if: inputs.base != ''

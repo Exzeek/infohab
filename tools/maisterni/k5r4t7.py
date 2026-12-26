@@ -13,5 +13,5 @@ with sync_playwright() as p:
     g.shot("Ma");g.next()
     A("ask","iff","say");S("Доброго ранку!");O(">");R(2);O("<");R(2);g.shot("Mb");g.next()
     R(3);A("iff","say");O("=",1);S("Полудень!",1);C('.ms-out');A("iff","say");O(">",2);S("Добрий день!",2);R(3);g.shot("Mc");g.next()
-    R(4);N(21);O("=",1);R(4);g.vis('.ms-scr > li:last-child');q.locator('.ms-scr > li:last-child > .ms-row').click(position={"x":12,"y":12});C('.ms-scr > li:last-child button[aria-label="Прибрати"]');q.locator('.ms-scr > li:last-child > .ms-row').click(position={"x":12,"y":12});A("say");S("Дзень! Час вставати!",1);R(4);g.shot("Md");g.next()
+    R(4);N(21);O("=",1);R(4);g.row(q.locator('.ms-scr li[data-k]').count()-1,"Прибрати");q.locator('.ms-scr > li[data-k]').last.locator('> .ms-row').click(position={"x":12,"y":12});A("say");S("Дзень! Час вставати!",1);R(4);g.shot("Md");g.next()
     A("iff","say");S("Мало!");N(5);C('.ms-out');A("iff","say");O(">",1);N(5,1);S("Ого!",1);X("два");g.pr(5);X("2");g.pr(5);X("9");g.pr(5);g.shot("Me");g.end("M")

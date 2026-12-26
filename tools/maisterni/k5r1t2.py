@@ -1,11 +1,11 @@
-import sys;import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys;sys.path.insert(0,"/home/claude/w")
 from shot import *
 scr=sys.argv[1]
 with sync_playwright() as p:
     g=G(p,2,scr);q=g.p;C=g.C
     g.shot("2a");B=lambda t:C('.ms-bank .ms-p:has-text("%s")'%t)
     B("Запускається");B("кнопку");print(g.go());g.shot("2b")
-    C('.ms-scr li button[aria-label="Прибрати"]');C('.ms-scr li button[aria-label="Прибрати"]')
+    g.row(0,"Прибрати");g.row(0,"Прибрати")
     for t in["кнопку","BIOS","Запускається","екран входу"]:B(t)
     print(g.go());g.shot("2c");g.next()
     C(".pk-ic[data-ic=doc]");print(g.say());g.shot("2d");C(".pk-w[data-w=doc] .x")

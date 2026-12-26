@@ -17,30 +17,39 @@ function dlg(t,h,init){$("#dlgT").textContent=t;$("#dlgB").innerHTML=h;const d=$
 const close=()=>{const d=$("#dlg");if(d.open)d.close()};$("#dlgX").onclick=close;
 
 /* ================= 1. ПІДКЛЮЧИ ДІМ ================= */
-const DEV={wall:{e:"🌐",n:"Інтернет-розетка",x:110,y:170},socket:{e:"🔌",n:"Розетка 220 В",x:110,y:390},router:{e:"📡",n:"Роутер",x:440,y:300},tv:{e:"📺",n:"Телевізор",x:665,y:128},laptop:{e:"💻",n:"Ноутбук",x:820,y:210},phone:{e:"📱",n:"Телефон",x:820,y:410}};
+const DEV={wall:{e:"🌐",n:"Інтернет-розетка",x:120,y:130},socket:{e:"🔌",n:"Розетка 220 В",x:120,y:345},router:{e:"📡",n:"Роутер",x:450,y:300},tv:{e:"📺",n:"Телевізор",x:640,y:120},laptop:{e:"💻",n:"Ноутбук",x:830,y:250},phone:{e:"📱",n:"Телефон",x:680,y:390}};
+/* телефон: своя розкладка кімнати, щоб пристрої й підписи були великими */
+const DEVP={wall:[86,110],socket:[86,330],router:[250,300],tv:[330,96],laptop:[400,440],phone:[150,520]},DEVW=JSON.parse(JSON.stringify(DEV));
+let narrow=false;function lay(){narrow=innerWidth<700;Object.keys(DEV).forEach(k=>{const p=DEVP[k];DEV[k].x=narrow?p[0]:DEVW[k].x;DEV[k].y=narrow?p[1]:DEVW[k].y});$("#home").setAttribute("viewBox",narrow?"0 0 480 640":"0 0 960 570")}
+addEventListener("resize",()=>{if(D&&narrow!==innerWidth<700){lay();drawHome()}});
+const O='stroke="#18202f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const ART={
+ wall:h=>`<rect x="-46" y="-50" width="92" height="92" rx="14" fill="#fff" ${O}/><path d="M-24-24h48v34H8v10H-8V10h-16z" fill="#343a40" ${O}/><path d="M-14-24v12M-5-24v12M5-24v12M14-24v12" stroke="#ffd43b" stroke-width="4"/><circle cx="32" cy="-37" r="5" fill="${h.wan?"#40c057":"#ced4da"}"/>`,
+ socket:h=>`<rect x="-46" y="-50" width="92" height="92" rx="14" fill="#fff" ${O}/><circle cy="-4" r="31" fill="#e9ecef" ${O}/><circle cx="-12" cy="-4" r="6" fill="#343a40"/><circle cx="12" cy="-4" r="6" fill="#343a40"/>${h.power?`<path d="M5-40l-14 20h12l-6 18 18-24H4l8-14z" fill="#ffd43b" ${O}/>`:""}`,
+ router:h=>`<path d="M-44-4l-12-50M44-4l12-50" ${O} stroke-width="8"/><rect x="-66" y="-6" width="132" height="46" rx="12" fill="#5c7cfa" ${O}/>${[["-44",h.power],["-22",h.power&&h.wan],["0",h.power]].map(([x,v])=>`<circle cx="${x}" cy="17" r="7" fill="${v?"#8ce99a":"#364fc7"}" stroke="#18202f" stroke-width="2.5"/>`).join("")}<path d="M24 17h28" ${O}/>`,
+ tv:(h,on)=>`<rect x="-72" y="-58" width="144" height="90" rx="10" fill="#343a40" ${O}/><rect x="-62" y="-48" width="124" height="70" rx="4" fill="${on?"#a5d8ff":"#1b1e28"}"/>${on?`<path d="M-62 4q40-30 70-8t54-10V22H-62z" fill="#7cc35a"/><circle cx="34" cy="-28" r="10" fill="#ffd43b"/>`:""}<path d="M-22 46h44M0 32v14" ${O}/>`,
+ laptop:(h,on)=>`<path d="M-52-52h104v70H-52z" fill="#495057" ${O}/><path d="M-42-42h84v50h-84z" fill="${on?"#d0ebff":"#1b1e28"}"/>${on?`<path d="M-42-42h84v12h-84z" fill="#1c7ed6"/><path d="M-30-18h34M-30-6h52" stroke="#5b6578" stroke-width="5" stroke-linecap="round"/>`:""}<path d="M-68 18H68l-8 20H-60z" fill="#ced4da" ${O}/><path d="M-14 28h28" ${O}/>`,
+ phone:(h,on)=>`<rect x="-32" y="-60" width="64" height="104" rx="12" fill="#343a40" ${O}/><rect x="-24" y="-48" width="48" height="78" rx="4" fill="${on?"#d0ebff":"#1b1e28"}"/>${h.phone==="home"?`<path d="M-14-14q14-14 28 0M-7-5q7-7 14 0" fill="none" stroke="#1c7ed6" stroke-width="5" stroke-linecap="round"/><circle cy="5" r="4" fill="#1c7ed6"/>`:""}`};
 const WRONG={"laptop-socket":"Ноутбук від розетки заряджається, але інтернет так не прийде.","phone-socket":"Телефон зарядиться, але інтернету від розетки не буде.","phone-wall":"Телефон не має гнізда для кабелю провайдера.","laptop-wall":"Кабель провайдера йде в роутер, а не в ноутбук.","tv-wall":"Кабель провайдера під'єднують до роутера.","socket-wall":"Електрика й інтернет — різні дроти! Так не можна.","laptop-phone":"Ноутбук і телефон напряму інтернет не передають — потрібен роутер.","laptop-tv":"Телевізор і ноутбук отримують інтернет від роутера.","phone-tv":"Телевізор і телефон отримують інтернет від роутера.","socket-tv":"Телевізор увімкнеться, але інтернету від розетки не буде."};
 let pickD=null;
 function online(dv){const h=D.home;return h.power&&h.wan&&(dv==="laptop"?h.laptop:dv==="tv"?h.tv:dv==="phone"?h.phone==="home":0)}
-function drawHome(){const s=$("#home");s.innerHTML="";const h=D.home;
- const g=sv("linearGradient",{id:"wallg",x1:0,y1:0,x2:0,y2:1},sv("defs",{},s));sv("stop",{offset:0,"stop-color":"#e7f5ff"},g);sv("stop",{offset:1,"stop-color":"#d0ebff"},g);
- sv("rect",{x:0,y:0,width:960,height:360,fill:"url(#wallg)"},s);sv("rect",{x:0,y:360,width:960,height:160,fill:"#f3d9b1"},s);
- for(let i=0;i<12;i++)sv("line",{x1:i*90,y1:360,x2:i*90-60,y2:520,stroke:"#e8c99a","stroke-width":3},s);
- sv("rect",{x:250,y:30,width:170,height:120,rx:10,fill:"#a5d8ff",stroke:"#fff","stroke-width":8},s);sv("line",{x1:335,y1:30,x2:335,y2:150,stroke:"#fff","stroke-width":6},s);
- /* дроти */
- const R=DEV.router,wire=(a,c,w,dash)=>{const A=DEV[a],q=`M${A.x} ${A.y} C ${(A.x+R.x)/2} ${Math.max(A.y,R.y)+120}, ${(A.x+R.x)/2} ${Math.max(A.y,R.y)+120}, ${R.x} ${R.y}`;sv("path",{d:q,stroke:c,"stroke-width":w,fill:"none","stroke-linecap":"round","stroke-dasharray":dash||""},s)};
- if(h.power)wire("socket","#343a40",8);if(h.wan)wire("wall","#fab005",8);if(h.laptop)wire("laptop","#1c7ed6",7);if(h.tv)wire("tv","#1c7ed6",7);
- /* хвилі Wi‑Fi */
- if(h.power){for(let i=1;i<=3;i++){const c=sv("circle",{cx:R.x,cy:R.y-20,r:40*i,fill:"none",stroke:"#4dabf7","stroke-width":3,opacity:.5/i},s);if(!RM){sv("animate",{attributeName:"r",values:`${30*i};${60*i};${30*i}`,dur:"2.4s",repeatCount:"indefinite"},c)}}}
- if(h.phone==="home")sv("path",{d:`M${R.x} ${R.y} Q 640 330 ${DEV.phone.x} ${DEV.phone.y}`,stroke:"#4dabf7","stroke-width":4,fill:"none","stroke-dasharray":"8 10"},s);
- Object.entries(DEV).forEach(([k,d])=>{const gg=sv("g",{"data-d":k,style:"cursor:pointer",transform:`translate(${d.x} ${d.y})`,role:"button","aria-label":d.n,tabindex:0},s);
-  const on=k==="router"?h.power:online(k);
-  sv("circle",{r:58,fill:"#fff",stroke:pickD===k?"#fab005":on?"#40c057":"#ced4da","stroke-width":pickD===k?8:5},gg);
-  const t=sv("text",{y:18,"text-anchor":"middle","font-size":56},gg);t.textContent=d.e;
-  const lb=sv("text",{y:84,"text-anchor":"middle","font-size":19,"font-weight":800,fill:"#1b1e28","font-family":"Nunito,sans-serif"},gg);lb.textContent=d.n;
-  if(k==="router"){[["Живл.",h.power],["Інтернет",h.power&&h.wan],["Wi‑Fi",h.power]].forEach(([n,v],i)=>{sv("circle",{cx:-62+i*62,cy:110,r:9,fill:v?"#51cf66":"#868e96"},gg);const tt=sv("text",{x:-62+i*62,y:134,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#495057","font-family":"Nunito,sans-serif"},gg);tt.textContent=n});
-   const st=sv("g",{transform:"translate(70 -70)"},gg);sv("rect",{width:150,height:52,rx:8,fill:"#fff9db",stroke:"#fab005","stroke-width":2},st);const a=sv("text",{x:8,y:21,"font-size":13,"font-weight":800,"font-family":"Nunito,sans-serif",fill:"#5c3c00"},st);a.textContent="Wi‑Fi: Tymko_Home";const b=sv("text",{x:8,y:41,"font-size":13,"font-weight":800,"font-family":"Nunito,sans-serif",fill:"#5c3c00"},st);b.textContent="Пароль: kotyk2026"}
-  if((k==="laptop"||k==="phone"||k==="tv")){const wb=sv("g",{transform:"translate(0 -78)","data-web":k},gg);sv("rect",{x:-56,y:-16,width:112,height:30,rx:15,fill:on?"#1c7ed6":"#adb5bd"},wb);const tx=sv("text",{y:5,"text-anchor":"middle","font-size":14,"font-weight":800,fill:"#fff","font-family":"Nunito,sans-serif"},wb);tx.textContent="🌍 Відкрити сайт"}
- });
+function drawHome(){const s=$("#home"),h=D.home,R=DEV.router,W=narrow?480:960,H=narrow?640:570,F=narrow?400:372,fs=narrow?20:21;let o="";
+ o+=`<path d="M0 0h${W}v${F}H0z" fill="#fff1d6"/>`;for(let x=30;x<W;x+=90)o+=`<path d="M${x} 0h34v${F}h-34z" fill="#ffe7bf"/>`;
+ o+=`<path d="M0 ${F}h${W}V${H}H0z" fill="#d9a05b"/><path d="M0 ${F}h${W}" ${O}/>`;for(let i=1;i<4;i++)o+=`<path d="M0 ${F+i*(H-F)/4}h${W}" stroke="#b9803f" stroke-width="3"/>`;
+ const wx=narrow?170:262,wy=narrow?14:34;o+=`<g transform="translate(${wx} ${wy})${narrow?" scale(.62)":""}"><path d="M0 0h170v124H0z" fill="#a5dcff" ${O}/><circle cx="132" cy="34" r="17" fill="#ffd43b"/><path d="M0 96q50-34 92-12t78-12v52H0z" fill="#7cc35a"/><path d="M85 0v124M0 62h170" stroke="#fff" stroke-width="8"/><path d="M0 0h170v124H0z" fill="none" ${O}/></g>`;
+ /* меблі: стіл під роутером, полиця під телевізором */
+ o+=`<path d="M${R.x-104} ${R.y+42}h208v14h-208z" fill="#ffd8a8" ${O}/><path d="M${R.x-88} ${R.y+56}v${H-R.y-78}M${R.x+88} ${R.y+56}v${H-R.y-78}" stroke="#18202f" stroke-width="12" stroke-linecap="round"/><path d="M${R.x-88} ${R.y+58}v${H-R.y-82}M${R.x+88} ${R.y+58}v${H-R.y-82}" stroke="#ffd8a8" stroke-width="6" stroke-linecap="round"/>`;
+ /* дроти зі штекерами: лінія з темним контуром, видно, що куди під'єднано */
+ const wire=(a,c)=>{const A=DEV[a],y=Math.max(A.y,R.y)+(narrow?90:110),q=`M${A.x} ${A.y+20} C ${(A.x+R.x)/2} ${y}, ${(A.x+R.x)/2} ${y}, ${R.x} ${R.y+30}`;o+=`<path d="${q}" stroke="#18202f" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${q}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`;if(h.power&&(a==="socket"||a==="wall"&&h.wan||online(a))&&!RM)o+=`<circle r="7" fill="#fff" ${O}><animateMotion dur="1.6s" repeatCount="indefinite" path="${q}"${a==="wall"||a==="socket"?"":` keyPoints="1;0" keyTimes="0;1" calcMode="linear"`}/></circle>`};
+ if(h.power)wire("socket","#868e96");if(h.wan)wire("wall","#fab005");if(h.laptop)wire("laptop","#1c7ed6");if(h.tv)wire("tv","#1c7ed6");
+ if(h.power)for(let i=1;i<=3;i++)o+=`<circle cx="${R.x}" cy="${R.y-40}" r="${44*i}" fill="none" stroke="#1c7ed6" stroke-width="4" opacity="${.55/i}">${RM?"":`<animate attributeName="r" values="${34*i};${56*i};${34*i}" dur="2.4s" repeatCount="indefinite"/>`}</circle>`;
+ if(h.phone==="home")o+=`<path d="M${R.x} ${R.y} Q ${(R.x+DEV.phone.x)/2} ${(R.y+DEV.phone.y)/2-40} ${DEV.phone.x} ${DEV.phone.y-50}" stroke="#1c7ed6" stroke-width="6" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+ const lab=(x,y,t,f,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" font-weight="800" font-family="Nunito,sans-serif" fill="${c||"#18202f"}" stroke="#fff" stroke-width="${c?0:5}" paint-order="stroke">${t}</text>`;
+ Object.entries(DEV).forEach(([k,d])=>{const on=k==="router"?h.power:online(k),pk=pickD===k;o+=`<g data-d="${k}" style="cursor:pointer" transform="translate(${d.x} ${d.y})" role="button" aria-label="${d.n}" tabindex="0">${pk?`<circle cy="-4" r="82" fill="#ffd43b" opacity=".55"/><circle cy="-4" r="82" fill="none" stroke="#e67700" stroke-width="5" stroke-dasharray="10 9"/>`:""}<circle cy="-4" r="66" fill="#0000"/>${ART[k](h,on)}${lab(0,k==="router"?84:k==="phone"?68:70,d.n,fs)}`;
+  if(k==="router")o+=`<g transform="translate(${narrow?-94:-246} ${narrow?94:-60})"><rect width="${narrow?188:164}" height="60" rx="8" fill="#fff3bf" ${O}/><text x="10" y="25" font-size="${narrow?18:16}" font-weight="800" font-family="Nunito,sans-serif" fill="#5c3c00">Wi‑Fi: Tymko_Home</text><text x="10" y="49" font-size="${narrow?18:16}" font-weight="800" font-family="Nunito,sans-serif" fill="#5c3c00">Пароль: kotyk2026</text></g>`;
+  if(k==="laptop"||k==="phone"||k==="tv"){const w=narrow?142:146,yy=k==="tv"?100:98;o+=`<g transform="translate(0 ${yy})" data-web="${k}"><rect x="${-w/2}" y="-18" width="${w}" height="38" rx="19" fill="${on?"#1864ab":"#5b6578"}" ${O}/><text y="7" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Nunito,sans-serif">Відкрити сайт</text></g>`}
+  o+="</g>"});
+ s.innerHTML=o;
  $$("#home [data-d]").forEach(g=>{g.onclick=e=>{const w=e.target.closest("[data-web]");if(w){e.stopPropagation();return web(w.dataset.web)}pickDev(g.dataset.d)};g.onkeydown=e=>{if(e.key==="Enter")pickDev(g.dataset.d)}});}
 function hmsg(t){$("#hMsg").textContent=t}
 function pickDev(k){touch();if(k==="phone"&&!pickD){return wifiDlg()}if(!pickD){pickD=k;hmsg("Тепер клацни, з чим з'єднати: "+DEV[k].n);drawHome();return}
@@ -65,7 +74,7 @@ function web(dv){touch();const h=D.home;let body,ok=false;
  if(online(dv)){ok=true;L.web[dv]=1;body=`<div class="site"><div class="bar">🔒 https://urokinfo.com.ua</div><div class="body">🎉 Привіт, Тимко!<br><span class="note">Сайт завантажився через роутер і провайдера.</span></div></div>`;sOk()}
  else{const why=!h.power?"Роутер не має живлення 🔌":!h.wan?"У роутер не приходить інтернет — немає кабелю провайдера 🌐":dv==="phone"?"Телефон не підключений до домашнього Wi‑Fi 📶":"Пристрій не під'єднаний до роутера";body=`<div class="site"><div class="bar">⚠️ Немає з'єднання</div><div class="body">😿 Сторінка не відкривається<br><span class="note">${why}</span></div></div>`;sNo()}
  dlg(DEV[dv].e+" Браузер",body);save();chk()}
-$("#hReset").onclick=()=>{D.home={power:0,wan:0,laptop:0,tv:0,phone:""};pickD=null;drawHome();save();hmsg("Усе роз'єднано. Почни з живлення роутера!")};
+lay();$("#hReset").onclick=()=>{D.home={power:0,wan:0,laptop:0,tv:0,phone:""};pickD=null;drawHome();save();hmsg("Усе роз'єднано. Почни з живлення роутера!")};
 
 /* ================= 2. ПОДОРОЖ ФОТО ================= */
 const N={me:{x:70,y:270,e:"🧒",n:"Тимко"},hr:{x:185,y:270,e:"📡",n:"Роутер"},isp:{x:305,y:270,e:"🏢",n:"Провайдер"},kyiv:{x:470,y:110,e:"🏙️",n:"Київ"},zhyt:{x:470,y:270,e:"🏘️",n:"Житомир"},vinn:{x:470,y:430,e:"🏘️",n:"Вінниця"},rivn:{x:650,y:150,e:"🏘️",n:"Рівне"},tern:{x:650,y:390,e:"🏘️",n:"Тернопіль"},isp2:{x:780,y:270,e:"🏢",n:"Провайдер"},gm:{x:895,y:270,e:"👵",n:"Бабуся"}};

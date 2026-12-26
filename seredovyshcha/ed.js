@@ -51,7 +51,7 @@ function ui(){const h=`<div class="ed">
   <span class="sep"></span><button data-a="dup" title="Дублювати"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></g></svg> Копія</button><button data-a="del" title="Видалити">🗑</button><span class="sep"></span><button data-a="rl" title="Повернути на 15° проти годинникової (Ctrl+стрілка)" aria-label="Повернути ліворуч">⟲</button><button data-a="rr" title="Повернути на 15° за годинниковою" aria-label="Повернути праворуч">⟳</button><button data-a="mir" title="Дзеркально (зліва направо)">↔️ <span>Дзеркало</span></button><span class="sep"></span><button data-a="undo" title="Назад (Ctrl+Z)">↶ <span>Назад</span></button><button data-a="redo" title="Вперед (Ctrl+Y)">↷ <span>Вперед</span></button>
   <span class="sp"></span>${C.proto?`<button data-a="preview" class="pri">▶ Перегляд</button>`:""}${C.gallery?`<button data-a="gal">🖼 У галерею</button>`:""}<button data-a="png" class="pri">⬇ PNG</button></div></div>
  <div class="ebody"><div class="epages" id="ePages"></div><div class="ecan" id="eCan"></div><div class="eside"><div class="eprops" id="eProps"></div><div class="elayers"><h4>Шари</h4><ul id="eLayers"></ul></div></div></div></div>
- <div class="eprev" id="ePrev"><div id="ePrevBox"></div><button class="btn" data-a="closeprev">✕ Закрити перегляд</button></div>
+ <div class="eprev" id="ePrev"><button class="btn" data-a="closeprev">✕ Закрити перегляд</button><div id="ePrevBox"></div></div>
  <div class="edlg" id="eDlg"><div id="eDlgBox"></div></div>`;
  C.mount.innerHTML=h;
  C.mount.addEventListener("click",onClick);C.mount.addEventListener("input",onInput);C.mount.addEventListener("change",onInput)}
@@ -103,7 +103,7 @@ function onClick(e){const t=e.target;
    const L=ly.dataset.ly;sel=(multi||e.shiftKey||e.ctrlKey||e.metaKey)?(sel.includes(L)?sel.filter(x=>x!==L):sel.concat(L)):[L];draw();return}
  const kb=t.closest("button[data-k]");if(kb){setProp(kb.dataset.k,kb.dataset.v);return}
  const bd=t.closest("[data-bdel]");if(bd){D.brand.colors.splice(+bd.dataset.bdel,1);commit();return}
- const a=t.closest("[data-a]");if(!a)return;const A=a.dataset.a;
+ const a=t.closest("[data-a]");if(!a){if(t.id==="ePrev")t.classList.remove("on");return}const A=a.dataset.a;
  if(A==="group"){const S=selO();if(S.length<2){C.toast("Вибери 2+ об'єкти: "+HOW);return}snap();const g={id:nid(),type:"group",name:"Група",children:S};P().objs=P().objs.filter(o=>!sel.includes(o.id)).concat([g]);sel=[g.id];if(multi){multi=false;$(".mul").setAttribute("aria-pressed",false)}D.log.group=(D.log.group||0)+1;commit()}
  if(A==="multi"){multi=!multi;a.setAttribute("aria-pressed",multi);if(multi)C.toast("Торкайся об'єктів по черзі. Торкнись ще раз, щоб зняти вибір");return}
  if(A==="ungroup"){const S=selO().filter(o=>o.type==="group");if(!S.length)return;snap();S.forEach(g=>{const i=P().objs.indexOf(g);P().objs.splice(i,1,...g.children)});sel=[];commit()}

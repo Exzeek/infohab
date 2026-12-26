@@ -24,8 +24,8 @@
 .elayers li{user-select:none;-webkit-user-select:none}.elayers li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elayers li.cur{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .elayers li button{padding:1px 5px;font-size:12px}
 .brand{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
-.eprev{position:fixed;inset:0;background:#111a;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}.eprev.on{display:flex}
-.eprev #ePrevBox svg{max-width:92vw;max-height:84vh;width:auto;height:84vh;background:#fff;border-radius:18px;box-shadow:0 10px 40px #0008}
+.eprev{padding-bottom:64px;box-sizing:border-box;position:fixed;inset:0;background:#111a;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}.eprev.on{display:flex}
+.eprev #ePrevBox svg{max-width:92vw;max-height:calc(100dvh - 190px);width:auto;height:calc(100dvh - 190px);background:#fff;border-radius:18px;box-shadow:0 10px 40px #0008}
 .edlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:70}.edlg.on{display:grid}
 .edlg>div{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;max-width:620px;width:92vw;max-height:86vh;overflow:auto}
 .edlg h3{margin:0 0 10px;font:800 17px var(--f-display)}

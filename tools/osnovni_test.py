@@ -352,7 +352,9 @@ def _(t):
     p.till("()=>{const b=document.querySelector('#pom .cd b');return b&&b.textContent.trim()==='517'}", "не знайшов урок 517")
     p.tap("#pom .c1 a", "Відкрити", wait=1500); t.check("/a/A5F7QdrJfhdMaaFkBNdjRb/" in pg.url, "«Відкрити» не відкрило урок"); pg.close()
     pg, p = go(t, "/vchyteliu/", 1200)
-    p.tap("#pom .ch button", "Не відкривається"); p.tap("#pom .f button", "Повідомити", wait=1500); t.check(pg.locator(".ufb").count() == 1, "форма поломки не відкрилась"); done(t)
+    p.tap("#pom button.go", wait=300); p.till("()=>document.querySelector('#pom .cd b')||document.querySelector('#pom .f')", "«Знайти» без тексту не відповіло на приклад")
+    pg.close(); pg, p = go(t, "/vchyteliu/", 1200)
+    p.tap("#pom .ch button", "Урок не відкрився?"); p.tap("#pom .f button", "Повідомити", wait=1500); t.check(pg.locator(".ufb").count() == 1, "форма поломки не відкрилась"); done(t)
 @scenario("Головна: пошук звичайною фразою, а не лише дослівно")
 def _(t):
     pg, p = go(t, "/", 1200)

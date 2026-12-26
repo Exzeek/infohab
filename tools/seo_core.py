@@ -100,6 +100,15 @@ def ihry_title(s, k):
     return set_td(s, new, None)
 
 
+def vpravy_title(s, k):
+    """/2…4-klas/uroky/: людей приводить запит «інтерактивні вправи з інформатики N клас», а сторінка звалася «Уроки з вправами та квестами»."""
+    n = re.search(r"\d+ тем[аи]?\b", s)
+    s = set_td(s, f"Інтерактивні вправи з інформатики {k} клас онлайн — НУШ",
+               f"Інтерактивні вправи з інформатики для {k} класу НУШ" + (f": {n.group(0)}" if n else "") +
+               ", ігри, завдання з автоперевіркою й готові плани уроків. На дошку, планшет чи телефон, без реєстрації.")
+    return re.sub(r"<h1>[^<]*</h1>", f"<h1>Інтерактивні вправи з інформатики, {k} клас</h1>", s, count=1)
+
+
 # ---------------------------------------------------------------- 2. статичний блок для повноекранних сторінок
 BLOCK = {
  "barvynka": dict(
@@ -613,6 +622,12 @@ def main():
         p = f"{k}-klas/ihry/index.html"
         if os.path.exists(os.path.join(ROOT, p)):
             s = rd(p); s2 = ihry_title(s, k)
+            if s2 != s:
+                wr(p, s2); n += 1
+    for k in (2, 3, 4):
+        p = f"{k}-klas/uroky/index.html"
+        if os.path.exists(os.path.join(ROOT, p)):
+            s = rd(p); s2 = vpravy_title(s, k)
             if s2 != s:
                 wr(p, s2); n += 1
     lt = lesson_titles()

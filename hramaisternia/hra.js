@@ -28,8 +28,10 @@ const TPL={
   q:[["Скільки бітів в одному байті?",["8 бітів","2 біти","16 бітів"],0],["Яке поєднання клавіш скасовує дію?",["Ctrl + C","Ctrl + Z","Ctrl + V"],1]]},
  arena:{n:"Велика арена",s:16,r:{win:"finall",emove:"h",th:"kosmos",lives:3},m:["################","#H..c...#..c..T#","#.####..#.####.#","#.#..c..#....#.#","#.#.###.####.#.#","#c..#E.......#c#","###.#.#####.##.#","#...#.#.c.#....#","#.###.#.#.####.#","#.c...#.#.E..^.#","#.#####.#####..#","#.#k..#.....#.c#","#.#.#.#####.####","#T..#..^..c.D..#","#####.######.F.#","################"]},
  empty:{n:"Моя гра",r:{},m:["..........","........F.","..........","..........","..........","..........","..........","..........",".H........",".........."]}};
-const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв","fuck","shit","bitch"];
-const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,"");return!t||BAD.some(w=>l.includes(w))?"":t};
+/* грубі слова шукаємо по словах, а не в злитому рядку: інакше не проходили «треба», «рахує», «рахуй» */
+const BAD=/^(ні|на|по|о|до|а)?ху[йяєїе]|пизд|бля[дт]|^бля$|^(за|на|у|ви|вы|по|про|от|від|роз|до)?[єеёї]б[аиіуло]|^(по)?су(к|ч)[аиі]$|^мудак|гандон|п[іи]дор|^підар|дебіл|^лох(и|а|у|ів)?$|^срак|^жоп|гівн|говн|шлюх|^курв|fuck|shit|bitch/;
+const rude=t=>{const w=t.toLowerCase().split(/[^a-zа-яіїєґё]+/).filter(Boolean),o=[];let one="";w.forEach(x=>{if(x.length===1)one+=x;else{if(one)o.push(one);one="";o.push(x)}});if(one)o.push(one);return o.some(x=>BAD.test(x))};
+const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);return!t||rude(t)?"":t};
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};

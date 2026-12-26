@@ -19,7 +19,7 @@ export function start(c){
  let yaw=0,pit=0,y=EYE,vx=0,vz=0,bob=0,room=null,on=true,go=null,stuck=0,fade=0,lockDoor=0,near="",w=1,h=1;const p=V(0,0,5.4);
  const size=()=>{w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.fov=w<h?70:w/h<1.5?58:52;cam.updateProjectionMatrix()};
  /* ворота: де стоять двері, що веде всередину */
- const doors=(c.kit.inside||[]).filter(d=>BL[d.i].n>=4).map(d=>{const g=BL[d.i].g,q=g.localToWorld(V(d.d[0],0,d.d[1])),o=g.localToWorld(V(d.d[0]+(d.o?d.o[0]:0),0,d.d[1]+(d.o?d.o[1]:2.4))),f=g.localToWorld(V(d.d[0],d.h||2.6,d.d[1]+.5));const s=sprite(d.t==="gal"?"🎨 Галерея":"🏆 Зала трофеїв",.62),a=sprite("Зайди ▾",.4,{bg:"#ffd43bf2",c:"#1b1e28",bd:"#fff"});s.position.copy(f);a.position.copy(f).add(V(0,-.52,0));[s,a].forEach(e=>{e.material.depthTest=false;e.renderOrder=5});sc.add(s,a);return{...d,q,o,s,a,y:a.position.y}});
+ const doors=(c.nodoors?[]:c.kit.inside||[]).filter(d=>BL[d.i].n>=4).map(d=>{const g=BL[d.i].g,q=g.localToWorld(V(d.d[0],0,d.d[1])),o=g.localToWorld(V(d.d[0]+(d.o?d.o[0]:0),0,d.d[1]+(d.o?d.o[1]:2.4))),f=g.localToWorld(V(d.d[0],d.h||2.6,d.d[1]+.5));const s=sprite(d.t==="gal"?"🎨 Галерея":"🏆 Зала трофеїв",.62),a=sprite("Зайди ▾",.4,{bg:"#ffd43bf2",c:"#1b1e28",bd:"#fff"});s.position.copy(f);a.position.copy(f).add(V(0,-.52,0));[s,a].forEach(e=>{e.material.depthTest=false;e.renderOrder=5});sc.add(s,a);return{...d,q,o,s,a,y:a.position.y}});
  let map=null;const remap=()=>{map=mapOf(sc)};
  const names=BL.map((b,i)=>{const s=sprite(info(i).e+" "+info(i).n,.72);s.position.copy(b.g.position).setY(b.n>3?6.4:3.4);if(!doors.some(d=>d.i===i))sc.add(s);else s.material.opacity=0;return s});
  /* екран: вихід, підпис, підказка, кружечок під пальцем */

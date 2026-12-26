@@ -65,6 +65,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
  <div class="card" id="club" hidden><b>🎯 Спільні цілі класу</b><div id="clubs" class="clubs"></div></div>
  <div class="card" id="hard" hidden><div class="row" style="justify-content:space-between"><b>🔥 Найважчі завдання</b><select id="hsel"></select></div><div id="hl"></div><div id="hwfix" class="row" style="margin-top:10px"></div></div>
  <div style="overflow-x:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+ <div class="card" id="mkc" style="margin-top:14px" hidden></div>
 </section></main>
 <div id="big"><div><p>Заходь на <u>urokinfo.com.ua/klas</u></p><b id="bigc"></b><div class="qr" id="bigq"></div><button id="bigx">✕ Закрити</button></div></div>
 <script src="/site/qrcode.js"></script><script src="/site/proof.js" defer></script><script src="/site/live.js"></script><script src="/site/share.js"></script>
@@ -109,10 +110,16 @@ function gradable(){const L=T(),G=new Set();Object.values(ST).forEach(s=>{if(!s|
 function fin(s,GI){const R=s.r||{},g=GI.map(j=>R[j]&&R[j].g).filter(Boolean);return g.length?{v:Math.round(10*g.reduce((a,b)=>a+b,0)/g.length)/10,n:g.length,of:GI.length}:null}
 /* 📒 журнал: оцінки кожного уроку й домашнього зберігаються лише на цьому комп'ютері (localStorage «pult-jrnl») → /zhurnal/ («Підсумок за семестр») */
 let JT=0;function jSoon(){clearTimeout(JT);JT=setTimeout(jSave,1500)}
-function jSave(){try{if(!CODE)return;const R=rows();if(!R.length)return;const t=+META.t||Date.now(),k=CODE+"-"+t,J=ls("pult-jrnl")||{v:1,L:{}};J.L=J.L||{};const o=J.L[k]||{},st=o.st||{},GN=gradable().length;
- R.forEach(r=>{const g=r.fg?r.fg.v:(typeof r.g==="number"&&r.g>0?r.g:null),pv=st[r.id]||{};st[r.id]={n:String(r.n||"").slice(0,40),g:g!=null?g:(pv.g!=null?pv.g:null),gn:r.fg?r.fg.n:(g!=null?1:0),of:Math.max(GN,r.fg?r.fg.of:0),p:Math.round(100*r.p)}});
- J.L[k]={c:CODE,t,lbl:String(META.lbl||"").slice(0,60),hw:META.hw?1:0,due:+META.due||0,tasks:T().map(x=>String(x.title||"").slice(0,80)),st};
- const ks=Object.keys(J.L);if(ks.length>400)ks.sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-400).forEach(x=>delete J.L[x]);ls("pult-jrnl",J)}catch(e){}}
+function jSave(){try{if(!CODE)return;const R=rows();if(!R.length)return;const t=+META.t||Date.now(),k=CODE+"-"+t,J=ls("pult-jrnl")||{v:1,L:{}};J.L=J.L||{};const o=J.L[k]||{},st=o.st||{},GN=gradable().length,U=(o.u||[]).slice(),UI=T().map(x=>{const u=String(x.url||"").slice(0,160);if(!u)return-1;let i=U.indexOf(u);if(i<0)i=U.push(u)-1;return i});
+ R.forEach(r=>{const g=r.fg?r.fg.v:(typeof r.g==="number"&&r.g>0?r.g:null),pv=st[r.id]||{};st[r.id]={n:String(r.n||"").slice(0,40),g:g!=null?g:(pv.g!=null?pv.g:null),gn:r.fg?r.fg.n:(g!=null?1:0),of:Math.max(GN,r.fg?r.fg.of:0),p:Math.round(100*r.p)};
+  /* зроблені завдання (від 70 % або на 7+) — лише щоб росло місто класу */const dn=new Set(pv.d||[]);Object.entries(r.r||{}).forEach(([j,x])=>{if(x&&UI[j]>=0&&(+x.g>=7||(+x.t>0&&x.d/x.t>=.7)))dn.add(UI[j])});if(dn.size)st[r.id].d=[...dn]});
+ J.L[k]={c:CODE,t,lbl:String(META.lbl||"").slice(0,60),hw:META.hw?1:0,due:+META.due||0,tasks:T().map(x=>String(x.title||"").slice(0,80)),st,...(U.length?{u:U}:{})};
+ const ks=Object.keys(J.L);if(ks.length>400)ks.sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-400).forEach(x=>delete J.L[x]);ls("pult-jrnl",J);mkSoon()}catch(e){}}
+/* 👥 місто класу (misto/klas.js): рахуємо з журналу, учням іде лише рядок із чисел у meta уроку */
+let MKT=0,MKS="",MKA=0;function mkSoon(){clearTimeout(MKT);MKT=setTimeout(mkGo,600)}
+async function mkGo(){const box=$("#mkc"),code=CODE;try{const K=await import("/misto/klas.js"),c=K.clsOf(META.lbl),R=c?await K.fromJournal(c):null;if(CODE!==code||!code)return;box.hidden=!R;if(!R)return;
+ if(R.s!==box.dataset.s){box.dataset.s=R.s;box.innerHTML=K.card(R,K.href(R.s));K.bind(box,K.href(R.s))}
+ if(R.s!==MKS&&R.s!==META.mk){const w=12000-(Date.now()-MKA);if(w>0){clearTimeout(MKT);MKT=setTimeout(mkGo,w);return}MKS=R.s;MKA=Date.now();META.mk=R.s;LIVE.api("s/"+code+"/meta","PATCH",{mk:R.s}).catch(()=>{MKS=""})}}catch(e){box.hidden=!box.innerHTML}}
 /* 🏆 Таблиця класу: XP за урок (site/xp.js), «без помилок», «найбільший прогрес» — по 5 перших, без останніх місць */
 /* ⚔️ Командна битва: учні діляться за абеткою по колу (рівні команди), рахунок — середній XP за урок на учасника */
 const TEAMS=[["🔴 Марс","#e03131"],["🔵 Нептун","#1c7ed6"],["🟢 Земля","#2b8a3e"],["🟡 Сонце","#f08c00"]];

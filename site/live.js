@@ -62,7 +62,8 @@ function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"
 }
 function leave(){var L=me();ls("live",null);var b=document.getElementById("liveB");if(b)b.remove();
   if(L)token().then(function(a){return api("s/"+L.code+"/st/"+a.uid+"/off","PUT",true)}).catch(function(){})}
-function meta(code){return api("s/"+code+"/meta")}
+/* mk — місто класу: рядок із самих чисел від учителя (misto/klas.js), запам'ятовуємо для сторінки міста */
+function meta(code){return api("s/"+code+"/meta").then(function(m){try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
 function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pathname))return;
   if(!document.getElementById("liveCss")){var s=document.createElement("style");s.id="liveCss";s.textContent=
   "#liveB{position:fixed;left:12px;bottom:14px;z-index:9997;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#2b8a3e;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px #0004;max-width:min(560px,calc(100vw - 24px))}"+
@@ -99,6 +100,8 @@ function drawBadge(){var L=me();if(!L)return;var T=(META&&META.tasks)||[],c=META
   if(TI>=0){var n=TI+1,nx=n<T.length&&T[n].url?{href:T[n].url,txt:"Далі: "+(n+1)+"/"+T.length+" →"}:{href:"/klas/",txt:"📋 Усі завдання"};
     badge("📌 Завдання "+(TI+1)+"/"+T.length+": "+(T[TI].title||""),false,nx);return}
   var w=T.filter(function(t){return t.url}).length>0;
+  /* усе зроблено й учень дивиться місто: не лякаємо попередженням */
+  if(w&&/^\/misto\//.test(location.pathname)){var dn=ls("live-done-"+L.code)||{};if(T.every(function(t,i){return!t.url||dn[i]})){badge("🎉 Завдання зроблено",false,{href:"/klas/",txt:"📋 Завдання"});return}}
   if(w){var k=c>=0&&T[c]&&T[c].url?c:0;while(k<T.length&&!T[k].url)k++;
     badge("⚠ Ти не на завданні уроку",true,k<T.length?{href:T[k].url,txt:"Відкрити завдання "+(k+1)+" →"}:{href:"/klas/",txt:"📋 Завдання"})}
   else badge("🟢 Урок "+L.code+" · "+L.name+" · чекай завдання",false,{href:"/klas/",txt:"📋 Завдання"})}

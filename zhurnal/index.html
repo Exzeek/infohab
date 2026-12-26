@@ -45,6 +45,7 @@ details.help{margin-top:14px}details.help summary{cursor:pointer;font-weight:800
  <div id="sOut"></div>
  <div id="zCharts" class="noprint" hidden aria-live="polite"></div>
  <div class="row noprint" style="margin-top:12px"><button id="csv">⬇ CSV для Excel / Google Таблиць</button><button id="prn">🖨 Друк</button><button id="grB" aria-expanded="false" disabled>📈 Графіки класу</button><button id="pdfB" disabled>🏅 Сертифікати PDF</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
+ <div id="mkc" class="noprint" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px" hidden></div>
 </section>
 
 <section class="card" id="pLes" hidden>
@@ -110,8 +111,10 @@ function compute(){const c=$("#fCls").value,[a,b]=range();
   const avg=G.length?G.reduce((s,v)=>s+v,0)/G.length:null,ovk=c+"|"+$("#fSem").value+"|"+p.k,ov=X.ov[ovk];
   return{k:p.k,ovk,n:nm,g:p.g,cnt:G.length,avg,calc:avg!=null?round12(avg):null,sem:ov!=null?ov:(avg!=null?round12(avg):null),ov:ov!=null}}).sort((x,y)=>x.n.localeCompare(y.n,"uk"));
  return LAST={c,L,rows}}
-function drawSum(){drawSum0();try{const o=$("#fSem").selectedOptions[0];const d={R:LAST||compute(),sem:o?o.text:""};window.__zjSum=d;document.dispatchEvent(new CustomEvent("zj:sum",{detail:d}))}catch(e){}}
+function drawSum(){drawSum0();mk();try{const o=$("#fSem").selectedOptions[0];const d={R:LAST||compute(),sem:o?o.text:""};window.__zjSum=d;document.dispatchEvent(new CustomEvent("zj:sum",{detail:d}))}catch(e){}}
 window.__zjX=()=>X.ex;
+/* 👥 місто класу росте від суми робіт цього журналу */
+async function mk(){const b=$("#mkc"),c0=$("#fCls").value;try{const K=await import("/misto/klas.js"),c=K.clsOf(c0),R=c?await K.fromJournal(c):null;if($("#fCls").value!==c0)return;b.hidden=!R;if(R){b.innerHTML=K.card(R,K.href(R.s));K.bind(b,K.href(R.s))}}catch(e){b.hidden=true}}
 function drawSum0(){fill();const R=compute();
  if(!lessons().length){$("#sOut").innerHTML='<div class="empty">Журнал поки порожній. Він заповниться сам, коли ви проведете урок або домашнє в <a href="/pult/">Пульті</a> на цьому комп\'ютері.</div>';$("#csv").disabled=$("#prn").disabled=true;$("#rstOv").hidden=true;return}
  $("#csv").disabled=$("#prn").disabled=!R.rows.length;$("#rstOv").hidden=!R.rows.some(r=>r.ov);

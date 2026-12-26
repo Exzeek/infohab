@@ -91,6 +91,6 @@ export function start(box,opt){
   /* гальмує — спершу менша чіткість, далі без тіней і дрібних деталей */
   acc+=dt;if(++fr===40){if(acc/40>(W?.05:.07)&&slow<3){slow++;if(slow===1&&pr>1)pr=1;else if(slow<3){slow=2;pr=Math.min(pr,1);rn.shadowMap.enabled=false;sun.castShadow=false;sc.traverse(o=>{if(o.userData.ed||(o.isInstancedMesh&&o.receiveShadow))o.visible=false;[].concat(o.material||[]).forEach(m=>m.needsUpdate=true)})}else pr=.75;rn.setPixelRatio(pr);size()}fr=0;acc=0}}
  requestAnimationFrame(frame);
- return{put,life,raion:raionSet,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},zoom:k=>{zT=Math.min(3.4,Math.max(.8,zT*k))},lite,
+ return{at:pos,put,life,raion:raionSet,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},zoom:k=>{zT=Math.min(3.4,Math.max(.8,zT*k))},lite,
   /* прогулянка: o={sel,info,say,exit} */
   async walk(o){if(W)return W;const m=await import("./prohulianka.js");if(W)return W;H.visible=false;cv.style.touchAction="none";W=m.start({...o,sc,rn,box,BL,land,kit:opt.kit,R0:TH.track?17.2:17.2});acc=fr=0;return W},stopWalk(){if(!W)return;W.off();W=null;H.visible=true;cv.style.touchAction="pan-y";acc=fr=0},get W(){return W},get info(){return rn.info.render}}}

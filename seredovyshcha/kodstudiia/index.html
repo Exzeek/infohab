@@ -140,12 +140,12 @@ window.addEventListener("error",e=>__send("err",{m:String(e.message||"помил
 window.addEventListener("unhandledrejection",e=>__send("err",{m:String(e.reason&&e.reason.message||e.reason),l:0}))})();`}
 const P5I=`window.hero={elt:document.getElementById("__hero"),width:200,height:200};(function(){if(typeof p5!=="function"){__send("err",{m:"p5.js не завантажився",l:0});return}
 const P=p5.prototype,S={shapes:{},maxN:0,n:0,fills:{},bgc:null,frames:0,fr:0,fb:0,bug:0,sig:"",sigF:"",chg:0,lastMove:-1e9,follow:0,txt:{},ev:{},cur:"o"};
-addEventListener("pointermove",()=>{S.lastMove=performance.now();xy()});addEventListener("pointerdown",()=>setTimeout(xy,60));let lx="";const xy=()=>{const x=Math.round(window.mouseX),y=Math.round(window.mouseY);if(!(x>=0&&y>=0&&x<=window.width&&y<=window.height)||lx===x+","+y)return;lx=x+","+y;__send("xy",{x,y})};
+addEventListener("pointermove",()=>{S.lastMove=performance.now();xy()});addEventListener("pointerdown",()=>{S.lastMove=performance.now();setTimeout(xy,60)});let lx="";const xy=()=>{const x=Math.round(window.mouseX),y=Math.round(window.mouseY);if(!(x>=0&&y>=0&&x<=window.width&&y<=window.height)||lx===x+","+y)return;lx=x+","+y;__send("xy",{x,y})};
 const cls=c=>{const[r,g,b]=c.levels;return r>150&&g<100&&b<100?"red":r+g+b<150?"blk":"o"};
 const fin=()=>{S.maxN=Math.max(S.maxN,S.n);if(S.fr>=1&&S.fb>=4)S.bug=1;if(S.frames>1&&S.sigF!==S.sig&&performance.now()-S.lastMove>400)S.chg++;S.sig=S.sigF;S.n=0;S.sigF="";S.fr=0;S.fb=0};
 ["rect","square","ellipse","circle","line","triangle","quad","arc","point","text"].forEach(n=>{const o=P[n];if(!o)return;P[n]=function(...a){try{S.n++;S.shapes[n]=1;
  if(n==="circle"||n==="ellipse"){if(S.cur==="red")S.fr++;else if(S.cur==="blk")S.fb++}
- if(S.n<=4)S.sigF+=a.slice(0,2).map(v=>typeof v==="number"?Math.round(v):"").join(",")+";";
+ if(S.n<=40)S.sigF+=a.slice(0,2).map(v=>typeof v==="number"?Math.round(v):"").join(",")+";";
  if((this.mouseX||this.mouseY)&&performance.now()-S.lastMove<1500&&typeof a[0]==="number"&&typeof a[1]==="number"&&Math.abs(a[0]-this.mouseX)<2&&Math.abs(a[1]-this.mouseY)<2)S.follow=1;
  if(n==="text")S.txt[String(a[0]).slice(0,30)]=1}catch(e){}return o.apply(this,a)}});
 const of=P.fill;P.fill=function(...a){try{const c=this.color(...a);S.cur=cls(c);S.fills[c.levels.join(",")]=1}catch(e){}return of.apply(this,a)};

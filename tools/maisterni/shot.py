@@ -26,7 +26,7 @@ class G:
         e=s.p.locator(sel).first;e.wait_for(state="attached",timeout=4000)
         e.evaluate("""e=>{const R=e.closest('.fy-r,.pk-b,.fy-l');if(R){const a=e.getBoundingClientRect(),b=R.getBoundingClientRect();if(a.bottom>b.bottom)R.scrollTop+=a.bottom-b.bottom+4;else if(a.top<b.top)R.scrollTop-=b.top-a.top+4}const r=e.getBoundingClientRect(),n=document.querySelector('nav.tabs').getBoundingClientRect(),L=document.querySelector('.ms-l').getBoundingClientRect(),inn=!!e.closest('.ms-l');const st=getComputedStyle(document.querySelector('nav.tabs')).position=='sticky';const top=inn?(st?n.bottom:0):innerWidth<=860?L.bottom:60;
           if(inn){if(r.top<top||r.bottom>innerHeight)scrollBy(0,document.querySelector('.ms').getBoundingClientRect().top-(st?n.height+6:8))}
-          else if(r.top<top||r.bottom>innerHeight-70)scrollBy(0,r.bottom-innerHeight+90)}""")
+          else{const ac=document.querySelector('.ms-act'),bt=ac&&!ac.contains(e)&&getComputedStyle(ac).position=='sticky'?Math.min(innerHeight-70,ac.getBoundingClientRect().top):innerHeight-70;if(r.top<top)scrollBy(0,r.top-top-30);else if(r.bottom>bt)scrollBy(0,r.bottom-bt+20)}}""")
     def K(s,l,**k):l.tap(**k) if SCR[s.scr][2] else l.click(**k)
     def C(s,sel):s.still();s.vis(sel);s.still();s.K(s.p.locator(sel).first)
     def drag(s,sel,to):
@@ -39,7 +39,7 @@ class G:
     def busy(s,t=15000):s.p.wait_for_timeout(70);s.p.wait_for_function("!document.querySelector('.ms-busy')",timeout=t);s.p.wait_for_timeout(40)
     def mv(s,a,b):(s.tap if s.scr in("plan","tel","mal","m412") else s.drag)(a,b)
     def put(s,i,z):s.mv('.ms-it[data-id="%s"]'%i,'.ms-l [data-dz="%s"]'%z)
-    def pr(s,k=""):s.p.wait_for_timeout(50);print(k,s.say().replace("\n"," "))
+    def pr(s,k=""):s.p.wait_for_timeout(50);print(k,s.say().replace("\n"," "),("  !!! "+str(s.err)) if s.err else "")
     def end(s,k):
         print(s.info());s.next();s.busy();s.p.wait_for_timeout(300);s.shot(k+"z",True);print(s.info())
     def next(s):

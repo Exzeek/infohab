@@ -92,5 +92,5 @@ const Z={B,el:B.el,bar,pg,mn,CO,FN,pic:MAIST.pic,get items(){return it},get sel(
  /* нерухома копія сторінки: для ескізів і показу; [data-o] — ті самі об'єкти */
  still(items,bg,css){const p=el("div",{class:"dz-p",style:"background:"+(bg||"#fff")+";"+(css||"")});items.forEach(o=>{const q=Object.assign({},o),n=q.n=el("div",{class:"dz-o lk "+(o.k==="t"?"t":"p"),"data-o":o.id});fill(q);p.append(n)});return p},
  dump(){return it.map(o=>{const q=Object.assign({},o);delete q.n;return q})},
- far(k){pg.style.transform=k===1?"":"scale("+k+")"},clear(){pick(null)}};
+ far(k){pg.style.transform=k===1?"":"scale("+k+")"},fit(){fit();hp()},clear(){pick(null)}};
 return Z};

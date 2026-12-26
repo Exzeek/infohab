@@ -1,30 +1,34 @@
 // Залізо, мережі, творчість, код
 const close = p => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 const E = '/seredovyshcha/', pre = async p => { await close(p) };
-const lay = async (r, p, L) => { const b = await p.locator('#eCan').boundingBox(), X = f => b.x + b.width * f, Y = f => b.y + b.height * f;
+// аркуш ДизайнЛаб/ВекторЛаб: ['bg', колір] або [інструмент, x, y (центр, частка аркуша), {im: № картинки, g: ширина після розтягування, col, text}]
+const lay = async (r, p, L) => { const b = await p.locator('#eCan').boundingBox(), X = f => b.x + b.width * f, Y = f => b.y + b.height * f, press = async (l, ms) => { const q = await l.boundingBox(); if (q && q.y < 600) await r.tap(l, ms, 60); else await l.evaluate(e => e.click()) };
   for (const [t, x, y, o] of L) { if (t === 'bg') { await r.tap(`[data-k="pbg"][data-v="${x}"]`, 300, 150); continue }
-    const n0 = await p.locator('#eCan [data-id]').count(); await r.tap(`[data-tool="${t}"]`, 260, 150); if (t === 'img') { const l = p.locator('dialog[open] button, .dlg button').filter({hasText: o.pic}).locator('visible=true').first(); if (await l.count()) await r.tap(l, 250, 200) }
-    const el = p.locator('#eCan [data-id]').last(), e = await el.boundingBox().catch(() => 0); if (e && await p.locator('#eCan [data-id]').count() > n0) await r.drag([[e.x + e.width / 2, e.y + e.height / 2], [X(x), Y(y)]], 380); if (o && o.col) await r.tap(p.locator(`[data-v="${o.col}"]`).locator('visible=true').first(), 260, 80).catch(() => {}) } };
+    await r.tap(`[data-tool="${t}"]`, 260, 150); if (o.im != null) await r.tap(`[data-im="${o.im}"]`, 260, 150);
+    if (o.text) { await p.fill('textarea[data-k="text"]', o.text); await p.locator('[data-k="bold"]').evaluate(e => e.checked || e.click()); await r.W(120) } if (o.col) await press(p.locator(`[data-k="fill"][data-v="${o.col}"]`).first(), 240).catch(() => {});
+    const el = p.locator('#eCan [data-id]').last(); if (o.g) { const h = await p.locator('#eCan .hd').boundingBox(), e = await el.boundingBox(), hx = h.x + h.width / 2, hy = h.y + h.height / 2, k = b.width * o.g / e.width; await r.drag([[hx, hy], [hx + e.width * (k - 1), hy + e.height * (k - 1)]], 380) }
+    const e = await el.boundingBox(); await r.drag([[e.x + e.width / 2, e.y + e.height / 2], [X(x), Y(y)]], 380) }
+  r.hide = 1; await p.locator('#eCan').evaluate(e => e.querySelectorAll('.hl,.hd,.rh,line[pointer-events]').forEach(x => x.remove())); await r.cam(b.x + b.width / 2 - b.height * 8 / 9 * 1.04, b.y - b.height * .02, b.height * 16 / 9 * 1.04, 700); await r.W(1300) };
 module.exports = {
   fotolab: {u: E + 'fotolab/', load: 3500, crop: [6, 64, 936], post: .85,
     pre, act: async r => { const t = async (s, a) => r.tap(s, 330, a); await r.W(200); await t('[data-k="dragon"]', 450); await t('[data-c="#ffd43b"]', 350); await t('[data-k="warm"]', 300); await r.slide('#keyA', -40, 60, 900); await t('[data-k="violet"]', 350); await t('[data-k="robot"]', 400); await t('[data-c="#b197fc"]', 300); await t('#snap', 1500) }},
   internet: {u: E + 'internet/', load: 3000, crop: [0, 112, 940], post: .6,
     pre: async (p, real) => { await close(p); await p.locator('button:has-text("Подорож фото")').first().click(); await real(1800) },
     act: async r => { await r.W(200); await r.tap('[data-p="🚀"]', 380, 250); await r.tap('#send', 400, 200); r.hide = 1; await r.W(8500) }},
-  zalizo: {u: E + 'zalizo/', load: 3500, crop: [6, 96, 936], post: .9,
-    pre: async p => { await close(p); await p.evaluate(async () => { const u = performance.getEntriesByType('resource').map(r => r.name).find(n => /zalizo3d/.test(n)), m = await import(u), c = [...document.querySelectorAll('canvas')].find(c => c.dataset.engine); window.__zalPos = s => { const q = m.screenOf(s), b = c.getBoundingClientRect(); return [b.x + q.x * b.width, b.y + q.y * b.height] } }) }, act: async (r, p) => { await r.W(200); for (const [a, s] of [['r5', 'cpu'], ['box', 'cpu'], ['d5_8', 'A2'], ['ssd', 'sata1'], ['p450', 'psu']]) { await r.tap(`.part[data-p="${a}"]`, 300, 200); const q = await r.ev(s => window.__zalPos ? __zalPos(s) : null, s); await r.tap(q || `#board [data-s="${s}"]`, 380, 650) } await r.tap('#bPow', 350, 2200) }},
-  merezha: {u: E + 'merezha/', crop: [0, 64, 940], post: .92,
-    pre, act: async (r, p) => { for (const [id, re] of [['router', /WAN|оптик/i], ['pc', /Кабель/], ['printer', /Кабель/], ['tv', /Кабель/], ['laptop', /Wi/], ['phone', /Wi/], ['console', /Кабель|Wi/]]) { await r.tap(`[data-id="${id}"]`, 300, 120); const b = p.locator('#insp button').filter({hasText: re}).first(); if (await b.count()) { await b.evaluate(e => e.click()); await r.W(420) } } await r.tap('#bHeat', 350, 1800) }},
-  vektor: {u: E + 'vektor/', crop: [0, 64, 940], post: .97,
-    pre, act: async (r, p) => { await lay(r, p, [['bg', '#1c7ed6'], ['ellipse', .5, .42], ['star', .5, .42], ['text', .5, .82]]); await r.W(900) }},
-  dyzain: {u: E + 'dyzain/', crop: [0, 64, 940], post: .97,
-    pre, act: async (r, p) => { await lay(r, p, [['bg', '#1c7ed6'], ['img', .5, .4, {pic: 'Сонце'}], ['star', .22, .2], ['text', .5, .8]]); await r.W(900) }},
+  zalizo: {u: E + 'zalizo/', h: 1000, load: 3500, crop: [6, 96, 936], post: .9,
+    pre: async p => { await close(p); await p.evaluate(async () => { const u = performance.getEntriesByType('resource').map(r => r.name).find(n => /zalizo3d/.test(n)), m = await import(u), c = [...document.querySelectorAll('canvas')].find(c => c.dataset.engine); window.__zalPos = s => { const q = m.screenOf(s), b = c.getBoundingClientRect(); return [b.x + q.x * b.width, b.y + q.y * b.height] } }) }, act: async (r, p) => { await r.W(200); for (const [a, s] of [['r5', 'cpu'], ['box', 'cpu'], ['d5_8', 'A2'], ['ssd', 'sata1'], ['p450', 'psu']]) { await r.tap(`.part[data-p="${a}"]`, 300, 200); const q = await r.ev(s => window.__zalPos ? __zalPos(s) : null, s); await r.tap(q || `#board [data-s="${s}"]`, 380, 650) } await r.tap('#bPow', 350, 1500); r.hide = 1; await r.W(2200) }},
+  merezha: {u: E + 'merezha/', h: 760, crop: [0, 64, 940], post: .92,
+    pre, act: async (r, p) => { for (const [id, re] of [['router', /WAN/], ['pc', /Кабель до роутера/], ['printer', /Кабель до роутера/], ['tv', /Кабель до роутера/], ['phone', /Wi.Fi/], ['laptop', /Wi.Fi/]]) { await r.tap(`#plan .dev[data-id="${id}"] .bg`, 300, 120); const l = p.locator('#insp .acts button').filter({hasText: re}).first(); if (await l.count()) await r.tap(l, 220, 220); await r.ev(() => { sel = null; draw() }); await r.W(160) } await r.tap('#bHeat', 350, 1800) }},
+  vektor: {u: E + 'vektor/', h: 700, crop: [0, 64, 940], post: .97,
+    pre, act: async (r, p) => { await lay(r, p, [['bg', '#7048e8'], ['ellipse', .5, .4, {g: .62, col: '#ffd43b'}], ['star', .5, .39, {g: .42, col: '#e03131'}], ['text', .5, .86, {text: 'Ліга 8-Б', g: .5, col: '#ffffff'}]]) }},
+  dyzain: {u: E + 'dyzain/', h: 660, crop: [0, 64, 940], post: .97,
+    pre, act: async (r, p) => { await lay(r, p, [['bg', '#1c7ed6'], ['img', .5, .44, {im: 15, g: .62}], ['star', .17, .3, {g: .16, col: '#ffd43b'}], ['text', .5, .1, {text: 'День космосу', g: .84, col: '#ffffff'}], ['text', .5, .86, {text: '12 квітня, актова зала', g: .8, col: '#ffd43b'}]]) }},
   git: {u: E + 'git/', crop: [0, 66, 940], post: .95,
     pre, act: async (r, p) => { await r.tap('#cmd', 350, 60); r.hide = 1; for (const c of ['git init', 'git add index.html', 'git commit -m "Головна"', 'git add .', 'git commit -m "Стилі"', 'git branch nova']) { await p.click('#cmd'); await r.type(c, 34); await r.key('Enter', 560) } await r.W(900) }},
-  sortuvannia: {u: E + 'sortuvannia/', crop: [0, 160, 940], post: .9, w: 1280, h: 760,
-    pre, act: async (r, p) => { await r.W(200); for (let i = 0; i < 18; i++) { const v = await r.ev(() => [...document.querySelectorAll('#bars .bar.cmp')].map(b => parseFloat(b.dataset.v || b.innerText))); if (v.length < 2) break; await r.tap(v[0] > v[1] ? '#bSw' : '#bNx', 160, 330) } await r.W(1000) }},
-  rozum: {u: E + 'rozum/', crop: [0, 106, 940], post: .8, h: 740,
-    pre, act: async (r, p) => { await r.tap('#add', 380, 500); await r.tap('#run', 350, 700); await r.slide('#hr', 0, 95, 5500); await r.W(600) }},
+  sortuvannia: {u: E + 'sortuvannia/', crop: [0, 204, 940], post: .9, w: 1280, h: 760,
+    pre, act: async (r, p) => { await r.W(200); for (let i = 0; i < 18; i++) { const v = await r.ev(() => [...document.querySelectorAll('#bars .bar.cmp')].sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(b => parseFloat(b.dataset.v || b.innerText))); if (v.length < 2) break; await r.tap(v[0] > v[1] ? '#bSw' : '#bNx', 150, 300) } r.hide = 1; await r.W(1000) }},
+  rozum: {u: E + 'rozum/', crop: [0, 106, 940], post: .72, h: 760,
+    pre, act: async (r, p) => { await r.tap('#add', 380, 400); await r.ev(() => { R.k.rules.push({s: 'temp', op: '>', v: 22, a: 'heater', on: 0}, {s: 'light', op: '<', v: 300, a: 'lamp', on: 1}); R.k.S = null; }).catch(() => {}); await r.tap('#add', 200, 300); await r.tap('#run', 350, 300); r.hide = 1; await r.cam(0, 330, 690, 800); r.hide = 0; await r.slide('#hr', 0, 95, 5200); await r.W(500) }},
   kodstudiia: {u: E + 'kodstudiia/', crop: [0, 106, 940], post: .8,
     pre: async (p, real) => { await close(p); await p.evaluate(() => __KS.setCode(`// 🎨 Планети кружляють навколо сонця
 function setup() {

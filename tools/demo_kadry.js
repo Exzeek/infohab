@@ -66,7 +66,7 @@ const sh = c => cp.execSync(c, {stdio: ['ignore', 'pipe', 'inherit']}).toString(
     const p = await c.newPage(), er = []; p.on('pageerror', e => er.push(e.message.slice(0, 160))); p.on('dialog', d => d.accept().catch(() => {})); p.setDefaultTimeout(5000);
     const t0 = Date.now(), r = new Rec(p, s, dir);
     try {
-      await p.goto(B + s.u, {waitUntil: 'load', timeout: 30000}); await real(s.load || 2500); await p.addStyleTag({content: '.ihxp,#say,.say{display:none!important}' + (s.css || '')}); if (s.pre) await s.pre(p, real, r); await real(300);
+      await p.goto(B + s.u, {waitUntil: 'load', timeout: 30000}); await real(s.load || 2500); await p.addStyleTag({content: '#glFab,.ihxp,#say,.say{display:none!important}' + (s.css || '')}); if (s.pre) await s.pre(p, real, r); await real(300);
       if (s.crop) r.clip = {x: s.crop[0], y: s.crop[1], width: s.crop[2], height: s.crop[2] * 9 / 16};
       await p.evaluate(() => __K.go()); if (look) await r.frame(); else await s.act(r, p);
     } catch (e) { console.log(n, '✗', e.message.split('\n').slice(0, 2).join(' ')); await p.screenshot({path: `${RAW}/${n}-err.jpg`, type: 'jpeg'}).catch(() => {}) }

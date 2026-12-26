@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://urokinfo.com.ua/</loc><lastmod>2026-12-25</lastmod><priority>1.0</priority></url>
+<url><loc>https://urokinfo.com.ua/</loc><lastmod>2026-12-26</lastmod><priority>1.0</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/</loc><lastmod>2026-12-26</lastmod><priority>0.9</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/5/</loc><lastmod>2026-12-26</lastmod><priority>0.9</priority></url>
 <url><loc>https://urokinfo.com.ua/ktp/6/</loc><lastmod>2026-12-26</lastmod><priority>0.9</priority></url>
@@ -345,7 +345,7 @@
 <url><loc>https://urokinfo.com.ua/a/YMB5r73g3wMnJdfmDgbbmm/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
 <url><loc>https://urokinfo.com.ua/a/YT657yqwkH1MBs1rqsDvm7/</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
 <url><loc>https://urokinfo.com.ua/a/YZXjRzjKEMWvVrq49qu4rM/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
-<url><loc>https://urokinfo.com.ua/kody/</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+<url><loc>https://urokinfo.com.ua/kody/</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/bdzhilka/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/dokument/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
@@ -357,15 +357,15 @@
 <url><loc>https://urokinfo.com.ua/seredovyshcha/kaviarnia/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/tablytsi/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/vchyteliu/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
-<url><loc>https://urokinfo.com.ua/konstruktor/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
-<url><loc>https://urokinfo.com.ua/yak-korystuvatysia/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
-<url><loc>https://urokinfo.com.ua/pro-proekt/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/konstruktor/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/yak-korystuvatysia/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/pro-proekt/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/infobytva/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url><url><loc>https://urokinfo.com.ua/bah-dnia/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/dyzain/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/pk/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/prezentatsiia/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/seredovyshcha/vektor/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
-<url><loc>https://urokinfo.com.ua/start/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+<url><loc>https://urokinfo.com.ua/start/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
 <url><loc>https://urokinfo.com.ua/tema/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/tema/skretch/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/tema/alhorytmy/</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
@@ -605,4 +605,5 @@
 <url><loc>https://urokinfo.com.ua/misto/7/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/misto/8/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
 <url><loc>https://urokinfo.com.ua/misto/9/</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+<url><loc>https://urokinfo.com.ua/stezhka/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
 </urlset>

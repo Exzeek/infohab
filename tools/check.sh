@@ -15,6 +15,7 @@ node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
 python3 tools/prohulianka_test.py http://localhost:$PORT   # прогулянка містом від 1 лиця: кроки, двері, назад, торкання, легкий режим
 python3 tools/shliakh_test.py http://localhost:$PORT tel
+python3 tools/stezhka_test.py http://localhost:$PORT   # «Стежка Піксика»: сім справ від початку до рюкзака на 4 екранах
 python3 tools/smoke.py http://localhost:$PORT
 python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий результат не лягає поверх гри, акваріум угорі садка
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить

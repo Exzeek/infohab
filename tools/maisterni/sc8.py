@@ -18,3 +18,11 @@ class S8(G):
         b=s.p.locator(".ms .vg svg").bounding_box();z=min(b["width"]/(w+12),b["height"]/(h+12));return b["x"]+b["width"]/2+(x-w/2)*z,b["y"]+b["height"]/2+(y-h/2)*z
     def dr(s,a,b,w=320,h=200):
         q=s.p;s.vis(".ms .vg svg");q.mouse.move(*s.at(*a,w,h));q.mouse.down();q.mouse.move(*s.at((a[0]+b[0])/2,(a[1]+b[1])/2,w,h));q.mouse.move(*s.at(*b,w,h),steps=3);q.mouse.up();q.wait_for_timeout(60)
+    def X(s):return s.p.input_value(".ms [data-f=code]")
+    def W(s,t):
+        s.vis(".ms [data-f=code]");s.p.fill(".ms [data-f=code]",t);s.p.wait_for_timeout(120)
+    def r(s,*a):
+        x=s.X()
+        for i in range(0,len(a),2):
+            assert a[i] in x,(a[i],x);x=x.replace(a[i],a[i+1],1)
+        s.W(x)

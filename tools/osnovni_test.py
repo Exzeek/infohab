@@ -146,6 +146,7 @@ def _(t):
 @scenario("Таблиця й презентація: кнопки 💾 і 📂 видно, дані лишаються після повернення")
 def _(t):
     pg, p = go(t, E + "tablytsi/?set=")
+    pg.evaluate("()=>{const f=document.querySelector('#fName');f.value='Щоденник погоди нашого класу';f.dispatchEvent(new Event('input',{bubbles:true}))}"); pg.wait_for_timeout(1200)   # довга назва не виштовхує 💾
     for s in ("#bSave", "#bOpen"): w = p.where(s); t.check(not w.get("err"), f"таблиця, {s}: {w.get('err')}")
     p.tap("table.g td", wait=200); pg.keyboard.type("42"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1200); pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
     t.check(pg.evaluate("[...document.querySelectorAll('table.g td')].some(x=>x.textContent.trim()==='42')"), "число зникло після перезавантаження")

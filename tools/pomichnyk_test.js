@@ -129,11 +129,23 @@ asdfgh|none
 хмара 7 клас|608
 гілки алгоритму 5 клас|517
 змінні в скретчі 6 клас|618
-колажі з фото|528`.split("\n");
+колажі з фото|528
+гра про безпеку, 6 клас|6116
+ексель формули 8 клас|810
+урок не відкривається|faq:broken
+чим зайняти клас на 5 хвилин|faq:warm
+таблиці, 7 клас|7111,7121,7122
+фішинг і паролі, 6 клас|6121
+Як почати?|faq:start
+Урок не відкрився?|faq:broken
+Де оцінки учнів?|faq:marks
+Як скласти КТП?|faq:ktp`.split("\n");
 let bad=0,t0=Date.now();
 for(const l of T){const[q,e]=l.split("|"),r=P.ask(q,D),W=e.replace("~","").split(","),n=e[0]==="~"?3:1;let ok,got=r.items.map(i=>i.code||i.kind).join(" ")+(r.faq?" faq:"+r.faq.id:"")+(r.none?" none":"")+(r.grade?" grade":"");
  if(e==="none")ok=r.none&&!r.items.length;else if(e==="grade")ok=!!r.grade;else if(e==="slides")ok=r.items[0]&&r.items[0].kind==="Презентація";else if(/^faq:/.test(e))ok=r.faq&&r.faq.id===e.slice(4)&&(!r.items.length);else ok=r.items.slice(0,n).some(i=>W.includes(i.code));
  if(!ok){bad++;console.log("❌",q,"→",got.trim()||"нічого","· чекали",e)}}
+/* приклади, що друкуються в рядку, мусять давати відповідь */
+for(const q of [...P.EXA,P.CALM]){const r=P.ask(q,D);if(!r.items.length&&!r.faq){bad++;console.log("❌ приклад без відповіді:",q)}}
 /* посилання й коди у відповідях мають існувати */
 const miss=new Set();for(const f of P.FAQ)for(const b of f.b)if(b[1][0]==="/"&&!fs.existsSync(path.join(R,b[1].replace(/[?#].*/,""),"index.html")))miss.add(b[1]);
 if(miss.size){bad++;console.log("❌ немає сторінок:",[...miss].join(" "))}

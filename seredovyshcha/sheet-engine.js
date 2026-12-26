@@ -68,8 +68,9 @@ alias("IFERROR,ЯКЩОПОМИЛКА,ЕСЛИОШИБКА",(a,b)=>a);LAZY.IFERR
 LAZY.IF=1;
 
 /* «0,2» — десятковий дріб, коли аргументи розділено «;» або функцій немає (так пишуть у нашому Excel); «СУМ(1,2)» без «;» — два аргументи */
+function decComma(s){const b=s.replace(/"[^"]*"?/g,"");return b.includes(";")||!/[A-Za-zА-Яа-яІіЇїЄєҐґ_]\s*\(/.test(b)}
 function tokenize(s){
-  const t=[];let i=0;const bare=s.replace(/"[^"]*"?/g,""),dec=bare.includes(";")||!/[A-Za-zА-Яа-яІіЇїЄєҐґ_]\s*\(/.test(bare);
+  const t=[],dec=decComma(s);let i=0;
   while(i<s.length){const ch=s[i];
     if(/\s/.test(ch)){i++;continue}
     if(ch==='"'){let j=i+1,v="";while(j<s.length&&s[j]!=='"'){v+=s[j++]}t.push({k:"str",v});i=j+1;continue}
@@ -149,7 +150,8 @@ function shift(formula,dc,dr){
 }
 function errText(e){return e.err}
 /* формула → англійські назви й коми (для .xlsx) */
-function toEnglish(f){let out="",i=0;const s=f;while(i<s.length){const ch=s[i];
+function toEnglish(f){let out="",i=0;const s=f,dec=decComma(f);while(i<s.length){const ch=s[i];
+  if(dec&&/\d/.test(ch)){const n=/^\d+([.,]\d+)?/.exec(s.slice(i))[0];out+=n.replace(",",".");i+=n.length;continue}
   if(ch==='"'){let j=s.indexOf('"',i+1);if(j<0)j=s.length-1;out+=s.slice(i,j+1);i=j+1;continue}
   const m=/^[A-Za-zА-Яа-яІіЇїЄєҐґЁё_][A-Za-zА-Яа-яІіЇїЄєҐґЁё_0-9.]*/.exec(s.slice(i));
   if(m&&!/^\$?[A-Za-z]\$?\d+$/.test(m[0])){const u=m[0].toUpperCase();const rest=s.slice(i+m[0].length).trimStart();

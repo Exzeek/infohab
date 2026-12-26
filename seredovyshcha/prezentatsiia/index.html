@@ -88,7 +88,7 @@
  </div>
  <div class="thumbs" id="thumbs" aria-label="Слайди"></div>
  <div class="stage"><div class="slide ed" id="slide"></div><div class="props" id="props"></div><div class="lint" id="lint" hidden></div></div>
- <div class="notes"><textarea id="notes" placeholder="Нотатки доповідача: що скажете на цьому слайді (бачиш лише ти)"></textarea></div>
+ <div class="notes"><textarea id="notes" placeholder="Нотатки доповідача: що скажеш на цьому слайді (бачиш лише ти)"></textarea></div>
 </div>
 </main>
 <div class="dlg" id="dlg"><div id="dlgBox"></div></div>
@@ -133,7 +133,9 @@ function elHTML(e,edit){const st=`left:${e.x}%;top:${e.y}%;width:${e.w}%;height:
  if(e.type==="chart")return `<div class="el${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}">${chartSVG(e.chart,ink,acc)}${edit?'<i class="grip"></i>':""}</div>`;
  if(e.type==="media")return `<div class="el media${sel===e.id&&edit?" sel":""}" data-id="${e.id}" style="${st}color:${ink};font-size:calc(22 * 100cqw / 960)"><span style="font-size:1.6em">${e.m.ic}</span>${esc(e.m.name)} <small>${e.m.len}${e.m.auto?" · авто":""}${e.m.loop?" · повтор":""}</small>${edit?'<i class="grip"></i>':""}</div>`;return""}
 /* кружечок над вибраним об'єктом: тягни, щоб повернути */
-function slideHTML(s,edit){const e=edit&&sel&&s.els.find(x=>x.id===sel);return s.els.map(e=>elHTML(e,edit)).join("")+(e?`<div class="rhand" data-rh title="Тягни, щоб повернути" style="left:calc(${e.x+e.w/2}% - 13px);top:max(4px,calc(${e.y}% - 36px))">⟳</div>`:"")}
+function slideHTML(s,edit){const e=edit&&sel&&s.els.find(x=>x.id===sel);return s.els.map(e=>elHTML(e,edit)).join("")+(e?`<div class="rhand" data-rh title="Тягни, щоб повернути" style="${rhPos(e)}">⟳</div>`:"")}
+/* ручка повороту не закриває текст: над об'єктом, а коли зверху немає місця, то під ним або в кутку */
+function rhPos(e){const H=($("#slide")||{}).clientHeight||400,up=e.y/100*H,dn=(100-e.y-e.h)/100*H,c=`left:calc(${e.x+e.w/2}% - 13px);`;return up>=34?c+`top:calc(${e.y}% - 34px)`:dn>=32?c+`top:calc(${e.y+e.h}% + 6px)`:`left:calc(${e.x+e.w}% - 60px);top:4px`}
 function normRot(v){return Math.round(((v%360)+540)%360-180)}
 function draw(){const s=P.slides[cur];$("#tTheme").value=P.theme;
  $("#thumbs").innerHTML=P.slides.map((x,i)=>`<div class="th${i===cur?" cur":""}" data-i="${i}"><b>${i+1}</b><div class="slide" style="background:${bg(x)}">${slideHTML(x,false)}</div>${x.tr!=="none"?"<i>★</i>":""}</div>`).join("");
@@ -212,7 +214,7 @@ function chartDlg(e){const c=e?e.chart:{type:"bar",title:"",rows:[["1 тижде
   <table class="dt"><tr><th>Категорія</th><th>Значення</th></tr>${rows.map((r,i)=>`<tr><td><input data-r="${i}" data-c="0" value="${esc(r[0])}"></td><td><input data-r="${i}" data-c="1" inputmode="decimal" value="${esc(r[1])}"></td></tr>`).join("")}</table><button class="btn" id="cOk">Вставити</button>`,b=>{if(b.id!=="cOk")return;
   const R=[];document.querySelectorAll("#dlgBox [data-r]").forEach(i=>{const r=+i.dataset.r;R[r]=R[r]||["",""];R[r][+i.dataset.c]=i.value.trim()});
   const ch={type:$("#cT").value,title:$("#cN").value.trim(),rows:R.filter(r=>r[0]!=="").map(r=>[r[0],+String(r[1]).replace(",",".")||0])};
-  if(ch.rows.length<2){KIT.toast("Заповніть хоча б 2 категорії");return}KIT.touch();if(e){e.chart=ch;close();draw()}else{addEl({id:id(),type:"chart",chart:ch,x:15,y:22,w:70,h:72,anim:"none",ao:0});close()}});
+  if(ch.rows.length<2){KIT.toast("Заповни хоча б 2 категорії");return}KIT.touch();if(e){e.chart=ch;close();draw()}else{addEl({id:id(),type:"chart",chart:ch,x:15,y:22,w:70,h:72,anim:"none",ao:0});close()}});
  $("#cT").value=c.type}
 $("#iChart").onclick=()=>chartDlg(null);
 function dlg(h,on){$("#dlgBox").innerHTML=h+`<p style="margin:10px 0 0"><button class="btn ghost" id="dX">Закрити</button></p>`;$("#dlg").classList.add("on");$("#dlgBox").onclick=e=>{if(e.target.id==="dX")return close();on(e.target)}}
@@ -223,7 +225,7 @@ function lum(h){if(!/^#/.test(h))return 1;const c=[1,3,5].map(i=>parseInt(h.slic
 function contrast(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 function lint(){const out=[],T=TH[P.theme];P.slides.forEach((s,i)=>{const bgc=(s.bg&&/^#/.test(s.bg))?s.bg:(T.solid||T.bg);const n=i+1,tx=s.els.filter(e=>e.type==="text"&&!e.ph);
   if(!s.els.some(e=>e.type==="text"&&e.size>=36&&!e.ph)&&s.lay!=="blank")out.push({k:"title",t:`Слайд ${n}: немає заголовка (великий текст угорі).`});
-  tx.forEach(e=>{const lines=e.text.split("\n").filter(Boolean).length;if(lines>6)out.push({k:"long",t:`Слайд ${n}: ${lines} рядків тексту — забагато, лишіть до 6 або розбийте на 2 слайди.`});
+  tx.forEach(e=>{const lines=e.text.split("\n").filter(Boolean).length;if(lines>6)out.push({k:"long",t:`Слайд ${n}: ${lines} рядків тексту — забагато, лиши до 6 або розбий на 2 слайди.`});
    if(e.size<20)out.push({k:"small",t:`Слайд ${n}: текст розміром ${e.size} — задрібно, з останньої парти не видно (мінімум 20).`});
    if(contrast(col(e),bgc)<3)out.push({k:"contrast",t:`Слайд ${n}: текст погано видно на фоні — замало контрасту.`})})});return out}
 $("#bLint").onclick=()=>{KIT.touch();P.linted=(P.linted||0)+1;const L=lint();P.lastLint=L.length;const b=$("#lint");b.hidden=false;

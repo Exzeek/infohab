@@ -16,14 +16,16 @@
 .st{font:700 13px var(--f-body);color:var(--muted)}.st b{color:var(--ink)}
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #plan{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}#plan{width:780px;max-width:none;touch-action:pan-x pan-y}.stage::after{content:"↔ план можна гортати";display:block;text-align:center;font:700 13px var(--f-body);color:var(--muted);padding:4px}}
+.bar .sh{display:none}
+@media (max-width:760px){#plan{touch-action:pan-y}.nw{padding:8px 8px 14px;gap:8px}.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bar button,.bar label{position:relative;min-height:44px;padding:5px 2px;font-size:13px;justify-content:center;text-align:center;line-height:1.15}.bar .lg,.bar .sp{display:none}.bar .sh{display:inline}.bar label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.bar label:has(input:checked){background:#0b7285;color:#fff;border-color:#0b7285}.bar .st{grid-column:1/-1;text-align:center}}
+.say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 20px);background:#fff;color:#18202f;border:3px solid #18202f;border-radius:14px;padding:8px 14px;font:800 15px/1.3 var(--f-body);box-shadow:0 4px 0 #18202f33;pointer-events:none}.say[hidden]{display:none}.say.ok{background:#d3f9d8}.say.no{background:#ffe3e3}
 #plan text{font-family:var(--f-body)}
 /* план цілком на екрані, а дії пристрою — картка поруч із ним на плані (раніше були під планом, за межею екрана) */
-.plw{position:relative;width:100%;min-width:0;max-width:max(560px,calc((100dvh - 190px)*1.613));margin:0 auto}
-.dev{cursor:pointer}.dev .bg{fill:var(--surface);stroke:var(--line);stroke-width:2}.dev.sel .bg{stroke:var(--acc);stroke-width:4}
+.plw{position:relative;scroll-margin:64px 0 0;width:100%;min-width:0;max-width:max(560px,calc((100dvh - 178px)*1.7));margin:0 auto}
+.dev{cursor:pointer}.dev .bg{fill:#fff;stroke:#18202f;stroke-width:2.5}.dev.sel .bg{fill:#fff3bf;stroke:#e67700;stroke-width:5}
 .dev.drag{cursor:grab;touch-action:none}
 .low{display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:10px}
-@media (max-width:900px){.low{grid-template-columns:1fr}}
+@media (max-width:900px){.low{grid-template-columns:minmax(0,1fr)}.low>.insp{display:none}}
 .insp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-height:150px}
 .insp[hidden]{display:none}
 .insp.pop{position:absolute;z-index:4;width:min(320px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;min-height:0;border:2px solid var(--acc);box-shadow:0 10px 30px #0005}
@@ -63,13 +65,13 @@ dialog.rt::backdrop{background:#0007}
 <main id="app">
 <div class="nw">
  <div class="bar">
-  <button type="button" id="bRouter">⚙️ Налаштування роутера</button>
-  <button type="button" id="bSw">➕ Комутатор</button>
-  <button type="button" id="bMesh">➕ Mesh-точка</button>
-  <label class="tgl"><input type="checkbox" id="bHeat"> 🌡️ Теплокарта Wi‑Fi</label>
+  <button type="button" id="bRouter"><span class="lg">⚙️ Налаштування роутера</span><span class="sh">⚙️ Роутер</span></button>
+  <button type="button" id="bSw"><span class="lg">➕ Комутатор</span><span class="sh">➕ Кому-<br>татор</span></button>
+  <button type="button" id="bMesh"><span class="lg">➕ Mesh-точка</span><span class="sh">➕ Mesh</span></button>
+  <label class="tgl"><input type="checkbox" id="bHeat"> <span class="lg">🌡️ Теплокарта Wi‑Fi</span><span class="sh">🌡️ Тепло-<br>карта</span></label>
   <span class="sp"></span><span class="st" id="netSt"></span>
  </div>
- <div class="plw" id="plw"><div class="stage"><svg id="plan" viewBox="0 0 1000 620" role="img" aria-label="План Кібербази з мережевими пристроями"></svg></div><section class="insp pop" id="insp" aria-live="polite" hidden></section></div>
+ <div class="plw" id="plw"><div class="stage"><svg id="plan" viewBox="0 0 1000 620" role="img" aria-label="План Кібербази з мережевими пристроями"></svg></div><section class="insp pop" id="insp" aria-live="polite" hidden></section><div class="say" id="say" role="status" hidden></div></div>
  <div class="low">
   <section class="insp"><h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій — поруч з'явиться картка: під'єднай його кабелем чи через Wi‑Fi. Клацни порожнє місце плану — картка сховається. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div></section>
   <section class="term"><div class="out" id="out" aria-live="polite"></div>
@@ -108,14 +110,14 @@ const B={x0:20,y0:20,x1:940,y1:580};
 const ONT={x:20,y:250};
 const HACK={x:968,y:300};
 const DEF={
- pc:{ic:"🖥️",n:"ПК монтажу",x:300,y:120,cab:1,wifi:0,b:[]},
+ pc:{ic:"🖥️",n:"ПК монтажу",x:270,y:140,cab:1,wifi:0,b:[]},
  printer:{ic:"🖨️",n:"Принтер",x:440,y:290,cab:1,wifi:1,b:["2.4","5"]},
  tv:{ic:"📺",n:"Smart TV",x:420,y:70,cab:1,wifi:1,b:["2.4","5"]},
  laptop:{ic:"💻",n:"Ноутбук адміна",x:690,y:170,cab:1,wifi:1,b:["2.4","5","6"]},
  phone:{ic:"📱",n:"Смартфон",x:230,y:470,cab:0,wifi:1,b:["2.4","5","6"]},
  camera:{ic:"📷",n:"IP-камера",x:460,y:530,cab:1,wifi:1,b:["2.4"]},
  lamp:{ic:"💡",n:"Розумна лампа",x:880,y:70,cab:0,wifi:1,b:["2.4"]},
- console:{ic:"🎮",n:"Ігрова консоль",x:790,y:450,cab:1,wifi:1,b:["2.4","5"]},
+ console:{ic:"🎮",n:"Ігрова консоль",x:800,y:465,cab:1,wifi:1,b:["2.4","5"]},
  gpc:{ic:"🕹️",n:"Ігровий ПК",x:890,y:520,cab:1,wifi:1,b:["2.4","5","6"]},
  tablet:{ic:"📲",n:"Планшет",x:640,y:530,cab:0,wifi:1,b:["2.4","5","6"]},
  nas:{ic:"🗄️",n:"NAS-сховище",x:610,y:290,cab:1,wifi:0,b:[]}
@@ -131,7 +133,7 @@ function base(){const d={};KEYS.forEach(k=>{if(k!=="nas")d[k]={link:null,net:"ma
   nas:{share:false,bk:false,cloud:false,dlna:false,ro:false},tv:false,pingOk:{},pingFail:{},ran:{},heat:false}}
 function preset(k){const r=base();
  const all=(rr)=>{rr.router.wan=true;["pc","printer","tv"].forEach(x=>rr.dev[x].link={k:"eth",to:"router"});["laptop","phone","lamp","camera","tablet"].forEach(x=>rr.dev[x].link={k:"wifi"});
-  rr.sw={x:600,y:420,link:{k:"eth",to:"router"}};["console","gpc"].forEach(x=>rr.dev[x].link={k:"eth",to:"sw"});rr.mesh=[{x:600,y:500,link:{k:"eth",to:"sw"}}]};
+  rr.sw={x:570,y:430,link:{k:"eth",to:"router"}};["console","gpc"].forEach(x=>rr.dev[x].link={k:"eth",to:"sw"});rr.mesh=[{x:735,y:380,link:{k:"eth",to:"sw"}}]};
  if(k==="nas"){all(r);r.dev.nas={link:null,net:"main"}}
  if(k==="sem7"){all(r);r.router.wan=false;r.dev.printer.link=null;r.dev.nas={link:null,net:"main"};Object.assign(r.cfg,{sec:"WEP",pass:"12345678",wps:true,admin:"admin",guest:false,firewall:false})}
  if(k==="bezpeka"){all(r);Object.assign(r.cfg,{sec:"WEP",pass:"12345678",wps:true,admin:"admin",fw:"1.0.3",guest:false,firewall:false})}
@@ -171,47 +173,75 @@ function lanPortsUsed(){let n=0;Object.values(R.dev).forEach(d=>{if(d.link&&d.li
 function swPortsUsed(){let n=0;Object.values(R.dev).forEach(d=>{if(d.link&&d.link.k==="eth"&&d.link.to==="sw")n++});R.mesh.forEach(m=>{if(m.link&&m.link.to==="sw")n++});return n}
 /* ---------- малювання ---------- */
 const NS="http://www.w3.org/2000/svg";
-function line(a,b,st,w,da){return`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${st}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:""} stroke-linecap="round"/>`}
-function node(id,p,ic,label,stat,extra){const c=stat==="ok"?"#2b8a3e":stat==="weak"?"#f08c00":stat==="off"?"#e03131":"#868e96";
- return`<g class="dev${sel===id?" sel":""}${/^(sw|mesh)/.test(id)?" drag":""}" data-id="${id}" transform="translate(${p.x},${p.y})"><circle class="bg" r="25"/><text text-anchor="middle" dy="9" font-size="26">${ic}</text><circle cx="18" cy="-18" r="6.5" fill="${c}" stroke="var(--surface)" stroke-width="2"/><text text-anchor="middle" y="42" font-size="13" font-weight="800" fill="currentColor">${E(label)}</text>${extra?`<text text-anchor="middle" y="57" font-size="12" font-weight="700" fill="${c}">${E(extra)}</text>`:""}</g>`}
-function draw(){const sv=$("#plan");let s=`<rect x="0" y="0" width="1000" height="620" fill="var(--bg)"/>`;
- ROOMS.forEach(r=>{s+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--surface)" stroke="#adb5bd" stroke-width="6"/><text x="${r.x+12}" y="${r.y+24}" font-size="14" font-weight="800" fill="#868e96">${r.n}</text>`});
- if(R.heat&&wifiOn()){const A=aps();for(let x=B.x0;x<B.x1;x+=20)for(let y=B.y0;y<B.y1;y+=20){const p={x:x+10,y:y+10};let m=0;A.forEach(a=>bandsOn().forEach(b=>m=Math.max(m,sigFrom(a.p,p,b))));
-   if(m>0)s+=`<rect x="${x}" y="${y}" width="20" height="20" fill="hsl(${Math.round(m*1.2)},85%,50%)" opacity="${(0.12+m/400).toFixed(2)}"/>`}}
- s+=`<g transform="translate(${ONT.x},${ONT.y})"><rect x="-16" y="-22" width="32" height="44" rx="6" fill="#5f3dc4"/><text text-anchor="middle" dy="7" font-size="18">🌐</text><text x="-12" y="-30" font-size="11" font-weight="800" fill="#5f3dc4">оптика провайдера</text></g>`;
+const O='stroke="#18202f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"',RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* телефон: той самий план, але стоячи, щоб влазив цілком; фізика рахує у звичайних координатах */
+let nar=false;const VB=()=>nar?[620,800]:[1000,620],V=p=>nar?{x:p.x*.62,y:p.y*1.29}:p;
+const scr=(x,y,w,h,on,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${on?c||"#74c0fc":"#343a40"}"/>`;
+const ART={
+ pc:o=>`<rect x="-20" y="-16" width="27" height="20" rx="3" fill="#495057" ${O}/>${scr(-17,-13,21,14,o)}<path d="M-6.500 4v7M-14 12h15" ${O}/><rect x="11" y="-16" width="11" height="28" rx="2" fill="#ced4da" ${O}/><circle cx="16.500" cy="-10" r="2" fill="${o?"#40c057":"#868e96"}"/>`,
+ printer:o=>`<path d="M-11-18h22v12h-22z" fill="#fff" ${O}/><rect x="-20" y="-8" width="40" height="18" rx="4" fill="#adb5bd" ${O}/><path d="M-12 4h24v14h-24z" fill="#fff" ${O}/><path d="M-7 9h14M-7 13h9" stroke="#1c7ed6" stroke-width="2"/><circle cx="14" cy="-3" r="2.200" fill="${o?"#40c057":"#e03131"}"/>`,
+ tv:o=>`<rect x="-22" y="-16" width="44" height="27" rx="3" fill="#343a40" ${O}/>${scr(-19,-13,38,21,o||R.tv,R.tv?"#ffd43b":"#74c0fc")}${R.tv?`<path d="M-5-9l11 6.500-11 6.500z" fill="#e03131" ${O}/>`:o?`<path d="M-19 8v-6q9-8 18-2t20-4v12z" fill="#51cf66"/>`:""}<path d="M-9 17H9" ${O}/>`,
+ laptop:o=>`<rect x="-15" y="-15" width="30" height="21" rx="3" fill="#495057" ${O}/>${scr(-12,-12,24,15,o)}<path d="M-22 7h44l-4 7h-36z" fill="#ced4da" ${O}/>`,
+ phone:o=>`<rect x="-9.500" y="-18" width="19" height="35" rx="4" fill="#343a40" ${O}/>${scr(-6.5,-13,13,23,o)}`,
+ tablet:o=>`<rect x="-14" y="-18" width="28" height="36" rx="4" fill="#343a40" ${O}/>${scr(-10.5,-14,21,27,o)}${o?'<path d="M-10 13l8-10 5 5 4-4 3 3v6z" fill="#51cf66"/>':""}`,
+ camera:o=>`<path d="M0 6v10M-9 17H9" ${O}/><rect x="-17" y="-14" width="27" height="19" rx="5" fill="#f1f3f5" ${O}/><path d="M10-9l9-3v13l-9-3z" fill="#adb5bd" ${O}/><circle cx="-6" cy="-4.500" r="5.500" fill="${o?"#74c0fc":"#343a40"}" ${O}/>`,
+ lamp:o=>`${o?'<circle cy="-6" r="19" fill="#ffd43b" opacity=".45"/>':""}<path d="M-5 9c0-6-7-8-7-15a12 12 0 0124 0c0 7-7 9-7 15z" fill="${o?"#ffd43b":"#dee2e6"}" ${O}/><path d="M-5 10h10v5a3 3 0 01-3 3h-4a3 3 0 01-3-3z" fill="#868e96" ${O}/>`,
+ console:o=>`<path d="M-13-10h26c8 0 11 22 7 24-5 2-7-7-11-7H-9c-4 0-6 9-11 7-4-2-1-24 7-24z" fill="${o?"#845ef7":"#868e96"}" ${O}/><path d="M-11-6v8M-15-2h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="-5" r="2.300" fill="#ffd43b"/><circle cx="13" cy="0" r="2.300" fill="#51cf66"/>`,
+ gpc:o=>`<rect x="-20" y="-16" width="27" height="20" rx="3" fill="#212529" ${O}/>${scr(-17,-13,21,14,o,"#9775fa")}<path d="M-6.500 4v7M-14 12h15" ${O}/><rect x="11" y="-16" width="11" height="28" rx="2" fill="#212529" ${O}/><path d="M14-10h5M14-4h5M14 2h5" stroke="${o?"#ff6b6b":"#868e96"}" stroke-width="2.600"/>`,
+ nas:o=>`<rect x="-15" y="-17" width="30" height="34" rx="4" fill="#495057" ${O}/>${[-12,-2,8].map(y=>`<rect x="-10" y="${y}" width="20" height="6.500" rx="1.500" fill="#dee2e6"/><circle cx="6" cy="${y+3.2}" r="1.800" fill="${o?"#40c057":"#e03131"}"/>`).join("")}`,
+ router:o=>`<path d="M-13-2l-4-17M13-2l4-17" ${O} stroke-width="4"/><rect x="-21" y="-3" width="42" height="17" rx="5" fill="#5c7cfa" ${O}/>${[-13,-5,3].map((x,i)=>`<circle cx="${x}" cy="5.500" r="2.700" fill="${i===1&&!o?"#ff6b6b":"#8ce99a"}"/>`).join("")}`,
+ sw:o=>`<rect x="-22" y="-9" width="44" height="19" rx="4" fill="#12b886" ${O}/>${[-17,-9,-1,7,15].map(x=>`<rect x="${x-2.500}" y="-3" width="6" height="7" rx="1" fill="#18202f"/>`).join("")}<circle cx="17" cy="-5.500" r="1.800" fill="${o?"#ffd43b":"#e03131"}"/>`,
+ mesh:o=>`<rect x="-10" y="-4" width="20" height="21" rx="6" fill="#fff" ${O}/><circle cy="7" r="3" fill="${o?"#40c057":"#e03131"}"/><path d="M-7-9q7-6 14 0M-12-14q12-10 24 0" fill="none" stroke="#1c7ed6" stroke-width="3" stroke-linecap="round"/>`};
+const SHORT={pc:"ПК",tv:"Телевізор",laptop:"Ноутбук",camera:"Камера",lamp:"Лампа",console:"Консоль",gpc:"Ігровий ПК",nas:"NAS"};
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2+Math.min(26,Math.hypot(a.x-b.x,a.y-b.y)*.12)});
+/* кабель або Wi‑Fi: м'яка дуга з темним контуром і точкою, що біжить, коли зв'язок є */
+function wire(a,b,c,w,o){a=V(a);b=V(b);o=o||{};const m=mid(a,b),q=`M${a.x} ${a.y}Q${m.x} ${m.y} ${b.x} ${b.y}`;
+ return(o.da?"":`<path d="${q}" fill="none" stroke="#18202f" stroke-width="${w+4}" stroke-linecap="round"/>`)+`<path d="${q}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o.da?` stroke-dasharray="${o.da}"`:""}/>`+
+  (o.go&&!RM?`<circle r="${nar?6:4.5}" fill="#fff" stroke="#18202f" stroke-width="2"><animateMotion dur="${(1.4+(a.x%7)/6).toFixed(1)}s" repeatCount="indefinite" path="${q}"/></circle>`:"")}
+const tx=(x,y,t,f,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" font-weight="800" fill="${c}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${E(t)}</text>`;
+function node(id,p0,art,label,stat,extra){const p=V(p0),c=stat==="ok"?"#2b8a3e":stat==="weak"?"#b45309":stat==="off"?"#c92a2a":"#5b6578",k=nar?1.34:1.12,f=nar?22:14;
+ return`<g class="dev${sel===id?" sel":""}${/^(sw|mesh)/.test(id)?" drag":""}" data-id="${id}" transform="translate(${p.x},${p.y})"><circle r="${nar?44:32}" fill="#0000"/><g transform="scale(${k})"><circle class="bg" r="27"/>${ART[art](stat==="ok"||stat==="weak"&&!!extra)}<circle cx="20" cy="-20" r="7" fill="${stat==="none"?"#adb5bd":stat==="ok"?"#40c057":stat==="weak"?"#fab005":"#fa5252"}" stroke="#18202f" stroke-width="2.2"/></g>${tx(0,nar?57:46,label,f,"#18202f")}${extra?tx(0,nar?79:62,extra,nar?21:13,c):""}</g>`}
+const FL=["#ffe8c2","#d9ecff","#e6f6dc","#e9defd"],FT=["#8a5a16","#1f5c94","#3c6e22","#5f3dc4"];
+/* меблі: лише щоб кімнати впізнавалися */
+const FUR=()=>[[nar?120:80,75,`<rect x="-44" y="-22" width="88" height="44" rx="12" fill="#ffc078"/><path d="M-30-22v28h60v-28M0-22v28" fill="none"/>`],[885,250,`<path d="M-14 6h28l-5 24H-9z" fill="#e8590c"/><path d="M0 6C-26 0-24-26-14-32 0-22 0-6 0 6c0-12 2-26 16-34 10 10 4 28-16 34z" fill="#69db7c"/>`],[nar?115:90,535,`<rect x="-46" y="-17" width="92" height="34" rx="6" fill="#c0eb75"/><path d="M-32-7h64M-32 7h64"/>`],[565,555,`<path d="M-26 15c-8-34 10-42 26-42s34 8 26 42z" fill="#b197fc"/>`]].map(([x,y,g])=>{const p=V({x,y});return`<g transform="translate(${p.x},${p.y})" stroke="#18202f" stroke-opacity=".45" stroke-width="2.4" stroke-linejoin="round" opacity=".6">${g}</g>`}).join("");
+function draw(){const sv=$("#plan");nar=innerWidth<=760;const[W,H]=VB();sv.setAttribute("viewBox",`0 0 ${W} ${H}`);let s=`<rect width="${W}" height="${H}" fill="#cfe3c4"/>`;
+ ROOMS.forEach((r,i)=>{const a=V(r),b=V({x:r.x+r.w,y:r.y+r.h});s+=`<rect x="${a.x}" y="${a.y}" width="${b.x-a.x}" height="${b.y-a.y}" fill="${FL[i]}"/>`;for(let y=a.y+30;y<b.y;y+=30)s+=`<path d="M${a.x} ${y}H${b.x}" stroke="#fff" stroke-width="2" opacity=".55"/>`});
+ s+=FUR();
+ if(R.heat&&wifiOn()){const A=aps(),c=V({x:20,y:20});for(let x=B.x0;x<B.x1;x+=20)for(let y=B.y0;y<B.y1;y+=20){const p={x:x+10,y:y+10};let m=0;A.forEach(a=>bandsOn().forEach(b=>m=Math.max(m,sigFrom(a.p,p,b))));
+   if(m>0){const q=V({x,y});s+=`<rect x="${q.x}" y="${q.y}" width="${c.x+.5}" height="${c.y+.5}" fill="hsl(${Math.round(m*1.2)},90%,46%)" opacity="${(0.2+m/300).toFixed(2)}"/>`}}}
+ ROOMS.forEach((r,i)=>{const a=V(r),b=V({x:r.x+r.w,y:r.y+r.h});s+=`<rect x="${a.x}" y="${a.y}" width="${b.x-a.x}" height="${b.y-a.y}" fill="none" stroke="#18202f" stroke-width="7"/><rect x="${a.x}" y="${a.y}" width="${b.x-a.x}" height="${b.y-a.y}" fill="none" stroke="#fff" stroke-width="2.5"/><text x="${a.x+12}" y="${a.y+(nar?28:25)}" font-size="${nar?22:15}" font-weight="800" fill="${FT[i]}">${nar&&i===1?"Кабінет":r.n}</text>`});
  /* лінії */
- if(R.router.wan)s+=line(ONT,R.router,"#7048e8",6);
- const ln=(a,b,ok,k)=>{s+=k==="wifi"?line(a,b,ok?"#1c7ed6":"#e03131",2.5,"6 7"):line(a,b,ok?"#2b8a3e":"#e03131",4,ok?"":"10 8")};
+ if(R.router.wan)s+=wire(ONT,R.router,"#ffd43b",6,{go:1});
+ const ln=(a,b,ok,k)=>{s+=k==="wifi"?wire(a,b,ok?"#1c7ed6":"#e03131",nar?5:3.5,{da:"2 9",go:ok}):wire(a,b,ok?"#40c057":"#ff8787",nar?5:4,{go:ok&&R.router.wan})};
  if(R.sw&&R.sw.link)ln(R.sw,P(R.sw.link.to),wiredUp("sw"),"eth");
- R.mesh.forEach((m,i)=>{if(m.link)ln(m,P(m.link.to),meshUp(i),"eth");else if(meshUp(i))s+=line(m,R.router,"#7048e8",2,"2 6")});
+ R.mesh.forEach((m,i)=>{if(m.link)ln(m,P(m.link.to),meshUp(i),"eth");else if(meshUp(i))ln(m,R.router,true,"wifi")});
  Object.keys(R.dev).forEach(id=>{const d=R.dev[id];if(!d.link)return;const me=P(id);
   if(d.link.k==="eth")ln(me,P(d.link.to),wiredUp(d.link.to),"eth");
   else{const w=wifiOn()&&(d.net!=="guest"||R.cfg.guest)?bestWifi(id):null;if(w)ln(me,P(w.ap),true,"wifi")}});
- if(hacked())s+=line(HACK,R.router,"#e03131",3,"4 6");
+ if(hacked())s+=wire(HACK,R.router,"#e03131",4,{da:"8 8",go:1});
+ const o=V(ONT);s+=`<g transform="translate(${nar?24:26},${o.y})"><rect x="-16" y="-24" width="34" height="48" rx="7" fill="#7950f2" ${O}/><circle cy="0" cx="1" r="11" fill="#a5d8ff" ${O}/><path d="M-10 0h22M1-11q-8 11 0 22M1-11q8 11 0 22" fill="none" stroke="#18202f" stroke-width="1.8"/><text x="-12" y="${nar?-34:-32}" font-size="${nar?20:13}" font-weight="800" fill="#5f3dc4" stroke="#fff" stroke-width="4" paint-order="stroke">${nar?"WAN":"оптика провайдера"}</text></g>`;
  /* вузли */
- s+=node("router",R.router,"📡","Роутер",R.router.wan?"ok":"off",wifiOn()?bandsOn().map(b=>b.replace(".",",")).join("/")+" ГГц":"Wi‑Fi вимк.");
- if(R.sw)s+=node("sw",R.sw,"🔀","Комутатор",wiredUp("sw")?"ok":"off",swPortsUsed()+"/7 портів");
- R.mesh.forEach((m,i)=>s+=node("mesh"+i,m,"🛰️","Mesh "+(i+1),meshUp(i)?"ok":"off",meshUp(i)?(m.link?"кабель":"бездротово"):"немає зв'язку"));
+ s+=node("router",R.router,"router","Роутер",R.router.wan?"ok":"off",wifiOn()?bandsOn().map(b=>b.replace(".",",")).join("/")+" ГГц":"Wi‑Fi вимк.");
+ if(R.sw)s+=node("sw",R.sw,"sw","Комутатор",wiredUp("sw")?"ok":"off",wiredUp("sw")?swPortsUsed()+"/7 портів":"без кабелю");
+ R.mesh.forEach((m,i)=>s+=node("mesh"+i,m,"mesh","Mesh "+(i+1),meshUp(i)?"ok":"off",meshUp(i)?(m.link?"кабель":nar?"без дроту":"бездротово"):"немає зв'язку"));
  Object.keys(R.dev).forEach(id=>{const d=R.dev[id],me=P(id);let st="none",ex="";
-  if(d.link){if(up(id)){st=R.router.wan?"ok":"weak";if(d.link.k==="wifi"){const w=bestWifi(id);ex="📶 "+w.s+"% · "+BAND[w.b].l;if(w.s<50)st="weak"}else ex="🔌 кабель"}else{st="off";ex=d.link.k==="wifi"?(d.net==="guest"&&!R.cfg.guest?"гостьова вимк.":"немає сигналу"):"немає зв'язку"}}
-  if(d.net==="guest"&&R.cfg.guest&&d.link)ex+=" · гість";
-  if(id==="tv"&&R.tv&&st==="ok")ex="▶ 🎬 фільм з NAS";
-  s+=node(id,me,DEF[id].ic,DEF[id].n,st,ex)});
- s+=`<g transform="translate(${HACK.x},${HACK.y})" opacity="${hacked()?1:.35}"><text text-anchor="middle" dy="9" font-size="28">${hacked()?"👾":"🛡️"}</text><text text-anchor="middle" y="40" font-size="10" font-weight="800" fill="${hacked()?"#e03131":"#2b8a3e"}">${hacked()?"чужий у мережі!":"захищено"}</text></g>`;
+  if(d.link){if(up(id)){st=R.router.wan?"ok":"weak";if(d.link.k==="wifi"){const w=bestWifi(id);ex=w.s+"%"+(nar?"":" · "+BAND[w.b].l);if(w.s<50)st="weak"}else ex=nar?"":"кабель"}else{st="off";ex=d.link.k==="wifi"?(d.net==="guest"&&!R.cfg.guest?"гостьова вимк.":"немає сигналу"):nar?"без зв'язку":"немає зв'язку"}}
+  if(d.net==="guest"&&R.cfg.guest&&d.link)ex=(ex?ex+" · ":"")+"гість";
+  if(id==="tv"&&R.tv&&st==="ok")ex=nar?"фільм з NAS":"▶ фільм з NAS";
+  s+=node(id,me,id,nar&&SHORT[id]||DEF[id].n,st,ex)});
+ const hk=hacked(),h=V(HACK),hx=nar?W-26:h.x;s+=`<g transform="translate(${hx},${h.y})">${hk?`<path d="M-20 18v-14a20 22 0 0140 0v14z" fill="#343a40" ${O}/><path d="M-13 4h26v8h-26z" fill="#ffe3e3" ${O}/><circle cx="-6" cy="8" r="2.600" fill="#e03131"/><circle cx="6" cy="8" r="2.600" fill="#e03131"/>`:`<path d="M0-20l17 6v14c0 11-9 17-17 21-8-4-17-10-17-21v-14z" fill="#69db7c" ${O}/><path d="M-7 0l5 6 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}<text x="${nar?20:26}" y="${nar?44:40}" text-anchor="end" font-size="${nar?20:13}" font-weight="800" fill="${hk?"#c92a2a":"#2b8a3e"}" stroke="#fff" stroke-width="4" paint-order="stroke">${hk?"чужий у мережі!":"захищено"}</text></g>`;
  s+=`<g id="pk"></g>`;sv.innerHTML=s;status();insp()}
 function status(){const ids=Object.keys(R.dev),on=ids.filter(up).length;
  $("#netSt").innerHTML=`🌐 Інтернет: <b>${R.router.wan?"є":"немає"}</b> · онлайн: <b>${on}/${ids.length}</b> · безпека: <b>${hacked()?"⚠ слабка":"✓"}</b>`}
 /* ---------- інспектор ---------- */
 /* картка стає збоку від пристрою (телефон: над ним або під ним) і не виходить за план */
-function place(){const b=$("#insp"),w=$("#plw"),g=$(`#plan .dev[data-id="${sel}"] .bg`);if(b.hidden||!g)return;const W=w.getBoundingClientRect(),sg=w.querySelector(".stage");let r=g.getBoundingClientRect();
- /* телефон: новий пристрій за краєм — прокрутити план до нього */
- if(!drag&&(r.left<W.left||r.right>W.right)){sg.scrollLeft+=(r.left+r.right)/2-(W.left+W.right)/2;r=g.getBoundingClientRect()}
+function place(){const b=$("#insp"),w=$("#plw"),g=$(`#plan .dev[data-id="${sel}"] .bg`);if(b.hidden||!g)return;const W=w.getBoundingClientRect();const r=g.getBoundingClientRect();
  const cw=b.offsetWidth,ch=b.offsetHeight,H=w.clientHeight;
  const L=r.left-W.left,R1=r.right-W.left,T=r.top-W.top,B1=r.bottom-W.top,cl=(v,m)=>Math.max(8,Math.min(m,v));let x,y;
- if(W.width<700){x=8;const lab=34;y=B1+lab+ch<=H-8?B1+lab:T-ch-8>=8?T-ch-8:(H-B1>T?H-8-ch:8)}
+ if(W.width<700){x=8;const lab=nar&&R.dev[sel]&&!R.dev[sel].link?18:30;y=B1+lab+ch<=H-8?B1+lab:T-ch-8>=8?T-ch-8:(H-B1>T?H-8-ch:8)}
  else{x=R1+44+cw<=W.width-8?R1+44:L-44-cw;y=(T+B1)/2-ch/2}
  b.style.left=cl(x,W.width-cw-8)+"px";b.style.top=cl(y,H-ch-8)+"px"}
-addEventListener("resize",()=>place());
+addEventListener("resize",()=>{if(nar!==innerWidth<=760)draw();else place()});
 let inspSel=null;
 function insp(){const b=$("#insp"),st=inspSel===sel?b.scrollTop:0;inspSel=sel;b.hidden=!sel||!!(drag&&drag.moved);if(!sel)b.innerHTML="";else{inspDraw(b);place();b.scrollTop=st}}
 function inspDraw(b){if(!sel){b.innerHTML=`<h3>🖱️ Обери пристрій на плані</h3><div class="tip">Клацни пристрій, щоб під'єднати його кабелем чи через Wi‑Fi. Комутатор і mesh-точки можна перетягувати. У терміналі — <b>help</b>, а підказка від ШІ-асистентки — <b>ada</b>.</div>`;return}
@@ -256,16 +286,20 @@ $("#bMesh").onclick=()=>{if(R.mesh.length>=2){KIT.toast("Досить двох m
 $("#bHeat").onchange=e=>{R.heat=e.target.checked;save()};
 /* ---------- вибір і перетягування ---------- */
 let drag=null;const svg=$("#plan");
-function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return nar?{x:q.x/.62,y:q.y/1.29}:q}
 svg.addEventListener("pointerdown",e=>{const g=e.target.closest(".dev");if(!g){if(sel){sel=null;draw()}return}const id=g.dataset.id;sel=id;KIT.touch();
  if(/^(sw|mesh)/.test(id)){drag={id,moved:false};svg.setPointerCapture(e.pointerId)}draw()});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const p=pt(e),o=P(drag.id);o.x=Math.round(Math.max(B.x0+28,Math.min(B.x1-28,p.x)));o.y=Math.round(Math.max(B.y0+28,Math.min(B.y1-40,p.y)));drag.moved=true;draw()});
 svg.addEventListener("pointerup",()=>{const m=drag&&drag.moved;drag=null;if(m)save()});
 /* ---------- термінал ---------- */
 function log(t,c){const o=$("#out"),d=document.createElement("div");if(c)d.className=c;d.textContent=t;o.append(d);o.scrollTop=o.scrollHeight}
-function anim(pts,ok){const g=$("#pk");if(!g||!pts||pts.length<2)return;const c=document.createElementNS(NS,"circle");c.setAttribute("r","8");c.setAttribute("fill",ok?"#fab005":"#e03131");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2");g.append(c);
- const segs=[];let L=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);segs.push([pts[i-1],pts[i],l]);L+=l}const stop=ok?L:L*0.55,T0=performance.now(),dur=Math.max(600,L*1.6);
- (function f(t){const k=Math.min(1,(t-T0)/dur),d=k*stop;let acc=0,p=pts[0];for(const[a,b,l]of segs){if(acc+l>=d){const q=(d-acc)/l;p={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};break}acc+=l;p=b}c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);if(k<1)requestAnimationFrame(f);else setTimeout(()=>c.remove(),ok?200:900)})(T0)}
+let sayT=0;function say(t,ok){const b=$("#say");b.textContent=(ok?"✓ ":"✗ ")+t;b.className="say "+(ok?"ok":"no");b.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>b.hidden=true,4200)}
+/* пакет летить тими самими дротами, що й на плані */
+function anim(pts,ok,done){$("#say").hidden=true;if(!$("#pk")||!pts||pts.length<2){if(done)done();return}pts=pts.map(p=>V(p));if(sel){sel=null;draw()}if(innerWidth<=900)$("#plw").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"});
+ const c=document.createElementNS(NS,"g"),k0=nar?1.5:1;c.innerHTML=`<g transform="scale(${k0})"><rect x="-15" y="-11" width="30" height="22" rx="4" fill="${ok?"#ffd43b":"#ff8787"}" ${O}/><path d="M-14-9L0 3 14-9" fill="none" ${O}/></g>`;$("#plan").append(c);
+ const n=pts.length-1,stop=ok?n:n-.45,T0=performance.now(),dur=RM?1:Math.max(900,n*650);
+ (function f(t){const k=Math.min(1,Math.max(0,(t-T0)/dur)),d=k*stop,i=Math.min(n-1,Math.floor(d)),u=d-i,a=pts[i],b=pts[i+1],m=mid(a,b),q=(p0,p1,p2)=>(1-u)*(1-u)*p0+2*u*(1-u)*p1+u*u*p2;c.setAttribute("transform",`translate(${q(a.x,m.x,b.x)},${q(a.y,m.y,b.y)})`);if(!c.isConnected)$("#plan").append(c);
+  if(k<1)requestAnimationFrame(f);else{if(done)done();setTimeout(()=>c.remove(),ok?300:1300)}})(T0)}
 function hopMs(id){const d=R.dev[id];if(!d||!d.link)return 1;if(d.link.k==="eth")return 1;const w=bestWifi(id);return w?Math.round(2+(100-w.s)/4):99}
 function resolve(n){n=(n||"").toLowerCase();return ALIAS[n]||(n.startsWith("192.168.")?KEYS.find(k=>R.dev[k]&&ip(k)===n):null)}
 function ping(arg){const t=resolve(arg);if(!arg){log("Вкажи кого: ping printer, ping google.com","e");return}if(!t||(t!=="inet"&&t!=="router"&&!R.dev[t])){log("ping: невідомий вузол «"+arg+"». Список: devices","e");return}
@@ -275,14 +309,14 @@ function ping(arg){const t=resolve(arg);if(!arg){log("Вкажи кого: ping 
  if(t==="inet"){if(!R.router.wan){ok=false;why="Час очікування вичерпано (роутер не має зв'язку з провайдером)"}B2=[R.router,ONT]}
  else if(t==="router"){B2=[R.router]}
  else{B2=pathR(t);if(!B2){ok=false;why="Вузол недоступний: "+DEF[t].n+" не в мережі"}else if((R.cfg.guest&&R.dev[t].net==="guest"&&R.dev[t].link.k==="wifi")){ok=false;why="Заблоковано: пристрій у гостьовій мережі, ізольований від основної ✓"}if(B2)B2=B2.slice().reverse()}
- const pts=A.concat(B2?B2.slice(1):[]);anim(pts,ok);
+ const pts=A.concat(B2?B2.slice(1):[]);const nm=t==="inet"?"google.com":t==="router"?"Роутер":DEF[t].n,ms0=ok?hopMs("laptop")+(t==="inet"?14:t==="router"?0:hopMs(t)):0;setTimeout(()=>anim(pts,ok,()=>say(ok?nm+" відповідає: "+ms0+" мс":nm+": немає відповіді",ok)),30);
  if(ok){const ms=hopMs("laptop")+(t==="inet"?14:t==="router"?0:hopMs(t));for(let i=0;i<4;i++)log("Відповідь від "+(t==="inet"?"142.250.74.14":t==="router"?"192.168.0.1":ip(t))+": час="+(ms+i%2)+" мс","g");log("Пакетів: надіслано 4, отримано 4, втрачено 0 (0%)","g");R.pingOk[t]=1;delete R.pingFail[t]}
  else{for(let i=0;i<2;i++)log(why,"e");log("Пакетів: надіслано 4, отримано 0, втрачено 4 (100%)","e");R.pingFail[t]=1;delete R.pingOk[t]}save()}
 function tracert(arg){const t=resolve(arg||"google.com");if(t!=="inet"){log("tracert показує маршрут до сайту: tracert google.com","d");return}
  log("Маршрут до google.com:","d");const A=pathR("laptop");if(!A){log(" 1  * * *  ноутбук не в мережі","e");return}
  let n=1;A.slice(1).forEach(p=>{const nm=p===R.router?"192.168.0.1 [роутер]":p===R.sw?"[комутатор]":"[mesh-точка]";log(" "+(n++)+"  "+(2+n)+" мс  "+nm)});
- if(!R.router.wan){log(" "+n+"  * * *  Час очікування вичерпано — маршрут обривається за роутером","e");log("Висновок: проблема між роутером і провайдером (порт WAN)","c");R.ran.trFail=1;anim(A.concat([ONT]),false)}
- else{log(" "+(n++)+"  9 мс  10.20.0.1 [провайдер]");log(" "+(n++)+"  15 мс  142.250.74.14 [google.com]","g");log("Трасування завершено ✓","g");R.ran.trOk=1;anim(A.concat([ONT]),true)}save()}
+ if(!R.router.wan){log(" "+n+"  * * *  Час очікування вичерпано — маршрут обривається за роутером","e");log("Висновок: проблема між роутером і провайдером (порт WAN)","c");R.ran.trFail=1;setTimeout(()=>anim(A.concat([ONT]),false,()=>say("Обрив між роутером і провайдером",false)),30)}
+ else{log(" "+(n++)+"  9 мс  10.20.0.1 [провайдер]");log(" "+(n++)+"  15 мс  142.250.74.14 [google.com]","g");log("Трасування завершено ✓","g");R.ran.trOk=1;setTimeout(()=>anim(A.concat([ONT]),true,()=>say("Маршрут до google.com цілий",true)),30)}save()}
 function devices(){log("ПРИСТРІЙ            IP              З'ЄДНАННЯ        СТАН","d");
  Object.keys(R.dev).forEach(id=>{const d=R.dev[id],u=up(id);const cn=!d.link?"—":d.link.k==="eth"?"кабель":"Wi‑Fi"+(u?" "+bestWifi(id).s+"%":"");
   log((DEF[id].n.padEnd(20)+(u?ip(id):"—").padEnd(16)+cn.padEnd(17)+(u?(R.router.wan?"онлайн":"лише LAN"):"ОФЛАЙН")),u?"":"e")});R.ran.devices=1;save()}
@@ -369,6 +403,6 @@ SETS.sem7={name:"🎓 Семестр: Кібербаза після каніку
  {t:"Фінальна перевірка з ноутбука: <b>ping google.com</b> проходить, а <b>ping camera</b> — ні.",ok:()=>R.cfg.guest&&R.pingFail.camera&&R.pingOk.inet&&R.router.wan}]};
 /* SEM END */
 KIT.start({id:"merezha",title:"МережаЛаб",sub:"роутер · Wi‑Fi · mesh · безпека",cls:7,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||preset(k);sel=null;$("#bHeat").checked=!!R.heat;$("#out").innerHTML="";
- log("МережаЛаб · "+SETS[k].name,"c");log("Клацай пристрої на плані. Команди: help · підказка: ada","d");draw()}});
+ log("МережаЛаб · "+SETS[k].name,"c");log("Торкнись пристрою на плані, щоб його під'єднати. Команди: help · підказка: ada","d");draw()}});
 </script>
 <!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}.envt{margin:16px auto 28px;padding:0;border-top-width:3px}.envt>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px}.envt>details>summary::-webkit-details-marker{display:none}.envt>details>summary h1{font-size:1rem;margin:0;flex:1}.envt .envt-m{font:700 13px Nunito,system-ui,sans-serif;color:#5b6578;white-space:nowrap}.envt .envt-m::after{content:" ▾";display:inline-block;transition:transform .2s}.envt>details[open]>summary .envt-m::after{transform:rotate(180deg)}.envt>details[open]>summary{border-bottom:1px solid #dfe4ee}.envt .envt-b{padding:4px 18px 14px}.envt>details>summary:focus-visible{outline:3px solid #2f5bea;outline-offset:2px;border-radius:12px}@media (max-width:560px){.envt .envt-m{display:none}.envt>details>summary::after{content:"▾";color:#5b6578}}:root[data-theme="dark"] .envt .envt-m{color:#9aa4b6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt .envt-m{color:#9aa4b6}}</style><section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">МережаЛаб — онлайн-симулятор комп&#x27;ютерної мережі для 7 класу</h1><span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b"><p>Роутер, кабелі й Wi‑Fi 2,4/5/6 ГГц, mesh, теплова карта сигналу, WPA3, гостьова мережа для розумних пристроїв, NAS, ping і tracert.</p><p><b>Що всередині:</b> Симулятор мережі: роутер, кабелі й Wi‑Fi 2,4/5/6 ГГц, mesh, теплокарта сигналу, WPA3, гостьова мережа для IoT, NAS, ping і tracert.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 7 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Учні будують мережу Кібербази з нуля, а потім шукають і виправляють несправності за командами діагностики. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fmerezha%2F&amp;title=%D0%9C%D0%B5%D1%80%D0%B5%D0%B6%D0%B0%D0%9B%D0%B0%D0%B1%20%E2%80%94%20%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD-%D1%81%D0%B8%D0%BC%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%20%D0%BA%D0%BE%D0%BC%D0%BF%27%D1%8E%D1%82%D0%B5%D1%80%D0%BD%D0%BE%D1%97%20%D0%BC%D0%B5%D1%80%D0%B5%D0%B6%D1%96%20%D0%B4%D0%BB%D1%8F%207%20%D0%BA%D0%BB%D0%B0%D1%81%D1%83&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B9%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%B7%D0%B0%D0%B2%D0%B4%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B2%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D1%96.&amp;itemtype=assignment" style="display:inline-flex;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a> <small>Або обери окремий набір нижче.</small></p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/merezha/?set=t1">Т1. Мережа Кібербази з нуля</a> <small>· 7 кл · код 7113</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fmerezha%2F%3Fset%3Dt1&amp;title=%D0%A21.%20%D0%9C%D0%B5%D1%80%D0%B5%D0%B6%D0%B0%20%D0%9A%D1%96%D0%B1%D0%B5%D1%80%D0%B1%D0%B0%D0%B7%D0%B8%20%D0%B7%20%D0%BD%D1%83%D0%BB%D1%8F&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207113&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/merezha/?set=nas">Т2. Домашній сервер і резервні копії</a> <small>· 7 кл · код 7114</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fmerezha%2F%3Fset%3Dnas&amp;title=%D0%A22.%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BD%D1%96%D0%B9%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%20%D1%96%20%D1%80%D0%B5%D0%B7%D0%B5%D1%80%D0%B2%D0%BD%D1%96%20%D0%BA%D0%BE%D0%BF%D1%96%D1%97&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207114&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/merezha/?set=diag">Т3. IT-адміністратор: діагностика</a> <small>· 7 кл · код 7115</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fmerezha%2F%3Fset%3Ddiag&amp;title=%D0%A23.%20IT-%D0%B0%D0%B4%D0%BC%D1%96%D0%BD%D1%96%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80%3A%20%D0%B4%D1%96%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D0%B0&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207115&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/merezha/?set=bezpeka">Т4. Захисти мережу</a> <small>· 7 кл · код 7116</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fmerezha%2F%3Fset%3Dbezpeka&amp;title=%D0%A24.%20%D0%97%D0%B0%D1%85%D0%B8%D1%81%D1%82%D0%B8%20%D0%BC%D0%B5%D1%80%D0%B5%D0%B6%D1%83&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207116&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section><!--/envseo--></body></html>

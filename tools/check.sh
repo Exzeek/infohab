@@ -22,6 +22,8 @@ python3 tools/smoke.py http://localhost:$PORT
 python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий результат не лягає поверх гри, акваріум угорі садка
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить
 python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px
+# ЗалізоЛаб: паста, кабелі й 11 клієнтів дотиком, без 3D (потрібен node playwright)
+node tools/zalizo_test.js http://localhost:$PORT || { echo "❌ майстерня ЗалізоЛабу не проходиться"; exit 1; }
 # основні дії справжніми дотиками на телефоні 360 px, чотири частини водночас: кнопку сховано чи дію не завершити — не викладати
 P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/osnovni_test.py http://localhost:$PORT >/tmp/osnovni.$i 2>&1 & P+=($!); done
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/osnovni.[1-4]; [ $R = 0 ] || { echo "❌ основні дії не проходять"; exit 1; }

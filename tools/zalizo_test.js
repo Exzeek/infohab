@@ -12,8 +12,8 @@ async function start(set,[w,h,touch]){
  const b=await pw.chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:["--no-sandbox","--disable-dev-shm-usage","--disable-webgl","--disable-3d-apis"]});
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!touch,isMobile:!!touch&&w<800,serviceWorkers:"block",reducedMotion:w===800||w===740?"reduce":"no-preference"}),p=await c.newPage(),errs=[];
  p.on("pageerror",e=>errs.push(String(e)));
- await p.addInitScript(()=>{localStorage.setItem("ih-tour-kit","1");setInterval(()=>document.querySelectorAll("#pcGo button,.pc-go button,.pc-go .x").forEach(x=>x.click()),500)});
- await p.goto(BASE+"/seredovyshcha/zalizo/?set="+set);await p.waitForSelector(set==="servis"?"#shop .part":"#rmS [data-t]",{timeout:15000});await p.waitForTimeout(700);
+ await p.addInitScript(()=>{localStorage.setItem("ih-tour-kit","1");try{sessionStorage.setItem("pctip-x","1")}catch(e){}});
+ await p.goto(BASE+"/seredovyshcha/zalizo/?set="+set);await p.waitForSelector(set==="servis"?"#shop .part":"#rmS [data-t]",{timeout:15000});await p.waitForTimeout(700);if(set==="servis")await p.evaluate(()=>{const x=document.querySelector(".ih3d-s button");x&&x.click()});
  const where=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return{err:"немає "+s};let b=e.getBoundingClientRect();if(b.top<50||b.bottom>innerHeight-50)e.scrollIntoView({block:"center",behavior:"instant"});b=e.getBoundingClientRect();
    if(b.left<-1||b.right>innerWidth+1)return{err:"за краєм "+s};const X=b.left+b.width/2,Y=b.top+b.height/2,t=document.elementFromPoint(X,Y);if(e.disabled)return{err:"неактивна "+s};
    if(!t||!(e===t||e.contains(t)||e.closest("svg")&&t.closest("svg")))return{err:"закрито "+s+": "+(t&&(t.id||t.className||t.tagName))};return{x:X,y:Y,w:b.width,h:b.height,busy:!!(window.REMONT&&REMONT.busy)}},s);

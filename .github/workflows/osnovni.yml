@@ -102,3 +102,34 @@ jobs:
         env:
           BASE: ${{ inputs.base }}
         run: python3 tools/live_files.py "$BASE"
+  zalizolab:
+    name: ЗалізоЛаб, паста, кабелі й клієнти
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        nabir: [kabeli, svc2, svc3, old]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Встановити Playwright
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Від симптому до акту ремонту
+        env:
+          SHOTS: shots
+          BASE: ${{ inputs.base || 'http://localhost:8765' }}
+        run: mkdir -p shots && node tools/zalizo_test.js "$BASE" ${{ matrix.nabir }}
+      - name: Знімки екранів
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zalizolab-${{ matrix.nabir }}
+          path: shots/
+          retention-days: 7

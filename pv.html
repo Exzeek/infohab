@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробна копія: звуки міста</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f6f7fb;color:#1b1e28}main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 6px}p{color:#454b5c}h2{font-size:19px;margin:24px 0 4px}
+a.k,button.k,.p button{display:block;box-sizing:border-box;width:100%;text-align:left;font:800 17px/1.5 system-ui,sans-serif;background:#fff;border:2px solid #e3e0f5;border-radius:16px;padding:14px 16px;margin:10px 0;color:#1b1e28;text-decoration:none;cursor:pointer}.k span{display:block;font-weight:400;color:#454b5c;font-size:15px}a.k:hover{border-color:#5b3cc4}
+.p{display:grid;gap:8px;grid-template-columns:1fr 1fr}.p button{margin:0;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}.p img{width:44px;height:44px;flex:none}.p button[aria-pressed=true]{border-color:#5b3cc4;background:#efeaff}
+#st{font-weight:700;color:#5b3cc4}@media (prefers-color-scheme:dark){body{background:#12141b;color:#eef0f5}p,.k span{color:#c3c8d6}a.k,button.k,.p button{background:#1b1e28;border-color:#2c3040;color:#eef0f5}.p button[aria-pressed=true]{background:#33275f;border-color:#b9a6ff}#st{color:#b9a6ff}}</style></head><body><main>
+<h1>🧪 Пробна копія: звуки міста</h1><p>Це не живий сайт. Твій справжній прогрес не змінюється.</p>
+<p id="st">Готую копію…</p>
+<h2>🚶 Прогулянка зі звуком</h2><p>Обери місто, натисни «🚶 Прогулятись», а тоді «🔇 Увімкнути звук». Підійди до споруди: її звук стане гучнішим.</p>
+<button class="k" type="button" data-k="5">🤖 5 клас<span>Порт: хвилі, чайки, гудок корабля.</span></button>
+<button class="k" type="button" data-k="6">🐞 6 клас<span>Мікроферма: вітер, пташки, фонтан.</span></button>
+<button class="k" type="button" data-k="7">🛰️ 7 клас<span>Кібербаза: тихе гудіння, сигнали, роботи.</span></button>
+<button class="k" type="button" data-k="8">🏀 8 клас<span>Місто ліги: гомін, свисток, м'яч, оплески.</span></button>
+<button class="k" type="button" data-k="9">☕ 9 клас<span>Осіння вулиця: розмови, машини, чашки.</span></button>
+<h2>🎙️ Свій звук</h2>
+<button class="k" type="button" data-k="6">🎙️ Озвучити споруди<span>У місті натисни 🔇, далі «🎙️ Озвучити споруди»: 19 готових звуків або свій запис. Запис лишається на твоєму пристрої.</span></button>
+</main><script>window.__lp=function(){return location.pathname}</script><script>
+(async()=>{const st=document.getElementById("st"),S=(k,v)=>localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));
+try{await navigator.serviceWorker.register("pv-sw.js",{scope:"./"});
+ if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+ localStorage.removeItem("live");S("mb-list",{solo:1});
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;let o={};try{o=JSON.parse(localStorage.getItem("env-misto"+k))||{}}catch(e){}
+  S("env-misto"+k,{done:{},from:60,seen:Array(6).fill([8,0]),snd:o.snd});location.href=(k===6?"misto/":"misto/"+k+"/")+"index.html"});
+ st.textContent="✅ Копія готова."
+}catch(e){st.textContent="Цей браузер не відкриває пробну копію: "+e.message}})();
+</script></body></html>

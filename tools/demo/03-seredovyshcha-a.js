@@ -3,22 +3,24 @@ const close = p => p.evaluate(() => document.querySelectorAll('dialog[open]').fo
 const E = '/seredovyshcha/', pre = async p => { await close(p) };
 module.exports = {
   // журнал оцінок уже набрано: формула середнього, протягнути вниз, діаграма
-  tablytsi: {u: E + 'tablytsi/', h: 1200, crop: [0, 106, 940], post: .95,
+  tablytsi: {u: E + 'tablytsi/', h: 720, crop: [0, 106, 940], post: .95,
     pre: async (p, real) => { await close(p); const put = async (a, v) => { await p.click('#c_' + a); await p.fill('#fx', v); await p.press('#fx', 'Enter'); };
       const T = [['Учень', 'Укр', 'Мат', 'Інф', 'Середній'], ['Оля', 10, 11, 12], ['Петро', 8, 9, 11], ['Ніна', 12, 10, 12], ['Іван', 7, 9, 10], ['Софія', 11, 12, 11]];
       for (let r = 0; r < T.length; r++) for (let c = 0; c < T[r].length; c++) await put('ABCDE'[c] + (r + 1), '' + T[r][c]); await real(200); await p.evaluate(() => { document.activeElement.blur(); document.getElementById('c_E2').scrollIntoView({block: 'center'}); let e = document.getElementById('c_A1'); while (e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; scrollTo(0, 0) }); await p.click('#c_E2'); await real(150); await p.evaluate(() => { let e = document.getElementById('c_A1'); while (e = e.parentElement) if (e.scrollTop) e.scrollTop = 0 }) },
     act: async (r, p) => { await r.cam(0, 232, 640, 500); for (let i = 2; i <= 6; i++) { if (i > 2) await r.tap('#c_E' + i, 180, 60); await p.click('#fx'); if (i === 2) await r.type('=ROUND(AVERAGE(B2:D2),1)', 50); else await p.fill('#fx', `=ROUND(AVERAGE(B${i}:D${i}),1)`); await r.key('Enter', i === 2 ? 450 : 130) }
-      await r.cam(0, 106, 940, 500); await r.tap('[data-t=ins]', 350, 150); await r.tap('#bChart', 300, 350); await p.fill('#cLab', 'A2:A6'); await p.fill('#cVal', 'E2:E6'); await r.tap('#cTitle', 250, 80); await r.type('Середній бал', 50); await r.tap('button:has-text("Побудувати")', 350, 300); r.hide = 1; const g = await p.locator('svg').filter({hasText: 'Середній бал'}).last().boundingBox().catch(() => 0); if (g) await r.cam(0, Math.min(1200 - 529, g.y - 60), 940, 500); await r.W(1500) }},
+      await r.cam(0, 106, 940, 500); await r.tap('[data-t=ins]', 350, 150); await r.tap('#bChart', 300, 350); await p.fill('#cLab', 'A2:A6'); await p.fill('#cVal', 'E2:E6'); await r.tap('#cTitle', 250, 80); await r.type('Середній бал', 50); await r.tap('button:has-text("Побудувати")', 350, 300); r.hide = 1; await r.W(1500) }},
   dokument: {u: E + 'dokument/', crop: [0, 106, 940], post: .96, h: 900,
     pre, act: async (r, p) => { await r.tap('#page', 350, 100, .3, .08); await r.type('Мій клас — 5-Б', 45); await p.keyboard.press('Enter'); await r.type('У нас 27 учнів. Любимо інформатику, походи й свята.', 24);
       const h = p.locator('#doc > *').first(); await h.click({clickCount: 3}); await r.W(150); await r.mv(...await r.at('#sStyle'), 300); await p.selectOption('#sStyle', {index: 2}); await r.W(350); await r.tap('[data-c="justifyCenter"]', 280, 300);
       await p.locator('#doc > *').nth(1).click(); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await r.tap('button:text-is("Вставлення")', 300, 150); await r.tap('#bTable', 250, 400); const b = p.locator('dialog[open] button, .dlg button').filter({hasText: /Вставити|Створити|Гаразд/}).locator('visible=true').first(); if (await b.count()) await r.tap(b, 300, 400);
       const td = p.locator('#doc td'); const W = ['День', 'Гурток', 'Час', 'Понеділок', 'Роботи', '15:00', 'Середа', 'Шахи', '16:00']; for (let i = 0; i < Math.min(W.length, await td.count()); i++) { await td.nth(i).click(); await p.keyboard.type(W[i]); await r.W(150) } r.hide = 1; await r.W(1300) }},
-  prezentatsiia: {init: () => { Element.prototype.requestFullscreen = () => Promise.resolve() }, u: E + 'prezentatsiia/', crop: [0, 106, 940], post: .93, h: 720,
+  prezentatsiia: {u: E + 'prezentatsiia/', crop: [0, 106, 940], post: .95, h: 960,
     pre: async (p, real) => { await close(p) },
     act: async (r, p) => { const ed = async (s, t, d) => { const [x, y] = await r.at(s); await r.mv(x, y, 260); await p.mouse.dblclick(x, y); await r.W(120); await r.type(t, d) };
       await ed('#slide [data-id="e2"]', 'Наш шкільний город', 40); await ed('#slide [data-id="e3"]', 'Проєкт 6-А класу', 34); await r.mv(...await r.at('#tTheme'), 300); await p.selectOption('#tTheme', {index: 3}); await r.W(700);
-      await r.tap('#bAdd', 300, 400); await r.tap('#iChart', 300, 450); await r.tap('button:has-text("Вставити")', 350, 500); await ed('#slide .el.ph', 'Урожай за тиждень', 34); await r.W(500); await r.tap('#bShow', 350, 300); r.hide = 1; r.clip = {x: 0, y: 0, width: 1280, height: 720}; await r.W(1800) }},
+      await r.tap('#bAdd', 300, 350); await ed('#slide .el.ph', 'Урожай за тиждень', 34);
+      const l = p.locator('#slide .el.ph').last(); if (await l.count()) { await l.click(); await p.keyboard.press('Escape'); await l.click().catch(() => {}); await p.keyboard.press('Delete'); await r.W(150) }
+      await r.tap('#iChart', 300, 400); await r.tap('button:has-text("Вставити")', 350, 400); r.hide = 1; const b = await p.locator('#slide').boundingBox(); await r.cam(b.x - 12, b.y - 10, b.width + 24, 700); await r.W(1500) }},
   pk: {u: E + 'pk/', crop: [8, 70, 924], post: .55,
     pre, act: async (r, p) => { const dbl = async s => { const [x, y] = await r.at(s); await r.mv(x, y, 380); r.down = 1; await r.frame(); r.down = 0; await p.mouse.dblclick(x, y); await r.W(600) };
       await dbl('[data-app="notepad"]'); await r.tap('#wins textarea', 300, 80); await r.type('Привіт! Це мій перший текст.', 38); await r.W(250); await r.tap(p.locator('#wins button:has-text("—")').first(), 300, 450);

@@ -82,7 +82,7 @@ for k in range(5, 10):
             for q in (e, g):
                 if q and not page(q[2]): sys.exit(f"немає сторінки {q[2]}")
             T.append({"c": l["c"], "t": l["t"], "u": f"/a/{l['i'][0]}/", "i": l["i"], **({"e": e} if e else {}), **({"g": g} if g else {})})
-        B.append({"n": b["n"], "s": b["s"], "e": b["e"], "parts": b["parts"], "up": b["up"], "pc": b["pc"], "pid": b["pid"], "les": T})
+        B.append({"n": b["n"], "s": b["s"], "e": b["e"], "parts": b["parts"], "up": b["up"], "pc": b["pc"], "pu": json.load(open(R / "site/codes.json", encoding="utf-8"))[b["pc"]], "pid": b["pid"], "les": T})
     (R / f"site/shliakh/{k}.json").write_text(json.dumps({"k": k, "n": Y["name"], "e": Y["he"], "u": "/misto/" if k == 6 else f"/misto/{k}/", "b": B}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 O = (R / "site/ostrovy.js").read_text(encoding="utf-8")
 D = json.loads(re.search(r"/\*DANI\*/(.*?)/\*END\*/", O, re.S)[1])

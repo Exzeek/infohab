@@ -28,6 +28,9 @@ details summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;alig
 #wnm{min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 17px Nunito,sans-serif}#wnm::placeholder{font-size:15px;color:var(--muted)}#wnm:focus{outline:3px solid var(--c);outline-offset:1px}
 .ls .lk{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;min-height:44px;padding:4px 10px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-weight:700}
 .exs{display:flex;gap:8px;margin:4px 0 2px 38px}.ls .exs a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:15px;background:var(--surface)}.ls .exs a.d{background:var(--okb);color:var(--ok)}
+/* 🔧 місія району й 👥 місто класу */
+.ms{border:2px solid #f08c00;border-radius:14px;padding:10px 14px;margin:0 0 12px;background:color-mix(in srgb,#f08c00 9%,var(--surface));font-weight:700}.ms p{margin:0}.ms .go{margin-top:10px}.ms small{display:block;margin-top:4px;color:var(--muted);font-size:15px;font-weight:700}p.ms.ok{border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 11%,var(--surface))}
+.lb .fx{font-style:normal;margin-left:4px}.ls .lk.bt{border-style:solid;color:var(--ink)}#mk .go{margin-top:8px}.ov [hidden],#wh[hidden]{display:none!important}
 /* 🚶 прогулянка на весь екран */
 #wa{background:var(--c0)!important;background:color-mix(in srgb,var(--c0) 78%,#000)!important;color:#fff!important;border-color:transparent!important}.wkon,.wkon body{overflow:hidden!important}
 .vw.walk{position:fixed!important;inset:0;z-index:2147480000;margin:0!important;padding:0!important}.vw.walk #v{height:100dvh!important;min-height:0;border:0;border-radius:0}.vw.walk #lbs,.vw.walk .ct,.vw.walk #dm,.vw.walk #nw,.vw.walk .ov{display:none!important}.vw.walk canvas{touch-action:none;user-select:none;-webkit-user-select:none}

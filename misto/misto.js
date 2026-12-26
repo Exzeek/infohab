@@ -4,6 +4,7 @@
 import{T,V,RM,mats,M,G,add,B,C,S,R,winM,GOLD,anim,pic}from"./prym.js";
 import{make}from"./dekor.js";
 import{isLite,probe,bake,edges,ground,contact,tufts,sky,waves,tex,isles}from"./krasa.js";
+import{raion}from"./raion.js";
 const ghostM=new T.MeshBasicMaterial({color:0x2f7fe0,transparent:true,opacity:.1,depthWrite:false});
 export function start(box,opt){
  const N=opt.colors.length,{BUILD,hero,SL,theme:TH}=opt.kit;let rn;try{rn=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){return null}
@@ -60,6 +61,10 @@ export function start(box,opt){
   for(let j=0;j<Math.min(r,8);j++){const m=new T.Group();C(m,.2,.3,.62,RC[(i+j)%8],0,.12,0,8);S(m,.24,0xffd8b0,0,.96,0,{},1);C(m,.27,.27,.1,RC[(i+j+3)%8],0,1.06,0,8);[-.1,.1].forEach(x=>C(m,.07,.07,.14,0x343a46,x,0,0,6));at(m,RA[j],4.35);m.scale.setScalar(1.15);m.rotation.y=j;g.add(m);b.la.push(t=>{const s=Math.sin(t*.5+j*1.7);at(m,RA[j]+s*5,4.35);m.position.y=Math.abs(Math.sin(t*3+j))*.07;m.rotation.y=Math.cos(t*.5+j*1.7)>0?1.4:-1.4})}
   for(let j=0;j<Math.min(l,8);j++){const m=new T.Group();C(m,.05,.08,1.5,0x4a5263,0,0,0,6);C(m,.2,.12,.1,0x4a5263,0,1.42,0,6);S(m,.2,0xffe08a,0,1.68,0,{emissive:0xffb81f,emissiveIntensity:dusk?1.3:.75},1);at(m,LA[j],4.72);g.add(m)}
   b.la.length&&probe([g],b.la);bake(g);b.g.add(g);anim.push(...b.la)}
+ /* 🔧 район: st 0 — ще не працює, 1 — місію виконано, null — споруди ще немає (misii.js) */
+ function raionSet(i,q,st,big){const b=BL[i];if(b.mk===st&&!big)return;if(b.mi){b.g.remove(b.mi);b.ma.forEach(f=>{const x=anim.indexOf(f);x>=0&&anim.splice(x,1)})}b.mi=null;b.ma=[];b.mk=st;if(st==null||!q)return;const L=v=>b.g.worldToLocal(v.clone()).setY(0);b.g.updateMatrixWorld(true);
+  const r=raion(q.t,st,{c:L(V()),n:N>2?[pos[(i+1)%N],pos[(i+N-1)%N]].map(L):[],col:opt.colors[i],s:q.s});r.a.length&&probe([r.g],r.a);bake(r.g);b.g.add(r.g);b.mi=r.g;b.ma=r.a;anim.push(...r.a);
+  if(big&&st){puff(b.g.position);r.g.scale.set(1,.01,1);tween(900,x=>{const e=1-Math.pow(1-x,3);r.g.scale.y=Math.max(.01,e+Math.sin(x*Math.PI)*.12)},()=>r.g.scale.y=1)}}
  const paint=(i,c)=>BL[i].main.color.set(c||opt.colors[i]);
  const snap=()=>{const r=rn.getPixelRatio();rn.setPixelRatio(Math.max(1.5,r));rn.setSize(w,h,false);rn.render(sc,cam);const c=document.createElement("canvas");c.width=rn.domElement.width;c.height=rn.domElement.height;c.getContext("2d").drawImage(rn.domElement,0,0);rn.setPixelRatio(r);rn.setSize(w,h,false);return c};
  /* герой */
@@ -86,6 +91,6 @@ export function start(box,opt){
   /* гальмує — спершу менша чіткість, далі без тіней і дрібних деталей */
   acc+=dt;if(++fr===40){if(acc/40>(W?.05:.07)&&slow<3){slow++;if(slow===1&&pr>1)pr=1;else if(slow<3){slow=2;pr=Math.min(pr,1);rn.shadowMap.enabled=false;sun.castShadow=false;sc.traverse(o=>{if(o.userData.ed||(o.isInstancedMesh&&o.receiveShadow))o.visible=false;[].concat(o.material||[]).forEach(m=>m.needsUpdate=true)})}else pr=.75;rn.setPixelRatio(pr);size()}fr=0;acc=0}}
  requestAnimationFrame(frame);
- return{put,life,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},zoom:k=>{zT=Math.min(3.4,Math.max(.8,zT*k))},lite,
+ return{put,life,raion:raionSet,paint,snap,flag:f=>{f(fC);fT.needsUpdate=true},show,drop,focus,setRank,go,turn:d=>{yawT+=d},zoom:k=>{zT=Math.min(3.4,Math.max(.8,zT*k))},lite,
   /* прогулянка: o={sel,info,say,exit} */
   async walk(o){if(W)return W;const m=await import("./prohulianka.js");if(W)return W;H.visible=false;cv.style.touchAction="none";W=m.start({...o,sc,rn,box,BL,land,kit:opt.kit,R0:TH.track?17.2:17.2});acc=fr=0;return W},stopWalk(){if(!W)return;W.off();W=null;H.visible=true;cv.style.touchAction="pan-y";acc=fr=0},get W(){return W},get info(){return rn.info.render}}}

@@ -13,6 +13,7 @@ trap "kill $SRV 2>/dev/null" EXIT
 sleep 1
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
+python3 tools/misto_klas_test.py http://localhost:$PORT   # місії змінюють район, місто класу від Пульту до учня
 python3 tools/prohulianka_test.py http://localhost:$PORT   # прогулянка містом від 1 лиця: кроки, двері, назад, торкання, легкий режим
 python3 tools/shliakh_test.py http://localhost:$PORT tel
 python3 tools/smoke.py http://localhost:$PORT

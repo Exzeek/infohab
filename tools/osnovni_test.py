@@ -105,12 +105,17 @@ def ostrovy(p): p.tap("#ostHb"); pick(p, "Кібер"); p.till("()=>localStorage
 def misto(p): p.tap(None, "Прапор"); p.tap("[data-bag]"); pick(p, "Кібер"); p.tap("[data-ok]"); p.till("()=>!!JSON.parse(localStorage.getItem('env-misto6')||'{}').flag", "прапора немає")
 def na_arkush(sel): return lambda p: (cherez_shapku(p), p.till(PIC % sel, "картинки немає на аркуші"))
 E = "/seredovyshcha/"
+def v_seredu(js): return lambda p: (cherez_shapku(p), p.till(js, "свого героя не видно в середовищі"))
 TAKE = [("МультСтудія, кнопка «З рюкзака»", E + "multstudiia/", ms_knopka), ("МультСтудія, предмет", E + "multstudiia/", lambda p: ms_knopka(p, "меч")),
     ("МультСтудія, свій фон", E + "multstudiia/", ms_fon), ("МультСтудія, 🎒 у шапці", E + "multstudiia/", ms_shapka),
     ("РобоАрена", E + "roboarena/", robo), ("Фотолаб", E + "fotolab/", foto), ("Презентація", E + "prezentatsiia/", na_arkush('#app img[src^="data:"]')),
     ("Документ", E + "dokument/", na_arkush("#doc img")), ("ДизайнЛаб", E + "dyzain/", na_arkush("#app svg image")), ("ВекторЛаб", E + "vektor/", na_arkush("#app svg image")),
     ("Фрірайдер", "/fririder/", frider), ("ГраМайстерня", "/hramaisternia/", hramaist), ("Барвинка", "/barvynka/", barv), ("Простір 3D", "/prostir-3d/", prostir),
-    ("Інфо-двобій", "/infodvobii/", dvobii), ("Космодиспетчер", "/kosmos/", kosmos), ("Острови", "/2101/", ostrovy), ("Місто класу", "/misto/", misto)]
+    ("Інфо-двобій", "/infodvobii/", dvobii), ("Космодиспетчер", "/kosmos/", kosmos), ("Острови", "/2101/", ostrovy), ("Місто класу", "/misto/", misto),
+    ("Бджілка", E + "bdzhilka/", v_seredu(PIC % "#bee image")), ("Клавіатура", E + "klaviatura/", v_seredu("()=>CAR('#fff',0).includes('<image')")),
+    ("ІнтернетЛаб", E + "internet/", v_seredu(PIC % '#pics [data-p="own"]')), ("Git", E + "git/", v_seredu("()=>page().includes('<img')")),
+    ("ІсторіяЛаб", E + "istoriialab/", v_seredu(PIC % "#scn image")), ("КіберЩит", E + "kibershchyt/?set=profil", v_seredu(PIC % "#screen img")),
+    ("Гра кодом", E + "hralab/", lambda p: (v_seredu("()=>!!KIT.hero.get()")(p), p.tap("#go", wait=1500), p.till("()=>frame.srcdoc.includes('data:image/png')", "герой не потрапив у гру")))]
 def mk_take(name, url, fn):
     @scenario("Рюкзак → " + name + ": узяти й побачити на місці")
     def _(t):

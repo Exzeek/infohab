@@ -124,7 +124,7 @@ function wifiSync(force) {
 let dragging = null;
 
 /* ================= Подорож фото ================= */
-const P = { sc: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 16 / 9, .1, 200), st: { th: 0, ph: .74, r: 13.5, rMin: 7, rMax: 24 }, tgt: new THREE.Vector3(.4, 0, .4) };
+const P = { sc: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 16 / 9, .1, 200), st: { th: 0, ph: .74, r: innerWidth < 700 ? 18.5 : 13.5, rMin: 7, rMax: 24 }, tgt: new THREE.Vector3(.4, 0, .4) };
 P.upd = orbit(P.cam, P.tgt, P.st);
 const N2W = n => new THREE.Vector3((n.x - 480) / 60, 0, (n.y - 270) / 60);
 function buildPack() {

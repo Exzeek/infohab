@@ -14,7 +14,7 @@
 .card h3{margin:0;font:800 16px var(--f-display);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card h3 small{font:700 13px var(--f-body);color:var(--muted)}
 svg.ch{display:block;width:100%;height:auto}
-svg text{font-family:var(--f-body)}
+svg text{font-family:var(--f-body)}.scn{border:3px solid #18202f;border-radius:16px;margin-top:8px}.scn .spin{animation:sp .5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.scn .wv{animation:wv 1s ease-in-out infinite alternate}@keyframes wv{to{transform:translateY(-6px);opacity:.55}}@media (max-width:700px){.rw{padding:8px}.card{padding:10px}.rule{font-size:14px}.rule select,.rule input{font-size:14px;min-height:38px}.rule .x{min-width:38px;min-height:38px}}
 .btn{border:0;border-radius:12px;padding:10px 14px;font:800 14px var(--f-body);cursor:pointer;background:var(--acc);color:#fff}
 .btn.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -23,7 +23,7 @@ svg text{font-family:var(--f-body)}
 .rule input{width:62px}.rule .x{margin-left:auto;border:0;background:none;cursor:pointer;font-size:16px}
 .kw{color:var(--acc);font-weight:900}
 .met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.met div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--muted)}.met b{display:block;font:800 17px var(--f-display);color:var(--ink)}.met .ok b{color:#2b8a3e}.met .bad b{color:#e03131}
+.met div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--muted)}.met b{display:block;font:800 17px var(--f-display);color:var(--ink)}.met .ok b{color:#2b8a3e}.met .bad b{color:#e03131}
 input[type=range]{width:100%}
 .code{background:#14171f;color:#d7dae0;border-radius:12px;padding:10px 12px;font:13.5px/1.9 var(--f-mono)}
 .code select{font:13px var(--f-mono);background:#242733;color:#ffd43b;border:1px solid #3b3f51;border-radius:6px;padding:1px 4px;max-width:none;width:auto}
@@ -31,7 +31,7 @@ input[type=range]{width:100%}
 .ser{background:#0b0d12;color:#69db7c;font:12.5px/1.5 var(--f-mono);border-radius:10px;padding:8px 10px;min-height:70px;max-height:130px;overflow:auto;white-space:pre-wrap}
 .parts{display:flex;gap:6px;flex-wrap:wrap}.parts button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 9px;font:700 13px var(--f-body);cursor:pointer}.parts button.hand{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surface))}.parts button.used{opacity:.55}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.it{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;gap:4px;font-size:12.5px;background:var(--bg)}
+.it{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;gap:4px;font-size:14px;background:var(--bg)}
 .it b{font-size:14px}.it select{font:700 13px var(--f-body);padding:3px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:none}
 .it.wrong{border-color:#e03131;background:#fff5f5;color:#1b1e28}.it.right{border-color:#2b8a3e}
 .chat{display:grid;gap:8px}.bub{background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:14px}
@@ -70,43 +70,56 @@ function sim(rules){const S={T:[],L:[],M:[],So:[],Sm:[],A:[]};let T=19,soil=45;c
  const sm0=S.Sm.indexOf(1);
  S.m={band:Math.round(100*band/N),needless:needless*10,missed:missed*10,soil:Math.round(100*soilOk/N),alarm:alarmAt==null?null:(alarmAt-sm0)*10,kwh:+kwh.toFixed(1),
   timer:rules.some(r=>r.s==="time"&&r.a==="heater"),fb:rules.some(r=>r.s==="temp"&&r.a==="heater"&&+r.on===1)&&rules.some(r=>r.s==="temp"&&(r.a==="heater"&&+r.on===0||r.a==="fan"&&+r.on===1))};return S}
-function chart(S){const W=720,H=230,x=i=>40+i*(W-60)/N,y=t=>H-30-(t-10)*(H-50)/18;let s=`<svg class="ch" viewBox="0 0 ${W} ${H+70}">`;
- s+=`<rect x="40" y="${y(23)}" width="${W-60}" height="${y(20)-y(23)}" fill="#2b8a3e22"/><text x="${W-22}" y="${y(21.5)+4}" text-anchor="end" font-size="11" fill="#2b8a3e" font-weight="800">20–23 °C</text>`;
- for(let t=10;t<=28;t+=4)s+=`<line x1="40" x2="${W-20}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="34" y="${y(t)+4}" text-anchor="end" font-size="10" fill="#868e96">${t}°</text>`;
- for(let hh=0;hh<=24;hh+=3)s+=`<text x="${x(hh*6)}" y="${H+62}" text-anchor="middle" font-size="10" fill="#868e96">${hh}:00</text>`;
- if(S){let p="";S.T.forEach((t,i)=>p+=(i?"L":"M")+x(i)+" "+y(Math.max(10,Math.min(28,t))));s+=`<path d="${p}" fill="none" stroke="#e8590c" stroke-width="3"/>`;
-  let q="";for(let i=0;i<N;i++)q+=(i?"L":"M")+x(i)+" "+y(Math.max(-2,tout(i/6))*0.0+10+Math.max(0,tout(i/6))*0);
-  const lane=(row,lbl,fn,col)=>{const yy=H-2+row*14;s+=`<text x="36" y="${yy+9}" text-anchor="end" font-size="9" fill="#868e96">${lbl}</text>`;for(let i=0;i<N;i++){const v=fn(i);if(v)s+=`<rect x="${x(i)}" y="${yy}" width="${(W-60)/N+.5}" height="10" fill="${v===2?"#e03131":col}"/>`}};
-  lane(0,"обігрів",i=>S.A[i].heater,"#e8590c");lane(1,"світло",i=>S.A[i].lamp?(S.L[i]<100&&S.M[i]?1:2):0,"#fab005");lane(2,"рух",i=>S.M[i],"#adb5bd");lane(3,"полив",i=>S.A[i].pump,"#1c7ed6")}
+/* графік у розмірі екрана: підписи не менші за 12–13 px і на телефоні, і на ноутбуці */
+const NAR=()=>innerWidth<700;let chX=null;
+function chart(S,at){const W=NAR()?352:470,H=NAR()?170:200,L0=NAR()?58:66,F=NAR()?13:14,x=i=>L0+i*(W-L0-8)/N,y=t=>H-14-(t-10)*(H-26)/18,LH=19,B=H+(S?LH*4+4:4);chX=x;let s=`<svg class="ch" viewBox="0 0 ${W} ${B+20}" font-size="${F}" font-weight="700" fill="var(--muted)">`;
+ s+=`<rect x="${L0}" y="${y(23)}" width="${W-L0-8}" height="${y(20)-y(23)}" fill="#2b8a3e33"/><text x="${W-12}" y="${y(23)-6}" text-anchor="end" fill="var(--ink)">комфорт 20–23°</text>`;
+ for(let t=10;t<=28;t+=6)s+=`<line x1="${L0}" x2="${W-8}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L0-6}" y="${y(t)+5}" text-anchor="end">${t}°</text>`;
+ for(let hh=0;hh<=24;hh+=NAR()?6:4)s+=`<text x="${Math.min(x(hh*6),W-20)}" y="${B+15}" text-anchor="middle">${hh}:00</text>`;
+ if(S){let p="";S.T.forEach((t,i)=>p+=(i?"L":"M")+x(i).toFixed(1)+" "+y(Math.max(10,Math.min(28,t))).toFixed(1));s+=`<path d="${p}" fill="none" stroke="#e8590c" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const lane=(row,lbl,fn,col)=>{const yy=H+2+row*LH;s+=`<text x="${L0-6}" y="${yy+12}" text-anchor="end">${lbl}</text><rect x="${L0}" y="${yy}" width="${W-L0-8}" height="14" rx="4" fill="var(--bg)"/>`;for(let i=0;i<N;i++){const v=fn(i);if(v)s+=`<rect x="${x(i).toFixed(1)}" y="${yy}" width="${((W-L0-8)/N+.6).toFixed(1)}" height="14" fill="${v===2?"#e03131":col}"/>`}};
+  lane(0,"тепло",i=>S.A[i].heater,"#e8590c");lane(1,"світло",i=>S.A[i].lamp?(S.L[i]<100&&S.M[i]?1:2):0,"#fab005");lane(2,"рух",i=>S.M[i],"#868e96");lane(3,"полив",i=>S.A[i].pump,"#1c7ed6");
+  s+=`<g id="mk" transform="translate(${x(at||0)} 0)"><path d="M0 8V${B}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/><circle cy="7" r="6" fill="var(--ink)"/></g>`}
  return s+`</svg>`}
-function scene(S,i){const a=S?S.A[i]:{},h=i/6,dark=S?S.L[i]<100:false;const T=S?S.T[i]:17;
- return`<svg class="ch" viewBox="0 0 360 200"><rect x="10" y="10" width="340" height="180" rx="12" fill="${dark?"#1b1e28":"#e7f5ff"}" stroke="#adb5bd" stroke-width="3"/>
- <rect x="250" y="25" width="80" height="55" rx="6" fill="${day(h)>0?"#ffe066":"#343a40"}" stroke="#868e96" stroke-width="3"/><text x="290" y="60" text-anchor="middle" font-size="22">${day(h)>0?"☀️":"🌙"}</text>
- <text x="40" y="60" font-size="34" opacity="${a.lamp?1:.25}">💡</text>${a.lamp?`<circle cx="57" cy="48" r="42" fill="#ffd43b33"/>`:""}
- <text x="40" y="150" font-size="30" opacity="${a.heater?1:.3}">🔥</text><text x="100" y="150" font-size="30" opacity="${a.fan?1:.3}">🌀</text>
- <text x="170" y="150" font-size="30">${S&&S.M[i]?"🧑‍🎓":""}</text><text x="230" y="160" font-size="30">🪴</text><text x="268" y="150" font-size="22" opacity="${a.pump?1:.2}">💧</text>
- <text x="300" y="170" font-size="26">${S&&S.Sm[i]?"💨":""}${a.alarm?"🚨":""}</text>
- <text x="22" y="185" font-size="13" font-weight="800" fill="${dark?"#fff":"#1b1e28"}">${String(Math.floor(h)).padStart(2,"0")}:${String(Math.round((h%1)*60)).padStart(2,"0")} · 🌡️ ${T.toFixed(1)}°C · 🌱 ${S?S.So[i]:45}%</text></svg>`}
+/* намальований клас: пристрої працюють, коли їх умикає правило */
+function scene(S,i){const a=S?S.A[i]:{},h=i/6,sun=day(h),dark=S?S.L[i]<100:sun<100,T=S?S.T[i]:17,so=S?S.So[i]:45,mv=S?S.M[i]:here(h),sm=S&&S.Sm[i];
+ const o='stroke="#18202f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',lit=a.lamp,wall=dark?(lit?"#ffe8b8":"#4a5170"):"#fff4dc",fl=dark?(lit?"#c98b4e":"#4d3b33"):"#d9a05b",sk=sun>0?"#a5dcff":"#1b2350",sx=196+(h-8)/8.5*70;
+ const leaf=so<20?"#b08d57":so<30?"#a9b84a":"#40a84f",dr=so<30?26:0;
+ return`<svg class="ch scn" viewBox="0 0 400 250" role="img" aria-label="${String(Math.floor(h)).padStart(2,"0")} година, ${T.toFixed(1)} градуса"><defs><clipPath id="cw"><rect x="180" y="34" width="104" height="82"/></clipPath></defs>
+ <path d="M3 3h394v180H3z" fill="${wall}"/><path d="M3 183h394v64H3z" fill="${fl}"/><path d="M3 183h394" ${o}/>
+ <g clip-path="url(#cw)"><path d="M180 34h104v82H180z" fill="${sk}"/>${sun>0?`<circle cx="${sx}" cy="${100-sun/12}" r="13" fill="#ffd43b" ${o}/>`:`<path d="M250 52a16 16 0 1 0 14 24 13 13 0 0 1-14-24z" fill="#fff3bf"/><circle cx="200" cy="56" r="2" fill="#fff"/><circle cx="222" cy="78" r="2" fill="#fff"/><circle cx="272" cy="92" r="2" fill="#fff"/>`}<path d="M176 116q30-24 60-8t60-6v20H176z" fill="${sun>0?"#7cc35a":"#26433a"}"/></g><path d="M180 34h104v82H180zM232 34v82M180 75h104" fill="none" ${o}/><path d="M172 116h120v8H172z" fill="#fff" ${o}/>
+ ${lit?`<path d="M92 56L20 183h176L124 56z" fill="#ffe066" opacity=".45"/>`:""}<path d="M108 3v28" ${o}/><path d="M84 56q0-26 24-26t24 26z" fill="${lit?"#ffd43b":"#adb5bd"}" ${o}/>
+ <g transform="translate(340 30)"><path d="M0-27v14" ${o}/><g class="${a.fan?"spin":""}"><path d="M0 0q-34-14-38 2 18 12 38-2zM0 0q34 14 38-2-18-12-38 2zM0 0q14-20 0-26-12 8 0 26zM0 0q-14 20 0 26 12-8 0-26z" fill="${a.fan?"#74c0fc":"#ced4da"}" stroke="#18202f" stroke-width="2.5"/></g><circle r="6" fill="#fff" ${o}/></g>
+ <g>${a.heater?`<path class="wv" d="M200 128q-6-8 0-14t0-14M224 128q-6-8 0-14t0-14M248 128q-6-8 0-14t0-14" fill="none" stroke="#ff6b35" stroke-width="4" stroke-linecap="round"/>`:""}<path d="M180 134h92v42h-92z" fill="${a.heater?"#ff8c5a":"#e9ecef"}" ${o}/><path d="M198 134v42M216 134v42M234 134v42M252 134v42" ${o}/></g>
+ <path d="M30 206h104v8H30zM40 214v28M124 214v28" fill="#ffd8a8" ${o}/><path d="M66 184h34v20H66z" fill="#4dabf7" ${o}/><path d="M60 205h46" ${o}/>
+ ${mv?`<g class="mv"><path d="M112 204v-14q0-14 20-14t20 14v30h-40z" fill="#7950f2" ${o}/><circle cx="132" cy="156" r="19" fill="#ffd8a8" ${o}/><path d="M113 154q0-22 20-22t19 20q-18-2-24-10-4 10-15 12z" fill="#5c3a10" ${o}/><circle cx="126" cy="160" r="2.6" fill="#18202f"/><circle cx="139" cy="160" r="2.6" fill="#18202f"/><path d="M127 167q6 5 11 0" fill="none" ${o}/><path d="M112 200l-14 2" ${o}/></g>`:""}
+ <g transform="translate(320 150)"><path d="M0 40c-4-30-${26-dr/3}-${34-dr} -${30-dr/4}-${22-dr}s12 26 30 26M0 40c4-34 ${26-dr/3}-${38-dr} ${32-dr/4}-${24-dr}s-14 26-32 26M0 40c-2-26-4-${46-dr} 2-${50-dr}s8 24-2 50" fill="${leaf}" ${o}/><path d="M-22 40h44l-6 34h-32z" fill="#e8590c" ${o}/>${a.pump?`<path class="dp" d="M-40-6q-7 10 0 13 7-3 0-13zM36-14q-7 10 0 13 7-3 0-13zM8-34q-7 10 0 13 7-3 0-13z" fill="#1c7ed6" stroke="#18202f" stroke-width="2"/>`:""}</g>
+ ${sm?`<g class="wv" fill="#868e96" opacity=".85"><circle cx="376" cy="150" r="13"/><circle cx="362" cy="132" r="16"/><circle cx="380" cy="112" r="14"/></g>`:""}
+ <path d="M296 96h${a.alarm?28:22}v14h-${a.alarm?28:22}z" fill="${a.alarm?"#e03131":"#ced4da"}" ${o}/>${a.alarm?`<path class="wv" d="M330 92q8 10 0 22M340 86q14 16 0 34" fill="none" stroke="#e03131" stroke-width="4" stroke-linecap="round"/>`:""}
+ <g transform="translate(8 88)"><rect width="78" height="62" rx="10" fill="#18202f"/><text x="39" y="20" text-anchor="middle" font-size="16" font-weight="800" fill="#ffd43b">${String(Math.floor(h)).padStart(2,"0")}:${String(Math.round((h%1)*60)).padStart(2,"0")}</text><text x="39" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="${T>=20&&T<=23?"#8ce99a":"#ffb08a"}">${T.toFixed(1)}°</text><text x="39" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#a5d8ff">ґрунт ${Math.round(so)}%</text></g></svg>`}
+let plT=0;function playDay(){clearInterval(plT);const K=R.k;if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;let i=0;const c=document.querySelector("#view .card");if(innerWidth<=980&&c)c.scrollIntoView({block:"start",behavior:"smooth"});
+ plT=setInterval(()=>{const h=$("#hr");if(!h||!K.S||i>=N){clearInterval(plT);return}h.value=i;K.at=i;$("#sc").innerHTML=scene(K.S,i);const m=$("#mk");m&&m.setAttribute("transform",`translate(${chX(i)} 0)`);i+=1},55)}
+addEventListener("resize",()=>{if(R&&KIT.set&&$("#hr")&&!$("#view").contains(document.activeElement))vKontur()});
 function vKontur(){const K=R.k,S=K.S;const m=S&&S.m;
  const sel=(o,v,c)=>`<select data-c="${c}">${Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?" selected":""}>${x.n||x}</option>`).join("")}</select>`;
  const S2=Object.assign({"":{n:"—"}},SENS);
- $("#view").innerHTML=`<div class="two"><div class="card"><h3>📈 Доба розумного класу <small>${S?"симуляцію виконано":"натисни «Прогнати добу»"}</small></h3>${chart(S)}
+ $("#view").innerHTML=`<div class="two"><div class="card"><h3>📈 Доба розумного класу <small>${S?"симуляцію виконано":"натисни «Прогнати добу»"}</small></h3>${chart(S,K.at||48)}
   <input type="range" id="hr" min="0" max="${N-1}" value="${K.at||48}"><div id="sc">${scene(S,K.at||48)}</div></div>
   <div class="card"><h3>⚙️ Правила керування <small>виконуються щохвилини зверху вниз</small></h3><div id="rules">${K.rules.map((r,i)=>`<div class="rule" data-i="${i}"><span class="kw">ЯКЩО</span>${sel(SENS,r.s,"s")}${sel({"<":"<",">":">","=":"="},r.op,"op")}<input data-c="v" value="${r.v}" inputmode="decimal">
-   ${r.s2?`<span class="kw">І</span>${sel(S2,r.s2,"s2")}${sel({"<":"<",">":">","=":"="},r.op2,"op2")}<input data-c="v2" value="${r.v2}">`:`<button type="button" class="x" data-c="and" title="додати умову І" style="font-size:12px;font-weight:800;color:var(--acc);margin:0">+ І</button>`}
+   ${r.s2?`<span class="kw">І</span>${sel(S2,r.s2,"s2")}${sel({"<":"<",">":">","=":"="},r.op2,"op2")}<input data-c="v2" value="${r.v2}">`:`<button type="button" class="x" data-c="and" title="додати умову І" style="font-size:14px;font-weight:800;color:var(--acc);margin:0">+ І</button>`}
    <span class="kw">ТО</span>${sel(ACT,r.a,"a")}${sel({"1":"увімкнути","0":"вимкнути"},String(r.on),"on")}<button type="button" class="x" data-c="del" title="видалити">🗑</button></div>`).join("")||`<div style="color:var(--muted);font-size:14px">Правил ще немає. Система нічим не керує.</div>`}</div>
    <div class="row"><button type="button" class="btn g" id="add">＋ Правило</button><button type="button" class="btn" id="run">▶ Прогнати добу</button></div>
    ${m?`<div class="met"><div class="${m.band>=85?"ok":"bad"}">Час у комфорті 20–23°<b>${m.band}%</b></div><div class="${m.needless<=30&&m.missed<=20?"ok":"bad"}">Світло дарма / бракувало<b>${m.needless} / ${m.missed} хв</b></div><div class="${m.soil>=90?"ok":"bad"}">Ґрунт 30–60%<b>${m.soil}% часу</b></div><div class="${m.alarm!=null&&m.alarm<=10?"ok":"bad"}">Сирена після диму<b>${m.alarm==null?"не спрацювала":"за "+m.alarm+" хв"}</b></div><div class="${m.kwh<=30?"ok":"bad"}">Енергія за добу<b>${m.kwh} кВт·год</b></div></div>`:""}</div></div>`;
  $("#rules").onchange=e=>{const row=e.target.closest(".rule");if(!row)return;const r=K.rules[+row.dataset.i],c=e.target.dataset.c;r[c]=e.target.value;K.S=null;KIT.touch();save()};
  $("#rules").onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=+b.closest(".rule").dataset.i;if(b.dataset.c==="del")K.rules.splice(r,1);else if(b.dataset.c==="and")Object.assign(K.rules[r],{s2:"motion",op2:"=",v2:1});K.S=null;KIT.touch();save()};
  $("#add").onclick=()=>{K.rules.push({s:"temp",op:"<",v:20,a:"heater",on:1});K.S=null;KIT.touch();save()};
- $("#run").onclick=()=>{K.S=sim(K.rules);K.runs++;K.hist.push(K.S.m);KIT.touch();save()};
- $("#hr").oninput=e=>{K.at=+e.target.value;$("#sc").innerHTML=scene(K.S,K.at)}}
+ $("#run").onclick=()=>{K.S=sim(K.rules);K.runs++;K.hist.push(K.S.m);KIT.touch();save();playDay()};
+ $("#hr").oninput=e=>{clearInterval(plT);K.at=+e.target.value;$("#sc").innerHTML=scene(K.S,K.at);const m=$("#mk");m&&m.setAttribute("transform",`translate(${chX(K.at)} 0)`)}}
 const km=()=>R.k.S&&R.k.S.m;
 /* =========================================================
    2. МІКРОКОНТРОЛЕР ESP32
    ========================================================= */
-const PINS={A0:{x:60,t:"an",l:"A0 аналог."},A1:{x:120,t:"an",l:"A1 аналог."},D2:{x:180,t:"din",l:"D2 цифр."},D9:{x:240,t:"pwm",l:"D9 ШІМ"},D10:{x:300,t:"pwm",l:"D10 ШІМ"},D13:{x:360,t:"dout",l:"D13 цифр."}};
+const PINS={A0:{x:60,t:"an",l:"A0 аналог.",q:"аналог"},A1:{x:120,t:"an",l:"A1 аналог.",q:"аналог"},D2:{x:180,t:"din",l:"D2 цифр.",q:"цифр."},D9:{x:240,t:"pwm",l:"D9 ШІМ",q:"ШІМ"},D10:{x:300,t:"pwm",l:"D10 ШІМ",q:"ШІМ"},D13:{x:360,t:"dout",l:"D13 цифр.",q:"цифр."}};
 const COMP={ldr:{n:"☀️ Датчик освітлення",need:["an"]},tmp:{n:"🌡️ Датчик температури",need:["an"]},pir:{n:"🚶 Датчик руху PIR",need:["din"]},led:{n:"💡 Світлодіод",need:["pwm","dout"]},buz:{n:"🔊 Зумер",need:["dout","pwm"]},srv:{n:"⚙️ Сервопривід",need:["pwm"]}};
 const PROJ={
  lamp:{n:"Нічник",code:[["light = analogRead(","pin:ldr",")"],["if light < ","num:300|500|800",":"],["    led_on(","pin:led",")"],["else:"],["    led_off(","pin:led",")"]]},
@@ -116,7 +129,7 @@ let hand=null;
 function vMk(){const M=R.m;const P=PROJ[M.proj];
  const comp=Object.keys(COMP);
  let board=`<svg class="ch" viewBox="0 0 430 250" id="brd"><rect x="20" y="20" width="390" height="140" rx="12" fill="#1864ab"/><text x="40" y="50" font-size="16" font-weight="800" fill="#fff">ESP32 · Wi‑Fi + Bluetooth</text><rect x="300" y="35" width="90" height="50" rx="6" fill="#adb5bd"/><text x="345" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1e28">📶 антена</text><rect x="40" y="70" width="70" height="55" rx="4" fill="#212529"/><text x="75" y="102" text-anchor="middle" font-size="10" fill="#adb5bd">ЦП+Flash</text>`;
- Object.entries(PINS).forEach(([p,o])=>{const c=Object.keys(M.wire).find(k=>M.wire[k]===p);const ok=hand&&COMP[hand].need.includes(o.t);board+=`<g class="pin" data-p="${p}" style="cursor:pointer"><rect x="${o.x-22}" y="140" width="44" height="26" rx="5" fill="${hand?(ok?"#69db7c":"#ff8787"):c?"#fab005":"#ced4da"}" stroke="#fff" stroke-width="2"/><text x="${o.x}" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1e28">${p}</text><text x="${o.x}" y="182" text-anchor="middle" font-size="9" fill="#868e96">${o.l}</text>${c?`<line x1="${o.x}" y1="166" x2="${o.x}" y2="200" stroke="#fab005" stroke-width="3"/><text x="${o.x}" y="225" text-anchor="middle" font-size="22">${COMP[c].n.split(" ")[0]}</text>${c==="led"&&M.out.led?`<circle cx="${o.x}" cy="217" r="20" fill="#ffd43b55"/>`:""}${c==="srv"?`<text x="${o.x}" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="#868e96">${M.out.srv||0}°</text>`:""}${c==="buz"&&M.out.buz?`<text x="${o.x+18}" y="210" font-size="14">🔊</text>`:""}`:""}</g>`});
+ Object.entries(PINS).forEach(([p,o])=>{const c=Object.keys(M.wire).find(k=>M.wire[k]===p);const ok=hand&&COMP[hand].need.includes(o.t);board+=`<g class="pin" data-p="${p}" style="cursor:pointer"><rect x="${o.x-22}" y="140" width="44" height="26" rx="5" fill="${hand?(ok?"#69db7c":"#ff8787"):c?"#fab005":"#ced4da"}" stroke="#fff" stroke-width="2"/><text x="${o.x}" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1e28">${p}</text><text x="${o.x}" y="182" text-anchor="middle" font-size="12" fill="var(--muted)">${o.q}</text>${c?`<line x1="${o.x}" y1="166" x2="${o.x}" y2="200" stroke="#fab005" stroke-width="3"/><text x="${o.x}" y="225" text-anchor="middle" font-size="22">${COMP[c].n.split(" ")[0]}</text>${c==="led"&&M.out.led?`<circle cx="${o.x}" cy="217" r="20" fill="#ffd43b55"/>`:""}${c==="srv"?`<text x="${o.x}" y="246" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${M.out.srv||0}°</text>`:""}${c==="buz"&&M.out.buz?`<text x="${o.x+18}" y="210" font-size="14">🔊</text>`:""}`:""}</g>`});
  board+=`</svg>`;
  const code=P.code.map((ln,li)=>`<div>${ln.map((tk,ti)=>{if(tk.startsWith("pin:")){const v=(M.code[M.proj]||{})[li+"_"+ti]||"";return`<select data-k="${li}_${ti}"><option value="">?</option>${Object.keys(PINS).map(p=>`<option${v===p?" selected":""}>${p}</option>`).join("")}</select>`}
   if(tk.startsWith("num:")){const v=(M.code[M.proj]||{})[li+"_"+ti]||"";return`<select data-k="${li}_${ti}"><option value="">?</option>${tk.slice(4).split("|").map(n=>`<option${v===n?" selected":""}>${n}</option>`).join("")}</select>`}
@@ -165,7 +178,7 @@ function vAi(){const A=R.a,M=A.model;const W=420,H=300,X=v=>40+v*(W-60)/10,Y=v=>
  if(A.tested)TEST.forEach(t=>{const p=knn(M,t[2],t[3]),ok=p===t[4];s+=`<rect x="${X(t[2])-12}" y="${Y(t[3])-12}" width="24" height="24" rx="5" fill="var(--surface)" stroke="${ok?"#2b8a3e":"#e03131"}" stroke-width="3"/><text x="${X(t[2])}" y="${Y(t[3])+5}" text-anchor="middle" font-size="12">${t[0]}</text>`});
  s+=`</svg>`;const a=acc();
  $("#view").innerHTML=`<div class="two"><div class="card"><h3>🤖 Робот-сортувальник: що бачить модель <small>${M?"зафарбовано: як модель вирішує":"модель ще не навчена"}</small></h3>${s}
-  <div class="row">${Object.values(CL).map(c=>`<span style="font:800 12px var(--f-body);color:${c.c}">● ${c.n}</span>`).join("")}<span style="font:700 12px var(--f-body);color:var(--muted)">□ — тестові предмети</span></div>
+  <div class="row">${Object.values(CL).map(c=>`<span style="font:800 14px var(--f-body);color:${c.c}">● ${c.n}</span>`).join("")}<span style="font:700 14px var(--f-body);color:var(--muted)">□ — тестові предмети</span></div>
   <div class="row"><button type="button" class="btn" id="tr">🧠 Навчити модель</button><button type="button" class="btn g" id="te">🧪 Перевірити на нових предметах</button><button type="button" class="btn g" id="ex"${A.extra?" disabled":""}>➕ Додати важкі пластикові предмети</button></div>
   ${A.tested&&a!=null?`<div class="met"><div class="${a===TEST.length?"ok":"bad"}">Точність на тесті<b>${a} з ${TEST.length} (${Math.round(100*a/TEST.length)}%)</b></div></div><div class="items">${TEST.map(t=>{const p=knn(M,t[2],t[3]);return`<div class="it ${p===t[4]?"right":"wrong"}"><b>${t[0]} ${t[1]}</b>модель: ${CL[p].n}${p===t[4]?" ✓":" ✗ (насправді "+CL[t[4]].n+")"}</div>`}).join("")}</div>`:""}</div>
   <div class="card"><h3>🏷️ Розмітка навчальних даних <small>${TRAIN.filter((t,i)=>A.lab[i]).length} з ${TRAIN.length}</small></h3><div class="items">${TRAIN.map((t,i)=>`<div class="it"><b>${t[0]} ${t[1]}</b><span>прозорість ${t[2]}/10 · ${t[3]} г</span><select data-l="${i}"><option value="">— клас? —</option>${Object.entries(CL).map(([k,c])=>`<option value="${k}"${A.lab[i]===k?" selected":""}>${c.n}</option>`).join("")}</select></div>`).join("")}</div>

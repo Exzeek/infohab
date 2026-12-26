@@ -156,7 +156,13 @@ robotmuz(g,k){const{M,B,C,S,O,U,E,sh,Grp,tk}=k,q=Grp(g,0,-.02,0),vl=M(0x8f6bf0,{
  tk.push(t=>{R.rotation.z=2.35+Math.sin(t*3.2)*.28;h.rotation.y=Math.sin(t*.7)*.22;h.rotation.z=Math.sin(t*1.1)*.03;const b=(t%3.6)<.12?.12:1;ey.forEach(e=>e.scale.y=b);hr.scale.setScalar(1+Math.max(0,Math.sin(t*4))*.08);an.rotation.y=t*2})}
 };
 export const KEYS=Object.keys(MK);
-export function build(T,key,lite){if(!MK[key])return null;const g=new T.Group(),k=kit(T,lite);MK[key](g,k);g.userData.tick=t=>k.tk.forEach(f=>f(t));return g}
+/* трофеї без окремої моделі: товста золота медаль, на обох боках малюнок трофея */
+const has=key=>!!(MK[key]||window.TROF&&TROF.by(key));
+function medal(g,k,T,key){const m=(c,r,e)=>new T.MeshStandardMaterial({color:c,metalness:.75,roughness:r,emissive:c,emissiveIntensity:e||0}),add=(q,a)=>{const x=new T.Mesh(q,a);g.add(x);return x},au=m(0xffc42e,.22,.08),dk=m(0x9d8cf5,.5,.18);
+ add(new T.CylinderGeometry(.98,.98,.17,k.lite?28:64),dk).rotation.x=PI/2;add(new T.TorusGeometry(.98,.115,k.lite?8:18,k.lite?28:72),au);const n=k.lite?12:20,b=new T.InstancedMesh(new T.SphereGeometry(.05,k.lite?6:12,k.lite?5:10),au,n*2),o=new T.Object3D();for(let i=0;i<n*2;i++){const a=(i%n)*2*PI/n;o.position.set(Math.cos(a)*.8,Math.sin(a)*.8,i<n?.095:-.095);o.updateMatrix();b.setMatrixAt(i,o.matrix)}g.add(b);
+ const c=document.createElement("canvas");c.width=c.height=k.lite?128:512;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const im=new Image();im.onload=()=>{const s=c.width;c.getContext("2d").drawImage(im,s*.04,s*.04,s*.92,s*.92);t.needsUpdate=true};im.src=TROF.url(key);
+ const f=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.35,metalness:.05,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.28,alphaTest:.02});[0,PI].forEach(y=>{const q=add(new T.PlaneGeometry(1.5,1.5),f);q.userData.med=1;q.position.z=y?-.1:.1;q.rotation.y=y})}
+export function build(T,key,lite){if(!has(key))return null;const g=new T.Group(),k=kit(T,lite);MK[key]?MK[key](g,k):medal(g,k,T,key);g.userData.tick=t=>k.tk.forEach(f=>f(t));return g}
 /* річ на героєві гри: {g — група розміром 1 (центр у нулі, лице до +z), head — чи одягається на голову, tick(t)}. Решта — маленький супутник поруч.
    Нерухомі частини злито за матеріалами: річ додає грі 5–15 малювань, а не пів сотні */
 const HEAD={fririder:1,dvobii:1,kodstudiia:1},YAW={rybalka:PI/2,kosmos:-PI/2,korabel:-PI/2};
@@ -170,7 +176,7 @@ export function stand(T,key){const w=wear(T,key);if(!w)return null;const g=new T
 /* ---------- картка: сцена з подіумом, промінням і сяйвом кольору сили ---------- */
 let TH=null,ENV=null;
 export async function view(box,key,o={}){
- if(!MK[key])return null;const T=TH||(TH=await import(new URL("vendor/three.module.min.js",import.meta.url).href)),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(!has(key))return null;const T=TH||(TH=await import(new URL("vendor/three.module.min.js",import.meta.url).href)),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
  let rn;try{rn=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"low-power"})}catch(e){return null}
  if(!box.isConnected){rn.dispose();return null}
  const cv=rn.domElement,sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),pv=new T.Group(),sp=new T.Group(),col=new T.Color(o.c||"#ffd43b");
@@ -188,7 +194,7 @@ export async function view(box,key,o={}){
  const back=(m,s,op)=>{const q=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({map:m,color:col,transparent:true,opacity:op,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}));q.position.z=-2.2;q.renderOrder=-2;sc.add(q);return q},b1=back(ry,6.4,.4),b2=back(gl,4.8,.62);
  const pd=new T.Group();pd.position.y=-1.32;sc.add(pd);const cy=(a,b,h,c,y,m=.5,e=0)=>{const q=new T.Mesh(new T.CylinderGeometry(a,b,h,56),new T.MeshStandardMaterial({color:c,metalness:m,roughness:.3,emissive:c,emissiveIntensity:e}));q.position.y=y;pd.add(q);return q};cy(.92,1.02,.12,0x3a2f78,0);cy(.95,.95,.03,o.lock?0x6b63a8:0xffc42e,.065,.5,.12);cy(.84,.84,.02,0x4a3d96,.075,.2);{const q=new T.Mesh(new T.RingGeometry(.6,.66,56),new T.MeshBasicMaterial({color:col,transparent:true,opacity:o.lock?.35:1,toneMapped:false}));q.rotation.x=-Math.PI/2;q.position.y=.09;pd.add(q)};
  const n=o.lock?0:26,P=new Float32Array(n*3),pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(P,3));const pt=new T.Points(pg,new T.PointsMaterial({map:gl,color:col.clone().lerp(new T.Color(0xffffff),.45),size:.17,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));sc.add(pt);
- if(o.lock){const m=new T.MeshStandardMaterial({color:0x5a4fa8,roughness:.55,metalness:.1});g.traverse(q=>{if(q.isMesh||q.isLineSegments){if(q.material.opacity<.5||q.isLineSegments||q.material.isMeshBasicMaterial)q.visible=false;else q.material=q.isInstancedMesh?m.clone():m;if(q.instanceColor)q.instanceColor=null}});b1.visible=false;b2.material.opacity=.25}
+ if(o.lock){const m=new T.MeshStandardMaterial({color:0x5a4fa8,roughness:.55,metalness:.1});g.traverse(q=>{if(q.userData.med){q.material=q.material.clone();q.material.color.set(0x140e30);q.material.emissiveIntensity=0}else if(q.isMesh||q.isLineSegments){if(q.material.opacity<.5||q.isLineSegments||q.material.isMeshBasicMaterial)q.visible=false;else q.material=q.isInstancedMesh?m.clone():m;if(q.instanceColor)q.instanceColor=null}});b1.visible=false;b2.material.opacity=.25}
  let w=0,yaw=o.yaw??-.45,pit=.1,vy=0,z=1,zT=1,idle=1,raf=0,off=false,last=0,t0=0,cnt=0,sum=0,first=1;const D=new Map();let d0=0;
  const size=()=>{const s=box.clientWidth||300,h=box.clientHeight||s;if(!s)return;rn.setPixelRatio(pr);rn.setSize(s,h,false);cam.aspect=s/h;cam.updateProjectionMatrix();w=s};
  cv.style.touchAction="pan-y";box.appendChild(cv);size();const ro=new ResizeObserver(size);ro.observe(box);

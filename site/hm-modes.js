@@ -11,6 +11,7 @@ var css=".hm-modes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;ma
 ".hm-modes a:hover{background:rgba(109,63,214,.12)}"+
 ".hm-modes a:focus-visible{outline:3px solid #6d3fd6;outline-offset:2px}"+
 ".hm-modes a[aria-current=page]{background:#6d3fd6;color:#fff}"+
+"@media (max-width:760px){.hm-modes{width:100%;box-sizing:border-box;flex-wrap:nowrap;overflow-x:auto;padding:0 10px;scrollbar-width:none}.hm-modes b,.hm-modes a small{display:none}.hm-modes a{flex:none;min-height:40px;white-space:nowrap}}"+
 ".emb .hm-modes{display:none!important}";
 function place(){
  var h=document.querySelector("header.k-top,header.top");if(!h)return false;
@@ -18,6 +19,6 @@ function place(){
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var p=location.pathname,n=document.createElement("nav");n.className="hm-modes";n.setAttribute("aria-label","Зали ГраМайстерні");
  n.innerHTML="<b>🎮 ГраМайстерня:</b>"+M.map(function(m){return'<a href="'+m[0]+'"'+(p===m[0]?' aria-current="page"':"")+"><span aria-hidden=\"true\">"+m[1]+"</span>"+m[2]+" <small>· "+m[3]+"</small></a>"}).join("");
- h.insertAdjacentElement("afterend",n);return true}
+ var km=document.querySelector(".k-main");if(km)km.prepend(n);else h.insertAdjacentElement("afterend",n);var c=n.querySelector("[aria-current]");if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-20;return true}
 var tries=0;(function go(){if(place()||++tries>40)return;setTimeout(go,100)})();
 })();

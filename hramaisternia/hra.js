@@ -28,8 +28,10 @@ const TPL={
   q:[["Скільки бітів в одному байті?",["8 бітів","2 біти","16 бітів"],0],["Яке поєднання клавіш скасовує дію?",["Ctrl + C","Ctrl + Z","Ctrl + V"],1]]},
  arena:{n:"Велика арена",s:16,r:{win:"finall",emove:"h",th:"kosmos",lives:3},m:["################","#H..c...#..c..T#","#.####..#.####.#","#.#..c..#....#.#","#.#.###.####.#.#","#c..#E.......#c#","###.#.#####.##.#","#...#.#.c.#....#","#.###.#.#.####.#","#.c...#.#.E..^.#","#.#####.#####..#","#.#k..#.....#.c#","#.#.#.#####.####","#T..#..^..c.D..#","#####.######.F.#","################"]},
  empty:{n:"Моя гра",r:{},m:["..........","........F.","..........","..........","..........","..........","..........","..........",".H........",".........."]}};
-const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв","fuck","shit","bitch"];
-const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,"");return!t||BAD.some(w=>l.includes(w))?"":t};
+/* грубі слова шукаємо по словах, а не в злитому рядку: інакше не проходили «треба», «рахує», «рахуй» */
+const BAD=/^(ні|на|по|о|до|а)?ху[йяєїе]|пизд|бля[дт]|^бля$|^(за|на|у|ви|вы|по|про|от|від|роз|до)?[єеёї]б[аиіуло]|^(по)?су(к|ч)[аиі]$|^мудак|гандон|п[іи]дор|^підар|дебіл|^лох(и|а|у|ів)?$|^срак|^жоп|гівн|говн|шлюх|^курв|fuck|shit|bitch/;
+const rude=t=>{const w=t.toLowerCase().split(/[^a-zа-яіїєґё]+/).filter(Boolean),o=[];let one="";w.forEach(x=>{if(x.length===1)one+=x;else{if(one)o.push(one);one="";o.push(x)}});if(one)o.push(one);return o.some(x=>BAD.test(x))};
+const clean=(t,mx)=>{t=String(t||"").replace(/[<>"`|~]/g,"").replace(/\s+/g," ").trim().slice(0,mx||30);return!t||rude(t)?"":t};
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -147,7 +149,7 @@ function start(){const C=check(G);if(count(G,"H")!==1){toast("Постав ге�
  if(G.r.win==="quiz"&&count(G,"Q")<1){toast("Постав персонажа 🧙 з питанням");return}
  trStart();const m=G.m.slice(),h=m.indexOf("H");m[h]=".";const en=[];m.forEach((c,i)=>{if(c==="E"){en.push({i,s:i,d:1,p:i});m[i]="."}});
  P={m,h,en,s:h,prev:h,lives:G.r.lives,score:0,coins:0,tot:count(G,"c"),keys:0,ans:0,qt:count(G,"Q"),ask:null,t0:0,run:false,end:null,inv:0,last:0,acc:0,dir:0,fails:0,sy:sila()};mode="play";if(TR)TR.v[h]=Math.min(35,TR.v[h]+1);
- $("#bPlay").textContent="↻ Заново";$("#bStop").hidden=!!friend;$("#pad").hidden=false;$("#camB").hidden=true;camT=0;
+ $("#bPlay").textContent="↻ Заново";$("#bStop").hidden=!!friend;$("#pad").hidden=false;$("#camB").hidden=true;camT=0;if(innerWidth<=900)$(".stage").scrollIntoView({block:"start",behavior:"smooth"});
  drawGrid();build3d();hud();msg(`<h3>${esc(G.n)}</h3><p>${genre(G)} · ❤️ ${G.r.lives}${G.r.time?` · ⏱ ${G.r.time} с`:""}<br>${G.r.win==="all"?"Збери всі монети 🪙":G.r.win==="finall"?"Збери всі монети 🪙 і дійди до фінішу 🏁":G.r.win==="quiz"?"Відповідай персонажам 🧙 і дійди до фінішу 🏁":"Дійди до фінішу 🏁"}</p>${P.sy?SYLA.chip("hramaisternia")+"<br>":""}<button class="btn go" id="goB" type="button">▶ Старт</button>`);
  $("#goB").onclick=run;$("#goB").focus()}
 function run(){if(!P||P.end)return;$("#ov").hidden=true;P.run=true;P.t0=performance.now();P.last=0;if(TR){TR.lm=P.t0;TR.a++}$("#cv").focus&&$("#vw").focus()}
@@ -197,7 +199,9 @@ function hud(){const h=$("#hud");if(!P){h.innerHTML=mode==="edit"&&!friend?`<spa
  const left=G.r.time?Math.max(0,Math.ceil(tMax()-(P.run?(performance.now()-P.t0)/1000:0))):null;
  h.innerHTML=`<span>❤️ ${P.lives}</span>${P.tot?`<span>🪙 ${P.coins}/${P.tot}</span>`:""}${P.keys?`<span>🔑 ${P.keys}</span>`:""}${P.qt?`<span>🧙 ${P.ans}/${P.qt}</span>`:""}<span>⭐ ${P.score}</span>${left!=null?`<span>⏱ ${left}</span>`:""}`}
 function msg(html){$("#ovB").innerHTML=html;$("#ov").hidden=false}
-function win(){P.end="win";P.run=false;if(P.sy==="sts")SYLA.salut();trEnd(1);sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
+/* 🏆 трофей «Чарівна цеглинка»: своя гра пройдена до перемоги й має 12 з 12 за чек-листом */
+function trophy(){if(friend||!passed(G)||check(G).g<12||document.documentElement.classList.contains("emb"))return;(window.TROF?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="/site/trofei.js";s.onload=ok;s.onerror=no;document.head.append(s)})).then(()=>TROF.award("hramaisternia",1)).catch(()=>{})}
+function win(){P.end="win";P.run=false;setTimeout(trophy,2600);if(P.sy==="sts")SYLA.salut();trEnd(1);sfx(990,.25);fx("win");const t=Math.round((performance.now()-P.t0)/1000);hud();drawGrid();
  let extra="";
  if(friend&&TR){extra=`<p>Гру «${esc(G.n)}» пройдено. Тепер напиши автору звіт: що було важко чи незрозуміло.</p><button class="btn go" id="trR" type="button">📝 Звіт автору</button> `}
  else if(friend){window.XP&&XP.bump("hra:play",15,60,"hra");extra=`<p>Гра «${esc(G.n)}» пройдена! +15 XP</p><button class="btn go" id="rmx" type="button">🛠 Ремікс: зробити свою версію</button> `}

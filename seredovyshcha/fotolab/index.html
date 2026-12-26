@@ -13,10 +13,10 @@ body{font-size:16px}[hidden]{display:none!important}
 .fl{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1200px;margin:0 auto}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:800 15px var(--f-body);cursor:pointer;min-height:44px}
-.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab[aria-pressed=true]{background:#b8430a;border-color:#b8430a;color:#fff}
 .tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .tb:hover{border-color:var(--acc)}.tb[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
-.shot{background:linear-gradient(135deg,#e8590c,#f59f00);color:#fff;border-color:transparent;box-shadow:0 6px 18px #e8590c55;font-size:16px;padding:10px 20px}
+.shot{background:linear-gradient(135deg,#c2410c,#b45309);color:#fff;border-color:transparent;box-shadow:0 6px 18px #e8590c55;font-size:16px;padding:10px 20px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ws{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
 @media (max-width:900px){.ws{grid-template-columns:1fr}}
@@ -49,6 +49,9 @@ body{font-size:16px}[hidden]{display:none!important}
 .art{display:grid;gap:2px;background:var(--line);padding:2px;border-radius:10px;touch-action:none;user-select:none;max-width:420px;width:100%;aspect-ratio:1}
 .art div{background:#fff;cursor:pointer}
 .ref{display:grid;gap:1px;width:96px;aspect-ratio:1;background:var(--line);padding:1px;border-radius:6px}
+.snr{margin-top:8px}.shot{flex:1 1 150px;justify-content:center}.apal{margin-top:8px;justify-content:center}.apal .sw{width:34px;height:34px}.pxe{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;border:0;background:#2b3040;color:#fff;font:800 16px var(--f-body);cursor:pointer;width:100%}.pxe svg{width:150px;max-width:44%;height:auto}.pxe b{background:#c2410c;border-radius:999px;padding:8px 18px}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:fls .45s ease-out forwards}@keyframes fls{to{opacity:0}}@media (prefers-reduced-motion:reduce){.flash{display:none}}
+@media (max-width:700px){.fl{padding:6px 8px 80px;gap:8px}.tabs{flex-wrap:nowrap;gap:5px}.tab{flex:1 1 auto;padding:6px 6px;font-size:14px;white-space:nowrap}.screen{border-radius:16px;box-shadow:0 0 0 3px #18202f}#tStudio>div:first-child{display:contents}.stk{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}.ctl{grid-template-columns:122px 1fr 44px;min-height:36px}.chips button{min-height:40px}.ref{width:80px}}
 .note{font:600 13px var(--f-body);color:var(--muted)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/gallery.js" defer></script><script src="/site/no3d.js?v=1" data-mode="block" data-what="зробити 3D-фото" data-alt="/seredovyshcha/dyzain/" data-alt-t="🖼 Зробити плакат у ДизайнЛаб"></script>
@@ -57,7 +60,9 @@ body{font-size:16px}[hidden]{display:none!important}
 <div class="fl">
  <div class="tabs"><button class="tab" data-t="studio" aria-pressed="true">📸 Студія</button><button class="tab" data-t="pix" aria-pressed="false">🔍 Пікселі</button><button class="tab" data-t="art" aria-pressed="false">✏️ Піксель-арт</button></div>
  <section id="tStudio" class="ws">
-  <div><div class="screen"><canvas id="out" width="1280" height="720" aria-label="Видошукач фотокамери: тягни героя пальцем, тягни порожнє місце, щоб обійти камерою"></canvas></div>
+  <div><div class="stk"><div class="screen"><canvas id="out" width="1280" height="720" aria-label="Видошукач фотокамери: тягни героя пальцем, тягни порожнє місце, щоб обійти камерою"></canvas></div>
+   <div class="row snr"><button class="tb shot" id="snap">📸 Зняти</button><button class="tb" id="thirds" aria-pressed="false">#️⃣ Сітка третин</button><span class="note" id="snapInfo"></span></div>
+   </div><div class="film" id="film" style="margin-top:6px"></div>
    <div class="obar" id="obar"><h3>🧸 Хто в кадрі</h3>
     <div class="chips" id="olist" aria-label="Обери, кого рухати"></div>
     <div class="row"><button class="tb" id="oAdd">🎒 Свій герой з рюкзака</button><button class="tb" id="oBg">🖼️ Фон з рюкзака</button><button class="tb" id="oBgX" hidden>✖ Без свого фону</button></div>
@@ -67,8 +72,7 @@ body{font-size:16px}[hidden]{display:none!important}
     <div class="row"><button class="tb" id="oFlip">↔️ Дзеркало</button><button class="tb" id="oCopy">⧉ Копія</button><button class="tb" id="oDel">🗑️ Прибрати</button><button class="tb ic1" id="oUndo" aria-label="Назад">↶</button><button class="tb ic1" id="oRedo" aria-label="Вперед">↷</button></div>
     <p class="note" style="margin:6px 0 0">Тягни героя чи предмет по сцені. Тягни порожнє місце, і камера обійде навколо. Двома пальцями — зум.</p></div>
    <div class="row" style="margin-top:8px"><span class="note">Роздільність:</span><div class="chips" id="res"></div></div>
-   <div class="row" style="margin-top:6px"><button class="tb shot" id="snap">📸 Зняти</button><button class="tb" id="thirds" aria-pressed="false">#️⃣ Сітка третин</button><span class="note" id="snapInfo"></span></div>
-   <div class="film" id="film" style="margin-top:6px"></div></div>
+   </div>
   <div class="panel"><h3>💡 Світло й камера</h3>
    <p class="note" style="margin:0 0 4px">Хто позує:</p><div class="chips" id="subj"></div>
    <p class="note" style="margin:8px 0 4px">Фон:</p><div class="row" id="bgc"></div>
@@ -86,7 +90,7 @@ body{font-size:16px}[hidden]{display:none!important}
   </div>
  </section>
  <section id="tPix" class="ws" hidden>
-  <div><div class="pxwrap" id="pxw"><canvas id="px" aria-label="Збільшене фото з пікселями"></canvas></div>
+  <div><div class="pxwrap" id="pxw"><canvas id="px" aria-label="Збільшене фото з пікселями"></canvas><button type="button" class="pxe" id="pxe" hidden><svg viewBox="0 0 150 110" aria-hidden="true"><g stroke="#18202f" stroke-width="4" stroke-linejoin="round"><path d="M10 30h34l8-16h46l8 16h34v70H10z" fill="#ffd43b"/><circle cx="75" cy="64" r="28" fill="#fff"/><circle cx="75" cy="64" r="18" fill="#4dabf7"/></g><circle cx="68" cy="56" r="6" fill="#fff"/><path d="M20 40h18v10H20z" fill="#e03131"/></svg>Тут буде твоє фото по пікселях<b>📸 У студію</b></button></div>
    <div class="row" style="margin-top:8px"><span class="note">Збільшення:</span><input type="range" id="pz" min="1" max="40" step="1" value="1" style="flex:1;max-width:320px"><b id="pzV">×1</b><button class="tb" id="grid" aria-pressed="true"><svg class="ic" style="vertical-align:-3px" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M2 6h12M2 10h12M6 2v12M10 2v12"/></g></svg> Сітка пікселів</button><button class="tb" id="dl">⬇ Зберегти фото</button></div>
    <div class="row" style="margin-top:6px"><span class="note">Глибина кольору:</span><div class="chips" id="depth"></div></div>
    <div class="film" id="film2" style="margin-top:6px"></div></div>
@@ -96,10 +100,11 @@ body{font-size:16px}[hidden]{display:none!important}
  <section id="tArt" class="ws" hidden>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="artT">✏️ Піксель-арт</h3><div class="chips" id="asz"></div></div>
    <div class="art" id="art"></div>
+   <div class="row apal" id="apal"></div>
    <div class="row" style="margin-top:8px"><button class="tb" id="aClr">🗑 Очистити</button><button class="tb" id="aFill">🪣 Заливка: <span id="aFillV">ні</span></button><button class="tb" id="aDl">⬇ Зберегти</button></div>
    <div class="row" style="margin-top:6px"><button class="tb ic1" id="aUndo" aria-label="Назад">↶</button><button class="tb ic1" id="aRedo" aria-label="Вперед">↷</button><button class="tb" id="aSym" aria-pressed="false">🪞 Дзеркально: <span id="aSymV">ні</span></button><button class="tb" id="aSkr">🎒 У рюкзак</button></div>
    <div class="row" style="margin-top:6px"><span class="note">Посунути малюнок:</span><button class="tb ic1" data-sh="-1,0" aria-label="Вліво">⬅</button><button class="tb ic1" data-sh="1,0" aria-label="Вправо">➡</button><button class="tb ic1" data-sh="0,-1" aria-label="Вгору">⬆</button><button class="tb ic1" data-sh="0,1" aria-label="Вниз">⬇</button></div></div>
-  <div class="panel"><h3>🎨 Колір пензлика</h3><div class="row" id="apal"></div>
+  <div class="panel"><h3>🎨 Колір пензлика</h3>
    <div class="ctl"><span style="color:#e03131">R червоний</span><input type="range" id="cR" min="0" max="255"><b id="cRV"></b></div>
    <div class="ctl"><span style="color:#2f9e44">G зелений</span><input type="range" id="cG" min="0" max="255"><b id="cGV"></b></div>
    <div class="ctl"><span style="color:#1c7ed6">B синій</span><input type="range" id="cB" min="0" max="255"><b id="cBV"></b></div>

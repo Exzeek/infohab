@@ -162,7 +162,7 @@ async function open(i){const my=++RUN,t=T[i];hush();unhand();map.hidden=true;$("
    point(){const q=c.tgt();q.forEach(e=>e&&e.classList.add("hint"));setTimeout(unhint,3200)},
    bad(k){c.miss++;c.m++;tNo();if(c.m===1)say(k||"maizhe");else if(c.m===2){say(k||"maizhe");c.point()}else say("pokazhu").then(o=>{if(o&&c.ok()){const q=c.tgt();hand(q[0],q[1])}});c.idle()},
    idle(){clearTimeout(idT);idT=setTimeout(()=>{if(!c.ok()||document.hidden)return;c.h++;c.hop("wave");if(c.h>4)return;if(c.h%2)say(...ins).then(o=>{if(o&&c.ok())c.point()});else{const q=c.tgt();hand(q[0],q[1])}c.idle()},11000)},
-   ask(...k){ins=k;c.idle();say(...k).then(o=>{if(o&&c.ok()&&!c.did&&!c.r){const q=c.tgt();hand(q[0],q[1])}})}};
+   ask(...k){ins=k;c.idle();say(...k).then(o=>{/* літеру й вогник рука одразу не підказує: тут треба подумати */if(o&&c.ok()&&!c.did&&!c.r&&!(c.lv&&/key|pat/.test(t.k))){const q=c.tgt();hand(q[0],q[1])}})}};
   const rs=new Promise(q=>again=()=>q("rs")),o=await Promise.race([t.f(c),rs]);if(my!==RUN)return;c.kd=null;if(o==="rs"){c.dead=1;keep=c.keep;r--;continue}
   clearTimeout(idT);unhand();
   if(t.k!=="art")S.lv[t.k]=Math.max(0,Math.min(2,c.lv+(c.miss===0?1:c.miss>1?-1:0)));save();dots(r+1);

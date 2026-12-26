@@ -57,7 +57,7 @@ def run(name):
         def shot(n):
             if SHOTS: os.makedirs(SHOTS, exist_ok=True); g.screenshot(path=f"{SHOTS}/{name}-{n}.png")
         rnd = lambda: g.evaluate("STZH.c?STZH.c.r:-1")
-        def next_round(r): g.wait_for_function("r=>!STZH.c||STZH.c.r>r", arg=r, timeout=15000); g.wait_for_timeout(80)
+        def next_round(r): g.wait_for_function("r=>!STZH.c||STZH.c.r>r", arg=r, timeout=15000); g.wait_for_timeout(330)   # перші 280 мс нового кола дотики не приймаються
         n = lambda: g.evaluate("STZH.S.n")
         def inside():
             o = g.evaluate("()=>[...document.querySelectorAll('#ar button')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.left<-2||r.top<-2||r.right>innerWidth+2||r.bottom>innerHeight+2).length"); need(o == 0, f"за краєм {o} кнопок")

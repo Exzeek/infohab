@@ -9,6 +9,7 @@ const lay = async (r, p, L) => { const b = await p.locator('#eCan').boundingBox(
     const el = p.locator('#eCan [data-id]').last(); if (o.g) { const h = await p.locator('#eCan .hd').boundingBox(), e = await el.boundingBox(), hx = h.x + h.width / 2, hy = h.y + h.height / 2, k = b.width * o.g / e.width; await r.drag([[hx, hy], [hx + e.width * (k - 1), hy + e.height * (k - 1)]], 380) }
     const e = await el.boundingBox(); await r.drag([[e.x + e.width / 2, e.y + e.height / 2], [X(x), Y(y)]], 380) }
   r.hide = 1; await p.locator('#eCan').evaluate(e => e.querySelectorAll('.hl,.hd,.rh,line[pointer-events]').forEach(x => x.remove())); await r.cam(b.x + b.width / 2 - b.height * 8 / 9 * 1.04, b.y - b.height * .02, b.height * 16 / 9 * 1.04, 700); await r.W(1300) };
+const real = ms => new Promise(r => setTimeout(r, ms));
 module.exports = {
   fotolab: {u: E + 'fotolab/', load: 3500, crop: [6, 64, 936], post: .85,
     pre, act: async r => { const t = async (s, a) => r.tap(s, 330, a); await r.W(200); await t('[data-k="dragon"]', 450); await t('[data-c="#ffd43b"]', 350); await t('[data-k="warm"]', 300); await r.slide('#keyA', -40, 60, 900); await t('[data-k="violet"]', 350); await t('[data-k="robot"]', 400); await t('[data-c="#b197fc"]', 300); await t('#snap', 1500) }},
@@ -47,11 +48,28 @@ function draw() {
   circle(200, 200, 90 + sin(frameCount * 0.1) * 20);
 }
 `)); await real(600) }, act: async r => { await r.W(300); await r.tap('#go', 450, 200); r.hide = 1; await r.W(7000) }},
-  hralab: {u: E + 'hralab/', crop: [0, 200, 940], post: .7, h: 800,
-    pre, act: async (r, p) => { await r.tap('#go', 450, 900); r.hide = 1; const H = async (k, ms) => { await p.keyboard.down(k); await r.W(ms); await p.keyboard.up(k) }; const f = await p.locator('iframe').first().boundingBox().catch(() => 0); if (f) await p.mouse.click(f.x + f.width / 2, f.y + f.height / 2);
-      for (const [k, ms] of [['ArrowRight', 700], ['Space', 80], ['ArrowRight', 800], ['Space', 80], ['ArrowRight', 800], ['ArrowLeft', 500], ['Space', 80], ['ArrowRight', 1000], ['Space', 80], ['ArrowRight', 700]]) await H(k, ms); await r.W(800) }},
-  fizlab: {u: E + 'fizlab/', crop: [0, 200, 940], post: .35, h: 860,
-    pre, act: async r => { await r.W(200); await r.tap('#go', 400, 3300); const b = r.p.locator('[data-a="pl"]').nth(1); for (let i = 0; i < 1; i++) await r.tap(b, 250, 80); await r.tap('#go', 350, 3800) }},
+  hralab: {u: E + 'hralab/', crop: [0, 200, 940], post: .6, h: 800, load: 3000,
+    pre: async (p, real) => { await close(p); await p.evaluate(t => { view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: t}}) }, `// 🎮 Моя гра: збери всі монети
+setGravity(1600);
+add([rect(width(), 40), pos(0, height() - 40), area(), body({ isStatic: true }), color(47, 158, 79)]);
+const player = add([rect(36, 36), pos(40, 200), area(), body(), color(232, 89, 12)]);
+onKeyDown("right", () => player.move(200, 0));
+onKeyDown("left", () => player.move(-200, 0));
+onKeyPress("space", () => { if (player.isGrounded()) player.jump(640); });
+
+let n = 0;
+const label = add([text("Монети: 0", { size: 26 }), pos(16, 12), color(24, 32, 47)]);
+[150, 250, 350, 450, 550].forEach((x, i) =>
+  add([circle(14), pos(x, i % 2 ? 200 : 300), area(), color(255, 176, 32), "coin"]));
+player.onCollide("coin", (c) => {
+  destroy(c); n = n + 1; label.text = "Монети: " + n;
+});
+`); await real(500) },
+    act: async (r, p) => { await r.W(300); await r.tap('#go', 400, 100); for (let i = 0; i < 40; i++) { await real(60); await r.skip(40) } r.hide = 1; await r.W(500); const f = await p.locator('iframe').first().boundingBox().catch(() => 0); if (f) await p.mouse.click(f.x + f.width / 2, f.y + f.height - 30);
+      const X = {ArrowRight: 'right', Space: 'space', ArrowLeft: 'left'}, H = async (k, ms) => { await p.keyboard.down(k); await r.W(ms); await p.keyboard.up(k) };
+      await p.keyboard.down('ArrowRight'); for (let i = 0; i < 2; i++) { await r.W(i ? 460 : 800); await p.keyboard.down('Space'); await r.W(90); await p.keyboard.up('Space'); await r.W(520) } await r.W(800); await p.keyboard.up('ArrowRight'); await H('ArrowLeft', 500); await H('Space', 90); await r.W(1400) }},
+  fizlab: {u: E + 'fizlab/', crop: [0, 200, 940], post: .92, h: 900,
+    pre, act: async (r, p) => { await r.W(200); await r.tap('#go', 400, 2300); await r.cam(0, 366, 940, 500); const b = p.locator('[data-a="pl"]').nth(1); await r.tap(b, 350, 350); await r.tap('#go', 350, 100); r.hide = 1; await r.cam(0, 200, 940, 400); await r.W(3200) }},
   istoriialab: {u: E + 'istoriialab/', crop: [0, 100, 940], post: .75,
     pre, act: async (r, p) => { await r.tap('#go', 400, 900); for (let i = 0; i < 4; i++) { const l = p.locator('button').filter({hasText: /^\s*1\s*\S/}).locator('visible=true').first(); if (!(await l.count())) break; await r.tap(l, 400, 1100) } await r.W(500) }},
 };

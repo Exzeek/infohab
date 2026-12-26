@@ -2,7 +2,7 @@
 const fs = require('fs'), PR = JSON.parse(fs.readFileSync(__dirname + '/../fririder_proizd.json'));
 const close = p => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 module.exports = {
-  fririder: {u: '/fririder/', cur: false, css: '#tip,.tch{display:none!important}', load: 4000, post: .45, crf: 30,
+  fririder: {u: '/fririder/', cur: false, crop: [100, 0, 1080], css: '#tip,.tch{display:none!important}', load: 4000, post: .45, crf: 30,
     pre: async (p, real) => { await p.waitForFunction('window.FR&&FR.ALL');
       await p.evaluate(a => { const F = FR, i = F.ALL.findIndex(m => m.id === 'n6'); window.__frHold = true; F.startRun({mode: 'free', def: F.ALL[i], mapIdx: i}); F.S.run = true;
         let q = 0, p = 0, left = 0; window.__ride = n => { while (n-- > 0 && !F.S.over) { if (!left) { if (q >= a.length) return; const [m, k] = a[q++]; if (m & 16) F.doTurn(); if ((m & 4) && !(p & 4)) F.doVolt('left'); if ((m & 8) && !(p & 8)) F.doVolt('right'); Object.assign(F.keys, {gas: m & 1, brake: m & 2, left: m & 4 ? 1 : 0, right: m & 8 ? 1 : 0}); p = m & 15; left = k } left--; F.step() } } }, PR.n6.a); await real(1500); },

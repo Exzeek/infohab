@@ -31,6 +31,7 @@ class Rec {
   constructor(p, s, dir) { Object.assign(this, {p, s, dir, n: 0, x: s.w * .6, y: s.h * .7, cur: s.cur !== false}) }
   async frame() {
     await this.p.evaluate(([ms, n, x, y, cur, h, d]) => { __K.step(ms, n); let e = document.getElementById('__cur'); const host = [...document.querySelectorAll('dialog[open],:popover-open')].pop() || document.documentElement; if (cur) { if (!e || e.parentNode !== host) { e && e.remove(); host.insertAdjacentHTML('beforeend', h); e = document.getElementById('__cur') } e.style.setProperty('transform', `translate(${x - 5}px,${y - 3}px) scale(${d ? .82 : 1})`, 'important') } else e && e.remove() }, [1000 / FPS * (this.s.sp || 1), this.s.sub || 1, this.x, this.y, this.cur && !this.hide, CUR, this.down]);
+    for (const f of this.p.frames().slice(1)) await Promise.race([f.evaluate(ms => { if (window.__K) { if (!window.__kOn) { window.__kOn = 1; __K.go() } __K.step(ms, 1) } }, 1000 / FPS).catch(() => {}), real(1500)]); // гра в окремому віконці йде за тим самим часом
     if (this.s.hook) await this.s.hook(this);
     this.cdp = this.cdp || await this.p.context().newCDPSession(this.p); const c = this.clip || {x: 0, y: 0, width: this.s.w, height: this.s.w * 9 / 16};
     const q = await this.cdp.send('Page.captureScreenshot', {format: 'jpeg', quality: 92, clip: {...c, scale: 1280 / c.width}, optimizeForSpeed: true}); fs.writeFileSync(`${this.dir}/${String(this.n++).padStart(5, '0')}.jpg`, Buffer.from(q.data, 'base64'));
@@ -38,7 +39,7 @@ class Rec {
   // камера: плавно наблизити ділянку (x, y, ширина; висота завжди 9/16)
   async cam(x, y, w, ms = 700) { const a = {...(this.clip || {x: 0, y: 0, width: this.s.w})}, n = Math.max(1, Math.round(ms * FPS / 1000)); for (let i = 1; i <= n; i++) { const k = i / n, e = k * k * (3 - 2 * k), W = a.width + (w - a.width) * e; this.clip = {x: a.x + (x - a.x) * e, y: a.y + (y - a.y) * e, width: W, height: W * 9 / 16}; await this.frame() } }
   async W(ms) { for (let i = 0; i < Math.round(ms * FPS / 1000); i++) await this.frame() }
-  async skip(ms) { for (let i = 0; i < ms / 40; i++) await this.p.evaluate(() => __K.step(40, 1)) } // час іде, кадри не пишуться
+  async skip(ms) { for (let i = 0; i < ms / 40; i++) { await this.p.evaluate(() => __K.step(40, 1)); for (const f of this.p.frames().slice(1)) await f.evaluate(() => { if (window.__K) { if (!window.__kOn) { window.__kOn = 1; __K.go() } __K.step(40, 1) } }).catch(() => {}) } } // час іде, кадри не пишуться
   async mv(x, y, ms = 380) { const a = this.x, b = this.y, n = Math.max(1, Math.round(ms * FPS / 1000)); for (let i = 1; i <= n; i++) { const k = i / n, e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; this.x = a + (x - a) * e; this.y = b + (y - b) * e; await this.p.mouse.move(this.x, this.y); await this.frame() } }
   loc(s) { return typeof s === 'string' ? this.p.locator(s).locator('visible=true').first() : s }
   async at(s, fx = .5, fy = .5) { const l = this.loc(s); const b = await l.boundingBox({timeout: 3000}).catch(() => null); if (!b) throw Error('немає ' + s); return [b.x + b.width * fx, b.y + b.height * fy] }

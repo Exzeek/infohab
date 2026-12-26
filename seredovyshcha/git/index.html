@@ -132,7 +132,7 @@ function run(line){
   file=file===SITE||R.work[file]!=null?file:"index.html";const er=($("#out").lastElementChild||{}).className==="e";draw(c);save();if(!er&&innerWidth<=820&&/^(init|add|commit|switch|checkout|merge|branch)$/.test(c))document.querySelector(".gc").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}
 /* ---------- малювання ---------- */
 const SITE="👁 Сайт",RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function page(){const h=R.work["index.html"]||"";return`<!doctype html><meta charset="utf-8"><style>body{font:18px/1.45 system-ui,sans-serif;margin:14px;color:#18202f;background:#fff}h1{font-size:30px;margin:0 0 8px}img{float:right;height:110px;margin:0 0 6px 10px}</style><style>${(R.work["style.css"]||"").replace(/</g,"")}</style>${R.pic?`<img src="${R.pic}" alt="Талісман">`:""}${h}`}
+function page(){const h=R.work["index.html"]||"";return`<!doctype html><meta charset="utf-8"><style>body{font:18px/1.45 system-ui,sans-serif;margin:14px;color:#18202f;background:#fff}h1{font-size:30px;margin:0 0 8px}img{float:right;height:110px;margin:0 0 6px 10px}</style><style>${(R.work["style.css"]||"").replace(/</g,"")}</style>${KIT.hero.get()?`<img src="${KIT.hero.get()}" alt="Талісман">`:""}${h}`}
 function tabs(){const s=R.init?status():{unst:[],untr:[]};$("#tabs").innerHTML=Object.keys(R.work).concat(SITE).map(f=>`<button data-f="${f}" class="${f===file?"cur":""}">${f}${R.init&&(s.unst.some(x=>x.endsWith(f))||s.untr.includes(f))?'<span class="st">●</span>':""}</button>`).join("");
   const w=file===SITE;$("#ed").hidden=w;$("#site").hidden=!w;if(w)$("#site").srcdoc=page();else if($("#ed").value!==(R.work[file]??""))$("#ed").value=R.work[file]??"";
   const cf=/<<<<<<<|=======|>>>>>>>/.test(R.work[file]||"");$("#cf").hidden=!cf;if(cf)$("#cf").textContent="⚔️ Конфлікт. Вище за ======= твоя гілка "+R.head+", нижче друга гілка. Залиш потрібні рядки й видали три рядки з позначками."}
@@ -199,7 +199,7 @@ const SETS={
   {t:"Переконайся командою, що робоча папка чиста.",ok:()=>R.commits.some(c=>c.parents.length===2)&&R.log.slice(R.log.findIndex(l=>/^git commit/.test(l))+1).some(l=>l==="git status")&&!R.merging}]}
 };
 const snapOf=b=>C(R.br[b])?.snap||{};
-KIT.start({id:"git",title:"Git-тренажер",sub:"система контролю версій",cls:8,sets:SETS,onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||fresh_(k);file="index.html";seen=null;$("#out").innerHTML="";
+KIT.start({id:"git",title:"Git-тренажер",sub:"система контролю версій",cls:8,sets:SETS,skrynia:{take:KIT.hero.take("Мій герой стане талісманом сайту","🎒 Хто буде талісманом ліги?","🎒 «%» тепер талісман сайту: відкрий вкладку «👁 Сайт»")},onHero(){if(R&&file===SITE)tabs()},onSet(k,fresh){const d=!fresh&&KIT.load(null);R=d||fresh_(k);file="index.html";seen=null;$("#out").innerHTML="";
   out(k==="conflict"?"Репозиторій уже створено: гілки main і tablo. Почни з git status.":"Ласкаво просимо! Папка site-ligy ще не під контролем Git. Почни з git init. Список команд — help.","d");draw();if(!d)save();if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("#cmd").focus({preventScroll:true}),50)}});
 function fresh_(k){return fresh(k)}
 </script>

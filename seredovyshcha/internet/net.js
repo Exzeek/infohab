@@ -81,7 +81,7 @@ const N={me:{x:70,y:270,e:"🧒",n:"Тимко"},hr:{x:185,y:270,e:"📡",n:"Р�
 const E=[["me","hr",0],["hr","isp",0],["isp","kyiv",1],["isp","zhyt",1],["isp","vinn",1],["kyiv","rivn",1],["zhyt","rivn",1],["zhyt","tern",1],["vinn","tern",1],["kyiv","zhyt",1],["rivn","isp2",1],["tern","isp2",1],["isp2","gm",0]].map((e,i)=>({a:e[0],b:e[1],t:e[2],id:"e"+i}));
 const PICS=["🐱","🐶","🎂","🚀","🦄"];let SL=[],flying=false,cur=null;
 function slices(){const c=document.createElement("canvas");c.width=c.height=300;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,300,300);g.addColorStop(0,"#d0ebff");g.addColorStop(1,"#fff0f6");x.fillStyle=g;x.fillRect(0,0,300,300);
- x.font="230px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(D.pic,150,165);SL=[];for(let i=0;i<9;i++){const t=document.createElement("canvas");t.width=t.height=100;t.getContext("2d").drawImage(c,(i%3)*100,(i/3|0)*100,100,100,0,0,100,100);SL.push(t.toDataURL())}}
+ x.font="230px serif";x.textAlign="center";x.textBaseline="middle";const OI=D.pic==="own"&&window.__own;if(OI&&OI.complete&&OI.naturalWidth){const k=Math.min(270/OI.naturalWidth,270/OI.naturalHeight),w=OI.naturalWidth*k,h=OI.naturalHeight*k;x.drawImage(OI,150-w/2,150-h/2,w,h)}else x.fillText(D.pic==="own"?PICS[0]:D.pic,150,165);SL=[];for(let i=0;i<9;i++){const t=document.createElement("canvas");t.width=t.height=100;t.getContext("2d").drawImage(c,(i%3)*100,(i/3|0)*100,100,100,0,0,100,100);SL.push(t.toDataURL())}}
 const est=e=>D.edges[e.id]||"ok";
 function drawMap(){const s=$("#map");s.innerHTML="";const d=sv("defs",{},s);const g=sv("radialGradient",{id:"sea"},d);sv("stop",{offset:0,"stop-color":"#f8f9fa"},g);sv("stop",{offset:1,"stop-color":"#e7f5ff"},g);
  sv("rect",{width:960,height:540,fill:"url(#sea)"},s);
@@ -126,11 +126,13 @@ function send(only){if(flying)return;touch();if(!only){slices();cur={got:{},orde
    drawRx();if(--left===0)finish()})();});
  function finish(){flying=false;$("#send").disabled=false;cur.done=true;drawRx();const miss=[...Array(9).keys()].filter(i=>!cur.got[i]);
   const out=cur.order.some((v,i)=>i>0&&v<cur.order[i-1]);
-  if(!miss.length){sOk();pmsg("🎉 Бабуся отримала фото "+D.pic+"! Пакети йшли "+cur.routes.size+" різними дорогами.");try{window.confetti&&confetti()}catch(e){}
+  if(!miss.length){sOk();pmsg("🎉 Бабуся отримала фото "+(D.pic==="own"?"з рюкзака":D.pic)+"! Пакети йшли "+cur.routes.size+" різними дорогами.");try{window.confetti&&confetti()}catch(e){}
    L.sends.push({n:9,routes:cur.routes.size,cut:cur.cut,cutNow:Object.values(D.edges).filter(x=>x==="cut").length,out,lost:cur.lost.length,resent:cur.resent});if(L.sends.length>15)L.sends.shift();if(cur.resent)L.resentOk=1;$("#resend").innerHTML=""}
   else{pmsg("😮 Не всі пакети дійшли! Бабусин телефон бачить, яких номерів бракує.");$("#resend").innerHTML=`<button class="tb go" id="rs" style="margin-top:8px;width:100%">🔁 Попросити пакет${miss.length>1?"и":""} №${miss.map(x=>x+1).join(", ")} ще раз</button>`;$("#rs").onclick=()=>{$("#resend").innerHTML="";cur.lost=[];send(miss)}}
   save();chk()}}
-function drawPics(){$("#pics").innerHTML=PICS.map(p=>`<button data-p="${p}" aria-pressed="${p===D.pic}" aria-label="фото ${p}">${p}</button>`).join("");$$("#pics [data-p]").forEach(b=>b.onclick=()=>{if(flying)return;D.pic=b.dataset.p;drawPics();save()})}
+/* картинка з рюкзака серед фото для відправлення */
+function ownPic(){const u=KIT.hero.get();if(u&&(!window.__own||window.__own.src!==u)){window.__own=new Image;window.__own.src=u}}
+function drawPics(){const own=KIT.hero.get();if(D.pic==="own"&&!own)D.pic=PICS[0];$("#pics").innerHTML=(own?`<button data-p="own" aria-pressed="${D.pic==="own"}" aria-label="моя картинка"><img src="${own}" alt="" style="width:1.3em;height:1.3em;object-fit:contain;display:block"></button>`:"")+PICS.map(p=>`<button data-p="${p}" aria-pressed="${p===D.pic}" aria-label="фото ${p}">${p}</button>`).join("");$$("#pics [data-p]").forEach(b=>b.onclick=()=>{if(flying)return;D.pic=b.dataset.p;drawPics();save()})}
 $("#send").onclick=()=>send();$("#clrCut").onclick=()=>{if(flying)return;D.edges={};drawMap();save();pmsg("🔧 Усі дороги полагоджено")};
 
 /* ================= 3. Wi‑Fi У КВАРТИРІ ================= */
@@ -204,6 +206,6 @@ function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(fre
 /* для 3D-вигляду (net3d.js): лише читає стан і кличе ті самі дії, що й 2D — перевірки завдань не дублюються */
 window.NETLAB={get D(){return D},get SL(){return SL},get screen(){return screen},get flying(){return flying},N,E,est,cell,bars,roomStats,meshOk,ROOMS,WALLS,GW,GH,SPEED,
  drawWifi,save,chk,touch,edgeClick(id){const g=document.querySelector('#map [data-e="'+id+'"]');if(g&&g.onclick)g.onclick()}};
-KIT.start({id:"internet",title:"ІнтернетЛаб",sub:"як працює інтернет",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)}});
+KIT.start({id:"internet",title:"ІнтернетЛаб",sub:"як працює інтернет",cls:3,sets:SETS,skrynia:{take:KIT.hero.take("Моя картинка поїде пакетами","🎒 Яку картинку надіслати бабусі?","🎒 «%» тепер перша серед фото для бабусі")},onHero(){ownPic();if(D&&$("#pics"))drawPics()},onSet(k,fresh){ownPic();load(k,fresh)}});
 window.__NL={get D(){return D},get L(){return L},send,show,drawWifi,roomStats,sig,bars};
 })();

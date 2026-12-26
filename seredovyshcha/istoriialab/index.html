@@ -145,7 +145,7 @@ function sceneLib(){
    who.forEach(function(w,i){var g=w==="robot"?CH.robot:w==="g1"?CH.girl("#f783ac","#8a5a2b"):w==="g2"?CH.girl("#9775fa","#343a40"):w==="b1"?CH.boy("#69db7c","#c2410c"):CH.boy("#868e96","#495057");o+=at(212+i*74,1.08,g,1)});return o+"</svg>"}}}
 const SCN=sceneLib();
 let now={pl:"klas",who:[],k:""};
-function scene(force){const k=now.pl+now.who.join()+(D.hero?1:0),same=now.k.startsWith(now.pl)&&!force;if(k===now.k&&!force)return;now.k=k;$("#scn").innerHTML=SCN.svg(now.pl,now.who,D.hero,same)}
+function scene(force){const k=now.pl+now.who.join()+(KIT.hero.get()?1:0),same=now.k.startsWith(now.pl)&&!force;if(k===now.k&&!force)return;now.k=k;$("#scn").innerHTML=SCN.svg(now.pl,now.who,KIT.hero.get(),same)}
 /* карта історії: розділи, переходи, де вже був; торкнись розділу — курсор стане на нього в тексті */
 function parts(src){const a=[{n:"",to:[],at:0}];let pos=0;src.split("\n").forEach(l=>{const m=l.match(/^\s*={2,}\s*([^\s=(]+)/);if(m)a.push({n:m[1],to:[],at:pos});else if(!/^\s*\/\//.test(l))for(const x of l.matchAll(/->\s*([^\s}|\])]+)/g))a[a.length-1].to.push(x[1]);pos+=l.length+1});return a}
 function map(cur){const a=parts(D.code),ix=n=>a.findIndex(p=>p.n===n),lv={0:0},q=[0];while(q.length){const i=q.shift();a[i].to.forEach(t=>{const j=ix(t);if(j>0&&!(j in lv)){lv[j]=lv[i]+1;q.push(j)}})}
@@ -224,7 +224,7 @@ button:focus-visible{outline:3px solid #9c36b5;outline-offset:2px}footer{color:#
 @media (prefers-color-scheme:dark){body{background:#12141b;color:#e8ecf4}.bk{background:#221d16}button{background:#1a1f2a;color:#e8ecf4;border-color:#e599f7}.pk,footer{color:#a3a9b8}}<\/style><\/head>
 <body><main><h1>📖 Моя історія<\/h1><div id="sc"><\/div><div class="bk" id="bk" aria-live="polite"><\/div><footer>Зроблено в ІсторіяЛаб · urokinfo.com.ua · рушій inkjs (MIT, © inkle Ltd, Yannick Lohse)<\/footer><\/main>
 <script>${rt.replace(/<\/script/gi,"<\\/script")}<\/script>
-<script>const J=${JSON.stringify(json)};let S,pl="klas",vc={};const bk=document.getElementById("bk"),SC=(${sceneLib.toString().replace(/<\/script/gi,"<\\/script")})(),H=${JSON.stringify(D.hero||"")},KN=${JSON.stringify(knotsOf(D.code).map(APO))};
+<script>const J=${JSON.stringify(json)};let S,pl="klas",vc={};const bk=document.getElementById("bk"),SC=(${sceneLib.toString().replace(/<\/script/gi,"<\\/script")})(),H=${JSON.stringify(KIT.hero.get()||"")},KN=${JSON.stringify(knotsOf(D.code).map(APO))};
 function go(){S=new inkjs.Story(J);bk.innerHTML="";pl="klas";vc={};step()}
 function step(){let said="",tag=0;while(S.canContinue){const t=S.Continue().trim();said+=" "+t;KN.forEach(n=>{try{const c=S.state.VisitCountAtPathString(n);if(c>(vc[n]||0)){vc[n]=c;const p=SC.place(n);if(p){pl=p;tag=1}}}catch(e){}});if(t){const p=document.createElement("p");p.textContent=t;bk.append(p)}}
  if(!tag)pl=SC.place(said)||pl;document.getElementById("sc").innerHTML=SC.svg(pl,SC.who(said),H,1);
@@ -237,7 +237,7 @@ go()<\/script><\/body><\/html>`;
 /* телефонна клавіатура перетворює -> на тире чи стрілку */
 function saveCode(){const f=ta.value.replace(/[—–]>|→/g,"->");if(f!==ta.value){const p=ta.selectionStart;ta.value=f;ta.selectionStart=ta.selectionEnd=p+f.length-ta.value.length}D.code=ta.value;map("");KIT.store(D);KIT.touch()}
 window.__IL={setCode(c){ta.value=c;saveCode()},start:()=>start(),pick:i=>{const c=story.currentChoices[i];if(c)pick(c,i)},choices:()=>story?story.currentChoices.map(c=>c.text):[],log:()=>Object.assign({},D.log)};
-KIT.start({id:"istoriialab",title:"ІсторіяЛаб",sub:"інтерактивна історія з виборами",cls:7,sets:SETS,skrynia:{take:{kinds:["hero","item"],label:"Взяти героя в історію",title:"🎒 Хто буде героєм історії?",fn(r){KIT.pic(r,260).then(u=>{D.hero=u;KIT.store(D);scene(1);$("#gb").scrollIntoView({block:"nearest",behavior:"smooth"});KIT.toast("🎒 «"+(r.name||"Герой")+"» тепер герой історії. Він піде й у файл гри.")})}}},onSet(k,fresh){
+KIT.start({id:"istoriialab",title:"ІсторіяЛаб",sub:"інтерактивна історія з виборами",cls:7,sets:SETS,skrynia:{take:KIT.hero.take("Взяти героя в історію","🎒 Хто буде героєм історії?","🎒 «%» тепер герой історії. Він піде й у файл гри.")},onHero(){if($("#scn"))scene(1)},onSet(k,fresh){
  $("#app").innerHTML=`<div class="hl">
   <div class="box"><h3>Текст історії <span class="note" style="margin:0">мова ink · Ctrl+Enter — грати</span></h3><div class="ins" id="ins" role="group" aria-label="Вставити в текст">${INS.map((x,i)=>`<button type="button" data-i="${i}">${esc(x[0])}</button>`).join("")}</div><div class="ed"><textarea id="src" spellcheck="false" aria-label="Текст історії мовою ink"></textarea></div>
    <div class="row"><button type="button" class="pri" id="go">▶ Грати</button><button type="button" id="exp">📦 <span class="lg">Зберегти гру файлом</span><span class="sh">Файл</span></button><button type="button" id="reset">↺ <span class="lg">Початковий текст</span><span class="sh">Спочатку</span></button></div>

@@ -187,7 +187,7 @@ function build(){
   main.addEventListener("pointerdown",touch,true);main.addEventListener("keydown",touch,true);
   timerI=setInterval(tick,1000);
   $("#kTourB").onclick=()=>tour(false);
-  $("#kSkrB").onclick=skrMenu;skrHash();$("#kShB").onclick=shareWork;
+  $("#kSkrB").onclick=skrMenu;HER.sync();skrHash();$("#kShB").onclick=shareWork;
 }
 /* 🎒 Мій рюкзак (site/skrynia.js): спільні герої, фони, постери між усіма середовищами + збереження рюкзака на пристрій.
    Середовище може дати свої дії: KIT.start({…, skrynia:{put:()=>canvas, putKinds:[…], take:{kinds:[…],label,title,fn(rec)}}}) */
@@ -252,7 +252,13 @@ function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.or
   if(!n)return null;return keys.filter(k=>String(C.sets[k].cls)===n).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null}
 /* річ із рюкзака → невелика картинка (dataURL), щоб зберегти її разом із роботою */
 function pic(r,m){return new Promise((ok,no)=>{const u=URL.createObjectURL(r.blob),i=new Image;i.onload=()=>{const w=i.naturalWidth||256,h=i.naturalHeight||256,k=Math.min(1,(m||220)/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);try{ok(c.toDataURL("image/png"))}catch(e){no(e)}};i.onerror=e=>{URL.revokeObjectURL(u);no(e)};i.src=u})}
-window.KIT={pic:(r,m)=>pic(r,m),reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
+/* 🦸 свій герой: узятий у це середовище (mh-<id>) або вдягнений у рюкзаку, слот «Герой» (inv-eq.hero, кеш mh-all).
+   Лише вигляд: на завдання й оцінку не впливає. Середовище дає onHero() — перемалювати, коли герой з'явився */
+const HER={get(){const o=ls.get("mh-"+C.id,null);if(o)return o.u||"";const a=ls.get("mh-all",null),e=ls.get("inv-eq",null);return a&&e&&e.hero&&a.id===e.hero?a.u:""},
+ set(r){return pic(r,200).then(u=>{ls.set("mh-"+C.id,{u,n:r.name||""});C.onHero&&C.onHero();return u})},
+ sync(){const e=ls.get("inv-eq",null),id=e&&e.hero,a=ls.get("mh-all",null);if(!id||a&&a.id===id||!C.onHero)return;needSkr().then(()=>SKR.get(id)).then(r=>r&&r.blob&&pic(r,200).then(u=>{ls.set("mh-all",{id,u});C.onHero&&C.onHero()})).catch(()=>{})},
+ take(label,title,say){return{kinds:["hero","item"],label,title,fn(r){HER.set(r).then(()=>toast(say.replace("%",r.name||"Твій герой")),()=>toast("Цю картинку не вдалося відкрити"))}}}};
+window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */

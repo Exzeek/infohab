@@ -106,7 +106,7 @@ const SETS={
 let D,view=null,ta=null,frame=null,runId=0;
 
 /* ---------- що виконується в рамці (окреме походження, без доступу до сайту) ---------- */
-function srcdoc(code){const bg="[165,220,255]",hero=D.hero?JSON.stringify(D.hero):"\"\"";
+function srcdoc(code){const bg="[165,220,255]",hero=KIT.hero.get()?JSON.stringify(KIT.hero.get()):"\"\"";
  const pre=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:rgb(${bg.slice(1,-1)})}canvas{display:block}<\/style><\/head><body>
 <script src="${location.origin}/site/vendor/kaplay/kaplay.js"><\/script>
 <script>
@@ -196,7 +196,7 @@ function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement(
 
 const SYM=["( )","{ }","[ ]","\" \"","=>",";","=","//"];
 function insSym(x){const p=/^. .$/.test(x),t=p?x.replace(" ",""):x;if(view){const r=view.state.selection.main;view.dispatch({changes:{from:r.from,to:r.to,insert:t},selection:{anchor:r.from+(p?1:t.length)}});view.focus()}else{ta.focus();const a=ta.selectionStart;ta.setRangeText(t,a,ta.selectionEnd,"end");if(p)ta.selectionStart=ta.selectionEnd=a+1;saveCode()}}
-KIT.start({id:"hralab",title:"ГраМайстерня: гра кодом",sub:"гра за урок на JavaScript",cls:8,sets:SETS,skrynia:{take:{kinds:["hero","item"],label:"Мій герой стане гравцем",title:"🎒 Хто буде гравцем?",fn(r){KIT.pic(r,160).then(u=>{D.hero=u;KIT.store(D);KIT.toast("🎒 «"+(r.name||"Герой")+"» тепер гравець у твоїй грі");run()})}}},onSet(k,fresh){
+KIT.start({id:"hralab",title:"ГраМайстерня: гра кодом",sub:"гра за урок на JavaScript",cls:8,sets:SETS,skrynia:{take:KIT.hero.take("Мій герой стане гравцем","🎒 Хто буде гравцем?","🎒 «%» тепер гравець у твоїй грі. Натисни «▶ Запустити»")},onHero(){if(frame)run()},onSet(k,fresh){
  if(!$("#ed"))$("#app").innerHTML=`<div class="hl">
   <div class="box"><h3>Код гри <span class="note" style="margin:0">Ctrl+Enter — запуск</span></h3><div class="sym" id="sym" role="group" aria-label="Вставити знак">${SYM.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join("")}</div><div class="ed" id="ed"></div>
    <div class="row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="reset">↺ Початковий код</button></div>

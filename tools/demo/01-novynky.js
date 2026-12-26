@@ -22,7 +22,7 @@ module.exports = {
     pre: async (p, real) => { await close(p); await p.evaluate(() => { const M = __MS, D = M.D; D.bg = 'city'; D.music = 'none'; D.cam = 'wide'; M.addActor('cat'); M.addActor('robot'); M.addActor('dragon');
       D.actors[0].script = [{a: 'say', t: 'Танцюймо!'}, {a: 'floss'}, {a: 'flip'}, {a: 'dance'}, {a: 'win'}, {a: 'heart'}]; D.actors[1].script = [{a: 'wait', n: 1}, {a: 'robo'}, {a: 'say', t: 'Це моя програма!'}, {a: 'dance'}, {a: 'spin'}, {a: 'clap'}, {a: 'wave'}]; D.actors[2].script = [{a: 'wait', n: 1}, {a: 'jump'}, {a: 'tornado'}, {a: 'heart'}, {a: 'dance'}, {a: 'clap'}, {a: 'wave'}] }); await p.evaluate(() => { __MS.undo(); __MS.redo() }); await real(2500) },
     act: async r => { await r.W(300); await r.tap('#bPlay', 500, 100); r.hide = 1; await r.W(8300) }},
-  prostir: {u: '/prostir-3d/', f: 'prostir-3d', load: 3500, crop: [0, 56, 1180], post: .8,
+  prostir: {u: '/prostir-3d/', f: 'prostir-3d', load: 3500, cut: 7.9, crop: [0, 56, 1180], post: .72,
     pre: async p => { await close(p); await p.waitForFunction('window.P3') },
     act: async (r, p) => { const b = await p.locator('#sp3').boundingBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
       await r.tap(p.locator('[data-col="#e03131"],[data-c="#e03131"],.sw').locator('visible=true').first(), 350, 100).catch(() => {}); await r.tap('[data-sm="solid"]', 350, 150); await r.tap('[data-out="free"]', 250, 150).catch(() => {});

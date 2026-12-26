@@ -3,7 +3,7 @@ const close = p => p.evaluate(() => document.querySelectorAll('dialog[open]').fo
 const E = '/seredovyshcha/', pre = async p => { await close(p) };
 module.exports = {
   // журнал оцінок уже набрано: формула середнього, протягнути вниз, діаграма
-  tablytsi: {u: E + 'tablytsi/', h: 720, crop: [0, 106, 940], post: .95,
+  tablytsi: {u: E + 'tablytsi/', h: 720, crop: [0, 106, 940], post: .97,
     pre: async (p, real) => { await close(p); const put = async (a, v) => { await p.click('#c_' + a); await p.fill('#fx', v); await p.press('#fx', 'Enter'); };
       const T = [['Учень', 'Укр', 'Мат', 'Інф', 'Середній'], ['Оля', 10, 11, 12], ['Петро', 8, 9, 11], ['Ніна', 12, 10, 12], ['Іван', 7, 9, 10], ['Софія', 11, 12, 11]];
       for (let r = 0; r < T.length; r++) for (let c = 0; c < T[r].length; c++) await put('ABCDE'[c] + (r + 1), '' + T[r][c]); await real(200); await p.evaluate(() => { document.activeElement.blur(); document.getElementById('c_E2').scrollIntoView({block: 'center'}); let e = document.getElementById('c_A1'); while (e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; scrollTo(0, 0) }); await p.click('#c_E2'); await real(150); await p.evaluate(() => { let e = document.getElementById('c_A1'); while (e = e.parentElement) if (e.scrollTop) e.scrollTop = 0 }) },
@@ -31,7 +31,7 @@ module.exports = {
   myshka: {u: E + 'myshka-klaviatura/', crop: [14, 116, 912], post: .25,
     pre, act: async (r, p) => { const go = async (s, dbl, n) => { for (let i = 0; i < n; i++) { const l = p.locator(s).first(); if (!(await l.count())) break; const b = await l.boundingBox().catch(() => 0); if (!b) break; await r.mv(b.x + b.width / 2, b.y + b.height / 2, 330); const q = await l.boundingBox().catch(() => 0) || b; r.x = q.x + q.width / 2; r.y = q.y + q.height / 2; r.down = 1; await r.frame(); dbl ? await p.mouse.dblclick(r.x, r.y) : await p.mouse.click(r.x, r.y); r.down = 0; await r.W(260) } };
       await go('#area .bub', 0, 9); await r.W(900); await go('#area .box:not([data-o])', 1, 6); await r.W(1000) }},
-  bdzhilka: {u: E + 'bdzhilka/?set=', crop: [0, 100, 940], post: .8,
+  bdzhilka: {u: E + 'bdzhilka/?set=', crop: [0, 100, 940], cut: 7, post: .92,
     pre: async (p, real) => { await close(p); await p.locator('.lv button, button:text-is("2"), [data-l="1"]').first().click().catch(() => {}); await real(500) },
     act: async (r, p) => { await r.W(300); for (const d of 'RRRRRD') await r.tap(`[data-d="${d}"]`, 200, 60); await r.tap('#run', 300, 100); r.hide = 1; await r.W(5200); }},
   providnyk: {u: E + 'providnyk/', crop: [0, 64, 940], post: .9,

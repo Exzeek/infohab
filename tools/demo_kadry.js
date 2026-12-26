@@ -2,7 +2,7 @@
 // 1) python3 -m http.server 8880 (з кореня репозиторію); npm i playwright-core @sparticuz/chromium (NODE_PATH на їхню теку)
 // 2) node tools/demo_kadry.js rybalka ferma …   → raw/<назва>.mp4 і аркуш кадрів raw/<назва>-ark.jpg
 // 3) node tools/demo_kadry.js --klasty rybalka … → media/demo/<назва>.mp4|jpg і знімок картки s/<назва>.webp (якщо він є)
-// Сценарії: tools/demo/*.js, {назва: {u: адреса, w,h: екран, pre: підготовка (не знімається), act: дія, crop:[x,y,ш], post: частка постера, sp: прискорення}}
+// Сценарії: tools/demo/*.js, {назва: {u: адреса, w,h: екран, pre: підготовка (не знімається), act: дія, crop:[x,y,ш], post: частка постера, sp: прискорення, cut: обрізати до секунди}}
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const {chromium} = require('playwright-core');
 const R = path.join(__dirname, '..'), RAW = process.env.RAW || '/home/user/raw', B = process.env.B || 'http://localhost:8880', FPS = 24;
@@ -52,8 +52,8 @@ class Rec {
 const sh = c => cp.execSync(c, {stdio: ['ignore', 'pipe', 'inherit']}).toString();
 (async () => {
   const a = process.argv.slice(2), names = a.filter(x => !x.startsWith('--')), put = a.includes('--klasty'), look = a.includes('--look');
-  if (put) { for (const n of names) { const s = S[n], o = `${R}/media/demo/${s.f || n}`, d = +sh(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${RAW}/${n}.mp4`); let q = s.crf || 28;
-      sh(`ffmpeg -v error -y -i ${RAW}/${n}.mp4 -vf scale=960:540:flags=lanczos -c:v libx264 -preset veryslow -crf ${q} -pix_fmt yuv420p -movflags +faststart -an ${o}.mp4`);
+  if (put) { for (const n of names) { const s = S[n], o = `${R}/media/demo/${s.f || n}`, d = s.cut || +sh(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${RAW}/${n}.mp4`); let q = s.crf || 28;
+      sh(`ffmpeg -v error -y -t ${d} -i ${RAW}/${n}.mp4 -vf scale=960:540:flags=lanczos -c:v libx264 -preset veryslow -crf ${q} -pix_fmt yuv420p -movflags +faststart -an ${o}.mp4`);
       sh(`ffmpeg -v error -y -ss ${d * (s.post || .7)} -i ${RAW}/${n}.mp4 -frames:v 1 -vf scale=960:540:flags=lanczos -q:v 5 ${o}.jpg`);
       if (fs.existsSync(`${R}/media/demo/s/${s.f || n}.webp`)) sh(`ffmpeg -v error -y -ss ${d * (s.post || .7)} -i ${RAW}/${n}.mp4 -frames:v 1 -vf scale=640:360:flags=lanczos -quality 78 ${R}/media/demo/s/${s.f || n}.webp`);
       console.log(n, d.toFixed(1) + ' с', Math.round(fs.statSync(o + '.mp4').size / 1024) + ' КБ') } return }

@@ -6,7 +6,7 @@ module.exports = {
       await p.locator('button').filter({hasText: /До бою|Почати бій|Старт/}).first().click(); await real(1200) },
     act: async r => { for (let i = 0; i < 400 && await r.ev(() => __dv.S.st !== 'fight'); i++) await r.skip(80);
       for (const w of [0, 1, 0, 0, 1, 0]) { await r.W(650); await r.ev(w => __dv.answer(w, true), w); await r.W(850) } await r.W(900) }},
-  rybalka: {u: '/rybalka/?k=3', load: 4000, post: .75, crf: 30, cur: false,
+  rybalka: {u: '/rybalka/?k=3', load: 4000, cut: 7.6, post: .75, crf: 30, cur: false,
     pre: async (p, real) => { await p.click('[data-m="1"]'); await real(1500) },
     act: async (r, p) => { const tg = async () => { for (let i = 0; i < 60; i++) { if (((await p.textContent('#tgt')) || '').trim() && await p.isVisible('#tgt')) break; await r.W(80) } const t = (await p.textContent('#tgt')).trim(); await p.focus('#mob'); for (const c of t) { await p.keyboard.insertText(c); await r.W(130) } };
       await r.W(500); await p.keyboard.press('Space'); await r.W(2000); await tg(); await r.W(1000); await tg(); await r.W(4500) }},

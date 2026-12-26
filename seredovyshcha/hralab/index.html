@@ -108,7 +108,7 @@ let D,view=null,ta=null,frame=null,runId=0;
 /* ---------- що виконується в рамці (окреме походження, без доступу до сайту) ---------- */
 function srcdoc(code){const bg="[165,220,255]",hero=KIT.hero.get()?JSON.stringify(KIT.hero.get()):"\"\"";
  const pre=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:rgb(${bg.slice(1,-1)})}canvas{display:block}<\/style><\/head><body>
-<script src="${location.origin}/site/vendor/kaplay/kaplay.js"><\/script>
+<script src="${new URL("../../site/vendor/kaplay/kaplay.js",location.href).href}"><\/script>
 <script>
 (function(){const ID=${runId},send=(t,d)=>parent.postMessage({hl:1,id:ID,t,d},"*");window.__send=send;
 window.addEventListener("error",e=>{send("err",{m:String(e.message||e.error||"помилка"),l:e.lineno||0});});

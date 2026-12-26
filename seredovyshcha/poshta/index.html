@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../kit.css">
 <style>
 :root{--acc:#c2255c}@media (prefers-color-scheme:dark){:root{--acc:#f06595}}
-.mail{display:grid;grid-template-columns:200px 340px 1fr;height:100%;min-height:560px}
+.mail{display:grid;grid-template-columns:190px minmax(280px,340px) minmax(0,1fr);height:100%;min-height:560px}
 .fold{border-right:1px solid var(--line);background:var(--surface);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
 .fold .new{margin:0 4px 10px}
 .fold div{padding:7px 10px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;font-weight:700;font-size:15px}
@@ -25,6 +25,16 @@
 .lst .m b{font-size:15px;color:var(--muted)}
 .lst .m .pv{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lst .empty{padding:20px;color:var(--muted)}
+.lst .m{grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:start}.lst .m>*{grid-column:2}.lst .m .av{grid-column:1;grid-row:1/4}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 19px var(--f-body);color:#fff;background:var(--a,#5b6578);flex:none}.av.sm{width:52px;height:52px;font-size:22px}
+.lst .m:hover{background:color-mix(in srgb,var(--acc) 5%,var(--surface))}.lst .m.unread .fr span:first-child{font-weight:800;color:var(--ink)}.lst .m.unread .fr span:last-child::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:6px}
+.lst .m b{font-size:16px}.lst .m .fr{font-size:14px}.lst .m .pv{font-size:14px}
+.nobody{display:grid;justify-items:center;gap:10px;padding:8vh 16px;text-align:center;color:var(--muted);font-weight:700}.nobody svg{width:min(230px,60%)}
+.view .hd{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}.back{display:none}
+.why{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface));border-radius:16px;padding:12px 16px;margin:0 0 14px;font-size:16px;line-height:1.45}.why.no{border-color:#c2410c;background:color-mix(in srgb,#ea580c 12%,var(--surface))}.why b{display:block;font-size:18px}.why ul{margin:6px 0 0;padding-left:20px}
+.fly{position:fixed;z-index:90;width:90px;pointer-events:none;animation:fly 1s cubic-bezier(.5,-.2,.8,.6) forwards}@keyframes fly{40%{transform:translate(-10px,14px) rotate(-6deg)}to{transform:translate(var(--dx,60vw),-70vh) rotate(24deg) scale(.4);opacity:0}}
+.fold form{display:flex;gap:4px;padding:4px}.fold form input{min-width:0;flex:1;width:110px;font:700 15px var(--f-body);padding:7px 9px;border-radius:9px;border:2px solid var(--acc);background:var(--bg);color:var(--ink)}.fold form button{border:0;border-radius:9px;background:var(--acc);color:#fff;font-weight:800;padding:0 12px}
+@media (prefers-color-scheme:dark){.fold form button{color:#11141b}}
 .view{overflow:auto;padding:16px 22px;background:var(--surface)}
 .view h2{margin:0 0 8px;font:800 20px/1.25 var(--f-display)}
 .view .hd{color:var(--muted);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
@@ -40,7 +50,11 @@
 .comp textarea{min-height:180px;resize:vertical}
 .warn{background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--bad);margin-bottom:10px}
 .hint{color:var(--muted);font-size:14px}
-@media (max-width:900px){.mail{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}.fold{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.lst{max-height:260px;border-right:0}}
+.vacts button,.vacts select{min-height:40px}.vacts .btn{background:color-mix(in srgb,var(--acc) 82%,#000);color:#fff;border:0;font-size:16px;padding:10px 18px}
+@media (max-width:900px){.mail{grid-template-columns:minmax(270px,320px) minmax(0,1fr);grid-template-rows:auto 1fr}.fold{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);gap:4px}.fold .new{margin:0 6px 0 0}.fold div{gap:6px;min-height:40px;align-items:center}}
+@media (max-width:620px){.mail{display:flex;flex-direction:column;min-height:0;height:auto}.fold{padding:6px;position:sticky;top:0;z-index:3}.fold .new{padding:8px 12px}.fold div{padding:6px 8px;font-size:14px}.lst{border-right:0;overflow:visible}.view{padding:12px 14px}
+ #app[data-m=list] .view{display:none}#app[data-m=view] .lst,#app[data-m=view] .fold{display:none}.back{display:inline-block}.view h2{font-size:18px}.comp textarea{min-height:120px}.comp label{grid-template-columns:78px minmax(0,1fr)}.comp input,.comp select{min-width:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.fly{display:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/36d9f3df6e2a.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="mail">
@@ -91,18 +105,25 @@ const SETS={
   {t:"Створи папки <b>«Гуртки»</b> і <b>«Школа»</b>. Лист гуртка робототехніки — у «Гуртки», решту листів з <b>@shkola.ua</b> із Вхідних — у «Школа».",ok:()=>M.folders.includes("Гуртки")&&M.folders.includes("Школа")&&M.mails.find(m=>m.id===3).f==="Гуртки"&&M.mails.filter(m=>m.id!==3&&!m.mine&&addr(m.from).endsWith("@shkola.ua")&&m.f!=="Кошик").every(m=>m.f==="Школа")},
   {t:"<b>Перешли</b> лист бібліотеки Олені Коваль (olena.k@shkola.ua) і допиши зверху своє речення-запрошення піти разом.",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^(fwd|переслано):/i.test(m.subj)&&/бібліот/i.test(m.subj+m.body)&&own(m).length>=10)}]}
 };
+const AVC=["#c2255c","#1864ab","#2b8a3e","#a14913","#6741d9","#0b7285","#5c3c00"];
+const av=(n,sm)=>{const t=(n||"?").replace(/^[^\p{L}\d]+/u,"");let h=0;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;return`<span class="av${sm?" sm":""}" style="--a:${AVC[h%AVC.length]}" aria-hidden="true">${KIT.esc((t[0]||"?").toUpperCase())}</span>`};
+const ENV=`<svg viewBox="0 0 200 140" aria-hidden="true"><g stroke="#18202f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M22 34h156v90H22z" fill="#ffd9e6"/><path d="M22 124l62-52M178 124l-62-52" fill="none"/><path d="M22 34l78 62 78-62z" fill="#fff"/><circle cx="160" cy="34" r="18" fill="#ffb020"/><path d="M152 34l6 7 11-13" fill="none"/></g></svg>`;
+/* чому лист шахрайський: показуємо, коли учень сам його впіймав */
+const SIGNS={2:["адреса <code>gmai1-security.com</code>: цифра 1 замість літери l","лякають і квапять: «через 24 години»","просять пароль за посиланням"],4:["приз у розіграші, у якому ти не брав участі","просять номер картки й код із SMS","квапять: «діє лише 1 годину»"]};
+let verdict=null;
 function save(){KIT.store(M);KIT.refresh()}
 function folders(){const f=$("#fold");f.innerHTML=`<button class="btn new" id="bNew">✏️ Написати</button>`;
   M.folders.forEach(n=>{const d=document.createElement("div");const k=M.mails.filter(m=>m.f===n&&m.unread).length;d.innerHTML=`<span>${{"Вхідні":"📥","Надіслані":"📤","Спам":"⚠️","Кошик":"🗑"}[n]||"📁"} ${KIT.esc(n)}</span>${k?`<small>${k}</small>`:""}`;d.className=n===cur&&mode==="read"?"cur":"";
-    d.onclick=()=>{cur=n;open=null;mode="read";draw()};d.ondragover=e=>{e.preventDefault();d.classList.add("drop")};d.ondragleave=()=>d.classList.remove("drop");
-    d.ondrop=e=>{e.preventDefault();d.classList.remove("drop");const id=+e.dataTransfer.getData("text");moveTo(id,n)};f.append(d)});
-  const a=document.createElement("div");a.className="add";a.textContent="+ Створити папку";a.onclick=()=>{const n=(prompt("Назва нової папки:")||"").trim();if(!n)return;if(M.folders.includes(n)){KIT.toast("Така папка вже є");return}KIT.touch();M.folders.push(n);save();draw()};f.append(a);
+    d.onclick=()=>{cur=n;open=null;verdict=null;mode="read";draw()};d.ondragover=e=>{e.preventDefault();d.classList.add("drop")};d.ondragleave=()=>d.classList.remove("drop");
+    d.ondrop=e=>{e.preventDefault();d.classList.remove("drop");const id=+e.dataTransfer.getData("text");moveTo(id,n)};d.tabIndex=0;d.setAttribute("role","button");d.onkeydown=e=>{if(e.key==="Enter")d.click()};f.append(d)});
+  const a=document.createElement("div");a.className="add";a.textContent="+ Створити папку";a.tabIndex=0;a.setAttribute("role","button");a.onclick=()=>{const fm=document.createElement("form");fm.innerHTML=`<input aria-label="Назва нової папки" placeholder="Назва папки" maxlength="24"><button aria-label="Створити">✓</button>`;a.replaceWith(fm);const ip=fm.firstChild;ip.focus();
+   fm.onsubmit=e=>{e.preventDefault();const n=ip.value.trim();if(!n){folders();return}if(M.folders.some(x=>x.toLowerCase()===n.toLowerCase())){KIT.toast("Така папка вже є");return}KIT.touch();M.folders.push(n);save();draw();KIT.toast("Папку «"+n+"» створено")};ip.onblur=()=>setTimeout(()=>{if(fm.isConnected&&!ip.value.trim())folders()},200)};f.append(a);
   $("#bNew").onclick=()=>compose({})}
 function list(){const l=$("#lst");const ms=M.mails.filter(m=>m.f===cur).sort((a,b)=>b.id-a.id);l.innerHTML=ms.length?"":`<div class="empty">Папка «${KIT.esc(cur)}» порожня</div>`;
   ms.forEach(m=>{const d=document.createElement("div");d.className="m"+(m.unread?" unread":"")+(open===m.id?" cur":"");d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData("text",m.id);
-    d.innerHTML=`<div class="fr"><span>${KIT.esc(cur==="Надіслані"?"Кому: "+m.to:name(m.from))}</span><span>${m.d}</span></div><b>${KIT.esc(m.subj)}</b><div class="pv">${m.att?"📎 ":""}${KIT.esc(m.body.slice(0,80))}</div>`;
-    d.onclick=()=>{open=m.id;m.unread=0;mode="read";save();draw()};l.append(d)})}
-function moveTo(id,f){const m=M.mails.find(x=>x.id===id);if(!m||m.f===f)return;KIT.touch();m.f=f;if(open===id)open=null;save();draw();KIT.toast("Переміщено в «"+f+"»")}
+    d.innerHTML=av(cur==="Надіслані"?m.to:name(m.from))+`<div class="fr"><span>${KIT.esc(cur==="Надіслані"?"Кому: "+m.to:name(m.from))}</span><span>${m.d}</span></div><b>${KIT.esc(m.subj)}</b><div class="pv">${m.att?"📎 ":""}${KIT.esc(m.body.slice(0,80))}</div>`;
+    d.tabIndex=0;d.setAttribute("role","button");d.onkeydown=e=>{if(e.key==="Enter")d.click()};d.onclick=()=>{verdict=null;open=m.id;m.unread=0;mode="read";save();draw()};l.append(d)})}
+function moveTo(id,f){const m=M.mails.find(x=>x.id===id);if(!m||m.f===f)return;KIT.touch();m.f=f;if(open===id)open=null;verdict=null;if(f==="Спам")verdict=m.ph?{ok:1,m}:{ok:0,m};else if(m.ph&&f!=="Кошик")verdict=null;save();draw();if(!verdict)KIT.toast("Переміщено в «"+f+"»")}
 function view(){const v=$("#view");
   if(mode==="compose"){const d=draft;v.innerHTML=`<h2>${d.title||"Новий лист"}</h2><div class="comp">
    <label>Кому <input id="cTo" value="${KIT.esc(d.to||"")}" placeholder="adresa@shkola.ua"></label>
@@ -113,23 +134,25 @@ function view(){const v=$("#view");
    <div class="vacts"><button class="btn" id="cSend">📤 Надіслати</button><button id="cCancel">Скасувати</button></div><div class="hint">Кілька адрес розділяй комою.</div></div>`;
    $("#cSend").onclick=send;$("#cCancel").onclick=()=>{mode="read";draw()};return}
   const m=M.mails.find(x=>x.id===open);
-  if(!m){v.innerHTML=`<p class="hint">Обери лист зліва. Листи можна перетягувати мишкою в папки.</p>`;return}
+  if(!m&&verdict){const x=verdict.m;v.innerHTML=`<button class="btn ghost back" id="bBk">← До листів</button><div class="why${verdict.ok?"":" no"}" role="status"><b>${verdict.ok?"🛡 Шахрая впіймано!":"🤔 Це звичайний лист"}</b>${verdict.ok?`«${KIT.esc(x.subj)}» тепер у спамі. Що його видало:<ul>${(SIGNS[x.id]||["незнайомий відправник","просить особисті дані"]).map(t=>`<li>${t}</li>`).join("")}</ul>`:`«${KIT.esc(x.subj)}» прийшов зі справжньої адреси <code>${KIT.esc(addr(x.from))}</code> і нічого секретного не просить. Поверни його у «Вхідні».<div class="vacts" style="margin:10px 0 0"><button id="bUn">↩ Повернути у «Вхідні»</button></div>`}</div>`;
+    $("#bBk").onclick=()=>{verdict=null;draw()};const u=$("#bUn");if(u)u.onclick=()=>moveTo(x.id,"Вхідні");return}
+  if(!m){v.innerHTML=`<div class="nobody">${ENV}<span>Обери лист зі списку.<br>Листи можна перетягувати мишкою в папки.</span></div>`;return}
   const others=M.folders.filter(f=>f!==m.f);
-  v.innerHTML=`<div class="vacts"><button id="aRe">↩ Відповісти</button><button id="aFw">↪ Переслати</button><button id="aSpam">⚠ Спам</button><button id="aDel">🗑 Видалити</button><select id="aMove"><option value="">Перемістити в…</option>${others.map(f=>`<option>${KIT.esc(f)}</option>`).join("")}</select></div>
-   <h2>${KIT.esc(m.subj)}</h2><div class="hd">${m.mine?"Кому: <code>"+KIT.esc(m.to)+"</code>"+(m.cc?" · Копія: <code>"+KIT.esc(m.cc)+"</code>":""):"Від: "+KIT.esc(name(m.from))+" <code>&lt;"+KIT.esc(addr(m.from))+"&gt;</code>"} · ${m.d}</div>
+  v.innerHTML=`<button class="btn ghost back" id="bBk" style="margin-bottom:10px">← До листів</button><div class="vacts"><button id="aRe">↩ Відповісти</button><button id="aFw">↪ Переслати</button><button id="aSpam">⚠ Спам</button><button id="aDel">🗑 Видалити</button><select id="aMove"><option value="">Перемістити в…</option>${others.map(f=>`<option>${KIT.esc(f)}</option>`).join("")}</select></div>
+   <h2>${KIT.esc(m.subj)}</h2><div class="hd">${av(m.mine?m.to:name(m.from),1)}<span>${m.mine?"Кому: <code>"+KIT.esc(m.to)+"</code>"+(m.cc?" · Копія: <code>"+KIT.esc(m.cc)+"</code>":""):"Від: "+KIT.esc(name(m.from))+" <code>&lt;"+KIT.esc(addr(m.from))+"&gt;</code>"} · ${m.d}</span></div>
    ${m.f==="Спам"?`<div class="warn">Цей лист позначено як спам. Не переходь за посиланнями й не надсилай особисті дані!</div>`:""}
    <div class="bd">${KIT.esc(m.body).replace(/(https?:\/\/\S+)/g,'<a data-l="$1">$1</a>')}</div>${m.att?`<div class="att">📎 ${KIT.esc(m.att)}</div>`:""}`;
-  $("#aRe").onclick=()=>compose({title:"Відповідь",to:addr(m.from)||m.to,subj:"Re: "+m.subj.replace(/^re:\s*/i,""),body:"\n\n----- "+name(m.from)+" писав(ла):\n"+m.body});
+  $("#bBk").onclick=()=>{open=null;draw()};$("#aRe").onclick=()=>compose({title:"Відповідь",to:addr(m.from)||m.to,subj:"Re: "+m.subj.replace(/^re:\s*/i,""),body:"\n\n----- "+name(m.from)+" писав(ла):\n"+m.body});
   $("#aFw").onclick=()=>compose({title:"Пересилання",subj:"Fwd: "+m.subj,att:m.att||"",body:"\n\n----- Переслане повідомлення -----\nВід: "+(m.from||ME)+"\nТема: "+m.subj+"\n\n"+m.body});
   $("#aSpam").onclick=()=>moveTo(m.id,"Спам");$("#aDel").onclick=()=>moveTo(m.id,"Кошик");$("#aMove").onchange=e=>e.target.value&&moveTo(m.id,e.target.value);
   v.querySelectorAll("[data-l]").forEach(a=>a.onclick=()=>KIT.toast(m.ph?"Стоп! Це фішингове посилання — у справжньому житті тут крадуть паролі.":"Посилання відкрилося б у браузері"))}
-function compose(d){draft=d;mode="compose";open=null;draw();KIT.touch()}
+function compose(d){verdict=null;draft=d;mode="compose";open=null;draw();KIT.touch()}
 function send(){const to=$("#cTo").value.trim(),cc=$("#cCc").value.trim(),subj=$("#cSubj").value.trim(),body=$("#cBody").value,att=$("#cAtt").value;
   const ok=s=>s.split(",").map(x=>x.trim()).filter(Boolean).every(x=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x));
   if(!to||!ok(to)){KIT.toast("Перевір адресу отримувача: name@domain.ua");return}if(cc&&!ok(cc)){KIT.toast("Перевір адресу в копії");return}
   if(!subj&&!confirm("Надіслати лист без теми?"))return;
-  M.mails.push({id:M.uid++,f:"Надіслані",mine:1,to:to.toLowerCase(),cc:cc.toLowerCase(),subj:subj||"(без теми)",body,att,d:"щойно"});mode="read";cur="Надіслані";save();draw();KIT.toast("Лист надіслано")}
-function draw(){folders();list();view()}
+  M.mails.push({id:M.uid++,f:"Надіслані",mine:1,to:to.toLowerCase(),cc:cc.toLowerCase(),subj:subj||"(без теми)",body,att,d:"щойно"});mode="read";cur="Надіслані";const r=$("#cSend").getBoundingClientRect(),fl=document.createElement("div");fl.className="fly";fl.innerHTML=ENV;fl.style.left=r.left+"px";fl.style.top=r.top-30+"px";document.body.append(fl);setTimeout(()=>fl.remove(),1100);save();draw();KIT.toast("Лист надіслано")}
+function draw(){$("#app").dataset.m=mode==="compose"||open||verdict?"view":"list";folders();list();view();if(innerWidth<=620)$("#app").scrollTop=0}
 /* SEM START (tools/sem_sets.py) */
 SETS.sem5={name:"🎓 Семестр: пошта служби ЦифроДоп (5 клас)",cls:5,lvl:3,norm:12,story:"Скринька служби ЦифроДоп переповнена. Відповідай на листи, прибери пастки й рекламу, розклади листи по папках і надішли звіт класній керівничці.",tasks:[
  {t:"<b>Відповідай</b> Олені Коваль на лист «Що задали з інформатики?» і додай вкладення <b>дз_інформатика.docx</b>.",ok:()=>sent().some(m=>m.to.includes("olena.k@shkola.ua")&&/^re:/i.test(m.subj)&&m.att==="дз_інформатика.docx")},

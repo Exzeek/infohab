@@ -32,14 +32,29 @@
 .it input{font:14px var(--f-body);width:100%;padding:2px 4px;border:1px solid var(--acc);border-radius:6px;text-align:center}
 .empty{color:var(--muted);padding:20px;grid-column:1/-1}
 .status{grid-column:2;padding:4px 12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-@media (max-width:700px){.win{grid-template-columns:1fr}.tree{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:4px}.tree div{margin:0 2px}.status{grid-column:1}}
+.win{grid-template-rows:auto auto minmax(0,1fr) auto}.tree{grid-row:3/5}
+.tb button{display:inline-flex;align-items:center;gap:6px;min-height:40px}.tb button i{font-style:normal}.tb button[hidden]{display:none}.tb button:not(:disabled):hover{border-color:var(--acc)}
+.tree div{display:flex;align-items:center;gap:7px;min-height:36px}.tree svg{width:24px;height:22px;flex:none}
+.files{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+.it{position:relative;font-size:15px;line-height:1.25}.it .ic svg{display:block;width:78px;height:70px;transition:transform .15s}.it:hover .ic svg{transform:translateY(-3px)}
+.files.list .it .ic svg{width:34px;height:30px}.files.list .it{min-height:44px}
+.it .ck{z-index:2;position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:#fff;display:none;place-items:center;font-weight:800;font-size:15px}.it.sel .ck{background:color-mix(in srgb,var(--acc) 82%,#000);border-color:transparent}
+.it.new{animation:nw .5s cubic-bezier(.3,1.5,.5,1)}@keyframes nw{from{transform:scale(.4);opacity:0}}
+@media (pointer:coarse){.it .ck{display:grid}.files.list .it .ck{position:static;order:9;margin-left:8px}}
+dialog.op{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:88dvh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0006}dialog.op::backdrop{background:#0008}
+.op .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 10px 10px 18px;font-weight:800;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.op .oh button{border:0;background:var(--bg);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:18px;flex:none}
+.op .ob{padding:18px}.op .ob>svg{display:block;width:100%;border-radius:14px;max-height:56dvh}.op .pg{background:#fff;color:#18202f;border-radius:6px;box-shadow:0 2px 12px #0003;padding:26px 24px;font-size:17px;line-height:1.55;min-height:180px;white-space:pre-wrap}.op .ft{margin:12px 0 0;color:var(--muted);font-size:15px}
+.eq{display:flex;gap:7px;align-items:flex-end;justify-content:center;height:130px;background:#231942;border-radius:14px;padding:16px}.eq i{width:20px;height:18%;border-radius:6px;background:#ffb020}.eq.on i{animation:eq .5s ease-in-out infinite alternate}@keyframes eq{to{height:96%}}
+@media (max-width:700px){.win{display:flex;flex-direction:column;height:auto;min-height:0}.tree{display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:6px;overflow:visible}.tree div{margin:0;padding:4px 9px!important;background:var(--bg);font-size:14px}.toast{width:max-content}.it .ic svg{width:64px;height:58px}.it .ck{right:0;top:0}.files{overflow:visible;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:4px}.it{font-size:14px}
+ .tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px}.tb button{justify-content:center;gap:4px;font-size:13px;padding:4px;min-height:40px}.tb .sp{display:none}.tb label{font-size:13px;justify-content:center}.tb input[type=search]{width:100%;min-width:0;font-size:13px}.addr{padding:2px 10px}.addr button{min-height:32px}.status{border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){.it.new,.eq.on i{animation:none}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/96f584c17ecb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="win">
  <div class="tb" role="toolbar">
-  <button id="bNew">📁+ Нова папка</button><button id="bRen" disabled>✏️ Перейменувати</button><button id="bDel" disabled>🗑 Видалити</button>
-  <button id="bCut" disabled>✂️ Вирізати</button><button id="bCopy" disabled>📄 Копіювати</button><button id="bPaste" disabled>📋 Вставити</button>
-  <button id="bRest" hidden>♻️ Відновити</button><button id="bEmpty" hidden>🔥 Очистити кошик</button>
+  <button id="bNew"><i>📁+</i><span>Нова папка</span></button><button id="bRen" disabled><i>✏️</i><span>Перейменувати</span></button><button id="bDel" disabled><i>🗑</i><span>Видалити</span></button>
+  <button id="bCut" disabled><i>✂️</i><span>Вирізати</span></button><button id="bCopy" disabled><i>📄</i><span>Копіювати</span></button><button id="bPaste" disabled><i>📋</i><span>Вставити</span></button>
+  <button id="bRest" hidden><i>♻️</i><span>Відновити</span></button><button id="bEmpty" hidden><i>🔥</i><span>Очистити кошик</span></button>
   <span class="sp"></span><label><input type="checkbox" id="cExt"> розширення</label><button id="bView">☰ Таблиця</button><input id="q" type="search" placeholder="🔍 Пошук у папці">
  </div>
  <div class="addr" id="addr"></div>
@@ -51,7 +66,34 @@
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const ICON={folder:"📁",png:"🖼️",jpg:"🖼️",gif:"🖼️",mp3:"🎵",wav:"🎵",mp4:"🎬",txt:"📄",docx:"📘",pptx:"📙",xlsx:"📗",pdf:"📕",tmp:"🧩",sb3:"🐱",zip:"🗜",exe:"⚙️"};
+/* ---------- намальовані значки й вміст файлів ---------- */
+const O='stroke="#18202f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const PIC=[[/кіт|кота|мурчик/i,`<path fill="#ffe8cc" d="M0 0h160v100H0z"/><path d="M50 100c-6-40 6-56 30-56s36 16 30 56z" fill="#ff922b" ${O}/><path d="M52 50L46 14l22 14h24l22-14-6 36c0 18-12 28-28 28S52 68 52 50z" fill="#ff922b" ${O}/><circle cx="69" cy="48" r="5" fill="#18202f"/><circle cx="91" cy="48" r="5" fill="#18202f"/><path d="M80 56v5m0 0q-6 7-12 2m12-2q6 7 12 2M44 56l-18-4M44 62l-18 4M116 56l18-4M116 62l18 4" fill="none" ${O}/>`],
+[/сонеч/i,`<path fill="#bfe8ff" d="M0 0h160v100H0z"/><path fill="#7cc35a" d="M0 80q80-20 160 0v20H0z"/><circle cx="80" cy="44" r="22" fill="#ffd43b" ${O}/><path d="M80 10V4M80 84v-6M46 44h-7M121 44h-7M56 20l-5-5M104 20l5-5M56 68l-5 5M104 68l5 5" ${O}/><path d="M71 48q9 9 18 0" fill="none" ${O}/>`],
+[/ялин/i,`<path fill="#dbe9ff" d="M0 0h160v100H0z"/><path fill="#fff" d="M0 84q80-14 160 0v16H0z"/><path d="M74 92V80h12v12z" fill="#9c6b3c" ${O}/><path d="M80 12l22 26H92l18 22H96l18 22H46l18-22H50l18-22H58z" fill="#2f9e4f" ${O}/><circle cx="80" cy="42" r="4" fill="#ff6b6b"/><circle cx="70" cy="64" r="4" fill="#ffd43b"/><circle cx="92" cy="66" r="4" fill="#74c0fc"/><circle cx="80" cy="11" r="6" fill="#ffd43b" ${O}/>`],
+[/марс/i,`<path fill="#1b1e3a" d="M0 0h160v100H0z"/><circle cx="80" cy="50" r="32" fill="#e8590c" ${O}/><path d="M60 40q12 6 24 0M66 62q18 6 36-4" stroke="#a63a06" stroke-width="5" fill="none"/><g fill="#fff"><circle cx="20" cy="22" r="2"/><circle cx="136" cy="78" r="2"/><circle cx="140" cy="20" r="3"/></g>`],
+[/сатурн/i,`<path fill="#1b1e3a" d="M0 0h160v100H0z"/><circle cx="80" cy="50" r="26" fill="#ffd8a8" ${O}/><path d="M56 44q24 8 48 0" stroke="#d9a05b" stroke-width="4" fill="none"/><ellipse cx="80" cy="52" rx="52" ry="12" fill="none" stroke="#ffd43b" stroke-width="6" transform="rotate(-12 80 52)"/><g fill="#fff"><circle cx="24" cy="80" r="2"/><circle cx="138" cy="18" r="3"/></g>`],
+[/земля/i,`<path fill="#1b1e3a" d="M0 0h160v100H0z"/><circle cx="80" cy="50" r="32" fill="#4dabf7" ${O}/><path d="M60 32q12-8 20 2t-6 16-18-4zM86 54q18-4 18 8-8 16-18 12z" fill="#51cf66" stroke="#18202f" stroke-width="2"/>`],
+[/ярмар|екскурс|img/i,`<path fill="#bfe8ff" d="M0 0h160v100H0z"/><path fill="#9bd97a" d="M0 78h160v22H0z"/><path d="M34 46h92v36H34z" fill="#fff" ${O}/><path d="M26 46l12-24h84l12 24z" fill="#ff6b6b" ${O}/><path d="M56 22l-6 24M80 22v24M104 22l6 24" ${O}/><circle cx="56" cy="66" r="7" fill="#ff922b" ${O}/><circle cx="80" cy="66" r="7" fill="#51cf66" ${O}/><circle cx="104" cy="66" r="7" fill="#ffd43b" ${O}/>`],
+[/./,`<path fill="#d0ebff" d="M0 0h160v100H0z"/><path d="M36 20h88v52H36z" fill="#fff" ${O}/><path d="M46 60l18-20 14 14 12-10 24 20" fill="none" ${O}/><circle cx="100" cy="34" r="6" fill="#ffd43b" ${O}/><path d="M70 86h20M80 72v14" ${O}/>`]];
+const pic=n=>(PIC.find(p=>p[0].test(n.name))||PIC[PIC.length-1])[1];
+const FT={mp3:["#7950f2","♪"],wav:["#7950f2","♪"],mp4:["#e64980","▶"],txt:["#5b6578","Aa"],docx:["#1c64d6","W"],pptx:["#d9480f","P"],xlsx:["#2b8a3e","X"],pdf:["#c92a2a","PDF"],tmp:["#868e96","?"],sb3:["#e8590c","S"],zip:["#a17c00","ZIP"],exe:["#343a40","EXE"]};
+function icon(n){const x=ext(n);
+ if(n.ch){const b=fs&&n===bin();if(b)return`<svg viewBox="0 0 84 76" aria-hidden="true">${n.ch.length?`<path d="M28 22l8-12 12 6 8-8 6 16z" fill="#fff" ${O}/>`:""}<path d="M18 24h48l-5 46H23z" fill="#a5d8ff" ${O}/><path d="M12 24h60M33 34l2 26M51 34l-2 26" ${O}/></svg>`;
+  return`<svg viewBox="0 0 84 76" aria-hidden="true"><path d="M8 18q0-6 6-6h18l8 9h30q6 0 6 6v36q0 6-6 6H14q-6 0-6-6z" fill="#e6a100" ${O}/>${n.ch.length?`<path d="M18 20h46v24H18z" fill="#fff" ${O}/>`:""}<path d="M6 34h72l-6 32q-1 4-5 4H15q-4 0-5-4z" fill="#ffd43b" ${O}/></svg>`}
+ if(/^(png|jpg|gif)$/.test(x))return`<svg viewBox="0 0 84 76" aria-hidden="true"><path d="M5 10h74v54H5z" fill="#fff" ${O}/><svg x="10" y="15" width="64" height="44" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${pic(n)}</svg></svg>`;
+ const[c,t]=FT[x]||["#5b6578","?"];return`<svg viewBox="0 0 84 76" aria-hidden="true"><path d="M18 5h34l16 16v50H18z" fill="#fff" ${O}/><path d="M52 5v16h16" fill="#dee2e6" ${O}/><path d="M10 34h52v24H10z" fill="${c}" ${O}/><text x="36" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="${t.length>2?15:18}" fill="#fff">${t}</text></svg>`}
+const TXT=[[/вірш/,"Сніг лежить на підвіконні,\nкіт дрімає на балконі.\nА під лапкою в кота\nсховалась пісенька проста."],[/лист мик/,"Любий святий Миколаю!\n\nЦього року я навчився складати файли по папках.\nПринеси, будь ласка, конструктор.\n\nТимко"],[/секрет/,"СЕКРЕТ ПЛАНЕТИ\n\nНа Венері доба довша за рік: вона обертається навколо себе повільніше, ніж облітає Сонце."],[/цікаві/,"Цікаві факти про космос\n\n1. На Марсі найвища гора Сонячної системи.\n2. Кільця Сатурна складаються з льоду й каміння.\n3. Світло від Сонця летить до нас близько 8 хвилин."],[/реферат/,"Реферат\n\nПланети Сонячної системи\n\nНавколо Сонця рухаються вісім планет. Найближча до нього Меркурій, а найдальша Нептун."],[/щоденник/,"Щоденник\n\nПонеділок. Почав вести файли в порядку.\nВівторок. Знайшов реферат за три секунди!"],[/нотатки|план/,"План проєкту\n\n1. Зібрати фото планет.\n2. Написати текст.\n3. Скласти все по папках."],[/математ/,"Домашнє завдання з математики\n\nВправа 214: 36 : 4 + 7 = 16"],[/інформ/,"Домашнє завдання з інформатики\n\nФайл має назву й розширення.\nПапка зберігає файли й інші папки."],[/звіт/,"Звіт служби ЦифроДоп\n\nРозв'язано справ: 12\nДопомогли однокласникам: 9"],[/правила/,"Правила служби\n\n1. Кожен файл у своїй папці.\n2. Назва каже, що всередині.\n3. Тимчасове прибираємо."],[/розклад|графік/,"Понеділок: українська, математика, інформатика\nВівторок: англійська, малювання, фізкультура"],[/каз/,"Моя казка\n\nЖив собі файл, який загубив свою папку…"],[/важлив/,"Важливе\n\nЦей файл мало не зник назавжди. Добре, що Кошик ще не очистили!"]];
+let AC=null;function melody(low){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t0=AC.currentTime+.05,S=low?[392,330,392,330,349,294,330,262]:[262,330,392,523,440,392,330,392,349,330,294,262];S.forEach((h,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*(low?.42:.26);o.type="triangle";o.frequency.value=h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+(low?.4:.25));o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.45)});return S.length*(low?.42:.26)*1000}catch(e){return 0}}
+/* подвійне клацання відкриває файл програмою, яку підказує розширення */
+function openFile(n){const x=ext(n);KIT.touch();let d=document.getElementById("opn");if(!d){d=document.createElement("dialog");d.id="opn";d.className="op";document.body.append(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}
+ const t=n.name.toLowerCase();let b,ft;
+ if(/^(png|jpg|gif)$/.test(x)){b=`<svg viewBox="0 0 160 100">${pic(n)}</svg>`;ft="Розширення ."+x+": зображення. Його відкриває програма для перегляду фото."}
+ else if(/^(mp3|wav)$/.test(x)){b=`<div class="eq" id="eq">${[..."12345678"].map((_,i)=>`<i style="animation-delay:${-i*.13}s"></i>`).join("")}</div><button type="button" class="btn" id="pl" style="width:100%;margin-top:12px;font-size:18px">▶ Слухати</button>`;ft="Розширення ."+x+": звук. Його відкриває програвач."}
+ else if(/^(docx|txt|pptx|xlsx|pdf)$/.test(x)){b=`<div class="pg">${KIT.esc((TXT.find(q=>q[0].test(t))||[0,"(порожній документ)"])[1])}</div>`;ft="Розширення ."+x+": "+({docx:"текстовий документ",txt:"простий текст",pptx:"презентація",xlsx:"таблиця",pdf:"документ для перегляду й друку"})[x]+"."}
+ else if(x==="sb3"){b=`<div class="pg">Проєкт Scratch.\nТакий файл відкриває лише Scratch, бо всередині спрайти, блоки й звуки.</div>`;ft="Розширення .sb3: проєкт Scratch."}
+ else{b=`<div class="pg">⠿⠷⠯ ⠻⠽ ⠿⠿⠕ ⠷⠿⠻\n\nТут немає нічого корисного для людини.</div>`;ft="Розширення ."+(x||"немає")+": тимчасовий файл. Його створює програма для себе, тож після роботи його можна видалити."}
+ d.innerHTML=`<div class="oh"><span>${KIT.esc(n.name)}</span><button type="button" aria-label="Закрити">✕</button></div><div class="ob">${b}<p class="ft">${ft}</p></div>`;d.querySelector(".oh button").onclick=()=>d.close();const pl=d.querySelector("#pl");if(pl)pl.onclick=()=>{const ms=melody(/колис/.test(t));const q=d.querySelector("#eq");q.classList.add("on");pl.disabled=true;setTimeout(()=>{q.classList.remove("on");pl.disabled=false},ms||1500)};d.showModal()}
 let fs,cwd,sel=new Set(),clip=null,showExt=false,list=false,uid=1,flags={};
 const SIZES={png:"340 КБ",jpg:"1,2 МБ",mp3:"3,4 МБ",txt:"2 КБ",docx:"24 КБ",pptx:"1,8 МБ",xlsx:"18 КБ",pdf:"240 КБ",tmp:"1 КБ",sb3:"560 КБ",mp4:"24 МБ",zip:"5 МБ",gif:"80 КБ"};
 function N(name,ch){const n={id:uid++,name};if(ch)n.ch=ch;return n}
@@ -108,24 +150,24 @@ const SETS={
 };
 /* ---------- малювання ---------- */
 function save(){KIT.store({fs,cwd:pathOf(cwd).join("/"),flags,showExt,uid});KIT.refresh()}
+let lastTap={},fresh=new Set();
 function render(){
   const tree=$("#tree");tree.innerHTML="";
-  walk(fs,(n,path)=>{if(!n.ch||n===fs)return;const d=document.createElement("div");d.textContent=(n===bin()?"🗑 ":"📁 ")+n.name;d.style.paddingLeft=(10+(path.length-1)*16)+"px";d.className=n===cwd?"cur":"";d.onclick=()=>go(n);dropTarget(d,n);tree.append(d)});
+  walk(fs,(n,path)=>{if(!n.ch||n===fs)return;const d=document.createElement("div");d.innerHTML=icon(n)+"<span>"+KIT.esc(n.name)+"</span>";d.tabIndex=0;d.setAttribute("role","button");d.onkeydown=e=>{if(e.key==="Enter")go(n)};d.style.paddingLeft=(10+(path.length-1)*16)+"px";d.className=n===cwd?"cur":"";d.onclick=()=>go(n);dropTarget(d,n);tree.append(d)});
   const addr=$("#addr");addr.innerHTML="💻 ";pathOf(cwd).forEach((p,i,a)=>{const b=document.createElement("button");b.textContent=p;b.onclick=()=>go(byPath(a.slice(0,i+1).join("/")));addr.append(b);if(i<a.length-1)addr.append(" › ")});
   const q=$("#q").value.trim().toLowerCase();const items=[];
   if(q){walk(cwd,(n)=>{if(n!==cwd&&n.name.toLowerCase().includes(q))items.push(n)})}else items.push(...(cwd.ch||[]));
   items.sort((a,b)=>(!!b.ch-!!a.ch)||a.name.localeCompare(b.name,"uk"));
   const f=$("#files");f.className="files"+(list?" list":"");f.innerHTML=items.length?"":`<div class="empty">${q?"Нічого не знайдено":"Папка порожня"}</div>`;
-  items.forEach(n=>{const e=document.createElement("div");e.className="it"+(sel.has(n)?" sel":"")+(clip&&clip.cut&&clip.items.includes(n)?" cut":"");e.tabIndex=-1;
-    e.innerHTML=`<span class="ic">${ICON[ext(n)]||"📄"}</span><span class="nm">${KIT.esc(dname(n))}</span>${list?`<span class="meta">${n.ch?"папка":(ext(n).toUpperCase()+" · "+(SIZES[ext(n)]||"10 КБ"))}</span>`:""}`;
-    e.onclick=ev=>{if(ev.ctrlKey||ev.metaKey){sel.has(n)?sel.delete(n):sel.add(n)}else{sel=new Set([n])}render()};
-    e.ondblclick=()=>{if(n.ch)go(n);else KIT.toast("Відкриваємо «"+n.name+"» — у симуляторі файли не відкриваються")};
+  items.forEach(n=>{const e=document.createElement("div");e.className="it"+(fresh.has(n)?" new":"")+(sel.has(n)?" sel":"")+(clip&&clip.cut&&clip.items.includes(n)?" cut":"");e.tabIndex=-1;
+    e.innerHTML=`<span class="ck" aria-label="Вибрати кілька">✓</span><span class="ic">${icon(n)}</span><span class="nm">${KIT.esc(dname(n))}</span>${list?`<span class="meta">${n.ch?"папка":(ext(n).toUpperCase()+" · "+(SIZES[ext(n)]||"10 КБ"))}</span>`:""}`;
+    e.onclick=ev=>{const now=Date.now(),dbl=lastTap.n===n&&now-lastTap.t<450&&!ev.target.closest(".ck");lastTap={n,t:now};if(dbl){lastTap={};n.ch?go(n):openFile(n);return}if(ev.ctrlKey||ev.metaKey||ev.target.closest(".ck")&&getComputedStyle(ev.target).display!=="none"){sel.has(n)?sel.delete(n):sel.add(n)}else{sel=new Set([n])}render()};
     e.draggable=!isBinOrIn(n);e.ondragstart=ev=>{if(!sel.has(n))sel=new Set([n]);ev.dataTransfer.setData("text/plain","x")};
     if(n.ch)dropTarget(e,n);f.append(e)});
   const inBin=cwd===bin();$("#bRest").hidden=!inBin;$("#bEmpty").hidden=!inBin;
   ["bRen","bDel","bCut","bCopy"].forEach(id=>$("#"+id).disabled=!sel.size||inBin&&id!=="bDel");$("#bRest").disabled=!sel.size;
   $("#bPaste").disabled=!clip||inBin;$("#bNew").disabled=inBin;
-  $("#status").textContent=`Елементів: ${items.length}`+(sel.size?` · виділено: ${sel.size}`:"");
+  fresh=new Set();$("#status").textContent=`Елементів: ${items.length}`+(sel.size?` · виділено: ${sel.size}`:"");
 }
 function go(n){cwd=n;sel=new Set();$("#q").value="";render();save()}
 function dropTarget(el,folder){el.ondragover=e=>{e.preventDefault();el.classList.add("drop")};el.ondragleave=()=>el.classList.remove("drop");el.ondrop=e=>{e.preventDefault();el.classList.remove("drop");move([...sel],folder,false)}}
@@ -133,7 +175,7 @@ function uniq(folder,name){let nm=name,i=2;const b=name.replace(/(\.[^.]+)$/,"")
 const clone=n=>{const c=N(n.name);if(n.ch)c.ch=n.ch.map(clone);return c};
 function move(items,folder,copy){KIT.touch();items=items.filter(n=>n!==folder&&!pathOf(folder).join("/").startsWith(pathOf(n).join("/")+"/")&&n!==fs.ch.find(c=>c===n&&["Кошик"].includes(c.name)));
   if(!items.length)return;
-  items.forEach(n=>{if(copy){const c=clone(n);c.name=uniq(folder,n.name);folder.ch.push(c)}else{const p=parentOf(n);if(p===folder)return;p.ch.splice(p.ch.indexOf(n),1);n.name=uniq(folder,n.name);if(folder===bin())n.from=pathOf(p).join("/");folder.ch.push(n)}});
+  items.forEach(n=>{if(copy){const c=clone(n);c.name=uniq(folder,n.name);folder.ch.push(c)}else{const p=parentOf(n);if(p===folder)return;p.ch.splice(p.ch.indexOf(n),1);n.name=uniq(folder,n.name);if(folder===bin())n.from=pathOf(p).join("/");folder.ch.push(n);fresh.add(n)}});
   sel=new Set();render();save()}
 function rename(){const n=[...sel][0];if(!n)return;const e=[...$("#files").children].find(x=>x.classList.contains("sel"));if(!e)return;const span=e.querySelector(".nm");if(!span)return;
   const inp=document.createElement("input");inp.value=dname(n);span.replaceWith(inp);inp.focus();inp.select();
@@ -146,8 +188,8 @@ function rename(){const n=[...sel][0];if(!n)return;const e=[...$("#files").child
 $("#bNew").onclick=()=>{const n=N(uniq(cwd,"Нова папка"),[]);cwd.ch.push(n);sel=new Set([n]);render();save();rename()};
 $("#bRen").onclick=rename;
 $("#bDel").onclick=()=>{if(cwd===bin()){if(!confirm("Видалити назавжди?"))return;[...sel].forEach(n=>bin().ch.splice(bin().ch.indexOf(n),1));sel=new Set();render();save();return}move([...sel],bin(),false);KIT.toast("Переміщено в Кошик")};
-$("#bCut").onclick=()=>{clip={cut:true,items:[...sel]};render()};
-$("#bCopy").onclick=()=>{clip={cut:false,items:[...sel]};KIT.toast("Скопійовано");render()};
+$("#bCut").onclick=()=>{clip={cut:true,items:[...sel]};KIT.toast("Вирізано. Відкрий потрібну папку й натисни «Вставити»");render()};
+$("#bCopy").onclick=()=>{clip={cut:false,items:[...sel]};KIT.toast("Скопійовано. Відкрий потрібну папку й натисни «Вставити»");render()};
 $("#bPaste").onclick=()=>{if(!clip)return;move(clip.items,cwd,!clip.cut);if(clip.cut)clip=null;render()};
 $("#bRest").onclick=()=>{[...sel].forEach(n=>{const to=byPath(n.from||"Робочий стіл")||byPath("Робочий стіл");move([n],to,false)});KIT.toast("Відновлено")};
 $("#bEmpty").onclick=()=>{if(!bin().ch.length){KIT.toast("Кошик уже порожній");return}if(!confirm("Очистити кошик? Файли зникнуть назавжди."))return;bin().ch=[];flags.emptied=true;render();save()};

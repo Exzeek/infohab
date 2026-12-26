@@ -1,0 +1,16 @@
+/* 🧰 7–9 клас: U=MAIST.ui(M) — дрібні деталі для живих етапів. U.use(K) на початку етапу; усе саме починає спробу й мовчить, поки сцена зайнята. */
+MAIST.ui=function(M){
+"use strict";const{el,snd}=M;let K=null;if(!document.getElementById("u7Css")){const s=document.createElement("style");s.id="u7Css";s.textContent=`.u7-r{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:7px 9px;margin:6px 0}.u7-r select,.u7-r input[type=text]{font:700 16px var(--f-body);padding:7px 8px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--ink);min-height:42px;max-width:100%;width:auto!important;flex:0 1 auto;min-width:0}.u7-r input[type=text]{flex:1 1 90px}.u7-r input.n{flex:0 0 72px;width:72px!important;text-align:center}.u7-r input[type=range]{flex:1 1 90px;min-width:0;min-height:36px;accent-color:var(--class,#2b8a3e)}.u7-r>span:first-child{min-width:92px}.u7-v{min-width:3.4em;text-align:right}.u7-m{font-family:var(--f-mono,monospace)}`;document.head.append(s)}
+const ok=()=>!M.busy()&&K&&!K.done,go=f=>{if(!ok())return;K.start();f()};
+const U={use(k){K=k;return k},ok,go,
+ sub:t=>el("div",{class:"ms-sub"},t),note:t=>el("p",{class:"ms-q"},t),row:(...n)=>el("div",{class:"u7-r"},...n),
+ btn:(t,d,f)=>el("button",{type:"button",class:"chip","data-k":d,onclick(e){const n=e.currentTarget;go(()=>f(n))}},t),
+ sel(o,v,l,d,f){const s=el("select",{"aria-label":l,"data-s":d},...o.map(x=>el("option",{value:x[0]},x[1])));s.value=v;s.addEventListener("change",()=>{K&&K.start();f(s.value)});return s},
+ inp(o,f){const n=el("input",{type:"text",maxlength:String(o.max||24),value:o.v||"",placeholder:o.ph||"","data-f":o.d,"aria-label":o.l||o.ph||"",autocomplete:"off",autocapitalize:"off",spellcheck:"false",...(o.num?{inputmode:"numeric",class:"n"}:{})});n.addEventListener("input",()=>{K&&K.start();if(o.num)n.value=n.value.replace(o.num===2?/[^\d.,-]/g:/\D/g,"");f(n.value.trim(),n)});return n},
+ /* один із кількох або кілька (multi) */
+ chips(L,get,set,d,multi){const w=el("div",{class:"ms-po",role:"group"});const up=()=>[...w.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(multi?!!get(L[i][0]):get()===L[i][0])));L.forEach(x=>w.append(el("button",{type:"button",class:"chip","data-k":(d||"")+x[0],onclick(){go(()=>{set(x[0]);up()})}},x[1])));up();w.up=up;return w},
+ range(l,get,set,a,b,st,u,d){const v=el("b",{class:"u7-v"}),n=el("input",{type:"range",min:a,max:b,step:st,"data-r":d,"aria-label":l});n.value=get();const up=()=>{v.textContent=String(get()).replace(".",",")+(u||"");n.value=get()};n.addEventListener("input",()=>{K&&K.start();set(+n.value);up()});up();const w=el("div",{class:"u7-r"},el("span",{},l),n,v);w.up=up;return w},
+ step(l,get,set,a,b,st,u,d){const v=el("b",{style:"min-width:3.6em;text-align:center"});const up=()=>v.textContent=String(get()).replace(".",",")+(u||"");up();const m=k=>U.btn(k>0?"+":"−",d+(k>0?"+":"-"),()=>{const x=Math.max(a,Math.min(b,Math.round((get()+k*st)*100)/100));set(x);up();snd.note(420+x%12*30,.05)});const w=el("div",{class:"u7-r"},el("span",{},l),m(-1),v,m(1));w.up=up;return w}};
+return U};
+/* сцена без власних сценаріїв: порожні обов'язкові частини */
+MAIST.base7=function(B,o){return Object.assign({el:B.el,plain:true,checks:{},set(){B.clean()},begin(){},async end(){}},o)};

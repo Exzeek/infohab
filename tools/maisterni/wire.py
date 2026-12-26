@@ -10,7 +10,8 @@ IDS={1:("TxvzcRe3CvzHG8BNdVc2M2",["zbirka"]),2:("L39rrBToq3ReSEwSr593La",["pk","
 35:("Rfq81HsqLiHCVyXK8RTuRc",["pk","is6"]),36:("BVZJJsJ8vhKkWvofqz316L",["pk","soft6"]),37:("Krx1AE6LRqV8jsPA821naR",["pk","hmara6"]),38:("1JakwCyrshnHN3PbRupDCT",["pk","navch6"]),39:("1QX7fY9rbfe6nwra1TXcKE",["pk","is6","iot6"]),
 40:("U8QLR2r5Trj3zKfDi4v3Qt",["pk","merezha6"]),41:("3QUAB2hgnxEqMzE3Db4U36",["pk","blog6"]),42:("Js44gHxiy3J7WuSQVJJnrT",["pk","soc6"]),43:("SPZJBzkzhAQqGRheGJxYN8",["pk","mesen6"]),44:("9LBkEPc8H5Ku4q5888KCEj",["pk","povod6"]),
 45:("CRqWacxbguYmouWeepj2Vu",["skretch","ferma6"]),46:("BthrPx2m7pB7yw56xBuZKz",["skretch","ferma6"]),47:("XrKesVCC143XhihFVw5QEa",["skretch","ferma6","ferma6b"]),48:("Mf6ZQ7tPoTaeboQx2dh2Xd",["skretch","ferma6","ferma6b"]),49:("M6o3dMqfiHVwj1nYSnBRyB",["skretch","ferma6","ferma6c"]),50:("YGLRYDRoPCYySAeHfeBYD7",["skretch","ferma6","ferma6c"]),51:("TQkyo1zRnBeYkYTeB4hepn",["skretch","ferma6","ferma6d"]),52:("839XBKmtDZD95gSGYmLYYC",["skretch","ferma6","ferma6d"]),
-53:("2P6KH8dZH66RzTAPPyjDhy",["pk","info6"]),54:("NhaP7vWPikBixtoGdSrB2P",["pk","ark","info6"]),55:("3YTkr1hsyZt9heq97fod8o",["pk","info6b"]),56:("6LCsHUuqLQVkHmvedydD3S",["pk","ark","info6b"]),57:("6WuWG8jshxUGcdhJnK13TJ",["pk","info6c"])}
+53:("2P6KH8dZH66RzTAPPyjDhy",["pk","info6"]),54:("NhaP7vWPikBixtoGdSrB2P",["pk","ark","info6"]),55:("3YTkr1hsyZt9heq97fod8o",["pk","info6b"]),56:("6LCsHUuqLQVkHmvedydD3S",["pk","ark","info6b"]),57:("6WuWG8jshxUGcdhJnK13TJ",["pk","info6c"]),
+58:("StakgYdFDukqyRr92hdEip",["pk","kit7","net7"]),59:("MMo94uhKC6mW3g6aHw2RK9",["pk","kit7","net7"]),60:("PuCU88mVk9vHEzbzwNVRRB",["pk","kit7","net7b"]),61:("3iyhWRiGcEuZH4Uk1WkhMj",["pk","kit7","net7b"]),62:("YZXjRzjKEMWvVrq49qu4rM",["pk","kit7","net7b"])}
 for k in map(int,sys.argv[1:]):
     i,sc=IDS[k];p="a/%s/index.html"%i
     s=subprocess.run(["git","-C",R,"show","origin/main:"+p],capture_output=True,text=True).stdout

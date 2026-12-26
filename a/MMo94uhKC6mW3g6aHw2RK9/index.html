@@ -173,66 +173,20 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Хмарні сервіси пропонують ШІ-пошук у фото («знайди фото з футболу»). Що важливо пам'ятати?",o:["ШІ аналізує твої фото, тож налаштуй приватність","Фото після цього стають власністю компанії назавжди","Хмара перестає потребувати інтернету","Резервні копії більше не потрібні"],a:0}
 ],
 cards:[["Сервер","Комп'ютер, що надає сервіси й ресурси іншим комп'ютерам мережі."],["Зовнішній диск / SSD","Для великих обсягів даних; під'єднують через USB чи USB-C."],["Безпечне вилучення","«Витягти накопичувач» перед від'єднанням диска."],["Медіасервер","Старий ПК, що роздає файли всім пристроям мережі."],["Драйвер","Програма для роботи ПК з обладнанням."],["Резервна копія","Дві додаткові копії на РІЗНИХ носіях."],["Відновлення системи","Повертає Windows до стану, коли все працювало."],["Хмарне сховище","Файли на віддалених серверах, доступ через інтернет."],["Dropbox","Хмарний сервіс зберігання й синхронізації файлів."],["SaaS · PaaS · IaaS","Програма · платформа · інфраструктура як послуга."],["Інформаційне сміття","Застарілі, повторювані, випадкові дані."],["Цифрове прибирання","Регулярне видалення зайвого з пристроїв і хмар."]],
-mission:{tab:"Квест-кімната",icon:"🔐",format:"квест-кімната (escape room)",title:"Квест-кімната: відчини серверну",intro:"Кожен замок — практична задача адміністратора сховищ. Підказка коштує половину замка.",
- locks:[
-  {name:"Переносимо архів",type:"order",q:"Фото треба перенести з ноутбука на сервер через зовнішній диск. Розстав дії.",items:["Під'єднати диск до ноутбука","Скопіювати фото на диск","Безпечно витягти диск","Під'єднати диск до сервера","Вставити фото в теку сервера"],letter:"Х",hint:"Диск двічі під'єднують і щоразу безпечно витягують."},
-  {name:"Моделі хмари",type:"match",q:"З'єднай задачу з моделлю хмарного сервісу.",pairs:[["Пишемо реферат у браузерному редакторі","SaaS"],["Збираємо власний сайт на платформі без коду","PaaS"],["Орендуємо віртуальний сервер для гри","IaaS"]],letter:"М",hint:"Software — програма, Platform — платформа, Infrastructure — залізо."},
-  {name:"Цей ПК",type:"hotspot",q:"Вікно Провідника. Виконуй вказівки Ади.",letter:"А",hint:"Зовнішній диск видно як окремий локальний диск, а безпечне вилучення — у треї.",
-   spots:[{k:"c",icon:"💽",label:"Локальний диск (C:)"},{k:"e",icon:"🗄️",label:"Локальний диск (E:) — зовнішній"},{k:"cloud",icon:"☁️",label:"OneDrive"},{k:"bin",icon:"🗑️",label:"Кошик"},{k:"start",bar:true,label:"⊞ Пуск"},{k:"eject",bar:true,label:"⏏️ Безпечне вилучення"},{k:"clock",bar:true,label:"🔊 📶 03:14"}],
-   asks:[{q:"Де щойно під'єднаний зовнішній диск?",k:"e"},{q:"Куди скопіювати файли, щоб вони були доступні з будь-якого пристрою?",k:"cloud"},{q:"Що натиснути перед тим, як від'єднати диск?",k:"eject"}]},
-  {name:"Правило копій",type:"input",q:"Скільки ДОДАТКОВИХ копій важливих файлів на різних носіях радить мати підручник? Впиши число.",a:["2","дві","два"],letter:"Р",hint:"Наприклад, флешка + зовнішній диск."},
-  {name:"Хто що робить",type:"match",q:"З'єднай поняття з описом.",pairs:[["Драйвер","Допомагає ПК працювати з принтером"],["Відновлення системи","Повертає Windows до робочого стану"],["Медіасервер","Роздає фільми й фото всім пристроям мережі"],["Цифрове прибирання","Видалення дублікатів і застарілого"]],letter:"А",hint:"Відновлення — про всю систему, драйвер — про один пристрій."}],
- final:{q:"У тебе 5 літер. Склади з них слово — місце, де зберігають файли на віддалених серверах. Впиши слово.",word:"хмара",e:"🎉 Серверну відчинено! Архів відновлено з хмари, а нові копії вже лежать на двох різних носіях."}}
+mission:{tab:"Серверна",icon:"🔐",format:"жива квест-кімната: п'ять задач, п'ять літер",title:"Відчини серверну",scene:"server7",project:"Двері серверної",blocks:{},
+ intro:"Архів Кібербази замкнено в серверній. П'ять задач адміністратора дадуть п'ять літер коду.",
+ stages:[
+  {type:"live",side:1,run:"dysk",icon:"🗄️",title:"Перенеси архів диском",short:"Диск",how:"Встав диск у порт USB на сцені й виконай дії кнопками. Порядок вирішуєш сам: Ада лише дивиться.",first:"Диск можна перетягнути або торкнутися його, а тоді порту.",hint:"Ноутбук, копіювати, вилучити, сервер, вставити."},
+  {type:"live",side:1,run:"prybyr",icon:"🧹",title:"Цифрове прибирання",short:"Сміття",how:"Познач на сцені, що можна видалити, щоб вільними стали 40 ГБ.",btn:"▶ Прибрати",first:"Не все велике зайве.",hint:"Дублікат, Кошик і забута гра. Проєкт і системну теку лиши."},
+  {type:"live",side:1,run:"khmara",icon:"☁️",title:"Хто за що відповідає",short:"Хмара",how:"Торкайся шарів, щоб віддати їх хмарі або залишити собі.",btn:"▶ Запустити сервіс",first:"Помаранчеве робимо самі, синє робить хмара.",hint:"Реферат: 0 своїх шарів. Сайт на платформі: 1. Орендований комп'ютер: 3."},
+  {type:"live",side:1,run:"versii",icon:"🕒",title:"Машина часу",short:"Версії",how:"Обери на сцені, до якого моменту повернутися.",btn:"▶ Відновити",first:"Порівняй час і кількість сторінок.",hint:"Треба остання версія ДО біди: не порожня і не заражена."},
+  {type:"live",side:1,run:"media",icon:"📺",title:"Медіасервер на чотири екрани",short:"Медіа",how:"Торкайся екранів, щоб міняти якість. Усім має вистачити каналу.",btn:"▶ Пустити відео",first:"Зараз усі хочуть 4К.",hint:"4К потрібне лише телевізору. На телефоні SD виглядає так само."},
+  {type:"live",side:1,run:"kod",icon:"🔐",title:"Кодовий замок",short:"Код",how:"Склади з літер слово й впиши його.",btn:"▶ Відчинити",first:"Літери стоять не по порядку.",hint:"Воно пливе по небу й зберігає файли."}],
+ finale:{title:"🎉 Серверну відчинено!",text:"Архів повернувся з хмари, а копії вже лежать на двох носіях.",said:"Ада: «Я казала пароль на стікер не писати»."}}
 };
-</script><script>/* Місія «Квест-кімната»: 5 замків, кожен відкривається головоломкою й дає літеру; фінальний код — слово з літер */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, errors=0, hints=0, letters=[];
-function rep(){ const solved=items.filter(i=>i.done).length; A.report({score: Math.max(0,(firstOk - hints*0.5 + (items.length>C.locks.length&&items[C.locks.length].done?1:0)))/(C.locks.length+1), errors, items, label:"літери: "+(letters.join(" ")||"—")+(hints?" · підказок: "+hints:"")}); }
-function lockCard(L,idx){ const it={code:"Л"+(idx+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"lock"+idx}); const body=A.el("div",{style:"display:grid;gap:8px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},"🔒 Замок "+(idx+1)+". "+L.name),A.el("span",{class:"pill"},"літера ?")),A.el("p",{class:"q"},L.q));
-  if(idx>0) card.hidden=true;
-  let get, tries=0;
-  if(L.type==="order"){ let built=[]; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"});
-    const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},L.items[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-      A.shuffle(L.items.map((t,i)=>i),idx+11).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},L.items[i]))); };
-    draw(); body.append(seq,bank); get=()=>built.length===L.items.length&&built.every((v,i)=>v===i); }
-  else if(L.type==="hotspot"){ // клікабельний «робочий стіл»: послідовні запитання
-    let k=0; const ask=A.el("p",{class:"how",style:"font-weight:800;color:var(--ink)"}); const desk=A.el("div",{class:"win"});
-    const area=A.el("div",{style:"position:relative;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--class) 25%,var(--surface)),var(--surface-2));padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;align-content:start"});
-    const bar=A.el("div",{style:"display:flex;gap:6px;align-items:center;padding:6px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap"});
-    L.spots.forEach(s=>{ const b=A.el("button",{class:"tool",type:"button","data-k":s.k,style:s.bar?"":"display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:6px"},s.bar?s.label:[A.el("span",{style:"font-size:30px"},s.icon),A.el("span",{style:"font-size:12px"},s.label)]);
-      b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(s.k===L.asks[k].k){ A.floatAt(b,"✓"); k++; if(k>=L.asks.length) solve(); else ask.textContent="👉 "+L.asks[k].q; } else { tries++; errors++; it.err++; A.hurt(b); fb.className="fb bad"; fb.textContent="Не те місце. Подумай, для чого цей елемент."; rep(); } });
-      (s.bar?bar:area).append(b); });
-    ask.textContent="👉 "+L.asks[0].q; desk.append(area,bar); body.append(ask,desk); get=null; }
-  else if(L.type==="match"){ const Lc=A.el("div",{class:"col"}), Rc=A.el("div",{class:"col"}); let sel=null, ok=0;
-    L.pairs.forEach((p,i)=>Lc.append(A.el("button",{class:"mi",type:"button","data-i":i},p[0])));
-    A.shuffle(L.pairs.map((p,i)=>i),idx+4).forEach(i=>Rc.append(A.el("button",{class:"mi",type:"button","data-i":i},L.pairs[i][1])));
-    Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
-    Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||it.done) return; if(!sel) return; A.start();
-      if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.add("paired"); sel.classList.remove("sel"); sel=null; if(++ok===L.pairs.length) solve(); }
-      else { tries++; errors++; it.err++; A.hurt(b); A.hurt(sel); rep(); } });
-    body.append(A.el("div",{class:"match"},Lc,Rc)); get=null; }
-  else if(L.type==="input"){ const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Код",placeholder:L.ph||"Введи код"}); body.append(inp); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); get=()=>L.a.map(A.norm).includes(A.norm(inp.value)); }
-  const chk=A.el("button",{class:"btn",type:"button"},"Відкрити замок");
-  const hintB=A.el("button",{class:"btn ghost small",type:"button"},"🗝 Підказка (−0,5 замка)");
-  hintB.addEventListener("click",()=>{ hintB.disabled=true; hints++; fb.className="fb info"; fb.textContent="Підказка: "+L.hint; rep(); });
-  function solve(){ if(it.done) return; it.done=true; if(!tries) firstOk++; letters.push(L.letter); card.classList.add("done");
-    card.querySelector(".pill").textContent="літера "+L.letter; fb.className="fb ok"; fb.textContent="🔓 Відчинено! Твоя літера — «"+L.letter+"». "+(L.e||"");
-    chk.disabled=true; hintB.disabled=true; A.xp(20,card.querySelector("h3")); rep();
-    const nxt=document.getElementById("lock"+(idx+1)) || document.getElementById("finalLock"); if(nxt){ nxt.hidden=false; setTimeout(()=>nxt.scrollIntoView({behavior:"smooth",block:"start"}),400); } }
-  chk.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(get===null){ fb.className="fb info"; fb.textContent="Виконай завдання вище — замок відчиниться сам."; return; }
-    if(get()) solve(); else { tries++; errors++; it.err++; fb.className="fb bad"; fb.textContent="Замок не піддався. Спробуй ще!"; A.hurt(card); rep(); } });
-  card.append(body,A.el("div",{class:"actions"},get===null?null:chk,hintB),fb); A.root.append(card); }
-function finalLock(){ const it={code:"Л"+(C.locks.length+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"finalLock",hidden:true}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Фінальний код",placeholder:"Слово з літер"}), fb=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"🚪 Вийти з кімнати");
-  card.append(A.el("h3",{},"🚪 Головні двері"),A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),fb);
-  b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; if(A.norm(inp.value)===A.norm(C.final.word)){ it.done=true; card.classList.add("done"); fb.className="fb ok"; fb.textContent=C.final.e; A.xp(30,b); A.confetti(); rep(); }
-    else { errors++; it.err++; fb.className="fb bad"; fb.textContent="Двері зачинені. Розстав літери в правильному порядку: це назва, яку ти бачиш щодня."; A.hurt(card); rep(); } });
-  A.root.append(card); }
-return { init(api,cfg){ A=api; C=cfg; C.locks.forEach(lockCard); finalLock(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-net7.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

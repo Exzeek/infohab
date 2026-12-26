@@ -12,53 +12,57 @@
 .sw{padding:16px;display:grid;gap:14px;max-width:960px;margin:0 auto}
 .algs{display:flex;gap:6px;flex-wrap:wrap}
 .algs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 14px var(--f-body)}
-.algs button.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.algs button.cur{background:#0b7285;border-color:#0b7285;color:#fff}
 .algs button .ok{margin-left:4px}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .rule{font-size:15px;line-height:1.5;color:var(--muted)}.rule b{color:var(--ink)}
-.bars{display:flex;align-items:flex-end;gap:8px;height:230px;padding:10px 4px 0;justify-content:center}
-.bar{flex:1;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;user-select:none}
-.bar i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--acc) 55%,var(--surface));transition:height .25s,background .2s,transform .2s}
-.bar b{font:700 16px var(--f-mono)}.bar small{font:13px var(--f-mono);color:var(--muted)}
-.bar.sel i{background:#f59f00;transform:translateY(-6px)}
-.bar.done i{background:var(--ok)}
-.bar.cmp i{outline:3px solid #7048e8;outline-offset:2px}
-.bar.minc i{background:#7048e8}
-.bar.key i{background:#e8590c}
-.bar.bad i{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}.bar.bad i{animation:none}}
+.stg{position:relative;border:2.5px solid #18202f;border-radius:16px;overflow:hidden;background:#cfeaff;color:#18202f}
+.stg>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{position:relative;height:268px;margin:0 auto;max-width:760px;user-select:none;-webkit-user-select:none}
+.bar{position:absolute;bottom:0;top:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:transform .25s}
+.bar svg{display:block;overflow:visible;filter:drop-shadow(0 3px 0 #18202f33)}
+.bar .f{display:flex;flex-direction:column;align-items:center;transition:transform .25s;margin-bottom:38px}
+.slot{position:absolute;bottom:7px;height:25px;display:flex;align-items:center;justify-content:center;pointer-events:none}.slot b{min-width:25px;height:25px;padding:0 6px;border:2.5px solid #18202f;border-radius:9px;background:#fff;font:800 14px/20px var(--f-body);text-align:center}
+.slot.done b{background:#51cf66}.slot.cmp b{background:#ffd43b}.slot.key b{background:#ffa94d}
+.bar.cmp .f{transform:translateY(-10px)}.bar.key .f{transform:translateY(-34px)}.bar.cmp,.bar.key{z-index:2}
+.bar.off .f{opacity:.55}
+.bar.win .f{animation:hop .5s ease-out both}@keyframes hop{40%{transform:translateY(-26px)}100%{transform:none}}
+.bar.bad .f{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.bar,.bar .f{transition:none}.bar.bad .f,.bar.win .f{animation:none}}
 .act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .act button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;font:700 15px var(--f-body)}
-.act button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.act button.pri{background:#0b7285;border-color:#0b7285;color:#fff}.act{min-height:46px}.act button{min-height:46px;flex:0 1 auto}.act .rule{color:var(--ink);font-weight:700}
 .stat{display:flex;gap:16px;flex-wrap:wrap;font:700 14px var(--f-mono);color:var(--muted)}.stat span b{color:var(--ink)}
-.msg{min-height:24px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.msg{min-height:24px;font-size:16px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .pred{display:grid;gap:8px}.pred label{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
 .pred input{width:90px;font:16px var(--f-mono);padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 table.cmp{border-collapse:collapse;font:14px var(--f-mono);width:100%}table.cmp td,table.cmp th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+@media (max-width:760px){.sw{padding:8px;gap:8px}.algs{display:grid;grid-template-columns:repeat(3,1fr)}.algs button{padding:7px 2px}.bars{height:228px}.act button{flex:1;padding:8px 6px}.stat{gap:12px;justify-content:space-between}.rb{order:5}.box{padding:12px}#extra.pr{padding:8px 12px}#extra.pr .rule{display:none}#extra.pr .pred label{flex-wrap:nowrap;font-size:14px;line-height:1.3}.pred input,.pred select{min-height:42px;font:700 16px var(--f-body);border-radius:9px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.xt{order:6}table.cmp td,table.cmp th{padding:6px 3px;font-size:13px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/3c6a1965cc42.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"><div class="sw">
  <div class="algs" id="algs"></div>
- <div class="box"><div class="rule" id="rule"></div></div>
- <div class="box"><div class="bars" id="bars"></div></div>
+ <div class="box rb"><div class="rule" id="rule"></div></div>
+ <div class="box pr" id="extra"></div>
+ <div class="stg" id="stg"><div class="bars" id="bars"></div></div>
  <div class="act" id="act"></div>
- <div class="stat" id="stat"></div>
  <div class="msg" id="msg" aria-live="polite"></div>
- <div class="box" id="extra"></div>
+ <div class="stat" id="stat"></div>
+ <div class="box xt" id="extra2" hidden></div>
 </div></main>
 <script src="../kit.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const ALG={
  bubble:{n:"Бульбашкою",rule:"<b>Сортування бульбашкою.</b> Йди зліва направо і порівнюй <b>сусідні</b> пари. Якщо лівий більший — обміняй. Після кожного проходу найбільший «спливає» в кінець. Натискай <b>«Обміняти»</b> або <b>«Далі»</b> для виділеної пари."},
- select:{n:"Вибором",rule:"<b>Сортування вибором.</b> У невідсортованій частині знайди <b>найменший</b> елемент і постав його на першу вільну позицію. Клацни найменший стовпчик — він обміняється з першим невідсортованим."},
- insert:{n:"Вставками",rule:"<b>Сортування вставками.</b> Бери наступний елемент (помаранчевий) і <b>вставляй</b> у відсортовану ліву частину на своє місце. Клацни стовпчик, <b>перед яким</b> його вставити (або сам ключ, якщо він уже на місці)."}};
+ select:{n:"Вибором",rule:"<b>Сортування вибором.</b> У невідсортованій частині знайди <b>найменший</b> елемент і постав його на першу вільну позицію. Торкнись найменшого: він обміняється місцем з першим невпорядкованим."},
+ insert:{n:"Вставками",rule:"<b>Сортування вставками.</b> Наступний елемент <b>піднято вгору</b>: <b>встав</b> його у відсортовану ліву частину на своє місце. Торкнись того, <b>перед ким</b> він має стати, або його самого, якщо він уже на місці."}};
 let S,alg="bubble";
 const DATA={a:[7,3,9,2,6,4],b:[5,1,8,3,9,2,7],c:[2,4,1,5,3,6,8,7]};
 function init(a){return{arr:[...a],orig:[...a],cmp:0,sw:0,err:0,done:false,i:0,j:0,sorted:0,minI:-1,key:1,passSw:false}}
 function st(){return S.runs[alg]}
 function msg(t,c){const m=$("#msg");m.textContent=t;m.className="msg "+(c||"")}
-function shake(k){const b=$("#bars").children[k];if(!b)return;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400)}
-function wrong(k,t){const r=st();r.err++;S.err++;shake(k);msg(t,"bad");KIT.touch();save()}
+function shake(k){const b=document.querySelector(`#bars .bar[data-k="${k}"]`);if(!b)return;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400)}
+function wrong(k,t){const r=st();r.err++;S.err++;msg(t,"bad");KIT.touch();save();shake(k)}
 function finish(){const r=st();r.done=true;msg(`Готово! Порівнянь: ${r.cmp}, обмінів: ${r.sw}, помилок: ${r.err}.`,"ok");save()}
 /* --- бульбашка --- */
 function bubbleAct(swap){const r=st(),a=r.arr,j=r.j,need=a[j]>a[j+1];r.cmp++;
@@ -80,17 +84,33 @@ function again(){const mine=keyOf(S.runs[alg]),on=Object.keys(ALG).filter(k=>k!=
   let nov=S.nov;if(!nov)nov=Object.keys(ALG).filter(k=>k!==alg).map(k=>keyOf(S.runs[k])).find(k=>k!=="a")||null;
   let to;if(nov&&nov!==mine)to=nov;else if(mine!=="a"&&on===1)to=mine;else to=next;
   S.nov=to;S.runs[alg]=init(DATA[to]);msg(to===mine?"Ті самі числа ще раз: так порівняння буде чесним.":"");save()}
+/* фігури набору: гравці з голами, карти або чашки з хвилинами; справді міняються місцями */
+const O='stroke="#18202f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',HAIR=["#5c3c00","#18202f","#e8590c","#ffd43b","#862e9c","#5c3c00","#18202f","#c92a2a","#868e96"],SKIN=["#ffd8a8","#e8b07a","#ffe3c4"],TEE=["#1c7ed6","#e8590c","#2b8a3e","#7048e8","#c2255c","#0b7285","#e67700","#4263eb","#d6336c"];
+const num=(x,y,v,f,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="${f}" font-weight="900" fill="${c}">${v}</text>`;
+const SK={
+ pl:{w:["гравця","гравець"],lab:"голів",d:(v,k)=>{const L=k*34;return{h:92+L,s:`<path d="M24 ${58+L*.5}v${26+L*.5}M40 ${58+L*.5}v${26+L*.5}" stroke="#18202f" stroke-width="13" stroke-linecap="round"/><path d="M24 ${60+L*.5}v${20+L*.5}M40 ${60+L*.5}v${20+L*.5}" stroke="#fff" stroke-width="7"/><path d="M15 ${88+L}h12M37 ${88+L}h12" stroke="#18202f" stroke-width="7" stroke-linecap="round"/><path d="M12 38l-7 ${18+L*.3}M52 38l7 ${18+L*.3}" stroke="#18202f" stroke-width="12" stroke-linecap="round"/><path d="M12 38l-7 ${18+L*.3}M52 38l7 ${18+L*.3}" stroke="${SKIN[v%3]}" stroke-width="6" stroke-linecap="round"/><path d="M14 31q18-8 36 0l2 ${30+L*.5}q-20 6-40 0z" fill="${TEE[v%9]}" ${O}/>${num(32,55+L*.25,v,26,"#fff")}<circle cx="32" cy="17" r="13.500" fill="${SKIN[v%3]}" ${O}/><path d="M18.500 16C18 2 46 2 45.500 16 40 9 26 9 18.500 16z" fill="${HAIR[v%9]}" ${O}/><circle cx="27" cy="19" r="1.900"/><circle cx="37" cy="19" r="1.900"/><path d="M28 25q4 3 8 0" fill="none" ${O} stroke-width="2"/>`}}},
+ ct:{w:["карти","карта"],lab:"",d:(v,k)=>{const L=k*22,H=96+L,red=v%2,c=red?"#c92a2a":"#18202f",suit=red?"M0-9C-5-17-16-10-9 0L0 9 9 0C16-10 5-17 0-9z":"M0-12C-5-4-14 0-9 6-6 9-2 7-1 5L-4 12H4L1 5C2 7 6 9 9 6 14 0 5-4 0-12z";return{h:H,s:`<rect x="3" y="3" width="58" height="${H-6}" rx="9" fill="#fff" ${O}/>${num(16,23,v,19,c)}<g transform="translate(48 17) scale(.7)" fill="${c}"><path d="${suit}"/></g>${num(32,H/2+15,v,38,c)}<g transform="translate(32 ${H-16}) scale(.8)" fill="${c}"><path d="${suit}"/></g>`}}},
+ cf:{w:["чашки","чашка"],lab:"хв",d:(v,k)=>{const L=k*52,H=74+L,t=20;return{h:H,s:`<path d="M24 12q-6-6 0-11M38 12q-6-6 0-11" fill="none" stroke="#868e96" stroke-width="3" stroke-linecap="round"/><path d="M50 ${t+14}h5q7 0 7 9v${8+L*.4}q0 9-7 9h-7" fill="none" stroke="#18202f" stroke-width="9"/><path d="M50 ${t+14}h5q7 0 7 9v${8+L*.4}q0 9-7 9h-7" fill="none" stroke="${TEE[v%9]}" stroke-width="3.500"/><path d="M5 ${t}h48l-4 ${H-t-4}q-1 2-4 2H13q-3 0-4-2z" fill="${TEE[v%9]}" ${O}/><ellipse cx="29" cy="${t}" rx="24" ry="6" fill="#6f4518" ${O}/>${num(29,t+(H-t)/2+8,v,24,"#fff")}${num(29,t+(H-t)/2+22,"хв",13,"#fff")}`}}}};
+const skin=()=>S.set==="k9a"?"ct":S.set==="k9"||S.set==="k9c"?"cf":"pl",RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BG={pl:'<path d="M0 0h400v150H0z" fill="#bfe3ff"/><path d="M0 52h400v46H0z" fill="#5c7cfa"/><path d="M0 60h400M0 72h400M0 84h400" stroke="#ffd43b" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M0 96h400v104H0z" fill="#69c46d"/><path d="M0 124h400v28H0z" fill="#7dd181"/><path d="M0 96h400" stroke="#18202f" stroke-width="2"/>',ct:'<path d="M0 0h400v200H0z" fill="#2f9e6e"/><path d="M0 172h400v28H0z" fill="#8a5a2b"/><path d="M0 172h400" stroke="#18202f" stroke-width="2"/><ellipse cx="200" cy="86" rx="180" ry="68" fill="#37b27e"/>',cf:'<path d="M0 0h400v170H0z" fill="#ffe8cc"/><path d="M0 0h400v14H0z" fill="#e8590c"/><path d="M20 14v14M60 14v14M100 14v14M140 14v14M180 14v14M220 14v14M260 14v14M300 14v14M340 14v14M380 14v14" stroke="#fff" stroke-width="20"/><path d="M0 162h400v38H0z" fill="#a5672f"/><path d="M0 162h400" stroke="#18202f" stroke-width="2"/>'};
+let shown="",pos={};
+function bars(r){const a=r.arr,n=a.length,B=$("#bars"),sk=skin(),mx=Math.max(...a),key=sk+[...a].sort().join()+alg+(innerWidth<=760),W=B.clientWidth||340,sw=Math.min(W/n,92),x0=(W-sw*n)/2,room=(B.clientHeight||230)-38-40;
+  if(shown!==key||!B.querySelector(".bar")){shown=key;pos={};let bg=$("#stg>svg");if(bg)bg.remove();$("#stg").insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">${BG[sk]}</svg>`);
+    const hm=SK[sk].d(mx,1).h,ws=Math.min(sw-4,room/hm*64,72);
+    B.innerHTML=a.map((v,k)=>`<div class="slot" data-s="${k}" style="left:${x0+k*sw}px;width:${sw}px"><b>${k+1}</b></div>`).join("")+a.map(v=>{const g=SK[sk].d(v,v/mx);return`<div class="bar" data-v="${v}" role="button" style="width:${sw}px"><span class="f"><svg width="${ws}" height="${ws*g.h/64}" viewBox="0 0 64 ${g.h}">${g.s}</svg></span></div>`}).join("")}
+  a.forEach((v,k)=>{let c="",sc="";if(r.done){c="win";sc="done"}else if(alg==="bubble"){if(k>=n-r.sorted)sc="done";else if(k===r.j||k===r.j+1)c=sc="cmp"}
+    else if(alg==="select"){if(k<r.sorted){sc="done";c="off"}}else if(k===r.key)c=sc="key";else if(k<r.key)sc="done";else c="off";
+    const e=B.querySelector(`.bar[data-v="${v}"]`),s=B.querySelector(`.slot[data-s="${k}"]`),x=x0+k*sw,was=pos[v];e.className="bar "+c;e.dataset.k=k;e.setAttribute("aria-label",v+", місце "+(k+1));e.style.left=x+"px";s.className="slot "+sc;if(c==="win")e.querySelector(".f").style.animationDelay=k*70+420+"ms";
+    if(was!=null&&was!==k&&!RM)e.animate([{transform:`translate(${(was-k)*sw}px,0)`},{transform:`translate(${(was-k)*sw/2}px,${was<k?-30:12}px)`},{transform:"none"}],{duration:420,easing:"ease-in-out"});pos[v]=k})}
+addEventListener("resize",()=>{if(S){shown="";bars(st())}});
 function draw(){const r=st();$("#algs").innerHTML=Object.entries(ALG).map(([k,v])=>`<button data-a="${k}" class="${k===alg?"cur":""}">${v.n}${S.runs[k]?.done?'<span class="ok">✓</span>':""}</button>`).join("");
-  $("#rule").innerHTML=ALG[alg].rule;const a=r.arr,mx=Math.max(...a);
-  $("#bars").innerHTML=a.map((v,k)=>{let c="";if(r.done)c="done";else if(alg==="bubble"){if(k>=a.length-r.sorted)c="done";else if(k===r.j||k===r.j+1)c="cmp"}
-    else if(alg==="select"){if(k<r.sorted)c="done"}else if(alg==="insert"){if(k===r.key)c="key";else if(k<r.key)c="done"}
-    return `<div class="bar ${c}" data-k="${k}"><b>${v}</b><i style="height:${Math.round(25+v/mx*160)}px"></i><small>${k+1}</small></div>`}).join("");
-  $("#act").innerHTML=r.done?`<button class="pri" id="again">↺ Нові числа</button>`:(alg==="bubble"?`<button class="pri" id="bSw">⇄ Обміняти</button><button id="bNx">→ Далі (не міняти)</button>`:`<span class="rule">${alg==="select"?"Клацни найменший серед невідсортованих":"Клацни місце для помаранчевого ключа "+a[r.key]}</span>`);
+  $("#rule").innerHTML=ALG[alg].rule;const a=r.arr;bars(r);
+  const N=SK[skin()].w;$("#act").innerHTML=r.done?`<button class="pri" id="again">↺ Нові числа</button>`:(alg==="bubble"?`<button class="pri" id="bSw">⇄ Обміняти</button><button id="bNx">→ Далі (не міняти)</button>`:`<span class="rule">${alg==="select"?"Торкнись "+N[0]+" з найменшим числом серед невпорядкованих":"Куди стане "+N[1]+" з числом "+a[r.key]+"? Торкнись місця"}</span>`);
   $("#stat").innerHTML=`<span>порівнянь <b>${r.cmp}</b></span><span>обмінів/зсувів <b>${r.sw}</b></span><span>помилок <b>${r.err}</b></span>`;
   if($("#bSw")){$("#bSw").onclick=()=>bubbleAct(true);$("#bNx").onclick=()=>bubbleAct(false)}
   if($("#again"))$("#again").onclick=again;
   extra()}
-function extra(){const e=$("#extra"),R=S.runs;
+function extra(){const T=S.set==="k9"||S.set==="k8c"||S.set==="k9c",e=$(T?"#extra2":"#extra"),R=S.runs;$("#extra").hidden=T||S.set==="k9a";$("#extra2").hidden=!T;if(document.activeElement&&e.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
   if(S.set==="k9"||S.set==="k8c"||S.set==="k9c"){e.innerHTML=`<h3 style="margin:0 0 8px">Порівняй алгоритми</h3><table class="cmp"><tr><th></th>${Object.values(ALG).map(v=>`<th>${v.n}</th>`).join("")}</tr>
    <tr><td>порівнянь</td>${Object.keys(ALG).map(k=>`<td>${R[k]?.done?R[k].cmp:"—"}</td>`).join("")}</tr><tr><td>обмінів</td>${Object.keys(ALG).map(k=>`<td>${R[k]?.done?R[k].sw:"—"}</td>`).join("")}</tr></table>
    <div class="pred" style="margin-top:12px"><label>Скільки порівнянь зробить бульбашка для 10 чисел за найгіршого випадку (усі проходи)? <input id="p1" inputmode="numeric" value="${S.p1||""}"></label>
@@ -102,7 +122,7 @@ $("#bars").onclick=e=>{const b=e.target.closest(".bar");if(!b||st().done)return;
 function save(){KIT.store(S);draw();KIT.refresh()}
 const inv=a=>{let n=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])n++;return n};
 const SETS={
- k8a:{name:"8 клас: перше сортування",cls:8,lvl:1,norm:8,story:"Познайомся з тим, як комп'ютер упорядковує числа. Не поспішай: читай правило над стовпчиками й роби по одному кроку.",tasks:[
+ k8a:{name:"8 клас: перше сортування",cls:8,lvl:1,norm:8,story:"Познайомся з тим, як комп'ютер упорядковує числа. Не поспішай: читай правило й роби по одному кроку.",tasks:[
   {t:"Запиши своє <b>передбачення</b>: скільки обмінів знадобиться бульбашці?",ok:()=>S.p0!==undefined&&S.p0!==""},
   {bit:{say:"Після першого проходу бульбашки найбільше число опиняється в кінці.",ok:true,why:"Так! Велике число «спливає» праворуч, як бульбашка, тому після кожного проходу кінець уже впорядкований."},t:"Виконай сортування <b>бульбашкою</b> до кінця (помилки дозволено).",ok:()=>S.runs.bubble?.done},
   {t:"Виконай сортування <b>вибором</b> до кінця.",ok:()=>S.runs.select?.done}]},

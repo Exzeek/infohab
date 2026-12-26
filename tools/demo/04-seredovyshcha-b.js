@@ -5,10 +5,10 @@ const E = '/seredovyshcha/', pre = async p => { await close(p) };
 const lay = async (r, p, L) => { const b = await p.locator('#eCan').boundingBox(), X = f => b.x + b.width * f, Y = f => b.y + b.height * f, press = async (l, ms) => { const q = await l.boundingBox(); if (q && q.y < 600) await r.tap(l, ms, 60); else await l.evaluate(e => e.click()) };
   for (const [t, x, y, o] of L) { if (t === 'bg') { await r.tap(`[data-k="pbg"][data-v="${x}"]`, 300, 150); continue }
     await r.tap(`[data-tool="${t}"]`, 260, 150); if (o.im != null) await r.tap(`[data-im="${o.im}"]`, 260, 150);
-    if (o.text) { await p.fill('textarea[data-k="text"]', o.text); await p.locator('[data-k="bold"]').evaluate(e => e.checked || e.click()); await r.W(120) } if (o.col) await press(p.locator(`[data-k="fill"][data-v="${o.col}"]`).first(), 240).catch(() => {});
+    if (o.text) { await p.fill('textarea[data-k="text"]', o.text); await p.locator('[data-k="bold"]').evaluate(e => e.checked || e.click()); if (o.size) { await p.fill('input[data-k="size"]', '' + o.size); await p.locator('input[data-k="size"]').dispatchEvent('change') } await r.W(160) } if (o.col) await press(p.locator(`[data-k="fill"][data-v="${o.col}"]`).first(), 240).catch(() => {});
     const el = p.locator('#eCan [data-id]').last(); if (o.g) { const h = await p.locator('#eCan .hd').boundingBox(), e = await el.boundingBox(), hx = h.x + h.width / 2, hy = h.y + h.height / 2, k = b.width * o.g / e.width; await r.drag([[hx, hy], [hx + e.width * (k - 1), hy + e.height * (k - 1)]], 380) }
     const e = await el.boundingBox(); await r.drag([[e.x + e.width / 2, e.y + e.height / 2], [X(x), Y(y)]], 380) }
-  r.hide = 1; await p.locator('#eCan').evaluate(e => e.querySelectorAll('.hl,.hd,.rh,line[pointer-events]').forEach(x => x.remove())); await r.cam(b.x + b.width / 2 - b.height * 8 / 9 * 1.04, b.y - b.height * .02, b.height * 16 / 9 * 1.04, 700); await r.W(1300) };
+  r.hide = 1; await p.locator('#eCan').evaluate(e => e.querySelectorAll('.hl,.hd,.rh,line[pointer-events]').forEach(x => x.remove())); await r.cam(0, b.y - 12, 940, 600); await r.W(1300) };
 const real = ms => new Promise(r => setTimeout(r, ms));
 module.exports = {
   fotolab: {u: E + 'fotolab/', load: 3500, crop: [6, 64, 936], post: .85,
@@ -22,8 +22,8 @@ module.exports = {
     pre, act: async (r, p) => { for (const [id, re] of [['router', /WAN/], ['pc', /Кабель до роутера/], ['printer', /Кабель до роутера/], ['tv', /Кабель до роутера/], ['phone', /Wi.Fi/], ['laptop', /Wi.Fi/]]) { await r.tap(`#plan .dev[data-id="${id}"] .bg`, 300, 120); const l = p.locator('#insp .acts button').filter({hasText: re}).first(); if (await l.count()) await r.tap(l, 220, 220); await r.ev(() => { sel = null; draw() }); await r.W(160) } await r.tap('#bHeat', 350, 1800) }},
   vektor: {u: E + 'vektor/', h: 700, crop: [0, 64, 940], post: .97,
     pre, act: async (r, p) => { await lay(r, p, [['bg', '#7048e8'], ['ellipse', .5, .4, {g: .62, col: '#ffd43b'}], ['star', .5, .39, {g: .42, col: '#e03131'}], ['text', .5, .86, {text: 'Ліга 8-Б', g: .5, col: '#ffffff'}]]) }},
-  dyzain: {u: E + 'dyzain/', h: 660, crop: [0, 64, 940], post: .97,
-    pre, act: async (r, p) => { await lay(r, p, [['bg', '#1c7ed6'], ['img', .5, .44, {im: 15, g: .62}], ['star', .17, .3, {g: .16, col: '#ffd43b'}], ['text', .5, .1, {text: 'День космосу', g: .84, col: '#ffffff'}], ['text', .5, .86, {text: '12 квітня, актова зала', g: .8, col: '#ffd43b'}]]) }},
+  dyzain: {u: E + 'dyzain/', h: 720, crop: [0, 64, 940], post: .97,
+    pre, act: async (r, p) => { await lay(r, p, [['bg', '#1c7ed6'], ['img', .5, .44, {im: 15, g: .4}], ['text', .5, .1, {text: 'День космосу', size: 68, col: '#ffffff'}], ['text', .5, .86, {text: '12 квітня, актова зала', size: 38, col: '#ffd43b'}]]) }},
   git: {u: E + 'git/', crop: [0, 66, 940], post: .95,
     pre, act: async (r, p) => { await r.tap('#cmd', 350, 60); r.hide = 1; for (const c of ['git init', 'git add index.html', 'git commit -m "Головна"', 'git add .', 'git commit -m "Стилі"', 'git branch nova']) { await p.click('#cmd'); await r.type(c, 34); await r.key('Enter', 560) } await r.W(900) }},
   sortuvannia: {u: E + 'sortuvannia/', crop: [0, 204, 940], post: .9, w: 1280, h: 760,

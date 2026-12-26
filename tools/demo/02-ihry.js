@@ -18,7 +18,7 @@ module.exports = {
   fortetsia: {u: '/fortetsia/?k=6', load: 4000, post: .4, crf: 30,
     pre: async (p, real) => { await p.click('[data-a=mis]'); await real(1200); await poch(p, real) },
     act: async (r, p) => { for (let i = 0; i < 3; i++) { for (let k = 0; k < 60 && !(await p.isVisible('.bLook').catch(() => 0)); k++) await r.W(80); await r.W(300); await r.tap('.bLook', 350, 900).catch(() => {});
-      const no = await r.ev(() => /підозр|фішинг|не справж|підробл|шахра|\.ru|-gov|bank-|ua-|\.exe|\.click|\.shop|\.xyz|приз|виграл|терміново/i.test([...document.querySelectorAll('.bLook')].map(b => b.closest('div').parentElement.innerText).join(' '))); await r.tap(no ? '.bNo' : '.bOk', 350, 1300).catch(() => {}); const d = p.locator('button:has-text("Далі")').locator('visible=true').first(); if (await d.count()) await r.tap(d, 300, 500) } }},
+      const no = await r.ev(() => !!__fort.cur.bad); await r.tap(no ? '.bNo' : '.bOk', 350, 1300).catch(() => {}); const d = p.locator('button:has-text("Далі")').locator('visible=true').first(); if (await d.count()) await r.tap(d, 300, 500) } }},
   kosmos: {u: '/kosmos/?k=3', load: 4000, post: .5, crf: 30,
     pre: async (p, real) => { await p.click('[data-a=mis]'); await real(1200); await poch(p, real) },
     act: async (r, p) => { await r.tap('.blk:has-text("вперед")', 400, 350); const n = p.locator('.num[data-id]').last(); if (await n.count()) { await r.tap(n, 300, 250); const s = p.locator('button:text-is("7")').locator('visible=true').last(); if (await s.count()) await r.tap(s, 300, 300) } await r.tap('#go', 350, 100); await r.W(6000) }},

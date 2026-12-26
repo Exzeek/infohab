@@ -70,6 +70,27 @@ jobs:
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Скласти, гортати, перетягнути й прибрати блок на кожному етапі
         run: python -u tools/palets_test.py "${{ inputs.base || 'http://localhost:8765' }}" ${{ matrix.ekran }} ${{ matrix.part }}
+  stezhka:
+    name: Стежка Піксика, п'ять днів
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        ekran: ["tel", "bik", "plan", "pk"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Кожен день від початку до речі в рюкзаку
+        run: python -u tools/stezhka_test.py "${{ inputs.base || 'http://localhost:8765' }}" ${{ matrix.ekran }}
   faily:
     name: Живі файли збігаються з main
     if: inputs.base != ''

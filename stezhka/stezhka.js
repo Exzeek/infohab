@@ -1,12 +1,14 @@
-/* 🤖 «Стежка Піксика»: сім коротких озвучених справ для дітей, які ще не читають. Зразок одного дня «Летимо до зірок».
-   Усе на одному екрані без прокрутки. Прогрес лише в браузері: localStorage "stezhka" = {n:скільки справ пройдено, lv:{навичка:0..2}, col:{кольори ракети}, all:усе відкрито}.
+/* 🤖 «Стежка Піксика»: п'ять днів по сім коротких озвучених справ для дітей, які ще не читають.
+   Цей файл: рушій і день 1 «Летимо до зірок». Дні 2–5: den2.js … den5.js, малюнки до них mal.js, вантажаться лише тоді, коли потрібні.
+   Усе на одному екрані без прокрутки. Прогрес лише в браузері: localStorage "stezhka" = {d:поточний день 0..4, n:скільки справ дня пройдено, p:[n інших днів], dn:[пройдені дні],
+   t:дата, коли закінчено останній день, lv:{навичка:0..2}, col:{кольори ракети}, all:усе відкрито}. Наступний день відкривається з нового дня календаря; ?den=2 відкриває день одразу.
    Допомога має три сходинки: повтор словами → підсвічена ціль → рука показує, що зробити. Слова «неправильно» немає.
    Складність справи (0..2) міняється після кожного кола: без помилок угору, від двох помилок униз.
    Фрази й озвучка: tools/ozvuchka/stezhka.py → frazy.js (window.FR = {ключ:[текст, версія]}) і zvuk/<ключ>.mp3. Тест: tools/stezhka_test.py. */
 (function(){"use strict";
 const $=s=>document.querySelector(s),FR=window.FR,map=$("#map"),task=$("#task"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let S={};try{S=JSON.parse(localStorage.getItem("stezhka")||"{}")||{}}catch(e){}
-S={n:0,lv:{},col:{},...S};if(/[?&]vse=1/.test(location.search))S.all=1;
+S={n:0,d:0,p:[],dn:[],t:"",lv:{},col:{},...S};if(/[?&]vse=1/.test(location.search))S.all=1;if(S.n>6&&!S.dn.includes(S.d))S.dn.push(S.d);
 const save=()=>{try{localStorage.setItem("stezhka",JSON.stringify(S))}catch(e){}};
 const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -77,8 +79,8 @@ function drag(e,c,drop,tap){let s=null;
 function cells(n,x,y,w,h,max,gap){if(!n)return[];let best=null;for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(w/c,h/r);if(!best||s>best.s+.5)best={c,r,s}}const s=Math.min(best.s-(gap||10),max),o=[],cw=Math.min(w/best.c,s*1.5),ch=Math.min(h/best.r,s*1.4),x0=x+(w-cw*best.c)/2,y0=y+(h-ch*best.r)/2;
  for(let i=0;i<n;i++){const r=Math.floor(i/best.c),inr=r===best.r-1?n-r*best.c:best.c;o.push({x:x0+(best.c-inr)*cw/2+(i%best.c)*cw+(cw-s)/2,y:y0+r*ch+(ch-s)/2,s})}return o}
 
-/* ---------- сім справ. Кожна: n кіл, k навичка, f(c) завершується, коли коло пройдено ---------- */
-const T=[
+/* ---------- день 1: сім справ. Кожна: n кіл, k навичка, f(c) завершується, коли коло пройдено ---------- */
+const T1=[
 /* 1. розбуди: точний дотик */
 {k:"tap",n:3,ic:P.bat,bg:"#d3f9d8",nm:"Батарейки",w:["bat","bat2","batno","batok","n1","n2","n3","n4"],spy:1,f(c){const nb=[3,4,5][c.lv],nd=[1,3,5][c.lv]+(c.r>1?1:0),D=["ball","apple","leaf","cup","flower"],L=mix([...Array(nb).fill("bat"),...Array(nd).fill(0).map((_,i)=>D[(i+c.r)%5])]);let k=0;
   return new Promise(res=>{cells(L.length,0,0,c.W,c.H,150*c.u).forEach((q,i)=>{const b=btn("b",P[L[i]],L[i]==="bat"?"батарейка":"інше",c.a);b.dataset.k=L[i];at(b,q.x,q.y,q.s);
@@ -115,7 +117,7 @@ const T=[
    const PH={KeyC:"С",KeyN:"Т",KeyF:"А",KeyH:"Р"};c.kd=e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||!e.key||e.key.length!==1||e.key===" ")return;const x=/[а-яіїєґ]/i.test(e.key)?e.key.toUpperCase():PH[e.code]||"?";hit(x,c.a.querySelector(`[data-l="${x}"]`))};
    c.tgt=()=>[c.a.querySelector(`[data-l="${t}"]`)];c.ask(...(c.r?[]:["pult"]),V[t])})}},
 /* 5. стрілки: перша програма */
-{k:"alg",n:3,ic:sv(`<rect width="100" height="100" fill="#e5dbff"/><g color="#7a4fd8"><path d="M14 56h30V40l26 22-26 22V68H14z" fill="#7a4fd8"/></g>${star(74,30,20,"#ffd43b")}`),bg:"#e5dbff",nm:"Стрілки",w:["str","str2","str3","stroi","strmalo","strok"],f(c){
+{k:"alg",fl:1,n:3,ic:sv(`<rect width="100" height="100" fill="#e5dbff"/><g color="#7a4fd8"><path d="M14 56h30V40l26 22-26 22V68H14z" fill="#7a4fd8"/></g>${star(74,30,20,"#ffd43b")}`),bg:"#e5dbff",nm:"Стрілки",w:["str","str2","str3","stroi","strmalo","strok"],f(c){
   const G=[["P.S","P..S","..S/P.."],["P..S","..S/.#./P..","#.S/..#/P.."],["..S/.#./P..","P#.S/...#/.#..","S#../..#./#.../P.#."]][c.lv][c.r].split("/"),R=G.length,C=G[0].length,DD={r:[1,0],u:[0,-1],l:[-1,0],d:[0,1]},cell=(x,y)=>y<0||x<0||y>=R||x>=C||G[y][x]==="#"?null:G[y][x];let p0,q0;G.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==="P")p0=[x,y];if(v==="S")q0=[x,y]}));
   const way=(x,y)=>{const Q=[[x,y,""]],seen={};while(Q.length){const[a,b,w]=Q.shift();if(a===q0[0]&&b===q0[1])return w;if(seen[a+","+b])continue;seen[a+","+b]=1;for(const d in DD){const X=a+DD[d][0],Y=b+DD[d][1];if(cell(X,Y))Q.push([X,Y,w+d])}}return""};
   const sol=way(...p0),dirs=[..."lurd"].filter(d=>c.lv===2||sol.includes(d)||c.lv===1&&"ur".includes(d)),max=sol.length+(c.lv?1:0),wd=c.W>c.H*1.1,gw=wd?c.W*.48:c.W,gs=76*c.u,sh=Math.min(56*c.u,((wd?c.W*.5:c.W)-gs-8)/max-5),ah=Math.min(80*c.u,(wd?c.W*.5:c.W)/4-8),gh=wd?c.H:c.H-gs-ah-26,z=Math.min(gw/C,gh/R,120*c.u)-5,gx=(gw-C*(z+5))/2,gy=(gh-R*(z+5))/2,pos=(x,y)=>[gx+x*(z+5),gy+y*(z+5)];
@@ -133,7 +135,7 @@ const T=[
     await wait(200);if(!c.ok())return;put(...p0);busy=0;sh2();c.bad("strmalo")};
    c.ask(["str","str2","str3"][c.r])})}},
 /* 6. вогники: закономірність */
-{k:"pat",n:3,ic:sv(`<rect width="100" height="100" fill="#2b3f94"/><path d="M4 34Q50 74 96 34" stroke="#fff" stroke-width="5" fill="none"/><circle cx="24" cy="54" r="13" fill="#ff6b6b"/>${star(50,64,17,"#ffd43b","")}<circle cx="76" cy="54" r="13" fill="#ff6b6b"/>`),bg:"#2b3f94",nm:"Вогники",w:["voh","voh2","voh3","vohno","vohok"],f(c){const[Q,g]=[[["ABABAB",5],["CDCDCD",5],["ABABAB",2]],[["ABCABCA",6],["AABAAB",5],["ABCABCA",3]],[["AABBAAB",6],["ABACABAC",7],["ABBABBA",3]]][c.lv][c.r],M=mix([..."ABCD"]),m=k=>M["ABCD".indexOf(k)],sq=[...Q].map(m),uq=[...new Set(sq)],op=mix(uq.length<3&&c.lv||uq.length<2?[...uq,M.find(x=>!uq.includes(x))]:uq),n=sq.length,wd=c.W>c.H*1.1,z=Math.min(c.W/n-6,c.H*(wd?.36:.26),84*c.u),top=c.H*(wd?.08:.1),dip=Math.min(46,c.H*.1),px=i=>(i+.5)*c.W/n,py=i=>top+dip*(1-Math.pow(2*(i+.5)/n-1,2))-2;
+{k:"pat",fl:1,n:3,ic:sv(`<rect width="100" height="100" fill="#2b3f94"/><path d="M4 34Q50 74 96 34" stroke="#fff" stroke-width="5" fill="none"/><circle cx="24" cy="54" r="13" fill="#ff6b6b"/>${star(50,64,17,"#ffd43b","")}<circle cx="76" cy="54" r="13" fill="#ff6b6b"/>`),bg:"#2b3f94",nm:"Вогники",w:["voh","voh2","voh3","vohno","vohok"],f(c){const[Q,g]=[[["ABABAB",5],["CDCDCD",5],["ABABAB",2]],[["ABCABCA",6],["AABAAB",5],["ABCABCA",3]],[["AABBAAB",6],["ABACABAC",7],["ABBABBA",3]]][c.lv][c.r],M=mix([..."ABCD"]),m=k=>M["ABCD".indexOf(k)],sq=[...Q].map(m),uq=[...new Set(sq)],op=mix(uq.length<3&&c.lv||uq.length<2?[...uq,M.find(x=>!uq.includes(x))]:uq),n=sq.length,wd=c.W>c.H*1.1,z=Math.min(c.W/n-6,c.H*(wd?.36:.26),84*c.u),top=c.H*(wd?.08:.1),dip=Math.min(46,c.H*.1),px=i=>(i+.5)*c.W/n,py=i=>top+dip*(1-Math.pow(2*(i+.5)/n-1,2))-2;
   const bx=el("div","",sv(`<path d="M0 ${top}Q${c.W/2} ${top+dip*2} ${c.W} ${top}" stroke="#46558a" stroke-width="6" fill="none"/>`,`0 0 ${c.W} ${c.H}`),c.a);bx.style.cssText="position:absolute;inset:0;pointer-events:none";
   const LL=sq.map((k,i)=>{const e=at(el("div","",i===g?sv('<circle cx="50" cy="50" r="42" fill="#fff" stroke="#18202f" stroke-width="5" stroke-dasharray="12 9"/><text x="50" y="68" text-anchor="middle" font-size="52" font-weight="800" fill="#46558a">?</text>'):lamp(k),c.a),px(i)-z/2,py(i),z);e.style.position="absolute";return e});let done=0;
   return new Promise(res=>{cells(op.length,0,py(0)+dip+z+10,c.W,c.H-py(0)-dip-z-10,130*c.u,14).forEach((q,i)=>{const b=btn("b",lamp(op[i]),"вогник",c.a);at(b,q.x,q.y,q.s);b.dataset.o=op[i]===sq[g]?1:0;
@@ -150,63 +152,86 @@ const T=[
    c.tgt=()=>{const e=[...bd.querySelectorAll("[data-p]")].find(x=>!col[x.dataset.p]);return e?[e]:[ok]};c.ask("farb")})}}];
 
 /* ---------- одна справа ---------- */
-let RUN=0,C=null,again=null,idT=0;
+let RUN=0,C=null,again=null,idT=0,DAY=null,T=null;
 async function open(i){const my=++RUN,t=T[i];hush();unhand();map.hidden=true;$("#dor").hidden=true;task.hidden=false;
  task.innerHTML=`<div class="low" id="lw"><div class="hd"><button class="kn" type="button" id="tH" aria-label="На стежку">${IC.home}</button><div class="dots" id="dt"></div><button class="kn" type="button" id="tS" aria-label="Повторити завдання">${IC.say}</button></div><div class="tk">${PX(t.spy?"spy":"")}<p id="cap" aria-live="polite"></p></div></div><div id="ar"></div>`;
  $("#tH").onclick=()=>show();$("#tS").onclick=()=>{if(C&&C.ok()){C.act();say(...ins)}};warm(t.w);
  const dots=k=>$("#dt").innerHTML=t.n>1?Array.from({length:t.n},(_,j)=>`<i class="${j<k?"on":""}"></i>`).join(""):"";let keep=null;
- for(let r=0;r<t.n;r++){dots(r);const a=$("#ar");a.innerHTML="";unhint();
+ for(let r=0;r<t.n;r++){dots(r);const a=$("#ar");a.innerHTML="";unhint();/* дотик, зроблений ще для минулого кола, не зараховуємо в новому */a.style.pointerEvents="none";setTimeout(()=>a.style.pointerEvents="",280);
   const c=C={a,r,u:Math.max(1,Math.min(1.8,Math.min(a.clientWidth,a.clientHeight)/430)),lv:S.lv[t.k]==null?1:S.lv[t.k],W:a.clientWidth,H:a.clientHeight,miss:0,m:0,h:0,dead:0,keep,tgt:()=>[],ok:()=>my===RUN&&!c.dead,px:()=>task.querySelector(".tk .px"),
    hop(x){const p=c.px();p.classList.remove("hop","wave");void p.getBoundingClientRect();p.classList.add(x||"hop")},
    act(){c.did=1;c.h=0;unhand();c.idle()},good(){c.m=0;unhint();unhand()},
    point(){const q=c.tgt();q.forEach(e=>e&&e.classList.add("hint"));setTimeout(unhint,3200)},
    bad(k){c.miss++;c.m++;tNo();if(c.m===1)say(k||"maizhe");else if(c.m===2){say(k||"maizhe");c.point()}else say("pokazhu").then(o=>{if(o&&c.ok()){const q=c.tgt();hand(q[0],q[1])}});c.idle()},
    idle(){clearTimeout(idT);idT=setTimeout(()=>{if(!c.ok()||document.hidden)return;c.h++;c.hop("wave");if(c.h>4)return;if(c.h%2)say(...ins).then(o=>{if(o&&c.ok())c.point()});else{const q=c.tgt();hand(q[0],q[1])}c.idle()},11000)},
-   ask(...k){ins=k;c.idle();say(...k).then(o=>{/* літеру й вогник рука одразу не підказує: тут треба подумати */if(o&&c.ok()&&!c.did&&!c.r&&!(c.lv&&/key|pat/.test(t.k))){const q=c.tgt();hand(q[0],q[1])}})}};
+   ask(...k){ins=k;c.idle();return say(...k).then(o=>{/* де треба подумати (літера, вогник, th:1), рука одразу не підказує */if(o&&c.ok()&&!c.did&&!c.r&&!(c.lv&&(t.th||/key|pat/.test(t.k)))){const q=c.tgt();hand(q[0],q[1])}})}};
   const rs=new Promise(q=>again=()=>q("rs")),o=await Promise.race([t.f(c),rs]);if(my!==RUN)return;c.kd=null;if(o==="rs"){c.dead=1;keep=c.keep;r--;continue}
   clearTimeout(idT);unhand();
   if(t.k!=="art")S.lv[t.k]=Math.max(0,Math.min(2,c.lv+(c.miss===0?1:c.miss>1?-1:0)));save();dots(r+1);
   if(r<t.n-1){if(t.k!=="key"){c.hop();tWin();await say(yes())}if(my!==RUN)return}
   else if(t.end){c.a.innerHTML="";tWin();conf(innerWidth/2,innerHeight/2);await t.end(c);if(my!==RUN)return}
   else{tWin();conf(innerWidth/2,innerHeight/2);await wait(500);if(my!==RUN)return}}
- C=null;const nw=i>=S.n;if(nw)S.n=i+1;save();if(i===6)await fly(my);if(my===RUN)show(nw?i:null)}
+ C=null;const nw=i>=S.n;if(nw)S.n=i+1;if(nw&&i===6){if(!S.dn.includes(S.d))S.dn.push(S.d);S.t=today()}save();if(i===6)await DAY.fin(my);if(my===RUN)show(nw?i:null)}
 
 /* ---------- політ і наліпка в рюкзак ---------- */
-function png(){return new Promise((res,rej)=>{const s=rocket(S.col,1).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" '),im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=400;c.height=600;c.getContext("2d").drawImage(im,0,0,400,600);res(c)};im.onerror=rej;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})}
-async function fly(my){const sv0=png().then(c=>window.SKR?SKR.put({kind:"item",name:"Ракета Піксика",from:"stezhka",img:c}):Promise.reject()).then(()=>1,()=>0);
+const run=my=>()=>my===RUN;
+function png(svg,w,h){return new Promise((res,rej)=>{const s=svg.replace(/^<svg /,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `),im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);res(c)};im.onerror=rej;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})}
+/* річ у «Мій рюкзак»: обіцянка 1, якщо справді поклали */
+const reward=(name,img)=>Promise.resolve(img).then(c=>window.SKR?SKR.put({kind:"item",name,from:"stezhka",img:c}):Promise.reject()).then(()=>1,()=>0);
+/* прощання: лише справжня новина про рюкзак, куди підемо далі, і «на сьогодні все» */
+async function bye(ok,rw,kr,kz){if(ok()&&await rw)await say(kr);if(ok()&&kz)await say(kz);if(ok()&&S.d<4)await say("finb")}
+async function fly(my){const sv0=reward("Ракета Піксика",png(rocket(S.col,1),400,600));
  const f=el("div","fb","",document.body),W=innerWidth,H=innerHeight,z=Math.min(W*.42,H*.36);f.innerHTML=sv(Array.from({length:44},(_,i)=>`<circle cx="${rnd(1000)}" cy="${rnd(1000)}" r="${2+i%4}" fill="#fff" opacity="${.4+i%5/8}"/>`).join("")+star(180,160,34,"#ffd43b","")+star(820,240,26,"#ffd43b","")+star(700,90,18,"#fff3bf",""),"0 0 1000 1000").replace("<svg","<svg preserveAspectRatio='xMidYMid slice' style='inset:0;width:100%;height:100%'");
- const r=el("div","rk",rocket(S.col,1),f),y0=H-z*1.5-20;r.style.cssText=`width:${z}px;left:${(W-z)/2}px;top:${y0}px`;const fin=()=>f.remove(),ok=()=>my===RUN;
+ const r=el("div","rk",rocket(S.col,1),f),y0=H-z*1.5-20;r.style.cssText=`width:${z}px;left:${(W-z)/2}px;top:${y0}px`;const fin=()=>f.remove(),ok=run(my);
  await say("pusk");if(!ok())return fin();tone([[110,.9],[90,.9]],.14);
  if(r.animate&&!RM)await r.animate([{transform:"none"},{transform:"translateY(8px)",offset:.1},{transform:`translateY(${-y0-z*1.7}px)`}],{duration:2300,easing:"cubic-bezier(.6,0,.9,.5)"}).finished.catch(()=>{});if(!ok())return fin();
  r.style.top=(H-z*1.5)*.32+"px";if(r.animate&&!RM)r.animate([{transform:"scale(.2) rotate(-25deg)",opacity:0},{transform:"none",opacity:1}],{duration:700,easing:"cubic-bezier(.3,1.5,.5,1)"});
  const p=el("div","",PX("wave"),f);p.style.cssText=`position:absolute;bottom:8px;left:50%;width:${Math.min(110,H*.18)}px;transform:translateX(-50%)`;tWin();conf(W/2,H/2);
- await say("fin");if(ok()&&await sv0)await say("finr");if(ok())await say("finb");fin()}
+ await say("fin");await bye(ok,sv0,"finr","zav2");fin()}
+
+/* ---------- дні ---------- */
+const VER=2,today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()},DN=[{nm:"Летимо до зірок",hi:"hi",T:T1,fin:fly,goal:()=>rocket(S.n>6?S.col:null,S.n>6),gh:1.5,bg:bg1},,,,],HI=["hi","hi2","hi3","hi4","hi5"],
+ DI=[rocket(null,0),sv(`<path d="M42 50L10 24q8 26 0 52z" fill="#e8590c" ${O}/><ellipse cx="60" cy="50" rx="34" ry="25" fill="#ff922b" ${O}/><circle cx="76" cy="44" r="5" fill="#18202f"/><path d="M52 36q-6 14 0 28" stroke="#fff" stroke-width="6" fill="none"/>`),sv(`<path d="M42 78h16v16H42z" fill="#7a4b00" ${O}/><path d="M50 6L74 38H64L88 74H12L36 38H26z" fill="#2f9e44" ${O}/>`),
+  sv(`<path d="M36 76V22L80 12V66" fill="none" stroke="#7048e8" stroke-width="10" stroke-linejoin="round"/><ellipse cx="25" cy="78" rx="15" ry="12" fill="#7048e8"/><ellipse cx="69" cy="68" rx="15" ry="12" fill="#7048e8"/>`),sv(`<path d="M16 54h68v34H16z" fill="#ffc9c9" ${O}/><path d="M12 48h76v12q-9 12-19 0-9 14-19 0-10 14-19 0-9 12-19 0z" fill="#fff" ${O}/><path d="M50 46V28" stroke="#4dabf7" stroke-width="9"/><path d="M50 6q10 10 5 17-5 5-10 0-5-7 5-17z" fill="#ffd43b" ${O}/>`)];
+const js=u=>new Promise((res,rej)=>{const e=el("script");e.src=u;e.onload=res;e.onerror=()=>{e.remove();rej()};document.head.appendChild(e)});
+let U=null;const need=async i=>{if(DN[i])return DN[i];if(!U.M){if(!window.STZH.mal)await js("mal.js?v="+VER);window.STZH.mal(U)}if(!window.STZH["den"+(i+1)])await js(`den${i+1}.js?v=${VER}`);return DN[i]=window.STZH["den"+(i+1)](U)};
+const cur=()=>[0,1,2,3,4].find(i=>!S.dn.includes(i)),opened=i=>!!(S.all||S.dn.includes(i)||i===cur()&&(!i||S.t!==today()));
+/* перейти на день: пройдений відкривається весь, непройдений — з того місця, де спинилися */
+function pick(i){const k=i===S.d?S.n:S.p[i]||0;if(i!==S.d)S.p[S.d]=S.n%7;S.d=i;S.n=S.dn.includes(i)?7:k;save()}
+async function day(){DAY=await need(S.d).catch(()=>{if(S.d){S.d=0;S.n=S.dn.includes(0)?7:0}return DN[0]});T=DAY.T}
+function bg1(W,H,ls){let st="";for(let i=0;i<34;i++)st+=`<circle cx="${(i*137.5)%W}" cy="${(i*61.8)%(H*.42)}" r="${1.2+i%3}" fill="#fff" opacity="${.45+i%4*.15}"/>`;
+ const hl=ls?H*.8:H*.72;return`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16225a"/><stop offset=".3" stop-color="#3a55b8"/><stop offset=".55" stop-color="#8fbcff"/><stop offset=".78" stop-color="#ffe9c7"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>${st}<circle cx="${W*(ls?.5:.12)}" cy="${H*.09}" r="${Math.min(W,H)*.055}" fill="#fff3bf"/>
+ <g fill="#fff" opacity=".85"><path d="M${W*.02} ${H*.56}q${W*.03}-${H*.04} ${W*.09}-${H*.02}q${W*.05}-${H*.04} ${W*.1} ${H*.02}z"/><path d="M${W*.78} ${H*.47}q${W*.03}-${H*.04} ${W*.09}-${H*.02}q${W*.05}-${H*.03} ${W*.1} ${H*.02}z"/></g>
+ <path d="M0 ${hl}Q${W*.3} ${hl-H*.06} ${W*.6} ${hl+H*.02}T${W} ${hl-H*.01}V${H}H0z" fill="#8ce99a"/><path d="M0 ${hl+H*.1}Q${W*.4} ${hl+H*.03} ${W} ${hl+H*.11}V${H}H0z" fill="#51cf66"/>`}
 
 /* ---------- стежка ---------- */
-const PT=[[.3,.845],[.77,.785],[.36,.68],[.74,.575],[.3,.475],[.7,.365],[.3,.255]],LS=[[.08,.62],[.205,.36],[.33,.66],[.455,.38],[.58,.66],[.7,.36],[.815,.6]];
+/* дні чергують бік, з якого починається стежка */
+const PT0=[[.3,.845],[.77,.785],[.36,.68],[.74,.575],[.3,.475],[.7,.365],[.3,.255]],LS=[[.08,.62],[.205,.36],[.33,.66],[.455,.38],[.58,.66],[.7,.36],[.815,.6]];
 function show(from){RUN++;C=null;again=null;clearTimeout(idT);hush();unhand();task.hidden=true;task.innerHTML="";map.hidden=false;$("#dor").hidden=false;
- const W=innerWidth,H=innerHeight,ls=W>H*1.05,L=ls?LS:PT,d=Math.max(64,Math.min(ls?W*.105:W*.24,ls?H*.25:H*.125,ls?150:130)),X=i=>L[i][0]*W,Y=i=>L[i][1]*H,rx=ls?W*.93:W*.74,ry=ls?H*.42:H*.2,rz=ls?Math.min(W*.1,H*.34):Math.min(W*.25,H*.14),pts=[...L.map((_,i)=>[X(i),Y(i)]),[rx,ry]];
+ const W=innerWidth,H=innerHeight,ls=W>H*1.05,L=ls?LS:PT0,d=Math.max(64,Math.min(ls?W*.105:W*.24,ls?H*.25:H*.125,ls?150:130)),X=i=>L[i][0]*W,Y=i=>L[i][1]*H,rx=ls?W*.93:W*.74,ry=ls?H*.42:H*.2,rz=ls?Math.min(W*.1,H*.34):Math.min(W*.25,H*.14),pts=[...L.map((_,i)=>[X(i),Y(i)]),[rx,ry]];
  let pa="M"+pts[0];for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[x,y]=pts[i];pa+=ls?`C${(a+x)/2} ${b} ${(a+x)/2} ${y} ${x} ${y}`:`C${a} ${(b+y)/2} ${x} ${(b+y)/2} ${x} ${y}`}
- let st="";for(let i=0;i<34;i++)st+=`<circle cx="${(i*137.5)%W}" cy="${(i*61.8)%(H*.42)}" r="${1.2+i%3}" fill="#fff" opacity="${.45+i%4*.15}"/>`;
- const hl=ls?H*.8:H*.72;map.innerHTML=`<svg class="sc" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16225a"/><stop offset=".3" stop-color="#3a55b8"/><stop offset=".55" stop-color="#8fbcff"/><stop offset=".78" stop-color="#ffe9c7"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>${st}<circle cx="${W*(ls?.5:.12)}" cy="${H*.09}" r="${Math.min(W,H)*.055}" fill="#fff3bf"/>
- <g fill="#fff" opacity=".85"><path d="M${W*.02} ${H*.56}q${W*.03}-${H*.04} ${W*.09}-${H*.02}q${W*.05}-${H*.04} ${W*.1} ${H*.02}z"/><path d="M${W*.78} ${H*.47}q${W*.03}-${H*.04} ${W*.09}-${H*.02}q${W*.05}-${H*.03} ${W*.1} ${H*.02}z"/></g>
- <path d="M0 ${hl}Q${W*.3} ${hl-H*.06} ${W*.6} ${hl+H*.02}T${W} ${hl-H*.01}V${H}H0z" fill="#8ce99a"/><path d="M0 ${hl+H*.1}Q${W*.4} ${hl+H*.03} ${W} ${hl+H*.11}V${H}H0z" fill="#51cf66"/>
+ map.innerHTML=`<svg class="sc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${DAY.bg(W,H,ls)}
  <path d="${pa}" fill="none" stroke="#0b133a" stroke-opacity=".25" stroke-width="${d*.3+8}" stroke-linecap="round"/><path d="${pa}" fill="none" stroke="#fff3d6" stroke-width="${d*.3}" stroke-linecap="round"/><path d="${pa}" fill="none" stroke="#f59f00" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/></svg>`;
  map.style.setProperty("--d",d+"px");
- const rk=at(el("div","",rocket(S.n>6?S.col:S.n>1?null:null,S.n>6),map),rx-rz/2,ry-rz*1.32,rz,rz*1.5);rk.style.position="absolute";if(S.n<2)rk.style.opacity=.45;
- T.forEach((t,i)=>{const o=i<S.n?"ok":i===S.n?"on":S.all?"":"z",b=btn("nd "+o,t.ic+(i<S.n?`<i>${sv(star(50,54,44,"#ffd43b"))}</i>`:""),(i+1)+". "+t.nm+(o==="ok"?", зроблено":o==="z"?", ще закрито":""),map);b.dataset.i=i;b.style.left=X(i)+"px";b.style.top=Y(i)+"px";b.style.background=t.bg;b.firstChild.style.cssText="padding:"+(i>3&&i<6?0:12)+"%;border-radius:50%";
+ const gh=DAY.gh||1,rk=at(el("div","",DAY.goal(),map),rx-rz/2,ry-rz*(gh-.18),rz,rz*gh);rk.style.position="absolute";if(S.n<2)rk.style.opacity=.45;
+ T.forEach((t,i)=>{const o=i<S.n?"ok":i===S.n?"on":S.all?"":"z",b=btn("nd "+o,t.ic+(i<S.n?`<i>${sv(star(50,54,44,"#ffd43b"))}</i>`:""),(i+1)+". "+t.nm+(o==="ok"?", зроблено":o==="z"?", ще закрито":""),map);b.dataset.i=i;b.style.left=X(i)+"px";b.style.top=Y(i)+"px";b.style.background=t.bg;b.firstChild.style.cssText="padding:"+(t.fl?0:12)+"%;border-radius:50%";
   b.onclick=()=>{if(o==="z"){tNo();say("spershu");const n=map.querySelector(".nd.on");if(n)hand(n);return}open(i)}});
  const pk=el("div","",PX(),map);pk.id="pk";const side=i=>i>6?[rx-(ls?rz*.2:rz*1.05),ry+(ls?rz*1.2:rz*.1)]:ls?[X(i),Y(i)-d*.5]:[X(i)+(L[i][0]<.5?1:-1)*d*.98,Y(i)+d*.42],go=i=>{const q=side(i);pk.style.left=q[0]+"px";pk.style.top=q[1]+"px"};
  const nx=S.n>6?7:S.n;go(from!=null?from:nx);if(from!=null){tWin();setTimeout(()=>go(nx),500);if(nx<7)say("dali").then(o=>{const n=map.querySelector(".nd.on");if(o&&n&&!map.hidden)hand(n)})}
  if(S.n>6){const z=btn("",IC.again,"Почати спочатку",map);z.id="zn";z.onclick=()=>{S.n=0;save();show();say("dali")}}}
-function gate(){const g=btn("",`${PX()}<b>Стежка Піксика</b><span class="pl">${IC.play}</span>`,"Почати",map);g.id="go";g.onclick=()=>{g.remove();tone([[523,.1],[784,.16]]);say(...(S.n>6?["shche"]:S.n?["dali"]:["hi"])).then(o=>{const n=map.querySelector(".nd.on");if(o&&n&&!map.hidden)hand(n)})}}
+function gate(){$("#go")&&$("#go").remove();const g=el("div","",`${PX()}<b>Стежка Піксика</b>`,map);g.id="go";const go=k=>{g.remove();tone([[523,.1],[784,.16]]);say(k).then(o=>{const n=map.querySelector(".nd.on");if(o&&n&&!map.hidden)hand(n)})},pl=btn("pl",IC.play,"Почати",g);pl.onclick=()=>go(S.n>6?"shche":S.n?"dali":HI[S.d]);
+ const dd=el("div","dd5","",g);DI.forEach((x,i)=>{const o=opened(i),dn=S.dn.includes(i),b=btn("d5"+(i===S.d?" on":"")+(o?"":" z"),x+(dn?`<i>${sv(star(50,54,44,"#ffd43b"))}</i>`:o?"":`<i>${sv(`<path d="M32 46V32a18 18 0 0 1 36 0v14" fill="none" stroke="#fff" stroke-width="11"/><rect x="20" y="44" width="60" height="46" rx="10" fill="#adb8cc" ${O}/>`)}</i>`),`День ${i+1}`+(dn?", пройдено":o?"":", ще закрито"),dd);b.dataset.den=i+1;
+  b.onclick=async()=>{if(!o){tNo();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");say(S.dn.includes(i-1)?"zavtra":"spershud");return}pick(i);await day();show();gate();$("#go .pl").click()}})}
+/* що показати, коли сторінку відкрили: недороблене, інакше новий день, якщо він уже відкрився */
+async function boot(){const q=+(location.search+location.hash).match(/[?&#]den=([1-5])/)?.[1];if(q)pick(q-1);else if(S.n>6||!S.n){const k=cur();if(k!=null&&k!==S.d&&opened(k))pick(k)}await day();show();gate()}
 
 /* ---------- дорослим, розмір, клавіші ---------- */
-const dl=$("#dlg");$("#dor").onclick=()=>{hush();dl.showModal()};$("#dOk").onclick=()=>dl.close();$("#dVse").onclick=()=>{S.all=1;save();dl.close();show()};$("#dZn").onclick=()=>{S={n:0,lv:{},col:{}};save();dl.close();show()};
+const dl=$("#dlg");$("#dor").onclick=()=>{hush();dl.showModal()};$("#dOk").onclick=()=>dl.close();$("#dVse").onclick=()=>{S.all=1;save();dl.close();show();gate()};$("#dZn").onclick=async()=>{Object.assign(S,{n:0,d:0,p:[],dn:[],t:"",lv:{},col:{},all:0});save();dl.close();await day();show();gate()};document.querySelectorAll("[data-day]").forEach(b=>b.onclick=async()=>{dl.close();pick(b.dataset.day-1);await day();show();gate()});
 $("#dErr").onclick=()=>{dl.close();const g=()=>UFB.open("adult");if(window.UFB)return g();const s=document.createElement("script");s.src="/site/feedback.js";s.onload=g;document.head.appendChild(s)};
-let w0=innerWidth,h0=innerHeight,rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===w0&&Math.abs(innerHeight-h0)<80)return;w0=innerWidth;h0=innerHeight;if(!map.hidden){const g=$("#go");show();if(g)gate()}else if(again&&!$(".fb"))again()},250)});
+let w0=innerWidth,h0=innerHeight,rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===w0&&Math.abs(innerHeight-h0)<80)return;w0=innerWidth;h0=innerHeight;if(!DAY)return;if(!map.hidden){const g=$("#go");show();if(g)gate()}else if(again&&!$(".fb"))again()},250)});
 addEventListener("keydown",e=>{if(dl.open)return;if(e.key==="Escape"&&!task.hidden)show();else if(C&&C.kd&&C.ok())C.kd(e)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hush();else if(C&&C.ok())C.idle()});document.addEventListener("contextmenu",e=>{if(!dl.open)e.preventDefault()});
-warm(["hi","dali","spershu","ye1","ye2","ye3","ye4","maizhe","pokazhu"]);show();gate();
-window.STZH={S,open,get c(){return C}};
+warm(["hi","dali","spershu","ye1","ye2","ye3","ye4","maizhe","pokazhu"]);
+U={$,S,save,rnd,mix,wait,el,at,mid,btn,O,sv,PX,star,APP,P,IC,BUG,LA,lamp,rocket,say,hush,tone,tOk,tNo,tWin,yes,conf,hand,drag,cells,png,reward,bye,run,RM,ctx:()=>AC,wob:b=>{b.classList.remove("no");void b.offsetWidth;b.classList.add("no")},stage(h){const f=el("div","fb",h||"",document.body);return f}};
+window.STZH={S,U,open,pick,need,get c(){return C},get day(){return DAY}};boot();
 })();

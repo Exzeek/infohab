@@ -61,7 +61,7 @@ def go(t, url, wait=1500, touch=True, ctx=None):
     """сторінка без зовнішніх адрес, без одноразових підказок; помилки JavaScript рахуються"""
     if not getattr(t, "ready", 0):
         t.ctx.route(lambda u: not LOCAL(u), lambda r: r.abort())
-        t.ctx.add_init_script("try{localStorage.setItem('ih-tour-kit','1')}catch(e){}"); t.ready = 1
+        t.ctx.add_init_script("try{localStorage.setItem('ih-tour-kit','1');navigator.serviceWorker.register=()=>new Promise(()=>{})}catch(e){}"); t.ready = 1
     if ctx is None:
         for old in t.ctx.pages: old.close()      # одна вкладка: 3D попередньої не гальмує наступну
     pg = (ctx or t.ctx).new_page(); pg.on("pageerror", lambda e: t.errs.append(str(e)[:160])); pg.on("dialog", lambda d: d.accept())
@@ -165,6 +165,11 @@ def _(t):
     pg, p = go(t, "/skrynia/"); pg.evaluate("()=>{TROF.award('dokument')}"); pg.wait_for_selector("text=Легендарний трофей", timeout=8000); p.tap(None, "^\\s*Закрити", wait=600)
     pg, p = go(t, "/skrynia/"); p.tap("#g .cell", wait=700); p.tap("#det button", "Сила трофея", wait=900); t.check(p.sees("button", "Сила ввімкнена|Увімкнути силу|Вмикнути"), "немає кнопки сили"); t.shot(pg, "trofei"); done(t)
 
+def stara_kartka(t, pg):
+    """картка минулого результату не лежить поверх сторінки й не стоїть над шапкою"""
+    r = pg.evaluate("()=>[...document.querySelectorAll('.ihp')].map(c=>{const r=c.getBoundingClientRect(),h=document.querySelector('#uBar,header.un,.k-top'),q=h&&h.getBoundingClientRect();return {pos:getComputedStyle(c).position,up:!!(q&&r.height&&r.bottom<=q.top+2&&r.top<q.top)}})")
+    t.check(not [x for x in r if x["pos"] in ("fixed", "absolute", "sticky")], "стара картка лежить поверх сторінки"); t.check(not [x for x in r if x["up"]], "стара картка стоїть над шапкою")
+
 # ---------- 4. ігри від старту до фіналу ----------
 OV = "()=>{const o=document.querySelector('#ov');return o&&getComputedStyle(o).display!=='none'&&!o.hidden&&getComputedStyle(o).visibility!=='hidden'?o.innerText:''}"
 def misii(p):
@@ -173,7 +178,7 @@ def misii(p):
 @scenario("Рибалка: піймати рибу, садок з акваріумом угорі, старий результат не закриває гру")
 def _(t):
     pg, p = go(t, "/rybalka/?k=3", 2200); pg.wait_for_function("window.IHPROOF&&IHPROOF.state&&IHPROOF.state().row", timeout=20000); pg.evaluate(OLD); pg.reload(wait_until="load"); pg.wait_for_timeout(2500)
-    t.check(not pg.locator(".ihp").count() or not p.sees(".ihp *"), "стара картка результату лежить поверх гри")
+    stara_kartka(t, pg)
     p.tap('.mode [data-m="1"]', wait=1200); ok = 0
     for _ in range(120):
         s = pg.evaluate("()=>__ryb.state")
@@ -310,7 +315,7 @@ def mk_stage(i, n):
                 ty = pg.evaluate("j=>{__open(j);return G.stages[j].type}", j); pg.wait_for_timeout(240); m += 1; r = pg.evaluate(STAGE)
                 if r: pg.wait_for_timeout(500); r2 = [y.split(" ← ")[0] for y in pg.evaluate(STAGE)]; r = [x for x in r if x.split(" ← ")[0] in r2]
                 if r: bad.append(f"{u} вправа {j + 1} ({ty}): {r[0]}")
-        t.check(m > 0, "вправи не відкрились"); t.check(not bad, f"{len(bad)} з {m} вправ: " + " | ".join(bad[:4]))
+        t.check(m >= 3 * len(TT[i::n]), f"відкрилось лише {m} вправ на {len(TT[i::n])} сторінках"); t.check(not bad, f"{len(bad)} з {m} вправ: " + " | ".join(bad[:4]))
 for i in range(6): mk_stage(i, 6)
 
 # ---------- 7. старий результат, меню, планшет ----------
@@ -318,8 +323,7 @@ def mk_old(u):
     @scenario(f"Учень повернувся зі старим результатом: {u}")
     def _(t):
         pg, p = go(t, u, 600); pg.wait_for_function("window.IHPROOF&&IHPROOF.state&&IHPROOF.state().row", timeout=15000); pg.evaluate(OLD); pg.reload(wait_until="load"); pg.wait_for_timeout(1800)
-        r = pg.evaluate("()=>[...document.querySelectorAll('.ihp')].map(c=>{const r=c.getBoundingClientRect(),h=document.querySelector('#uBar,header.un,.k-top'),q=h&&h.getBoundingClientRect();return {pos:getComputedStyle(c).position,up:!!(q&&r.height&&r.bottom<=q.top+2&&r.top<q.top)}})")
-        t.check(not [x for x in r if x["pos"] in ("fixed", "absolute", "sticky")], "стара картка лежить поверх сторінки"); t.check(not [x for x in r if x["up"]], "стара картка стоїть над шапкою"); done(t)
+        stara_kartka(t, pg); done(t)
 for u in ("/302/", "/405/", "/7101/", "/8101/", "/1101/", E + "dokument/", E + "multstudiia/", "/ferma/", "/kosmos/", "/fortetsia/"): mk_old(u)
 
 NIZ = r"""()=>{const n=document.querySelector('nav.unb');if(!n||!n.getBoundingClientRect().height)return ['немає нижнього меню'];const N=n.getBoundingClientRect(),o=[];

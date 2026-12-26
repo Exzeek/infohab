@@ -1,0 +1,44 @@
+name: Основні дії (до викладання)
+# Рюкзак у кожному середовищі, здати вчителю, зберегти й відкрити, ігри до фіналу, уроки 2-11, старий результат,
+# меню телефона й планшета, Пульт з учнем: справжніми дотиками на екрані 360x654.
+# Падає, якщо основну кнопку сховано, закрито чи вона за краєм, або дію не завершити. Червоне тут = у main не зливати.
+on:
+  push:
+    branches: [main, "claude/**", "release/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: osnovni-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  osnovni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/5", "2/5", "3/5", "4/5", "5/5"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Основні дії учня й учителя
+        env:
+          SHARD: ${{ matrix.part }}
+          SHOTS: shots
+        run: mkdir -p shots && python -u tools/osnovni_test.py http://localhost:8765
+      - name: Знімки екранів
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: osnovni-${{ strategy.job-index }}
+          path: shots/
+          retention-days: 7

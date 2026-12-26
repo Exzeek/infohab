@@ -26,9 +26,9 @@ module.exports = {
     pre: async p => { await close(p); await p.waitForFunction('window.P3') },
     act: async (r, p) => { const b = await p.locator('#sp3').boundingBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
       await r.tap(p.locator('[data-col="#e03131"],[data-c="#e03131"],.sw').locator('visible=true').first(), 350, 100).catch(() => {}); await r.tap('[data-sm="solid"]', 350, 150); await r.tap('[data-out="free"]', 250, 150).catch(() => {});
-      const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40 * 2 * Math.PI; pts.push([cx + 6 * 16 * Math.sin(t) ** 3, cy - 6 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]) }
+      const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40 * 2 * Math.PI; pts.push([cx + 5 * 16 * Math.sin(t) ** 3, cy - 5 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]) }
       await r.drag(pts, 1700); await r.W(500);
-      await r.slide('#fBu', 0, 70, 900).catch(e => console.log(e.message)); await r.slide('#fH', 20, 34, 500); await r.slide('#fTw', 0, 60, 600); await r.slide('#fTw', 60, 0, 400);
+      await r.slide('#fBu', 0, 70, 900).catch(e => console.log(e.message)); await r.slide('#fH', 20, 12, 500); await r.slide('#fTw', 0, 60, 600); await r.slide('#fTw', 60, 0, 400);
       await r.tap('[data-sm="draw"]', 300, 60); await r.ev(() => document.querySelector('#spRot').click()); r.hide = 1; await r.W(3600) }},
   vezha: {u: '/infodvobii/#m=vz', load: 3500, post: .6, crf: 30, cur: false,
     pre: async (p, real) => { await p.locator('button:has-text("Поверх 1")').first().click(); await real(1500) },

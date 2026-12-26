@@ -67,9 +67,9 @@ player.onCollide("coin", (c) => {
 `); await real(500) },
     act: async (r, p) => { await r.W(300); await r.tap('#go', 400, 100); for (let i = 0; i < 40; i++) { await real(60); await r.skip(40) } r.hide = 1; await r.W(500); const f = await p.locator('iframe').first().boundingBox().catch(() => 0); if (f) await p.mouse.click(f.x + f.width / 2, f.y + f.height - 30);
       const X = {ArrowRight: 'right', Space: 'space', ArrowLeft: 'left'}, H = async (k, ms) => { await p.keyboard.down(k); await r.W(ms); await p.keyboard.up(k) };
-      await p.keyboard.down('ArrowRight'); for (let i = 0; i < 2; i++) { await r.W(i ? 460 : 800); await p.keyboard.down('Space'); await r.W(90); await p.keyboard.up('Space'); await r.W(520) } await r.W(800); await p.keyboard.up('ArrowRight'); await H('ArrowLeft', 500); await H('Space', 90); await r.W(1400) }},
-  fizlab: {u: E + 'fizlab/', crop: [0, 200, 940], post: .92, h: 900,
-    pre, act: async (r, p) => { await r.W(200); await r.tap('#go', 400, 2300); await r.cam(0, 366, 940, 500); const b = p.locator('[data-a="pl"]').nth(1); await r.tap(b, 350, 350); await r.tap('#go', 350, 100); r.hide = 1; await r.cam(0, 200, 940, 400); await r.W(3200) }},
-  istoriialab: {u: E + 'istoriialab/', crop: [0, 100, 940], post: .75,
+      await p.keyboard.down('ArrowRight'); for (let i = 0; i < 2; i++) { await r.W(i ? 460 : 800); await p.keyboard.down('Space'); await r.W(90); await p.keyboard.up('Space'); await r.W(520) } await r.W(130); await p.keyboard.up('ArrowRight'); await r.cam(440, 196, 490, 500); await H('ArrowLeft', 700); await H('Space', 90); await r.W(1300) }},
+  fizlab: {u: E + 'fizlab/', crop: [0, 200, 940], post: .92, h: 1200,
+    pre, act: async (r, p) => { await r.W(200); await r.tap('#go', 400, 2300); const b = p.locator('[data-a="pl"]').nth(1), q = await b.boundingBox(), g = await p.locator('#go').boundingBox(); await r.cam(0, g.y - 60, 940, 500); await r.tap(b, 350, 400); await r.tap('#go', 350, 60); r.hide = 1; await r.cam(0, 200, 940, 400); await r.W(3200) }},
+  istoriialab: {u: E + 'istoriialab/', crop: [0, 66, 940], post: .75,
     pre, act: async (r, p) => { await r.tap('#go', 400, 900); for (let i = 0; i < 4; i++) { const l = p.locator('button').filter({hasText: /^\s*1\s*\S/}).locator('visible=true').first(); if (!(await l.count())) break; await r.tap(l, 400, 1100) } await r.W(500) }},
 };

@@ -94,7 +94,7 @@ const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер
 const CAMP=new URLSearchParams(location.search).get("camp")==="bait";
 function campHit(){return CAMP&&window.BAIT?BAIT.find(C.id,setKey):null}
 function campNext(){const h=campHit();if(!h)return null;const T=BAIT.T[h.tr],nx=T.ch[h.i+1];
-  if(!BAIT.ok(S&&S.res))return["/seredovyshcha/kaviarnia/?tr="+h.tr,"☕ Для зарахування розділу потрібна оцінка від "+BAIT.MIN+" — доробіть і здайте ще раз. Назад у «Байт»"];
+  if(!BAIT.ok(S&&S.res))return["/seredovyshcha/kaviarnia/?tr="+h.tr,"☕ Для зарахування розділу потрібна оцінка від "+BAIT.MIN+" — дороби й здай ще раз. Назад у «Байт»"];
   return["/seredovyshcha/kaviarnia/?tr="+h.tr,nx?"☕ Назад у «Байт» — розділ "+(h.i+2)+": «"+nx.t+"»":"☕ Назад у «Байт» — фінал кампанії"]}
 function campDraw(){const b=$("#kCamp");if(!b)return;const h=campHit();if(!h){b.hidden=true;return}const T=BAIT.T[h.tr];
   b.hidden=false;b.innerHTML=`<a href="/seredovyshcha/kaviarnia/?tr=${h.tr}">☕ Кав'ярня «Байт» · ${esc(T.n)}</a><b>Розділ ${h.i+1} з ${T.ch.length}. ${esc(h.c.t)}</b><p><i>${esc(h.c.who)}:</i> ${esc(h.c.story)}</p><small>${esc(h.c.note)}</small>`}

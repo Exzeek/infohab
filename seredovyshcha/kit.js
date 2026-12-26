@@ -79,8 +79,10 @@ function submit(){
 /* показати елемент, якщо його не видно (телефон: результат був нижче екрана або під панеллю «Завдання») */
 function reveal(el){if(!el)return;setTimeout(()=>{const r=el.getBoundingClientRect(),h=document.querySelector(".k-top"),s=document.querySelector(".k-side");if(!r.height)return;
   let t=h?Math.max(0,h.getBoundingClientRect().bottom):0,b=innerHeight;if(s&&!s.contains(el)&&matchMedia("(max-width:860px)").matches){const y=s.getBoundingClientRect().top;if(y>innerHeight*.3)b=Math.min(b,y)}
+  /* результат у панелі «Завдання»: її липкий заголовок закривав верх оцінки */
+  let mt=t>0?8:0;const hd=s&&s.contains(el)&&s.querySelector("h2");if(hd&&getComputedStyle(hd).position==="sticky"){const q=hd.getBoundingClientRect();if(q.bottom>t){t=q.bottom;mt=q.height+4}}
   if(r.top>=t-1&&r.bottom<=b+1)return;
-  el.style.scrollMarginTop=(t>0?8:0)+"px";el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:r.height>b-t-16||r.top<t?"start":"center"})},60)}
+  el.style.scrollMarginTop=mt+"px";el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:r.height>b-t-16||r.top<t?"start":"center"})},60)}
 /* «Далі — …»: куди піти після набору (зв'язки середовищ і 3D-ігор) */
 const NEXT={bdzhilka:["/kosmos/","🚀 Далі — Космодиспетчер: програмуй марсохід"],barvynka:["/seredovyshcha/multstudiia/","🎬 Оживи свого героя в МультСтудії 3D"],maliuvalka:["/seredovyshcha/multstudiia/","🎬 Оживи свій малюнок у МультСтудії"],
  kibershchyt:["/fortetsia/","🏰 Захисти Кібер-фортецю від атак"],poshta:["/fortetsia/","🎣 Переможи боса-фішера в Кібер-фортеці"],klaviatura:["/rybalka/","🎣 Потренуй пальці в Рибалці"],

@@ -173,122 +173,75 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"ШІ-помічники вміють перетворювати питання звичайною мовою («скільки какао продали в жовтні?») на SQL-запит. Що зробити перед використанням результату?",o:["Перевірити запит і відповідь","Одразу надіслати директорці","Видалити стару таблицю","Вимкнути зв'язки між таблицями"],a:0}
 ],
 cards:[["Запит","Спеціальне «питання» до бази для пошуку потрібних даних."],["Макет запиту","Створення → Макет запиту → додати таблиці → обрати поля → Запуск."],["Критерії","Умова відбору, текст беруть у лапки: \"Київ\"."],["Оператор Or","Відбирає записи, що відповідають будь-якій з умов."],["Запит із параметрами","[Введіть ім'я:] — Access питає значення під час запуску."],["Запит до зв'язаних таблиць","Об'єднує поля з кількох таблиць."],["Реляційна база даних","Таблиці, пов'язані первинними й зовнішніми ключами."],["SQL","Structured Query Language — мова структурованих запитів."],["Сортування","За зростанням або за спаданням у рядку Сортування."],["Збереження запиту","Запит з'являється в Області переходів."]],
-mission:{tab:"Бюро",icon:"🔍",format:"бюро запитів (рольова гра «аналітик даних»)",title:"Бюро запитів кав'ярні «Байт»",intro:"Колеги несуть замовлення на дані. <b>Напиши критерії</b>, <b>обери тип запиту</b>, <b>склади запит до кількох таблиць</b> і <b>розв'яжи складні замовлення</b>.",
- stages:[
-  {type:"input",icon:"⌨️",title:"Напиши критерії",win:"🔍 Рядок «Критерії» в Конструкторі запиту",how:"Впиши в рядок Критерії те, що потрібно. Текст бери в лапки, як радить підручник.",qs:[
-    {q:"Бухгалтерка: «Покажи лише гостей з Одеси» (поле Місто).",re:"^\\s*[\"«]\\s*одес[аи]\\s*[\"»]\\s*$",hint:"Назва міста в лапках.",ex:"\"Одеса\""},
-    {q:"Директорка: «Покажи учнів 9-А або 9-Б» (поле Клас).",re:"^\\s*[\"«]?9-?а[\"»]?\\s+or\\s+[\"«]?9-?б[\"»]?\\s*$",hint:"Два класи з оператором or між ними.",ex:"9-А or 9-Б"},
-    {q:"Шеф-кухар: «Хочу щоразу вводити назву напою сам» (поле Напій). Напиши параметр у квадратних дужках.",re:"^\\s*\\[[^\\]]{3,}\\]\\s*$",hint:"Наприклад: [Введіть напій:]",ex:"[Введіть напій:]"}]},
-  {type:"choose",icon:"🧭",title:"Який запит потрібен?",caseLabel:"Замовлення",cases:[
-    {q:"Менеджерка щодня шукає різних гостей за прізвищем.",o:["Запит із параметрами","Новий запит щоразу","Нова таблиця для кожного","Звіт на 50 сторінок"],a:0,e:"Один запит — різні прізвища."},
-    {q:"Потрібно бачити ім'я гостя, назву напою й ціну одночасно (вони в різних таблицях).",o:["Запит до зв'язаних таблиць","Запит лише до таблиці Гості","Ручне копіювання в Блокнот","Форма без джерела даних"],a:0,e:"Запит об'єднує поля з кількох зв'язаних таблиць."},
-    {q:"Список гостей треба впорядкувати за класом від 5-А до 11-Б.",o:["Сортування за зростанням","Сортування за спаданням","Критерій Or","Параметр [Введіть клас:]"],a:0,e:"За зростанням — від меншого до більшого."}]},
-  {type:"order",icon:"🧩",title:"Запит до кількох таблиць",win:"🧩 Конструктор запитів",how:"Склади запит «які напої замовляв певний гість і за якою ціною». Розстав кроки.",items:["Створення → Макет запиту","Додати таблиці Гості, Замовлення й Меню","Двічі клацнути Ім'я, Напій і Ціна","У Критерії поля Ім'я ввести [Ім'я гостя:]","Натиснути Запуск і ввести ім'я"],hint:"Таблиці → поля → параметр → запуск."},
-  {type:"sort",icon:"🗂️",title:"Розбери замовлення колег",how:"Що саме треба налаштувати в Конструкторі запиту для кожного прохання?",bins:["Критерії","Сортування","Параметр","Кілька таблиць"],items:[["«Лише напої дорожчі за 40 грн»",0,"Умова відбору"],["«Від найдешевшого до найдорожчого»",1,"Порядок записів"],["«Хочу щоразу вводити дату сама»",2,"Access питає значення"],["«Ім'я гостя й назва напою разом»",3,"Дані з різних таблиць"],["«Лише гості з Києва»",0,"Знову умова"],["«За алфавітом прізвищ»",1,"Знову порядок"]]}],
- finale:{title:"🔍 Бюро запитів працює!",text:"Критерії написано, запити з параметрами й до кількох таблиць складено. Тепер будь-хто в «Байті» отримує потрібні дані за секунду."}}
+mission:{
+ "tab": "Запити",
+ "icon": "🔍",
+ "format": "жива майстерня: критерії, параметри й кілька таблиць",
+ "title": "Бюро запитів «Байт»",
+ "scene": "zapyty9",
+ "project": "Бюро запитів",
+ "blocks": {},
+ "intro": "Колеги стоять у черзі за даними. Пиши справжні критерії, і база одразу показує, що знайшла.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "kryterii",
+   "icon": "⌨️",
+   "title": "Напиши критерій",
+   "short": "Критерії",
+   "how": "Впиши умову для поля.",
+   "btn": "▶ Запуск",
+   "first": "Текст у лапках, числа без них.",
+   "hint": "\"Одеса\", потім 9-А or 9-Б, потім >40"
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "parametr",
+   "icon": "❓",
+   "title": "Запит, який питає сам",
+   "short": "Параметр",
+   "how": "Впиши параметр у дужках.",
+   "btn": "▶ Запуск двічі",
+   "first": "Напиши так, щоб людина зрозуміла.",
+   "hint": "[Введіть назву напою:]"
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "tablytsi",
+   "icon": "🧩",
+   "title": "Поля з трьох таблиць",
+   "short": "Таблиці",
+   "how": "Обери поля й сортування.",
+   "btn": "▶ Показати колезі",
+   "first": "Бери лише те, про що питали.",
+   "hint": "Ім'я, Напій, Ціна. Потім Напій і Ціна, сортування за ціною."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "biuro",
+   "icon": "🗂️",
+   "title": "Умова й порядок разом",
+   "short": "Бюро",
+   "how": "Збери запит повністю.",
+   "btn": "▶ Видати замовлення",
+   "first": "Спершу вирішуй, яке поле перевіряти.",
+   "hint": "Місто \"Київ\", сортувати за іменем. Напій: Какао or Смузі."
+  }
+ ],
+ "finale": {
+  "title": "🔍 Черги більше немає!",
+  "text": "Критерії, параметри, кілька таблиць і сортування.",
+  "said": "Шеф-кухар: «Він сам мене спитав. Ввічливий запит!»"
+ }
+}
 };
-</script><script>/* Універсальна місія з етапів: sort · choose · config · order · toggle · input. Формат (сюжет, рамка вікна, назви) задає урок. */
-window.MISSION = (function(){
-let A, C, items=[], errors=0, scores=[], cards=[];
-function rep(){ const n=C.stages.length; const s=scores.reduce((a,b)=>a+(b||0),0)/n;
-  A.report({score:s, errors, items, label:"етапів: "+items.filter(i=>i.done).length+" з "+n}); }
-function finish(i,score){ const it=items[i]; if(it.done) return; it.done=true; scores[i]=Math.max(0,Math.min(1,score)); cards[i].classList.add("done");
-  A.xp(Math.round(10+10*scores[i]),cards[i]); rep();
-  if(i+1<cards.length){ cards[i+1].hidden=false; if(!A.reduced) cards[i+1].scrollIntoView({behavior:"smooth",block:"start"}); }
-  else { A.confetti(); if(C.finale){ const f=A.el("div",{class:"card done"},A.el("h3",{},C.finale.title||"Місію виконано!"),A.el("p",{},C.finale.text||""),...(window.IHFIN?IHFIN(C.finale):[])); A.root.append(f); } } }
-function miss(i,node,msg,fb){ try{(window.__WR=window.__WR||[]).push({c:"Л"+(i+1),a:String((node&&node.matches&&node.matches(".opt,.chip,.pb,.mbtn,.hole")?node.textContent:msg)||"").replace(/\s+/g," ").trim().slice(0,70)})}catch(e){} errors++; items[i].err++; A.hurt(node); if(fb){ fb.className="fb bad"; fb.textContent=msg; } rep(); addSkip(i); }
-function frame(S,body){ if(!S.win) return body; return A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win),A.el("div",{class:"win-body"},body)); }
-
-const T={
- sort(S,i,body,fb){ const P=A.shuffle(S.items.map((r,k)=>({t:r[0],b:r[1],w:r[2]||"",k}))); let sel=null, first=0, placed=0;
-  const bank=A.el("div",{class:"chips"}), bins=A.el("div",{class:"bins"});
-  const boxes=S.bins.map((name,b)=>{ const list=A.el("div",{class:"bin-list"}); const btn=A.el("button",{class:"bin",type:"button"},A.el("b",{},name),list);
-    btn.addEventListener("click",()=>{ if(sel==null||A.frozen()||items[i].done) return; A.start(); const it=P[sel];
-      if(it.b===b){ if(!it.tried) first++; placed++; list.append(A.el("span",{class:"chip ok"},it.t)); it.node.remove(); sel=null; fb.className="fb ok"; fb.textContent="✓ "+(it.w||"Правильно!"); A.floatAt(btn,"✓");
-        if(placed===P.length) finish(i,first/P.length); }
-      else { it.tried=true; miss(i,btn,"Не сюди. "+(S.hintWrong||"Подумай ще раз, що робить цей об'єкт."),fb); } });
-    bins.append(btn); return btn; });
-  P.forEach((it,k)=>{ it.node=A.el("button",{class:"chip",type:"button","aria-pressed":"false"},it.t); it.node.addEventListener("click",()=>{ sel=k; bank.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===it.node?"true":"false")); }); bank.append(it.node); });
-  body.append(A.el("p",{class:"how"},"Обери картку, потім — потрібну групу."),bank,bins); },
-
- choose(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:10px"}); body.append(box);
-  const prog=A.el("div",{class:"muted"});
-  function show(){ box.innerHTML=""; if(k>=S.cases.length){ finish(i,first/S.cases.length); return; }
-    const c=S.cases[k]; let tried=false; prog.textContent=(S.caseLabel||"Ситуація")+" "+(k+1)+" з "+S.cases.length;
-    const q=A.el("div",{class:"ticket"},c.from?A.el("div",{class:"muted"},c.from):"",A.el("p",{class:"q"},c.q));
-    const opts=A.el("div",{class:"opts"}); A.shuffle(c.o.map((t,j)=>({t,j}))).forEach(o=>{ const b=A.el("button",{class:"opt",type:"button"},o.t);
-      b.addEventListener("click",()=>{ if(A.frozen()) return; A.start(); if(o.j===c.a){ if(!tried) first++; b.classList.add("ok"); fb.className="fb ok"; fb.textContent="✓ "+(c.e||"Правильно!"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); A.floatAt(b,"✓"); k++; setTimeout(show,A.reduced?200:900); }
-        else { tried=true; b.classList.add("bad"); b.disabled=true; miss(i,b,"Не найкращий варіант. "+(c.hint||""),fb); } }); opts.append(b); });
-    box.append(prog,q,opts); }
-  show(); },
-
- config(S,i,body,fb){ let checks=0; const rows=S.fields.map(f=>{ let ctl;
-    if(f.opts){ ctl=A.el("select",{"aria-label":f.label},A.el("option",{value:""},"— обери —"),...f.opts.map((o,j)=>A.el("option",{value:String(j)},o))); }
-    else { ctl=A.el("input",{type:"text",autocomplete:"off",placeholder:f.ph||"","aria-label":f.label}); }
-    const row=A.el("label",{class:"cfg-row"},A.el("span",{},f.label),ctl); return {f,ctl,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Зберегти налаштування");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; let bad=[];
-    rows.forEach(r=>{ const v=r.ctl.value; const ok=r.f.opts? v!==""&&+v===r.f.a : new RegExp(r.f.re,r.f.flags??"i").test(v.trim()); r.row.classList.toggle("bad",!ok); r.row.classList.toggle("ok",ok); if(!ok) bad.push(r.f); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Усе налаштовано правильно!"); rows.forEach(r=>r.ctl.disabled=true); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Перевір: "+bad.map(b=>b.label+(b.why?" — "+b.why:"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(r=>r.row),btn))); },
-
- order(S,i,body,fb){ let built=[], tries=0; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"}), btn=A.el("button",{class:"btn",type:"button"},"Перевірити порядок");
-  const mix=A.shuffle(S.items.map((t,k)=>k));
-  const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((k,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},S.items[k]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-    mix.filter(k=>!built.includes(k)).forEach(k=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(k);draw();}},S.items[k]))); };
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); if(built.length===S.items.length&&built.every((v,p)=>v===p)){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Правильний порядок!"); btn.disabled=true; finish(i,tries===0?1:tries===1?0.6:0.3); }
-    else { tries++; miss(i,btn,built.length<S.items.length?"Розстав усі кроки.":"Порядок не той. "+(S.hint||""),fb); } });
-  draw(); body.append(frame(S,A.el("div",{style:"display:grid;gap:8px"},seq,bank,btn))); },
-
- toggle(S,i,body,fb){ let checks=0; const rows=S.rows.map(r=>{ const sw=A.el("button",{class:"sw",type:"button",role:"switch","aria-checked":"false","aria-label":r.label}); sw.addEventListener("click",()=>{ if(items[i].done) return; sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")==="true"?"false":"true"); });
-    const row=A.el("div",{class:"cfg-row"},A.el("span",{},r.label),sw); return {r,sw,row}; });
-  const btn=A.el("button",{class:"btn",type:"button"},S.button||"Застосувати");
-  btn.addEventListener("click",()=>{ if(items[i].done||A.frozen()) return; A.start(); checks++; const bad=rows.filter(x=>(x.sw.getAttribute("aria-checked")==="true")!==x.r.need);
-    rows.forEach(x=>{ const ok=!bad.includes(x); x.row.classList.toggle("bad",!ok); x.row.classList.toggle("ok",ok); });
-    if(!bad.length){ fb.className="fb ok"; fb.textContent="✓ "+(S.okText||"Налаштовано безпечно!"); btn.disabled=true; finish(i,checks===1?1:Math.max(0.3,1-0.25*(checks-1))); }
-    else { errors+=bad.length; items[i].err+=bad.length; A.hurt(btn); fb.className="fb bad"; fb.textContent="Неправильно: "+bad.map(x=>x.r.label+(x.r.why?" ("+x.r.why+")":"")).join("; "); rep(); } });
-  body.append(frame(S,A.el("div",{class:"cfg"},...rows.map(x=>x.row),btn))); },
-
- meet(S,i,body,fb){ let k=0, first=0, tried=false; const st={mic:true,cam:true};
-  const tiles=A.el("div",{class:"tiles"},...S.people.map(p=>A.el("div",{class:"tile"},A.el("span",{class:"ava"},p[0]),A.el("small",{},p))));
-  const task=A.el("div",{class:"ticket"}), sub=A.el("div",{class:"opts"}), bar=A.el("div",{class:"mbar"});
-  const say=()=>{ if(k>=S.tasks.length){ task.innerHTML=""; task.append(A.el("b",{},"✅ Зустріч проведено!")); bar.querySelectorAll("button").forEach(b=>b.disabled=true); finish(i,first/S.tasks.length); return; }
-    task.innerHTML=""; task.append(A.el("div",{class:"muted"},"Завдання ведучого "+(k+1)+" з "+S.tasks.length),A.el("p",{class:"q"},S.tasks[k].q)); };
-  const next=()=>{ if(!tried) first++; tried=false; k++; sub.innerHTML=""; say(); };
-  S.controls.forEach(c=>{ const b=A.el("button",{class:"mbtn",type:"button","data-k":c.k},A.el("span",{},c.icon),A.el("small",{},c.label));
-    b.addEventListener("click",()=>{ if(A.frozen()||k>=S.tasks.length) return; A.start(); const t=S.tasks[k];
-      if(c.k!==t.k){ tried=true; miss(i,b,"Не та кнопка. "+(t.hint||""),fb); return; }
-      if(c.k==="mic"){ st.mic=!st.mic; b.classList.toggle("off",!st.mic); } if(c.k==="cam"){ st.cam=!st.cam; b.classList.toggle("off",!st.cam); }
-      if(t.sub){ sub.innerHTML=""; sub.append(A.el("p",{class:"how"},t.sub.q)); A.shuffle(t.sub.o.map((o,j)=>({o,j}))).forEach(x=>{ const ob=A.el("button",{class:"opt",type:"button"},x.o);
-          ob.addEventListener("click",()=>{ if(x.j===t.sub.a){ fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(ob,"✓"); next(); } else { tried=true; ob.disabled=true; miss(i,ob,"Не той варіант. "+(t.sub.hint||""),fb); } }); sub.append(ob); }); }
-      else { fb.className="fb ok"; fb.textContent="✓ "+(t.e||"Готово!"); A.floatAt(b,"✓"); next(); } }); bar.append(b); });
-  body.append(task,A.el("div",{class:"win"},A.el("div",{class:"win-bar"},S.win||"🎥 Онлайн-зустріч"),A.el("div",{class:"win-body"},tiles,bar)),sub); say(); },
-
- input(S,i,body,fb){ let k=0, first=0; const box=A.el("div",{style:"display:grid;gap:8px"}); body.append(frame(S,box));
-  function show(){ box.innerHTML=""; if(k>=S.qs.length){ finish(i,first/S.qs.length); return; } const q=S.qs[k]; let tried=false;
-    const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Відповідь",placeholder:q.ph||""}), go=A.el("button",{class:"btn small",type:"button"},"Перевірити");
-    const chk=()=>{ if(A.frozen()) return; A.start(); const v=inp.value.trim(); const ok=q.re? new RegExp(q.re,q.flags??"i").test(v) : q.a.map(A.norm).includes(A.norm(v));
-      if(ok){ if(!tried) first++; fb.className="fb ok"; fb.textContent="✓ "+(q.e||"Правильно!"); A.floatAt(go,"✓"); k++; setTimeout(show,A.reduced?200:800); }
-      else { tried=true; miss(i,inp,"Ще не так. "+(q.hint||""),fb); } };
-    go.addEventListener("click",chk); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk(); });
-    box.append(A.el("div",{class:"muted"},(k+1)+" з "+S.qs.length),A.el("p",{class:"q"},q.q),A.el("div",{class:"row"},inp,go)); setTimeout(()=>{},0); }
-  show(); }
-};
-
-function addSkip(i){ if(items[i].done||!cards[i]||cards[i].querySelector(".skipb")) return; const sb=A.el("button",{class:"btn ghost small skipb",type:"button",style:"margin-top:8px"},"⏭ Пропустити етап (0 балів)"); sb.addEventListener("click",()=>{ if(items[i].done) return; items[i].skip=true; sb.remove(); finish(i,0); const n=A.el("div",{class:"fb info"},"⏭ Етап пропущено. Розбери його з учителем — далі можна продовжувати."); cards[i].append(n); }); cards[i].append(sb); }
-function stageCard(S,i){ items.push({code:"Л"+(i+1),done:false,err:0}); scores.push(0);
-  const card=A.el("div",{class:"card"}), body=A.el("div",{style:"display:grid;gap:10px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},(S.icon||"⭐")+" Етап "+(i+1)+". "+S.title),A.el("span",{class:"pill"},S.tag||"")),S.how?A.el("p",{class:"how"},S.how):"",body,fb);
-  if(i>0) card.hidden=true; cards.push(card); A.root.append(card); T[S.type](S,i,body,fb); addSkip(i); }
-
-return { init(api,cfg){ A=api; C=cfg; A.reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const st=document.createElement("style"); st.textContent=`.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.bin{display:grid;gap:6px;align-content:start;text-align:left;min-height:84px;padding:10px;border-radius:12px;border:2px dashed var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.bin:hover{border-color:var(--class)}.bin-list{display:flex;flex-wrap:wrap;gap:4px}.bin-list .chip{font-size:13px;padding:3px 8px;cursor:default}.chip.ok{border-color:var(--ok);background:var(--ok-bg)}.ticket{border-left:4px solid var(--class);background:color-mix(in srgb,var(--class) 6%,var(--surface));border-radius:10px;padding:10px 12px}.cfg{display:grid;gap:8px}.cfg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.cfg-row.ok{border-color:var(--ok);background:var(--ok-bg)}.cfg-row.bad{border-color:var(--bad);background:var(--bad-bg)}.cfg-row select,.cfg-row input{width:100%;min-width:0;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.sw{justify-self:end;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked="true"]{background:var(--class)}.sw[aria-checked="true"]::after{left:25px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.tile{display:grid;place-items:center;gap:4px;padding:12px 4px;border-radius:10px;background:#1f2533;color:#e8ecf4}.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--class);color:#fff;font-weight:800}.mbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.mbtn{display:grid;justify-items:center;gap:2px;min-width:64px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.mbtn small{font-size:11px;line-height:1.1}.mbtn.off{background:var(--bad-bg);border-color:var(--bad)}@media (max-width:480px){.cfg-row{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}`;
-  document.head.append(st);
-  if(C.intro2) A.root.append(A.el("p",{class:"how"},C.intro2));
-  C.stages.forEach(stageCard); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-web8.js"></script><script src="/site/maisternia-kav9.js"></script><script src="/site/maisternia-baza9.js"></script><script src="/site/maisternia-zap9.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

@@ -173,64 +173,87 @@ ex:[
  {type:"choice",lv:2,trend:true,q:"Платформи на кшталт Microsoft Power Apps допомагають модернізувати старі бази Access. Що вони дають змогу створити?",o:["Мобільні й вебзастосунки з даними","Лише паперові звіти для друку на принтері","Нові віруси для перевірки","Ігри без жодних даних"],a:0}
 ],
 cards:[["Імпорт","Перенесення даних з іншої програми чи файлу в базу."],["Експорт","Передавання даних з бази в інший формат: Excel, CSV."],["Зовнішні дані","Вкладка Access з групами Імпорт і Експорт."],["CSV","Текстовий формат: значення розділені комами."],["Заголовки стовпців","Опція «Перший рядок містить заголовки» під час імпорту."],["Первинний ключ при імпорті","Можна обрати власний, дозволити Access або без ключа."],["Зв'язана таблиця","Зміни в Excel застосовуються в Access, але не навпаки."],["Імпорт об'єктів Access","Таблиці, запити, форми, звіти з іншої бази (.accdb)."],["Аналоги Access","AppSheet, LibreOffice Base, Airtable, Power Apps, PostgreSQL, Zoho Creator."],["Low-code / no-code","Створення застосунків з мінімумом коду або без нього."]],
-mission:{tab:"Переїзд",icon:"🚚",format:"квест-кімната + повторення розділу 3",title:"Квест-кімната: переїзд бази «Байта»",intro:"Кожен замок — завдання з імпорту, експорту або повторення розділу. Підказка коштує половину замка. Літери складуть кодове слово.",
- locks:[
-  {name:"Експорт для бухгалтерії",type:"order",q:"Бухгалтерка чекає таблицю Замовлення в Excel. Розстав дії.",items:["Обрати таблицю Замовлення","Зовнішні дані → Експорт → Excel","Ввести ім'я файлу Замовлення.xlsx","Натиснути ОК і Закрити"],letter:"О",hint:"Обрати об'єкт → Експорт → ім'я → ОК."},
-  {name:"Формати",type:"match",q:"З'єднай формат файлу з призначенням.",pairs:[[".xlsx","Таблиця для аналізу в Excel"],[".csv","Текст, значення через коми"],[".accdb","Файл бази даних Access"]],letter:"Б",hint:"accdb — Access database."},
-  {name:"Повторення: типи полів",type:"match",q:"Мокко перевіряє нову базу. З'єднай поле з типом даних.",pairs:[["ID_гостя","Автонумерація"],["Ціна","Грошова одиниця"],["Чи є в наявності","Так / Ні"]],letter:"М",hint:"Згадай тему 1 розділу."},
-  {name:"Повторення: запит",type:"input",q:"Напиши критерій для поля Клас, щоб побачити 9-А або 9-Б (як у Конструкторі запиту).",a:["9-а or 9-б","9а or 9б","\"9-а\" or \"9-б\""],letter:"І",hint:"Між класами — англійське слово «або»."},
-  {name:"Імпорт у нову кав'ярню",type:"order",q:"Нова кав'ярня отримує таблиці Меню й Гості з бази Bait.accdb. Розстав дії.",items:["Створити порожню базу даних","Зовнішні дані → Нове джерело даних → Із бази даних → Access","Обрати файл Bait.accdb","Позначити таблиці Меню й Гості","Натиснути ОК і Закрити"],letter:"Н",hint:"Порожня база → джерело → файл → об'єкти → ОК."}],
- final:{q:"У тебе 5 літер. Склади слово — що відбувається з даними, коли їх імпортують і експортують між програмами. Впиши слово.",word:"обмін",e:"🎉 Переїзд завершено! Бухгалтерія має Excel, партнери — CSV, а нова кав'ярня — готову базу. Мокко відкриває сервер."}}
+mission:{
+ "tab": "Переїзд",
+ "icon": "🚚",
+ "format": "жива майстерня: п'ять замків на шляху даних",
+ "title": "Переїзд бази «Байта»",
+ "scene": "obmin9",
+ "project": "Склад даних",
+ "blocks": {},
+ "intro": "«Байт» переїздить у нове приміщення, і база теж. Відчини п'ять замків: файли, формати, зв'язки й кодове слово.",
+ "stages": [
+  {
+   "type": "live",
+   "side": 1,
+   "run": "csv",
+   "icon": "📄",
+   "title": "Зіпсований файл",
+   "short": "CSV",
+   "how": "Виправ текст файлу.",
+   "btn": "▶ Імпортувати",
+   "first": "У кожному рядку має бути два розділювачі.",
+   "hint": "Какао;45;так / Чай;25;так / Смузі;70;ні"
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "maister",
+   "icon": "🧙",
+   "title": "Каша в базі",
+   "short": "Майстер",
+   "how": "Налаштуй майстер імпорту.",
+   "btn": "▶ Далі",
+   "first": "Почни з літер, потім стовпці.",
+   "hint": "UTF-8, крапка з комою, перший рядок з назвами."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "formaty",
+   "icon": "🚚",
+   "title": "Чотири вантажівки",
+   "short": "Формати",
+   "how": "Обери формат для кожного.",
+   "btn": "▶ Відправити",
+   "first": "Що отримувач робитиме з файлом?",
+   "hint": "Excel, PDF, CSV, Access."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "zviazok",
+   "icon": "🔗",
+   "title": "Копія чи зв'язок",
+   "short": "Зв'язок",
+   "how": "Обери спосіб і подивись.",
+   "btn": "▶ Минуло три дні",
+   "first": "Чи зміняться дані завтра?",
+   "hint": "Зв'язати з файлом. Нові номери."
+  },
+  {
+   "type": "live",
+   "side": 1,
+   "run": "slovo",
+   "icon": "🔐",
+   "title": "Останній замок",
+   "short": "Слово",
+   "how": "Дай п'ять відповідей.",
+   "btn": "▶ Повернути ключ",
+   "first": "Згадай увесь розділ.",
+   "hint": "Грошова, ключове, 9-А or 9-Б, імпорт, обмін."
+  }
+ ],
+ "finale": {
+  "title": "🚚 База вдома!",
+  "text": "CSV, кодування, формати, зв'язок і слово «обмін».",
+  "said": "Мокко: «Коробки ще в машині, а дані вже на місці»."
+ }
+}
 };
-</script><script>/* Місія «Квест-кімната»: 5 замків, кожен відкривається головоломкою й дає літеру; фінальний код — слово з літер */
-window.MISSION = (function(){
-let A, C, items=[], firstOk=0, errors=0, hints=0, letters=[];
-function rep(){ const solved=items.filter(i=>i.done).length; A.report({score: Math.max(0,(firstOk - hints*0.5 + (items.length>C.locks.length&&items[C.locks.length].done?1:0)))/(C.locks.length+1), errors, items, label:"літери: "+(letters.join(" ")||"—")+(hints?" · підказок: "+hints:"")}); }
-function lockCard(L,idx){ const it={code:"Л"+(idx+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"lock"+idx}); const body=A.el("div",{style:"display:grid;gap:8px"}), fb=A.el("div",{"aria-live":"polite"});
-  card.append(A.el("div",{class:"qhead"},A.el("h3",{},"🔒 Замок "+(idx+1)+". "+L.name),A.el("span",{class:"pill"},"літера ?")),A.el("p",{class:"q"},L.q));
-  if(idx>0) card.hidden=true;
-  let get, tries=0;
-  if(L.type==="order"){ let built=[]; const seq=A.el("div",{class:"seq"}), bank=A.el("div",{class:"chips"});
-    const draw=()=>{ seq.innerHTML=""; bank.innerHTML=""; built.forEach((i,p)=>seq.append(A.el("div",{class:"step"},A.el("b",{},(p+1)+"."),A.el("span",{},L.items[i]),A.el("button",{type:"button","aria-label":"Прибрати",onclick:()=>{built.splice(p,1);draw();}},"✕"))));
-      A.shuffle(L.items.map((t,i)=>i),idx+11).filter(i=>!built.includes(i)).forEach(i=>bank.append(A.el("button",{class:"chip",type:"button",onclick:()=>{built.push(i);draw();}},L.items[i]))); };
-    draw(); body.append(seq,bank); get=()=>built.length===L.items.length&&built.every((v,i)=>v===i); }
-  else if(L.type==="hotspot"){ // клікабельний «робочий стіл»: послідовні запитання
-    let k=0; const ask=A.el("p",{class:"how",style:"font-weight:800;color:var(--ink)"}); const desk=A.el("div",{class:"win"});
-    const area=A.el("div",{style:"position:relative;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--class) 25%,var(--surface)),var(--surface-2));padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;align-content:start"});
-    const bar=A.el("div",{style:"display:flex;gap:6px;align-items:center;padding:6px;background:var(--surface);border-top:1px solid var(--line);flex-wrap:wrap"});
-    L.spots.forEach(s=>{ const b=A.el("button",{class:"tool",type:"button","data-k":s.k,style:s.bar?"":"display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:6px"},s.bar?s.label:[A.el("span",{style:"font-size:30px"},s.icon),A.el("span",{style:"font-size:12px"},s.label)]);
-      b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(s.k===L.asks[k].k){ A.floatAt(b,"✓"); k++; if(k>=L.asks.length) solve(); else ask.textContent="👉 "+L.asks[k].q; } else { tries++; errors++; it.err++; A.hurt(b); fb.className="fb bad"; fb.textContent="Не те місце. Подумай, для чого цей елемент."; rep(); } });
-      (s.bar?bar:area).append(b); });
-    ask.textContent="👉 "+L.asks[0].q; desk.append(area,bar); body.append(ask,desk); get=null; }
-  else if(L.type==="match"){ const Lc=A.el("div",{class:"col"}), Rc=A.el("div",{class:"col"}); let sel=null, ok=0;
-    L.pairs.forEach((p,i)=>Lc.append(A.el("button",{class:"mi",type:"button","data-i":i},p[0])));
-    A.shuffle(L.pairs.map((p,i)=>i),idx+4).forEach(i=>Rc.append(A.el("button",{class:"mi",type:"button","data-i":i},L.pairs[i][1])));
-    Lc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")) return; Lc.querySelectorAll(".mi").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; });
-    Rc.addEventListener("click",e=>{ const b=e.target.closest(".mi"); if(!b||b.classList.contains("paired")||it.done) return; if(!sel) return; A.start();
-      if(b.dataset.i===sel.dataset.i){ b.classList.add("paired"); sel.classList.add("paired"); sel.classList.remove("sel"); sel=null; if(++ok===L.pairs.length) solve(); }
-      else { tries++; errors++; it.err++; A.hurt(b); A.hurt(sel); rep(); } });
-    body.append(A.el("div",{class:"match"},Lc,Rc)); get=null; }
-  else if(L.type==="input"){ const inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Код",placeholder:L.ph||"Введи код"}); body.append(inp); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk.click(); }); get=()=>L.a.map(A.norm).includes(A.norm(inp.value)); }
-  const chk=A.el("button",{class:"btn",type:"button"},"Відкрити замок");
-  const hintB=A.el("button",{class:"btn ghost small",type:"button"},"🗝 Підказка (−0,5 замка)");
-  hintB.addEventListener("click",()=>{ hintB.disabled=true; hints++; fb.className="fb info"; fb.textContent="Підказка: "+L.hint; rep(); });
-  function solve(){ if(it.done) return; it.done=true; if(!tries) firstOk++; letters.push(L.letter); card.classList.add("done");
-    card.querySelector(".pill").textContent="літера "+L.letter; fb.className="fb ok"; fb.textContent="🔓 Відчинено! Твоя літера — «"+L.letter+"». "+(L.e||"");
-    chk.disabled=true; hintB.disabled=true; A.xp(20,card.querySelector("h3")); rep();
-    const nxt=document.getElementById("lock"+(idx+1)) || document.getElementById("finalLock"); if(nxt){ nxt.hidden=false; setTimeout(()=>nxt.scrollIntoView({behavior:"smooth",block:"start"}),400); } }
-  chk.addEventListener("click",()=>{ if(it.done||A.frozen()) return; A.start(); if(get===null){ fb.className="fb info"; fb.textContent="Виконай завдання вище — замок відчиниться сам."; return; }
-    if(get()) solve(); else { tries++; errors++; it.err++; fb.className="fb bad"; fb.textContent="Замок не піддався. Спробуй ще!"; A.hurt(card); rep(); } });
-  card.append(body,A.el("div",{class:"actions"},get===null?null:chk,hintB),fb); A.root.append(card); }
-function finalLock(){ const it={code:"Л"+(C.locks.length+1),done:false,err:0}; items.push(it);
-  const card=A.el("div",{class:"card",id:"finalLock",hidden:true}), inp=A.el("input",{type:"text",autocomplete:"off","aria-label":"Фінальний код",placeholder:"Слово з літер"}), fb=A.el("div",{"aria-live":"polite"}), b=A.el("button",{class:"btn",type:"button"},"🚪 Вийти з кімнати");
-  card.append(A.el("h3",{},"🚪 Головні двері"),A.el("p",{class:"q"},C.final.q),inp,A.el("div",{class:"actions"},b),fb);
-  b.addEventListener("click",()=>{ if(it.done||A.frozen()) return; if(A.norm(inp.value)===A.norm(C.final.word)){ it.done=true; card.classList.add("done"); fb.className="fb ok"; fb.textContent=C.final.e; A.xp(30,b); A.confetti(); rep(); }
-    else { errors++; it.err++; fb.className="fb bad"; fb.textContent="Двері зачинені. Розстав літери в правильному порядку: це назва, яку ти бачиш щодня."; A.hurt(card); rep(); } });
-  A.root.append(card); }
-return { init(api,cfg){ A=api; C=cfg; C.locks.forEach(lockCard); finalLock(); rep(); } };
-})();
-</script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
+</script>
+<!-- window.MISSION: жива майстерня -->
+<script src="/site/maisternia.js"></script><script src="/site/maisternia-pk.js"></script><script src="/site/maisternia-kit7.js"></script><script src="/site/maisternia-web8.js"></script><script src="/site/maisternia-kav9.js"></script><script src="/site/maisternia-baza9.js"></script><script src="/site/maisternia-zap9.js"></script><script>/* ===== Рушій уроку «Інфо-хаб» (5 клас). Дані — window.L, головна місія — window.MISSION ===== */
 (function(){
 const L = window.L;
 const NORM_EX = L.norm.ex*60, NORM_M = L.norm.mission*60, NORM = NORM_EX + NORM_M; // норма часу (вчитель може змінити в L.norm)

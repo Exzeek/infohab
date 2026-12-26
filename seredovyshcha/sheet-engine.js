@@ -67,14 +67,15 @@ alias("MAXIFS,МАКСЯКЩО",(s,...a)=>{const S=flat([s]),fs=[];for(let i=0;i
 alias("IFERROR,ЯКЩОПОМИЛКА,ЕСЛИОШИБКА",(a,b)=>a);LAZY.IFERROR=1;
 LAZY.IF=1;
 
+/* «0,2» — десятковий дріб, коли аргументи розділено «;» або функцій немає (так пишуть у нашому Excel); «СУМ(1,2)» без «;» — два аргументи */
 function tokenize(s){
-  const t=[];let i=0;
+  const t=[];let i=0;const bare=s.replace(/"[^"]*"?/g,""),dec=bare.includes(";")||!/[A-Za-zА-Яа-яІіЇїЄєҐґ_]\s*\(/.test(bare);
   while(i<s.length){const ch=s[i];
     if(/\s/.test(ch)){i++;continue}
     if(ch==='"'){let j=i+1,v="";while(j<s.length&&s[j]!=='"'){v+=s[j++]}t.push({k:"str",v});i=j+1;continue}
     let m=/^\$?[A-Za-z]\$?\d+(:\$?[A-Za-z]\$?\d+)?/.exec(s.slice(i));
     if(m&&!/^[A-Za-zА-Яа-яІіЇїЄєҐґЁё_(]/.test(s.slice(i+m[0].length))){t.push({k:"ref",v:m[0]});i+=m[0].length;continue}
-    m=/^\d+(\.\d+)?/.exec(s.slice(i));if(m){t.push({k:"num",v:+m[0]});i+=m[0].length;continue}
+    m=(dec?/^\d+([.,]\d+)?/:/^\d+(\.\d+)?/).exec(s.slice(i));if(m){t.push({k:"num",v:+m[0].replace(",",".")});i+=m[0].length;continue}
     m=/^[A-Za-zА-Яа-яІіЇїЄєҐґЁё_][A-Za-zА-Яа-яІіЇїЄєҐґЁё_0-9.]*/.exec(s.slice(i));if(m){t.push({k:"id",v:m[0].toUpperCase()});i+=m[0].length;continue}
     m=/^(<=|>=|<>|[-+*/^&=<>(),;:%])/.exec(s.slice(i));if(m){t.push({k:"op",v:m[0]});i+=m[0].length;continue}
     throw new Error("Незрозумілий символ «"+ch+"»");

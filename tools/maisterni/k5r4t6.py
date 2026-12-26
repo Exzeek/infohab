@@ -10,5 +10,5 @@ with sync_playwright() as p:
     A("down","repeat","step","turnr");N(4,0);N(100,1);N(80,2);R(2);g.shot("Lc");N(90,2);R(2);g.next()
     C('.ms-po button >> nth=1');R(3);g.shot("Ld");N(120,2);R(3);g.next()
     A("down","repeat","step","turnr");N(6,0);N(60,1);N(60,2);R(4);g.shot("Le");A("down","repeat","step","turnr");N(8,0);N(70,1);N(45,2);R(4);g.next()
-    A("down","repeat","step","turnr");R(5);N(8,0);N(45,2);A("repeat","step","turnr");N(5,3);N(60,4);N(72,5);R(5);C('.ms-out');A("col");q.locator('.ms-scr [data-opt=col]').first.select_option("c");R(5);C('.ms-kids [data-k] .ms-row');A("col") if False else None;q.locator('.ms-kids .ms-kids > li .ms-bt').last.click(position={"x":4,"y":8});A("col");q.locator('.ms-scr [data-opt=col]').first.select_option("g");R(5);g.shot("Lf")
+    A("down","repeat","step","turnr");R(5);N(8,0);N(45,2);A("repeat","step","turnr");N(5,3);N(60,4);N(72,5);R(5);C('.ms-out');A("col");q.locator('.ms-scr [data-opt=col]').first.select_option("c");R(5);g.shot("Lf")
     print(g.info());g.end("L")

@@ -178,7 +178,7 @@ GAME_CSS = (
  ".gx .opt,.gx .mi{border-width:2px;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s,border-color .15s}"
  ".gx .opt:active,.gx .mi:active,.gx .chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}"
  ".gx .opt[aria-pressed=\"true\"],.gx .mi.sel{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 70%,#000)}"
- ".gx .match{position:relative;column-gap:40px}.gx .mi.paired{border-color:var(--pc,var(--class))!important;background:color-mix(in srgb,var(--pc,var(--class)) 12%,var(--surface));box-shadow:0 3px 0 var(--pc,var(--class))}"
+ ".gx .match{position:relative;column-gap:40px}@media (max-width:560px){.gx .match.match{column-gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gx .match .col{grid-template-columns:minmax(0,1fr)}.gx .match .mi{min-width:0;padding:9px 7px;font-size:15px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}}.gx .mi.paired{border-color:var(--pc,var(--class))!important;background:color-mix(in srgb,var(--pc,var(--class)) 12%,var(--surface));box-shadow:0 3px 0 var(--pc,var(--class))}"
  ".gx-th{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}"
  ".gx-t .ln{fill:none;stroke:var(--pc);stroke-width:2.6;stroke-linecap:round}.gx-t .sh{fill:none;stroke:#000;opacity:.18;stroke-width:2.6;transform:translate(1px,2px)}"
  ".gx-t .pin{fill:var(--pc);stroke:#fff;stroke-width:1.6}.gx-t .hl{fill:#fff;opacity:.8}"

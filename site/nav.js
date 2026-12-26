@@ -15,7 +15,8 @@
   '.un button{border:1px solid #c2255c;background:#c2255c;color:#fff;border-radius:0 10px 10px 0;padding:7px 10px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}'+
   '.un .m{position:absolute;right:0;top:110%;background:#1b1e28;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;display:none}.un .m.on{display:block}'+
   '@media (prefers-color-scheme:dark){.un{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
-  '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh,.un #unInst{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}';
+  '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh,.un #unInst{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}'+
+  '@media screen and (min-width:561px) and (max-width:1130px){.un .un-f{display:none}.un .un-s{display:inline}.un nav a{padding:8px 8px;order:3}.un nav a[href="/"],.un nav a[href="/vse/?t=game"]{order:1}.un nav a[href="/skrynia/"]{order:2}.un .b{margin-right:2px}}@media screen and (min-width:561px) and (max-width:900px){.un #unFs,.un #unSh{display:none}}@media screen and (min-width:561px) and (max-width:800px){.un nav a{padding:8px 6px}}'; /* планшет: «Рюкзак» одразу в шапці, а не за краєм */
   document.head.appendChild(css);
   var L=[["/","Уроки","Уроки",/^\/($|\d+-klas|10-11-klas|matematyka|chytannia)/],["/vse/?t=game","Ігри","Ігри",/^\/vse\/.*t=game|^\/(ferma|fortetsia|kosmos|rybalka|infobytva|hramaisternia|fririder|infodvobii)\//],["/seredovyshcha/","Середовища","Середов.",/^\/seredovyshcha\//],["/vse/","Усі матеріали","Усе",/^\/vse\/(?!.*t=game)/],["/galereia/","Галерея","Галерея",/^\/galereia\//],["/vchyteliu/","Кабінет учителя","Вчителю",/^\/(vchyteliu|kody|konstruktor|start|tyzhden|pult|zhurnal|ktp)\//],["/skrynia/","Мій рюкзак","Рюкзак",/^\/(progres|skrynia)\//]];
   var h=document.createElement("header");h.className="un";
@@ -30,6 +31,7 @@
    '.unb [aria-current],.unb [aria-expanded=true]{background:var(--un-hov,#eef0f6);color:var(--un-ink,#1b1e28);font-weight:800}'+
    '.unm.on{display:block;position:fixed;inset:0;z-index:59;background:#0007}.unm>div{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;padding:16px 14px calc(76px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--un-bg,#fff);display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
    '.unm a,.unm button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--un-line,#d6d9e3);border-radius:14px;background:none;color:var(--un-ink,#1b1e28);font:700 15px/1.25 Nunito,system-ui,sans-serif;text-align:left;text-decoration:none}.unm [hidden]{display:none}.unm .w{grid-column:1/-1;background:#c2255c;border-color:#c2255c;color:#fff;font-weight:800}}'+
+   '@media screen and (max-width:560px){#glFab,#toast,#hraT,#zalT,#s2pc{bottom:calc(76px + env(safe-area-inset-bottom))!important}}'+
    '@media (prefers-color-scheme:dark){.unb,.unm{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}}@media print{.unb,.unm{display:none!important}}';
    document.head.appendChild(cs);
    var b=document.createElement("nav"),m=document.createElement("div");b.className="unb";b.setAttribute("aria-label","Меню внизу");m.className="unm";m.id="unM";

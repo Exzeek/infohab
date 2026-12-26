@@ -101,7 +101,7 @@ SETS.sem7d={name:"🎓 Семестр: банер для сайту Кіберб
  {t:"Додай другу сторінку — <b>мобільну версію</b> банера з текстом.",ok:()=>D.pages.length>=2&&D.pages.slice(1).some(p=>ED.flat(p.objs).some(o=>o.type==="text"&&(o.text||"").trim()))},
  {t:"Збережи банер як <b>PNG</b>.",ok:()=>(D.log.png||0)>=1}]};
 /* SEM END */
-KIT.start({id:"dyzain",title:"ДизайнЛаб",sub:"плакати, інфографіка, колажі",cls:5,sets:SETS,onSet(key,fresh){const s=SETS[key];
+KIT.start({id:"dyzain",title:"ДизайнЛаб",sub:"плакати, інфографіка, колажі",cls:5,sets:SETS,skrynia:{take:ED.take},onSet(key,fresh){const s=SETS[key];
  if(!started){ED.init({mount:document.getElementById("app"),tools:[["rect","⬛","Прямокутник"],["ellipse","⚪","Коло"],["tri","🔺","Трикутник"],["star","⭐","Зірка"],["line","／","Лінія"],["text","🔤","Текст"],["img","🖼️","Зображення"],["frame","🔲","Рамка для фото"]],
    proto:false,notes:false,gallery:true,galName:"ДизайнЛаб",addPage:true,pageWord:"Сторінка",brand:true,toast:KIT.toast,touch:KIT.touch});started=true}
  const d=!fresh&&KIT.load(null);D=d||s.start();ED.load(D,doc=>{D=doc;KIT.store(D);KIT.refresh()});if(!d)KIT.store(D)}});

@@ -68,7 +68,7 @@ const SETS={
 };
 ED.setImgs([["🏀","М'яч","#fff4e6"],["⚽","Футбол","#ebfbee"],["🏆","Кубок","#fff9db"],["⭐","Зірка","#fff9db"],["🏠","Дім","#f1f3f5"],["📅","Календар","#f1f3f5"],["👤","Профіль","#f1f3f5"],["⚙️","Налаштування","#f1f3f5"],["🔔","Сповіщення","#f1f3f5"],["🧑‍🎓","Учень","#fff4e6"]]);
 let started=false;
-KIT.start({id:"vektor",title:"ВекторЛаб",sub:"векторний редактор і прототип",cls:8,sets:SETS,onSet(key,fresh){const s=SETS[key];
+KIT.start({id:"vektor",title:"ВекторЛаб",sub:"векторний редактор і прототип",cls:8,sets:SETS,skrynia:{take:ED.take},onSet(key,fresh){const s=SETS[key];
  if(!started){ED.init({mount:document.getElementById("app"),tools:[["rect","⬛","Прямокутник"],["ellipse","⚪","Еліпс"],["line","／","Лінія"],["tri","🔺","Трикутник"],["star","⭐","Зірка"],["poly","🔷","Багатокутник"],["text","🔤","Текст"],["img","🖼️","Іконка"]],
    proto:true,notes:true,addPage:true,pageWord:"Екран",toast:KIT.toast,touch:KIT.touch});started=true}
  const d=!fresh&&KIT.load(null);D=d||s.start();ED.load(D,doc=>{D=doc;KIT.store(D);KIT.refresh()});if(!d)KIT.store(D)}});

@@ -571,8 +571,8 @@ $("#tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   if(d.act)act(d.act)});
 $("#legend").addEventListener("click",e=>{if(e.target.closest("[data-where]")){numsWhere();return}if(e.target.closest("[data-wand]")){numsWand();return}const b=e.target.closest("[data-leg]");if(!b)return;setColor(pix.legend[+b.dataset.leg].hex);if(S.tool!=="fill"&&S.tool!=="brush")setTool("fill")});
 async function renderMyStk(){const box=$("#myStk");if(!box)return;const as=await idbAll("assets");
-  /* герої й предмети з рюкзака, зроблені в інших середовищах (свої з Барвинки вже є в as) */
-  let sk=[];try{if(window.SKR)sk=(await SKR.list({kind:["hero","item"]})).filter(r=>r.from!=="barvynka")}catch(e){}
+  /* герої й предмети з рюкзака: з інших середовищ і свої, покладені кнопкою «🎒 У рюкзак» (ті, що є в as, не повторюємо) */
+  let sk=[];try{if(window.SKR)sk=(await SKR.list({kind:["hero","item"]})).filter(r=>r.from!=="barvynka"||!as.some(a=>a.name===r.name))}catch(e){}
   if(!as.length&&!sk.length)return;
   box.innerHTML=as.map(a=>'<button data-my="'+a.id+'" aria-label="'+esc(a.name)+'"><img alt=""></button>').join("")+sk.map(r=>'<button data-skr="'+r.id+'" aria-label="'+esc(r.name)+' з рюкзака"><img alt="" src="'+r.thumb+'"></button>').join("");as.forEach(a=>{const im=box.querySelector('[data-my="'+a.id+'"] img');if(im)im.src=URL.createObjectURL(a.png)})}
 

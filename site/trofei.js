@@ -204,12 +204,14 @@ function pow(k){return window.SYLA&&SYLA.OF[k]?SYLA.KIND[SYLA.OF[k]]:null}
 function show(t){var h=(window.SKR&&SKR.href)?SKR.href("/skrynia/"):"/skrynia/";
  return TROF.show({k:t.k,tag:"🏆 Легендарний трофей",title:t.n,text:(t.ost?"Усі частини зібрано: ":"За повне проходження: ")+t.env+". Трофей уже у твоєму рюкзаку 🎒",img:TROF.url(t.k),note:(pow(t.k)?pow(t.k).e+" <b>"+pow(t.k).n+".</b> "+pow(t.k).d+" Сила вмикається сама в іграх. ":"")+"Ще його можна взяти в мультик, гру чи презентацію.",links:[["🎒 До рюкзака",h]]})}
 var busy={};
+/* здобутий трофей знову покласти в рюкзак → id запису */
+TROF.put=function(k){var t=TROF.by(k);return needSkr().then(function(){return png(k)}).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})})};
 TROF.award=function(k,wait){var t=TROF.by(k),g=got();if(!t||g[k]||busy[k])return Promise.resolve(false);busy[k]=1;
  return needSkr().then(function(){return png(k)}).then(function(c){return SKR.put({kind:"item",name:t.n,img:c,from:k,origin:"reward",trophy:k})}).then(function(){g=got();g[k]=Date.now();try{localStorage.setItem("trofei",JSON.stringify(g))}catch(e){}busy[k]=0;wear(k);var w=show(t);return wait?w.then(function(){return true}):true},function(){busy[k]=0;return false})};
 /* де трофей уже працює: у рюкзаку він «предмет», тож його бере кожне середовище, де є вибір предмета з рюкзака (SKR.pick з kinds "item").
    Нове місце — новий рядок: [значок, назва, адреса, що натиснути й що вийде] */
 TROF.places=[
- ["🎬","МультСтудія 3D","/seredovyshcha/multstudiia/","«🎒 З рюкзака»: стане героєм або предметом мультика"],
+ ["🎬","МультСтудія 3D","/seredovyshcha/multstudiia/","«👥 Герої» → «🎒 З рюкзака»: стане об'ємною річчю на сцені"],
  ["🤖","РобоАрена 3D","/seredovyshcha/roboarena/","«🎒 Мій герой — робот»: вийде на арену замість робота"],
  ["🏍️","Фрірайдер","/fririder/","«🎒 Взяти героя з рюкзака»: стане прапорцем на ровері"],
  ["🎮","ГраМайстерня 3D","/hramaisternia/","«🎒 Мій герой»: ним гратимуть у твоїй грі"],
@@ -230,7 +232,7 @@ TROF.open=function(k){var t=TROF.by(k);if(!t)return;var on=!!got()[k],old=docume
  "#trofBig .bk{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:2px solid #ffd43b;background:transparent;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}@media (min-width:560px){#trofBig ul{grid-template-columns:1fr 1fr}}@media (max-width:520px){#trofBig{width:100vw;height:100dvh;border-width:0;border-radius:0}}";document.head.appendChild(s)}
  var H=function(u){return window.SKR&&SKR.href?SKR.href(u):u},d=document.createElement("dialog");d.id="trofBig";d.className=on?"":"no";d.setAttribute("aria-label",t.n);
  d.innerHTML='<button type="button" class="tx" aria-label="Закрити">✕</button><div class="tb"><div class="t3w"><img class="ti" src="'+TROF.url(k)+'" alt="'+(on?t.n:"Силует трофея")+'"></div><span class="tg">'+(on?"🏆 Легендарний трофей":"🔒 Ще не здобуто")+'</span><h3>'+t.n+'</h3>'+
-  (on?'<p>'+t.d+'</p>'+(window.SYLA?'<div class="sw"></div>'+SYLA.card(k,H):'')+'<p><b>'+(t.ost?'Усі частини зібрано':'Здобуто за повне проходження')+':</b> '+t.env+'.</p><h4>🎒 Куди взяти як предмет</h4><p class="ts">Трофей лежить у рюкзаку. Відкрий середовище, натисни кнопку 🎒 і вибери його у вкладці «🏆 Трофеї».</p>':'<p><b>Як здобути:</b> '+t.how+' ('+t.env+').</p>'+(window.SYLA?SYLA.card(k,H):'')+'<h4>🎒 Куди можна буде взяти як предмет</h4>')+
+  (on?'<p>'+t.d+'</p>'+(window.SYLA?'<div class="sw"></div>'+SYLA.card(k,H):'')+'<p><b>'+(t.ost?'Усі частини зібрано':'Здобуто за повне проходження')+':</b> '+t.env+'.</p><h4>🎒 Куди взяти як предмет</h4><p class="ts">Трофей лежить у рюкзаку. Відкрий середовище, натисни 🎒 угорі → «📥 Взяти» і вибери його у вкладці «🏆 Трофеї».</p>':'<p><b>Як здобути:</b> '+t.how+' ('+t.env+').</p>'+(window.SYLA?SYLA.card(k,H):'')+'<h4>🎒 Куди можна буде взяти як предмет</h4>')+
   '<ul>'+TROF.places.map(function(p){return'<li><a href="'+H(p[2])+'"><i aria-hidden="true">'+p[0]+'</i><span><b>'+p[1]+'</b><span>'+p[3]+'</span></span></a></li>'}).join("")+'</ul></div>';
  document.body.appendChild(d);
  var sw=d.querySelector(".sw");if(sw)(function dr(){var cur=SYLA.key()===k;sw.innerHTML='<button type="button" class="bk" aria-pressed="'+cur+'">'+(cur?"⚡ Сила ввімкнена · вимкнути":"⚡ Увімкнути цю силу")+"</button>";sw.firstChild.onclick=function(){TROF.wear(cur?"":k);dr();sw.firstChild.focus()}})();

@@ -202,7 +202,9 @@ function shareWork(){needSkr().then(()=>{const cf=C.skrynia||{};if(cf.share){cf.
 function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
   SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:takeW(cf.take),putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Рюкзак не відкрився — онови сторінку"))}
 /* «▶ Відкрити» зі сторінки «Мій рюкзак»: адреса середовища з #skr=id → запис іде в take.fn середовища */
-function takeW(t){return t&&t.fn?Object.assign({},t,{fn:r=>{try{SKR.setWork(C.id+"-"+setKey,r);lastName=r&&r.name||"";openPend=0}catch(e){}return t.fn(r)}}):t}
+function takeW(t){return t&&t.fn?Object.assign({},t,{fn:r=>{try{/* картинка чи звук — це вставка, а не «моя відкрита робота»: інакше автозбереження перезаписало б її */if(/^(doc|film|game)$/.test(r&&r.kind))SKR.setWork(C.id+"-"+setKey,r);lastName=r&&r.name||"";openPend=0}catch(e){}return t.fn(r)}}):t}
+/* прийшли з річчю з рюкзака: питання про клас змінило б набір, і річ зникла б */
+const SKR_IN=/[#&]skr=/.test(location.hash);
 function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>takeW(cf.take).fn(r),300)},()=>{})}
 /* 📄 Документ, презентація, таблиця й код самі потрапляють у «Мій рюкзак»: коли учень зупинився (20 с без дій) або пішов з вкладки */
 let lastIn=Date.now(),dirty=0,autoBusy=0;
@@ -252,7 +254,7 @@ window.KIT={reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */
     const mine=first?classSet(keys):null;
     const k=(q&&C.sets[q])?q:(mine||ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
-    if(first&&!mine&&keys.length>1&&!EMB)setTimeout(openStart,400);
+    if(first&&!mine&&keys.length>1&&!EMB&&!SKR_IN)setTimeout(openStart,400);
     if(!q&&!first&&!EMB&&keys.length>1){const s=ls.get("env-"+C.id+"-"+k,null),x=s&&setStat(k);if(x&&x.c)setTimeout(()=>toast("Продовжуємо: "+C.sets[k].name+" · "+x.t,4500),500)}
     if(mine&&keys.length>1&&!EMB)setTimeout(()=>toast("Набір для "+C.sets[mine].cls+" класу: "+C.sets[mine].name,4000),500);
     if(!EMB){/* перший візит: спершу вибір набору, а екскурсія — лише після того, як вікно наборів закрито (не двома вікнами поспіль) */

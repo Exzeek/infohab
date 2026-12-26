@@ -8,8 +8,13 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Живий сайт після викладання: https://urokinfo.com.ua (порожньо = файли гілки)"
+        type: string
+        default: ""
 concurrency:
-  group: osnovni-${{ github.ref }}
+  group: osnovni-${{ github.ref }}-${{ inputs.base }}
   cancel-in-progress: true
 jobs:
   osnovni:
@@ -34,7 +39,8 @@ jobs:
         env:
           SHARD: ${{ matrix.part }}
           SHOTS: shots
-        run: mkdir -p shots && python -u tools/osnovni_test.py http://localhost:8765
+          BASE: ${{ inputs.base || 'http://localhost:8765' }}
+        run: mkdir -p shots && python -u tools/osnovni_test.py "$BASE"
       - name: Знімки екранів
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,3 +48,14 @@ jobs:
           name: osnovni-${{ strategy.job-index }}
           path: shots/
           retention-days: 7
+  faily:
+    name: Живі файли збігаються з main
+    if: inputs.base != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Звірити файли сайту побайтно, порожніх немає
+        env:
+          BASE: ${{ inputs.base }}
+        run: python3 tools/live_files.py "$BASE"

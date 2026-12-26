@@ -250,7 +250,9 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
   if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}
 function classSet(keys){let n="";try{n=(document.referrer.startsWith(location.origin+"/")&&(new URL(document.referrer).pathname.match(/^\/(\d+)(?:-11)?-klas\//)||[])[1])||sessionStorage.getItem("ui-cls")||localStorage.getItem("vse-k")||""}catch(e){}
   if(!n)return null;return keys.filter(k=>String(C.sets[k].cls)===n).sort((a,b)=>(C.sets[a].lvl||1)-(C.sets[b].lvl||1))[0]||null}
-window.KIT={reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
+/* річ із рюкзака → невелика картинка (dataURL), щоб зберегти її разом із роботою */
+function pic(r,m){return new Promise((ok,no)=>{const u=URL.createObjectURL(r.blob),i=new Image;i.onload=()=>{const w=i.naturalWidth||256,h=i.naturalHeight||256,k=Math.min(1,(m||220)/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);try{ok(c.toDataURL("image/png"))}catch(e){no(e)}};i.onerror=e=>{URL.revokeObjectURL(u);no(e)};i.src=u})}
+window.KIT={pic:(r,m)=>pic(r,m),reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
   start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */

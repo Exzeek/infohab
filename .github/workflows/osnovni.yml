@@ -81,3 +81,28 @@ jobs:
         env:
           BASE: ${{ inputs.base }}
         run: python3 tools/live_files.py "$BASE"
+  zhyvi:
+    name: Стежка, міста й звуки на живому сайті
+    if: inputs.base != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Записи стежки збігаються побайтно
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          n=0; for f in stezhka/zvuk/*.mp3; do curl -sfL --retry 3 "$BASE/$f" | cmp -s - "$f" || { echo "❌ $f"; n=1; }; done; [ $n = 0 ] && echo "✅ $(ls stezhka/zvuk/*.mp3 | wc -l) записів"
+      - name: Сім справ стежки
+        if: always()
+        run: python -u tools/stezhka_test.py "${{ inputs.base }}"
+      - name: Місто учня й місто класу
+        if: always()
+        run: python -u tools/misto_klas_test.py "${{ inputs.base }}"

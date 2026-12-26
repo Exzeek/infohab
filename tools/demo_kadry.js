@@ -24,6 +24,7 @@ const CLOCK = () => {
   window.__K = {go() { t = rN(); on = true }, off() { on = false; d0 += t - rN(); const f = fr; fr = []; f.forEach(x => window.requestAnimationFrame(x[1])); tm.forEach(arm) },
     step(ms, n) { for (let q = 0; q < n; q++) { t += ms / n; for (let g = 0; g < 400; g++) { const o = tm.filter(x => x.at <= t).sort((a, b) => a.at - b.at)[0]; if (!o) break; try { run(o) } catch (e) { console.error(e) } }
       const f = fr; fr = []; f.forEach(x => { try { x[1](t) } catch (e) { console.error(e) } }) }
+      document.querySelectorAll('svg').forEach(v => { if (v.pauseAnimations && !v.ownerSVGElement && v.querySelector('animate,animateMotion,animateTransform')) { v.pauseAnimations(); v.setCurrentTime((v.__t = (v.__t || 0) + ms / 1000)) } });
       document.getAnimations().forEach(a => { try { if (a.playState === 'running') { a.pause(); a.__m = 1 } if (!a.__m) return; const e = a.effect.getComputedTiming().endTime; a.currentTime = Math.min(e, (a.currentTime || 0) + ms * (a.playbackRate || 1)); if (a.currentTime >= e) a.finish() } catch (e) {} }) }};
 };
 const CUR = `<svg id="__cur" viewBox="0 0 32 32" style="position:fixed;left:0;top:0;width:44px;height:44px;z-index:2147483647;pointer-events:none;filter:drop-shadow(0 3px 4px #0007)"><path d="M4 2l22 13-10 2.4L10.5 27z" fill="#fff" stroke="#17202e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;

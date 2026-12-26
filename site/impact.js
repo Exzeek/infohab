@@ -7,7 +7,7 @@
 (function(){
 if(window.__imp)return;window.__imp=1;
 var P=location.pathname,
-    kind=/^\/a\//.test(P)?"lesson":/^\/seredovyshcha\/./.test(P)?"env":/^\/kontrolna\//.test(P)?"test":/^\/(rybalka|fortetsia|kosmos|ferma)\//.test(P)?"game":"";
+    kind=/^\/a\//.test(P)?"lesson":/^\/seredovyshcha\/./.test(P)?"env":/^\/kontrolna\//.test(P)?"test":/^\/(rybalka|fortetsia|kosmos|ferma|stezhka)\//.test(P)?"game":"";
 if(!kind)return;
 var test=/[?&]imptest=1/.test(location.search);
 if(!test&&!/urokinfo\.com\.ua$/.test(location.hostname))return;

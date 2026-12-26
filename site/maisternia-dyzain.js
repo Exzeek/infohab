@@ -28,7 +28,7 @@ const P={
 /* прості фігури й значки: колір передаємо */
 const S={kolo:c=>`<circle cx="50" cy="50" r="46" fill="${c}"/>`,kvadrat:c=>`<rect x="6" y="6" width="88" height="88" rx="6" fill="${c}"/>`,tryk:c=>`<path d="M50 6L96 92H4z" fill="${c}"/>`,zirka:c=>`<path d="M50 4l13 30 33 3-25 22 8 33-29-18-29 18 8-33L4 37l33-3z" fill="${c}"/>`,hvylia:c=>`<path d="M4 62q12-26 24 0t24 0 24 0 20 0v32H4z" fill="${c}"/>`,lyst:c=>`<path d="M10 90Q4 20 92 8 92 92 26 84z" fill="${c}"/><path d="M10 92L66 34" stroke="#0003" stroke-width="5"/>`,kulka:c=>`<path d="M50 74q-4 12 4 24" stroke="${K}" stroke-width="2" fill="none"/><ellipse cx="50" cy="38" rx="28" ry="35" fill="${c}"/><ellipse cx="40" cy="26" rx="6" ry="10" fill="#fff8"/>`,prapor:c=>`<path d="M0 10Q50 34 100 10" stroke="${K}" stroke-width="2" fill="none"/>${[8,30,52,74].map(x=>`<path d="M${x} ${x===8||x===74?16:21}h18l-9 26z" fill="${c}" stroke="${K}" stroke-width="1.5"/>`).join("")}`,sertse:c=>`<path d="M50 90Q2 54 10 28 20 6 40 14q8 4 10 14 2-10 10-14 20-8 30 14 8 26-40 62z" fill="${c}"/>`,bulka:c=>`<ellipse cx="50" cy="58" rx="44" ry="30" fill="${c}" stroke="${K}" stroke-width="3"/><path d="M26 48q8-10 16 0M50 44q8-10 16 0" stroke="${K}" stroke-width="3" fill="none"/>`};
 const f=(n,c)=>P[n]?`<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${P[n]()}</svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true">${S[n](c||"#c2255c")}</svg>`;
-f.ph=Object.keys(P);f.sh=Object.keys(S);f.hum=hum;f.raw=n=>P[n]();return f})();
+f.ph=Object.keys(P);f.sh=Object.keys(S);f.hum=hum;f.raw=n=>P[n]();f.add=(o,ph)=>Object.assign(ph?P:S,o);f.scene=sc;return f})();
 
 MAIST.diz=function(M,cls,css){
 "use strict";const {el,snd}=M,INK="#18202f",B=MAIST.bd(M,cls,css);B.el.classList.add("dz");
@@ -58,20 +58,21 @@ function track(n,o,f){n.addEventListener("pointerdown",e=>{if(M.busy()||e.button
 const snap=o=>{const a=Z.box(o.id);for(const p of it){if(p===o||p.lock)continue;const b=Z.box(p.id);if(Math.abs(b.x-a.x)<1.2){o.x+=b.x-a.x;break}if(Math.abs(b.x+b.w/2-a.x-a.w/2)<1.2){o.x+=b.x+b.w/2-a.x-a.w/2;break}}css1(o);hp()};
 track(hd,()=>sel,(o,dx,dy,a)=>{const k=cl(1+dx/a.w,.25,6);o.w=cl(a.w*k,4,130);if(o.k==="t")o.fs=cl(a.fs*o.w/a.w,1.5,30)});
 hd.addEventListener("keydown",e=>{const d={ArrowRight:1.08,ArrowUp:1.08,ArrowLeft:.93,ArrowDown:.93}[e.key];if(d&&sel){e.preventDefault();scale(sel,d)}});
-const scale=(o,k)=>{o.w=cl(o.w*k,4,130);if(o.k==="t")o.fs=cl(o.fs*k,1.5,30);css1(o);grow(o);hp();ch(o,"size")};
+const scale=(o,k,f)=>{if(!(f&&o.k==="t"))o.w=cl(o.w*k,4,130);if(o.k==="t")o.fs=cl(o.fs*k,1.5,30);css1(o);grow(o);hp();ch(o,"size")};
 function make(o){o.id=o.id||"n"+(++nid);o.n=el("div",{class:"dz-o "+(o.k==="t"?"t":"p")+(o.lock?" lk":"")+(o.fix?" fx":""),"data-o":o.id,tabindex:o.lock?null:"0",role:o.lock?null:"button","aria-label":o.lock?null:(o.k==="t"?"Напис: "+o.t:o.l||"Картинка")});if(!o.lock){track(o.n,()=>o,(q,dx,dy,a)=>{q.x=cl(a.x+dx,-20,96);q.y=cl(a.y+dy,-10,94)});o.n.addEventListener("click",e=>{e.stopPropagation();if(!M.busy()&&!sel)pick(o)});o.n.addEventListener("focus",()=>{if(!M.busy()&&sel!==o&&o.n.matches(":focus-visible"))pick(o)});o.n.addEventListener("keydown",e=>{const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(d&&!o.fix){e.preventDefault();o.x=cl(o.x+d[0],-20,96);o.y=cl(o.y+d[1],-10,94);css1(o);hp();ch(o,"move")}else if(e.key==="Delete"&&tl(o).includes("del"))act("del")})}fill(o);pg.append(o.n);return o}
 const tl=o=>o.tools||(C.tools||{})[o.k]||[];
 const close=()=>{pop&&pop.remove();pop=null;bar.querySelectorAll("[aria-expanded]").forEach(b=>b.setAttribute("aria-expanded","false"))};
 const open=(w,...k)=>{const was=pop&&pop.dataset.w===w;close();if(was)return;pop=el("div",{class:"dz-po","data-w":w},...k);B.L.append(pop);const i=pop.querySelector("input");i&&i.focus({preventScroll:true})};
 const NAMES={ed:["✎","Змінити слова"],font:["Аа","Шрифт"],col:["🎨","Колір"],minus:["A−","Менше"],plus:["A+","Більше"],bold:["Ж","Жирний"],fx:["✨","Ефект"],up:["⬆","На передній план"],al:["☰","Вирівнювання"],del:["🗑","Прибрати"]};
-function act(k){const o=sel;if(!o||M.busy())return;ch(o,"start");const b=(v,t,on,f,x)=>{const n=el("button",{type:"button","data-v":v,"aria-pressed":String(!!on),"aria-label":x||null,title:x||null},t);n.addEventListener("click",()=>{f();fill(o);snd.note(560,.06);close();hp();draw();ch(o,k)});return n};
+const nm=k=>C.xt&&C.xt[k]||NAMES[k];
+function act(k){const o=sel;if(!o||M.busy())return;ch(o,"start");if(C.xt&&C.xt[k]){close();C.xt[k][2](o);if(sel){hp();draw()}ch(o,k);return}const b=(v,t,on,f,x)=>{const n=el("button",{type:"button","data-v":v,"aria-pressed":String(!!on),"aria-label":x||null,title:x||null},t);n.addEventListener("click",()=>{f();fill(o);snd.note(560,.06);close();hp();draw();ch(o,k)});return n};
  if(k==="ed"){const i=el("input",{type:"text",maxlength:String(o.max||40),value:o.t,"aria-label":"Слова напису","data-f":"ed"});i.addEventListener("input",()=>{o.t=i.value;o.n.textContent=nb(o.t);grow(o);hp();ch(o,"ed")});i.addEventListener("keydown",e=>{if(e.key==="Enter")close()});open(k,i,el("button",{type:"button","data-v":"ok",onclick:close},"✓"));return}
  if(k==="col"){open(k,...(o.cols||C.cols||CO).map((c,i)=>{const n=b(c,"",o.c===c,()=>o.c=c,"Колір "+(i+1));n.classList.add("dz-sw");n.style.background=c;return n}));return}
  if(k==="font"){open(k,...(C.fonts||["n","u","s","m"]).map(f=>{const n=b(f,FN[f][0],(o.f||"n")===f,()=>o.f=f);n.style.fontFamily=FN[f][1];return n}));return}
  if(k==="fx"){open(k,...Object.keys(FX).map(f=>b(f||"no",FX[f],(o.fx||"")===f,()=>o.fx=f)));return}
- close();if(k==="plus")scale(o,1.12);if(k==="minus")scale(o,1/1.12);if(k==="bold"){o.b=!o.b;fill(o);hp();draw()}if(k==="al"){o.al={left:"center",center:"right",right:"left"}[o.al||"left"];css1(o)}if(k==="up"){o.z=Math.max(...it.map(x=>x.z||1))+1;css1(o)}
+ close();if(k==="plus")scale(o,1.12,1);if(k==="minus")scale(o,1/1.12,1);if(k==="bold"){o.b=!o.b;fill(o);hp();draw()}if(k==="al"){o.al={left:"center",center:"right",right:"left"}[o.al||"left"];css1(o)}if(k==="up"){o.z=Math.max(...it.map(x=>x.z||1))+1;css1(o)}
  if(k==="del"){it=it.filter(x=>x!==o);o.n.remove();sel=null;hp();draw();snd.slide(420,160,.15)}else snd.note(520,.05);ch(o,k)}
-function draw(){bar.innerHTML="";const o=sel;if(!o){bar.append(el("span",{},C.bar||"Торкнись об'єкта на сторінці"));(C.extra||[]).forEach(x=>bar.append(x));return}tl(o).forEach(k=>{const b=el("button",{type:"button","data-t":k,class:k==="del"?"x":"","aria-label":NAMES[k][1],title:NAMES[k][1],"aria-pressed":k==="bold"?String(!!o.b):null},NAMES[k][0]);b.addEventListener("click",e=>{e.stopPropagation();act(k)});bar.append(b)});if(!tl(o).length)bar.append(el("span",{},C.bar||(o.fix?"":"Тягни, щоб пересунути")))}
+function draw(){bar.innerHTML="";const o=sel;if(!o){bar.append(el("span",{},C.bar||"Торкнись об'єкта на сторінці"));(C.extra||[]).forEach(x=>bar.append(x));return}tl(o).forEach(k=>{const b=el("button",{type:"button","data-t":k,class:k==="del"?"x":"","aria-label":nm(k)[1],title:nm(k)[1],"aria-pressed":k==="bold"?String(!!o.b):null},nm(k)[0]);b.addEventListener("click",e=>{e.stopPropagation();act(k)});bar.append(b)});if(!tl(o).length)bar.append(el("span",{},C.bar||(o.fix?"":"Тягни, щоб пересунути")))}
 function pick(o){close();if(sel)sel.n.classList.remove("on");sel=o&&o.lock?null:o;if(sel)sel.n.classList.add("on");hp();draw();ch(sel,"sel")}
 mn.addEventListener("click",e=>{if(!M.busy()&&!e.target.closest(".dz-o,.dz-h")){pick(null)}});
 const Z={B,el:B.el,bar,pg,mn,CO,FN,pic:MAIST.pic,get items(){return it},get sel(){return sel},g,pick,close,draw,
@@ -88,5 +89,8 @@ const Z={B,el:B.el,bar,pg,mn,CO,FN,pic:MAIST.pic,get items(){return it},get sel(
   for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++)if(Z.over(T[i].id,T[j].id)>.08)return["Слова налізли одне на одне","Написи "+nm(T[i])+" і "+nm(T[j])+" перекриваються."];
   if(new Set(T.map(x=>x.f||"n")).size>(o.fonts||2))return["Аж в очах миготить","Шрифтів забагато: лиши один або два."];
   if(o.title){const t=g(o.title),m=T.filter(x=>x!==t).sort((a,b)=>b.fs-a.fs)[0];if(m&&t.fs<m.fs*1.25)return["А про що це взагалі?","Назва має бути найбільшою, щоб її помічали першою."]}return null},
+ /* нерухома копія сторінки: для ескізів і показу; [data-o] — ті самі об'єкти */
+ still(items,bg,css){const p=el("div",{class:"dz-p",style:"background:"+(bg||"#fff")+";"+(css||"")});items.forEach(o=>{const q=Object.assign({},o),n=q.n=el("div",{class:"dz-o lk "+(o.k==="t"?"t":"p"),"data-o":o.id});fill(q);p.append(n)});return p},
+ dump(){return it.map(o=>{const q=Object.assign({},o);delete q.n;return q})},
  far(k){pg.style.transform=k===1?"":"scale("+k+")"},clear(){pick(null)}};
 return Z};

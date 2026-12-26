@@ -35,29 +35,36 @@ details.ref{margin-top:10px;font-size:15px}details.ref summary{font-weight:800;c
 details.ref code{font:14px var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 details.ref ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
+.stage{border:2.5px solid #18202f}.stage .ph{padding:0;background:#dff3ff}.stage .ph svg{width:100%;height:100%;display:block}.stage iframe.old{z-index:0}.stage iframe.new{opacity:0}
+.sym{display:none;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}.sym button{flex:1 0 42px;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;font:800 16px var(--f-mono);cursor:pointer;white-space:nowrap}@media (pointer:coarse){.sym{display:flex}}
+.num{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:48px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 8px;font:700 14px/1.3 var(--f-body);color:var(--ink)}
+.num button{width:44px;height:40px;flex:none;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:900 20px var(--f-body);cursor:pointer}.num input{flex:1;min-width:60px;height:40px;accent-color:var(--acc)}.num b{font:800 17px var(--f-mono);min-width:44px;text-align:center}.num i{width:32px;height:32px;flex:none;border-radius:9px;border:2.5px solid #18202f}
+@media (max-width:760px){.hl{padding:8px;gap:8px}.box{padding:8px 10px}.cb h3{display:none}.ed .cm-editor{max-height:300px}.cb{display:flex;flex-direction:column}.cb .row{order:-1;margin:0 0 8px;flex-wrap:nowrap}.row button{flex:1}.row #reset{flex:none}.row #reset span{display:none}.vb{order:-1;position:sticky;top:0;z-index:5}.vb h3,.vb .note{display:none}.stage.sq{max-width:min(100%,34vh)}.stage{max-height:34vh;margin:0 auto}.facts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:6px}.facts li{white-space:nowrap}
+ .hl.typing .vb{position:static}.num{margin-top:6px;min-height:46px;padding:1px 6px;font-size:13px}.hl.nn:not(.typing) .sym,.hl.typing .num{display:none}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/7527287223ec.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"></main>
-<script src="../kit.js"></script>
+<script src="../kit.js"></script><script src="../kod-hl.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
-const P1=`// 🎨 КодСтудія: малюємо кодом (бібліотека p5.js).
-// Змінюй числа й натискай «▶ Запустити». Полотно 400 × 400: x — праворуч, y — вниз.
+const P1=`// 🎨 Полотно 400 × 400
+// x: праворуч, y: вниз
 
 function setup() {
   createCanvas(400, 400);
 }
 
 function draw() {
-  background(230, 240, 255);   // тло: червоний, зелений, синій (0–255)
+  background(230, 240, 255); // тло
   noStroke();
-  fill(255, 196, 0);           // колір наступних фігур
-  circle(200, 200, 120);       // circle(x, y, діаметр)
+  fill(255, 196, 0); // колір фігури
+  // circle(x, y, діаметр)
+  circle(200, 200, 120);
 }
 `;
-const P2=`// 🖱 Анімація й миша. Коло стоїть на місці — оживи його!
+const P2=`// 🖱 Коло стоїть. Оживи його!
 let x = 60;
 
 function setup() {
@@ -71,26 +78,28 @@ function draw() {
   circle(x, 200, 60);
 }
 `;
-const A1=`<!-- 🧊 3D-сцена з тегів (бібліотека A-Frame). Кожен тег — фігура.
-     position="x y z" у метрах: x — праворуч, y — вгору, z — до тебе. Ти стоїш у точці 0 1.6 0. -->
+const A1=`<!-- 🧊 Кожен тег: фігура
+ position="x y z" у метрах:
+ x праворуч, y вгору, z до тебе -->
 
 <a-plane position="0 0 -4" rotation="-90 0 0" width="10" height="10" color="#7bc67e"></a-plane>
 <a-box position="-1 0.5 -3" color="#2f5bea"></a-box>
 
 <!-- Додай нижче свої фігури -->
 `;
-const T1=`// 🎵 Мелодія кодом (бібліотека Tone.js). Натисни «▶ Запустити» й слухай.
+const T1=`// 🎵 Натисни «▶ Запустити»
 const synth = new Tone.Synth().toDestination();
 const now = Tone.now();
 
-synth.triggerAttackRelease("C4", "8n", now);        // нота, тривалість, коли
+// нота, тривалість, коли
+synth.triggerAttackRelease("C4", "8n", now);
 synth.triggerAttackRelease("E4", "8n", now + 0.5);
 synth.triggerAttackRelease("G4", "4n", now + 1);
 `;
 const L=()=>D.log;
 const SETS={
  p1:{mode:"p5",name:"Малюємо кодом",cls:7,lvl:1,norm:20,start:P1,story:"Бульбик просить намалювати йому портрет. Спершу розберися, як числа керують фігурами, а потім намалюй сонечко кодом.",
-  tasks:[{t:"Запусти малюнок і знайди на полотні жовте коло.",ok:()=>!!L().ran},
+  tasks:[{t:"Запусти малюнок і торкнись жовтого кола: під полотном видно його <b>x</b> і <b>y</b>.",ok:()=>!!L().ran},
    {t:"Зміни <b>колір тла</b>: інші три числа в <code>background(…)</code>.",ok:()=>!!L().bg},
    {t:"Намалюй фігури <b>трьох різних видів</b>: наприклад <code>rect</code>, <code>circle</code>, <code>triangle</code>.",hint:"rect(x, y, ширина, висота); triangle(x1, y1, x2, y2, x3, y3)",ok:()=>!!L().sh3},
    {t:"Використай щонайменше <b>3 різні кольори</b> фігур (<code>fill</code> перед фігурою).",ok:()=>!!L().col3},
@@ -124,12 +133,14 @@ let D,view=null,ta=null,frame=null,runId=0,mode="p5";
 /* ---------- що виконується в рамці (окреме походження, без доступу до сайту) ---------- */
 const V=p=>location.origin+"/site/vendor/"+p;
 function head(bg,css){return`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:${bg};color:#e8ecf4;font:700 15px system-ui,sans-serif}${css||""}<\/style>`}
+const HERO0='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 64 64"><path d="M20 50v10M44 50v10" stroke="#18202f" stroke-width="8" stroke-linecap="round"/><rect x="8" y="12" width="48" height="40" rx="12" fill="#4dabf7" stroke="#18202f" stroke-width="5"/><rect x="16" y="21" width="32" height="18" rx="7" fill="#18202f"/><circle cx="25" cy="30" r="4" fill="#8ce99a"/><circle cx="39" cy="30" r="4" fill="#8ce99a"/><path d="M32 12V4" stroke="#18202f" stroke-width="5" stroke-linecap="round"/></svg>';
+const heroSrc=()=>KIT.hero.get()||"data:image/svg+xml;utf8,"+encodeURIComponent(HERO0);
 function common(){return`(function(){const ID=${runId};window.__send=(t,d)=>parent.postMessage({ks:1,id:ID,t,d},"*");
 window.addEventListener("error",e=>__send("err",{m:String(e.message||"помилка"),l:e.lineno||0}));
 window.addEventListener("unhandledrejection",e=>__send("err",{m:String(e.reason&&e.reason.message||e.reason),l:0}))})();`}
-const P5I=`(function(){if(typeof p5!=="function"){__send("err",{m:"p5.js не завантажився",l:0});return}
+const P5I=`window.hero={elt:document.getElementById("__hero"),width:200,height:200};(function(){if(typeof p5!=="function"){__send("err",{m:"p5.js не завантажився",l:0});return}
 const P=p5.prototype,S={shapes:{},maxN:0,n:0,fills:{},bgc:null,frames:0,fr:0,fb:0,bug:0,sig:"",sigF:"",chg:0,lastMove:-1e9,follow:0,txt:{},ev:{},cur:"o"};
-addEventListener("pointermove",()=>{S.lastMove=performance.now()});
+addEventListener("pointermove",()=>{S.lastMove=performance.now();xy()});addEventListener("pointerdown",()=>setTimeout(xy,60));let lx="";const xy=()=>{const x=Math.round(window.mouseX),y=Math.round(window.mouseY);if(!(x>=0&&y>=0&&x<=window.width&&y<=window.height)||lx===x+","+y)return;lx=x+","+y;__send("xy",{x,y})};
 const cls=c=>{const[r,g,b]=c.levels;return r>150&&g<100&&b<100?"red":r+g+b<150?"blk":"o"};
 const fin=()=>{S.maxN=Math.max(S.maxN,S.n);if(S.fr>=1&&S.fb>=4)S.bug=1;if(S.frames>1&&S.sigF!==S.sig&&performance.now()-S.lastMove>400)S.chg++;S.sig=S.sigF;S.n=0;S.sigF="";S.fr=0;S.fb=0};
 ["rect","square","ellipse","circle","line","triangle","quad","arc","point","text"].forEach(n=>{const o=P[n];if(!o)return;P[n]=function(...a){try{S.n++;S.shapes[n]=1;
@@ -144,7 +155,7 @@ P.registerMethod("post",function(){S.frames++;if(S.frames%15===1)send()});
 function send(){__send("p5",{shapes:Object.keys(S.shapes),maxN:Math.max(S.maxN,S.n),fills:Object.keys(S.fills).length,bgc:S.bgc,bug:S.bug,chg:S.chg,follow:S.follow,txt:Object.keys(S.txt).slice(0,20),ev:Object.keys(S.ev),frames:S.frames})}
 addEventListener("load",()=>setTimeout(()=>{["mousePressed","mouseClicked","keyPressed","touchStarted"].forEach(n=>{const f=window[n];if(typeof f==="function")window[n]=function(...a){S.ev[n]=1;send();return f.apply(this,a)}});send()},50));
 setInterval(send,700)})();`;
-const AFI=`(function(){const PR=["a-box","a-sphere","a-cylinder","a-cone","a-plane","a-torus","a-circle","a-ring","a-dodecahedron","a-octahedron","a-tetrahedron","a-torus-knot","a-triangle"],OK=PR.concat(["a-scene","a-entity","a-sky","a-light","a-camera","a-assets","a-mixin","a-cursor"]);
+const AFI=`(function(){const PR=["a-box","a-sphere","a-cylinder","a-cone","a-plane","a-torus","a-circle","a-ring","a-dodecahedron","a-octahedron","a-tetrahedron","a-torus-knot","a-triangle","a-image"],OK=PR.concat(["a-scene","a-entity","a-sky","a-light","a-camera","a-assets","a-mixin","a-cursor"]);
 function scan(){const sc=document.querySelector("a-scene");if(!sc)return;const all=[...sc.querySelectorAll("*")],tags={},cols={},bad=[];let anim=0,group=0,sky=0;
  all.forEach(el=>{const t=el.tagName.toLowerCase();if(t.startsWith("a-")&&!OK.includes(t)&&!bad.includes(t))bad.push(t);
   if(PR.includes(t)){tags[t]=(tags[t]||0)+1;const c=el.getAttribute("color")||(el.getAttribute("material")||{}).color;if(c)cols[String(c).toLowerCase()]=1}
@@ -175,14 +186,14 @@ function draw(){const w=cv.width=innerWidth*devicePixelRatio,h=cv.height=innerHe
  g.font=13*k+"px system-ui";let lx=8*k;Object.entries(insC).forEach(([n,c])=>{g.fillStyle=c;g.fillRect(lx,8*k,12*k,12*k);g.fillStyle="#e8ecf4";g.fillText(n,lx+16*k,19*k);lx+=g.measureText(n).width+36*k});
  requestAnimationFrame(draw)}draw()})();`;
 function srcdoc(code){const dark=matchMedia("(prefers-color-scheme:dark)").matches,bg=dark?"#1a1f2a":"#f4f6fb";let pre,post;
- if(mode==="p5"){pre=head(bg,"body{display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh;width:auto!important;height:auto!important}")+`<\/head><body>
+ if(mode==="p5"){pre=head(bg,"body{display:grid;place-items:center}canvas{max-width:100vw;max-height:100vh;width:auto!important;height:auto!important}")+`<\/head><body><img id="__hero" src="${esc(heroSrc())}" alt="" hidden>
 <script>${common()}<\/script>
 <script src="${V("p5/p5.min.js")}"><\/script>
 <script>${P5I}<\/script>
 <script>
 `;post=`\n<\/script><\/body><\/html>`}
  else if(mode==="aframe"){pre=head(bg,"a-scene{width:100%;height:100%}")+`<script>${common()}<\/script><script src="${V("aframe/aframe.min.js")}"><\/script><\/head><body>
-<a-scene embedded vr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false" background="color: ${dark?"#1a1f2a":"#dfe9f7"}">
+<a-scene embedded vr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false" background="color: ${dark?"#1a1f2a":"#dfe9f7"}"><a-assets><img id="hero" src="${esc(heroSrc())}" alt=""></a-assets>
 `;post=`\n</a-scene><script>${AFI}<\/script><\/body><\/html>`}
  else{pre=head("#11141b","canvas{display:block;width:100vw;height:100vh}#snd{position:absolute;inset:0;margin:auto;width:min(80vw,320px);height:64px;border:0;border-radius:16px;background:#7d9bff;color:#11141b;font:800 18px system-ui,sans-serif;cursor:pointer}#snd[hidden]{display:none}")+`<\/head><body>
 <canvas id="roll" aria-label="Нотна стрічка"></canvas><button id="snd" hidden>🔊 Увімкнути звук і грати</button>
@@ -195,7 +206,7 @@ const go=async()=>{if(typeof __main!=="function")return;try{await __main()}catch
 const snd=document.getElementById("snd");Tone.start().catch(()=>{});
 setTimeout(()=>{if(Tone.context.state==="running")go();else{snd.hidden=false;snd.onclick=()=>{Tone.start().then(()=>{snd.hidden=true;go()})}}},300);
 <\/script><\/body><\/html>`}
- return{html:pre+code+post,off:pre.split("\n").length-1}}
+ return{html:pre+(mode==="aframe"?code:code.replace(/[“”„]/g,'"').replace(/(^|[^\wА-яіїєґ])[‘’]([^‘’\n]*)[‘’]/g,"$1'$2'"))+post,off:pre.split("\n").length-1}}
 
 /* ---------- підказки до помилок українською ---------- */
 function explain(m){let x;
@@ -212,16 +223,19 @@ function explain(m){let x;
 /* ---------- запуск ---------- */
 function code(){return view?view.state.doc.toString():ta.value}
 function saveCode(){D.code=code();KIT.store(D);KIT.touch()}
-function stop(){runId++;if(frame){frame.remove();frame=null}const ph=$("#stage .ph");if(ph)ph.hidden=false}
-function run(){saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";$("#facts").innerHTML="";
- if(frame)frame.remove();frame=document.createElement("iframe");frame.title={p5:"Малюнок",aframe:"3D-сцена",tone:"Нотна стрічка й звук"}[mode];frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("allow","accelerometer; gyroscope; xr-spatial-tracking");
+function stop(){runId++;if(frame){frame=null;document.querySelectorAll("#stage iframe").forEach(x=>x.remove())}const ph=$("#stage .ph");if(ph)ph.hidden=false}
+function swap(f){f.classList.remove("new");document.querySelectorAll("#stage iframe.old").forEach(x=>x!==f&&x.remove())}
+let xyT="",facts=[];
+function run(live){live=live===true;saveCode();runId++;const st=$("#stage");$("#errs").innerHTML="";if(!live){xyT="";$("#facts").innerHTML=""}
+ st.querySelectorAll("iframe.old").forEach(x=>x.remove());const was=frame;if(was){if(mode==="p5")was.className="old";else was.remove()}frame=document.createElement("iframe");if(was&&mode==="p5"){frame.className="new";const f=frame;setTimeout(()=>swap(f),1500)}frame.title={p5:"Малюнок",aframe:"3D-сцена",tone:"Нотна стрічка й звук"}[mode];frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("allow","accelerometer; gyroscope; xr-spatial-tracking");
  if(mode==="tone")frame.setAttribute("allow","autoplay");
- const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);KIT.reveal(st);
- const id=runId;setTimeout(()=>{if(id===runId&&!$("#errs").children.length)$("#errs").innerHTML=`<li class="ok">✓ ${{p5:"Малюнок працює. Порухай мишею над полотном або клікни по ньому.",aframe:"Сцена готова. Тягни мишею або пальцем, щоб роззирнутися; клавіші W A S D — іти.",tone:"Грає! Кольорові смужки — твої ноти: вище — вища нота, довше — довша."}[mode]}</li>`},1600)}
-function fact(list){$("#facts").innerHTML=list.map(x=>`<li>${x}</li>`).join("")}
+ const s=srcdoc(D.code);frame.__off=s.off;frame.srcdoc=s.html;st.querySelector(".ph").hidden=true;st.append(frame);if(!live)KIT.reveal(st);
+ const id=runId;setTimeout(()=>{if(id===runId&&!$("#errs").children.length)$("#errs").innerHTML=`<li class="ok">✓ ${{p5:"Малюнок працює. Торкнись полотна: побачиш x і y. Торкнись числа в коді: зміниш його повзунком.",aframe:"Сцена готова. Тягни мишею або пальцем, щоб роззирнутися; клавіші W A S D — іти.",tone:"Грає! Кольорові смужки — твої ноти: вище — вища нота, довше — довша."}[mode]}</li>`},1600)}
+function fact(list){facts=list;$("#facts").innerHTML=(xyT?[xyT]:[]).concat(list).map(x=>`<li>${x}</li>`).join("")}
 addEventListener("message",e=>{const m=e.data;if(!m||!m.ks||!frame||e.source!==frame.contentWindow||m.id!==runId)return;const G=D.log,d=m.d||{},c=D.code;
- if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;KIT.reveal($("#errs"));return}
- if(m.t==="p5"){if(d.frames>0)G.ran=1;
+ if(m.t==="err"){const ln=d.l?d.l-frame.__off:0;$("#errs").innerHTML=`<li>${ln>0?`<span class="ln">ряд ${ln}</span>`:""}${explain(d.m)}</li>`;if(frame)swap(frame);KIT.reveal($("#errs"));return}
+ if(m.t==="xy"){xyT=`👆 x <b>${d.x}</b>, y <b>${d.y}</b>`;fact(facts);return}
+ if(m.t==="p5"){if(d.frames>0){G.ran=1;swap(frame)}
   const sh=d.shapes.filter(x=>x!=="text"&&x!=="point");
   if(d.bgc&&d.bgc!=="230,240,255"&&d.bgc!=="24,32,47")G.bg=1;if(sh.length>=3)G.sh3=1;if(d.fills>=3)G.col3=1;
   if(d.maxN>=10&&/\b(for|while)\s*\(/.test(c))G.loop10=1;if(d.bug)G.bug=1;
@@ -246,20 +260,45 @@ function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement(
   const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground":{backgroundColor:"#3a4a7a"}},{dark:true});
   view=new EditorView({parent:box,doc:D.code,extensions:[basicSetup,EditorView.lineWrapping,EditorView.domEventHandlers({keydown:e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return true}}}),
    ...(typeof L==="function"?[L()]:[]),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":mode==="aframe"?"Код сцени (HTML)":"Код (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
-   EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none";view.scrollDOM.tabIndex=0;view.scrollDOM.setAttribute("aria-label","Прокрутка коду")};
+   EditorView.updateListener.of(u=>{if(u.docChanged||u.viewportChanged)KodHL(u.view.dom,mode==="aframe"?"html":"js");if(!busyN&&(u.docChanged||u.selectionSet)){const r=u.state.selection.main;const n=numAt2(u.view,r.head);if(n||NUM)numShow(n)}if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none";KodHL(view.dom,mode==="aframe"?"html":"js");view.scrollDOM.tabIndex=0;view.scrollDOM.setAttribute("aria-label","Прокрутка коду")};
  if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror.bundle.js";s.onload=go;document.head.append(s)}}
 
+const SYM={p5:["( )","{ }",",",";","=","+","//"],aframe:["< >","/","\" \"","=","-","#"],tone:["( )","[ ]","\" \"",",",";","=","+"]};
+function insSym(x){const p=/^. .$/.test(x),t=p?x.replace(" ",""):x;if(view){const r=view.state.selection.main;view.dispatch({changes:{from:r.from,to:r.to,insert:t},selection:{anchor:r.from+(p?1:t.length)}});view.focus()}else{ta.focus();const a=ta.selectionStart;ta.setRangeText(t,a,ta.selectionEnd,"end");if(p)ta.selectionStart=ta.selectionEnd=a+1;saveCode()}}
+/* 🎚 число під курсором міняється повзунком, і малюнок оновлюється сам */
+let NUM=null,numT=0;
+function numAt(pos){if(!view||mode==="tone")return null;const l=view.state.doc.lineAt(pos),t=l.text,re=/(^|[^\w.#])(-?\d+(?:\.\d+)?)(?![\w.])/g;let m;const cm=mode==="p5"?t.indexOf("//"):-1;
+ while(m=re.exec(t)){let a=m.index+m[1].length;let s=m[2];if(s[0]==="-"&&/[\w)\]]\s*$/.test(t.slice(0,a))&&mode==="p5"){s=s.slice(1);a++}const b=a+s.length;re.lastIndex=b;if(cm>=0&&a>cm)return null;if(l.from+a<=pos&&pos<=l.from+b)return{from:l.from+a,to:l.from+b,v:+s,line:t,a,dec:(s.split(".")[1]||"").length}}return null}
+const numAt2=(v,p)=>{const o=view;view=v;const n=numAt(p);view=o;return n};
+function numShow(n){const el=$("#num");if(!n){NUM=null;el.innerHTML="👆 Торкнись числа в коді, щоб змінити його повзунком";return}
+ const af=mode==="aframe",before=n.line.slice(0,n.a),col=/(fill|background|stroke)\s*\([^)]*$/.test(before),big=/(dur|to):[^;]*$/.test(before);
+ let lo,hi,st;if(af&&!big){lo=Math.floor(n.v)-6;hi=Math.ceil(n.v)+6;st=.1}else if(af){lo=0;hi=Math.max(360,n.v*2);st=10}else if(col){lo=0;hi=255;st=1}else if(n.dec){lo=0;hi=Math.max(2,n.v*3);st=.05}else if(Math.abs(n.v)<=12){lo=n.v<0?-20:0;hi=20;st=1}else{lo=n.v<0?-400:0;hi=Math.max(400,n.v);st=1}
+ NUM={from:n.from,to:n.to,v:n.v,lo,hi,st,col};el.innerHTML=`<i${col?"":" hidden"}></i><button type="button" data-d="-1" aria-label="Менше">−</button><input type="range" min="${lo}" max="${hi}" step="${st}" value="${n.v}" aria-label="Значення числа"><b>${n.v}</b><button type="button" data-d="1" aria-label="Більше">+</button>`;sw()}
+function sw(){const i=$("#num i");if(!NUM||!NUM.col||!i)return;const l=view.state.doc.lineAt(NUM.from),k=l.text.slice(0,NUM.from-l.from).lastIndexOf("("),a=l.text.slice(k+1).split(")")[0].split(",").map(Number);if(a.some(isNaN)){i.hidden=true;return}const[r,g=r,b=r]=a.length<3?[a[0]]:a;i.style.background=`rgb(${r},${g},${b})`}
+function numSet(v){if(!NUM||!view)return;v=Math.min(NUM.hi,Math.max(NUM.lo,v));const t=String(+v.toFixed(2));busyN=1;view.dispatch({changes:{from:NUM.from,to:NUM.to,insert:t},selection:{anchor:NUM.from,head:NUM.from+t.length}});busyN=0;NUM.to=NUM.from+t.length;NUM.v=+t;$("#num b").textContent=t;$("#num input").value=t;sw();
+ if(frame&&mode==="p5"){clearTimeout(numT);numT=setTimeout(()=>run(true),160)}else if(frame){clearTimeout(numT);numT=setTimeout(()=>run(true),700)}}
+let busyN=0;
+function numWire(){const el=$("#num"),ed=$("#ed");el.oninput=e=>numSet(+e.target.value);el.onclick=e=>{const b=e.target.closest("button");if(b)numSet(NUM.v+NUM.st*b.dataset.d)};
+ let p=null;ed.addEventListener("touchstart",e=>{const t=e.touches[0];p=e.touches.length===1?[t.clientX,t.clientY]:null},{passive:true});
+ ed.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(!p||!view||Math.hypot(t.clientX-p[0],t.clientY-p[1])>8)return;const pos=view.posAtCoords({x:t.clientX,y:t.clientY}),n=pos==null?null:numAt(pos);
+  if(n&&!(NUM&&NUM.from===n.from)&&!view.hasFocus){e.preventDefault();view.dispatch({selection:{anchor:n.from,head:n.to}});numShow(n)}});
+ ed.addEventListener("focusin",()=>{if(matchMedia("(pointer:coarse)").matches)$(".hl").classList.add("typing")});ed.addEventListener("focusout",()=>$(".hl").classList.remove("typing"))}
+const PH={p5:'<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="200" fill="#dff3ff"/><path d="M0 170q100-24 200 0v30H0z" fill="#8fd694" stroke="#18202f" stroke-width="2.500"/><path d="M64 150l-22 42M136 150l22 42M100 150v40" stroke="#18202f" stroke-width="11" stroke-linecap="round"/><path d="M64 150l-22 42M136 150l22 42M100 150v40" stroke="#c98d4e" stroke-width="6" stroke-linecap="round"/><rect x="42" y="30" width="116" height="116" rx="6" fill="#fff" stroke="#18202f" stroke-width="3"/><path d="M42 146V30h116" fill="none"/><path d="M50 40h92" stroke="#2f5bea" stroke-width="2.500"/><path d="M142 40l-7-4v8z" fill="#2f5bea"/><path d="M50 40v96" stroke="#e8590c" stroke-width="2.500"/><path d="M50 136l-4-7h8z" fill="#e8590c"/><g font-family="monospace" font-weight="700" font-size="13"><text x="146" y="45" fill="#2f5bea">x</text><text x="56" y="138" fill="#e8590c">y</text></g><circle cx="102" cy="94" r="32" fill="#e03131" stroke="#18202f" stroke-width="3"/><path d="M102 62v64" stroke="#18202f" stroke-width="2.500"/><circle cx="102" cy="62" r="13" fill="#18202f"/><circle cx="97" cy="59" r="3.500" fill="#fff"/><circle cx="107" cy="59" r="3.500" fill="#fff"/><g fill="#18202f"><circle cx="86" cy="86" r="6"/><circle cx="118" cy="86" r="6"/><circle cx="88" cy="108" r="6"/><circle cx="116" cy="108" r="6"/></g><g transform="translate(170 118) rotate(24)"><rect x="-5" y="-34" width="10" height="40" rx="4" fill="#ffd43b" stroke="#18202f" stroke-width="2.500"/><path d="M-5 6h10l-5 12z" fill="#e03131" stroke="#18202f" stroke-width="2.500"/></g></svg>',
+ aframe:'<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#dff3ff"/><path d="M0 118l160-26 160 26v62H0z" fill="#8fd694" stroke="#18202f" stroke-width="2.500"/><g stroke="#18202f" stroke-width="3" stroke-linejoin="round"><path d="M56 92l34-14 34 14-34 16z" fill="#74c0fc"/><path d="M56 92l34 16v40l-34-18z" fill="#2f5bea"/><path d="M124 92l-34 16v40l34-18z" fill="#4c78f0"/><circle cx="170" cy="126" r="24" fill="#ffb020"/><path d="M226 100h16v44h-16z" fill="#a5672f"/><path d="M234 36l30 66h-60z" fill="#2f9e44"/></g><path d="M158 114q6-8 14-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="16" y="30" font-family="monospace" font-weight="700" font-size="17" fill="#18202f">&lt;a-sphere&gt;</text></svg>',
+ tone:'<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#1b2033"/><g stroke="#3a435c" stroke-width="2"><path d="M0 40h320M0 70h320M0 100h320M0 130h320"/></g><g stroke="#18202f" stroke-width="2.500"><rect x="24" y="122" width="44" height="16" rx="7" fill="#7d9bff"/><rect x="74" y="92" width="44" height="16" rx="7" fill="#ffb020"/><rect x="124" y="62" width="70" height="16" rx="7" fill="#51cf66"/><rect x="200" y="92" width="34" height="16" rx="7" fill="#ff8787"/><rect x="240" y="32" width="58" height="16" rx="7" fill="#c3a6ff"/></g><path d="M118 10v160" stroke="#ffd166" stroke-width="4"/><g fill="#fff"><ellipse cx="42" cy="36" rx="10" ry="8"/><path d="M50 36V8l16 6v8l-12-5v19z"/></g></svg>'};
 const REF={p5:`<li><code>createCanvas(400, 400)</code> — полотно; <code>background(r, g, b)</code> — тло</li>
  <li><code>fill(r, g, b)</code> — колір фігур; <code>noStroke()</code> — без контуру; <code>stroke(0)</code>, <code>strokeWeight(4)</code></li>
  <li><code>circle(x, y, d)</code>, <code>ellipse(x, y, w, h)</code>, <code>rect(x, y, w, h)</code>, <code>triangle(x1, y1, x2, y2, x3, y3)</code>, <code>line(x1, y1, x2, y2)</code></li>
  <li><code>for (let i = 0; i &lt; 10; i++) { … }</code> — повтор; <code>random(255)</code> — випадкове число</li>
  <li><code>mouseX</code>, <code>mouseY</code> — де миша; <code>function mousePressed() { … }</code> — клік; <code>width</code>, <code>height</code> — розміри</li>
- <li><code>text("Привіт", 20, 30)</code>, <code>textSize(24)</code> — текст на полотні</li>`,
+ <li><code>text("Привіт", 20, 30)</code>, <code>textSize(24)</code> — текст на полотні</li>
+ <li><code>image(hero, 150, 220, 100, 100)</code> — твій герой із 🎒 рюкзака (слот «Герой») або робот</li>`,
  aframe:`<li><code>&lt;a-box&gt;</code>, <code>&lt;a-sphere&gt;</code>, <code>&lt;a-cylinder&gt;</code>, <code>&lt;a-cone&gt;</code>, <code>&lt;a-plane&gt;</code>, <code>&lt;a-torus&gt;</code> — фігури</li>
  <li><code>position="x y z"</code>, <code>rotation="0 45 0"</code> (градуси), <code>scale="1 2 1"</code>; <code>radius="0.5"</code>, <code>height="2"</code>, <code>width</code>, <code>depth</code></li>
  <li><code>color="#ffb020"</code> — колір; <code>&lt;a-sky color="#9bd3ff"&gt;</code> — небо</li>
  <li><code>animation="property: rotation; to: 0 360 0; loop: true; dur: 4000"</code> — обертання; <code>property: position; to: 0 2 -3; dir: alternate; loop: true</code> — політ</li>
  <li><code>&lt;a-entity position="…"&gt; … &lt;/a-entity&gt;</code> — група: фігури всередині рухаються разом</li>
+ <li><code>&lt;a-image src="#hero" position="1 1 -3"&gt;&lt;/a-image&gt;</code> — твій герой із 🎒 рюкзака</li>
  <li>Текст у 3D тут не підтримується: він потребує шрифту з чужого сайту.</li>`,
  tone:`<li><code>new Tone.Synth().toDestination()</code> — синтезатор; <code>Tone.MembraneSynth</code> — барабан, <code>Tone.PolySynth</code> — акорди</li>
  <li><code>synth.triggerAttackRelease("C4", "8n", now + 0.5)</code> — нота, тривалість, коли (у секундах від <code>now</code>)</li>
@@ -272,19 +311,20 @@ window.__KS={setCode(c){D.code=c;KIT.store(D);view=null;editor()},run:()=>run(),
 const LIB={p5:"p5.js (LGPL-2.1)",aframe:"A-Frame (MIT)",tone:"Tone.js (MIT)"},MODE={p5:"JavaScript · p5.js",aframe:"HTML · A-Frame",tone:"JavaScript · Tone.js"};
 KIT.start({id:"kodstudiia",title:"КодСтудія",sub:"малюємо, анімуємо й граємо кодом",cls:7,sets:SETS,
  skrynia:{putFileLabel:"💻 цей код",putFile:()=>{if(!D||!D.code||D.code===SETS[KIT.set].start)return null;const ext=mode==="aframe"?".html":".js";return{kind:"doc",file:new Blob([D.code],{type:"text/plain"}),name:("Код: "+SETS[KIT.set].name).slice(0,40),ext,open:"kodstudiia"}},
-  take:{kinds:["doc"],ext:[".js",".html"],label:"Відкрити код з рюкзака",title:"💻 Код з рюкзака",fn:async r=>{const t=await r.blob.text();if(!confirm("Замінити код у редакторі кодом «"+r.name+"»?"))return;D.code=t;KIT.store(D);view=null;editor();KIT.toast("💻 Код з рюкзака в редакторі")}}},onSet(k,fresh){
+  take:{kinds:["doc"],ext:[".js",".html"],label:"Відкрити код з рюкзака",title:"💻 Код з рюкзака",fn:async r=>{const t=await r.blob.text();if(!confirm("Замінити код у редакторі кодом «"+r.name+"»?"))return;D.code=t;KIT.store(D);view=null;editor();KIT.toast("💻 Код з рюкзака в редакторі")}}},onHero(){if(frame)run(true)},onSet(k,fresh){
  mode=SETS[k].mode;stop();
- $("#app").innerHTML=`<div class="hl">
-  <div class="box"><h3>Код <span class="mode">${MODE[mode]}</span></h3><div class="ed" id="ed"></div>
-   <div class="row"><button type="button" class="pri" id="go">▶ Запустити</button>${mode==="tone"?'<button type="button" id="stop">⏹ Стоп</button>':""}<button type="button" id="reset">↺ Початковий код</button></div>
+ $("#app").innerHTML=`<div class="hl${mode==="tone"?"":" nn"}">
+  <div class="box cb"><h3>Код <span class="mode">${MODE[mode]}</span></h3><div class="sym" id="sym" role="group" aria-label="Вставити знак">${SYM[mode].map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join("")}</div><div class="ed" id="ed"></div>
+   <div class="row"><button type="button" class="pri" id="go">▶ Запустити</button>${mode==="tone"?'<button type="button" id="stop">⏹ Стоп</button>':""}<button type="button" id="reset" aria-label="Початковий код" title="Початковий код">↺<span> Початковий код</span></button></div>
    <ul class="errs" id="errs" aria-live="polite"></ul>
    <details class="ref"><summary>📘 Шпаргалка</summary><ul>${REF[mode]}</ul></details>
    <p class="note">Ctrl+Enter — запуск.</p></div>
-  <div class="box"><h3>${{p5:"Полотно",aframe:"3D-сцена",tone:"Нотна стрічка"}[mode]}</h3><div class="stage${mode==="p5"?" sq":""}" id="stage"><div class="ph">Натисни «▶ Запустити», і ${{p5:"малюнок",aframe:"сцена",tone:"мелодія"}[mode]} з'явиться тут.</div></div>
+  <div class="box vb"><h3>${{p5:"Полотно",aframe:"3D-сцена",tone:"Нотна стрічка"}[mode]}</h3><div class="stage${mode==="p5"?" sq":""}" id="stage"><div class="ph">${PH[mode]}</div></div>
+   ${mode==="tone"?"":`<div class="num" id="num"></div>`}
    <ul class="facts" id="facts" aria-live="polite"></ul>
    <p class="note">Код працює в окремому віконці без доступу до сайту. Бібліотека ${LIB[mode]}.</p></div></div>`;
  const d=!fresh&&KIT.load(null);D=d||{code:SETS[k].start,log:{}};D.log=D.log||{};if(!d)KIT.store(D);
- view=null;editor();$("#go").onclick=run;if($("#stop"))$("#stop").onclick=stop;
+ view=null;NUM=null;editor();if($("#num")){numShow(null);numWire()}$("#sym").onpointerdown=e=>{const b=e.target.closest("button");if(b){e.preventDefault();insSym(SYM[mode][b.dataset.i])}};$("#go").onclick=()=>run();if($("#stop"))$("#stop").onclick=stop;
  $("#reset").onclick=()=>{if(!confirm("Повернути початковий код? Твої зміни зникнуть."))return;D.code=SETS[KIT.set].start;KIT.store(D);view=null;editor()}}});
 </script>
 <!--envseo--><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}.envt{margin:16px auto 28px;padding:0;border-top-width:3px}.envt>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px}.envt>details>summary::-webkit-details-marker{display:none}.envt>details>summary h1{font-size:1rem;margin:0;flex:1}.envt .envt-m{font:700 13px Nunito,system-ui,sans-serif;color:#5b6578;white-space:nowrap}.envt .envt-m::after{content:" ▾";display:inline-block;transition:transform .2s}.envt>details[open]>summary .envt-m::after{transform:rotate(180deg)}.envt>details[open]>summary{border-bottom:1px solid #dfe4ee}.envt .envt-b{padding:4px 18px 14px}.envt>details>summary:focus-visible{outline:3px solid #2f5bea;outline-offset:2px;border-radius:12px}@media (max-width:560px){.envt .envt-m{display:none}.envt>details>summary::after{content:"▾";color:#5b6578}}:root[data-theme="dark"] .envt .envt-m{color:#9aa4b6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt .envt-m{color:#9aa4b6}}</style><section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">КодСтудія — малюнок, анімація, 3D-сцена й мелодія кодом для 7–9 класу</h1><span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b"><p>Учні пишуть справжній код: малюють і анімують на JavaScript (p5.js), будують 3D-сцену з HTML-тегів (A-Frame) і записують мелодію кодом (Tone.js) з нотною стрічкою. Помилки пояснюються українською.</p><p><b>Що всередині:</b> Творчість кодом: малюнок і анімація на JavaScript (p5.js), 3D-сцена з HTML-тегів (A-Frame), мелодія кодом (Tone.js) з нотною стрічкою. Код працює в окремому віконці.</p><h2>Для вчителя</h2><p><b>Для кого:</b> 7–9 клас. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Код виконується в окремому віконці без доступу до сайту. Чотири набори: малюнок, анімація й миша, 3D-сцена, мелодія з «Щедриком». У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fkodstudiia%2F&amp;title=%D0%9A%D0%BE%D0%B4%D0%A1%D1%82%D1%83%D0%B4%D1%96%D1%8F%20%E2%80%94%20%D0%BC%D0%B0%D0%BB%D1%8E%D0%BD%D0%BE%D0%BA%2C%20%D0%B0%D0%BD%D1%96%D0%BC%D0%B0%D1%86%D1%96%D1%8F%2C%203D-%D1%81%D1%86%D0%B5%D0%BD%D0%B0%20%D0%B9%20%D0%BC%D0%B5%D0%BB%D0%BE%D0%B4%D1%96%D1%8F%20%D0%BA%D0%BE%D0%B4%D0%BE%D0%BC%20%D0%B4%D0%BB%D1%8F%207%E2%80%939%20%D0%BA%D0%BB%D0%B0%D1%81%D1%83&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B9%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%B7%D0%B0%D0%B2%D0%B4%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B2%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D1%96.&amp;itemtype=assignment" style="display:inline-flex;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a> <small>Або обери окремий набір нижче.</small></p><h2>Набори завдань і коди</h2><ul><li><a href="/seredovyshcha/kodstudiia/?set=p1">Малюємо кодом</a> <small>· 7 кл · код 7130</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fkodstudiia%2F%3Fset%3Dp1&amp;title=%D0%9C%D0%B0%D0%BB%D1%8E%D1%94%D0%BC%D0%BE%20%D0%BA%D0%BE%D0%B4%D0%BE%D0%BC&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207130&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/kodstudiia/?set=t1">Мелодія кодом</a> <small>· 7 кл · код 7131</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fkodstudiia%2F%3Fset%3Dt1&amp;title=%D0%9C%D0%B5%D0%BB%D0%BE%D0%B4%D1%96%D1%8F%20%D0%BA%D0%BE%D0%B4%D0%BE%D0%BC&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%207131&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/kodstudiia/?set=p2">Анімація й миша</a> <small>· 8 кл · код 8148</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fkodstudiia%2F%3Fset%3Dp2&amp;title=%D0%90%D0%BD%D1%96%D0%BC%D0%B0%D1%86%D1%96%D1%8F%20%D0%B9%20%D0%BC%D0%B8%D1%88%D0%B0&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%208148&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li><li><a href="/seredovyshcha/kodstudiia/?set=a1">3D-сцена з тегів</a> <small>· 9 кл · код 9128</small> <a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Fkodstudiia%2F%3Fset%3Da1&amp;title=3D-%D1%81%D1%86%D0%B5%D0%BD%D0%B0%20%D0%B7%20%D1%82%D0%B5%D0%B3%D1%96%D0%B2&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%2C%20%D0%B2%D0%BF%D0%B8%D1%88%D0%B8%20%D1%96%D0%BC%27%D1%8F%20%D0%B9%20%D0%BF%D0%B5%D1%80%D1%88%D1%83%20%D0%BB%D1%96%D1%82%D0%B5%D1%80%D1%83%20%D0%BF%D1%80%D1%96%D0%B7%D0%B2%D0%B8%D1%89%D0%B0%20%D1%82%D0%B0%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%BD%D0%B0%D0%B1%D1%96%D1%80.%20%D0%BA%D0%BE%D0%B4%209128&amp;itemtype=assignment" title="Задати цей набір у Google Classroom">📚 у Classroom</a></li></ul><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section><!--/envseo--></body></html>

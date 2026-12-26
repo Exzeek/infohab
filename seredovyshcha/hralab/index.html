@@ -43,7 +43,7 @@ details.ref ul{margin:6px 0;padding-left:20px;display:grid;gap:4px}
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/hm-modes.js?v=3" defer></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/58498d209cee.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app"></main>
-<script src="../kit.js"></script>
+<script src="../kit.js"></script><script src="../kod-hl.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
@@ -191,7 +191,7 @@ function editor(){const box=$("#ed");box.innerHTML="";ta=document.createElement(
   const theme=EditorView.theme({"&":{backgroundColor:"#11141b",color:"#e8ecf4",fontSize:"15px"},".cm-content":{fontFamily:"var(--f-mono,monospace)",caretColor:"#ffd166",padding:"10px 0"},".cm-gutters":{backgroundColor:"#1a1f2a",color:"#7d879a",border:"none"},".cm-activeLine":{backgroundColor:"#ffffff0d"},"&.cm-focused .cm-cursor":{borderLeftColor:"#ffd166",borderLeftWidth:"2px"},"&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection":{backgroundColor:"#7d9bff55!important"}},{dark:true});
   view=new EditorView({parent:box,doc:D.code,extensions:[basicSetup,EditorView.lineWrapping,EditorView.domEventHandlers({keydown:e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return true}}}),
    ...(typeof L==="function"?[L()]:[]),syntaxHighlighting(hs),theme,EditorView.contentAttributes.of({"aria-label":"Код гри (JavaScript)",autocapitalize:"off",autocorrect:"off",spellcheck:"false"}),
-   EditorView.updateListener.of(u=>{if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none";view.scrollDOM.tabIndex=0;view.scrollDOM.setAttribute("aria-label","Прокрутка коду")};
+   EditorView.updateListener.of(u=>{if(u.docChanged||u.viewportChanged)KodHL(u.view.dom,"js");if(u.docChanged){clearTimeout(box._t);box._t=setTimeout(saveCode,500)}})]});ta.style.display="none";KodHL(view.dom,"js");view.scrollDOM.tabIndex=0;view.scrollDOM.setAttribute("aria-label","Прокрутка коду")};
  if(window.CM)go();else{const s=document.createElement("script");s.src="/site/vendor/codemirror.bundle.js";s.onload=go;document.head.append(s)}}
 
 const SYM=["( )","{ }","[ ]","\" \"","=>",";","=","//"];

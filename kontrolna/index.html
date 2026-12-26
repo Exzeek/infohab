@@ -163,7 +163,7 @@ function result(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S&&!S.fin&&S.t0){S.leave=(S.leave||0)+1;save()}});
 
-fetch("/kontrolna/data/"+K+"-"+SEM+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;document.title="Семестрова контрольна · "+K+" клас · "+D.name+" — urokinfo.com.ua";
+fetch("/kontrolna/data/"+K+"-"+SEM+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;if(/[?&]k=/.test(location.search))document.title="Семестрова контрольна · "+K+" клас · "+D.name+" — urokinfo.com.ua";
   const s=load();if(s&&s.v&&s.v.items){S=s;if(S.fin)result();else quiz()}else start()})
  .catch(()=>{app.innerHTML="<p>Контрольну для цього класу ще не підготовлено.</p>"});
 </script>

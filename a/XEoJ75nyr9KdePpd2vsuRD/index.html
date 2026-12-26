@@ -550,7 +550,7 @@ const GR = L.grade||5; const KEY = (GR===5?"g5-":"g"+GR+"-")+L.id+"-attempt";
 try{ S.attempt=(parseInt(localStorage.getItem(KEY))||0)+1; localStorage.setItem(KEY,S.attempt); }catch(e){}
 
 /* ---------- каркас сторінки ---------- */
-document.title = L.pageTitle;
+
 const root = $("#app");
 root.append(
   el("canvas",{id:"confetti",hidden:true}),

@@ -34,7 +34,7 @@ class G:
         q.mouse.move(a["x"]+a["width"]/2,a["y"]+a["height"]/2);q.mouse.down();q.mouse.move(b["x"]+b["width"]/2-20,b["y"]+b["height"]/2,steps=4);q.mouse.move(b["x"]+b["width"]/2,b["y"]+b["height"]/2,steps=2);q.mouse.up();q.wait_for_timeout(60)
     def tap(s,sel,to):
         s.vis(sel);s.still();s.K(s.p.locator(sel).first);s.K(s.p.locator(to).first,force=True);s.p.wait_for_timeout(60)
-    def go(s,t=15000):
+    def go(s,t=30000):
         s.p.click(".ms-go");s.p.wait_for_timeout(80);s.p.wait_for_function("!document.querySelector('.ms-busy')",timeout=t);return s.say()
     def busy(s,t=15000):s.p.wait_for_timeout(70);s.p.wait_for_function("!document.querySelector('.ms-busy')",timeout=t);s.p.wait_for_timeout(40)
     def mv(s,a,b):(s.tap if s.scr in("plan","tel","mal","m412") else s.drag)(a,b)

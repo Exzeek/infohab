@@ -12,7 +12,7 @@
 .fz{padding:14px;display:grid;gap:12px;max-width:980px;margin:0 auto}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
 .box h3{margin:0 0 8px;font:800 16px var(--f-display)}
-.fz-scene{padding:8px}.fz-scene canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--bg);touch-action:manipulation}
+.fz-scene{padding:8px}.fz-scene canvas{display:block;width:100%;height:auto;aspect-ratio:800/420;box-sizing:border-box;border:2.5px solid #18202f;border-radius:12px;background:#bfe3ff;touch-action:manipulation}@media (min-width:761px){.fz-scene canvas{max-width:98vh;margin:0 auto}}@media (max-width:760px){.fz{padding:8px;gap:8px}.fz-scene{position:sticky;top:0;z-index:4;padding:6px}.fz-hud{padding:5px 4px 0;font-size:13px;gap:4px 10px;flex-wrap:nowrap;white-space:nowrap}.box{padding:8px 10px}.fz-row button{flex:1}.cm{padding:6px}.cm .ctl button{min-width:36px}}
 .fz-hud{display:flex;gap:6px 14px;flex-wrap:wrap;font:700 14px var(--f-mono);color:var(--muted);padding:8px 4px 2px}.fz-hud b{color:var(--ink)}
 .fz-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fz-row button,.fz-pal button,.fz-row select{min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;font:800 15px var(--f-body);cursor:pointer;box-shadow:0 3px 0 var(--line)}
@@ -29,7 +29,8 @@ ol.pg ol.pg{margin:6px 0 2px 10px;padding-left:10px;border-left:4px solid color-
 .cm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
 .cm.run{outline:3px solid #ffb020;outline-offset:1px}
 .cm .k{font:800 15px var(--f-body);white-space:nowrap}.cm .k.blk{color:var(--acc)}
-.cm input{width:64px;min-height:40px;font:700 16px var(--f-mono);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 6px}
+.cm input{width:52px;min-height:40px;font:700 16px var(--f-mono);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 6px}
+.cm .st{width:40px;min-height:40px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:900 18px var(--f-body);cursor:pointer;padding:0;margin:0 -3px}.cm input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none}.cm input{appearance:textfield;-moz-appearance:textfield;text-align:center}
 .cm select{min-height:40px;font:700 15px var(--f-body);border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 6px}
 .cm .ctl{margin-left:auto;display:flex;gap:4px}
 .cm .ctl button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:800 15px var(--f-body);cursor:pointer}
@@ -62,7 +63,7 @@ ol.lg li span{font-weight:800;border-radius:8px;padding:1px 8px;margin-left:4px;
 const $=s=>document.querySelector(s),esc=s=>KIT.esc(String(s));
 const NAMES={a:"кут",p:"сила"},RES={hit:"влучив",under:"недоліт",over:"переліт",miss:"промах"};
 const TG={near:280,mid:450,far:640},RND=[360,520,300,450,660,400,560,500];
-const OPS={set:"🎯 встановити",chg:"➕ змінити",shot:"🚀 постріл",rep:"🔁 повторити",if:"❓ якщо",stop:"⏹ зупинити програму"};
+const OPS={set:"🎯 задай",chg:"➕ зміни",shot:"🚀 постріл",rep:"🔁 повторити",if:"❓ якщо",stop:"⏹ зупинити програму"};
 const num=v=>String(v).replace(".",",");
 let D,fast=false,busy=false,trails=[],cur=null;
 
@@ -102,31 +103,65 @@ const SETS={
 const cv=()=>$("#cv");
 function col(n,d){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}
 function tx(){const s=SETS[KIT.set];return s.tgt==="chal"?chX(VIEW?VIEW.ch:TST?TST.ch:D.ch):s.tgt==="pick"?TG[D.tgt||"near"]:s.tgt==="rnd"?RND[(D.runs||0)%RND.length]:s.tgt}
-function draw(ball,a){const c=cv();if(!c)return;const g=c.getContext("2d"),W=FSIM.W,G=FSIM.G,X=tx(),acc=col("--acc","#2f9e4f"),ink=col("--ink","#18202f"),mut=col("--muted","#5b6578"),line=col("--line","#dfe4ee"),bg=col("--bg","#f4f6fb");
- g.clearRect(0,0,W,420);g.fillStyle=bg;g.fillRect(0,0,W,420);
- /* лінійка: кожні 5 м */
- g.font="700 13px Nunito, sans-serif";g.textAlign="center";
- for(let m=5;m*FSIM.SC<W;m+=5){const x=FSIM.CX+m*FSIM.SC;g.fillStyle=line;g.fillRect(x-1,G-6,2,6);g.fillStyle=mut;g.fillText(m+" м",x,G-10)}
- g.fillStyle=line;g.fillRect(0,G,W,20);g.fillStyle=mut;g.fillRect(0,G,W,3);
+const INK="#18202f";let BGC=null,FLAGS=[],PUFF=null,HERO=null,puffT=0;
+function heroLoad(){const u=KIT.hero.get();if(!u){HERO=null;draw(null);return}const m=new Image();m.onload=()=>{HERO=m;if(!busy)draw(null)};m.src=u}
+/* коефіцієнт підписів: на телефоні полотно вузьке, тож текст і м'ячик більші */
+function kf(){const c=cv(),w=c&&c.clientWidth||800;return Math.max(1,Math.min(2.2,800/w))}
+function P(g,d,f,w,st){const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(w){g.strokeStyle=st||INK;g.lineWidth=w;g.lineJoin=g.lineCap="round";g.stroke(p)}}
+function lab(g,t,x,y,px,f,al){g.font="800 "+px+"px Nunito, sans-serif";g.textAlign=al||"center";g.lineJoin="round";g.lineWidth=px/3.2;g.strokeStyle="#fff";g.strokeText(t,x,y);g.fillStyle=f||INK;g.fillText(t,x,y)}
+/* шкільне подвір'я: малюється раз і береться з пам'яті */
+function yard(k){if(BGC&&BGC.k===k)return BGC;const c=document.createElement("canvas");c.width=1600;c.height=840;c.k=k;const g=c.getContext("2d");g.scale(2,2);const sk=g.createLinearGradient(0,0,0,400);sk.addColorStop(0,"#8fd0ff");sk.addColorStop(1,"#e6f6ff");g.fillStyle=sk;g.fillRect(0,0,800,420);
+ g.fillStyle="#ffd43b";g.beginPath();g.arc(728,62,30,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2.5;g.stroke();
+ [[170,70,1],[420,46,.8],[590,104,.7]].forEach(([x,y,z])=>{g.save();g.translate(x,y);g.scale(z,z);P(g,"M-46 18a18 18 0 0 1 4-35a26 26 0 0 1 48-8a22 22 0 0 1 36 16a14 14 0 0 1 2 27z","#fff",2.5);g.restore()});
+ P(g,"M0 330q140-60 300-26q180 36 300-10q110-34 200 6v120H0z","#a9dfae");P(g,"M0 330q140-60 300-26q180 36 300-10q110-34 200 6","",2);
+ /* школа */
+ P(g,"M300 372V262h190v110z","#ffe8cc",2.5);P(g,"M288 264l107-44 107 44z","#e8590c",2.5);[[318,282],[360,282],[414,282],[456,282]].forEach(([x,y])=>P(g,`M${x} ${y}h22v26h-22z M${x+11} ${y}v26`,"#a5d8ff",2));P(g,"M380 372v-44h30v44z","#8a5a2b",2.5);P(g,"M395 220v-30l22 8-22 8","#4dabf7",2.5);
+ g.font="800 13px Nunito, sans-serif";g.textAlign="center";g.fillStyle="#fff";g.fillText("ШКОЛА",395,256);
+ /* дерева й паркан */
+ [[214,372,1],[566,372,.9],[752,372,1.1]].forEach(([x,y,z])=>{g.save();g.translate(x,y);g.scale(z,z);P(g,"M-6 0v-34h12V0z","#8a5a2b",2.5);P(g,"M-30-44a24 24 0 0 1 12-42a26 26 0 0 1 42 4a22 22 0 0 1 4 40q-28 14-58-2z","#51b362",2.5);g.restore()});
+ for(let x=8;x<800;x+=22)P(g,`M${x} 372v-22l6-7 6 7v22z`,"#fff",1.6);P(g,"M0 360h800","",3,"#fff");
+ P(g,"M0 372h800v48H0z","#7bc67e");P(g,"M0 372h800","",3);P(g,"M0 400h800v20H0z","#5aa861");
+ for(let m=1;m*FSIM.SC<740;m++){const x=FSIM.CX+m*FSIM.SC,b=m%5===0;P(g,`M${x} 400v${b?-10:-5}`,"",b?3.500:2,"#fff")}
+ for(let m=5;m*FSIM.SC<740;m+=k>1.5?10:5)lab(g,(k>1.5&&m===5?10:m)+" м",FSIM.CX+(k>1.5&&m===5?10:m)*FSIM.SC,417,Math.round(13*Math.min(k,1.5)));
+ return BGC=c}
+/* кут першої команди «встановити кут»: ствол одразу показує, куди полетить */
+function progA(){const c=(D&&D.prog||[]).find(c=>c.op==="set"&&c.v==="a");return c?Math.max(5,Math.min(85,+c.n||45)):45}
+function draw(ball,a){const c=cv();if(!c)return;const k=kf(),q=2;if(c.width!==800*q){c.width=800*q;c.height=420*q}const g=c.getContext("2d"),W=FSIM.W,G=FSIM.G,X=tx();
+ g.setTransform(q,0,0,q,0,0);g.drawImage(yard(k),0,0,800,420);
  /* сліди останніх пострілів */
- trails.forEach((t,i)=>{g.strokeStyle=i===trails.length-1?acc:mut;g.globalAlpha=i===trails.length-1?.9:.35;g.setLineDash([4,6]);g.lineWidth=2;g.beginPath();t.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke()});
+ trails.forEach((t,i)=>{const l=i===trails.length-1;g.globalAlpha=l?1:.45;g.setLineDash([1,9]);g.lineCap="round";g.lineWidth=l?5:4;g.strokeStyle=l?"#fff":"#fff";g.beginPath();t.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke();if(l){g.lineWidth=2.5;g.strokeStyle="#e03131";g.stroke()}});
  g.setLineDash([]);g.globalAlpha=1;
  if(VIEW)drawPts(g,G);
- /* кошик */
- const bw=FSIM.BW,bh=FSIM.BH;g.fillStyle=color_mix(acc);g.fillRect(X-bw/2,G-bh,bw,bh);g.fillStyle=acc;g.fillRect(X-bw/2-3,G-bh,6,bh);g.fillRect(X+bw/2-3,G-bh,6,bh);g.fillRect(X-bw/2,G-4,bw,4);
- g.fillStyle=ink;g.font="800 14px Nunito, sans-serif";g.fillText("🧺 "+num(((X-FSIM.CX)/FSIM.SC).toFixed(1))+" м",X,G-bh-10);
- /* катапульта */
- const r=(a!=null?a:(cur?cur.a:45))*Math.PI/180;g.save();g.translate(FSIM.CX,FSIM.CY);g.rotate(-r);g.fillStyle=ink;g.beginPath();g.roundRect?g.roundRect(-6,-8,44,16,8):g.rect(-6,-8,44,16);g.fill();g.restore();
- g.fillStyle=acc;g.beginPath();g.arc(FSIM.CX,FSIM.CY+6,16,Math.PI,0);g.fill();g.fillRect(FSIM.CX-22,FSIM.CY+6,44,G-FSIM.CY-6);
- /* м'ячик-сонечко */
- if(ball){const[x,y]=ball;g.fillStyle="#e03131";g.beginPath();g.arc(x,y,8,0,7);g.fill();g.strokeStyle="#222";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke();g.fillStyle="#222";[[-3.5,-2],[3.5,-2],[-3,3.5],[3,3.5]].forEach(([dx,dy])=>{g.beginPath();g.arc(x+dx,y+dy,1.6,0,7);g.fill()})}}
+ /* кошик: задня стінка, плетіння, ручка */
+ const bw=FSIM.BW,bh=FSIM.BH,L=X-bw/2,Rr=X+bw/2;P(g,`M${L+6} ${G-bh}q${bw/2-6}-34 ${bw-12} 0`,"",7);P(g,`M${L+6} ${G-bh}q${bw/2-6}-34 ${bw-12} 0`,"",3,"#c98d4e");P(g,`M${L} ${G-bh}h${bw}l-7 ${bh}h${14-bw}z`,"#8a5a2b",3);
+ const drawBall=()=>{if(!ball)return;const[x,y]=ball,r=8*Math.max(1.35,Math.min(2,k));if(HERO){const S=r*3.4;g.save();g.translate(x,Math.min(y,G-r));g.drawImage(HERO,-S/2,-S*.62,S,S);g.restore();return}
+  g.save();g.translate(x,Math.min(y,G-r+2));g.rotate(x/26);g.scale(r/8,r/8);g.fillStyle="#e03131";g.beginPath();g.arc(0,0,8,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();g.fillStyle=INK;g.beginPath();g.arc(0,0,8,-.75,.75);g.fill();g.beginPath();g.moveTo(6,0);g.lineTo(-8,0);g.stroke();[[-4,-3.8],[1,-4.2],[-4,3.8],[1,4.200]].forEach(([dx,dy])=>{g.beginPath();g.arc(dx,dy,1.5,0,7);g.fill()});g.fillStyle="#fff";[[5,-3],[5,3]].forEach(([dx,dy])=>{g.beginPath();g.arc(dx,dy,1.5,0,7);g.fill()});g.restore()};
+ drawBall();
+ P(g,`M${L} ${G-bh+10}h${bw}l-6 ${bh-10}h${12-bw}z`,"#e0a458",3);g.save();g.clip(new Path2D(`M${L} ${G-bh+10}h${bw}l-6 ${bh-10}h${12-bw}z`));for(let y=0;y<4;y++)for(let x=0;x<8;x++)if((x+y)%2)P(g,`M${L+x*11} ${G-bh+12+y*10}h9`,"",4,"#b9772f");g.restore();P(g,`M${L-3} ${G-bh+4}h${bw+6}v9h${-bw-6}z`,"#f0b768",2.5);
+ lab(g,num(((X-FSIM.CX)/FSIM.SC).toFixed(1))+" м",Math.min(X,770-k*8),G-bh-24-k*4,Math.round(15*k));
+ /* прапорці останніх промахів */
+ FLAGS.slice(-3).forEach((f,i,A)=>{const l=i===A.length-1,h=l?34:22;P(g,`M${f.x} ${G}v${-h}`,"",3);P(g,`M${f.x} ${G-h}l16 6-16 7z`,f.k==="under"?"#fa5252":"#ff922b",2);if(l&&!busy)lab(g,(f.k==="under"?"недоліт ":"переліт ")+num(f.d)+" м",Math.max(70*Math.min(k,1.6),Math.min(800-60*k,f.x)),G-h-40-(Math.abs(f.x-X)<150?bh+k*16:0),Math.round(15*k),f.k==="under"?"#c92a2a":"#b04a00")});
+ /* катапульта: колеса, рама, ствол; дуга показує кут */
+ const A=a!=null?a:cur?cur.a:progA(),r=A*Math.PI/180,cx=FSIM.CX,cy=FSIM.CY;
+ g.fillStyle="#ffffffb0";g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,62,-r,0);g.fill();g.strokeStyle="#2f5bea";g.lineWidth=3;g.beginPath();g.arc(cx,cy,62,-r,0);g.stroke();lab(g,A+"°",cx+70+k*12,cy-20-k*2,Math.round(16*k),"#1c4fd6");
+ g.save();g.translate(cx,cy);g.rotate(-r);P(g,"M-20-13h52q8 0 8 13t-8 13h-52q-10 0-10-13t10-13z","#495670",3);P(g,"M30-16h9v32h-9z","#ffd43b",2.5);P(g,"M-10-6h30","",3,"#8b98b3");if(HERO&&!ball)g.drawImage(HERO,30,-17,34,34);g.restore();
+ P(g,`M${cx-30} ${G-6}l20-34h20l20 34z`,"#a5672f",3);[[-24,0],[24,0]].forEach(([d])=>{g.beginPath();g.arc(cx+d,G-10,13,0,7);g.fillStyle="#d8925a";g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke();P(g,`M${cx+d-9} ${G-10}h18M${cx+d} ${G-19}v18`,"",2.5)});g.beginPath();g.arc(cx,cy,6,0,7);g.fillStyle="#ffd43b";g.fill();g.stroke();
+ /* салют або курява на місці падіння */
+ if(PUFF){const t=PUFF.t;if(PUFF.hit)for(let i=0;i<26;i++){const an=-Math.PI/2+(i-12.5)*.11,v=60+(i*37%50),x=X+Math.cos(an)*v*t*2,y=G-bh+Math.sin(an)*v*t*3+t*t*110;g.globalAlpha=Math.max(0,1-t);g.save();g.translate(x,y);g.rotate(i+t*6);g.fillStyle=["#ffd43b","#ff6b6b","#4dabf7","#51cf66","#cc5de8"][i%5];g.fillRect(-5,-3,10,6);g.restore()}else for(let i=0;i<6;i++){g.globalAlpha=Math.max(0,.8-t);g.fillStyle="#fff";g.beginPath();g.arc(PUFF.x+(i-2.5)*14*(.4+t),G-6-t*16,9*(.5+t),0,7);g.fill()}g.globalAlpha=1}}
+function puff(hit,x){cancelAnimationFrame(puffT);PUFF={hit,x,t:0};const last=trails[trails.length-1],b=last&&last[last.length-1],a=cur&&cur.a,t0=performance.now(),st=n=>{if(!cv())return;PUFF&&(PUFF.t=(n-t0)/900);if(!PUFF||PUFF.t>=1){PUFF=null;if(!busy)draw(b,a);return}if(!busy)draw(b,a);puffT=requestAnimationFrame(st)};puffT=requestAnimationFrame(st)}
+/* ствол можна потягнути пальцем: число кута в програмі міняється саме */
+function aimWire(){const c=cv();let on=false;const at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*800/b.width-FSIM.CX,FSIM.CY-(e.clientY-b.top)*420/b.height]};
+ const near=e=>{const[x,y]=at(e);return !busy&&!KIT.frozen()&&x>-40&&x<110+20*kf()&&y>-20&&y<100+30*kf()&&D.prog.some(q=>q.op==="set"&&q.v==="a")};
+ c.addEventListener("touchstart",e=>{if(e.touches.length===1&&near(e.touches[0]))e.preventDefault()},{passive:false});
+ c.addEventListener("pointerdown",e=>{if(near(e)){on=true;c.setPointerCapture(e.pointerId);mv(e)}});c.addEventListener("pointermove",e=>{if(on)mv(e)});c.addEventListener("pointerup",()=>{if(on){on=false;save()}});c.addEventListener("pointercancel",()=>{on=false});
+ function mv(e){const[x,y]=at(e);if(Math.hypot(x,y)<14)return;const q=D.prog.find(q=>q.op==="set"&&q.v==="a"),n=Math.round(Math.max(5,Math.min(85,Math.atan2(y,Math.max(1,x))*180/Math.PI)));q.n=n;cur=null;trails.length=0;const i=document.querySelector(`.cm[data-p="${D.prog.indexOf(q)}"] input`);if(i)i.value=n;draw(null)}}
 function color_mix(h){return h.length===7?h+"22":h}
 function hud(s){$("#hud").innerHTML=`<span>кут <b>${s.a}°</b></span><span>сила <b>${s.p}</b></span><span>пострілів <b>${s.shots||0}</b></span><span>влучань <b>${s.hits||0}</b></span>`}
 
-function fire(a,p,s){return new Promise(ok=>{const X=tx(),r=FSIM.shot(a,p,X),P=r.path;cur={a};trails.push(P);if(trails.length>3)trails.shift();
- const fin=()=>{draw(P[P.length-1],a);logShot(s,a,p,r);ok(r)};
+function fire(a,p,s){return new Promise(ok=>{const X=tx(),r=FSIM.shot(a,p,X),P=r.path;cur={a};PUFF=null;const t1=performance.now();trails.push(P);if(trails.length>3)trails.shift();
+ const fin=()=>{if(r.res!=="hit"&&r.x<=FSIM.W)FLAGS.push({x:r.x,k:r.res,d:r.d});draw(P[P.length-1],a);puff(r.res==="hit",Math.min(r.x,790));logShot(s,a,p,r);setTimeout(()=>ok(r),fast?120:350)};
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){fin();return}
- let i=0;const step=()=>{i+=fast?8:2;if(i>=P.length)return fin();const t=trails[trails.length-1];trails[trails.length-1]=P.slice(0,i);draw(P[i],a);trails[trails.length-1]=t;requestAnimationFrame(step)};step()})}
+ let i=0;const step=()=>{i=Math.max(i+1,Math.round((performance.now()-t1)/1000*(fast?300:110)));if(i>=P.length)return fin();const t=trails[trails.length-1];trails[trails.length-1]=P.slice(0,i);draw(P[i],a);trails[trails.length-1]=t;requestAnimationFrame(step)};step()})}
 function logShot(s,a,p,r){if(shotBuf)shotBuf.push([r.x,r.res[0]]);const li=document.createElement("li");const lbl=r.res==="hit"?"влучив 🎯":RES[r.res]+" "+num(r.d)+" м";
  li.innerHTML=`кут ${a}°, сила ${p} → <span class="r-${r.res}">${lbl}</span>`;const L=$("#lg");L.append(li);L.scrollTop=L.scrollHeight;/* гортаємо лише журнал: сцена лишається на екрані */
  cv().setAttribute("aria-label","Постріл "+s.shots+": "+lbl);hud(s)}
@@ -137,11 +172,11 @@ function mk(op){return op==="set"?{op,v:"p",n:10}:op==="chg"?{op,v:"p",n:1}:op==
 function ops(){return SETS[KIT.set].ops}
 function rowHTML(c,path){const P=path.join("."),vsel=`<select data-f="v" aria-label="Що змінити">${Object.entries(NAMES).map(([k,n])=>`<option value="${k}"${c.v===k?" selected":""}>${n}</option>`).join("")}</select>`;
  let inner="";
- if(c.op==="set")inner=`<span class="k">🎯 встановити</span>${vsel}<span class="k">=</span><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="Значення">`;
- else if(c.op==="chg")inner=`<span class="k">➕ змінити</span>${vsel}<span class="k">на</span><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="На скільки (мінус — зменшити)">`;
+ if(c.op==="set")inner=`<span class="k">🎯 задай</span>${vsel}<span class="k">=</span><button type="button" class="st" data-a="mi" aria-label="Менше">−</button><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="Значення"><button type="button" class="st" data-a="pl" aria-label="Більше">+</button>`;
+ else if(c.op==="chg")inner=`<span class="k">➕ зміни</span>${vsel}<span class="k">на</span><button type="button" class="st" data-a="mi" aria-label="Менше">−</button><input data-f="n" type="number" inputmode="numeric" value="${c.n}" aria-label="На скільки (мінус — зменшити)"><button type="button" class="st" data-a="pl" aria-label="Більше">+</button>`;
  else if(c.op==="shot")inner=`<span class="k">🚀 постріл</span>`;
  else if(c.op==="stop")inner=`<span class="k">⏹ зупинити програму</span>`;
- else if(c.op==="rep")inner=`<span class="k blk">🔁 повторити</span><input data-f="n" type="number" min="1" max="20" inputmode="numeric" value="${c.n}" aria-label="Скільки разів"><span class="k blk">разів:</span>`;
+ else if(c.op==="rep")inner=`<span class="k blk">🔁 повторити</span><button type="button" class="st" data-a="mi" aria-label="Менше">−</button><input data-f="n" type="number" min="1" max="20" inputmode="numeric" value="${c.n}" aria-label="Скільки разів"><button type="button" class="st" data-a="pl" aria-label="Більше">+</button><span class="k blk">разів:</span>`;
  else if(c.op==="if")inner=`<span class="k blk">❓ якщо останній постріл —</span><select data-f="c" aria-label="Умова">${["under","over","hit","miss"].map(k=>`<option value="${k}"${c.c===k?" selected":""}>${RES[k]}</option>`).join("")}</select><span class="k blk">, то:</span>`;
  const ctl=`<span class="ctl"><button type="button" data-a="up" aria-label="Вище">↑</button><button type="button" data-a="dn" aria-label="Нижче">↓</button><button type="button" data-a="del" aria-label="Видалити команду">✕</button></span>`;
  const body=c.body?`<div class="body"><ol class="pg">${c.body.map((x,i)=>rowHTML(x,path.concat(i))).join("")}</ol><select data-a="addin" aria-label="Додати команду всередину"><option value="">＋ додати всередину…</option>${ops().map(o=>`<option value="${o}">${OPS[o]}</option>`).join("")}</select></div>`:"";
@@ -153,15 +188,15 @@ function renderProg(){$("#pg").innerHTML=D.prog.length?D.prog.map((c,i)=>rowHTML
  draw(null)}
 function save(){KIT.store(D);KIT.touch()}
 function edit(e){if(busy||KIT.frozen())return;const el=e.target,cm=el.closest(".cm");if(!cm)return;const path=cm.dataset.p.split(".").map(Number),[L,i]=at(path);
- if(el.dataset.f){const f=el.dataset.f;L[i][f]=f==="n"?Math.round(+el.value||0):el.value;save();return}
+ if(el.dataset.f){const f=el.dataset.f;L[i][f]=f==="n"?Math.round(+el.value||0):el.value;save();cur=null;draw(null);return}
  if(el.dataset.a==="addin"&&el.value){L[i].body.push(mk(el.value));save();renderProg();return}
- const a=el.dataset.a;if(!a)return;
+ const a=el.dataset.a;if(!a)return;if(a==="mi"||a==="pl"){L[i].n=(+L[i].n||0)+(a==="pl"?1:-1);if(L[i].op==="rep")L[i].n=Math.max(1,Math.min(20,L[i].n));cm.querySelector("input").value=L[i].n;save();if(L[i].op==="set"&&L[i].v==="a"){cur=null;draw(null)}return}
  if(a==="del")L.splice(i,1);else if(a==="up"&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==="dn"&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else return;save();renderProg()}
 function msg(t,k){const m=$("#msg");m.className="fz-msg "+(k||"inf");m.innerHTML=t}
 
 async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здано. Щоб стріляти знову, почни набір заново.","inf");return}
  if(VIEW){VIEW=null;drawRepBox()}
- busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];const X=tx(),S=SETS[KIT.set];shotBuf=[];KIT.reveal(cv());
+ busy=true;$("#go").disabled=true;$("#lg").innerHTML="";trails=[];FLAGS=[];const X=tx(),S=SETS[KIT.set];shotBuf=[];KIT.reveal(cv());
  document.querySelectorAll(".cm.run").forEach(x=>x.classList.remove("run"));
  let s;try{s=await FSIM.run(D.prog,fire,(st)=>hud(st))}catch(e){busy=false;$("#go").disabled=false;msg("⚠ Програма зламалася: "+esc(e.message||e),"bad");return}
  D.runs=(D.runs||0)+1;const L=D.log;L.shots+=s.shots;
@@ -173,13 +208,13 @@ async function run(){if(busy)return;if(KIT.frozen()){msg("Роботу здан�
   const ks=Object.keys(L.auto);if(ks.length>8)delete L.auto[ks[0]];
   if(s.stopped&&s.seq[s.seq.length-1]==="hit")L.stopHit=1}
  let chMsg=null;if(S.tgt==="chal")chMsg=chRun(s);
- save();KIT.refresh();busy=false;$("#go").disabled=false;
+ save();KIT.refresh();busy=false;$("#go").disabled=false;if(!PUFF&&S.tgt!=="rnd")draw(trails.length?trails[trails.length-1].slice(-1)[0]:null,cur&&cur.a);
  const w=s.warn?" ⚠ "+esc(s.warn)+".":"";
  if(!s.shots)msg("У програмі немає жодного пострілу. Додай 🚀 постріл."+w,"bad");
  else if(chMsg)msg(chMsg[0]+w,chMsg[1]);
  else if(s.hits)msg(`🎯 Влучань: ${s.hits} з ${s.shots}.${S.tgt==="rnd"?" Кошик переїде на нове місце.":""}${w}`,"ok");
- else{const last=s.seq[s.seq.length-1];msg(`Влучань немає (${s.shots} пострілів). Останній — ${RES[last]}: ${last==="under"?"додай сили або зміни кут":"зменш силу"}.${w}`,"bad")}
- if(S.tgt==="rnd")renderProg();if(S.tgt==="chal")drawCh()}
+ else{const last=s.seq[s.seq.length-1];msg(`Поки повз. Останній постріл: ${RES[last]}, ${last==="under"?"додай сили або зміни кут":"зменш силу"}.${w}`,"bad")}
+ if(S.tgt==="rnd"){trails=[];FLAGS=[];renderProg()}if(S.tgt==="chal")drawCh()}
 
 /* ---------- 🕵️ Виклик однокласнику (набір f4) ----------
    Автор ставить кошик (відстань), ліміт пострілів за запуск і правило кута, сам розв'язує виклик і дає посилання #c=…
@@ -280,8 +315,8 @@ function drawRepBox(){const b=$("#repBox");if(!b)return;const L=KIT.ls.get("fz-r
   if(!pi)return say("Обери, що підказують дані.","bad");if($("#dcT").value.trim().length<10||!t)return say("Напиши своє рішення одним реченням: що зміниш і чому.","bad");
   KIT.ls.set(dk,{p:+pi.value,t});D.log.dec=1;save();KIT.refresh();say("✅ Збережено. Зміни виклик, розв'яжи його знову й дай новому тестувальнику.","ok")}}
 
-KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",sub:"катапульта: змінні, повторення, умови",cls:5,sets:SETS,onSet(k,fresh){
- if(!$("#cv"))$("#app").innerHTML=`<div class="fz">
+KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",sub:"катапульта: змінні, повторення, умови",cls:5,sets:SETS,skrynia:{take:KIT.hero.take("Мій герой полетить з катапульти","🎒 Хто полетить?","🎒 «%» сидить у катапульті")},onHero:heroLoad,onSet(k,fresh){
+ const nw=!$("#cv");if(nw)$("#app").innerHTML=`<div class="fz">
   <div class="box fz-scene"><canvas id="cv" width="800" height="420" role="img" aria-label="Поле з катапультою й кошиком"></canvas><div class="fz-hud" id="hud"></div></div>
   <div class="fz-row"><button type="button" class="pri" id="go">▶ Запустити</button><button type="button" id="fast" aria-pressed="false">⏩ Швидко</button>
    <label id="tgtW">Кошик <select id="tgt"><option value="near">близький · 11 м</option><option value="mid">середній · 19,5 м</option><option value="far">далекий · 29 м</option></select></label></div>
@@ -293,11 +328,11 @@ KIT.start({id:"fizlab",title:"ГраМайстерня: катапульта",su
  const d=!fresh&&KIT.load(null);D=d||{prog:SETS[k].prog(),tgt:"near",runs:0,log:{shots:0,hit:{}}};D.log=D.log||{shots:0,hit:{}};D.log.hit=D.log.hit||{};if(!d)KIT.store(D);
  trails=[];$("#lg").innerHTML="";$("#msg").className="fz-msg";$("#msg").textContent="";VIEW=null;
  if(k==="f4")chInit();else{TST=null;$("#chBox").hidden=$("#repBox").hidden=true}
- hud({a:45,p:10});renderProg();
+ FLAGS=[];PUFF=null;cur=null;if(nw){aimWire();heroLoad();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BGC=null;if(!busy)draw(null)})}hud({a:progA(),p:10});renderProg();
  $("#go").onclick=run;$("#fast").onclick=e=>{fast=!fast;e.currentTarget.setAttribute("aria-pressed",fast)};
- $("#tgt").onchange=e=>{D.tgt=e.target.value;save();renderProg()};
+ $("#tgt").onchange=e=>{D.tgt=e.target.value;trails=[];FLAGS=[];cur=null;save();renderProg()};
  $("#pal").onclick=e=>{const b=e.target.closest("[data-add]");if(!b||busy||KIT.frozen())return;D.prog.push(mk(b.dataset.add));save();renderProg()};
  $("#pg").onclick=edit;$("#pg").onchange=edit;
- if(!window.__fzR){window.__fzR=1;addEventListener("resize",()=>draw(null))}}});
+ if(!window.__fzR){window.__fzR=1;addEventListener("resize",()=>{if(!busy)draw(null)})}}});
 </script>
 <!--envseo--><style>.envt.seoc-off{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);border:0}.envt summary h2{font:800 1rem/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:0;flex:1;color:inherit;text-transform:none;letter-spacing:0}.envt .seoc-q{font-weight:800;margin:10px 0 2px}.envt .seoc-rel a{display:inline-block;margin:0 10px 4px 0}</style><style>.envt{box-sizing:border-box;width:calc(100% - 24px);max-width:880px;margin:28px auto 96px;padding:14px 18px 16px;border:1px solid #dfe4ee;border-top:5px solid #2f5bea;border-radius:16px;background:#fff;color:#18202f;font:16px/1.55 Nunito,system-ui,sans-serif;text-align:left}.envt h1{font:800 clamp(1.2rem,3.6vw,1.6rem)/1.2 Unbounded,Nunito,system-ui,sans-serif;margin:4px 0 10px;color:#18202f}.envt h2{font:800 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5b6578;margin:16px 0 6px}.envt p{margin:6px 0}.envt ul{margin:4px 0;padding-left:20px}.envt li{margin:3px 0}.envt a{color:#2f5bea;font-weight:700}.envt small{color:#5b6578;font-size:14px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root:not([data-theme="light"]) .envt h1{color:#e8ecf4}:root:not([data-theme="light"]) .envt h2,:root:not([data-theme="light"]) .envt small{color:#9aa4b6}:root:not([data-theme="light"]) .envt a{color:#7d9bff}}:root[data-theme="dark"] .envt{background:#1a1f2a;border-color:#2b3242;color:#e8ecf4}:root[data-theme="dark"] .envt h1{color:#e8ecf4}:root[data-theme="dark"] .envt h2,:root[data-theme="dark"] .envt small{color:#9aa4b6}:root[data-theme="dark"] .envt a{color:#7d9bff}.envt{margin:16px auto 28px;padding:0;border-top-width:3px}.envt>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px}.envt>details>summary::-webkit-details-marker{display:none}.envt>details>summary h1{font-size:1rem;margin:0;flex:1}.envt .envt-m{font:700 13px Nunito,system-ui,sans-serif;color:#5b6578;white-space:nowrap}.envt .envt-m::after{content:" ▾";display:inline-block;transition:transform .2s}.envt>details[open]>summary .envt-m::after{transform:rotate(180deg)}.envt>details[open]>summary{border-bottom:1px solid #dfe4ee}.envt .envt-b{padding:4px 18px 14px}.envt>details>summary:focus-visible{outline:3px solid #2f5bea;outline-offset:2px;border-radius:12px}@media (max-width:560px){.envt .envt-m{display:none}.envt>details>summary::after{content:"▾";color:#5b6578}}:root[data-theme="dark"] .envt .envt-m{color:#9aa4b6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .envt .envt-m{color:#9aa4b6}}</style><section class="envt" aria-labelledby="envt-h"><details><summary><h1 id="envt-h">ГраМайстерня: катапульта — повторення й умови на справжній фізиці, 5–6 клас</h1><span class="envt-m">Про тренажер і коди наборів</span></summary><div class="envt-b"><p>Учні складають програму для катапульти з команд: кут, сила, постріл, повторення, «якщо недоліт — сильніше». Фізика польоту справжня, журнал показує недоліт або переліт у метрах.</p><h2>Для вчителя</h2><p><b>Для кого:</b> усі класи. Працює в браузері на комп'ютері, планшеті чи телефоні — без реєстрації й встановлення. Підходить до уроків за чинною програмою з інформатики, незалежно від підручника (Ривкінд, Морзе, Коршунова та інші).</p><p><b>Як провести урок:</b> Три набори: постріл у ціль, серія пострілів із повторенням і автоприціл, що сам знаходить кошик на новому місці. У <a href="/pult/">Пульті</a> вчитель бачить прогрес кожного учня наживо, а учні входять за коротким кодом із дошки.</p><p><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=https%3A%2F%2Furokinfo.com.ua%2Fseredovyshcha%2Ffizlab%2F&amp;title=%D0%93%D1%80%D0%B0%D0%9C%D0%B0%D0%B9%D1%81%D1%82%D0%B5%D1%80%D0%BD%D1%8F%3A%20%D0%BA%D0%B0%D1%82%D0%B0%D0%BF%D1%83%D0%BB%D1%8C%D1%82%D0%B0%20%E2%80%94%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%B5%D0%BD%D0%BD%D1%8F%20%D0%B9%20%D1%83%D0%BC%D0%BE%D0%B2%D0%B8%20%D0%BD%D0%B0%20%D1%81%D0%BF%D1%80%D0%B0%D0%B2%D0%B6%D0%BD%D1%96%D0%B9%20%D1%84%D1%96%D0%B7%D0%B8%D1%86%D1%96%2C%205%E2%80%936%20%D0%BA%D0%BB%D0%B0%D1%81&amp;body=%D0%92%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%81%D0%B8%D0%BB%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B9%20%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0%D0%B9%20%D0%B7%D0%B0%D0%B2%D0%B4%D0%B0%D0%BD%D0%BD%D1%8F%20%D0%B2%20%D1%81%D0%B5%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%89%D1%96.&amp;itemtype=assignment" style="display:inline-flex;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">📚 Задати в Google Classroom</a> <small>Або обери окремий набір нижче.</small></p><!--seocfaq--><h2>Часті питання</h2><p class="seoc-q">Чого вчить катапульта на інформатиці?</p><p>Повторення й умови. Учень бачить, що програма «стріляй, доки не влучиш» коротша за десять однакових команд.</p><p class="seoc-q">Для якого класу?</p><p>Для 5–6 класу, після перших програм у Scratch. Учні, які ще не знають умов, починають із набору «Постріл у ціль».</p><h2>Схожі середовища</h2><p class="seoc-rel"><a href="/hramaisternia/">ГраМайстерня 3D</a><a href="/hramaisternia/tankodrom/">Танкодром «Біт»</a><a href="/kosmos/">Космодиспетчер</a><a href="/seredovyshcha/roboarena/">РобоАрена 3D</a></p><!--/seocfaq--><p><small>Усі середовища: <a href="/seredovyshcha/">каталог тренажерів</a> · <a href="/yak-korystuvatysia/">як користуватися</a></small></p></div></details></section><!--/envseo--></body></html>

@@ -1,0 +1,22 @@
+name: Тимчасова перевірка відео на живому сайті
+on:
+  push:
+    branches: ["qa-tmp/video-live"]
+permissions:
+  contents: read
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright
+      - run: python -u qa/v.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots

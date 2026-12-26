@@ -538,8 +538,10 @@ function modeAsk(first){ const ov=$("#ov");
 
 /* ================= 🛠 СВІЙ РІВЕНЬ (як «майстерня островів»: намалюй → пройди сам → код другові) ================= */
 const OWNT=[[".","⬜","ґрунт"],["#","🪨","скеля"],["c","💎","кристал"],["R","🚀","старт"],["B","⛺","база"]];
-const BAD=["хуй","хуя","хує","пизд","бляд","блят","єба","еба","ёба","сука","суки","мудак","гандон","підор","пидор","підар","дебіл","лох","срак","жоп","гівн","говн","шлюх","курв"];
-const cleanName=t=>{ t=String(t||"").replace(/[<>"`]/g,"").replace(/\s+/g," ").trim().slice(0,30); const l=t.toLowerCase().replace(/[^a-zа-яіїєґё]/g,""); return !t||BAD.some(w=>l.includes(w))?"Мій рівень":t; };
+/* грубі слова шукаємо по словах, а не в злитому рядку: інакше не проходили звичайні імена («Глеб А»). Розбите пробілами чи крапками («с у к а», «ху.й») теж ловимо */
+const BAD=/^(ні|на|по|о|до|а)?ху[йяєїе]|пизд|бля[дт]|^бля$|^(за|на|у|ви|вы|по|про|от|від|роз|до)?[єеёї]б[аиіуло]|^(по)?су(к|ч)[аиі]$|^мудак|гандон|п[іи]дор|^підар|дебіл|^лох(и|а|у|ів)?$|^срак|^жоп|гівн|говн|шлюх|^курв|fuck|shit|bitch|^dick$/;
+function rude(t){var T=String(t||"").toLowerCase().split(/\s+/).map(function(w){return w.replace(/[^a-zа-яіїєґё]/g,"")}).filter(Boolean),o=T.slice(),s="";String(t||"").toLowerCase().split(/[^a-zа-яіїєґё]+/).concat("---").forEach(function(w){if(!w)return;if(w!=="---")o.push(w);if(w.length<3)s+=w;else{if(s)o.push(s);s=""}});T.forEach(function(w,i){var n=T[i+1];if(n&&w.length<4&&n.length<4)o.push(w+n)});return o.some(function(w){return BAD.test(w)})}
+const cleanName=t=>{ t=String(t||"").replace(/[<>"`]/g,"").replace(/\s+/g," ").trim().slice(0,30); return !t||rude(t)?"Мій рівень":t; };
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g,"+").replace(/_/g,"/")))));
 function ser(list){ return list.map(x=>x.t==="mv"?"F"+(x.n>1?x.n:""):x.t==="tl"?"L":x.t==="tr"?"R":x.t==="rep"?`[${x.n} ${ser(x.b)}]`:x.t==="until"?`*{${ser(x.b)}}`:x.t==="if"?`?${x.c}{${ser(x.b)}}`:`?${x.c}{${ser(x.b)}}{${ser(x.e||[])}}`).join(" "); }

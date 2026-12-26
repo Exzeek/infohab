@@ -1,0 +1,4 @@
+// Швидкий погляд на екран: node tools/demo_kadry.js --look l-<назва>
+const L = {fririder: '/fririder/', roboarena: '/seredovyshcha/roboarena/', barvynka: '/barvynka/', multstudiia: '/seredovyshcha/multstudiia/', prostir: '/prostir-3d/', dvobii: '/infodvobii/', vezha: '/infodvobii/#m=vz', misto: '/misto/?k=6', stezhka: '/stezhka/', hramaisternia: '/hramaisternia/', rybalka: '/rybalka/?k=3', ferma: '/ferma/', fortetsia: '/fortetsia/', kosmos: '/kosmos/'};
+for (const x of 'fotolab internet tablytsi dokument prezentatsiia pk klaviatura myshka-klaviatura bdzhilka providnyk poshta kibershchyt dyzain zalizo merezha vektor git sortuvannia rozum kodstudiia hralab fizlab istoriialab kaviarnia'.split(' ')) L[x] = '/seredovyshcha/' + x + '/';
+for (const k in L) exports['l-' + k] = {u: L[k], pre: async p => { await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())) }};

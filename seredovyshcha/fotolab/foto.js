@@ -137,7 +137,7 @@ function histo(){hx.drawImage(renderer.domElement,0,0,64,36);const d=hx.getImage
 let frame=0;
 function vf(){octx.save();octx.strokeStyle="rgba(255,255,255,.85)";octx.lineWidth=4;const m=30,l=60;[[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,sx,sy])=>{octx.beginPath();octx.moveTo(x,y+sy*l);octx.lineTo(x,y);octx.lineTo(x+sx*l,y);octx.stroke()});
  if(D.thirds){octx.lineWidth=2;octx.strokeStyle="rgba(255,255,255,.6)";[1,2].forEach(i=>{octx.beginPath();octx.moveTo(W*i/3,0);octx.lineTo(W*i/3,H);octx.moveTo(0,H*i/3);octx.lineTo(W,H*i/3);octx.stroke()});[1,2].forEach(i=>[1,2].forEach(j=>{octx.beginPath();octx.arc(W*i/3,H*j/3,10,0,TAU);octx.stroke()}))}
- octx.fillStyle="rgba(0,0,0,.5)";octx.fillRect(m,H-m-40,420,40);octx.fillStyle="#fff";octx.font="800 20px JetBrains Mono, monospace";const[rw,rh]=D.res.split("x");octx.fillText(`${rw}×${rh}  EV ${D.exp.toFixed(1)}  ${D.zoom}°`,m+12,H-m-13);
+ octx.fillStyle="rgba(0,0,0,.5)";const z=out.clientWidth<600?2:1;octx.fillRect(m,H-m-40*z,420*z*(z>1?.86:1),40*z);octx.fillStyle="#fff";octx.font=`800 ${20*z}px JetBrains Mono, monospace`;const[rw,rh]=D.res.split("x");octx.fillText(`${rw}×${rh}  EV ${D.exp.toFixed(1)}  ${D.zoom}°`,m+12*z,H-m-13*z);
  octx.fillStyle="#fa5252";octx.beginPath();octx.arc(W-m-20,m+24,9,0,TAU);octx.fill();octx.restore()}
 function loop(t){if(tab==="studio"){if(subj){subj.head&&(subj.head.rotation.z=Math.sin(t/700)*.05);if(subj.tail)subj.tail.rotation.y=Math.sin(t/300)*.3}
   renderer.render(scene,camera);octx.drawImage(renderer.domElement,0,0);vf();if(++frame%12===0)histo()}requestAnimationFrame(loop)}
@@ -171,7 +171,7 @@ function view(){const s=SH[cur];const cw=pxc.width,ch=pxc.height,fit=Math.min(cw
  const vw=cw/sc,vh=ch/sc;pan.x=clamp(pan.x,Math.min(vw/2,s.meta.w/2),Math.max(s.meta.w-vw/2,s.meta.w/2));pan.y=clamp(pan.y,Math.min(vh/2,s.meta.h/2),Math.max(s.meta.h-vh/2,s.meta.h/2));
  return{sc,ox:cw/2-pan.x*sc,oy:ch/2-pan.y*sc}}
 function drawPix(){const r=$("#pxw").getBoundingClientRect();pxc.width=Math.round(r.width*devicePixelRatio);pxc.height=Math.round(r.height*devicePixelRatio);pctx.clearRect(0,0,pxc.width,pxc.height);
- const s=SH[cur];if(!s){pctx.fillStyle="#adb5bd";pctx.font=`800 ${18*devicePixelRatio}px Nunito, sans-serif`;pctx.textAlign="center";pctx.fillText("Спершу зроби фото у вкладці 📸 Студія",pxc.width/2,pxc.height/2);$("#fsize").innerHTML="";return}
+ const s=SH[cur];$("#pxe").hidden=!!s;$("#pxe").onclick=()=>showTab("studio");if(!s){$("#fsize").innerHTML="";return}
  const v=view(),q=quantImg(s);pctx.imageSmoothingEnabled=false;pctx.drawImage(q,v.ox,v.oy,s.meta.w*v.sc,s.meta.h*v.sc);
  if(grid&&v.sc>=8){pctx.strokeStyle="rgba(0,0,0,.35)";pctx.lineWidth=1;pctx.beginPath();const x0=Math.max(0,Math.floor(-v.ox/v.sc)),x1=Math.min(s.meta.w,Math.ceil((pxc.width-v.ox)/v.sc)),y0=Math.max(0,Math.floor(-v.oy/v.sc)),y1=Math.min(s.meta.h,Math.ceil((pxc.height-v.oy)/v.sc));
   for(let x=x0;x<=x1;x++){pctx.moveTo(v.ox+x*v.sc+.5,v.oy+y0*v.sc);pctx.lineTo(v.ox+x*v.sc+.5,v.oy+y1*v.sc)}for(let y=y0;y<=y1;y++){pctx.moveTo(v.ox+x0*v.sc,v.oy+y*v.sc+.5);pctx.lineTo(v.ox+x1*v.sc,v.oy+y*v.sc+.5)}pctx.stroke()}
@@ -243,7 +243,7 @@ function bindCtl(){[["key",v=>v],["keyA",v=>v+"°"],["exp",v=>v.toFixed(1)],["zo
  $("#res").innerHTML=RES.map(([w,h])=>`<button data-r="${w}x${h}" aria-pressed="${D.res===w+"x"+h}">${w}×${h}</button>`).join("");$$("#res [data-r]").forEach(b=>b.onclick=()=>{D.res=b.dataset.r;bindCtl();save()});
  $("#thirds").setAttribute("aria-pressed",!!D.thirds);}
 $("#thirds").onclick=()=>{D.thirds=!D.thirds;$("#thirds").setAttribute("aria-pressed",D.thirds);save()};
-$("#snap").onclick=snap;addEventListener("resize",()=>{if(tab==="pix")drawPix()});
+$("#snap").onclick=()=>{const f=document.createElement("div");f.className="flash";$(".screen").append(f);setTimeout(()=>f.remove(),500);snap()};addEventListener("resize",()=>{if(tab==="pix")drawPix()});
 
 /* ===================== набори ===================== */
 const S=()=>L.shots||[];let SET=null;

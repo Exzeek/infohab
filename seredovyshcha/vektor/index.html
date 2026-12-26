@@ -42,7 +42,7 @@ const SETS={
   {t:"Додай <b>зірку</b>.",ok:()=>F().some(o=>o.type==="star")},
   {t:"Зроби <b>градієнтну заливку</b> хоча б в одного об'єкта.",ok:()=>F().some(o=>o.grad)},
   {t:"Додай <b>обведення</b> товщиною від 4.",ok:()=>F().some(o=>o.type!=="text"&&(o.sw||0)>=4&&o.stroke&&o.stroke!=="none")},
-  {t:"Вирівняй <b>3 об'єкти по центру</b> один під одним.",hint:"Shift+клік по трьох → ⇔",ok:()=>{const C=TOP().map(cx);return C.some(c=>C.filter(d=>Math.abs(d-c)<=1).length>=3)}},
+  {t:"Вирівняй <b>3 об'єкти по центру</b> один під одним.",hint:"Вибери три: Shift+клік, на телефоні «☑ Кілька», потім ⇔",ok:()=>{const C=F().filter(o=>o.type!=="group").map(cx);return C.some(c=>C.filter(d=>Math.abs(d-c)<=1).length>=3)}},
   {t:"<b>Згрупуй</b> іконку (щонайменше 2 об'єкти).",ok:()=>TOP().some(o=>o.type==="group"&&o.children.length>=2)}]},
  v2:{name:"Т4. Типографіка й ефекти",cls:8,lvl:2,norm:12,story:"Банер матчу виглядає нудно. Попрацюй зі шрифтами й ефектами, як дизайнер.",start:docV2,tasks:[
   {t:"Заголовок — шрифт <b>Unbounded</b>, розмір від 72.",ok:()=>F().some(o=>o.name==="Заголовок"&&o.font==="Unbounded"&&o.size>=72)},

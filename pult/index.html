@@ -48,7 +48,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
  var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  w.innerHTML='<p><b>Сьогодні за розкладом</b><a href="/tyzhden/">Мій тиждень →</a></p>'+(L?L.map(function(x){return'<a class="tyl" href="/tyzhden/#go='+encodeURIComponent(x.h)+'"><span>'+(+x.p)+'</span><b>'+e(x.n)+'</b><i>'+e(x.t)+'</i><em>▶ Провести</em></a>'}).join(""):'<small>Уроків сьогодні немає</small>')}catch(x){}})(document.getElementById("tyT"));</script>
 <div class="card" id="start"><label><b>Клас / група (необов'язково)</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б"></label>
-<div id="impl" hidden class="mut"></div><p class="mut" style="margin:0;font-size:14px">🔒 Учні вписують лише ім'я й першу літеру прізвища. Прогрес бачите тільки ви; після «Завершити урок» він видаляється з сервера, а незавершені уроки — через добу. Оцінки зберігаються лише на цьому комп'ютері в 📒 Журналі. <a href="/dani/">Детальніше</a></p><button class="p" id="new">▶ Почати урок</button><div class="err" id="e1"></div><details id="hwbox" style="border-top:1px dashed var(--line);padding-top:10px"><summary>📚 Задати як домашнє завдання</summary><p class="mut" style="font-size:14px;margin:6px 0">Учні виконують удома за посиланням до вказаної дати. Ви бачите прогрес, оцінки й типові помилки класу; після терміну нові результати не приймаються. Дані зберігаються ще 7 днів після терміну.</p><div class="row"><label>Здати до <input type="date" id="due"></label><label>о <input type="time" id="duet" value="23:59" step="300"></label><button class="p" id="newhw">📚 Створити домашнє</button></div><div class="row" id="dueq" style="gap:6px;font-size:14px"><span class="mut">Швидко:</span><button type="button" data-q="1|08:00">завтра до 8:00</button><button type="button" data-q="3|23:59">за 3 дні</button><button type="button" data-q="7|08:00">через тиждень до 8:00</button></div></details><div id="hwlist"></div>
+<div id="impl" hidden class="mut"></div><p class="mut" style="margin:0;font-size:14px">🔒 Учні вписують лише ім'я й першу літеру прізвища. Прогрес і картинки з вкладки «Екрани» бачите тільки ви; після «Завершити урок» вони видаляються з сервера, а незавершені уроки — через добу. Оцінки зберігаються лише на цьому комп'ютері в 📒 Журналі. <a href="/dani/">Детальніше</a></p><button class="p" id="new">▶ Почати урок</button><div class="err" id="e1"></div><details id="hwbox" style="border-top:1px dashed var(--line);padding-top:10px"><summary>📚 Задати як домашнє завдання</summary><p class="mut" style="font-size:14px;margin:6px 0">Учні виконують удома за посиланням до вказаної дати. Ви бачите прогрес, оцінки й типові помилки класу; після терміну нові результати не приймаються. Дані зберігаються ще 7 днів після терміну.</p><div class="row"><label>Здати до <input type="date" id="due"></label><label>о <input type="time" id="duet" value="23:59" step="300"></label><button class="p" id="newhw">📚 Створити домашнє</button></div><div class="row" id="dueq" style="gap:6px;font-size:14px"><span class="mut">Швидко:</span><button type="button" data-q="1|08:00">завтра до 8:00</button><button type="button" data-q="3|23:59">за 3 дні</button><button type="button" data-q="7|08:00">через тиждень до 8:00</button></div></details><div id="hwlist"></div>
 <p class="mut" style="margin:0">Зібрати урок з кількох завдань зручно в <a href="/konstruktor/">Конструкторі</a> (кнопка «📡 Провести наживо»), або додайте завдання тут після старту. Учні відкривають <b>urokinfo.com.ua/klas</b> або вводять 5-значний код у полі «Код» угорі будь-якої сторінки.</p></div>
 <section id="live">
  <div class="top"><div class="card code"><span class="mut">Код уроку</span><b id="cd"></b><div class="qr" id="qr"></div><span class="mut" style="font-size:14px">urokinfo.com.ua/klas</span>
@@ -82,16 +82,16 @@ async function create(tasks,lbl,due){const b=$("#new");b.disabled=true;$("#e1").
    throw new Error("busy")}catch(e){$("#e1").textContent="Не вдалося створити урок. Перевірте інтернет і спробуйте ще раз.";console.warn(e)}finally{b.disabled=false}}
 async function show(c){CODE=c;if(/d=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);try{$("#resume")&&$("#resume").remove()}catch(e){}$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
- try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}drawMeta();
+ try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}drawMeta();try{EKP.start()}catch(e){}
  if(STR)STR.close();STR=LIVE.stream("s/"+c+"/st",onEv);}
 function arenaBtn(){const bots=Object.values(ST||{}).filter(v=>v&&v.bot&&v.bot.stats);let b=document.getElementById("arenaB");
  if(!bots.length){if(b)b.remove();return}
  if(!b){b=document.createElement("button");b.id="arenaB";b.style.cssText="position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:999px;padding:12px 20px;font:800 16px Nunito,sans-serif;color:#fff;background:linear-gradient(135deg,#f03e3e,#f76707);box-shadow:0 8px 24px #f03e3e66;cursor:pointer";document.body.appendChild(b);
   b.onclick=()=>{const L=Object.values(ST||{}).filter(v=>v&&v.bot&&v.bot.stats).map(v=>Object.assign({},v.bot,{name:String(v.bot.name||v.n||"Робот").slice(0,16)}));try{localStorage.setItem("arena-class",JSON.stringify(L))}catch(e){alert("Забагато даних для арени");return}window.open("/seredovyshcha/roboarena/?arena=class","_blank")}}
  b.textContent="⚔️ Арена класу ("+bots.length+")"}
-function onEv(type,path,data){if(type==="cancel")return;const p=(path||"/").split("/").filter(Boolean);
+function onEv(type,path,data){if(type==="cancel")return;const p=(path||"/").split("/").filter(Boolean);try{if(EKP.ev(type,p,data))return}catch(e){}
  if(!p.length){if(type==="put")ST={};Object.entries(data||{}).forEach(([k,v])=>{ST[k]=type==="patch"&&ST[k]?Object.assign(ST[k],v):v;SEEN[k]=Date.now()})}
- else{const id=p[0];SEEN[id]=Date.now();if(p.length===1){if(data===null)delete ST[id];else ST[id]=type==="patch"?Object.assign(ST[id]||{},data):data}
+ else{const id=p[0];SEEN[id]=Date.now();if(p.length===1){if(data===null)delete ST[id];else ST[id]=type==="patch"?nest(ST[id]||{},data):data}
   else{ST[id]=ST[id]||{};if(data===null)delete ST[id][p[1]];else ST[id][p[1]]=data}}
  draw();try{arenaBtn()}catch(e){}}
 function T(){return META.tasks||[]}
@@ -101,6 +101,8 @@ function drawMeta(){try{hwBar()}catch(e){}const L=T(),c=typeof META.cur==="numbe
  $("#mode").textContent=c>=0?"👣 Крок за кроком":"🏃 Кожен у своєму темпі";$("#modeh").textContent=c>=0?"учні бачать завдання, яке ви відкрили":"учні проходять список по черзі самі";
  $("#lock").textContent=META.open?"🔒 Закрити вхід":"🔓 Відкрити вхід";$("#lb").textContent=META.lbl||""}
 function online(s,id){return !s.off&&(Date.now()-(SEEN[id]||0)<75000||Date.now()-(s.ts||0)<75000)}
+/* PATCH з ключами «r/0» у потоці може прийти так само плоско: розкладаємо в r → 0 */
+function nest(o,d){Object.entries(d||{}).forEach(([k,v])=>{const q=k.split("/");let t=o;q.slice(0,-1).forEach(x=>t=t[x]=t[x]&&typeof t[x]==="object"?t[x]:{});if(v===null)delete t[q[q.length-1]];else t[q[q.length-1]]=v});return o}
 /* дані учня — лише текст: усе, що прийшло від учня, екранується (захист Пульта від XSS) */
 /* 🛡 код перевірки (site/proof.js): той самий, що бачить учень на екрані результату; змінене в панелі розробника число його не змінює */
 function pcode(u,n,g){try{return!HIDE&&window.IHPROOF&&u&&n?IHPROOF.code(u,n,g):""}catch(e){return""}}
@@ -165,7 +167,7 @@ function draw(){jSoon();if(!JBUSY)try{hwSum()}catch(e){}const R=rows(),L=T();try
  $("#tb").innerHTML=R.length?R.map((r,i)=>`<tr><td class="nm"><span class="dot${r.on?" on":""}"></span>${HIDE?"Учень "+(i+1):esc(r.n)}</td><td class="h"><div class="pg" title="${esc(r.u)}">${r.ti>=0?"<b>"+(r.ti+1)+".</b> ":""}${esc(r.env?r.env+" · "+(r.set||""):r.pg)}${!(r.ti>=0)&&r.g?` · <b title="Оцінка за цю роботу">${r.g}/12</b>${pcode(r.u,r.n,r.g)?` <small class="pc" title="Код перевірки: має збігатися з кодом на екрані учня">🛡 ${pcode(r.u,r.n,r.g)}</small>`:""}`:""}</div></td>
   <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.p)}%"></i></div><b>${Math.round(100*r.p)}%</b></div></td>${L.map((t,j)=>{const x=(r.r||{})[j];return`<td class="c${x&&(x.g||x.t&&x.d===x.t)?" ok":""}">${cell(x,t.url,r.n)}</td>`}).join("")}${GN>1?`<td class="c" style="font-weight:900" title="${r.fg?"Середня з "+r.fg.n+" з "+r.fg.of+" оцінених завдань":""}">${r.fg?String(r.fg.v).replace(".",",")+(r.fg.n<r.fg.of?`<small style="display:block;font-size:11px;color:var(--bad)">${r.fg.n} з ${r.fg.of}</small>`:""):""}</td>`:""}</tr>`).join("")
   :`<tr><td colspan="${3+L.length+(GN>1?1:0)}" class="empty">Поки нікого. Покажіть учням код <b>${CODE}</b> — вони з'являться тут.</td></tr>`;
- hard(R);try{const done=R.filter(r=>Object.values(r.r||{}).some(x=>x&&(x.g||x.d>0))).length;if(done>=5&&CODE&&!ls("ns-"+CODE)){ls("ns-"+CODE,1);window.UE&&UE(META.hw?"ev-hw-5plus":"ev-lesson-5plus",(META.lbl||"").slice(0,30))}}catch(e){}}
+ hard(R);try{EKP.draw(R)}catch(e){}try{const done=R.filter(r=>Object.values(r.r||{}).some(x=>x&&(x.g||x.d>0))).length;if(done>=5&&CODE&&!ls("ns-"+CODE)){ls("ns-"+CODE,1);window.UE&&UE(META.hw?"ev-hw-5plus":"ev-lesson-5plus",(META.lbl||"").slice(0,30))}}catch(e){}}
 let HSEL=null;
 (function(){const d=new Date(Date.now()+3*864e5);$("#due").value=d.toISOString().slice(0,10);$("#due").min=new Date().toISOString().slice(0,10);
  const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("#due").value=ymd(d);$("#due").min=ymd(new Date());$("#dueq").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;const[n,t]=b.dataset.q.split("|");$("#due").value=ymd(new Date(Date.now()+n*864e5));$("#duet").value=t};$("#newhw").onclick=()=>{const v=$("#due").value;if(!v)return alert("Вкажіть дату");const t=$("#duet").value||"23:59";const due=new Date(v+"T"+t+(t.length===5?":59":"")).getTime();if(due<Date.now())return alert("Цей час уже минув");create(IMP&&IMP.tasks,IMP&&IMP.lbl,due)};
@@ -269,7 +271,7 @@ $("#pjCsv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"',P=r
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="proiekt-"+CODE+".csv";a.click()};
 $("#end").onclick=async()=>{if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено з сервера. Оцінки лишаться у вашому журналі на цьому комп'ютері (📒 Журнал)."))return;clearTimeout(JT);jSave();
  let SUM=null;try{const R=rows(),L=T(),G=R.map(r=>r.fg?r.fg.v:r.g).filter(Boolean);SUM={lbl:META.lbl||"",tasks:L.map(t=>t.title).join(" · ").slice(0,300),n:R.length,p:R.length?Math.round(100*R.reduce((a,r)=>a+r.p,0)/R.length):0,g:G.length?Math.round(10*G.reduce((a,b)=>a+b,0)/G.length)/10:"—",hw:!!META.hw}}catch(e){}
- try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n)askFb(SUM)};
+ try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);try{EKP.end()}catch(e){}CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n)askFb(SUM)};
 /* 🍎 короткий відгук після уроку → пошта автора (Web3Forms, як форма «Відгук учителя») */
 function askFb(m){try{if(localStorage.getItem("pult-fb-off")==="1")return}catch(e){}
  /* це і є питання вчителю: картка site/vidhuk.js на цьому пристрої мовчатиме 2 тижні */try{const v=JSON.parse(localStorage.getItem("vh")||"null")||{};v.ask=Date.now();v.as=0;localStorage.setItem("vh",JSON.stringify(v))}catch(e){}
@@ -309,7 +311,7 @@ function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",n
  .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
 if(P&&P.code)resume(0);hwOpen();
 </script>
-<script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=2" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/site/nav.js" defer>
+<script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=2" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/pult/ekrany.js?v=1" defer></script><script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
 setTimeout(()=>{if(!window.LIVE)return;LIVE.token().then(a=>LIVE.api("gal/admins/"+a.uid).then(ok=>{if(!ok)return;return LIVE.api("gal/q?shallow=true").then(q=>{const n=Object.keys(q||{}).length;if(n){document.getElementById("galQ").href="/galereia/#perevirka";const e=document.getElementById("galN");e.textContent=" · на перевірці: "+n;e.style.cssText="background:#e64980;color:#fff;border-radius:999px;padding:0 8px"}})})).catch(()=>{})},1500);
 </script>
@@ -326,6 +328,8 @@ addEventListener("DOMContentLoaded",function(){
    {el:"#stats",t:"Хто що зробив",d:"Тут видно, скільки учнів увійшло, виконало й отримало оцінку. Таблиця нижче оновлюється наживо."},
    {el:"#top",t:"Таблиця класу",d:"XP, команди й «клас проти мети». Особисті місця вмикаєте лише ви."},
    {el:"#hard",t:"Найважчі завдання",d:"Розберіть їх на екрані або одним натиском задайте домашнє саме з помилок."},
+   {el:"#ek1",t:"Екрани класу",d:"Картинка сторінки кожного учня, хто без дій і хто пішов зі сторінки. Учні бачать, що ви дивитесь."},
+   {el:"#ekA",t:"Увага",d:"Закриває сторінки urokinfo в усіх учнів за кілька секунд. Знімається кнопкою або сама через 5 хвилин."},
    {el:"#end",t:"Завершити урок",d:"Прогрес зникне з сервера, а оцінки лишаться в 📒 Журналі на цьому комп'ютері."}
   ]:[
    {t:"Вітаю в Пульті! 🐞",d:"Пульт показує, як клас виконує завдання наживо: без реєстрації, учні вписують лише ім'я. Покажу головне за хвилину."},

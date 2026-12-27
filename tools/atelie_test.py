@@ -80,7 +80,7 @@ def misii4(t):
 def redaktor(t):
     """усі вкладки, кожна річ, повзунки, скасувати, збереження після перезавантаження"""
     t.new(); t.tap("[data-a=free]", 150)
-    for k in ("robot", "zvir", "kid"): t.slot("body"); t.tap(f'[data-a=hero][data-h={k}]'); [t.tap(f'[data-a=st]:nth-of-type({i})', 0) for i in (2, 3)]
+    for k in ("robot", "zvir", "div", "hlo"): t.slot("body"); t.tap(f'[data-a=hero][data-h={k}]'); [t.tap(f'[data-a=st]:nth-of-type({i})', 0) for i in (2, 3)]
     for a, n in (("hc", 4), ("sk", 3), ("ey", 2)): t.tap(f'[data-a={a}][data-i="{n}"]')
     t.shot("body")
     for s in ("head", "top", "bot", "shoe", "back", "hand"):
@@ -124,6 +124,37 @@ def svii(t):
     t.tap("#bG", 200); t.tap("[data-a=scbg]", 200); beru(t, "Лука"); t.ev("()=>{window.__q=setInterval(()=>window.__stg&&__stg.skip(),120)}"); t.p.wait_for_function("!document.querySelector('#rc').hidden", timeout=15000); t.ev("clearInterval(__q)"); t.p.wait_for_timeout(400); t.shot("fon"); t.tap("#rc [data-a=bag]", 150); t.tap("[data-a=bh]", 500); t.shot("u-riukzak"); t0 = time.time(); t.tap("#skrOk"); t.p.wait_for_selector(".skr-dlg", state="detached", timeout=15000); print("  у рюкзак за", round(time.time() - t0, 1), "с"); t.p.wait_for_timeout(300); t.shot("dali"); H = t.ev("SKR.list({kind:'hero'}).then(l=>l.map(r=>[r.name,r.from,r.w,r.h]))"); t.ok(any(h[1] == "atelie" for h in H), f"героя з Ательє немає в рюкзаку: {H}")
     t.ev("document.querySelectorAll('.skr-nx').forEach(e=>e.remove())"); t.tap("#rc [data-a=bag]", 150); t.tap("[data-a=bf]"); t.p.wait_for_selector(".skr-nx", timeout=15000); F = t.ev("SKR.list({kind:'frames'}).then(l=>l.map(r=>[r.name,r.n,r.w,r.h]))"); t.ok(F and F[0][1] == 8, f"кадрів немає: {F}")
     t.ev("async()=>{for(const r of await SKR.list({kind:'hero'}))await SKR.del(r.id);localStorage.removeItem('atelie-im')}"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR"); t.p.wait_for_timeout(1200); t.tap("[data-a=free]", 300); t.ok(t.ev("__at.L().h") != "mine", "герой видалений, а гра не перейшла на ляльку"); t.shot("bez-heroia")
+@sc
+def dity(t):
+    """хлопчик і дівчинка — окремі герої; образи зі старих збережень («Дитина») відкриваються"""
+    t.new(); old = {"v": 1, "h": "kid", "b": {"kid": {"c": 2, "st": "chub", "hc": 3, "ey": 4}}, "looks": [{"id": "o1", "n": "Старий", "h": "kid", "b": {"c": 3, "st": "kos", "hc": 2, "ey": 1}, "w": {}, "t": 1}]}
+    t.ev("v=>{localStorage.setItem('atelie',v);const s=Storage.prototype.setItem;Storage.prototype.setItem=()=>{}}", json.dumps(old)); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR&&window.TROF"); t.ok(t.ev("[__at.S.h,__at.S.b.hlo.hc,__at.L().b.g]") == ["hlo", 3, "h"], "стара «Дитина» з чубом не стала хлопчиком")
+    t.tap("[data-a=free]", 150); t.tap("#bM" if t.p.locator("#bM").count() else "[data-a=menu]", 200); t.tap("#sh [data-a=ward]", 200); t.tap("[data-a=wearl]", 250); t.ok(t.ev("[__at.S.h,__at.S.b.div.hc,__at.S.b.hlo.hc]") == ["div", 2, 3], "старий образ із косами не став дівчинкою")
+    t.slot("body"); st = {}
+    for h, g in (("div", "d"), ("hlo", "h")):
+        if t.ev("__at.S.h") != h: t.tap(f"[data-h={h}]", 150)
+        st[h] = t.ev("[...document.querySelectorAll('[data-a=st]')].map(b=>b.dataset.k)")
+        for k in st[h]: t.tap(f'[data-a=st][data-k="{k}"]', 20); t.ok(t.ev("[__at.L().b.g,__at.L().b.st]") == [g, k], f"{h}: зачіска {k}")
+        t.shot(h)
+    t.ok(t.ev("__at.S.b.div.st") == st["div"][-1] and t.ev("__at.S.b.hlo.st") == st["hlo"][-1], "у хлопчика й дівчинки спільний вигляд"); t.ok(t.ev("(()=>{const n=document.querySelectorAll('.r5 .gc').length;return n})()") == 5, "у «Вигляді» не п'ять героїв")
+@sc
+def trofei(t):
+    """трофеї з інших ігор: нездобутий показує, де його взяти; здобуті вдягаються на чотири місця, міняються місцями з речами, переживають перезавантаження"""
+    t.new(); t.ev("()=>localStorage.setItem('trofei',JSON.stringify({dvobii:1,roboarena:2,vektor:3,fririder:4,fortetsia:5,kodstudiia:6}))"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR&&window.TROF"); t.tap("[data-a=free]", 150); t.ev("__at.S.b.hlo.st"); t.wear("head", "kep"); t.wear("back", "pla"); t.slot("tr"); t.p.wait_for_timeout(500)
+    ks = t.ev("[...document.querySelectorAll('[data-a=tr]')].map(b=>[b.dataset.k,b.classList.contains('lock')])"); t.ok(len(ks) == t.ev("TROF.list.length") and sum(not l for _, l in ks) == 6 and not any(l for _, l in ks[:6]), f"полиця трофеїв: {ks[:8]}")
+    lk = next(k for k, l in ks if l); t.tap(f"[data-a=tr][data-k={lk}]", 400); t.ok("Як здобути" in t.p.inner_text("#trofBig"), "нездобутий трофей не каже, як його здобути"); t.tap("#trofBig .tx", 200); t.ok(not t.ev("__at.cur.w.tr"), "нездобутий трофей вдягнувся")
+    W = "()=>Object.fromEntries(Object.entries((__at.cur.w.tr||{on:{}}).on).map(([p,q])=>[p,q.k]))"
+    for k in ("dvobii", "vektor", "roboarena", "fortetsia"): t.tap(f"[data-a=tr][data-k={k}]", 60)
+    t.ok(t.ev(W) == {"head": "dvobii", "chest": "vektor", "hand": "roboarena", "back": "fortetsia"}, f"чотири трофеї: {t.ev(W)}"); t.ok(not t.ev("__at.cur.w.head||__at.cur.w.back"), "кепка чи плащ лишились під трофеєм"); t.p.wait_for_timeout(600); t.shot("chotyry")
+    t.ok(t.ev("Object.values(__at.L().w.tr.on).every(q=>q.im&&q.im.width>40)"), "малюнок трофея не намалювався")
+    t.tap("[data-a=trp][data-p=hand]", 60); t.ok(t.ev(W) == {"head": "dvobii", "chest": "vektor", "hand": "fortetsia"}, f"щит у руку: {t.ev(W)}"); q = t.p.locator('input[data-v="tz"]'); q.scroll_into_view_if_needed(); b = q.bounding_box(); t.pt(b["x"] + 16 + (b["width"] - 32) * .9, b["y"] + b["height"] / 2); t.p.wait_for_timeout(60); t.ok(t.ev("__at.cur.w.tr.on.hand.z") >= 8, "розмір трофея не міняється")
+    t.tap("#bU", 80); t.tap("#bU", 80); t.ok(t.ev(W).get("back") == "fortetsia", "↶ не повернув трофей на спину")
+    t.wear("head", "kap"); t.ok("head" not in t.ev(W) and t.ev("__at.cur.w.head.k") == "kap", "капелюх не замінив корону"); t.slot("tr"); t.tap("[data-a=tr][data-k=fririder]", 60); t.tap("[data-a=trx]", 60); t.ok("head" not in t.ev(W), "«Зняти» не зняло")
+    for h in ("hlo", "robot", "zvir", "div"):
+        t.slot("body"); t.tap(f"[data-h={h}]", 60); t.slot("tr")
+        for k in ("kodstudiia", "fririder", "dvobii"): t.tap(f"[data-a=tr][data-k={k}]", 120); t.shot(f"{h}-{k}")
+    w = t.ev(W); t.p.wait_for_timeout(400); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR&&window.TROF"); t.tap("[data-a=free]", 700); t.ok(t.ev(W) == w and t.ev("Object.values(__at.L().w.tr.on).every(q=>q.im)"), f"після перезавантаження: {t.ev(W)}, було {w}")
+    t.slot("tr"); t.tap("[data-a=troff]", 60); t.ok(not t.ev("__at.cur.w.tr"), "«Без трофеїв» не зняло всі")
 @sc
 def zipsovane(t):
     """зіпсоване чи чуже збереження не ламає гру; старий iPad без roundRect малює"""

@@ -47,7 +47,7 @@ class T:
             v = s.ev("([i,f])=>eval(f)(document.querySelectorAll('#rc .btn')[i])", [i, VIS]); s.ok(not v, f"кнопка підсумку {i}: {v}")
 @sc
 def misii2(t):
-    t.new(); t.shot("home"); t.mission("m1"); t.out(False, "1n"); t.tap("#rc [data-a=edit]")
+    t.new(); t.shot("home"); v = t.ev(VIS, "#home .hm"); t.ok(not v, "кнопка «на головну»: " + v); t.mission("m1"); t.ok(t.ev("getComputedStyle(document.querySelector('#ed')).backgroundColor") != "rgba(0, 0, 0, 0)", "крізь редактор видно текст сторінки"); t.out(False, "1n"); t.tap("#rc [data-a=edit]")
     t.wear("top", "tee"); t.fab(); t.tap('[data-a=col][data-i="2"]')
     for i in (18, 19, 26): t.cell(i)
     t.tap('[data-a=col][data-i="6"]'); t.cell(27); t.shot("tkan"); t.wear("bot", "sho"); t.wear("shoe", "kro"); t.out(True, "1"); t.tap("#rc [data-a=m]", 200); t.tap(".shb .btn")

@@ -70,7 +70,6 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 .way:hover{border-color:var(--acc)}.way i{font-style:normal;font-size:30px;line-height:1}.way span{color:var(--mut);font-size:14.5px;display:block}
 .note{color:var(--mut);font-size:14.5px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
-<style>.ekb{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:#23264a;color:#fff!important;text-decoration:none;font:700 16px/1.35 Nunito,system-ui,sans-serif}.ekb i{font-style:normal;font-size:28px;line-height:1}.ekb span{flex:1}.ekb b{display:block;font-size:17px;color:#ffd43b}.ekb em{font-style:normal;font-weight:800;color:#ffd43b;white-space:nowrap}.ekb:hover,.ekb:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}.ekb{margin:0 0 12px;border:2px solid #5a4bb0}</style><a class="ekb" href="/ekspedytsiia/"><i aria-hidden="true">🧭</i><span><b>Експедиція тижня</b>Одна історія, 3–4 ігри й середовища, трофей у кінці. 3–9 клас</span><em>Вирушити →</em></a>
 <div class="inv" id="inv">
 <aside class="pnl ch" aria-labelledby="chN"><div class="ch-top"><button class="av" id="chA" type="button" aria-label="Мій герой: вибрати">🎒</button><div><h1 id="chN">Мій рюкзак</h1><p class="ch-who" id="chW">Учень</p></div></div>
 <div class="xp" id="chX"></div>
@@ -80,6 +79,7 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 <a href="#ostrovy">🏝️ Острови: наліпки й код уроку <small>2–4 клас</small></a>
 <a href="#progres">⭐ Прогрес, трофеї, значки</a>
 <a href="/misto/?my">🏰 Моє місто <small>5–9 клас</small></a>
+<a href="/ekspedytsiia/">🧭 Експедиція тижня <small>3–9 клас</small></a>
 <a href="#ways">🗺️ Де взяти нові предмети</a>
 <a href="#save">💾 Зберегти чи відновити рюкзак</a>
 <button type="button" data-go="add">➕ Додати картинку з пристрою</button>
@@ -92,6 +92,7 @@ a.cell.free{cursor:pointer;display:flex;flex-direction:column;align-items:center
 <div class="shbg" id="shbg"></div>
 <section class="pnl det" id="det" aria-label="Картка предмета" aria-live="polite"></section>
 </div>
+<style>.ekb{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:#23264a;color:#fff!important;text-decoration:none;font:700 16px/1.35 Nunito,system-ui,sans-serif}.ekb i{font-style:normal;font-size:28px;line-height:1}.ekb span{flex:1}.ekb b{display:block;font-size:17px;color:#ffd43b}.ekb em{font-style:normal;font-weight:800;color:#ffd43b;white-space:nowrap}.ekb:hover,.ekb:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media (max-width:560px){.ekb em{font-size:0}.ekb em:after{content:"→";font-size:24px}}.ekb{margin:18px 0 0;border:2px solid #5a4bb0}</style><a class="ekb" href="/ekspedytsiia/"><i aria-hidden="true">🧭</i><span><b>Експедиція тижня</b>Одна історія, 3–4 ігри й середовища, трофей у кінці. 3–9 клас</span><em>Вирушити →</em></a>
 <details class="pg ost" id="ostrovy"><summary><h2>🏝️ Острови 2–4 класів</h2><span id="osS"></span></summary>
 <form class="os-c" id="osF"><label for="osK">Код уроку з екрана класу</label><input id="osK" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="2123"><button class="pg-btn y" type="submit">Забрати наліпку</button></form><p id="osM" class="pg-msg" role="status" aria-live="polite"></p>
 <div class="os-t" id="osT" role="group" aria-label="Клас"></div><div id="osP"></div></details>

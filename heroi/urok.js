@@ -48,7 +48,7 @@ const main=$("#step");
 function strip(){const pic=[null,S.h&&S.h.th,null,S.f.th,null];$("#strip").innerHTML=NAMES.map((n,i)=>{const k=i+1,ok=S.max>k||S.res,cur=S.st===k&&!S.res;return`<li><button type="button" class="${cur?"cur":""} ${ok?"ok":""}" data-k="${k}" ${k>S.max?"disabled":""} ${cur?'aria-current="step"':""}><span class="im ${pic[i]?"p":""}" ${pic[i]?`style="background-image:url('${pic[i]}')"`:""}>${ok&&!pic[i]?"✓":k}</span><span>${n}</span></button></li>`}).join("")}
 $("#strip").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled&&!S.res)open(+b.dataset.k)};
 let first=true;
-function open(k){S.st=k;S.max=Math.max(S.max,k);save();strip();closeOv();say("");[0,s1,s2,s3,s4,s5][k]();live();if(!first){const y=$("#top").getBoundingClientRect();if(y.top<0||y.top>innerHeight*.5)$("#top").scrollIntoView({behavior:CALM?"auto":"smooth",block:"start"});const h=$("h2",main);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}first=false}
+function open(k){document.documentElement.classList.remove("fin");$("#anew").hidden=false;S.st=k;S.max=Math.max(S.max,k);save();strip();closeOv();say("");[0,s1,s2,s3,s4,s5][k]();live();if(!first){const y=$("#top").getBoundingClientRect();if(y.top<0||y.top>innerHeight*.5)$("#top").scrollIntoView({behavior:CALM?"auto":"smooth",block:"start"});const h=$("h2",main);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}first=false}
 const live=()=>{try{window.LIVE&&window.__live&&__live()}catch(e){}};
 const seen=el=>{if(!el)return;setTimeout(()=>{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-8||r.top<0)el.scrollIntoView({behavior:CALM?"auto":"smooth",block:r.height>innerHeight*.7?"start":"nearest"})},60)};
 
@@ -144,9 +144,9 @@ function row(n,c){const cl=v=>String(v==null?"":v).replace(/[|\n\r]/g," ").trim(
  const t=["Л1:"+S.g.err+(S.g.ok?"":"н"),"Л2:"+(S.h?PARTS.filter(q=>!p[q[0]]).length:"0н"),"Л3:0"+(S.sc.ok?"":"н"),...FILM.map((_,i)=>"М"+(i+1)+":0"+((S.f.done||{})[i]?"":"н")),"Л5:"+S.q.err+(S.res?"":"н")].join(",");
  return["v1",K,"Герой за одне заняття",cl(c),cl(n),S.n,"урок",r.g,(Math.round(r.sum*10)/10+" з 12").replace(".",","),Math.round(100*r.f/r.N),r.err,hm(T),NORM+" хв",S.res&&T<NORM*60e3*.2?"занадто швидко":"",S.res?"завершено":"не завершено",t].join("|")}
 window.__urow=row;
-function result(now){const r=S.res,f=v=>String(Math.round(v*10)/10).replace(".",",");strip();
+function result(now){document.documentElement.classList.add("fin");$("#anew").hidden=true;const r=S.res,f=v=>String(Math.round(v*10)/10).replace(".",",");strip();
  main.innerHTML=`<div class="rs"><h2 tabindex="-1">${r.g>=10?"Чудова робота, режисере!":r.g>=7?"Мультик є!":"Початок є!"}</h2><span class="gr">${r.g}</span> з 12 <span class="mu">· час ${hm(r.T)}</span>
- <table><tr><td>Проба з Глеком</td><td>${f(r.a)} з 2</td></tr><tr><td>Герой: ворушаться частини, ${r.n} з 4</td><td>${f(r.b)} з 4</td></tr><tr><td>Характер і сценарій</td><td>${f(r.c)} з 1</td></tr><tr><td>Мультик: виконано ${r.f} з ${r.N}</td><td>${f(r.d)} з 4</td></tr><tr><td>Вихідний квиток</td><td>${f(r.e)} з 1</td></tr></table>
+ <table><tr><td>Проба з Глеком</td><td>${f(r.a)} з 2</td></tr><tr><td>Герой: ворушиться ${r.n} з\u00a04 частин</td><td>${f(r.b)} з 4</td></tr><tr><td>Характер і сценарій</td><td>${f(r.c)} з 1</td></tr><tr><td>Мультик: ${r.f} з\u00a0${r.N}\u00a0завдань</td><td>${f(r.d)} з 4</td></tr><tr><td>Вихідний квиток</td><td>${f(r.e)} з 1</td></tr></table>
  ${r.f<r.N?`<p>Щоб піднести оцінку, дороби: ${FILM.filter((_,i)=>!(S.f.done||{})[i]).map(esc).join(", ")}.</p>`:""}
  <div class="f"><input id="nm" placeholder="Прізвище та ім'я" autocomplete="name" aria-label="Прізвище та ім'я"><input id="kl" placeholder="Клас, напр. ${K}-Б" aria-label="Клас"><a class="btn send" id="send" href="#" target="_blank" rel="noopener">📤 Надіслати вчителю</a><p id="ms1" role="status" style="margin:8px 0 0;font-weight:800;color:#b3261e"></p></div></div>
  <div id="kn" style="margin-top:16px"></div><h2 style="margin-top:18px">Куди далі з героєм?</h2><div class="next"><a href="/prostir-3d/"><b>🧊 Простір 3D</b>Збудуй героєві дім. Він уже чекає в рюкзаку</a><a href="/atelie/"><b>👗 Ательє героя</b>Зший йому костюм для другої серії</a><a href="/seredovyshcha/multstudiia/"><b>🎬 МультСтудія</b>Зніми другу серію вдома</a></div>
@@ -154,7 +154,7 @@ function result(now){const r=S.res,f=v=>String(Math.round(v*10)/10).replace(".",
  const w=ls.g("env-who",null);if(w){$("#nm").value=w.n||"";$("#kl").value=w.c||""}
  $("#send").onclick=e=>{const n=$("#nm").value.trim(),c=$("#kl").value.trim();if(!window.LIVE||!LIVE.me||!LIVE.me()){if(!n||!c){e.preventDefault();$("#ms1").textContent="Впиши прізвище, ім'я та клас";(n?$("#kl"):$("#nm")).focus();return}ls.s("env-who",{n,c})}$("#ms1").textContent="";e.currentTarget.href=FORM+encodeURIComponent(row(n||"—",c||K))};
  if($("#more"))$("#more").onclick=()=>{S.res=null;open(4)};$("#again").onclick=()=>{if(confirm("Почати урок заново? Герой лишиться в рюкзаку, а мультик зникне. Збережи відео, якщо воно потрібне."))reset()};
- kino();if(S.h)showHero().then(()=>now&&go("dance",5));if(now){$("#top").scrollIntoView({behavior:CALM?"auto":"smooth"});try{const x=()=>IHFX.win({stars:r.g>=10?3:r.g>=7?2:1,el:$(".rs")});if(window.IHFX)x();else{const s=document.createElement("script");s.src="/site/fx.js?v=1";s.onload=x;document.head.append(s)}}catch(e){}}}
+ kino();if(S.h)showHero().then(()=>now&&go("dance",5));if(now){const h=$(".rs h2");h.focus({preventScroll:true});setTimeout(()=>{const y=$(".rs").getBoundingClientRect().top+scrollY-($("#uBar")?70:14);scrollTo({top:y,behavior:CALM?"auto":"smooth"})},80);try{const x=()=>IHFX.win({stars:r.g>=10?3:r.g>=7?2:1,el:$(".rs")});if(window.IHFX)x();else{const s=document.createElement("script");s.src="/site/fx.js?v=1";s.onload=x;document.head.append(s)}}catch(e){}}}
 function clearEnv(){const t="-multstudiia-h"+K;try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("env")&&(k.endsWith(t)||k.includes(t+"-")))localStorage.removeItem(k)})}catch(e){}}
 async function reset(){ls.s(KEY+"-n",S.n);clearEnv();film=null;await vid("del");S=fresh();save();dropOv();open(1)}
 
@@ -183,6 +183,7 @@ addEventListener("message",async e=>{if(e.origin!==location.origin||!ov)return;c
 
 /* ---------- старт ---------- */
 $$("#kls button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===K);b.onclick=()=>{if(+b.dataset.k!==K)location.search="?k="+b.dataset.k}});
+{const a=$("#kl0");a.href="/"+K+"-klas/";a.textContent="усі уроки "+K+" класу"}
 $("#anew").onclick=()=>{if(confirm("Почати урок заново? Герой лишиться в рюкзаку, а мультик зникне."))reset()};
 readMult();
 /* спільний ПК: стара робота лежить понад 3 години — питаємо, чия вона */

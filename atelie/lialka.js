@@ -1,7 +1,7 @@
 /* Ательє героя · рушій ляльки. Усе малює одна функція draw(): редактор, сцену, картинку в рюкзак і кадри.
    Крій не картинка поверх героя: його форма щоразу рахується з розмірів тіла (рамка R), тому сидить на кожному герої й рухається з ним.
    Одиниці: земля y=0, угору — мінус; герой заввишки близько 330. */
-import{tile,cell,pal,mix,lum}from"./tkanyna.js";
+import{tile,cell,pal,mix,lum}from"./tkanyna.js";import{GRIP}from"./trof.js";
 /* старі iPad не мають roundRect */
 {const p=CanvasRenderingContext2D.prototype;if(!p.roundRect)p.roundRect=function(x,y,w,h,r){r=Math.min(Math.abs(+r||0),Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()}}
 export const OUT="#1b1e28";const LW=4.2,PI=Math.PI,{sin,cos,min,max,abs,hypot}=Math;
@@ -10,11 +10,15 @@ export const BODY={
  kid:{n:"Дитина",leg:104,legW:25,hip:19,tor:98,sh:45,wa:36,hi:39,arm:84,armW:21,hx:62,hy:58,nk:4,foot:23,hand:12.5},
  robot:{n:"Робот",leg:84,legW:23,hip:27,tor:104,sh:57,wa:56,hi:53,arm:88,armW:19,hx:68,hy:50,nk:9,foot:28,hand:14,box:1},
  zvir:{n:"Звірятко",leg:62,legW:33,hip:23,tor:100,sh:46,wa:53,hi:55,arm:68,armW:26,hx:78,hy:62,nk:-4,foot:29,hand:14}};
+/* дівчинка (b.g="d") і хлопчик ("h"): та сама дитина з іншою поставою; без g — герой зі старих збережень */
+const KID={d:{...BODY.kid,n:"Дівчинка",sh:42,wa:33,hi:40,hx:61,armW:20},h:{...BODY.kid,n:"Хлопчик",sh:47,wa:40,hi:38,hy:57}};
+export const bodyOf=(h,b)=>h==="kid"&&b&&KID[b.g]||BODY[h];
 export const SKIN={kid:["#ffe0c7","#f9c9a4","#e8ab7e","#c68657","#94603c","#6b4430"],robot:["#ced4da","#74c0fc","#63e6be","#ffd43b","#ff8787","#b197fc"],zvir:["#f4a259","#adb5bd","#fff4e6","#a47148","#8ce99a","#91a7ff"]};
 export const HAIRC=["#3b2417","#7a4a21","#d9952b","#f3d27a","#c0392b","#1b1e28","#f06595","#4dabf7","#69db7c"];
 export const EYEC=["#5c3d2e","#1c7ed6","#2f9e44","#7048e8","#e8590c","#22d3ee"];
 export const STYLE={
- kid:[["kor","Коротка"],["kar","Каре"],["hvo","Хвостики"],["dov","Довге"],["kuch","Кучері"],["puc","Пучок"],["kos","Коси"],["iro","Ірокез"],["chub","Чуб"]],
+ div:[["hvo","Хвостики"],["kos","Коси"],["hvi","Високий хвіст"],["dov","Довге"],["kar","Каре"],["kuch","Кучері"],["puc","Пучок"],["kor","Коротка"]],
+ hlo:[["chub","Чуб"],["kor","Коротка"],["pro","Проділ"],["izh","Їжачок"],["kuch","Кучері"],["iro","Ірокез"],["kar","Довша"]],
  robot:[["ant","Антена"],["dva","Дві антени"],["rad","Радар"],["vuh","Болти"],["gre","Гребінь"]],
  zvir:[["kit","Котик"],["zai","Зайчик"],["lys","Лисичка"],["ved","Ведмедик"],["pes","Песик"],["drak","Дракончик"]]};
 
@@ -37,7 +41,7 @@ const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);if(a)c.rotate(a);f();c.restore(
 function frame(B){const yh=-B.leg,ys=yh-B.tor,yw=lerp(ys,yh,.6);
  const hw=y=>{const t=cl((y-ys)/(yh-ys),0,1);return t<.6?lerp(B.sh,B.wa,t/.6*(2-t/.6)):lerp(B.wa,B.hi,(t-.6)/.4)};
  return{B,ys,yh,yw,hw,cx:0,leg:B.leg,sh:B.sh,hi:B.hi,head:{x:0,y:ys-B.nk-B.hy+8,rx:B.hx,ry:B.hy}}}
-export const frameOf=h=>h==="mine"?null:frame(BODY[h]);
+export const frameOf=(h,b)=>h==="mine"?null:frame(bodyOf(h,b));
 
 /* контур тулуба й усього, що на ньому: e — запас на товщину одягу, fl — розліт донизу, sw — гойдання */
 function torso(R,o){const{ys,yh,yw,hw}=R,e=o.e||0,y1=o.y1??yh,fl=o.fl||0,sw=o.sw||0,nk=o.nk??15,nd=o.nd??6,y0=o.y0;
@@ -127,12 +131,16 @@ function hairBack(c,s,h,X,Y){const f=p=>shp(c,p,h,{b:[-X*1.4,X*1.4]});
  if(s==="kar")f(c=>{c.moveTo(-X,-Y*.4);c.bezierCurveTo(-X*1.34,Y*.2,-X*1.28,Y*.7,-X*1.14,Y*.98);c.quadraticCurveTo(0,Y*1.12,X*1.14,Y*.98);c.bezierCurveTo(X*1.28,Y*.7,X*1.34,Y*.2,X,-Y*.4);c.closePath()});
  if(s==="hvo")for(const k of[-1,1]){f(c=>{c.moveTo(k*X*.84,-Y*.5);c.bezierCurveTo(k*X*1.7,-Y*.95,k*X*1.95,Y*.3,k*X*1.5,Y*.95);c.bezierCurveTo(k*X*1.3,Y*.55,k*X*1.1,Y*.2,k*X*.86,-Y*.1);c.closePath()});circ(c,k*X*1.0,-Y*.42,7.5,"#ff6b8b")}
  if(s==="kos")for(const k of[-1,1]){for(let i=4;i>=0;i--)ell(c,k*X*(1.06+i*.03),Y*(.3+i*.33),13.5-i*.9,13-i*.6,h,LW);circ(c,k*X*1.19,Y*1.9,7,"#ffd43b")}
+ if(s==="hvi"){f(c=>{c.moveTo(X*.16,-Y*1.1);c.bezierCurveTo(X*.7,-Y*1.95,X*1.75,-Y*1.5,X*1.72,-Y*.4);c.bezierCurveTo(X*1.7,Y*.2,X*1.5,Y*.62,X*1.2,Y*.9);c.bezierCurveTo(X*1.34,Y*.2,X*1.2,-Y*.4,X*.66,-Y*.86);c.closePath()});ell(c,X*.52,-Y*1.1,13,8,"#ff6b8b",LW,.7)}
  if(s==="kuch"){for(let i=0;i<11;i++){const a=PI*(.86+i*.128);circ(c,cos(a)*X*1.02,sin(a)*Y*.98+4,X*.31,h)}ell(c,0,0,X*1.02,Y*.95,h)}}
 function hairFront(c,s,h,X,Y){const f=(p,o)=>shp(c,p,h,{b:[-X*1.3,X*1.3],...o});
  const cap=(a,b,fr)=>c=>{c.moveTo(-X*1.05,Y*a);c.bezierCurveTo(-X*1.12,-Y*.85,-X*.62,-Y*1.24,0,-Y*1.22);c.bezierCurveTo(X*.62,-Y*1.24,X*1.12,-Y*.85,X*1.05,Y*b);fr(c);c.closePath()};
  if(s==="puc"){circ(c,0,-Y*1.38,X*.36,h);f(cap(-.02,-.02,c=>{c.quadraticCurveTo(X*.86,-Y*.5,X*.3,-Y*.66);c.quadraticCurveTo(-X*.6,-Y*.6,-X*1.05,-Y*.02)}));return}
  if(s==="kor"||s==="chub"){f(cap(.02,.02,c=>{c.quadraticCurveTo(X*.92,-Y*.22,X*.8,-Y*.42);c.lineTo(X*.5,-Y*.3);c.lineTo(X*.32,-Y*.52);c.lineTo(0,-Y*.32);c.lineTo(-X*.24,-Y*.54);c.lineTo(-X*.52,-Y*.3);c.lineTo(-X*.8,-Y*.44);c.quadraticCurveTo(-X*.94,-Y*.2,-X*1.05,Y*.02)}));
   if(s==="chub")f(c=>{c.moveTo(-X*.5,-Y*1.1);c.bezierCurveTo(-X*.4,-Y*1.75,X*.7,-Y*1.8,X*.86,-Y*1.2);c.bezierCurveTo(X*.7,-Y*1.36,X*.5,-Y*1.2,X*.5,-Y*1.0);c.closePath()});return}
+ if(s==="izh"){f(c=>{c.moveTo(-X*1.05,Y*.02);const n=9;for(let i=0;i<=n;i++){const a=PI*(1.06+.88*i/n),b=a-PI*.049;if(i)c.lineTo(cos(b)*X*1.02,sin(b)*Y*1.06);c.lineTo(cos(a)*X*1.16,sin(a)*Y*1.36)}c.lineTo(X*1.05,Y*.02);c.quadraticCurveTo(X*.9,-Y*.34,X*.7,-Y*.52);c.quadraticCurveTo(0,-Y*.72,-X*.7,-Y*.52);c.quadraticCurveTo(-X*.9,-Y*.34,-X*1.05,Y*.02);c.closePath()});return}
+ if(s==="pro"){f(cap(.04,.04,c=>{c.quadraticCurveTo(X*.98,-Y*.3,X*.52,-Y*.86);c.bezierCurveTo(X*.2,-Y*.42,-X*.5,-Y*.3,-X*.86,-Y*.34);c.quadraticCurveTo(-X*.98,-Y*.16,-X*1.05,Y*.04)}));line(c,2.6,"rgba(20,16,40,.45)",X*.52,-Y*.86,X*.42,-Y*1.12);return}
+ if(s==="hvi"){f(cap(.0,.0,c=>{c.quadraticCurveTo(X*.94,-Y*.3,X*.74,-Y*.5);c.quadraticCurveTo(X*.1,-Y*.86,-X*.2,-Y*.34);c.quadraticCurveTo(-X*.6,-Y*.3,-X*.84,-Y*.42);c.quadraticCurveTo(-X*.95,-Y*.2,-X*1.05,Y*.0)}));return}
  if(s==="kar"||s==="hvo"||s==="kos"){f(cap(.12,.12,c=>{c.quadraticCurveTo(X*.94,-Y*.18,X*.84,-Y*.34);c.quadraticCurveTo(0,-Y*.5,-X*.84,-Y*.34);c.quadraticCurveTo(-X*.94,-Y*.18,-X*1.05,Y*.12)}));for(const q of[-.42,0,.42])line(c,2.4,"rgba(20,16,40,.4)",X*q,-Y*.82,X*q*1.05,-Y*.52);return}
  if(s==="dov"){f(cap(.3,.3,c=>{c.quadraticCurveTo(X*.98,-Y*.3,X*.1,-Y*.82);c.quadraticCurveTo(-X*.98,-Y*.3,-X*1.05,Y*.3)}));return}
  if(s==="kuch"){for(let i=0;i<7;i++){const a=PI*(1.1+i*.1335);circ(c,cos(a)*X*.86,sin(a)*Y*.86,X*.24,h)}ell(c,0,-Y*.8,X*.62,Y*.3,h);return}
@@ -150,24 +158,33 @@ function tail(c,s,col,R,sw){const y=R.yh-10,x=R.hi*.7,f=(p,q=col)=>shp(c,p,q,{b:
   if(s==="zai")circ(c,10,14,17,mix(col,"#ffffff",.6));if(s==="ved")circ(c,6,14,13,col);
   if(s==="pes")f(c=>{c.moveTo(-6,2);c.quadraticCurveTo(34,2,44,-34);c.quadraticCurveTo(62,-30,56,-10);c.quadraticCurveTo(46,24,-6,24);c.closePath()});
   if(s==="drak"){f(c=>{c.moveTo(-6,2);c.quadraticCurveTo(44,14,70,-24);c.lineTo(92,-48);c.lineTo(90,-10);c.quadraticCurveTo(60,44,-6,32);c.closePath()});}})}
-function face(c,h,L,P,X,Y){const e=EYEC[L.ey%EYEC.length],sad=P.face==="sad",wow=P.face==="wow",joy=P.face==="joy";
+function face(c,h,L,P,X,Y){const gd=L.g==="d",gh=L.g==="h",e=EYEC[L.ey%EYEC.length],sad=P.face==="sad",wow=P.face==="wow",joy=P.face==="joy";
  if(h==="robot"){shp(c,c=>c.roundRect(-X*.8,-Y*.56,X*1.6,Y*1.18,15),"#171b2c",{sh:0,lw:3.4});const g=mix(e,"#ffffff",.42);c.save();c.shadowColor=g;c.shadowBlur=8;
    for(const k of[-1,1]){if(P.blink)line(c,5,g,k*X*.36-9,-Y*.06,k*X*.36+9,-Y*.06);else if(joy){c.beginPath();c.arc(k*X*.36,0,11,PI*1.08,PI*1.92);c.lineWidth=6;c.strokeStyle=g;c.lineCap="round";c.stroke()}else{c.beginPath();c.roundRect(k*X*.36-9,-Y*(wow?.36:.28),18,Y*(wow?.6:.44),8);c.fillStyle=g;c.fill()}}
    c.beginPath();if(sad)c.arc(0,Y*.54,12,PI*1.2,PI*1.8);else if(wow)c.arc(0,Y*.36,6,0,7);else c.arc(0,Y*.2,14,.25*PI,.75*PI);c.lineWidth=4.5;c.strokeStyle=g;c.lineCap="round";c.stroke();c.restore();
    ell(c,-X*.46,-Y*.42,X*.22,4,"rgba(255,255,255,.22)",0,-.1);return}
  const z=h==="zvir",ex=X*(z?.4:.4),ey=z?-Y*.1:Y*.06,rx=z?8.6:9.4,ry=(z?11:12.4)*(wow?1.14:1);
  if(z){ell(c,0,Y*.36,X*.42,Y*.36,"#fffaf2",0);}
- for(const k of[-1,1]){if(P.blink){line(c,4,OUT,k*ex-8,ey+2,k*ex+8,ey+2);continue}ell(c,k*ex,ey,rx,ry,OUT);ell(c,k*ex,ey+ry*.28,rx*.72,ry*.58,e);ell(c,k*ex,ey+ry*.1,rx*.42,ry*.46,OUT);circ(c,k*ex-rx*.3,ey-ry*.42,3.5,"#fff",0);circ(c,k*ex+rx*.34,ey+ry*.36,1.9,"#fff",0);
-  if(!z)line(c,3.4,"rgba(27,30,40,.75)",k*ex-8,ey-ry-7-(sad?k*3:0),k*ex+8,ey-ry-7+(sad?k*3:0))}
- for(const k of[-1,1])ell(c,k*X*.66,ey+ry+7,8.5,5,"rgba(255,96,120,.33)");
+ for(const k of[-1,1]){if(gd){const q=P.blink?ey+2:ey-ry*.62;for(const[a,b,x]of[[.55,-.34,5],[.92,.02,6]])line(c,3,OUT,k*(ex+rx*a),q+ry*(P.blink?0:b)*.6,k*(ex+rx*a+x),q+ry*(P.blink?0:b)*.6+(P.blink?4:-5+a*2))}if(P.blink){line(c,4,OUT,k*ex-8,ey+2,k*ex+8,ey+2);continue}ell(c,k*ex,ey,rx,ry,OUT);ell(c,k*ex,ey+ry*.28,rx*.72,ry*.58,e);ell(c,k*ex,ey+ry*.1,rx*.42,ry*.46,OUT);circ(c,k*ex-rx*.3,ey-ry*.42,3.5,"#fff",0);circ(c,k*ex+rx*.34,ey+ry*.36,1.9,"#fff",0);
+  if(!z)line(c,gh?4.8:gd?2.6:3.4,"rgba(27,30,40,.75)",k*ex-8,ey-ry-7-(sad?k*3:0),k*ex+8,ey-ry-7+(sad?k*3:0))}
+ for(const k of[-1,1])ell(c,k*X*.66,ey+ry+7,8.5,5,gd?"rgba(255,96,120,.45)":"rgba(255,96,120,.33)");
  const my=z?Y*.42:Y*.5;if(z){shp(c,c=>{c.moveTo(-8,Y*.18);c.quadraticCurveTo(0,Y*.1,8,Y*.18);c.quadraticCurveTo(4,Y*.3,0,Y*.31);c.quadraticCurveTo(-4,Y*.3,-8,Y*.18);c.closePath()},"#3a2a3a",{sh:0,lw:0})}
  c.beginPath();c.lineWidth=3.8;c.strokeStyle=OUT;c.lineCap="round";
  if(joy){c.moveTo(-12,my-3);c.quadraticCurveTo(0,my+17,12,my-3);c.quadraticCurveTo(0,my+2,-12,my-3);c.closePath();c.fillStyle="#b02a4c";c.fill();c.stroke()}
  else if(wow){c.ellipse(0,my+3,6,8,0,0,7);c.fillStyle="#b02a4c";c.fill();c.stroke()}
  else{const q=sad?-6:7;c.moveTo(-10,my+(sad?5:0));c.quadraticCurveTo(0,my+q,10,my+(sad?5:0));c.stroke()}}
+/* трофей на голові. Шолом фрірайдера малюємо відкритим: обличчя має лишатися видно */
+function trHead(c,G,X,Y){const m=.55+(G.z??5)*.09,q=G.im,put=(w,x,y0,fy)=>{const s=w*m/q.width;c.drawImage(q,x-q.width*s/2,y0-q.height*s*fy,q.width*s,q.height*s)};
+ if(G.tr==="kodstudiia")return put(X*2.72,0,Y*.12,.68);if(G.tr==="dvobii")return put(X*1.98,0,-Y*.46,1);
+ if(G.tr==="fririder"){c.save();c.scale(m,m);const hole=c=>{c.moveTo(-X*.72,-Y*.4);c.quadraticCurveTo(-X*.98,0,-X*.76,Y*.72);c.quadraticCurveTo(0,Y*1.0,X*.76,Y*.72);c.quadraticCurveTo(X*.98,0,X*.72,-Y*.4);c.quadraticCurveTo(0,-Y*.62,-X*.72,-Y*.4);c.closePath()};
+   shp(c,c=>{c.moveTo(-X*1.22,Y*.1);c.bezierCurveTo(-X*1.26,-Y*1.0,-X*.7,-Y*1.42,0,-Y*1.42);c.bezierCurveTo(X*.7,-Y*1.42,X*1.26,-Y*1.0,X*1.22,Y*.1);c.quadraticCurveTo(X*1.2,Y*.86,X*.84,Y*1.02);c.quadraticCurveTo(0,Y*1.28,-X*.84,Y*1.02);c.quadraticCurveTo(-X*1.2,Y*.86,-X*1.22,Y*.1);c.closePath();hole(c)},"#e8364f",{b:[-X*1.3,X*1.3]});
+   line(c,7,"rgba(255,255,255,.8)",-X*.62,-Y*1.12,-X*.2,-Y*1.27);for(let i=-2;i<=2;i++)shp(c,c=>c.roundRect(i*X*.27-5.500,Y*(1.0-abs(i)*.035),11,9,2),"#ffd43b",{sh:0,lw:2.4});
+   shp(c,c=>{c.moveTo(-X*.86,-Y*.62);c.quadraticCurveTo(0,-Y*.92,X*.86,-Y*.62);c.quadraticCurveTo(X*.98,-Y*.38,X*.7,-Y*.34);c.quadraticCurveTo(0,-Y*.54,-X*.7,-Y*.34);c.quadraticCurveTo(-X*.98,-Y*.38,-X*.86,-Y*.62);c.closePath()},"#1c7ed6",{b:[-X,X]});
+   circ(c,X*.56,-Y*.96,11,"#fff",3);c.fillStyle="#e03131";c.font="900 16px Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("1",X*.56,-Y*.95);c.restore();return}
+ put(X*1.55,0,-Y*.72,1)}
 /* cov: яку частку зачіски зверху ховає убір */
 const COV={kep:.34,sha:.42,kap:.3,sho:0,vin:0,kor:0,ban:0,nav:0};
-function hat(c,k,G,H,t,o={}){const X=H.rx,Y=H.ry,F=G.f,b=[-X*1.3,X*1.3],q={b,y0:-Y*1.5,x0:0},P=pal(F),c1=P[+F.d[F.d.length>>1]],s=[...new Set(F.d)].map(i=>P[+i]);
+function hat(c,k,G,H,t,o={}){const X=H.rx,Y=H.ry;if(k==="tr"){trHead(c,G,X,Y);return}const F=G.f,b=[-X*1.3,X*1.3],q={b,y0:-Y*1.5,x0:0},P=pal(F),c1=P[+F.d[F.d.length>>1]],s=[...new Set(F.d)].map(i=>P[+i]);
  if(k==="kep"){shp(c,c=>{c.moveTo(-X*1.08,-Y*.38);c.bezierCurveTo(-X*1.16,-Y*1.42,X*1.16,-Y*1.42,X*1.08,-Y*.38);c.quadraticCurveTo(0,-Y*.62,-X*1.08,-Y*.38);c.closePath()},F,{...q,emb:{x:0,y:-Y*.86,w:X*.8}});
    shp(c,c=>{c.moveTo(-X*.92,-Y*.46);c.quadraticCurveTo(0,-Y*.74,X*.92,-Y*.46);c.quadraticCurveTo(X*.98,-Y*.2,X*.62,-Y*.17);c.quadraticCurveTo(0,-Y*.34,-X*.62,-Y*.17);c.quadraticCurveTo(-X*.98,-Y*.2,-X*.92,-Y*.46);c.closePath()},mix(s[1]||s[0],"#14102b",.22),{b});circ(c,0,-Y*1.17,5,mix(s[0],"#14102b",.2),3)}
  if(k==="sha"){circ(c,0,-Y*1.42,X*.24,s[1]||mix(s[0],"#ffffff",.4));shp(c,c=>{c.moveTo(-X*1.08,-Y*.4);c.bezierCurveTo(-X*1.1,-Y*1.5,X*1.1,-Y*1.5,X*1.08,-Y*.4);c.closePath()},F,{...q,emb:{x:0,y:-Y*.85,w:X*.6}});
@@ -185,12 +202,12 @@ function robotTop(c,s,col,e,X,Y,t){const g=mix(e,"#ffffff",.3);if(s==="ant"){lin
  if(s==="rad"){line(c,7,OUT,X*.3,-Y*.9,X*.3,-Y*1.25);at(c,X*.3,-Y*1.32,sin(t*1.6)*.5-.3,()=>{shp(c,c=>{c.moveTo(-24,-14);c.quadraticCurveTo(0,26,24,-14);c.closePath()},mix(col,"#ffffff",.5),{b:[-24,24]});circ(c,0,-16,5,"#fa5252",2.6)})}
  if(s==="gre"){for(let i=-2;i<=2;i++)shp(c,c=>c.roundRect(i*X*.24-6,-Y*(1.4-abs(i)*.1),12,Y*.5,5),i%2?g:"#ff6b8b",{sh:0})}
  for(const k of[-1,1])shp(c,c=>c.roundRect(k*X*1.04-9,-Y*(s==="vuh"?.42:.26),18,Y*(s==="vuh"?.84:.52),6),mix(col,"#14102b",.28),{sh:0})}
-function headDraw(c,h,L,P,R,back){const{rx:X,ry:Y}=R.head,B=L.b||L,W=L.w||{},hk=W.head&&W.head.k,sk=SKIN[h][B.c%6],hc=HAIRC[B.hc%HAIRC.length],cov=hk&&COV[hk]||0;
+function headDraw(c,h,L,P,R,back){const{rx:X,ry:Y}=R.head,B=L.b||L,W=L.w||{},hk=W.head&&W.head.k,sk=SKIN[h][B.c%6],hc=HAIRC[B.hc%HAIRC.length],cov=hk==="tr"?W.head.tr==="fririder"?.4:0:hk&&COV[hk]||0;
  /* під убором верх зачіски сховано: малюємо лише те, що нижче краю */
  const under=f=>{if(!cov){f();return}c.save();c.beginPath();c.rect(-X*3,-Y*(1-cov)-Y*.24,X*6,Y*6);c.clip();f();c.restore()};
- if(back){if(h==="kid")under(()=>hairBack(c,B.st,hc,X,Y));return}
+ if(back){if(h==="kid"){if(cov&&B.st==="hvi"){c.save();c.translate(0,Y*.62);hairBack(c,B.st,hc,X,Y);c.restore()}else under(()=>hairBack(c,B.st,hc,X,Y))}return}
  if(h==="zvir"){if(cov&&B.st!=="pes"){c.save();c.translate(0,Y*.1);ears(c,B.st,sk,X*1.05,Y*.94,P.t);c.restore()}else ears(c,B.st,sk,X,Y,P.t)}
- if(h==="robot"){if(!cov&&hk!=="kor")robotTop(c,B.st,sk,EYEC[B.ey%6],X,Y,P.t);else robotTop(c,"x",sk,EYEC[B.ey%6],X,Y,P.t);shp(c,c=>c.roundRect(-X,-Y,X*2,Y*2,24),sk,{b:[-X,X]})}
+ if(h==="robot"){if(!cov&&hk!=="kor"&&hk!=="tr")robotTop(c,B.st,sk,EYEC[B.ey%6],X,Y,P.t);else robotTop(c,"x",sk,EYEC[B.ey%6],X,Y,P.t);shp(c,c=>c.roundRect(-X,-Y,X*2,Y*2,24),sk,{b:[-X,X]})}
  else{if(h==="kid")for(const k of[-1,1]){circ(c,k*X*.99,Y*.12,10.5,sk)}shp(c,c=>{c.moveTo(0,-Y);c.bezierCurveTo(X*.72,-Y,X*1.02,-Y*.5,X,Y*.08);c.bezierCurveTo(X*.98,Y*.72,X*.5,Y,0,Y);c.bezierCurveTo(-X*.5,Y,-X*.98,Y*.72,-X,Y*.08);c.bezierCurveTo(-X*1.02,-Y*.5,-X*.72,-Y,0,-Y);c.closePath()},sk,{b:[-X,X]});}
  face(c,h,B,P,X,Y);
  if(h==="kid")under(()=>hairFront(c,B.st,hc,X,Y));
@@ -236,19 +253,22 @@ function hand(c,G,P,up){up=up||{x:90,y:150};const F=G.f,t=P.t,k=G.k;
  if(k==="lih"){at(c,0,2,-1.15,()=>{if(P.beam){const g=c.createLinearGradient(0,0,190,0);g.addColorStop(0,"rgba(255,243,176,.75)");g.addColorStop(1,"rgba(255,243,176,0)");c.beginPath();c.moveTo(26,-10);c.lineTo(200,-62);c.lineTo(200,62);c.lineTo(26,10);c.closePath();c.fillStyle=g;c.fill()}shp(c,c=>c.roundRect(-18,-8,36,16,5),F,{b:[-18,18],y0:-8});shp(c,c=>{c.moveTo(16,-9);c.lineTo(30,-14);c.lineTo(30,14);c.lineTo(16,9);c.closePath()},"#ffe066",{sh:0})})}
  if(k==="pal"){at(c,0,0,.5,()=>{line(c,9,OUT,0,16,0,-52);line(c,4.500,"#fff",0,16,0,-52);at(c,0,-62,t*.8,()=>shp(c,c=>{for(let i=0;i<10;i++){const r=i%2?9:21,a=i*PI/5-PI/2;c[i?"lineTo":"moveTo"](cos(a)*r,sin(a)*r)}c.closePath()},F,{b:[-20,20],y0:-20}))});for(let i=0;i<3;i++){const a=t*2+i*2.1;circ(c,26+cos(a)*26,-52+sin(a)*22,3,"#ffe066",0)}}
  if(k==="pra"){line(c,8,OUT,0,18,0,-104);line(c,3.500,"#f4d8a8",0,18,0,-104);shp(c,c=>{const w=sin(t*5)*5;c.moveTo(2,-102);c.quadraticCurveTo(30,-112+w,68,-98-w);c.lineTo(68,-58-w);c.quadraticCurveTo(30,-70+w,2,-60);c.closePath()},F,{b:[0,70],x0:35,y0:-104,emb:{x:35,y:-80,w:36}})}
- if(k==="item"&&G.im){const w=G.im.width,h=G.im.height,s=(38+(G.z??5)*9)/max(w,h);if(G.pl==="hand")c.drawImage(G.im,-w*s/2,-h*s*.72,w*s,h*s)}}
+ if(k==="item"&&G.im){const w=G.im.width,h=G.im.height,s=(38+(G.z??5)*9)/max(w,h);const g=G.tr&&GRIP[G.tr]||[.5,.72],m=s*(g[2]||1);if(G.pl==="hand")c.drawImage(G.im,-w*m*g[0],-h*m*g[1],w*m,h*m)}}
 export const HEADISH=["head","chest","spyna"];
 
+/* трофеї: у руці — як предмет, на голові — як убір; груди й спина окремо */
+function withTr(w){const t=w.tr.on||{},o={...w};if(t.hand&&t.hand.im)o.hand={k:"item",pl:"hand",im:t.hand.im,z:t.hand.z,tr:t.hand.k};if(t.head&&t.head.im)o.head={k:"tr",tr:t.head.k,im:t.head.im,z:t.head.z};if(t.chest&&t.chest.im)o.tc=t.chest;if(t.back&&t.back.im)o.tb=t.back;return o}
 /* ---------- усе разом ---------- */
 /* L — образ {h, b:{c,st,hc,ey}, w:{top,bot,shoe,head,back,hand}, M?}; W=false — без одягу */
 export function draw(c,L,P,o={}){GLOW=o.glow?1:0;try{draw1(c,L,P,o)}finally{GLOW=0}}
-function draw1(c,L,P,o){P=P||pose();const M=L.h==="mine"?L.M:null;if(L.h==="mine"&&!M)return;const w=L.w||{},R=M?M.R:frame(BODY[L.h]);
+function draw1(c,L,P,o){P=P||pose();const M=L.h==="mine"?L.M:null;if(L.h==="mine"&&!M)return;const w0=L.w||{},w=w0.tr?withTr(w0):w0,R=M?M.R:frame(bodyOf(L.h,L.b));
  c.save();c.translate(0,P.jump||0);if(o.shadow!==false){c.save();c.translate(0,-(P.jump||0));ell(c,0,1,(M?M.R.sh*1.5:R.hi*1.7)*(1+(P.jump||0)/160),8,"rgba(20,16,50,.24)");c.restore()}
  c.scale(P.sx||1,P.sy||1);c.rotate(P.lean||0);c.translate(0,P.bob||0);
  const it=w.hand&&w.hand.k==="item"&&w.hand.im?w.hand:null;
  const itAt=(x,y,s)=>{const q=it.im,k=s*(.55+(it.z??5)*.09)/max(q.width,q.height);c.drawImage(q,x-q.width*k/2,y-q.height*k/2,q.width*k,q.height*k)};
- if(o.flat){drawMine(c,L,R,P,w,M,o);c.restore();return}if(w.back)backWear(c,w.back,R,P);if(it&&it.pl==="spyna")itAt(R.cx,lerp(R.ys,R.yh,.4),R.sh*4.2);
+ if(o.flat){drawMine(c,L,R,P,w,M,o);c.restore();return}if(w.back)backWear(c,w.back,R,P);if(w.tb){const q=w.tb.im,k=max(R.sh,34)*3.7*(.55+w.tb.z*.09)/max(q.width,q.height);at(c,R.cx-R.sh*.95,lerp(R.ys,R.yh,.34),-.34,()=>c.drawImage(q,-q.width*k/2,-q.height*k/2,q.width*k,q.height*k))}if(it&&it.pl==="spyna")itAt(R.cx,lerp(R.ys,R.yh,.4),R.sh*4.2);
  (M?drawMine:drawDoll)(c,L,R,P,w,M,o);
+ if(w.tc){const q=w.tc.im,k=R.sh*1.45*(.55+w.tc.z*.09)/max(q.width,q.height),y=lerp(R.ys,R.yh,.58)-q.height*k/2;for(const[lw,s]of[[7,OUT],[3.2,"#ffd43b"]])for(const z of[-1,1])line(c,lw,s,R.cx+z*R.sh*.5,R.ys+(M?2:-1),R.cx+z*2,y+5);c.drawImage(q,R.cx-q.width*k/2,y,q.width*k,q.height*k)}
  if(it&&it.pl==="chest")itAt(R.cx,lerp(R.ys,R.yh,.52),R.sh*1.5);
  if(it&&it.pl==="head")at(c,R.head.x,R.head.y,P.head||0,()=>{const q=it.im,k=R.head.rx*2.5*(.55+(it.z??5)*.09)/max(q.width,q.height);itAt(0,-R.head.ry*.5-q.height*k/2,R.head.rx*2.5)});
  c.restore()}
@@ -257,10 +277,10 @@ const HOLD={par:2.05,lih:.95,pal:1.05,pra:1.15,myach:.6,item:.8};
 function holdArm(w,P){const k=w.hand&&(w.hand.k!=="item"||!w.hand.pl||w.hand.pl==="hand")&&w.hand.k;return k?(P.ar>.9&&k!=="par"?P.ar:HOLD[k]+(k==="par"?0:(P.ar-.2)*.4)):P.ar}
 /* убори сидять вище там, де очі високо */
 const HUP={kid:0,robot:.2,zvir:.2,mine:.1};
-const hatUp=(h,k,Y)=>k==="nav"||k==="sho"?0:-HUP[h]*Y;
+const hatUp=(h,G,Y)=>G.k==="nav"||G.k==="sho"||G.tr==="kodstudiia"||G.tr==="fririder"?0:-HUP[h]*Y;
 function drawDoll(c,L,R,P,w,M,o){const h=L.h,B=R.B,b=L.b,sk=SKIN[h][b.c%6],{ys,yh}=R,ro=h==="robot",met=ro?mix(sk,"#14102b",.3):sk,sw=P.sw||0;
  if(h==="zvir")tail(c,b.st,sk,R,sw);
- at(c,R.head.x,R.head.y,P.head,()=>headDraw(c,h,L,P,R,true));
+ at(c,R.head.x,R.head.y,P.head,()=>headDraw(c,h,{...L,w},P,R,true));
  /* ноги */
  const T=w.top,Bt=w.bot,S=w.shoe,pants=Bt&&(Bt.k==="sht"||Bt.k==="sho"||Bt.k==="shr"),lw=B.legW/2;
  for(const z of[-1,1]){const q=z<0?P.ll:P.lr,len=(B.leg-4)*q[1];at(c,z*B.hip,yh+4,-q[0],()=>{
@@ -289,7 +309,7 @@ function drawDoll(c,L,R,P,w,M,o){const h=L.h,B=R.B,b=L.b,sk=SKIN[h][b.c%6],{ys,y
    if(hold)at(c,0,B.arm,z*a-(P.head||0),()=>hand(c,w.hand,P,{x:B.sh+sin(a)*B.arm-8,y:cos(PI-a)*B.arm*1+B.nk+B.hy*2-6}));
    circ(c,0,B.arm,B.hand,ro?mix(sk,"#14102b",.45):sk);
    if(T&&T.v[1]>=0){const k=T.k,l=lerp(aw+9,B.arm-B.hand*.35,tk(T.v[1])),e=3+tk(T.v[2])*(k==="hud"||k==="kur"?4.500:2.500),puff=k==="suk"?5:0;shp(c,tube(aw+3+puff,aw+e+puff*.4,-aw-3,l,aw+3),T.f,{b:[-aw-e,aw+e],y0:-aw});if((k==="hud"||k==="kur"||k==="sor")&&T.v[1]>4)shp(c,c=>c.roundRect(-aw-e-1,l-7,(aw+e+1)*2,10,4),mix(pal(T.f)[+T.f.d[0]],"#14102b",.25),{sh:0,lw:3.2})}})}
- at(c,R.head.x,R.head.y,P.head,()=>{headDraw(c,h,L,P,R,false);if(w.head)c.translate(0,hatUp(h,w.head.k,R.head.ry)),hat(c,w.head.k,w.head,R.head,P.t)})}
+ at(c,R.head.x,R.head.y,P.head,()=>{headDraw(c,h,{...L,w},P,R,false);if(w.head)c.translate(0,hatUp(h,w.head,R.head.ry)),hat(c,w.head.k,w.head,R.head,P.t)})}
 function torsoTank(R,y1,e){const{ys,yh,hw}=R,X=y=>hw(min(y,yh))+e;return c=>{const a=R.sh*.62;c.moveTo(-14,ys-4);c.lineTo(-a,ys-3);c.quadraticCurveTo(-a+2,ys+24,-X(ys+34),ys+36);for(let y=ys+44;y<y1;y+=9)c.lineTo(-X(y),y);c.lineTo(-X(y1),y1);c.quadraticCurveTo(0,y1+7,X(y1),y1);for(let y=y1-9;y>ys+40;y-=9)c.lineTo(X(y),y);c.lineTo(X(ys+34),ys+36);c.quadraticCurveTo(a-2,ys+24,a,ys-3);c.lineTo(14,ys-4);c.quadraticCurveTo(0,ys+24,-14,ys-4);c.closePath()}}
 function drawMine(c,L,R,P,w,M,o){const T=w.top,Bt=w.bot,S=w.shoe,{W,H,K}=M,py=y=>y/K+H;
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";if(!GLOW)c.drawImage(M.im,-W*K/2,-H*K,W*K,H*K);
@@ -300,7 +320,7 @@ function drawMine(c,L,R,P,w,M,o){const T=w.top,Bt=w.bot,S=w.shoe,{W,H,K}=M,py=y=
  if(T){const k=T.k,dr=k==="suk",y1=dr?R.yh:lerp(R.yh-8,R.yh+legs*.4,tk(T.v[0])),Y1=py(y1),sl=T.v[1]<0?-1:.12+tk(T.v[1])*.76;region(c,M,"t"+(Y1|0)+"_"+sl.toFixed(2),(l,y,d)=>(l===2&&y<=Y1)||(l===4&&y<=Y1)||(l===3&&d<=sl),T.f,{emb:lerp(R.ys,y1,.55)});
    if(dr){if(!o.flat)skirt(c,R,T,P,R.yh-6,lerp(R.yh+legs*.25,-8,tk(T.v[0])),6+tk(T.v[2])*36,P.sw||0)}else if(R.sh>20)topDetail(c,k==="mai"?"":k,R,T,y1)}
  if(o.flat)return;if(w.back)frontWear(c,w.back,R,P);
- if(w.head)at(c,R.head.x,R.head.y+hatUp('mine',w.head.k,R.head.ry),0,()=>hat(c,w.head.k,w.head,R.head,P.t));
+ if(w.head)at(c,R.head.x,R.head.y+hatUp('mine',w.head,R.head.ry),0,()=>hat(c,w.head.k,w.head,R.head,P.t));
  if(w.hand&&(w.hand.k!=="item"||w.hand.pl==="hand"||!w.hand.pl))at(c,R.hand.x,R.hand.y,0,()=>hand(c,w.hand,P,{k:.4,x:R.hand.x-R.head.x,y:max(118,R.hand.y-(R.head.y-R.head.ry)+16)}))}
 
 /* картинка образу на прозорому тлі, обрізана по краях */

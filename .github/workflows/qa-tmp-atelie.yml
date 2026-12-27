@@ -1,0 +1,35 @@
+name: Тимчасова перевірка Ательє на живому сайті
+on:
+  push:
+    branches: ["qa-tmp/atelie-live"]
+permissions:
+  contents: read
+jobs:
+  hra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cmd:
+          - "tools/atelie_test.py tel"
+          - "tools/atelie_test.py pc"
+          - "tools/heroi3d_test.py"
+          - "tools/osnovni_test.py https://urokinfo.com.ua 1/4"
+          - "tools/osnovni_test.py https://urokinfo.com.ua 2/4"
+          - "tools/osnovni_test.py https://urokinfo.com.ua 3/4"
+          - "tools/osnovni_test.py https://urokinfo.com.ua 4/4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Живий сайт
+        env:
+          BASE: https://urokinfo.com.ua
+          CMD: ${{ matrix.cmd }}
+        run: |
+          set -- $CMD
+          case "$3" in */4) export SHARD="$3"; set -- "$1" "$2";; esac
+          python -u "$@"

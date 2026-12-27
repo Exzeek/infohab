@@ -2,7 +2,7 @@
 /* пряма адреса, а не "three" з importmap: Safari до 16.4 (старі iPad) importmap не знає, і студія там не запускалася */
 import * as THREE from "../../site/vendor/three.module.min.js";
 import * as KR from "./krasa.js?v=1";
-import {heroModel,heroBody,heroPose,dressed,drawnFace,faceTick} from "./geroi3d.js?v=2";
+import {heroModel,heroBody,heroPose,dressed,drawnFace,faceTick,findLegs,findNeck} from "./geroi3d.js?v=3";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -272,22 +272,6 @@ function paintHero(tex,img){const c=tex.image,x=c.getContext("2d");x.clearRect(0
   for(let q=0;q<16;q++){const dx=Math.cos(q/16*TAU)*12,dy=Math.sin(q/16*TAU)*12;tx.drawImage(im,dx,dy,512,512)}
   tx.globalCompositeOperation="source-in";tx.fillStyle="#ffffff";tx.fillRect(0,0,512,512);
   x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=10;x.drawImage(t,0,0);x.shadowBlur=0;x.drawImage(im,0,0,512,512);tex.userData.src3=im;tex.userData.legs=findLegs(im);tex.userData.neck=findNeck(im);tex.userData.ver=(tex.userData.ver||0)+1;tex.needsUpdate=true;if(typeof drawActors==="function"&&$("#actors"))drawActors()};src.src=img}
-/* 🦵 ноги намальованого героя: знизу малюнка шукаємо дві окремі «колони» (ліва й права нога). Повертає {hip,split} у пікселях 512×512 або null */
-function findLegs(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40;
- let yB=-1,yT=512;for(let y=511;y>=0&&yB<0;y--)for(let x=0;x<512;x+=2)if(A(x,y)){yB=y;break}if(yB<0)return null;
- for(let y=0;y<512&&yT===512;y++)for(let x=0;x<512;x+=2)if(A(x,y)){yT=y;break}const H=yB-yT;if(H<60)return null;
- const runs=y=>{const r=[];let st=-1,gap=0;for(let x=0;x<512;x++){if(A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&++gap>6){r.push([st,x-gap]);st=-1;gap=0}}if(st>=0)r.push([st,511]);return r.filter(q=>q[1]-q[0]>=5)};
- let top=-1,miss=0,gaps=[];for(let y=yB-2;y>yT+H*.35;y-=2){const r=runs(y);if(r.length>=2){top=y;miss=0;const c=(r[0][0]+r[r.length-1][1])/2;let best=null;for(let i=0;i+1<r.length;i++){const g=(r[i][1]+r[i+1][0])/2;if(!best||Math.abs(g-c)<Math.abs(best-c))best=g}gaps.push(best)}else if(top>0&&++miss>3)break;else if(top<0&&y<yB-H*.15)break}
- if(top<0||yB-top<H*.1)return null;gaps.sort((a,b)=>a-b);return{hip:Math.max(yT+H*.35,top-4),split:gaps[gaps.length>>1]}}
-/* 🙂 шия намальованого героя: найвужче місце між головою й тулубом. Повертає {y,x} у пікселях 512×512 або null (колобок без шиї киває всією карткою) */
-function findNeck(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40,R=[];let yT=-1,yB=0,prev=null;
- for(let y=0;y<512;y++){const r=[];let st=-1,gap=0;for(let x=0;x<=512;x++){if(x<512&&A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&(++gap>4||x===512)){r.push([st,x-gap]);st=-1;gap=0}}
-  if(!r.length){R[y]=null;continue}if(yT<0)yT=y;yB=y;
-  /* ідемо вниз по тій самій «колоні»: руки, вуха й предмети збоку не рахуємо */
-  const ov=q=>prev?Math.min(q[1],prev[1])-Math.max(q[0],prev[0]):q[1]-q[0];r.sort((a,b)=>ov(b)-ov(a));prev=R[y]=r[0]}
- const H=yB-yT;if(yT<0||H<80)return null;const w=y=>R[y]?R[y][1]-R[y][0]+1:0,mx=(a,b)=>{let m=0;for(let y=Math.max(yT,a|0);y<=Math.min(yB,b|0);y++)m=Math.max(m,w(y));return m};
- let best=null;for(let y=Math.round(yT+H*.14);y<yT+H*.62;y++){const c=w(y);if(c<8)continue;const up=mx(yT,y-1),dn=mx(y+1,y+H*.25);if(up<c*1.3||dn<c*1.2||up<H*.12)continue;const q=c/Math.min(up,dn);if(!best||q<best.q-.01)best={q,y,x:(R[y][0]+R[y][1])/2}}
- return best&&{y:best.y,x:best.x}}
 /* ріже картку на голову, тулуб і дві ноги (або склеює назад). Голову відрізаємо лише на час руху головою */
 /* намальований герой дивиться в бік руху: праворуч — як намалювали, ліворуч — дзеркально */
 function cardFlip(r){return Math.sin(r)<-.1?-1:1}
@@ -997,7 +981,7 @@ function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Ex
  dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в рюкзаку. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
   b.querySelector("#nhNo").onclick=()=>closeDlg();b.querySelector("#nhYes").onclick=async()=>{closeDlg();const full=await S.get(r.id);if(full)heroFromRec(full)}})})});
 async function heroFromRec(r){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв. Прибери когось 🗑, і місце з'явиться");return}
- const was=(D.heroes||[]).find(h=>h.skr===r.id);const lk=r.look?JSON.parse(r.look):null;if(was){touch();if(r.trophy)was.trof=r.trophy;if(lk&&JSON.stringify(was.look)!==r.look)was.look=lk;addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
+ const was=(D.heroes||[]).find(h=>h.skr===r.id);const lk=r.look?JSON.parse(r.look):null;/* урок: перемальований герой замінює старого на сцені, а не стає другим */if(was&&UROK){touch();was.img=await skrUrl(r,384,"sq");was.name=(r.name||was.name).slice(0,24);if(lk)was.look=lk;setup(mode,1);if(!allA().some(a=>a.hero===was.id))addActor("hero",was.id);save();chk();return}if(was){touch();if(r.trophy)was.trof=r.trophy;if(lk&&JSON.stringify(was.look)!==r.look)was.look=lk;addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
  touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,24);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id,...(r.trophy?{trof:r.trophy}:{}),...(lk?{look:lk}:{})});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
  addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
@@ -1112,7 +1096,7 @@ $("#bRec").onclick=()=>{if(recBusy){KIT.toast("Мультик уже зніма�
  <p class="note" style="margin:0">Буде: титри з назвою → ${mode==="dir"?"мультик за програмою героїв"+(scList().length>1?" ("+scList().length+" сцен)":""):"твої кадри ("+D.frames.length+" шт., "+D.fps+" кадр/с)"} → «Кінець». Музика: ${MUS[D.music].e} ${MUS[D.music].n}.</p>
  <button class="tb rec" id="rGo" style="align-self:flex-start">🎬 Мотор!</button>`,b=>{$("#rGo").onclick=async()=>{D.title=$("#rT").value.trim();const au=$("#rA").value.trim(),mic=$("#rMic").checked,rc=b.querySelector("[name=rCam]:checked"),cam=rc?rc.value:"path";closeDlg();save();await record(au,mic,cam)}})};
 /* одна зйомка за раз: друга, запущена поверх першої, ламала обидві (Issue #8: setting 'done') */
-let recBusy=false,recMic=null;
+let recBusy=false,recMic=null,THB="";const UROK=parent!==window&&new URLSearchParams(location.search).get("urok")==="1";
 async function record(author,useMic,cam){if(recBusy)return;recBusy=true;try{await record1(author,useMic,cam)}catch(e){
   stopPlay(false);musicStop();overlay=null;recording=null;try{master.disconnect(recDest)}catch(_){}const c=$("#cd");if(c)c.remove();if(recMic)recMic.getTracks().forEach(t=>t.stop());hud();cpadUI();KIT.toast("Зйомка перервалася 😕 Спробуй зняти ще раз",4200);console.warn("record:",e)}finally{recBusy=false}}
 async function record1(author,useMic,cam){touch();ac();stopPlay(false);const cam0={p:camT.p.toArray(),l:camT.l.toArray(),sc:D.sc|0,free:D.camFree};let micS=null,micNode=null;recMic=null;
@@ -1125,6 +1109,7 @@ async function record1(author,useMic,cam){touch();ac();stopPlay(false);const cam
  /* відлік */
  for(const n of["3","2","1"]){$("#screen").insertAdjacentHTML("beforeend",`<div class="big" id="cd">${n}</div>`);sfx("beep");await wait(650);$("#cd").remove()}
  mr.start(250);const t0=performance.now();overlay=()=>{const e=(performance.now()-t0)/1000;card("title",e<1.9?1:clamp(1-(e-1.9)/.5,0,1))};sfx("tada");musicStart();await wait(2400);overlay=null;
+ THB="";if(UROK)setTimeout(()=>{try{const c=document.createElement("canvas");c.width=320;c.height=180;c.getContext("2d").drawImage(out,0,0,320,180);THB=c.toDataURL("image/jpeg",.8)}catch(e){}},1500);
  let dur=mode==="dir"?play({all:1}):playFrames(D.frames.length/D.fps<4?3:2);if(mode==="dir"&&cam==="live")hint("🎥 Крути камеру: тягни по сцені або тисни стрілки");
  await new Promise(r=>{const iv=setInterval(()=>{if(!playing){clearInterval(iv);r()}},100)});
  musicStart();const t1=performance.now();overlay=()=>{const e=(performance.now()-t1)/1000;card("end",clamp(e/.5,0,1))};await wait(2600);
@@ -1134,6 +1119,8 @@ async function record1(author,useMic,cam){touch();ac();stopPlay(false);const cam
  try{master.disconnect(recDest)}catch(e){}if(micS)micS.getTracks().forEach(t=>t.stop());musGain.gain.value=VOL().m/100;
  const type=(mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),len=(performance.now()-t0)/1000;
  L.recorded++;L.recMeta={len,title:D.title,author,mic:!!micS,music:D.music,mode,scenes:mode==="dir"?scList().length:1,actors:D.actors.length,frames:D.frames.length,fps:D.fps,t:Date.now()};save();chk();recording=null;hud();
+ /* урок «Герой за одне заняття»: відео й кадр переходять на сторінку уроку */
+ if(UROK)try{const c=document.createElement("canvas");c.width=320;c.height=180;c.getContext("2d").drawImage(out,0,0,320,180);parent.postMessage({type:"ms-film",blob,ext,len,title:D.title,thumb:THB||c.toDataURL("image/jpeg",.8)},location.origin)}catch(e){console.warn(e)}
  const fn=("мультик "+(D.title||"")).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g,"_")+"."+ext;
  dlg("🍿 Прем'єра!",`<video src="${url}" controls autoplay playsinline></video><div class="row"><a class="tb play" id="dl" href="${url}" download="${fn}">⬇ Зберегти відео</a><button class="tb" id="sh">📤 Поділитися</button></div>
  <p class="note" style="margin:0">Збережи відео й покажи вдома! Файл ${ext.toUpperCase()}, ${Math.round(len)} с. ${ext==="webm"?"Якщо телефон не відкриває .webm — надішли через Telegram або Viber, вони конвертують.":""}</p><p class="note" style="margin:0">👨‍👩‍👧 TikTok, Instagram і Facebook — лише з 13 років. Якщо тобі менше, попроси батьків або вчителя поділитися. У кінці мультику вже є напис urokinfo.com.ua.</p>`,b=>{
@@ -1227,6 +1214,31 @@ SETS.ny={name:"Новорічний мультик",cls:3,lvl:1,norm:15,story:"�
   {t:"Додай <b>другу сцену</b> (＋ Сцена) з іншим новорічним фоном: спершу надворі, потім удома.",ok:()=>{const S=SCN();return S.length>=2&&new Set(S.map(c=>c.bg).filter(b=>XBG.includes(b))).size>=2}},
   {t:"<b>⏺ Зніми мультик</b> з назвою й музикою та збережи відео — подаруй рідним! 🎁",ok:()=>L.recorded>=1&&!!L.recMeta&&!!L.recMeta.title&&L.recMeta.music!=="none"}]};
 const XBG=["winter","xroom"];
+
+/* 🎬 урок «Герой за одне заняття» (/heroi/): короткі набори для 5, 6 і 7 класу, щоб мультик устигнути за 12 хвилин.
+   Відкриваються вікном поверх уроку (&embed=1&full=1&urok=1); готове відео студія передає уроку повідомленням "ms-film". */
+const mine=a=>a.kind==="hero",ownSay=a=>saysOf(a).some(b=>(b.t||"").trim().length>=3&&!/^привіт[!.]?$/i.test((b.t||"").trim())),liveSet=(f,n)=>R(r=>r.actors.some(a=>mine(a)&&new Set(a.steps.filter(x=>x!=="wait"&&x!=="say")).size>=n&&f(a)));
+Object.assign(SETS,{
+ h5:{name:"Герой за урок: перший мультик",cls:5,lvl:1,norm:12,story:"Твій герой уже вміє рухатися. Дай йому місце, дію та слова і зніми перший мультик.",tasks:[
+  {t:"Твій <b>намальований герой</b> стоїть на сцені.",hint:"Не видно? 👥 Герої → 🎒 З рюкзака.",ok:()=>hasKind("hero")},
+  {t:"Обери фон, де живе герой: <b>🌄 Фон</b>, будь-який, крім «Сцени».",ok:()=>D.bg!=="stage"},
+  {t:"Склади програму: герой <b>іде</b> ➡️, а потім <b>махає</b> 👋. Натисни <b>▶ Грати</b>.",hint:"«Іти» лежить у «Рух», «Помахати» у «Вигляд».",ok:()=>R(r=>r.actors.some(a=>mine(a)&&sub(a.steps,["walk","wave"])))},
+  {t:"Герой <b>каже</b> 💬 свою фразу зі сценарію.",hint:"Торкнись віконця в блоці «Сказати» і впиши свої слова.",ok:()=>allA().some(a=>mine(a)&&ownSay(a))},
+  {t:"<b>⏺ Зніми</b> мультик із назвою.",ok:()=>L.recorded>=1&&!!(L.recMeta&&L.recMeta.title)}]},
+ h6:{name:"Герой за урок: зустріч",cls:6,lvl:2,norm:13,story:"Твій герой зустрічає когось і заводить розмову. Щоб репліки не злилися, один говорить, а другий чекає.",tasks:[
+  {t:"На сцені твій <b>намальований герой</b> і ще <b>один герой</b>.",hint:"👥 Герої → ＋ Додати героя.",ok:()=>hasKind("hero")&&D.actors.length>=2},
+  {t:"Обери <b>🌄 Фон</b> для зустрічі (не «Сцену»).",ok:()=>D.bg!=="stage"},
+  {t:"Твій герой виконує <b>3 різні дії</b>. Натисни <b>▶ Грати</b>.",hint:"Наприклад: Іти, Помахати, Стрибнути.",ok:()=>liveSet(()=>true,3)},
+  {t:"<b>Розмова</b>: твій герой каже фразу, а другий <b>⏳ чекає</b> й відповідає.",hint:"Другому герою постав спершу «Чекати», а потім «Сказати». Натисни ▶ Грати.",ok:()=>R(r=>r.actors.some(a=>mine(a)&&a.steps.includes("say"))&&r.actors.some(a=>!mine(a)&&sub(a.steps,["wait","say"])))},
+  {t:"Повтори якусь дію блоком <b>🔁 Повторити</b>.",ok:()=>allA().some(a=>(a.script||[]).some(b=>b.a==="repeat"))},
+  {t:"<b>⏺ Зніми</b> мультик із назвою.",ok:()=>L.recorded>=1&&!!(L.recMeta&&L.recMeta.title)}]},
+ h7:{name:"Герой за урок: дві сцени",cls:7,lvl:3,norm:14,story:"Справжня історія має проблему й розв'язку. Покажи їх у двох сценах.",tasks:[
+  {t:"Сцена 1, <b>проблема</b>: твій <b>намальований герой</b> і ще <b>один герой</b> на своєму фоні (не «Сцена»).",hint:"👥 Герої → ＋ Додати героя, потім 🌄 Фон.",ok:()=>{const c=SCN()[0];return!!c&&c.bg!=="stage"&&(c.actors||[]).length>=2&&(c.actors||[]).some(mine)}},
+  {t:"Герой <b>каже</b> 💬, що сталося.",ok:()=>((SCN()[0]||{}).actors||[]).some(a=>mine(a)&&ownSay(a))},
+  {t:"<b>＋ Сцена</b> 2, <b>розв'язка</b>: інший <b>фон</b> або <b>ракурс</b> 🎥.",ok:()=>{const S=SCN();return S.length>=2&&S.some((c,i)=>i>0&&(c.bg!==S[0].bg||c.cam!==S[0].cam))}},
+  {t:"У другій сцені твій герой <b>діє</b> (2 різні дії) і щось каже.",ok:()=>SCN().slice(1).some(c=>(c.actors||[]).some(a=>mine(a)&&ownSay(a)&&new Set((a.script||[]).map(b=>b.a).filter(x=>x!=="say"&&x!=="wait"&&x!=="repeat")).size>=2))},
+  {t:"Натисни <b>▶ Усі сцени</b> і переглянь історію від початку до кінця.",ok:()=>(L.allPlayed||0)>=1},
+  {t:"<b>⏺ Зніми</b> мультик із назвою: у ньому <b>обидві сцени</b>.",ok:()=>L.recorded>=1&&!!L.recMeta&&L.recMeta.scenes>=2&&!!L.recMeta.title}]}});
 
 /* ---------- 📱 телефон і планшет: сцена завжди на екрані, під нею (або збоку) — бокове меню з командами ----------
    Ті самі кнопки, що й на комп'ютері, лише переставлені: ліворуч вузьке меню, поруч панель зі своєю прокруткою.

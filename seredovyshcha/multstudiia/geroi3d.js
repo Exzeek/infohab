@@ -72,3 +72,26 @@ export function dressed(A3,L,mk,live){if(!L.m3){const c=document.createElement("
 /* 🙂 намальований герой кліпає й говорить: на малюнку міняються лише очі й рот. Очей не знайшли — обличчя лишається як намальоване */
 export function drawnFace(b,cv,look,neck){b.fc=null;try{let f=look?look.fc:null;if(!look){let x=headBox(cv,neck&&neck.y);f=x&&findFace(cv,x);if(!f&&neck){x=headBox(cv);f=x&&findFace(cv,x)}}if(!f)return;const n=b.mesh.material.map,q=faceFrames(n.image,f),T=c=>{if(!c)return null;const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};b.fc={n,blink:T(q.blink),talk:T(q.talk),o:Math.random()*4}}catch(e){b.fc=null}}
 export function faceTick(b,t,talk,sleep,calm){const f=b.fc;if(!f)return;const c=(t*.9+f.o)%4.2,m=talk&&f.talk&&!calm&&Math.sin(t*10.5+f.o)*Math.sin(t*6.1+1)>-.25&&Math.sin(t*17)>-.4?f.talk:sleep||!calm&&c<.17?f.blink:f.n;if(b.mesh.material.map!==m)b.mesh.material.map=m}
+
+/* 🦵 ноги намальованого героя: знизу малюнка шукаємо дві окремі «колони» (ліва й права нога). Повертає {hip,split} у пікселях 512×512 або null */
+export function findLegs(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40;
+ let yB=-1,yT=512;for(let y=511;y>=0&&yB<0;y--)for(let x=0;x<512;x+=2)if(A(x,y)){yB=y;break}if(yB<0)return null;
+ for(let y=0;y<512&&yT===512;y++)for(let x=0;x<512;x+=2)if(A(x,y)){yT=y;break}const H=yB-yT;if(H<60)return null;
+ const runs=y=>{const r=[];let st=-1,gap=0;for(let x=0;x<512;x++){if(A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&++gap>6){r.push([st,x-gap]);st=-1;gap=0}}if(st>=0)r.push([st,511]);return r.filter(q=>q[1]-q[0]>=5)};
+ let top=-1,miss=0,gaps=[];for(let y=yB-2;y>yT+H*.35;y-=2){const r=runs(y);if(r.length>=2){top=y;miss=0;const c=(r[0][0]+r[r.length-1][1])/2;let best=null;for(let i=0;i+1<r.length;i++){const g=(r[i][1]+r[i+1][0])/2;if(!best||Math.abs(g-c)<Math.abs(best-c))best=g}gaps.push(best)}else if(top>0&&++miss>3)break;else if(top<0&&y<yB-H*.15)break}
+ if(top<0||yB-top<H*.1)return null;gaps.sort((a,b)=>a-b);return{hip:Math.max(yT+H*.35,top-4),split:gaps[gaps.length>>1]}}
+/* 🙂 шия намальованого героя: найвужче місце між головою й тулубом. Повертає {y,x} у пікселях 512×512 або null (колобок без шиї киває всією карткою) */
+export function findNeck(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40,R=[];let yT=-1,yB=0,prev=null;
+ for(let y=0;y<512;y++){const r=[];let st=-1,gap=0;for(let x=0;x<=512;x++){if(x<512&&A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&(++gap>4||x===512)){r.push([st,x-gap]);st=-1;gap=0}}
+  if(!r.length){R[y]=null;continue}if(yT<0)yT=y;yB=y;
+  /* ідемо вниз по тій самій «колоні»: руки, вуха й предмети збоку не рахуємо */
+  const ov=q=>prev?Math.min(q[1],prev[1])-Math.max(q[0],prev[0]):q[1]-q[0];r.sort((a,b)=>ov(b)-ov(a));prev=R[y]=r[0]}
+ const H=yB-yT;if(yT<0||H<80)return null;const w=y=>R[y]?R[y][1]-R[y][0]+1:0,mx=(a,b)=>{let m=0;for(let y=Math.max(yT,a|0);y<=Math.min(yB,b|0);y++)m=Math.max(m,w(y));return m};
+ let best=null;for(let y=Math.round(yT+H*.14);y<yT+H*.62;y++){const c=w(y);if(c<8)continue;const up=mx(yT,y-1),dn=mx(y+1,y+H*.25);if(up<c*1.3||dn<c*1.2||up<H*.12)continue;const q=c/Math.min(up,dn);if(!best||q<best.q-.01)best={q,y,x:(R[y][0]+R[y][1])/2}}
+ return best&&{y:best.y,x:best.x}}
+/* малюнок → те саме, що робить студія: обрізаємо, ставимо «на ноги» у полі 512×512, шукаємо шию, ноги й руки.
+   Повертає {cv, neck, legs, m} (m — модель для heroBody або null). Урок «Герой за одне заняття» так бачить, що в героя ворушиться */
+export function fromDrawing(img){const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height,q=Math.min(1,1024/Math.max(w0,h0)),a=document.createElement("canvas");a.width=Math.max(1,Math.round(w0*q));a.height=Math.max(1,Math.round(h0*q));const ax=a.getContext("2d",{willReadFrequently:true});ax.drawImage(img,0,0,a.width,a.height);
+ const d=ax.getImageData(0,0,a.width,a.height).data;let x0=a.width,y0=a.height,x1=-1,y1=-1;for(let y=0;y<a.height;y+=2)for(let x=0;x<a.width;x+=2)if(d[(y*a.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0)return null;const w=x1-x0+2,h=y1-y0+2,k=Math.min(460/w,460/h),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d",{willReadFrequently:true}).drawImage(a,x0,y0,w,h,(S-w*k)/2,500-h*k,w*k,h*k);
+ const neck=findNeck(cv),legs=findLegs(cv);let m=null;try{m=heroModel(cv,{neck,legs})}catch(e){}return{cv,neck,legs,m}}

@@ -259,7 +259,7 @@ const HER={get(){const o=ls.get("mh-"+C.id,null);if(o)return o.u||"";const a=ls.
  sync(){const e=ls.get("inv-eq",null),id=e&&e.hero,a=ls.get("mh-all",null);if(!id||a&&a.id===id||!C.onHero)return;needSkr().then(()=>SKR.get(id)).then(r=>r&&r.blob&&pic(r,200).then(u=>{ls.set("mh-all",{id,u});C.onHero&&C.onHero()})).catch(()=>{})},
  take(label,title,say){return{kinds:["hero","item"],label,title,fn(r){HER.set(r).then(()=>toast(say.replace("%",r.name||"Твій герой")),()=>toast("Цю картинку не вдалося відкрити"))}}}};
 window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,c)=>line(n,c),
-  start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
+  start(cfg){C=cfg;campLoad();const EMB=new URLSearchParams(location.search).get("embed")==="1";if(EMB){document.documentElement.classList.add("k-embed");if(new URLSearchParams(location.search).get("full")==="1")document.documentElement.classList.add("k-full");/* частина уроку: оцінку ставить сам урок */if(new URLSearchParams(location.search).get("urok")==="1")document.documentElement.classList.add("k-urok")};build();const keys=Object.keys(C.sets);const q=new URLSearchParams(location.search).get("set");
     const first=!q&&!ls.get("env-last-"+C.id,null);
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */
     const mine=first?classSet(keys):null;

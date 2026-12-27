@@ -800,7 +800,10 @@ function autosave(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!page)retu
   const custom=!["svg","mandala","px","vy","url","blank","pxd"].includes(page.k);
   const rec={ink:await inkBlob(),spec:custom?{k:"img"}:page,paint:await toBlob(cv.cPaint),line:custom||lineDirty?await toBlob(cv.cLine):null,stickers,filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto),workId,date:Date.now()};
   await tx("state","readwrite",s=>s.put(rec,"cur"))}catch(e){}},2500)}
-async function restore(){if(window.BVTask){try{if(await BVTask.start())return}catch(e){}}const r=await tx("state","readonly",s=>s.get("cur"));
+async function restore(){if(window.BVTask){try{if(await BVTask.start())return}catch(e){}}
+  /* урок «Герой за одне заняття»: ?embed=1&arkush=chystyi — чистий аркуш, інакше готовий контур із /heroi/kontury/ */
+  {const q=new URLSearchParams(location.search),a=q.has("embed")&&q.get("arkush");if(a){if(a==="chystyi"){setMode("blank");await openPage({k:"blank"});if(S.tool!=="line")setTool("line")}else await openPage({k:"url",url:"/heroi/kontury/"+a.replace(/[^a-z]/g,"")+".svg"});if(narrow())libOpen(false);return}}
+const r=await tx("state","readonly",s=>s.get("cur"));
   if(r&&r.spec){const spec=r.spec.k==="img"?{k:"img",line:r.line}:r.spec;if(spec.k!=="img"||spec.line){await openPage(spec,{ink:r.ink,line:r.line,paint:r.paint,stickers:r.stickers,filled:r.filled,pixDone:r.pixDone,nums:r.nums,workId:r.workId,quiet:true,keepTool:true});say("Продовжуємо з того місця, де ти зупинився.","info");return}}
   await openPage({k:"svg",id:"bulbyk"})}
 

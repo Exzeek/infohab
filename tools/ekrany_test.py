@@ -48,12 +48,12 @@ class H(BaseHTTPRequestHandler):
             if may and K[2:3] == ["st"] and own != uid:
                 may = bool((get("/".join(K[:4])) or {}).get("n") or (isinstance(body, dict) and body.get("n"))) and not ((get("/".join(K[:2]) + "/meta") or {}).get("due") or 9e15) < time.time() * 1000
             if not may: LOG.append(("403", m, p)); return self.out(401, '{"error":"Permission denied"}')
-            LOG.append((m, p, n))
+            LOG.append((m, p, n, "print=silent" in u.query))
             if m == "PATCH":
                 for k, v in body.items(): setv(p + "/" + k, v)
                 tell(p, "patch", {k: sv(v) for k, v in body.items()})
             else: setv(p, None if m == "DELETE" else body); tell(p, "put", None if m == "DELETE" else get(p))
-        self.out(200, "null")
+        self.out(204 if "print=silent" in u.query else 200, "" if "print=silent" in u.query else json.dumps(body))
     do_GET = do_PUT = do_PATCH = do_DELETE = do
     def stream(self, p):
         q = queue.Queue(); q.put(("put", "/", get(p))); SUBS.append((q, p))
@@ -134,5 +134,6 @@ with sync_playwright() as p:
     t.click("#end"); wait(lambda: get(S) is None, "урок завершено: на сервері порожньо"); t.wait_for_timeout(1500); ok(get(S) is None, "учні нічого не дописали після уроку")
     # домашнє: без екранів і паузи
     t.click("#hwbox summary"); t.click("#dueq [data-q^='7|']"); t.click("#newhw"); t.wait_for_selector("#hwbar"); ok(not vis(t, "#ekT") and not vis(t, "#ekP"), "у домашньому вкладки «Екрани» й паузи немає")
+    ok(all(x[3] for x in LOG if x[0] == "PUT" and x[1].endswith("/scr") and x[2] > 100), "база не повертає картинку назад")
     d = [x for x in LOG if x[0] == "403"]; print("відмов бази:", len(d), d[:3]); ok(not errs, "помилок JavaScript немає " + "; ".join(sorted(set(errs))[:4])); b.close()
 print("❌ Екрани класу: " + "; ".join(bad) if bad else "✅ Екрани класу працюють"); sys.exit(1 if bad else 0)

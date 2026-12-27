@@ -19,6 +19,7 @@ function meta(m){var hw=!!(m&&m.hw);
   else if(f&&!wf)plan(100)}
 function stop(){clearTimeout(tm);tm=null;last="";lastPic="";if(!sent)return;sent=false;var L=LIVE.me();if(L&&uid)LIVE.api("s/"+L.code+"/st/"+uid+"/scr","PUT",null).catch(function(){})}
 function plan(ms){clearTimeout(tm);if(on&&!broken)tm=setTimeout(go,ms)}
+/* print=silent: інакше база повертає картинку назад, і трафік подвоюється */
 /* що важча сторінка, то рідше знімаємо: слабкий ПК не має гальмувати */
 function pause4(c){var b=focus?6000:(T.every||20000),k=c>1000?6:c>300?3:1;return b*k}
 ["pointerdown","touchstart"].forEach(function(e){addEventListener(e,function(){down=true},{capture:true,passive:true})});
@@ -26,7 +27,7 @@ function pause4(c){var b=focus?6000:(T.every||20000),k=c>1000?6:c>300?3:1;return
 function go(){var L=LIVE.me();if(!on||!L)return;if(busy||document.hidden||paused)return plan(3000);if(down)return plan(1500);
   busy=true;var big=focus;
   snap(big).then(function(r){busy=false;fails=0;EKR.cost=r.ms;plan(pause4(r.ms));if(!on||r.u===last)return;
-    return LIVE.api("s/"+L.code+"/st/"+uid+"/scr","PUT",r.u).then(function(){sent=true;last=lastPic=r.u;if(!on)stop()})})
+    return LIVE.api("s/"+L.code+"/st/"+uid+"/scr?print=silent","PUT",r.u).then(function(){sent=true;last=lastPic=r.u;if(!on)stop()})})
   .catch(function(e){busy=false;if(e&&(e.status===401||e.status===403)){on=false;clearTimeout(tm);return}
     if(e&&e.status===undefined&&++fails>=3&&navigator.onLine!==false&&!/fetch|network/i.test(String(e))){broken=true;sent=true;LIVE.api("s/"+L.code+"/st/"+uid+"/scr","PUT","-").catch(function(){});LIVE.badge&&LIVE.badge();return}
     plan(15000)})}

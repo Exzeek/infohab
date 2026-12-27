@@ -46,6 +46,7 @@ var META=null,TI=-1;
 function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.top.LIVE)return}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
   if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null,gp:extra.gp==null?null:extra.gp};d.ti=TI}else d.ti=-1;
+  if(!(META&&META.hw)){d.idl=idle();d.h=null}
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
   d.ts={".sv":"timestamp"};
   token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}else if(!e.status){last="";if(!send.w){send.w=1;addEventListener("online",function(){send.w=0;send(true)},{once:true})}}});
@@ -62,8 +63,18 @@ function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"
 }
 function leave(){var L=me();ls("live",null);var b=document.getElementById("liveB");if(b)b.remove();
   if(L)token().then(function(a){return api("s/"+L.code+"/st/"+a.uid+"/off","PUT",true)}).catch(function(){})}
+/* 🖥 «Екрани класу» й пауза «Увага» (site/ekran.js) вантажаться лише тоді, коли вчитель ними користується */
+var EKM=null,FULL=/^\/(barvynka|stezhka)\//.test(location.pathname);/* застосунок на весь екран: смужка згортається сама й на планшеті */
+function ekr(m){if(window.top!==window||!me()||/^\/pult\//.test(location.pathname))return;if(window.EKR)return EKR.meta(m);
+  EKM=m;if(!m||m.hw||!(m.sc||m.pz)||document.getElementById("ekrJs"))return;
+  var s=document.createElement("script");s.id="ekrJs";s.src="/site/ekran.js";s.onload=function(){try{EKR.meta(EKM)}catch(e){}};s.onerror=function(){s.remove()};(document.head||document.documentElement).appendChild(s)}
+/* «без дій»: скільки хвилин учень не торкався сторінки; «не на сторінці»: вкладку сховано довше 3 секунд (перехід між сторінками не рахуємо) */
+var ACT=Date.now(),hT=null;
+["pointerdown","keydown","wheel","touchstart","input"].forEach(function(k){addEventListener(k,function(){ACT=Date.now()},{capture:true,passive:true})});
+function idle(){var i=Math.floor((Date.now()-ACT)/60000);return i>=5?i:null}
+function hid(){clearTimeout(hT);if(!document.hidden||!me()||!META||META.hw)return;hT=setTimeout(function(){var L=me();if(!document.hidden||!L)return;token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",{h:{".sv":"timestamp"}})}).catch(function(){})},3000)}
 /* mk — місто класу: рядок із самих чисел від учителя (misto/klas.js), запам'ятовуємо для сторінки міста */
-function meta(code){return api("s/"+code+"/meta").then(function(m){try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
+function meta(code){return api("s/"+code+"/meta").then(function(m){try{ekr(m)}catch(e){}try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
 function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pathname))return;
   if(!document.getElementById("liveCss")){var s=document.createElement("style");s.id="liveCss";s.textContent=
   "#liveB{position:fixed;left:12px;bottom:14px;z-index:9997;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#2b8a3e;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px #0004;max-width:min(560px,calc(100vw - 24px))}"+
@@ -71,18 +82,22 @@ function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location
   "#liveB .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}#liveB a{color:#fff;background:#ffffff33;border-radius:999px;padding:4px 10px;text-decoration:none;font-size:13px;white-space:nowrap}#liveB a.g{background:#fff;color:#1b1e28}"+
   "#liveN{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100000;width:min(520px,calc(100vw - 24px));background:#fff;color:#1b1e28;border:4px solid #2b8a3e;border-radius:20px;padding:16px 18px;font:16px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 18px 50px #0006;animation:lvIn .35s ease-out}"+
   "#liveN b{display:block;font:900 20px/1.25 Nunito,system-ui,sans-serif}#liveN p{margin:6px 0 12px;font-size:17px;font-weight:700}#liveN .r{display:flex;gap:8px;flex-wrap:wrap}#liveN .r a,#liveN .r button{flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;background:#eef0f5;color:#1b1e28}#liveN .r a{background:#2b8a3e;color:#fff}"+
-  "@media (max-width:640px){#liveB{bottom:76px;right:12px}#liveB .t{max-width:none;white-space:normal}}"+"#liveB .mn{border:0;background:#ffffff33;color:#fff;border-radius:999px;min-width:36px;height:32px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;margin-left:auto}#liveB.m{right:auto;padding:6px 6px 6px 12px;border-radius:999px;opacity:.92}#liveB.m .t,#liveB.m a{display:none}#liveB.m .sh{display:inline}#liveB .sh{display:none;white-space:nowrap}"+"@keyframes lvIn{from{transform:translate(-50%,-30px);opacity:0}}";document.head.appendChild(s)}
+  "@media (max-width:640px){#liveB{bottom:76px;right:12px}#liveB .t{max-width:none;white-space:normal}}"+"#liveB .mn{border:0;background:#ffffff33;color:#fff;border-radius:999px;min-width:36px;height:32px;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;margin-left:auto}#liveB.m{right:auto;padding:6px 6px 6px 12px;border-radius:999px;opacity:.92}#liveB.m .t,#liveB.m a,#liveB.m .ey{display:none}#liveB .ey{border:0;background:#fff;color:#1b5e2b;border-radius:999px;padding:5px 12px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;text-align:left}#liveB .ey u{margin-left:6px}#liveB.m .sh{display:inline}#liveB .sh{display:none;white-space:nowrap}"+"@keyframes lvIn{from{transform:translate(-50%,-30px);opacity:0}}";document.head.appendChild(s)}
   var b=document.getElementById("liveB");if(!b){b=document.createElement("div");b.id="liveB";b.setAttribute("role","status");document.body.appendChild(b)}
   b.className=warn?"w":"";b.innerHTML='<span class="t"></span>';b.firstChild.textContent=txt||("🟢 Урок "+L.code+" · "+L.name);
   if(link){var g=document.createElement("a");g.className="g";g.href=link.href;g.textContent=link.txt;b.appendChild(g)}
   var o=document.createElement("a");o.href="#";o.textContent="вийти";o.onclick=function(e){e.preventDefault();if(confirm("Вийти з уроку "+L.code+"?"))leave()};b.appendChild(o);
-  var tx=txt||"",mm=tx.match(/(\d+\/\d+)/),sh=document.createElement("span");sh.className="sh";sh.textContent=warn?"⚠ Не те завдання":(mm?"📌 "+mm[1]:"🟢 Урок "+L.code);b.insertBefore(sh,b.firstChild);
-  var mn=document.createElement("button");mn.type="button";mn.className="mn";b.appendChild(mn);
+  var ey=!!(window.EKR&&EKR.on);
+  if(ey){var w1=document.createElement("button");w1.type="button";w1.className="ey";w1.textContent=EKR.broken?"👁 Учитель бачить, де ти":"👁 Учитель бачить цю сторінку";w1.title="Що саме бачить учитель?";w1.setAttribute("aria-label",w1.textContent+". Що саме?");var w2=document.createElement("u");w2.textContent="що саме?";w1.appendChild(w2);w1.onclick=function(){EKR.show()};b.appendChild(w1)}
+  var tx=txt||"",mm=tx.match(/(\d+\/\d+)/),sh=document.createElement("span");sh.className="sh";sh.textContent=warn?"⚠ Не те завдання":(ey?"👁 ":"")+(mm?"📌 "+mm[1]:"🟢 Урок "+L.code);b.insertBefore(sh,b.firstChild);
+  var mn=document.createElement("button");mn.type="button";mn.className="mn";if(warn)mn.style.display="none";b.appendChild(mn);
+  /* Барвинка: внизу інструменти, тому смужка лежить угорі аркуша й нічого не стискає */
+  function spot(){var w=FULL&&document.getElementById("wrap");if(!w)return;var r=w.getBoundingClientRect();b.style.cssText="left:"+(r.left+8)+"px;top:"+(r.top+(r.width<560?48:8))+"px;bottom:auto;right:auto;max-width:"+Math.min(560,r.width-16)+"px"}
   function mini(){var v=false;try{v=sessionStorage.getItem("liveMin")==="1"}catch(e){}if(warn)v=false;b.classList.toggle("m",v);mn.textContent=v?"▴":"▾";mn.title=v?"Розгорнути":"Згорнути";mn.setAttribute("aria-label",v?"Розгорнути панель уроку":"Згорнути панель уроку");
-   try{document.body.style.paddingBottom=v?"":(b.offsetHeight+(innerWidth<=640?90:24))+"px"}catch(e){}}
+   spot();if(FULL)return;try{document.body.style.paddingBottom=v?"":(b.offsetHeight+(innerWidth<=640?90:24))+"px"}catch(e){}}
   mn.onclick=function(){var v=!b.classList.contains("m");try{sessionStorage.setItem("liveMin",v?"1":"0")}catch(e){}mini()};
-  try{if(sessionStorage.getItem("liveMin")===null&&innerWidth<=640&&!warn){clearTimeout(window.__lvAm);window.__lvAm=setTimeout(function(){try{if(sessionStorage.getItem("liveMin")===null){sessionStorage.setItem("liveMin","1");var x=document.getElementById("liveB");if(x){x.classList.add("m");var q=x.querySelector(".mn");if(q){q.textContent="▴";q.title="Розгорнути"}document.body.style.paddingBottom=""}}}catch(e){}},8000)}}catch(e){}
-  mini()}
+  try{if(sessionStorage.getItem("liveMin")===null&&(innerWidth<=640||FULL)&&!warn){clearTimeout(window.__lvAm);window.__lvAm=setTimeout(function(){try{if(sessionStorage.getItem("liveMin")===null){sessionStorage.setItem("liveMin","1");var x=document.getElementById("liveB");if(x){x.classList.add("m");var q=x.querySelector(".mn");if(q){q.textContent="▴";q.title="Розгорнути"}document.body.style.paddingBottom=""}}}catch(e){}},8000)}}catch(e){}
+  mini();if(FULL&&!badge.rs){badge.rs=1;addEventListener("resize",function(){setTimeout(function(){if(document.getElementById("liveB"))drawBadge()},200)})}}
 /* велике сповіщення згори: нове / змінене завдання */
 var ntm=null;
 function notice(title,sub,href,auto){var n=document.getElementById("liveN");if(n)n.remove();clearInterval(ntm);if(!document.body)return;
@@ -175,11 +190,11 @@ addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target
 var wo0=window.open;window.open=function(u){try{if(String(u||"").indexOf(FKEY)>-1){if(formOn()){if(me()){var o=parseRow(rowOf(u));if(o){report(o);setTimeout(function(){send(true)},900)}}}else{intercept(u);return null}}}catch(x){}return wo0.apply(this,arguments)};
 /* 🛡 справжній результат і код перевірки (site/proof.js) */
 (function(){if(window.IHPROOF||document.getElementById("ihpJs")||!/^\/(a|kontrolna|seredovyshcha|kosmos|fortetsia|ferma|rybalka|hramaisternia)\//.test(location.pathname))return;var s=document.createElement("script");s.id="ihpJs";s.src="/site/proof.js";s.defer=true;(document.head||document.documentElement).appendChild(s)})();
-window.LIVE={join:join,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send};
+window.LIVE={join:join,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send,act:function(){ACT=Date.now()},badge:function(open){if(open)try{sessionStorage.setItem("liveMin","0");setTimeout(function(){try{if((innerWidth<=640||FULL)&&sessionStorage.getItem("liveMin")==="0"){sessionStorage.setItem("liveMin","1");drawBadge()}}catch(e){}},9000)}catch(e){}drawBadge()}};
 if(me()){
   var go=function(){badge();watchTask(true);send(true);hookLesson();setInterval(function(){if(!document.hidden)send()},30000);setInterval(function(){if(!document.hidden)watchTask()},8000)};
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){send(true);watchTask()}});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){clearTimeout(hT);ACT=Date.now();send(true);watchTask()}else hid()});
 }
 })();
 /* сигналізація поломок: технічні помилки → автору (site/err.js) */

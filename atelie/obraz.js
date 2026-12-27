@@ -1,0 +1,22 @@
+/* Ательє героя · образ: що зберегти в рюкзак, щоб у МультСтудії й Просторі 3D герой став об'ємним, з руками, ногами й живим обличчям */
+import{autoLines,prepMine,pose,draw}from"./lialka.js";import{findFace}from"../site/oblychchia.js";
+const{min,max,abs,round}=Math;
+/* лінії для одягу + де в героя очі й рот (частки малюнка). Не впевнені — ln.q=1: дитина ставить кружечки сама */
+export function lines(im){const l=autoLines(im);faceIn(im,l);return l}
+export function faceIn(im,l){const M=prepMine(im,l),H=M.R.head,w=M.im.width,h=M.im.height,u=h/330;let f=null;try{f=findFace(M.im,{x0:max(0,w/2+(H.x-H.rx)*u),x1:min(w,w/2+(H.x+H.rx)*u),y0:l.t*h,y1:l.n*h,H:h})}catch(e){}const n=v=>+v.toFixed(4);delete l.q;if(f){l.e=f.e.map(e=>[n(e[0]/w),n(e[1]/h),n(e[2]/h),n(e[3]/h)]);l.m=[n(f.m[0]/w),n(f.m[1]/h),n(f.m[2]/h)]}
+ else{const cx=.5+H.x/(M.W*M.K),dx=H.rx*.4/(M.W*M.K),y=l.t+(l.n-l.t)*.5,r=H.rx*.17/330;l.e=[-1,1].map(z=>[n(cx+z*dx),n(y),n(r),n(r)]);l.m=[n(cx),n(l.t+(l.n-l.t)*.78),n(H.rx*.5/330)];l.q=1}return l}
+/* кістки свого героя: де руки й ноги під одягом. X,Y — з пікселів розбору в пікселі картинки 512×512 */
+function bones(M,X,Y){const{W,H,lb,yn,yw,R,K}=M,cx=R.cx/K+W/2,hw=R.sh/K,o={},N=64,cells=new Uint8Array(N*N);let any=0;
+ for(const s of[0,1]){const jx=cx+(s?hw:-hw),jy=yn+(yw-yn)*.14,v=new Uint8Array(W*H);let best=null;for(let i0=0;i0<W*H;i0++){if(lb[i0]!==3||v[i0]||(i0%W>cx)!==!!s)continue;const q=[i0];v[i0]=1;let d=1e9;for(let a=0;a<q.length;a++){const i=q[a],x=i%W;d=min(d,Math.hypot(x-jx,(i/W|0)-jy));for(const j of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<W*H&&!v[j]&&lb[j]===3){v[j]=1;q.push(j)}}if(q.length>W*H*.002&&(!best||d<best.d))best={d,q}}
+  if(!best||best.d>(yw-yn)*.45+3)continue;let rx=0,ry=0,n=0;for(const i of best.q){const x=i%W;if((x&&lb[i-1]===2)||(x<W-1&&lb[i+1]===2)){rx+=x;ry+=i/W|0;n++}}if(n){rx/=n;ry/=n}else{rx=jx;ry=jy}let fd=0,fx=rx,fy=ry;for(const i of best.q){const x=i%W,y=i/W|0,d=Math.hypot(x-rx,y-ry);if(d>fd){fd=d;fx=x;fy=y}}if(fd<H*.085)continue;
+  o[s?"R":"L"]={x:round(X(rx)),y:round(Y(ry)),a:+Math.atan2(abs(fx-rx),fy-ry).toFixed(3)};any=1;for(const i of best.q){const gx=X(i%W)/512*N|0,gy=Y(i/W|0)/512*N|0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const u=gx+a,w=gy+b;if(u>=0&&w>=0&&u<N&&w<N&&!cells[w*N+u])cells[w*N+u]=s+1}}}
+ /* ноги: рядки нижче пояса, де видно просвіт між двома колонами */
+ const G=[];for(let y=yw+2;y<H;y++){let a=-1,r=[];for(let x=0;x<=W;x++){const on=x<W&&lb[y*W+x]===4;if(on&&a<0)a=x;if(!on&&a>=0){if(x-a>2)r.push([a,x-1]);a=-1}}let b=null;for(let i=0;i+1<r.length;i++){const g=[(r[i][1]+r[i+1][0])/2,r[i+1][0]-r[i][1]];if(!b||abs(g[0]-cx)<abs(b[0]-cx))b=g}if(b&&abs(b[0]-cx)<hw*1.3)G.push([y,b[0],b[1]])}
+ let lg=null;if(G.length>(H-yw)*.22){const m=f=>{const q=G.map(f).sort((a,b)=>a-b);return q[q.length>>1]};lg={hip:round(Y(max(yw+1,G[0][0]-1))),split:round(X(m(g=>g[1]))),g:max(4,(X(m(g=>g[2]))-X(0))*.5)}}
+ return{ar:any?{...o,cells:Array.from(cells).join("")}:null,lg}}
+/* образ для МультСтудії й Простору 3D: з нього герой там ліпиться об'ємним */
+export function look3(L0,l,shrink){const n=v=>+v.toFixed(2),o={v:1,h:L0.h,b:{...L0.b},w:{}};for(const s in L0.w){const G=L0.w[s];if(!G)continue;o.w[s]=G.k==="item"?{k:"item",pl:G.pl,z:G.z,src:shrink(G.im,180,180)}:{k:G.k,v:G.v,f:{n:G.f.n,d:G.f.d,p:G.f.p,r:G.f.r,s:G.f.s}}}
+ if(L0.h==="mine"){delete o.b;const M=L0.M,R=M.R,ww=M.W*M.K,k=min(486/330,500/ww),bn=bones(M,x=>256+(x*M.K-ww/2)*k,y=>500+(y-M.H)*M.K*k),mk=S=>{const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),q=S/512;x.setTransform(k*q,0,0,k*q,S/2,500*q);draw(x,L0,pose("stand",0),{shadow:false,flat:1});/* взуття злипається між ногами, а вони мають крокувати */if(bn.lg)x.setTransform(q,0,0,q,0,0),x.clearRect(bn.lg.split-bn.lg.g/2,bn.lg.hip+2,bn.lg.g,512);return c};let u=mk(512).toDataURL("image/webp",.9);if(!u.startsWith("data:image/webp"))u=mk(400).toDataURL("image/png");o.img=u;if(bn.ar)o.ar=bn.ar;if(bn.lg)o.lg={hip:bn.lg.hip,split:bn.lg.split};o.k=+k.toFixed(4);
+  o.R={ys:n(R.ys),yh:n(R.yh),sh:n(R.sh),cx:n(R.cx),head:{x:n(R.head.x),y:n(R.head.y),rx:n(R.head.rx),ry:n(R.head.ry)},hand:{x:n(R.hand.x),y:n(R.hand.y)}};if(l&&l.e&&!l.q){const X=v=>n(256+(v-.5)*ww*k),Y=v=>n(500+(v-1)*330*k),q=330*k;o.fc={e:l.e.map(e=>[X(e[0]),Y(e[1]),n(e[2]*q),n(e[3]*q)]),m:[X(l.m[0]),Y(l.m[1]),n(l.m[2]*q)]}}}return o}
+/* намальований герой без одягу з Ательє → той самий образ */
+export function drawnLook(im){const ln=lines(im),M=prepMine(im,ln);return look3({h:"mine",w:{},M},ln)}

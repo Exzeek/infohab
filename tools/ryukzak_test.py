@@ -565,7 +565,7 @@ OLD_IPAD = "**/*", lambda r: (lambda x: r.fulfill(response=x, body=x.text().repl
 @scenario("Старий iPad (без importmap): МультСтудія, Фрірайдер, РобоАрена й Фотолаб запускаються")
 def _(t):
     t.ctx.route(*OLD_IPAD); bad = []
-    for u in ("/seredovyshcha/multstudiia/", "/fririder/", "/seredovyshcha/roboarena/", "/seredovyshcha/fotolab/", "/infodvobii/", "/hramaisternia/"):
+    for u in ("/seredovyshcha/multstudiia/", "/fririder/", "/seredovyshcha/roboarena/", "/seredovyshcha/fotolab/", "/infodvobii/", "/hramaisternia/", "/atelie/"):
         t.errs.clear(); pg = t.page(u); pg.wait_for_timeout(2500)
         if any("specifier" in e for e in t.errs): bad.append(u)
         pg.close()

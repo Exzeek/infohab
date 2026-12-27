@@ -2,7 +2,7 @@
 /* пряма адреса, а не "three" з importmap: Safari до 16.4 (старі iPad) importmap не знає, і студія там не запускалася */
 import * as THREE from "../../site/vendor/three.module.min.js";
 import * as KR from "./krasa.js?v=1";
-import {heroModel,heroBody,heroPose} from "./geroi3d.js?v=1";
+import {heroModel,heroBody,heroPose,dressed,drawnFace,faceTick} from "./geroi3d.js?v=2";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -177,6 +177,7 @@ function build(kind,ghost,hid){
   g.add(mesh(G.sph,mat("#ffffff",{roughness:.4}),[0,0,0],.55));const k=mat("#1b1e28",{roughness:.5});
   [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[.7,.7,0],[-.7,-.7,0],[.7,0,.7],[-.7,0,-.7],[0,.7,-.7],[0,-.7,.7]].forEach(v=>{const n=new THREE.Vector3(...v).normalize().multiplyScalar(.5);const m=mesh(G.sph,k,[n.x,n.y,n.z],[.16,.16,.08]);m.lookAt(n.clone().multiplyScalar(3));g.add(m)});
   const head=new THREE.Group();head.position.set(0,.6,0);body.add(head);P.head=head;sh.scale.set(.6,.6,1);}
+ else if(kind==="hero"&&dollOf(hid)){/* 👗 герой з «Ательє»: зліплений у 3D за своїм образом, з руками, ногами й мімікою */A3.LOD.k=KR.Q.level?KR.Q.level>1?1:.8:.6;const d=A3.doll(THREE,dollOf(hid));body.add(d.g);P.doll=d;P.hid=hid;P.head=d.head;P.armL=d.armL;P.armR=d.armR;P.legL=d.legL;P.legR=d.legR;P.tail=d.tail;P.fb=Math.random()*4}
  else if(kind==="hero"){const g=new THREE.Group();body.add(g);P.card=g;
   const tex=heroTex(hid);const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.8});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;P.htex=tex;P.hid=hid;P.hmat=m;const hc=heroOf(hid);if(hc&&hc.cels&&hc.cels.length>1)P.cels=hc.cels.map((_,k)=>celTex(hc,k));
@@ -237,10 +238,21 @@ function build(kind,ghost,hid){
 }
 const GHOST=new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.28,depthWrite:false});
 
+/* ---------- 👗 образ з «Ательє»: рушій вантажимо лише тоді, коли такий герой є ---------- */
+let A3=null,A3p=null;const LK={},LS_=new WeakMap(),lkKey=o=>{let k=LS_.get(o);if(!k)LS_.set(o,k=JSON.stringify(o));return k};
+/* образ, готовий до ліплення (малюнки вже відкриті); ще вантажиться — null, а герой тим часом стоїть паперовий */
+function lookOf(hid){const h=heroOf(hid);if(!h||!h.look)return null;const q=LK[h.id],sk=lkKey(h.look);if(q&&q.src===sk)return q.L;const n=LK[h.id]={src:sk,L:null};
+ (A3p||(A3p=import("../../site/heroi3d.js").then(m=>A3=m))).then(m=>{const L=m.okLook(h.look);return L?m.ready(L):null}).then(L=>{if(!L||LK[h.id]!==n)return;n.L=L;reHero(h.id)}).catch(()=>{A3p=null});return null}
+const dollOf=hid=>{const L=lookOf(hid);return L&&L.h!=="mine"?L:null},isDoll=a=>{const h=a&&a.kind==="hero"&&heroOf(a.hero);return!!(h&&h.look&&h.look.h!=="mine"&&!(LK[h.id]&&LK[h.id].bad))};
+/* образ відкрився: ставимо справжню фігуру на місце паперової */
+function reHero(id){let n=0;D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(a.kind!=="hero"||(heroOf(a.hero)||{}).id!==id||!o)return;scene.remove(o.P.root,o.G.root);const s=o.s,v=o.P.root.visible;ACTORS.delete(a.id);n=1;syncActors();const q=ACTORS.get(a.id);q.s=s;q.P.root.visible=v});if(n){drawActors();if(mode==="fr"&&D.frames.length)regenThumbs()}}
+/* 😮 міміка: настрій за дією чи позою */
+function mood(s){return A3?A3.EMO[s.em]||A3.EMO[s.pose]||"ok":"ok"}
+const talking=s=>!!(s.say&&/[a-zа-яіїєґ]/i.test(s.say)&&!/💤/.test(s.say));
 /* ---------- мій герой: текстура-наліпка ---------- */
 /* кілька власних героїв: у кожного своя текстура-наліпка */
 const HTEX={};
-function legBtn(){const a=D.actors[sel],h=a&&heroOf(a.hero),L=h&&(HTEX[h.id]||{userData:{}}).userData.legs;if(h&&h.cels&&h.cels.length>1)return"";return`<button class="tb" id="legsA" aria-pressed="${!!(L&&h.legs!==0)}" title="Ноги героя крокують, коли він іде чи танцює">🦵 Ноги: ${L?(h.legs===0?"стоять":"крокують"):"не знайдено"}</button>`}
+function legBtn(){const a=D.actors[sel],h=a&&heroOf(a.hero);if(isDoll(a)||h&&h.look)return"";const L=h&&(HTEX[h.id]||{userData:{}}).userData.legs;if(h&&h.cels&&h.cels.length>1)return"";return`<button class="tb" id="legsA" aria-pressed="${!!(L&&h.legs!==0)}" title="Ноги героя крокують, коли він іде чи танцює">🦵 Ноги: ${L?(h.legs===0?"стоять":"крокують"):"не знайдено"}</button>`}
 function heroOf(id){return(D.heroes||[]).find(h=>h.id===id)||(D.heroes||[])[0]}
 function heroTex(id){const h=heroOf(id),key=h?h.id:"none";if(HTEX[key])return HTEX[key];const c=document.createElement("canvas");c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;HTEX[key]=t;paintHero(t,h&&h.img);return t}
 /* герой із кадрів (Барвинка → «🎞️ Оживи героя» → рюкзак): кожна фаза — своя текстура; кадри вже вирівняні, тож не обрізаємо, щоб стрибок лишився стрибком */
@@ -322,12 +334,16 @@ function trof3(P){const h=P.hid!=null&&heroOf(P.hid),k=h&&h.trof;if(!k){if(P.tr&
  return P.tr.w}
 
 /* 🧸 об'ємний герой замість картки: одна фігура на малюнок (у героя з кадрів — на кожен кадр). Не вийшло — лишається паперовий */
-function hero3(P){const cel=P.cels?P.cels.indexOf(P.plane.material.map):-1,tex=cel>=0?P.cels[cel]:P.htex,u=tex.userData;if(!u.src3)return P.h3&&P.h3.cur||null;
+function hero3(P){const cel=P.cels?P.cels.indexOf(P.plane.material.map):-1,tex=cel>=0?P.cels[cel]:P.htex,u=tex.userData;const lk=cel<0&&lookOf(P.hid);if(lk&&lk.im)return look3d(P,lk);if(!u.src3)return P.h3&&P.h3.cur||null;
  if(u.m3v!==u.ver){u.m3v=u.ver;try{u.m3=heroModel(u.src3,cel>=0?null:{neck:u.neck,legs:u.legs})}catch(e){u.m3=null}}
  const M=P.h3||(P.h3={k:{}}),key=cel+"/"+u.ver,old=M.k[cel];if(!old||old.key!==key){if(old&&old.b){P.card.remove(old.b.mesh);old.b.mesh.material.dispose()}
   const b=u.m3?heroBody(u.m3,P.ghost?new THREE.MeshBasicMaterial({map:u.m3.tex,transparent:true,opacity:(D.onion||28)/100,depthWrite:false}):new THREE.MeshStandardMaterial({map:u.m3.tex,roughness:.72})):null;
-  if(b){b.mesh.castShadow=!P.ghost;b.mesh.receiveShadow=!P.ghost;P.card.add(b.mesh)}M.k[cel]={key,b}}
+  if(b){b.mesh.castShadow=!P.ghost;b.mesh.receiveShadow=!P.ghost;P.card.add(b.mesh);if(!P.ghost&&cel<0)drawnFace(b,u.src3,null,u.neck)}M.k[cel]={key,b}}
  const cur=M.k[cel].b;if(M.cur!==cur){if(M.cur)M.cur.mesh.visible=false;if(cur)cur.mesh.visible=true;M.cur=cur}P.plane.visible=!cur;return cur}
+/* 👗🖍️ свій малюнок, одягнений в Ательє: тіло надуваємо, а убір, спідниця, плащ і річ у руці — окремі 3D-речі на кістках */
+function look3d(P,L){const M=P.h3||(P.h3={k:{}});if(!M.k.look){let b=null;try{b=dressed(A3,L,m=>P.ghost?new THREE.MeshBasicMaterial({map:m,transparent:true,opacity:(D.onion||28)/100,depthWrite:false}):new THREE.MeshStandardMaterial({map:m,roughness:.72}),!P.ghost);
+   if(b){P.card.add(b.mesh);if(!P.ghost){if(KR.Q.level)KR.castAll(b.mesh)}else b.mesh.traverse(o=>{if(o.isMesh&&o!==b.mesh)o.material=GHOST})}}catch(e){b=null}M.k.look={b}}
+ const b=M.k.look.b;for(const k in M.k)if(M.k[k].b&&M.k[k].b!==b)M.k[k].b.mesh.visible=false;M.cur=b;P.plane.visible=!b;return b}
 
 /* ---------- фони ---------- */
 let bgGroup=null,bgAnim=[];
@@ -486,9 +502,10 @@ function apply(P,s,t){
   const d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot,yw=(s.yaw||0)+(s.yx||0),fx=s.cf||cardFlip(s.rot),tw=s.yaw||s.yx?0:Math.sin(s.rot)*(Math.abs(s.leg||0)>.05?.62:.12),turn=P.tn=s.yaw||s.yx?0:(P.tn||0)+(tw-(P.tn||0))*.12,h=heroOf(P.hid),walk=b3.legL&&!(h&&h.legs===0),arms=(b3.armL?0:aL||0)+(b3.armR?0:aR||0),l=lg||0;
   P.card.rotation.set(b3.head?0:hx*.45,d+Math.sin(t*1.5)*.16*(RM?0:1)+turn+yw+(b3.head?0:hy*.5),s.tilt*.6+arms*.12);P.card.scale.set(fx,1-(b3.head||!cl?0:.05*(cl-1)),1);P.card.position.set(l*(walk?.04:.14),Math.abs(l)*.05,0);
   /* дзеркальний герой: ліва рука малюнка опиняється праворуч, тож міняємо руки місцями */
-  heroPose(b3,{hx,hy,l:walk?l:0,lift:s.lift,aL:fx<0?-aR:aL,aR:fx<0?-aL:aR,cl,fx})}
+  heroPose(b3,{hx,hy,l:walk?l:0,lift:s.lift,aL:fx<0?-aR:aL,aR:fx<0?-aL:aR,cl,fx});if(b3.gear)b3.gear.pose({t,lg:walk?l:0,tilt:s.tilt,air:s.y>.25,still:RM});if(!P.ghost)faceTick(b3,t,talking(s),!!(s.say&&/💤/.test(s.say)),RM)}
  else if(P.card){/* паперовий герой завжди лицем до камери, дивиться в бік руху */let d=Math.atan2(camera.position.x-s.x,camera.position.z-s.z)-s.rot;const yw=(s.yaw||0)+(s.yx||0);P.card.rotation.y=d+Math.sin(t*1.5)*.1*(RM?0:1)+yw;P.card.scale.x=s.cf||cardFlip(s.rot);/* паперовий герой «танцює» всією карткою: руки й ноги перетворюються на нахили, кроки й присідання */P.card.rotation.z=s.tilt*.6+((aL||0)+(aR||0))*.12;P.card.position.x=(lg||0)*.14;P.card.position.y=Math.abs(lg||0)*.05;P.card.scale.y=1-Math.abs((aL||0)-(aR||0))*.025;cardLegs(P,Math.abs(hx)>.01||Math.abs(hy)>.01);if(P.cHead){P.cHead.rotation.set(hx,hy*P.card.scale.x,0)}P.card.rotation.x=P.cHead?0:hx*.45;if(!P.cHead)P.card.rotation.y+=hy*.5;if(cl)P.card.scale.y*=1-.05*(cl-1);if(P.cLegL){const l=lg||0,hl=s.lift?Math.max(0,l):0,hr=s.lift?Math.max(0,-l):0;P.card.position.x*=.4;P.cLegL.rotation.z=s.lift?-hl*.25:l*.32;P.cLegR.rotation.z=s.lift?hr*.25:l*.32;P.cLegL.position.y=P.cLegL.userData.y+(s.lift?hl*.22:Math.max(0,l)*.08);P.cLegR.position.y=P.cLegR.userData.y+(s.lift?hr*.22:Math.max(0,-l)*.08);P.cLegL.scale.y=1-hl*.2;P.cLegR.scale.y=1-hr*.2}cardThick(P,Math.abs(yw)>.04||Math.abs(hy)>.04)}
- if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k*(KR.Q.level?.5:1)}KR.face(P,s,t)
+ if(P.shadow){const k=1/(1+s.y*.6);P.shadow.position.y=-s.y/sc+.02;P.shadow.scale.set(.75*k*(P.spinner?.8:1),.75*k*(P.spinner?.8:1),1);P.shadow.material.opacity=k*(KR.Q.level?.5:1)}KR.face(P,s,t);
+ if(P.doll){P.doll.pose({t,aL,aR,lg,cl,lift:s.lift,tilt:s.tilt,air:s.y>.25,still:RM});if(!P.ghost){const q=talking(s),sl=s.say&&/💤/.test(s.say);P.doll.face.set(mood(s),q?RM?.6:A3.speak(t,P.fb):0,sl?.08:RM?1:A3.blink(t,P.fb))}}
 }
 
 /* ---------- програма героя (режисер) ---------- */
@@ -532,7 +549,7 @@ function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
  if(!cur){const last=plan.plan[plan.plan.length-1];Object.assign(st,last&&time>=plan.dur?last.to:{x:a.x,z:a.z,rot:a.rot,scale:a.scale});return{st,cur:null}}
  const k=(time-cur.t0)/cur.d,e=ease(k),f=cur.from,to=cur.to;
  st.x=f.x+(to.x-f.x)*e;st.z=f.z+(to.z-f.z)*e;st.rot=f.rot+(to.rot-f.rot)*e;st.scale=f.scale+(to.scale-f.scale)*e;
- const A=cur.b.a;if(a.kind==="hero")cardTurn(st,A,f,to,k,e);
+ const A=cur.b.a;st.em=A;if(isCard(a))cardTurn(st,A,f,to,k,e);
  if(A==="walk"){st.bob=Math.abs(Math.sin(k*TAU))*.14;st.leg=Math.sin(k*TAU*2)*.9;st.armL=Math.sin(k*TAU*2)*.6;st.armR=Math.sin(k*TAU*2)*.6;st.spinX=(f.spinX||0)+k*3}
  if(A==="jump"){st.y=Math.sin(k*Math.PI)*1.5;st.armL=1.8*Math.sin(k*Math.PI);st.armR=-1.8*Math.sin(k*Math.PI);st.bob=0}
  if(A==="fly"){st.y=Math.sin(k*Math.PI)*2.6;st.armL=Math.sin(k*TAU*4)*1.2+1;st.armR=-Math.sin(k*TAU*4)*1.2-1;st.rot=f.rot+Math.sin(k*TAU)*.3}
@@ -546,7 +563,7 @@ function poseAt(a,plan,time,clock){const st=stateOf(a);let cur=null;
  if(A==="center"||A==="toCam"){st.bob=Math.abs(Math.sin(k*TAU*2))*.12;st.leg=Math.sin(k*TAU*4)*.8;st.armL=st.leg*.6;st.armR=st.leg*.6}
  if(A==="circle"){const r=1.1,cx=f.x+Math.cos(f.rot)*r,cz=f.z-Math.sin(f.rot)*r,a0=Math.atan2(f.z-cz,f.x-cx),a=a0+e*TAU;st.x=cx+Math.cos(a)*r;st.z=cz+Math.sin(a)*r;st.rot=f.rot+e*TAU;st.bob=Math.abs(Math.sin(k*TAU*4))*.12;st.leg=Math.sin(k*TAU*8)*.8;st.armL=st.leg*.6;st.armR=st.leg*.6}
  if(A==="zigzag"){const side=Math.sin(k*TAU*2)*.7;st.x+=Math.cos(f.rot)*side;st.z-=Math.sin(f.rot)*side;st.rot=f.rot+Math.cos(k*TAU*2)*.6;st.bob=Math.abs(Math.sin(k*TAU*4))*.12;st.leg=Math.sin(k*TAU*8)*.8}
- const env=Math.min(1,k*5,(1-k)*5),noArm=NOARM[a.kind];
+ const env=Math.min(1,k*5,(1-k)*5),noArm=NOARM[a.kind]&&!isDoll(a);
  if(A==="clap"){const q=Math.abs(Math.sin(k*Math.PI*4));st.cl=env>.35?1+q:0;st.bob=q*.04;if(noArm)st.say="👏";const n=Math.floor(k*4+.5);if(n>0&&n<=4&&cur.cl!==n){cur.cl=n;sfx("clap")}}
  if(A==="point"){st.armR=-1.5*env-(env===1?Math.sin(k*TAU*3)*.08:0);st.hy=.6*env;if(noArm)st.say="👉"}
  if(A==="strong"){const q=Math.abs(Math.sin(k*Math.PI*3));st.armL=(1.55+q*.8)*env;st.armR=-(1.55+q*.8)*env;st.sq=-.07*q*env;if(noArm)st.say="💪";if(!cur.sp&&k>.15){cur.sp=1;burst(st.x,1.9*st.scale,st.z,"spark",14);sfx("ding")}}
@@ -720,7 +737,7 @@ function render(){requestAnimationFrame(render);if(!D)return;const t=(performanc
   hiBlock(el);
   if(el>=playing.dur+.4)stopPlay(true)}
  else if(playing&&playing.kind==="fr"){const n=D.frames.length;const el=(performance.now()-playing.t0)/1000;let i=Math.floor(el*D.fps);if(playing.loops&&i>=n*playing.loops){stopPlay(true)}else{i=i%n;showFrame(i,true)}}
- D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;if(!playing&&mode==="dir"&&curFrame<0){o.s=Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,yaw:a.yaw||0,yx:0,cf:0,y:o.s.y*.8,bob:0,tilt:0,armL:0,armR:0,leg:0,say:"",flip:0,sq:0,hx:0,hy:0,cl:0,pose:a.pose||"stand"})}apply(o.P,o.s,t);
+ D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;if(!playing&&mode==="dir"&&curFrame<0){o.s=Object.assign(o.s,{x:a.x,z:a.z,rot:a.rot,scale:a.scale,yaw:a.yaw||0,yx:0,cf:0,y:o.s.y*.8,bob:0,tilt:0,armL:0,armR:0,leg:0,say:"",flip:0,sq:0,hx:0,hy:0,cl:0,em:"",lift:0,pose:a.pose||"stand"})}apply(o.P,o.s,t);
   /* калька попереднього кадру */
   const showG=mode==="fr"&&!playing&&$("#onion").checked&&curFrame>0&&D.frames[curFrame-1];o.G.root.visible=!!showG;if(showG){const fs=D.frames[curFrame-1].a[a.id];if(fs){apply(o.G,frSt(a,fs),t)}else o.G.root.visible=false}});
  const sa=D.actors[sel],so=sa&&ACTORS.get(sa.id);selRing.visible=!!so&&!playing&&!recording;if(so){selRing.position.set(so.s.x,.03,so.s.z);selRing.scale.setScalar(so.s.scale);selRing.material.opacity=.6+Math.sin(t*5)*.3}
@@ -756,7 +773,7 @@ function drawActors(){const b=$("#actors");b.innerHTML=D.actors.map((a,i)=>`<but
  if($("#rotA"))$("#rotA").onclick=()=>{const a=D.actors[sel];if(!a)return;touch();a.rot=Math.round((a.rot-Math.PI/2)/(Math.PI/2))*(Math.PI/2);if(!playing)liveEdit();rotUI();save()};
  if($("#rotS")){const r=$("#rotS");r.oninput=()=>{const a=D.actors[sel];if(!a)return;const q=+r.value*Math.PI/180;if(isCard(a))a.yaw=q;else a.rot=q;if(!playing)liveEdit();rotUI()};r.onchange=()=>{touch();save();chk()}}rotUI()}
 /* намальований герой: кут картки (yaw) окремо від напрямку ходи (rot); готові 3D-герої повертаються цілком (rot) */
-function isCard(a){return!!a&&a.kind==="hero"}
+function isCard(a){return!!a&&a.kind==="hero"&&!isDoll(a)}
 function normA(r){return Math.atan2(Math.sin(r),Math.cos(r))}
 function rotUI(){const a=D.actors[sel],r=$("#rotS");if(!a||!r)return;const g=Math.round(normA(isCard(a)?a.yaw||0:a.rot)*180/Math.PI);r.value=g;$("#rotV").textContent=g+"°";const d=$("#rotD");if(d){const q=normA(a.rot);d.textContent=Math.abs(q)<.8?"⬇️":Math.abs(q)>2.35?"⬆️":q>0?"➡️":"⬅️"}}
 function pickActor(){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв — досить для одного мультика!");return}
@@ -816,7 +833,7 @@ function liveEdit(){const a=D.actors[sel];if(!a)return;const o=ACTORS.get(a.id);
 function drawPad(){const B=[["","⬆️","up"],["↺","",""],["","",""]];const P=[["↺","rl"],["⬆️","u"],["↻","rr"],["⬅️","l"],["＋","big"],["➡️","r"],["－","small"],["⬇️","d"],["🔄","turn"]];
  $("#pad").innerHTML=P.map(([t,k])=>`<button data-m="${k}" aria-label="${k}">${t}</button>`).join("");
  $$("#pad [data-m]").forEach(x=>x.onclick=()=>{const a=D.actors[sel];if(!a){KIT.toast("Додай героя ＋");return}touch();const m=x.dataset.m,st=.5;
-  if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl"||m==="rr"){const q=m==="rl"?Math.PI/4:-Math.PI/4;if(a.kind==="hero")a.yaw=normA((a.yaw||0)+q);else a.rot+=q}if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
+  if(m==="u")a.z-=st;if(m==="d")a.z+=st;if(m==="l")a.x-=st;if(m==="r")a.x+=st;if(m==="rl"||m==="rr"){const q=m==="rl"?Math.PI/4:-Math.PI/4;if(isCard(a))a.yaw=normA((a.yaw||0)+q);else a.rot+=q}if(m==="turn")a.rot+=Math.PI;if(m==="big")a.scale=clamp(a.scale+.15,.4,2.2);if(m==="small")a.scale=clamp(a.scale-.15,.4,2.2);
   a.x=clamp(a.x,-BOUND.x,BOUND.x);a.z=clamp(a.z,-BOUND.z,BOUND.z);if(a.kind==="ball"&&(m==="l"||m==="r"))a.spinX=(a.spinX||0)+(m==="r"?.9:-.9);liveEdit();const o=ACTORS.get(a.id);o.s.spinX=a.spinX||0;rotUI();save()})}
 function frameState(){const f={a:{},bg:D.bg,cam:D.cam,...(D.light?{light:D.light}:{}),p:JSON.parse(JSON.stringify((D.props||{})[D.bg]||{}))};D.actors.forEach(a=>{f.a[a.id]={x:a.x,z:a.z,rot:a.rot,scale:a.scale,pose:a.pose==="jump"?"up":(a.pose||"stand"),y:a.y||0,spinX:a.spinX||0};if(a.cel)f.a[a.id].cel=a.cel;if(a.yaw)f.a[a.id].yaw=a.yaw});if(D.camFree)f.cf=JSON.parse(JSON.stringify(D.camFree));return f}
 const THUMBS=[];
@@ -980,9 +997,9 @@ function openBarv(){barvAt=Date.now();const base=(location.pathname.match(/^\/Ex
  dlg("✨ Новий герой готовий!",`<p style="margin:0;font:700 16px var(--f-body)">«${esc(nm)}» щойно з'явився в рюкзаку. Поставити його на сцену?</p><div class="row" style="justify-content:center;margin-top:12px"><button class="tb play" id="nhYes">🎬 Так, на сцену</button><button class="tb" id="nhNo">Пізніше</button></div>`,b=>{
   b.querySelector("#nhNo").onclick=()=>closeDlg();b.querySelector("#nhYes").onclick=async()=>{closeDlg();const full=await S.get(r.id);if(full)heroFromRec(full)}})})});
 async function heroFromRec(r){if(D.actors.length>=8){KIT.toast("На сцені вже 8 героїв. Прибери когось 🗑, і місце з'явиться");return}
- const was=(D.heroes||[]).find(h=>h.skr===r.id);if(was){touch();if(r.trophy)was.trof=r.trophy;addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
+ const was=(D.heroes||[]).find(h=>h.skr===r.id);const lk=r.look?JSON.parse(r.look):null;if(was){touch();if(r.trophy)was.trof=r.trophy;if(lk&&JSON.stringify(was.look)!==r.look)was.look=lk;addActor("hero",was.id);save();chk();KIT.toast("✨ "+was.name+" на сцені!");return}
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,24);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id,...(r.trophy?{trof:r.trophy}:{})});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
+ touch();const img=await skrUrl(r,384,"sq"),nm=(r.name||"Мій герой").slice(0,24);D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img,skr:r.id,...(r.trophy?{trof:r.trophy}:{}),...(lk?{look:lk}:{})});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
  addActor("hero",id);save();chk();KIT.toast("✨ "+nm+" на сцені!")}
 let pickedFrame=false;function perFrame(f,k,label){if(mode!=="fr"||!pickedFrame||curFrame<0||!D.frames[curFrame])return;D.frames[curFrame][f]=k;if(f==="cam")delete D.frames[curFrame].cf;const i=curFrame;setTimeout(()=>{thumb(i);drawFilm()},120);KIT.toast(label+" — у кадрі "+(i+1))}
 $("#bCamRec").onclick=()=>{if(camRec){stopPlay(true);return}camRecStart()};$("#bCamDel").onclick=()=>{delete D.camPath;camUI();save();KIT.toast("Рух камери стерто")};
@@ -1078,7 +1095,7 @@ function drawHero(editId){const cols=["#1b1e28","#e03131","#f76707","#fab005","#
   $("#er").onclick=()=>{er=!er;$("#er").setAttribute("aria-pressed",er)};$("#clr").onclick=()=>x.clearRect(0,0,512,512);
   $("#ok").onclick=()=>{const d=x.getImageData(0,0,512,512).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;if(n<300){KIT.toast("Намалюй трохи більше — герой ще зовсім маленький 🙂");return}
    touch();const s2=document.createElement("canvas");s2.width=s2.height=384;s2.getContext("2d").drawImage(c,0,0,384,384);const img=s2.toDataURL("image/png"),nm=($("#hName").value||"").trim().slice(0,16)||"Мій герой";L.heroMade=1;L.heroes=Math.max(L.heroes||0,(D.heroes||[]).length+(ed?0:1));
-   if(ed){ed.img=img;ed.name=nm;delete ed.skr;paintHero(heroTex(ed.id),img);if(ed.cels){delete ed.cels;D.actors.forEach(a=>{const o=a.hero===ed.id&&ACTORS.get(a.id);if(o)[o.P,o.G].forEach(P=>{P.cels=null;if(P.plane)P.plane.material.map=heroTex(ed.id)})})}closeDlg();drawActors();save();chk();KIT.toast("✨ Героя перемальовано!");return}
+   if(ed){ed.img=img;ed.name=nm;delete ed.skr;if(ed.look){delete ed.look;delete LK[ed.id];reHero(ed.id)}paintHero(heroTex(ed.id),img);if(ed.cels){delete ed.cels;D.actors.forEach(a=>{const o=a.hero===ed.id&&ACTORS.get(a.id);if(o)[o.P,o.G].forEach(P=>{P.cels=null;if(P.plane)P.plane.material.map=heroTex(ed.id)})})}closeDlg();drawActors();save();chk();KIT.toast("✨ Героя перемальовано!");return}
    D.heroes=D.heroes||[];const id=D.nid++;D.heroes.push({id,name:nm,img});addActor("hero",id);closeDlg();save();chk();KIT.toast("✨ "+nm+" ожив і чекає в 🎒 рюкзаку!");
    if(window.SKR)SKR.put({kind:"hero",name:nm,from:"multstudiia",img}).then(sid=>{const h=heroOf(id);if(h&&h.id===id){h.skr=sid;save()}}).catch(()=>{})}})}
 $("#bHero").onclick=()=>drawHero();if($("#bSkr"))$("#bSkr").onclick=()=>pickHero();if($("#bSnd"))$("#bSnd").onclick=()=>soundDlg(null,null,false);
@@ -1280,6 +1297,6 @@ async function viewer(id){document.documentElement.classList.add("ms-view");KIT.
  $("#vwP").disabled=false;$("#vwP").onclick=go;
  if(obj.mode==="fr"&&D.frames.length)showFrame(0,true)}
 requestAnimationFrame(render);
-window.__MS={get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay,undo,redo,copyFrame,scAdd,scGo,scList,get undoN(){return UNDO.length},get q(){return KR.Q.level},get light(){return shownLt},
+window.__MS={takeRec,get D(){return D},get L(){return L},play,playFrames,shot,addActor,stopPlay,undo,redo,copyFrame,scAdd,scGo,scList,get undoN(){return UNDO.length},get q(){return KR.Q.level},get light(){return shownLt},
  /* для автоперевірок: як зараз стоять голова й руки героя */
- rig(i){const o=ACTORS.get(D.actors[i].id),P=o&&o.P;if(!P)return null;const b3=P.h3&&P.h3.cur,h=b3?b3.head:P.card?P.cHead:P.head,r=q=>q?[q.rotation.x,q.rotation.y,q.rotation.z].map(v=>+v.toFixed(2)):null;return{head:r(h),armL:r(b3?b3.armL:P.armL),armR:r(b3?b3.armR:P.armR),vol:!!b3,trof:!!(P.tr&&P.tr.w),yaw:P.card?P.root.rotation.y+P.card.rotation.y:P.root.rotation.y,cut:!!P.cHead,neck:P.htex?P.htex.userData.neck||null:null,card:r(P.card),say:o.s.say}}};
+ rig(i){const o=ACTORS.get(D.actors[i].id),P=o&&o.P;if(!P)return null;const b3=P.h3&&P.h3.cur,h=b3?b3.head:P.card?P.cHead:P.head,r=q=>q?[q.rotation.x,q.rotation.y,q.rotation.z].map(v=>+v.toFixed(2)):null;return{head:r(h),armL:r(b3?b3.armL:P.armL),armR:r(b3?b3.armR:P.armR),vol:!!b3,doll:!!P.doll,gear:!!(b3&&b3.gear),fc:!!(b3&&b3.fc),legL:r(b3?b3.legL:P.legL),trof:!!(P.tr&&P.tr.w),yaw:P.card?P.root.rotation.y+P.card.rotation.y:P.root.rotation.y,cut:!!P.cHead,neck:P.htex?P.htex.userData.neck||null:null,card:r(P.card),say:o.s.say}}};

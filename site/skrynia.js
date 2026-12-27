@@ -207,7 +207,7 @@ function nw(n){var a=n%10,b=n%100;return a===1&&b!==11?"робота":a>=2&&a<=4
 function mb(b){return b<1048576?Math.max(1,Math.round(b/1024))+" КБ":(b/1048576).toFixed(1).replace(".",",")+" МБ"}
 SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[env]=o.title;
  return new Promise(function(res){
- dlg("🎒 Мій рюкзак",'<div id="skrSt">…</div><div class="skr-menu">'+(eksp()?'<a class="skr-b go" href="'+SKR.href("/ekspedytsiia/")+'" style="text-decoration:none">🧭 До карти експедиції</a>':"")+
+ dlg("🎒 Мій рюкзак",'<div id="skrSt">…</div><div class="skr-menu">'+(eksp()?'<a data-ek class="skr-b go" href="'+SKR.href("/ekspedytsiia/")+'" style="text-decoration:none">🧭 До карти експедиції</a>':"")+
   (o.take?'<button class="skr-b go" data-m="take">📥 '+esc(o.take.label||"Взяти з рюкзака")+'</button>':"")+
   (o.take&&(o.take.kinds||[]).indexOf("item")>=0?"":'<button class="skr-b'+(o.take||o.put||o.putFile?"":" go")+'" data-m="wh">🧭 Де діють мої речі й трофеї</button>')+
   (o.put?'<button class="skr-b'+(o.take?"":" go")+'" data-m="put">🎒 Покласти в рюкзак те, що на екрані</button>':"")+(o.putFile?'<button class="skr-b'+(o.take||o.put?"":" go")+'" data-m="putf">🎒 Покласти в рюкзак '+esc(o.putFileLabel||"цю роботу")+'</button>':"")+
@@ -224,7 +224,7 @@ SKR.menu=function(o){o=o||{};var env=o.env||"";if(env&&o.title&&!ENVN[env])ENVN[
    if(m==="take"){close("take");SKR.pick({kinds:o.take.kinds,title:o.take.title,ext:o.take.ext}).then(function(r){if(r&&o.take.fn)o.take.fn(r)});return}
    if(m==="wh"){close("wh");SKR.where();return}
    if(m==="put"){var c=null;try{c=o.put()}catch(x){}if(!c){toast("На екрані поки нема малюнка, який можна покласти в рюкзак");return}close("put");SKR.putDialog({img:c,from:env,kinds:o.putKinds||["poster","bg","item","hero"],name:o.putName}).then(function(id){if(id)SKR.get(id).then(function(r){SKR.next({env:env,force:1,text:"Твоя робота в рюкзаку. Куди її візьмемо?",items:SKR.goes[r&&r.kind]||["film","box"]})},function(){})});return}
-   if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в рюкзак 🙂");return}f.from=f.from||env;SKR.putFileDialog(f)},function(){toast("Не вдалося підготувати файл")});return}
+   if(m==="putf"){close("putf");Promise.resolve().then(function(){return o.putFile()}).then(function(f){if(!f){toast("Тут поки нічого зберігати в рюкзак 🙂");return}f.from=f.from||env;SKR.putFileDialog(f).then(function(id){if(id&&eksp())SKR.next({env:env,force:1,text:"Робота в рюкзаку. Зупинку експедиції зараховано!",items:[]})})},function(){toast("Не вдалося підготувати файл")});return}
    if(m==="save"){b.disabled=true;SKR.exportZip().then(function(n){b.disabled=false;stat();toast(!n?"Рюкзак порожній — нема що зберігати":SKR.lastHow==="share"?"💾 Рюкзак збережено":"💾 Файл рюкзака завантажено. Шукай його в «Завантаженнях».")},function(x){b.disabled=false;if(!x||x.name!=="AbortError")toast("Не вдалося зберегти файл")});return}
    if(m==="np"){close("np");SKR.newPupil();return}
    if(m==="load"){d.querySelector("#skrF").click()}}});
@@ -333,7 +333,8 @@ SKR.newWork=function(key){try{localStorage.removeItem("aw-"+key)}catch(e){}};
 SKR.setWork=function(key,rec){if(rec&&rec.auto&&rec.wid){try{localStorage.setItem("aw-"+key,rec.wid)}catch(e){}}else SKR.newWork(key)};
 SKR.NEWW=/^[^А-ЯҐЄІЇа-яґєії]*(Нов(ий|а|е)|Чистий|Почати (з нуля|заново))/;
 /* середовище без kit.js (ГраМайстерня): SKR.autoWatch(fn → {kind,file,name,ext,thumb,from,open}, key) — зберігає, коли учень зупинився на 20 с або пішов з вкладки */
-SKR.autoWatch=function(fn,key){var last=Date.now(),dirty=0,busy=0;if(key)document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&!b.closest(".skr-dlg")&&SKR.NEWW.test(b.textContent||""))SKR.newWork(key)},true);function go(){if(!dirty||busy||SKR.resetting)return;busy=1;dirty=0;Promise.resolve().then(fn).then(function(f){if(!f){if(key)SKR.newWork(key);return}if(key)f.wid=SKR.workId(key);return SKR.putAuto(f)}).catch(function(){}).then(function(){busy=0})}
+SKR.autoWatch=function(fn,key){var last=Date.now(),dirty=0,busy=0;if(key)document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&!b.closest(".skr-dlg")&&SKR.NEWW.test(b.textContent||""))SKR.newWork(key)},true);function go(){if(!dirty||busy||SKR.resetting)return;busy=1;dirty=0;return Promise.resolve().then(fn).then(function(f){if(!f){if(key)SKR.newWork(key);return}if(key)f.wid=SKR.workId(key);return SKR.putAuto(f)}).catch(function(){}).then(function(){busy=0})}
+ SKR.keep=function(){dirty=1;return Promise.resolve(go())};
  ["keydown","pointerup","input","change"].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now();dirty=1},true)});setInterval(function(){if(Date.now()-last>20000)go()},10000);document.addEventListener("visibilitychange",function(){if(document.hidden)go()})};
 /* 🧑‍🎓 «Новий учень» на спільному комп'ютері: зберегти рюкзак файлом, потім очистити роботи, прогрес, ім'я, історію й чернетки.
    Налаштування пристрою (тема, звук, 3D, Пульт учителя) лишаються. Інші відкриті вкладки сайту перезавантажуються, щоб не повернути старе. */
@@ -402,11 +403,13 @@ document.head.appendChild(s)}
 /* o: {env, text, items:["film","game",...], put:fn (поклади в рюкзак), back:{t,fn} (повернутися), force} */
 /* 🧭 експедиція тижня триває, а це середовище — одна з її зупинок (site/ekspedytsiia.js): шлях назад на карту */
 function eksp(){try{var c=(JSON.parse(localStorage.getItem("env-eksp")||"null")||{}).cur;return!!(c&&!c.end&&(c.p||[]).some(function(p){return location.pathname.indexOf(p)>=0}))}catch(e){return false}}
-SKR.next=function(o){o=o||{};if(eksp()){o=Object.assign({},o);o.items=[{e:"🧭",t:"Експедиція: до карти",d:"Зарахувати зупинку й рушати далі",h:"/ekspedytsiia/",go:1}].concat((o.items||["film","game"]).map(function(k){return typeof k==="object"?Object.assign({},k,{go:0}):k}))}var key="skr-next-"+(o.env||"x");try{if(!o.force&&Date.now()-(+localStorage.getItem(key)||0)<6*60*1000)return;localStorage.setItem(key,Date.now())}catch(e){}
+/* перед виходом на карту середовище дозберігає роботу в рюкзак (SKR.keep = () => Promise): інакше швидкий вихід губить її */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-ek]");if(!a||!SKR.keep||e.defaultPrevented||e.ctrlKey||e.metaKey)return;e.preventDefault();e.stopPropagation();if(a.dataset.ek==="1")return;a.dataset.ek="1";var u=a.href,n=0,go=function(){if(!n++)location.href=u};a.style.opacity=".7";setTimeout(go,6000);Promise.resolve().then(SKR.keep).then(go,go)},true);
+SKR.next=function(o){o=o||{};if(eksp()){o=Object.assign({},o);o.items=[{e:"🧭",t:"Експедиція: до карти",d:"Зарахувати зупинку й рушати далі",h:"/ekspedytsiia/",go:1,ek:1}].concat((o.items||["film","game"]).map(function(k){return typeof k==="object"?Object.assign({},k,{go:0}):k}))}var key="skr-next-"+(o.env||"x");try{if(!o.force&&Date.now()-(+localStorage.getItem(key)||0)<6*60*1000)return;localStorage.setItem(key,Date.now())}catch(e){}
  nextCss();var old=document.querySelector(".skr-nx");if(old)old.remove();var d=document.createElement("aside");d.className="skr-nx";d.setAttribute("role","dialog");d.setAttribute("aria-label","Що далі?");
  var rows=[];if(o.back)rows.push('<button class="o go" data-n="back"><i>↩️</i><span><b>'+esc(o.back.t)+'</b><small>'+esc(o.back.d||"Твоя робота вже чекає там у рюкзаку")+'</small></span></button>');
  if(o.put)rows.push('<button class="o'+(o.back?"":" go")+'" data-n="put"><i>🎒</i><span><b>Поклади в рюкзак</b><small>Тоді візьмеш її в мультик чи гру</small></span></button>');
- (o.items||["film","game","box"]).slice(0,3-Math.min(rows.length,1)).forEach(function(k){var n=typeof k==="object"?k:NEXT[k];if(n)rows.push('<a class="o'+(n.go?" go":"")+'" href="'+SKR.href(n.h)+'"><i>'+n.e+'</i><span><b>'+n.t+'</b><small>'+n.d+'</small></span></a>')});
+ (o.items||["film","game","box"]).slice(0,3-Math.min(rows.length,1)).forEach(function(k){var n=typeof k==="object"?k:NEXT[k];if(n)rows.push('<a'+(n.ek?" data-ek":"")+' class="o'+(n.go?" go":"")+'" href="'+SKR.href(n.h)+'"><i>'+n.e+'</i><span><b>'+n.t+'</b><small>'+n.d+'</small></span></a>')});
  d.innerHTML='<button class="x" aria-label="Закрити">✕</button><h3>✨ Що далі?</h3><p>'+esc(o.text||"Твоя робота готова. Можна дати їй нове життя:")+'</p>'+rows.slice(0,3).join("");
  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});var t=setTimeout(close,40000);
  function close(){clearTimeout(t);d.classList.remove("on");setTimeout(function(){d.remove()},300)}

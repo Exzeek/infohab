@@ -1,0 +1,19 @@
+name: Проба
+on: {push: {branches: [claude/snihovyk-vnyz-proba]}}
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {d: tel, b: webkit}
+          - {d: plan, b: webkit}
+          - {d: pk, b: webkit}
+          - {d: pk, b: firefox}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && playwright install --with-deps ${{ matrix.b }} >/dev/null 2>&1
+      - run: mkdir -p o && (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1; python3 -u tools/snih_vnyz.py ${{ matrix.d }} o ${{ matrix.b }} 2>&1 | tee log; grep -q "BAD:.*\[\]" log

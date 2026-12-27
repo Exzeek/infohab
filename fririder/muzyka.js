@@ -29,13 +29,16 @@ const SONGS = {
     bass: "walk", drums: "tick", glitch: true },
 };
 
-let ctx = null, master = null, noiseBuf = null, cur = null, want = "menu", on = true, timer = 0, nextT = 0, idx = 0;
+/* 🎙 своя мелодія чи голос із рюкзака замість мелодії заїзду, ударні лишаються (site/zvuk-ihor.js) */
+const Z = () => window.SVZ, own = () => cur !== "menu" && Z() && Z().get("frid", "mus");
+let ctx = null, master = null, noiseBuf = null, cur = null, want = "menu", on = true, timer = 0, nextT = 0, idx = 0, demoT = 0;
 
 function init() {
   if (ctx) return true;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   ctx = new AC(); master = ctx.createGain(); master.gain.value = .0001;
   const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+  if (Z()) Z().load("frid", ctx);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return true;
 }
@@ -59,18 +62,19 @@ function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.fre
 function tick(t, sixteenth) { // один крок (восьма)
   const S = SONGS[cur], spb = 60 / S.bpm, st = spb / S.step, i = idx, bar = Math.floor(i / 8) % 8, inBar = i % 8;
   // мелодія
-  const n = S.mel[i % S.mel.length];
-  if (n !== "-" && n !== ".") { let len = 1; while (S.mel[(i + len) % S.mel.length] === "-" && len < 8) len++; INST[S.lead](N(n), t, len * st, S.vol) }
+  const n = S.mel[i % S.mel.length], me = own();
+  if (me) { const L = Math.max(2, Math.ceil(me.dur / (st * 8) - .05)) * 8; if (i % L === 0) { Z().src(me, ctx, master, t, 1.1); Z().log.push("frid:mus") } }
+  else if (n !== "-" && n !== ".") { let len = 1; while (S.mel[(i + len) % S.mel.length] === "-" && len < 8) len++; INST[S.lead](N(n), t, len * st, S.vol) }
   // акорди
   const ch = S.ch[bar].split(" ").map(N);
   if (cur === "menu" && inBar % 2 === 0) osc("sine", ch[(inBar / 2) % 3] * 2, t, .6, .035, null, .02);
-  if (cur === "ride" && inBar % 2 === 1) ch.forEach((f) => osc("sawtooth", f * 2, t, .12, .012, null, .004, 1800));
-  if (cur === "bugs" && (inBar === 2 || inBar === 6)) ch.forEach((f) => osc("triangle", f * 2, t, .1, .03));
+  if (!me && cur === "ride" && inBar % 2 === 1) ch.forEach((f) => osc("sawtooth", f * 2, t, .12, .012, null, .004, 1800));
+  if (!me && cur === "bugs" && (inBar === 2 || inBar === 6)) ch.forEach((f) => osc("triangle", f * 2, t, .1, .03));
   // бас
   const r = ch[0] / 2;
   if (S.bass === "q" && inBar % 2 === 0) osc("triangle", r, t, st * 1.6, .16, null, .01);
-  if (S.bass === "drive") osc("triangle", inBar % 2 ? r * 2 : r, t, st * .8, .2, null, .004);
-  if (S.bass === "walk" && inBar % 2 === 0) osc("triangle", [r, ch[1] / 2, ch[2] / 2, ch[1] / 2][inBar / 2], t, st * .7, .2, null, .004);
+  if (!me && S.bass === "drive") osc("triangle", inBar % 2 ? r * 2 : r, t, st * .8, .2, null, .004);
+  if (!me && S.bass === "walk" && inBar % 2 === 0) osc("triangle", [r, ch[1] / 2, ch[2] / 2, ch[1] / 2][inBar / 2], t, st * .7, .2, null, .004);
   // ударні
   if (S.drums === "sleigh") { noise(t, .05, .025, "highpass", 7000); if (inBar % 4 === 2) noise(t + st / 2, .05, .02, "highpass", 8000) }
   if (S.drums === "beat") {
@@ -102,6 +106,11 @@ function stop() { if (timer) { clearInterval(timer); timer = 0 } if (master) { c
 export const Music = {
   get on() { return on },
   set(name) { want = name; if (on && ctx) start(name) },
+  own() { if (ctx && Z()) return Z().load("frid", ctx) }, // звук обрано чи знято
+  demo() { // послухати в гаражі: свій звук разом з ударними заїзду
+    if (!on || !ctx || !Z() || !Z().get("frid", "mus")) return false;
+    start("ride"); clearTimeout(demoT); demoT = setTimeout(() => { if (cur === "ride" && want === "menu") start("menu") }, 9000); return true;
+  },
   toggle(v) { on = v; if (on) start(want); else stop() },
   unlock() { if (!on) return; if (ctx && ctx.state === "suspended") ctx.resume(); if (!ctx || !timer) start(want) }, // після першого дотику
   async render(name, secs) { // запис мелодії у файл (для перевірки)
@@ -113,6 +122,11 @@ export const Music = {
   },
   sfx(kind) {
     if (!on || !ctx) return; const t = ctx.currentTime;
+    if (kind === "fin" || kind === "fall") { // свій звук на фініші чи після падіння; музика на цей час тихіша
+      const d = Z() ? Z().play("frid", kind, ctx, ctx.destination, .8) : 0;
+      if (d) { const g = master.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.1, t, .05); g.setTargetAtTime(.5, t + d, .25); return }
+      kind = kind === "fin" ? "win" : "crash";
+    }
     if (kind === "catch") { osc("square", 880, t, .05, .05, null, .002, 4000); osc("square", 1320, t + .05, .08, .05, null, .002, 4000) }
     if (kind === "win") ["C5", "E5", "G5", "C6"].forEach((n, i) => INST.bell(N(n), t + i * .12, .3, 1));
     if (kind === "crash") { noise(t, .3, .2, "lowpass", 600); osc("sawtooth", 160, t, .3, .06, null, .002, 800) }

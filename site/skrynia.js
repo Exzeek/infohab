@@ -198,7 +198,7 @@ SKR.putDialog=function(o){o=o||{};var kinds=(o.kinds||["hero","item","bg"]).filt
 SKR.putFileDialog=function(o){o=o||{};var kind=KINDS[o.kind]&&KINDS[o.kind].file?o.kind:"doc";return new Promise(function(res){
  var prev=kind==="sound"&&o.file?'<audio class="skr-aud" controls src="'+URL.createObjectURL(o.file)+'"></audio>':o.thumb?'<img class="skr-prev" src="'+(o.thumb instanceof HTMLCanvasElement?o.thumb.toDataURL("image/png"):o.thumb)+'" alt="">':'<div class="skr-ico">'+KINDS[kind].e+'</div>';
  dlg("🎒 Покласти в рюкзак: "+KINDS[kind].n.toLowerCase(),prev+'<label class="skr-note" for="skrN">Як назвеш?</label><input class="skr-name" id="skrN" maxlength="40" value="'+esc(o.name||("Мій "+KINDS[kind].n.toLowerCase()))+'">'+
-  '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію 3D":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом з рюкзаком.</p>',
+  '<div class="skr-row"><button class="skr-b go" id="skrOk">🎒 Покласти</button><button class="skr-b" data-x>Скасувати</button></div><p class="skr-note">'+(kind==="sound"?"Звук можна взяти в МультСтудію, Фрірайдер і ГраМайстерню":kind==="game"?"Гру можна знову відкрити в ГраМайстерні":"Файл можна знову відкрити в цьому середовищі")+' і зберегти на пристрій разом з рюкзаком.</p>',
   {open:function(d,close){var nm=d.querySelector("#skrN");d.querySelector("#skrOk").onclick=function(){var btn=this;btn.disabled=true;
     SKR.put({kind:kind,file:o.file,name:nm.value,from:o.from,ext:o.ext,thumb:o.thumb,open:o.open}).then(function(id){toast("🎒 «"+(nm.value||KINDS[kind].n)+"» тепер у рюкзаку!");close(id)},function(e){btn.disabled=false;toast(e&&e.message==="big"?"Файл завеликий для рюкзака (понад 12 МБ)":e&&e.message==="empty"?"Тут поки нічого зберігати 🙂":"Не вдалося зберегти: браузер не дав місця. Звільни рюкзак або збережи файл.")})}},close:res})})};
 /* ---------- 🎒 меню рюкзака в будь-якому середовищі (кнопка в шапці kit.js) ----------
@@ -239,7 +239,9 @@ var WHERE=[
  ["📄","ДокументЛаб","/seredovyshcha/dokument/",["hero","item","bg","poster"],"стане малюнком у тексті",1],
  ["🖥️","ПрезентаціяЛаб","/seredovyshcha/prezentatsiia/",["hero","item","bg","poster"],"з'явиться на слайді",1],
  ["🎮","ГраМайстерня 3D","/hramaisternia/",["hero","item"],"там натисни «🎒 Мій герой», і ним гратимуть",0],
- ["👗","Ательє героя","/atelie/",["hero","item"],"одягнеш героя у свій одяг",1]];
+ ["👗","Ательє героя","/atelie/",["hero","item"],"одягнеш героя у свій одяг",1],
+ ["🚵","Фрірайдер NY","/fririder/",["sound"],"зазвучить у заїзді, на фініші чи коли впадеш",1],
+ ["🎮","ГраМайстерня 3D","/hramaisternia/",["sound"],"зазвучить у твоїй грі",1]];
 SKR.where=function(rec){var go=function(r){if(!r)return;var L=WHERE.filter(function(w){return w[3].indexOf(r.kind)>=0});
   dlg("🧭 Куди взяти «"+esc(r.name)+"»?",'<p class="skr-note" style="font-size:16px;margin:0 0 10px">Вибери середовище. Робота в рюкзаку лишиться.</p><div class="skr-menu">'+L.map(function(w){return'<a class="skr-b" style="text-decoration:none;font-weight:600" href="'+SKR.href(w[2])+(w[5]?"#skr="+r.id:"")+'"><b>'+w[0]+" "+w[1]+"</b><br>"+w[4]+"</a>"}).join("")+
    (r.trophy?'<button class="skr-b" data-tr>⚡ <b>Сила трофея</b><br>у яких іграх вона допомагає</button>':"")+"</div>",{open:function(d,close){var t=d.querySelector("[data-tr]");if(t)t.onclick=function(){close();needTrof().then(function(){TROF.open(r.trophy)})}}})};
@@ -411,7 +413,7 @@ SKR.next=function(o){o=o||{};var key="skr-next-"+(o.env||"x");try{if(!o.force&&D
 /* urokinfo у соцмережах (у вікні «Поділитися»): відмітити сторінку чи подивитися роботи інших */
 var SOC=[["📸","Instagram","https://www.instagram.com/urokinfo/"],["🧵","Threads","https://www.threads.com/@urokinfo"],["📘","Facebook","https://www.facebook.com/urokinfo"]],
  SOCH='<div class="skr-soc"><span>urokinfo у соцмережах — відміть нас <b>@urokinfo</b> і додай <b>#urokinfo</b>:</span>'+SOC.map(function(s){return'<a href="'+s[2]+'" target="_blank" rel="noopener">'+s[0]+" "+s[1]+"</a>"}).join("")+"</div>";
-SKR.SOC=SOC;SKR.toast=toast;SKR.esc=esc;SKR.OPEN=OPEN;
+SKR.SOC=SOC;SKR.toast=toast;SKR.esc=esc;SKR.dlg=dlg;SKR.OPEN=OPEN;
 /* 🧩 «Мій проєкт»: річний ланцюжок «Мій герой і його світ» (сторінка /skrynia/, вкладка «Проєкт класу» в Пульті) */
 SKR.PROJ=[{k:"hero",e:"🧑‍🎨",n:"Герой",kinds:["hero"],env:"Барвинка",h:"/barvynka/",d:"Намалюй свого героя"},
  {k:"svit",e:"🖼️",n:"Світ героя",kinds:["bg"],env:"Барвинка чи ФотоЛаб",h:"/barvynka/",d:"Фон, де живе герой"},

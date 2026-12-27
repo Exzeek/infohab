@@ -623,12 +623,18 @@ function tvDlg(b,kind){ac();
   d.querySelectorAll("[data-tvu]").forEach(x=>x.onclick=()=>{const q=tvOf(x.dataset.tvu);b.tv=q[0];b.t=q[1];delete b.v;L.tv=(L.tv||0)+1;playTV(q[0],kind);save();drawScript();chk();closeDlg()});
   if($("#tvOff"))$("#tvOff").onclick=()=>{delete b.tv;save();drawScript();closeDlg()}})}
 async function ubuf(sd){if(UBUF[sd.id]&&UBUF[sd.id].src===sd.data)return UBUF[sd.id].b;const ab=await(await fetch(sd.data)).arrayBuffer();const b=await ac().decodeAudioData(ab);UBUF[sd.id]={src:sd.data,b};return b}
-function fxPlay(b,fx){ac();const t=AC.currentTime,src=AC.createBufferSource();src.buffer=b;let node=src;const g=AC.createGain();g.gain.value=1.4;const dur=b.duration/(FXR[fx]||1);
+function fxPlay(b,fx,off){off||ac();const t=AC.currentTime,src=AC.createBufferSource();src.buffer=b;let node=src;const g=AC.createGain();g.gain.value=1.4;const dur=b.duration/(FXR[fx]||1);
  if(FXR[fx])src.playbackRate.value=FXR[fx];
  if(fx==="robot"||fx==="alien"){const rm=AC.createGain();rm.gain.value=0;const o=AC.createOscillator();o.type=fx==="robot"?"square":"sine";o.frequency.value=fx==="robot"?55:7;if(fx==="alien"){src.playbackRate.value=1.25;const og=AC.createGain();og.gain.value=.6;o.connect(og).connect(rm.gain);rm.gain.value=.6}else o.connect(rm.gain);o.start(t);o.stop(t+dur+.2);node.connect(rm);node=rm}
  node.connect(g);g.connect(voGain||master);
  if(fx==="echo"){const d=AC.createDelay(1);d.delayTime.value=.26;const fb=AC.createGain();fb.gain.value=.45;g.connect(d);d.connect(fb).connect(d);d.connect(voGain||master)}
  src.start(t);return src}
+/* звук з ефектом (робот, луна…) для рюкзака: інакше в іграх чути було б сирий запис. Рендеримо у WAV 22 кГц моно */
+async function sndBlob(sd){const raw=await(await fetch(sd.data)).blob();if(!sd.fx||sd.fx==="none"||!window.OfflineAudioContext)return raw;
+ try{const b=await ubuf(sd),R=22050,sec=Math.min(9,b.duration/(FXR[sd.fx]||1)+(sd.fx==="echo"?1:.05)),X=new OfflineAudioContext(1,Math.ceil(sec*R),R),k=[AC,voGain];
+  try{AC=X;voGain=X.destination;fxPlay(b,sd.fx,1)}finally{AC=k[0];voGain=k[1]}
+  const d=(await X.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2)),W=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));W(0,"RIFF");v.setUint32(4,36+d.length*2,true);W(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,"data");v.setUint32(40,d.length*2,true);
+  let p=0;for(const x of d)p=Math.max(p,Math.abs(x));const g=p>1?1/p:1;for(let i=0;i<d.length;i++)v.setInt16(44+i*2,d[i]*g*32000,true);return new Blob([v.buffer],{type:"audio/wav"})}catch(e){return raw}}
 function playUser(id){const sd=sndOf(id);if(!sd||!AC)return;ubuf(sd).then(b=>fxPlay(b,sd.fx)).catch(()=>{})}
 /* 📥 звук з рюкзака → «Мої звуки» */
 async function sndFromRec(r){if((D.sounds||[]).length>=8){KIT.toast("Уже 8 записів — видали якийсь 🗑");return false}if(r.blob.size>1.5*1048576){KIT.toast("Звук задовгий для мультика — до 1,5 МБ");return false}
@@ -646,7 +652,7 @@ function soundDlg(onPick,curId,forSay){ac();let mr=null,stream=null,chunks=[],tm
   const stopRec=()=>{clearInterval(timer);if(mr&&mr.state!=="inactive")mr.stop();if(!$("#sRec"))return;$("#sRec").textContent="⏺ Записати ще раз";$("#sRec").classList.remove("on")};
   const bind=()=>{b.querySelectorAll("[data-pl]").forEach(x=>x.onclick=()=>playUser(+x.dataset.pl));
    b.querySelectorAll("[data-use]").forEach(x=>x.onclick=()=>{onPick(+x.dataset.use);closeDlg()});
-   b.querySelectorAll("[data-sk]").forEach(x=>x.onclick=async()=>{const sd=sndOf(+x.dataset.sk);if(!sd)return;if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}const bl=await (await fetch(sd.data)).blob();const ext="."+(((bl.type||"").match(/audio\/(\w+)/)||[0,"webm"])[1]).replace("mpeg","mp3").replace("x-wav","wav");SKR.putFileDialog({kind:"sound",file:bl,name:sd.name,ext,from:"multstudiia",open:"multstudiia"})});
+   b.querySelectorAll("[data-sk]").forEach(x=>x.onclick=async()=>{const sd=sndOf(+x.dataset.sk);if(!sd)return;if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}const bl=await sndBlob(sd);const ext="."+(((bl.type||"").match(/audio\/(\w+)/)||[0,"webm"])[1]).replace("mpeg","mp3").replace("x-wav","wav");SKR.putFileDialog({kind:"sound",file:bl,name:sd.name,ext,from:"multstudiia",open:"multstudiia"}).then(id=>{if(!id)return;closeDlg();SKR.next({env:"multstudiia",force:1,text:"Звук у рюкзаку. Нехай зазвучить у грі!",items:[{e:"🚵",t:"У Фрірайдер",d:"Заграє в заїзді, на фініші чи коли впадеш",h:"/fririder/#skr="+id,go:1},{e:"🎮",t:"У ГраМайстерню",d:"Стане звуком твоєї власної гри",h:"/hramaisternia/#skr="+id}]})})});
    b.querySelectorAll("[data-dl]").forEach(x=>x.onclick=()=>{const id=+x.dataset.dl;D.sounds=D.sounds.filter(q=>q.id!==id);delete UBUF[id];D.actors.forEach(a=>a.script.forEach(q=>{if(q.v===id)delete q.v;if(q.s==="u"+id)q.s="boing"}));save();$("#sList").innerHTML=list();bind();drawScript()})};bind();
   if($("#sOff"))$("#sOff").onclick=()=>{onPick(null);closeDlg()};
   /* 📥 звук з рюкзака: запис з іншого уроку чи з МультСтудії на цьому пристрої */

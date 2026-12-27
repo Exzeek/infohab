@@ -76,7 +76,7 @@ body:not([data-mode=home]) #home,body:not([data-mode=maps]) #maps,body:not([data
 #fnE{grid-column:span 2;font:800 17px var(--f-mono);background:#0e0b24;color:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 8px}#fnE.bad{border-color:var(--bad)}
 /* ---- гра ---- */
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 70px 0;pointer-events:none;z-index:5}.top>*{pointer-events:auto}
-#mus{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:7;min-width:0}body[data-mode=game] #mus{right:auto;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 58px)}body[data-mode=build] #mus,body[data-mode=ed] #mus{display:none}
+#mus{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:7;min-width:0}@media (max-width:700px){body[data-mode=game]:has(#msg:not([hidden])) #mus{visibility:hidden}}body[data-mode=game] #mus{right:auto;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 58px)}body[data-mode=build] #mus,body[data-mode=ed] #mus{display:none}
 .rbtn{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6}
 #runName{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;z-index:5;white-space:nowrap}
 #bugBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
@@ -114,7 +114,7 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
 </style>
 <script type="importmap">{"imports":{"three":"../site/vendor/three.module.min.js"}}</script>
 <script src="../site/pc-tip.js" data-in="#home .hc" data-t="Грається і на телефоні 👍"></script>
-<script src="../site/live.js" id="liveJs" defer></script><script src="../site/xp.js" defer></script><script src="../site/game_live.js" defer></script><script src="../site/dani-ihor.js?v=1" defer></script>
+<script src="../site/live.js" id="liveJs" defer></script><script src="../site/xp.js" defer></script><script src="../site/game_live.js" defer></script><script src="../site/dani-ihor.js?v=1" defer></script><script src="../site/zvuk-ihor.js?v=1" defer></script>
 <script src="../site/skrynia.js" defer></script><script src="../site/qrcode.js" defer></script>
 <script src="/site/no3d.js?v=1" data-mode="block" data-what="промчати трасою" data-alt="/bah-dnia/" data-alt-t="🐞 Шукати баги в «Баг дня»"></script>
 </head><body data-mode="home">
@@ -154,12 +154,13 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
   <div class="lbl">Ім'я ровериста</div><input id="nm" maxlength="16" autocomplete="off" aria-label="Ім'я ровериста">
   <div class="tabs" id="tabs" role="tablist">
    <button type="button" role="tab" aria-selected="true" data-p="pR">Рама</button><button type="button" role="tab" aria-selected="false" data-p="pH">Шолом</button>
-   <button type="button" role="tab" aria-selected="false" data-p="pK">Костюм</button><button type="button" role="tab" aria-selected="false" data-p="pN">🎒 Наліпка</button><button type="button" role="tab" aria-selected="false" data-p="pS">Слід</button>
+   <button type="button" role="tab" aria-selected="false" data-p="pK">Костюм</button><button type="button" role="tab" aria-selected="false" data-p="pN">🎒 Наліпка</button><button type="button" role="tab" aria-selected="false" data-p="pZ">🎙 Звуки</button><button type="button" role="tab" aria-selected="false" data-p="pS">Слід</button>
   </div>
   <div class="pane" id="pR"><div class="tiles" id="frm"></div><p class="desc" id="frmD"></p><div class="lbl">Колір рами</div><div class="sws" id="cF"></div><div class="lbl">Обідки коліс</div><div class="sws" id="cR"></div></div>
   <div class="pane" id="pH" hidden><div class="tiles" id="hel"></div><div class="lbl">Колір шолома</div><div class="sws" id="cH"></div></div>
   <div class="pane" id="pK" hidden><div class="lbl">Колір костюма</div><div class="sws" id="cS"></div><label class="chk"><input type="checkbox" id="cape"> Плащ</label><div class="lbl">Колір плаща</div><div class="sws" id="cC"></div></div>
   <div class="pane" id="pN" hidden><p class="desc">Свій герой з рюкзака стає прапорцем на ровері: намалюй його в Барвинці, Малювалці чи Простір 3D.</p><div id="stk"></div><button type="button" class="btn sm" id="stkTake">🎒 Взяти героя з рюкзака</button></div>
+  <div class="pane" id="pZ" hidden><div id="zv"></div></div>
   <div class="pane" id="pS" hidden><p class="desc">Слід, який лишає заднє колесо. Нові відкриваються за трюки 🌀.</p><div class="tiles" id="trl"></div><div class="lbl">Колір сліду</div><div class="sws" id="cT"></div></div>
  </div>
  <aside id="side" class="pill"><div class="lbl" style="margin-bottom:8px">Характеристики рами</div><div id="st"></div><p class="desc">Шолом «Корона» відкривається за 3 золоті медалі, інші шоломи й сліди за очки трюків 🌀.</p></aside>
@@ -202,5 +203,5 @@ body:not([data-mode=game]) #glFab,body:not([data-mode=game]) #labels{display:non
  </div>
 </section>
 <div id="toast" hidden role="status"></div>
-<script src="../site/syla.js?v=1" defer></script><script src="../site/trofei.js?v=3" defer></script><script type="module" src="./hra.js?v=12"></script>
+<script src="../site/syla.js?v=1" defer></script><script src="../site/trofei.js?v=3" defer></script><script type="module" src="./hra.js?v=13"></script>
 </body></html>

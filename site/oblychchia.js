@@ -20,9 +20,12 @@ function find1(cv,box){const W0=cv.width,H0=cv.height,bw=box.x1-box.x0,bh=box.y1
  let m=null;for(const o of A.concat(B)){if(o===p||o===q||o.edge&&o.cy>H*.93||o.w>W*.8||o.h>H*.4)continue;if(o.cy<ey+eh*.5+H*.04||abs(o.cx-mx)>ed*.42||o.w<W*.06)continue;const sc=o.w/W*2+(o.cy-ey)/H*1.1+(o.rd>.3?.35:0)+(o.w>o.h*1.5?.3:0)-abs(o.cx-mx)/W*2;if(!m||sc>m.sc)m={sc,o}}
  const X=v=>box.x0+v/k,Y=v=>box.y0+v/k;return{e:[p,q].map(o=>[X(o.cx),Y(o.cy),o.w/2/k,o.h/2/k]),m:m?[X(m.o.cx),Y(m.o.cy),max(m.o.w,ed*.3)/k]:[X(mx),Y(min(H*.92,ey+max(eh*.5+H*.1,(H-ey)*.55))),ed*.34/k],sure:best.sc}}
 /* де голова на малюнку 512×512: від маківки до шиї (не знайшли шиї — верхня половина) */
-export function headBox(cv,neckY){const W=cv.width,H=cv.height,D=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,H).data;let y0=-1,y1=0,sx=0,n=0;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(D[(y*W+x)*4+3]>90){if(y0<0)y0=y;y1=y;sx+=x;n++}if(y0<0)return null;const cx=sx/n,ny=neckY||y0+(y1-y0)*.46,R=[];
- for(let y=y0;y<ny;y+=2){let a=-1,b=null;for(let x=0;x<=W;x+=2){const on=x<W&&D[(y*W+x)*4+3]>90;if(on&&a<0)a=x;if(!on&&a>=0){const q=[a,x-2];if(!b||max(0,q[0]-cx,cx-q[1])<max(0,b[0]-cx,cx-b[1])||q[0]<=cx&&q[1]>=cx)b=q;a=-1}}if(b)R.push(b)}
- if(R.length<8)return null;const md=(f,k)=>R.map(f).sort((a,b)=>a-b)[R.length*k|0],hx=md(q=>(q[0]+q[1])/2,.5),hw=md(q=>(q[1]-q[0])/2,.7);return{x0:max(0,hx-hw),x1:min(W,hx+hw),y0,y1:ny,H:y1}}
+export function headBox(cv,neckY){const N=160,k=cv.width/N,c=document.createElement("canvas");c.width=N;c.height=Math.round(cv.height/k);const H=c.height,x0=c.getContext("2d",{willReadFrequently:true});x0.drawImage(cv,0,0,N,H);const D=x0.getImageData(0,0,N,H).data,o=new Uint8Array(N*H),q=[],p=i=>{if(!o[i]&&D[i*4+3]<90){o[i]=1;q.push(i)}};
+ /* незафарбоване всередині контуру теж герой */
+ for(let i=0;i<N;i++){p(i);p((H-1)*N+i)}for(let i=0;i<H;i++){p(i*N);p(i*N+N-1)}while(q.length){const i=q.pop(),X=i%N;if(X)p(i-1);if(X<N-1)p(i+1);if(i>=N)p(i-N);if(i<N*(H-1))p(i+N)}
+ let y0=-1,y1=0,sx=0,n=0;for(let i=0;i<N*H;i++)if(!o[i]){const y=i/N|0;if(y0<0)y0=y;y1=y;sx+=i%N;n++}if(y0<0)return null;const cx=sx/n,ny=neckY?neckY/k:y0+(y1-y0)*.46,R=[];
+ for(let y=y0;y<ny;y++){let a=-1,b=null;const d=q=>max(0,q[0]-cx,cx-q[1]);for(let x=0;x<=N;x++){const on=x<N&&!o[y*N+x];if(on&&a<0)a=x;if(!on&&a>=0){const q=[a,x-1];if(!b||d(q)<d(b))b=q;a=-1}}if(b)R.push(b)}
+ if(R.length<5)return null;const md=(f,z)=>R.map(f).sort((a,b)=>a-b)[R.length*z|0],hx=md(q=>(q[0]+q[1])/2,.5),hw=md(q=>(q[1]-q[0])/2,.7)+1;return{x0:max(0,hx-hw)*k,x1:min(N,hx+hw)*k,y0:y0*k,y1:ny*k,H:y1*k}}
 /* кадри обличчя поверх готового полотна: {blink,talk}. off — зсув малюнка на полотні */
 export function faceFrames(src,fc){const mk=()=>{const c=document.createElement("canvas");c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);return c},R=src.getContext("2d",{willReadFrequently:true});
  /* колір навколо ока: середина за яскравістю, щоб не зачепити контур */

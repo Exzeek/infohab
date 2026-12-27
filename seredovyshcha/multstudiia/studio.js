@@ -177,7 +177,7 @@ function build(kind,ghost,hid){
   g.add(mesh(G.sph,mat("#ffffff",{roughness:.4}),[0,0,0],.55));const k=mat("#1b1e28",{roughness:.5});
   [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[.7,.7,0],[-.7,-.7,0],[.7,0,.7],[-.7,0,-.7],[0,.7,-.7],[0,-.7,.7]].forEach(v=>{const n=new THREE.Vector3(...v).normalize().multiplyScalar(.5);const m=mesh(G.sph,k,[n.x,n.y,n.z],[.16,.16,.08]);m.lookAt(n.clone().multiplyScalar(3));g.add(m)});
   const head=new THREE.Group();head.position.set(0,.6,0);body.add(head);P.head=head;sh.scale.set(.6,.6,1);}
- else if(kind==="hero"&&dollOf(hid)){/* 👗 герой з «Ательє»: зліплений у 3D за своїм образом, з руками, ногами й мімікою */const d=A3.doll(THREE,dollOf(hid));body.add(d.g);P.doll=d;P.hid=hid;P.head=d.head;P.armL=d.armL;P.armR=d.armR;P.legL=d.legL;P.legR=d.legR;P.tail=d.tail;P.fb=Math.random()*4}
+ else if(kind==="hero"&&dollOf(hid)){/* 👗 герой з «Ательє»: зліплений у 3D за своїм образом, з руками, ногами й мімікою */A3.LOD.k=KR.Q.level?KR.Q.level>1?1:.8:.6;const d=A3.doll(THREE,dollOf(hid));body.add(d.g);P.doll=d;P.hid=hid;P.head=d.head;P.armL=d.armL;P.armR=d.armR;P.legL=d.legL;P.legR=d.legR;P.tail=d.tail;P.fb=Math.random()*4}
  else if(kind==="hero"){const g=new THREE.Group();body.add(g);P.card=g;
   const tex=heroTex(hid);const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.8});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);pl.position.y=1.02;g.add(pl);P.plane=pl;P.htex=tex;P.hid=hid;P.hmat=m;const hc=heroOf(hid);if(hc&&hc.cels&&hc.cels.length>1)P.cels=hc.cels.map((_,k)=>celTex(hc,k));

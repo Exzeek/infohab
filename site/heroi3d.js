@@ -7,6 +7,8 @@ import{tile,cell,pal,mix,lum}from"../atelie/tkanyna.js";
 const PI=Math.PI,{sin,cos,min,max,abs,hypot,sqrt}=Math,lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>max(a,min(b,v)),tk=v=>(v||0)/10,INK="#1b1e28";
 export const K=1/150;
 const U=480,TS=512;
+/* дрібність сіток: слабкому комп'ютеру вистачає грубіших */
+export const LOD={k:1};const sg=n=>max(6,Math.round(n*LOD.k));
 
 /* ---------- тканина: одна текстура на річ, без повторів за межами 0…1 (так вона переживає й збереження у GLB) ---------- */
 const TX=new Map();
@@ -23,11 +25,11 @@ function weld(p,i,w,full){const n=new Float32Array(p.length);for(let t=0;t<i.len
 function net(R,S,f){const p=[],u=[],i=[];for(let j=0;j<=R;j++)for(let s=0;s<=S;s++){const q=f(j/R,s/S,j);p.push(q[0],q[1],q[2]);u.push(q[3],q[4])}
  for(let j=0;j<R;j++)for(let s=0;s<S;s++){const a=j*(S+1)+s,b=a+S+1;i.push(a,b,b+1,a,b+1,a+1)}return{p,u,i,w:S+1}}
 /* труба з перерізів, згори вниз: [y, пів ширини, пів глибини, зсув x, зсув z]; k — «квадратність» */
-function loft(rows,o={}){const S=o.seg||24,k=o.k||2,a0=o.a0??-PI,a1=o.a1??PI,ru=o.ru||max(...rows.map(r=>(r[1]+r[2])/2)),y0=o.y0??max(...rows.map(r=>r[0]));
+function loft(rows,o={}){const S=o.wave?o.seg||24:sg(o.seg||24),k=o.k||2,a0=o.a0??-PI,a1=o.a1??PI,ru=o.ru||max(...rows.map(r=>(r[1]+r[2])/2)),y0=o.y0??max(...rows.map(r=>r[0]));
  const g=net(rows.length-1,S,(j,s,J)=>{const r=rows[J],a=lerp(a0,a1,s);let x=sin(a),z=cos(a);if(k!==2){const q=(abs(x)**k+abs(z)**k)**(-1/k);x*=q;z*=q}const w=o.wave?o.wave(a,j):1;return[(r[3]||0)+r[1]*x*w,r[0],(r[4]||0)+r[2]*z*w,cl(.5+a*ru/U,0,1),cl((y0-r[0])/U+.012,0,1)]});
  g.n=weld(g.p,g.i,g.w,a0===-PI&&a1===PI);return g}
 /* шапка-купол: до якої висоти сягає, каже lim(кут): 1 — маківка, −1 — підборіддя */
-function cap(X,Y,Z,lim,o={}){const S=o.seg||28,R=o.r||10,f=typeof lim==="number"?()=>lim:lim,pw=o.k;
+function cap(X,Y,Z,lim,o={}){const S=typeof lim==="number"?sg(o.seg||28):o.seg||28,R=typeof lim==="number"?sg(o.r||10):o.r||10,f=typeof lim==="number"?()=>lim:lim,pw=o.k;
  const g=net(R,S,(j,s)=>{const a=(s-.5)*2*PI,h=Math.acos(cl(f(a),-1,1))*j;let x=sin(h)*sin(a),y=cos(h),z=sin(h)*cos(a);if(pw){const q=(abs(x)**pw+abs(y)**pw+abs(z)**pw)**(-1/pw);x*=q;y*=q;z*=q}return[x*X,y*Y,z*Z,cl(.5+a*(X+Z)/2*(o.un||1)/U,0,1),cl(h*Y/U+.012,0,1)]});
  g.n=[];for(let i=0;i<g.p.length;i+=3){let x=g.p[i]/X,y=g.p[i+1]/Y,z=g.p[i+2]/Z;if(pw){x=Math.sign(x)*abs(x)**(pw-1);y=Math.sign(y)*abs(y)**(pw-1);z=Math.sign(z)*abs(z)**(pw-1)}x/=X;y/=Y;z/=Z;const l=hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}return g}
 const ball=(X,Y,Z,o)=>cap(X,Y??X,Z??X,-1,{seg:20,r:12,...o}),rbox=(X,Y,Z,k=6)=>cap(X,Y,Z,-1,{seg:32,r:16,k});
@@ -49,8 +51,8 @@ class Bin{constructor(T,par){this.T=T;this.par=par;this.b=new Map();this.C=new T
 
 const cols=F=>[...new Set(F.d)].map(i=>pal(F)[+i]);
 const grp=(T,par,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);par.add(g);return g};
-const torus=(T,R,r,arc=2*PI,seg=28)=>raw(new T.TorusGeometry(R,r,10,seg,arc),R*arc,r*6),rod=(T,a,b,h,s=16)=>raw(new T.CylinderGeometry(a,b,h,s),6*max(a,b),h),cone=(T,r,h,s=18)=>raw(new T.ConeGeometry(r,h,s),6*r,h);
-const pipe=(T,P,r,n=16)=>raw(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(q=>new T.Vector3(...q))),n,r,8,false));
+const torus=(T,R,r,arc=2*PI,seg=28)=>raw(new T.TorusGeometry(R,r,r<2.5||LOD.k<1?6:8,sg(seg),arc),R*arc,r*6),rod=(T,a,b,h,s=16)=>raw(new T.CylinderGeometry(a,b,h,sg(s)),6*max(a,b),h),cone=(T,r,h,s=18)=>raw(new T.ConeGeometry(r,h,s),6*r,h);
+const pipe=(T,P,r,n=16)=>raw(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(q=>new T.Vector3(...q))),n,r,LOD.k<1?5:6,false));
 
 /* ================= речі, спільні для ляльки й намальованого героя =================
    fr = {Ys,Yh,cx,sh,hi, rx(y), rz(y), k, X,Yr,Z — пів розміру голови, mine} */

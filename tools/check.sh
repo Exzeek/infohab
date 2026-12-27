@@ -23,6 +23,7 @@ python3 tools/smoke.py http://localhost:$PORT
 python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий результат не лягає поверх гри, акваріум угорі садка
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить
 BASE=http://localhost:$PORT python3 tools/atelie_test.py tel || { echo "❌ Ательє героя не проходиться"; exit 1; }   # 9 місій, кожна річ, свій герой, збереження — дотиками
+BASE=http://localhost:$PORT python3 tools/heroi3d_test.py || { echo "❌ герой з Ательє не оживає в 3D"; exit 1; }   # гра → 🎒 → МультСтудія → Простір 3D, рухи, обличчя, збереження
 python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px
 # ЗалізоЛаб: паста, кабелі й 11 клієнтів дотиком, без 3D (потрібен node playwright)
 node tools/zalizo_test.js http://localhost:$PORT || { echo "❌ майстерня ЗалізоЛабу не проходиться"; exit 1; }

@@ -60,10 +60,14 @@ h2:focus,h2:focus-visible{outline:none!important}
 @media (max-width:820px){.card .btn.wide{width:100%}}
 /* телефон: сцена лишається вгорі, поки учень працює нижче, інакше він не побачить, як герой ожив */
 @media (max-width:820px){main{padding-left:14px;padding-right:14px}.acts{gap:4px;padding:5px;flex-wrap:nowrap}.acts button{flex:1 1 0;padding:4px 2px;font-size:14px;white-space:nowrap}.sc .none{inset:0;padding:8px}.sc .none svg{width:58px;height:80px}}
-@media (max-width:820px) and (min-height:540px){.sc{position:sticky;top:0;z-index:5}.sc canvas{height:clamp(150px,25vh,300px)}}
+/* бічні кнопки сайту (на весь екран, відгук) не лягають на текст */
+@media (min-width:561px) and (max-width:1220px){main{padding-left:46px;padding-right:46px}}
+@media (max-width:820px) and (min-height:540px){html{scroll-padding-top:calc(25vh + 70px)}.sc{position:sticky;top:0;z-index:5}.sc canvas{height:clamp(150px,25vh,300px)}}
 /* результат: оцінка перша, сцена під нею */
 html.fin #step{background:none;border:0;box-shadow:none;padding:0}html.fin .sc{position:relative;top:0;z-index:0}
 @media (max-width:820px){html.fin .set{display:flex;flex-direction:column;align-items:stretch}html.fin .sc{order:2}}
+.acts i{font-style:normal}
+@media (max-width:350px){.acts i{display:block;line-height:1.1}.acts button{font-size:13px}.strip{gap:2px;padding-left:3px;padding-right:3px}.strip button{border-width:2px;padding:1px}.strip button span:last-child{letter-spacing:-.05em}}
 @media (max-width:420px){.strip button span:last-child{letter-spacing:-.02em}#ov .tb b{font-size:14px}#ov .tb button{padding:6px 9px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#ov,.sc,.strip,.row{display:none!important}}

@@ -14,6 +14,11 @@ function solidify(src){const n=128,c=document.createElement("canvas");c.width=c.
  let hole=0;for(let i=0;i<n*n;i++){if(on(i))body++;else if(!out[i])hole++}if(hole<body*.35)return src;
  const f=x.createImageData(n,n);for(let i=0;i<n*n;i++)if(!out[i]){f.data[i*4]=f.data[i*4+1]=f.data[i*4+2]=255;f.data[i*4+3]=255}x.putImageData(f,0,0);
  const r=document.createElement("canvas");r.width=r.height=S;const y=r.getContext("2d");y.imageSmoothingEnabled=true;y.drawImage(c,0,0,S,S);const g=y.getImageData(0,0,S,S);for(let i=3;i<g.data.length;i+=4)g.data[i]=g.data[i]>150?255:0;y.putImageData(g,0,0);y.drawImage(src,0,0,S,S);return r}
+/* ручки й ніжки в одну тонку лінію: сітка героя їх рве, тож лінії, тонші за 9 пікселів із 512, стають товстішими на 3 з кожного боку */
+function thicken(src){const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,S,S);const g=x.getImageData(0,0,S,S),d=g.data,N=S*S,run=new Uint8Array(N).fill(255),T=9;
+ const pass=(st,step)=>{for(let l=0;l<S;l++){let n=0;for(let i=0;i<=S;i++){const p=l*st+i*step;if(i<S&&d[p*4+3]>40)n++;else if(n){if(n<T)for(let j=1;j<=n;j++)run[p-j*step]=0;n=0}}}};pass(S,1);pass(1,S);
+ let k=0;for(let p=0;p<N;p++)if(run[p])d[p*4+3]=0;else if(d[p*4+3]>40){k++;d[p*4+3]=255}if(k<60)return src;x.putImageData(g,0,0);
+ const r=document.createElement("canvas");r.width=r.height=S;const y=r.getContext("2d");for(let a=0;a<12;a++)y.drawImage(c,Math.cos(a*Math.PI/6)*3,Math.sin(a*Math.PI/6)*3);y.drawImage(src,0,0,S,S);return r}
 
 /* руки: вузькі частини збоку тулуба (те, що зникає, коли з фігури лишити тільки «товсте») */
 function findArms(M,w,h,neck,hip){const N=w*h,INF=1e6,k=S/w,D=(on)=>{const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=on(i)?0:INF;
@@ -35,7 +40,7 @@ function findArms(M,w,h,neck,hip){const N=w*h,INF=1e6,k=S/w,D=(on)=>{const d=new
 function givenArms(A,M,w,h){const n=Math.round(Math.sqrt(A.cells.length)),k=S/w,lb=new Int32Array(w*h);for(let i=0;i<w*h;i++)if(M[i]){const X=(i%w+.5)/w*n|0,Y=(((i/w)|0)+.5)/h*n|0;lb[i]=+A.cells[Y*n+X]}
  const q=(o,id)=>o&&{id,x:o.x/k,y:o.y/k,a:o.a};return{L:q(A.L,1),R:q(A.R,2),lb}}
 /* геометрія, текстура й кістки для одного малюнка; рахуємо один раз і ділимо між героєм і калькою */
-export function heroModel(canvas,rig){const C=window.BVCore;if(!C||!C.heroMesh||!canvas)return null;const src=solidify(canvas),m=C.heroMesh(src,{size:168});if(!m)return null;
+export function heroModel(canvas,rig){const C=window.BVCore;if(!C||!C.heroMesh||!canvas)return null;const src=thicken(solidify(canvas)),m=C.heroMesh(src,{size:168});if(!m)return null;
  const w=m.w,h=m.h,k=S/w,nv=m.nv,tot=m.verts,pos=new Float32Array(m.pos),M=new Uint8Array(w*h);m.cell.forEach(c=>M[c]=1);
  /* товщина з верхньою межею: великий колобок не має випирати з пів сцени */
  const Z=.6;for(let i=0;i<tot;i++){pos[i*3]*=2;pos[i*3+1]=pos[i*3+1]*2+1.02;const z=pos[i*3+2]*2;pos[i*3+2]=Z*Math.tanh(z/Z)}
@@ -74,20 +79,20 @@ export function drawnFace(b,cv,look,neck){b.fc=null;try{let f=look?look.fc:null;
 export function faceTick(b,t,talk,sleep,calm){const f=b.fc;if(!f)return;const c=(t*.9+f.o)%4.2,m=talk&&f.talk&&!calm&&Math.sin(t*10.5+f.o)*Math.sin(t*6.1+1)>-.25&&Math.sin(t*17)>-.4?f.talk:sleep||!calm&&c<.17?f.blink:f.n;if(b.mesh.material.map!==m)b.mesh.material.map=m}
 
 /* 🦵 ноги намальованого героя: знизу малюнка шукаємо дві окремі «колони» (ліва й права нога). Повертає {hip,split} у пікселях 512×512 або null */
-export function findLegs(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40;
+export function findLegs(cv){const d=solidify(cv).getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40;
  let yB=-1,yT=512;for(let y=511;y>=0&&yB<0;y--)for(let x=0;x<512;x+=2)if(A(x,y)){yB=y;break}if(yB<0)return null;
  for(let y=0;y<512&&yT===512;y++)for(let x=0;x<512;x+=2)if(A(x,y)){yT=y;break}const H=yB-yT;if(H<60)return null;
- const runs=y=>{const r=[];let st=-1,gap=0;for(let x=0;x<512;x++){if(A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&++gap>6){r.push([st,x-gap]);st=-1;gap=0}}if(st>=0)r.push([st,511]);return r.filter(q=>q[1]-q[0]>=5)};
+ const runs=y=>{const r=[];let st=-1,gap=0;for(let x=0;x<512;x++){if(A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&++gap>6){r.push([st,x-gap]);st=-1;gap=0}}if(st>=0)r.push([st,511]);return r.filter(q=>q[1]-q[0]>=2)}; /* ноги-палички теж ноги */
  let top=-1,miss=0,gaps=[];for(let y=yB-2;y>yT+H*.35;y-=2){const r=runs(y);if(r.length>=2){top=y;miss=0;const c=(r[0][0]+r[r.length-1][1])/2;let best=null;for(let i=0;i+1<r.length;i++){const g=(r[i][1]+r[i+1][0])/2;if(!best||Math.abs(g-c)<Math.abs(best-c))best=g}gaps.push(best)}else if(top>0&&++miss>3)break;else if(top<0&&y<yB-H*.15)break}
  if(top<0||yB-top<H*.1)return null;gaps.sort((a,b)=>a-b);return{hip:Math.max(yT+H*.35,top-4),split:gaps[gaps.length>>1]}}
 /* 🙂 шия намальованого героя: найвужче місце між головою й тулубом. Повертає {y,x} у пікселях 512×512 або null (колобок без шиї киває всією карткою) */
-export function findNeck(cv){const d=cv.getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40,R=[];let yT=-1,yB=0,prev=null;
+export function findNeck(cv){const d=solidify(cv).getContext("2d").getImageData(0,0,512,512).data,A=(x,y)=>d[(y*512+x)*4+3]>40,R=[];let yT=-1,yB=0,prev=null;
  for(let y=0;y<512;y++){const r=[];let st=-1,gap=0;for(let x=0;x<=512;x++){if(x<512&&A(x,y)){if(st<0)st=x;gap=0}else if(st>=0&&(++gap>4||x===512)){r.push([st,x-gap]);st=-1;gap=0}}
   if(!r.length){R[y]=null;continue}if(yT<0)yT=y;yB=y;
   /* ідемо вниз по тій самій «колоні»: руки, вуха й предмети збоку не рахуємо */
   const ov=q=>prev?Math.min(q[1],prev[1])-Math.max(q[0],prev[0]):q[1]-q[0];r.sort((a,b)=>ov(b)-ov(a));prev=R[y]=r[0]}
  const H=yB-yT;if(yT<0||H<80)return null;const w=y=>R[y]?R[y][1]-R[y][0]+1:0,mx=(a,b)=>{let m=0;for(let y=Math.max(yT,a|0);y<=Math.min(yB,b|0);y++)m=Math.max(m,w(y));return m};
- let best=null;for(let y=Math.round(yT+H*.14);y<yT+H*.62;y++){const c=w(y);if(c<8)continue;const up=mx(yT,y-1),dn=mx(y+1,y+H*.25);if(up<c*1.3||dn<c*1.2||up<H*.12)continue;const q=c/Math.min(up,dn);if(!best||q<best.q-.01)best={q,y,x:(R[y][0]+R[y][1])/2}}
+ let best=null;for(let y=Math.round(yT+H*.14);y<yT+H*.62;y++){const c=w(y),up=mx(yT,y-1),dn=mx(y+1,y+H*.25);/* шия-паличка або щілина між головою й тулубом: лише під справжньою головою */if(c<8&&(up<H*.18||dn<H*.1))continue;if(up<c*1.3||dn<c*1.2||up<H*.12)continue;const q=c/Math.min(up,dn);if(!best||q<best.q-.01){let j=y;while(!R[j])j--;best={q,y,x:(R[j][0]+R[j][1])/2}}}
  return best&&{y:best.y,x:best.x}}
 /* малюнок → те саме, що робить студія: обрізаємо, ставимо «на ноги» у полі 512×512, шукаємо шию, ноги й руки.
    Повертає {cv, neck, legs, m} (m — модель для heroBody або null). Урок «Герой за одне заняття» так бачить, що в героя ворушиться */

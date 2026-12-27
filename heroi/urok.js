@@ -9,7 +9,7 @@ const FORM="https://docs.google.com/forms/d/e/1FAIpQLSeaDGNzqpEMjZyDt4WUwg3k3FAh
 const ls={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
 const FILM={5:["Твій герой на сцені","Фон, де він живе","Іде, а потім махає","Каже свою фразу","Мультик знято"],6:["Двоє героїв на сцені","Фон для зустрічі","Три різні дії","Розмова по черзі","Блок «Повторити»","Мультик знято"],7:["Сцена 1: проблема","Герой каже, що сталося","Сцена 2: розв'язка","У сцені 2 герой діє","Перегляд обох сцен","Мультик знято"]}[K];
 const BOARD={5:["Герой <b>виходить</b> на сцену.","<b>Махає</b> рукою глядачам.","<b>Каже</b> свою фразу."],6:["Герой <b>виходить</b> і робить щось цікаве.","З'являється <b>другий герой</b>. Вони вітаються.","Твій герой каже фразу, другий <b>чекає й відповідає</b>."],7:["<b>Сцена 1.</b> Двоє героїв. Щось пішло не так.","Герой каже, <b>що сталося</b>.","<b>Сцена 2.</b> Герой діє, і все вирішено."]}[K];
-const NAMES=["Проба","Герой","Роль","Мультик","Показ"],PARTS=[["head","Голова","киває","злилася з тулубом: зроби тонку шию"],["armL","Ліва рука","махає","злилася з тулубом: відсунь її вбік"],["armR","Права рука","махає","злилася з тулубом: відсунь її вбік"],["legs","Ноги","крокують","злилися: лиши між ними просвіт"]];
+const NAMES=["Проба","Герой","Роль","Мультик","Показ"],PARTS=[["head","Голова","киває","не киває: зроби тонку шию"],["armL","Ліва рука","махає","не махає: тулуб ширше, а руку відсунь"],["armR","Права рука","махає","не махає: тулуб ширше, а руку відсунь"],["legs","Ноги","крокують","не крокують: лиши між ними просвіт"]];
 /* назви, які середовища дають самі */const DEFN=/^(мій )?(герой|малюнок)|розмальовк|аркуш|^робота/i;
 const fresh=()=>({v:1,st:1,max:1,g:{p:{...G0},err:0,ok:0,pr:null},h:null,sc:{},f:{d:0,done:{}},q:{err:0},tm:0,at:Date.now(),n:ls.g(KEY+"-n",0)+1,res:null});
 let S=ls.g(KEY,null);if(!S||S.v!==1)S=fresh();
@@ -28,7 +28,7 @@ let film=null;
 let G=null,has=false;const cvS=$("#scCv");
 try{G=new Stage(cvS,getComputedStyle(document.documentElement).getPropertyValue("--c").trim())}catch(e){window.IH3D&&IH3D.fail&&IH3D.fail(e)}
 const ACT=[["wave","👋 Махай"],["walk","🚶 Іди"],["dance","💃 Танцюй"],["jump","⤴️ Стрибай"]];
-$("#acts").innerHTML=ACT.map(a=>`<button type="button" data-act="${a[0]}">${a[1]}</button>`).join("");
+$("#acts").innerHTML=ACT.map(a=>`<button type="button" data-act="${a[0]}">${a[1].replace(/^(\S+) /,"<i>$1</i> ")}</button>`).join("");
 $("#acts").onclick=e=>{const b=e.target.closest("[data-act]");if(b)go(b.dataset.act,3.2)};
 function go(k,s){if(!G||!has)return;G.act(k,s);$$("#acts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===k));clearTimeout(go.t);go.t=setTimeout(()=>$$("#acts button").forEach(b=>b.setAttribute("aria-pressed",false)),s*1000)}
 function none(on){has=!on;$("#scNone").hidden=!on;$("#acts").hidden=on;if(on&&G)G.clear();say("")}
@@ -183,7 +183,6 @@ addEventListener("message",async e=>{if(e.origin!==location.origin||!ov)return;c
 
 /* ---------- старт ---------- */
 $$("#kls button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===K);b.onclick=()=>{if(+b.dataset.k!==K)location.search="?k="+b.dataset.k}});
-{const a=$("#kl0");a.href="/"+K+"-klas/";a.textContent="усі уроки "+K+" класу"}
 $("#anew").onclick=()=>{if(confirm("Почати урок заново? Герой лишиться в рюкзаку, а мультик зникне."))reset()};
 readMult();
 /* спільний ПК: стара робота лежить понад 3 години — питаємо, чия вона */

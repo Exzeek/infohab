@@ -796,10 +796,11 @@ const idbGet=(st,k)=>tx(st,"readonly",s=>s.get(k));
 const idbDel=(st,k)=>tx(st,"readwrite",s=>s.delete(k));
 const idbAll=st=>tx(st,"readonly",s=>s.getAll()).then(v=>v||[]);
 let saveT=0;
-function autosave(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!page)return;try{
+/* now — зберегти одразу: батьківська сторінка може закрити вікно відразу після «Готово» */
+function autosave(now){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!page)return;try{
   const custom=!["svg","mandala","px","vy","url","blank","pxd"].includes(page.k);
   const rec={ink:await inkBlob(),spec:custom?{k:"img"}:page,paint:await toBlob(cv.cPaint),line:custom||lineDirty?await toBlob(cv.cLine):null,stickers,filled:[...filled],pixDone:pix?[...pix.done]:null,nums:!!(pix&&pix.auto),workId,date:Date.now()};
-  await tx("state","readwrite",s=>s.put(rec,"cur"))}catch(e){}},2500)}
+  await tx("state","readwrite",s=>s.put(rec,"cur"))}catch(e){}},now===true?0:2500)}
 async function restore(){if(window.BVTask){try{if(await BVTask.start())return}catch(e){}}
   /* урок «Герой за одне заняття»: ?embed=1&arkush=chystyi — чистий аркуш, інакше готовий контур із /heroi/kontury/ */
   {const q=new URLSearchParams(location.search),a=q.has("embed")&&q.get("arkush");if(a){if(a==="chystyi"){setMode("blank");await openPage({k:"blank"});if(S.tool!=="line")setTool("line")}else await openPage({k:"url",url:"/heroi/kontury/"+a.replace(/[^a-z]/g,"")+".svg"});if(narrow())libOpen(false);return}}
@@ -1162,6 +1163,6 @@ setTimeout(()=>{if(Barvynka.embed)return;if(location.hash==="#space")openSpace()
   Barvynka.sendArt=kind=>{kind=kind||"art";const c=kind==="hero"?heroCrop():composite();if(!c){say("Аркуш порожній.","tip");return false}
     send("art",{kind,title:titleNow(),png:c.toDataURL("image/png")});say(kind==="hero"?"Героя передано в середовище.":"Малюнок передано в середовище.","ok");return true};
   addEventListener("message",e=>{const d=e.data;if(e.origin!==location.origin||!d||d.dst!=="barvynka")return;
-    if(d.type==="get")Barvynka.sendArt(d.kind);else if(d.type==="open"&&typeof d.url==="string"&&!/^(javascript|data:text)/i.test(d.url))openPage({k:"url",url:d.url})});
+    if(d.type==="get"){autosave(true);Barvynka.sendArt(d.kind)}else if(d.type==="open"&&typeof d.url==="string"&&!/^(javascript|data:text)/i.test(d.url))openPage({k:"url",url:d.url})});
   send("ready",{version:Barvynka.version})})();
 })();

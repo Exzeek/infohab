@@ -52,6 +52,15 @@ def kinets(mk):
         ck(g.locator(".sts li:not(.no)").count() == i + 1, f"{k}: штамп {i + 1} з 4")
     ck(g.evaluate("Object.keys(JSON.parse(localStorage.trofei)).join()") == "ekspedytsiia", "трофей один"); ck(g.evaluate("EKSP.plan(0).k+EKSP.plan(1).k+EKSP.plan(4).k+EKSP.plan(3).k+EKSP.week(new Date(2026,11,28))+EKSP.week(new Date(2027,0,3,23))+EKSP.week(new Date(2027,0,4))") == "rybayarmrybakino001", "історії міняються щопонеділка"); ck(not er, f"без помилок {er[:2]}")
 
+def vykhid(mk):
+    """учень зняв мультик і одразу пішов на карту через 🎒: робота мусить лягти в рюкзак сама"""
+    g, er = mk(390, 780); go(g); g.locator("#go").tap(); g.wait_for_selector(".st.on")
+    g.goto(BASE + "/seredovyshcha/multstudiia/index.html", wait_until="load"); g.wait_for_function("window.__MS&&window.SKR", timeout=60000); g.wait_for_timeout(2500); d = g.locator("dialog[open] button", has_text="6"); d.count() and d.first.tap(); g.wait_for_timeout(500)
+    g.locator("button.rl.her").tap(); g.locator("#addA").tap(); g.wait_for_timeout(500); g.locator("dialog[open] button", has_text="Котик").first.tap(); g.wait_for_timeout(500); g.locator("button.rl.lo").tap(); g.locator(".blk[data-a=say]:visible").tap(); i = g.locator('input[data-f="t"]:visible').last; i.fill("Привіт з експедиції"); n = g.evaluate("SKR.list({kind:'film'}).then(a=>a.length)")
+    g.locator("#kSkrB").tap(); g.locator(".skr-menu a[data-ek]").tap(); g.wait_for_url("**/ekspedytsiia/**", timeout=20000); g.wait_for_selector(".st"); f = g.evaluate("SKR.list({kind:'film'}).then(a=>a.map(x=>x.id))"); ck(n == 0 and len(f) == 1, f"мультик ліг у рюкзак при виході на карту ({n} → {len(f)})")
+    t = g.evaluate("SKR.list({kind:'film'}).then(a=>SKR.get?SKR.get(a[0].id):a[0]).then(r=>(r.blob||r.file).text())"); ck("Привіт з експедиції" in t, "у мультику останні слова учня");
+    g.go_back(wait_until="load"); g.wait_for_function("window.__MS&&window.SKR&&__MS.D.actors.length", timeout=60000); g.wait_for_timeout(1500); g.locator("#kSkrB").tap(); g.locator(".skr-menu [data-m=putf]").tap(); g.locator("#skrOk").tap(); g.wait_for_selector(".skr-nx.on"); g.wait_for_timeout(500); shot(g, "v"); g.locator(".skr-nx a.o").first.tap(); g.wait_for_url("**/ekspedytsiia/**", timeout=20000); g.wait_for_selector(".st"); f = g.evaluate("SKR.list({kind:'film'}).then(a=>a.filter(x=>!x.auto).length+'+'+a.filter(x=>x.auto).length)"); ck(f == "1+1", f"після «Покласти мультик» картка веде на карту, без зайвих копій ({f})"); ck(not er, f"без помилок {er[:2]}")
+
 def rozmir(mk):
     for w, h in ((320, 568), (360, 654), (740, 360), (820, 1180), (1024, 768), (1366, 768)):
         g, er = mk(w, h); go(g); b = fits(g); shot(g, f"r{w}a", True); g.locator("#go").tap(); g.wait_for_selector(".st.on"); do(g, W["ryba"][0]); g.evaluate(ROW, ["ryb", 3]); g.reload(wait_until="load"); g.wait_for_selector(".st.ok"); g.wait_for_timeout(500); b += fits(g); shot(g, f"r{w}b", True)
@@ -62,7 +71,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox", "--headless=shell", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **o)
     def mk(w, h):
         c = b.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=w < 900, locale="uk-UA", service_workers="block"); c.route(lambda u: not u.startswith((BASE, "data:", "blob:")), lambda r: r.abort()); c.set_default_timeout(20000); g = c.new_page(); er = []; g.on("pageerror", lambda e: er.append(str(e)[:200])); return g, er
-    for n, f in (("shliakh", shliakh), ("kinets", kinets), ("rozmir", rozmir)):
+    for n, f in (("shliakh", shliakh), ("kinets", kinets), ("vykhid", vykhid), ("rozmir", rozmir)):
         if ONLY and n not in ONLY: continue
         try: f(mk)
         except Exception as e: ck(False, f"{n}: {str(e)[:400]}"); b.contexts and b.contexts[-1].pages and shot(b.contexts[-1].pages[-1], n + "-err")

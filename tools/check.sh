@@ -18,6 +18,7 @@ python3 tools/misto_klas_test.py http://localhost:$PORT   # місії змін�
 python3 tools/misto_ihry_test.py http://localhost:$PORT   # улов, урожай і мультик учня видно в місті
 python3 tools/dani_test.py http://localhost:$PORT || { echo "❌ числа з ігор не доходять до таблиці"; exit 1; }   # Рибалка, Ферма, Фрірайдер → рюкзак → ТаблиціЛаб → слайд
 python3 tools/zvuk_test.py http://localhost:$PORT || { echo "❌ свій звук не грає в іграх"; exit 1; }   # МультСтудія → рюкзак → Фрірайдер і ГраМайстерня
+python3 tools/eksp_test.py http://localhost:$PORT || { echo "❌ експедиція тижня не проходиться"; exit 1; }   # старт, зупинки, щоденник, трофей, 6 екранів
 python3 tools/misto_zvuk_test.py http://localhost:$PORT   # звук міста: сигнал, вимикачі, запис, відмова від мікрофона
 python3 tools/prohulianka_test.py http://localhost:$PORT   # прогулянка містом від 1 лиця: кроки, двері, назад, торкання, легкий режим
 python3 tools/ekrany_test.py http://localhost:$PORT || { echo "❌ «Екрани класу» не працюють"; exit 1; }   # учитель і шестеро учнів: картинки, пауза, показ класу, прибирання

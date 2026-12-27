@@ -613,6 +613,7 @@ $("#bSave").onclick=saveX;
 const fitName=()=>{$("#fName").style.width=Math.max(90,Math.min(320,$("#fName").value.length*9+24))+"px"};$("#fName").addEventListener("input",()=>{fitName();persist()});setInterval(fitName,1000);
 $("#bUndo").onclick=undo;$("#bRedo").onclick=redo;
 document.addEventListener("keydown",e=>{const m=e.ctrlKey||e.metaKey;if(!m)return;if(e.code==="KeyS"){e.preventDefault();saveX()}else if(e.code==="KeyO"){e.preventDefault();$("#bOpen").click()}});
+Object.assign(SETS,IHT.sets({V,F,near,hasFn,bold:r=>!!sh.bold[r],st:S,s:()=>st,chart:()=>chart}));
 /* SEM START (tools/sem_sets.py) */
 DATA.sem8={rows:[["Команда","Перемоги","Нічиї","Поразки","Очки","Ігор","% перемог","Статус","За перемогу",3],["Блискавка",5,2,1,"","","","","За нічию",1],["Вовки",4,1,3],["Леви",6,0,2],["Орли",2,3,3],["Тигри","3 перемоги",2,3],["Зубри",1,2,5],[],["Найбільше очок"],["Середні очки"],["Команд у плей-оф"]]};
 {const T8={"Блискавка":[5,2,1],"Вовки":[4,1,3],"Леви":[6,0,2],"Орли":[2,3,3],"Тигри":[3,2,3],"Зубри":[1,2,5]};const pts=r=>{const t=T8[V("A"+r)];return t?t[0]*3+t[1]:null};const tot=Object.values(T8).reduce((s,t)=>s+t[0]*3+t[1],0);
@@ -640,7 +641,6 @@ SETS.sem9={name:"🎓 Семестр: звіт кав'ярні «Байт» (9 �
  {t:"🔴 Звіт: <b>кругова діаграма</b> продажів за категоріями (G2:G4 і H2:H4).",ok:()=>chartIs("G2:G4","H2:H4","pie")},
  {t:"🟢 Зроби заголовки <b>A1:H1</b> напівжирними.",ok:()=>["A1","B1","C1","D1","E1","G1","H1"].every(r=>sh.bold[r])}]};}
 /* SEM END */
-Object.assign(SETS,IHT.sets({V,F,near,hasFn,bold:r=>!!sh.bold[r],st:S,s:()=>st,chart:()=>chart}));
 KIT.start({id:"tablytsi",title:"ТаблиціЛаб",sub:"електронна таблиця (як Excel)",cls:8,sets:SETS,
  skrynia:{putFileLabel:"📗 цю таблицю",putFile:()=>{if(editing)commit();if(empty())return null;const name=OZIP.safeName($("#fName").value,"Книга1");return{kind:"doc",file:xlsxBlob(name),name,ext:".xlsx",open:IHT.is(KIT.set)?KIT.set:"tablytsi"}},
   take:{kinds:["doc"],ext:".xlsx",label:"Відкрити таблицю з рюкзака",title:"🎒 Таблиця з рюкзака",fn:takeTab}},onSet(k,fresh){

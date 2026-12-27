@@ -271,7 +271,9 @@ window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,
       const aT=()=>{try{if(localStorage.getItem("ih-tour-kit"))return;const d=document.getElementById("kSets");if(d&&d.open){d.addEventListener("close",()=>setTimeout(aT,700),{once:true});return}tour(true)}catch(e){}};
       setTimeout(aT,1200)}
     setInterval(refresh,1500);},
-  refresh,touch,toast,esc,ls,
+  refresh,touch,toast,esc,ls,needSkr:()=>needSkr(),
+  /* набір заново без запитання: середовище вже спитало саме */
+  again(){ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)},
   get set(){return setKey},
   load(def){return ls.get("env-data-"+C.id+"-"+setKey,def)},
   store(v){ls.set("env-data-"+C.id+"-"+setKey,v)},

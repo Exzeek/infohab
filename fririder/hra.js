@@ -309,6 +309,7 @@ function win() {
   const t = S.shown, shownT = bug("finish") ? t + 5 : t;
   if (RUN.mode === "bug") { showMsg("🏁 Фініш!", `Час: <b>${fmt(shownT)}</b>.<br>Тепер заповни звіт тестувальника: що в цій збірці працювало не так?`, "bugfin"); return }
   if (RUN.mode === "fixed") { showMsg("✅ Виправлення перевірено", `Час: <b>${fmt(t)}</b>. Ти проїхав ту саму трасу після виправлень. Тестувальники називають це <b>регресійним тестуванням</b>.` + `<span class="fx">${RUN.fixed.map((b) => `<span>🔧 ${esc(b.n)}: <b>більше немає</b></span>`).join("")}</span>`, "win"); try { window.XP && XP.gain("fririder:fixed:" + RUN.def.id, 5, "fririder") } catch (e) { } return }
+  if (window.DANI && RUN.from == null) DANI.add("frid", [String(RUN.def.n || "Траса").slice(0, 30), +t.toFixed(2), S.falls || 0, Math.round(S.tp || 0)]);
   let html = `Твій час: <b>${fmt(t)}</b>${S.falls ? ` (падінь: ${S.falls})` : ""}`, xpN = 0;
   if (RUN.mode === "free" && RUN.mapIdx != null) {
     const m = P.maps[RUN.def.id] || (P.maps[RUN.def.id] = {}), md = medalOf(RUN.def, t), rec = m.best == null || t < m.best;
@@ -333,10 +334,11 @@ function win() {
   }
   showMsg("🏁 Фініш!", html, "win");
 }
+const SKRT = $("#mSkr").textContent;
 function showMsg(h, t, kind) {
   $("#flash").hidden = true; $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false;
   $("#mAgain").hidden = kind === "bugfin"; $("#mReport").hidden = !(RUN.mode === "bug"); const fl = kind === "crash" && !!S.cp; $("#mFlag").hidden = !fl; $("#mAgain").textContent = fl ? "↻ Спочатку" : "↻ Ще раз"; $("#mAgain").classList.toggle("ghost", fl);
-  $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win" || RUN.mode === "fixed";
+  $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win" || RUN.mode === "fixed"; const tab = kind === "win" && !!window.DANI && DANI.ready("frid"), sk = $("#mSkr"); sk.disabled = false; sk.dataset.tab = tab ? 1 : ""; sk.textContent = tab ? DANI.G.frid.btn : SKRT;
   $("#mNext").hidden = !(kind === "win" && RUN.mode === "free" && RUN.next != null);
   (kind === "bugfin" ? $("#mReport") : fl ? $("#mFlag") : $("#mAgain")).focus();
 }
@@ -531,7 +533,7 @@ $("#mFlag").onclick = () => toFlag();
 $("#mNext").onclick = () => { const i = RUN.next; if (i != null) startRun({ mode: "free", def: ALL[i], mapIdx: i }) };
 $("#mReport").onclick = () => openReport();
 $("#mBuild").onclick = () => go("build");
-$("#mSkr").onclick = () => skrRider();
+$("#mSkr").onclick = (e) => e.currentTarget.dataset.tab ? DANI.offer("frid", e.currentTarget) : skrRider();
 $("#mMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");
 $("#again").onclick = () => reset();
 $("#toMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");

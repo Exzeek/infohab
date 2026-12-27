@@ -93,6 +93,7 @@ def ms_shapka(p): cherez_shapku(p); p.till(ACT, "герой не став на �
 def robo(p): p.tap("#bHero"); pick(p, "Кібер"); p.till("()=>!!window.__RA.D.bot.hero", "робот без героя")
 def foto(p): p.tap("#oAdd"); pick(p, "Кібер"); p.till("()=>[...document.querySelectorAll('#app button')].some(b=>/Кібер/.test(b.textContent))", "героя немає на фото")
 def frider(p): p.tap(None, "Мій роверист"); p.tap(None, "Наліпка"); p.tap("#stkTake"); pick(p, "Кібер"); p.till(PIC % "#stk img", "наліпки немає на велосипеді")
+def ateliye(p): p.tap('#home [data-a=free]', wait=300); p.tap('#tabs [data-s=body]'); p.tap('[data-a=mine]'); pick(p, "Кібер"); p.till("()=>window.__at&&__at.L().h==='mine'", "герой з рюкзака не одягається в Ательє")
 def hramaist(p): p.tap("#myHero"); pick(p, "Кібер"); p.till("()=>/видно|герой твоєї/.test(document.body.innerText)", "героя немає у грі")
 def barv(p):
     p.tap('#tools [data-tool="sticker"]')
@@ -110,7 +111,7 @@ TAKE = [("МультСтудія, кнопка «З рюкзака»", E + "mult
     ("МультСтудія, свій фон", E + "multstudiia/", ms_fon), ("МультСтудія, 🎒 у шапці", E + "multstudiia/", ms_shapka),
     ("РобоАрена", E + "roboarena/", robo), ("Фотолаб", E + "fotolab/", foto), ("Презентація", E + "prezentatsiia/", na_arkush('#app img[src^="data:"]')),
     ("Документ", E + "dokument/", na_arkush("#doc img")), ("ДизайнЛаб", E + "dyzain/", na_arkush("#app svg image")), ("ВекторЛаб", E + "vektor/", na_arkush("#app svg image")),
-    ("Фрірайдер", "/fririder/", frider), ("ГраМайстерня", "/hramaisternia/", hramaist), ("Барвинка", "/barvynka/", barv), ("Простір 3D", "/prostir-3d/", prostir),
+    ("Фрірайдер", "/fririder/", frider), ("Ательє героя", "/atelie/", ateliye), ("ГраМайстерня", "/hramaisternia/", hramaist), ("Барвинка", "/barvynka/", barv), ("Простір 3D", "/prostir-3d/", prostir),
     ("Інфо-двобій", "/infodvobii/", dvobii), ("Космодиспетчер", "/kosmos/", kosmos), ("Острови", "/2101/", ostrovy), ("Місто класу", "/misto/", misto),
     ("Бджілка", E + "bdzhilka/", v_seredu(PIC % "#bee image")), ("Клавіатура", E + "klaviatura/", v_seredu("()=>CAR('#fff',0).includes('<image')")),
     ("ІнтернетЛаб", E + "internet/", v_seredu(PIC % '#pics [data-p="own"]')), ("Git", E + "git/", v_seredu("()=>page().includes('<img')")),

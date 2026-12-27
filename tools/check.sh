@@ -25,6 +25,9 @@ python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий рез
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить
 BASE=http://localhost:$PORT python3 tools/atelie_test.py tel || { echo "❌ Ательє героя не проходиться"; exit 1; }   # 9 місій, кожна річ, свій герой, збереження — дотиками
 BASE=http://localhost:$PORT python3 tools/heroi3d_test.py || { echo "❌ герой з Ательє не оживає в 3D"; exit 1; }   # гра → 🎒 → МультСтудія → Простір 3D, рухи, обличчя, збереження
+# урок «Герой за одне заняття»: три шляхи водночас, від малюнка до оцінки, справжній запис мультика
+P=(); for i in 5 7 і; do python3 -u tools/heroi_test.py http://localhost:$PORT tel $i >/tmp/heroi.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/heroi.[57] /tmp/heroi.і; [ $R = 0 ] || { echo "❌ урок «Герой за одне заняття» не проходиться"; exit 1; }
 python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px
 # ЗалізоЛаб: паста, кабелі й 11 клієнтів дотиком, без 3D (потрібен node playwright)
 node tools/zalizo_test.js http://localhost:$PORT || { echo "❌ майстерня ЗалізоЛабу не проходиться"; exit 1; }

@@ -10,7 +10,13 @@ with sync_playwright() as p:
     kw=dict(viewport={"width":w,"height":h},service_workers="block",locale="uk-UA",timezone_id="Europe/Kyiv")
     if t: kw.update(has_touch=True,is_mobile=True,device_scale_factor=2)
     c=b.new_context(**kw);c.add_init_script("try{localStorage.setItem('snih-hint','1')}catch(e){}");g=c.new_page();er=[];g.on("pageerror",lambda e:er.append(str(e)))
-    g.clock.install();g.goto(B+"/",wait_until="load");g.clock.run_for(2500);seen=[];sy=g.evaluate("scrollY")
+    g.clock.install();g.goto(B+"/",wait_until="load");
+    def ye():
+        for i in range(60):
+            g.clock.run_for(200);time.sleep(.25)
+            if g.evaluate("!!(window.SNIH&&document.querySelector('.snL'))"): break
+        print(J,"сніговик завантажився:",g.evaluate("!!window.SNIH"),g.url,flush=True)
+    ye();g.clock.run_for(2500);seen=[];sy=g.evaluate("scrollY")
     def go(ms,stop=None):
         for i in range(ms//500):
             g.clock.run_for(500);s=g.evaluate(S)
@@ -41,6 +47,6 @@ with sync_playwright() as p:
     # фокус у полі
     q=g.evaluate(S);g.focus("#codeIn");g.clock.run_for(300);x=g.evaluate(S+".x");g.clock.run_for(4000);ck("поле в фокусі: стоїть",x==g.evaluate(S+".x"));g.evaluate("document.activeElement.blur()")
     g.evaluate("SNIH.off()");g.clock.run_for(1000);ck("❄ ховає",g.evaluate("!document.querySelector('.snL')||!document.querySelector('.snL').offsetWidth||getComputedStyle(document.querySelector('.snL')).display=='none'"));g.evaluate("SNIH.on()");g.clock.run_for(3000);ck("❄ вертає",g.evaluate("!!document.querySelector('.snL')"))
-    g.emulate_media(reduced_motion="reduce");g.reload();g.clock.run_for(4000);a=g.evaluate(S);g.clock.run_for(30000);z=g.evaluate(S);ck("менше руху: стоїть на місці",a["x"]==z["x"] and a["on"]==z["on"] and not z["run"],json.dumps(z)[:200])
+    g.emulate_media(reduced_motion="reduce");g.reload();ye();g.clock.run_for(4000);a=g.evaluate(S);g.clock.run_for(30000);z=g.evaluate(S);ck("менше руху: стоїть на місці",a["x"]==z["x"] and a["on"]==z["on"] and not z["run"],json.dumps(z)[:200])
     ck("без помилок і прокрутки вбік",not er and g.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")<=0,er);b.close()
 print("BAD:",J,bad)

@@ -1449,7 +1449,7 @@ def _(t):
 
 @scenario("Де річ нікуди поставити, меню веде туди, де вона діє", w=393, h=780, touch=True)
 def _(t):
-    pg = t.page("/seredovyshcha/klaviatura/?set="); pg.evaluate(BAG_SEED)
+    pg = t.page("/seredovyshcha/tablytsi/"); pg.evaluate(BAG_SEED)  # до 26.12 тут була Клавіатура, тепер вона сама бере героя
     pg.click("#kSkrB"); pg.wait_for_timeout(300); pg.click("[data-m=wh]"); bag_take(t, pg, "Шолом", menu=False)
     pg.locator('.skr-menu a:has-text("МультСтудія")').click(); pg.wait_for_function("()=>window.__MS&&__MS.D&&__MS.D.actors.length===1", timeout=15000); pg.wait_for_timeout(900)
     t.check(pg.locator("dialog[open]").count() == 0, "річ на сцені, але її закрило вікно")

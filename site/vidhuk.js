@@ -24,6 +24,8 @@ var top1=P.split("/")[1]||"",
   /^\/(vchyteliu|tyzhden|konstruktor|zhurnal|ktp|pult|start|yak-korystuvatysia|perevirka)\//.test(P)?"adult":
   P==="/"||/^\/\d+(-\d+)?-klas\//.test(P)||/^\/(skrynia|progres|vse|kvesty|misto|galereia|tema|kody|instrumenty|seredovyshcha)\//.test(P)?"pause":"";
 if(!kind)return;
+/* 👣 лічильник кроків: де учні кидають урок чи гру (site/kroky.js) */
+if(/lesson|env|game/.test(kind)&&!window.__kr&&!document.getElementById("krJs"))(function(){var s=document.createElement("script"),b=(location.pathname.match(/^\/Exzeek\/infohab\/[^/]+(?=\/)/)||[""])[0];s.id="krJs";s.src=b+"/site/kroky.js";s.async=true;(document.head||document.documentElement).appendChild(s)})();
 
 function rd(){try{return JSON.parse(localStorage.getItem("vh")||"null")||{}}catch(e){return{}}}
 function wr(o){try{localStorage.setItem("vh",JSON.stringify(o))}catch(e){}}

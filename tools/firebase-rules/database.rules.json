@@ -103,6 +103,19 @@
         }
       }
     },
+    "kr": {
+      ".read": "auth != null",
+      "$month": {
+        "$page": {
+          "$step": {
+            "$mark": {
+              ".write": "$month.matches(/^20[0-9][0-9]-[01][0-9]$/) && $page.matches(/^[A-Za-z0-9~_-]{1,100}$/) && $step.matches(/^[A-Za-z0-9_-]{1,40}$/) && $mark.matches(/^(v|d|x|r|s|h|e|t[1-6]|m[0-9]{1,2}|b[a-z]{4})$/) && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
+    },
     "err": {
       ".read": "auth != null",
       ".indexOn": ["ts"],

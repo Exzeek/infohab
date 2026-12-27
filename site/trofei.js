@@ -7,6 +7,7 @@ function W(defs,body){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 function lg(id,a,b,c,x2,y2){return'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(x2||0)+'" y2="'+(y2==null?1:y2)+'"><stop offset="0" stop-color="'+a+'"/>'+(c?'<stop offset=".5" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/>':'<stop offset="1" stop-color="'+b+'"/>')+'</linearGradient>'}
 function spark(x,y,s,c){return'<path d="M'+x+' '+(y-s)+'Q'+(x+s*.18)+' '+(y-s*.18)+' '+(x+s)+' '+y+'Q'+(x+s*.18)+' '+(y+s*.18)+' '+x+' '+(y+s)+'Q'+(x-s*.18)+' '+(y+s*.18)+' '+(x-s)+' '+y+'Q'+(x-s*.18)+' '+(y-s*.18)+' '+x+' '+(y-s)+'Z" fill="'+(c||"#fff")+'"/>'}
 var ART={
+naper:W(lg("n1","#fff3bf","#fcc419","#c77700")+lg("n2","#ffe066","#f59f00","#a85d00",1,0),'<circle cx="128" cy="128" r="118" fill="url(#gl)"/><path d="M58 206 Q66 92 92 62 Q128 26 164 62 Q190 92 198 206 Q128 236 58 206Z" fill="url(#n2)" '+O+'/><path d="M82 176 Q88 96 106 74 Q116 62 128 60" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><path d="M50 196 Q128 232 206 196 L210 218 Q128 252 46 218Z" fill="url(#n1)" '+O+'/>'+[[128,58],[106,72],[150,72],[94,96],[128,86],[162,96],[88,124],[116,114],[140,114],[168,124],[82,152],[108,144],[148,144],[174,152],[128,142],[96,174],[128,170],[160,174]].map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#a85d00" fill-opacity=".72"/>'}).join("")+'<path d="M212 40 L120 214" stroke="#1b1e28" stroke-width="15" stroke-linecap="round"/><path d="M212 40 L120 214" stroke="#e9ecef" stroke-width="7" stroke-linecap="round"/><path d="M207 47 Q246 70 226 116 Q204 158 236 194" fill="none" stroke="#1b1e28" stroke-width="13" stroke-linecap="round"/><path d="M207 47 Q246 70 226 116 Q204 158 236 194" fill="none" stroke="#f06595" stroke-width="6" stroke-linecap="round"/>'),
 mic:W(lg("m1","#ff8de1","#b15cff","#5b3cc4")+lg("m2","#3a3f55","#12141b")+lg("m3","#00f5d4","#ff4ecd","#ffd43b",1,0),
  '<circle cx="128" cy="128" r="112" fill="url(#gl)" opacity=".35"/><path d="M96 238h64" '+O+' fill="none"/><path d="M128 238v-30" '+O+' fill="none"/>'+
  '<path d="M104 128h48l-8 82h-32z" fill="url(#m2)" '+O+'/><rect x="104" y="150" width="48" height="10" fill="url(#m3)"/><rect x="110" y="176" width="36" height="8" rx="4" fill="url(#m3)" opacity=".8"/>'+
@@ -141,6 +142,7 @@ var L=[
  {k:"kosmos",a:"marsokhid",n:"Золотий марсохід",env:"Космодиспетчер",how:"Пройди всі 10 рівнів Космодиспетчера для свого класу",d:"Їде лише за програмою і сам обминає скелі. Дістається диспетчеру, який довів марсохід до бази на всіх рівнях."},
  {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса",d:"Найхитріша риба озера. Клює лише на швидкі й точні пальці."},
  {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу",d:"Найспокійніша капібара з мандаринкою на голові. Їй добре там, де датчики й умови працюють самі."},
+ {k:"atelie",a:"naper",n:"Золотий наперсток",env:"Ательє героя",how:"Виконай три місії свого класу",d:"Ним користуються майстри, чий одяг пройшов дощ, сніг і навіть погляд сови."},
  {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси",d:"Подряпин безліч, а цілий. Шолом того, хто проїхав усі траси й жодної не кинув."}];
 /* сила трофея живе в site/syla.js: довантажуємо поруч, де її ще немає */
 function needSyla(){return window.SYLA?Promise.resolve():new Promise(function(res,rej){var s=document.createElement("script");s.src=(window.SKR&&SKR.href?SKR.href("/site/syla.js"):"/site/syla.js")+"?v=1";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -262,6 +264,7 @@ TROF.places=[
  ["📖","ІсторіяЛаб","/seredovyshcha/istoriialab/","🎒 → «Взяти героя в історію»: стане на сцені замість Бульбика"],
  ["🎬","МультСтудія 3D","/seredovyshcha/multstudiia/","«👥 Герої» → «🎒 З рюкзака»: стане об'ємною річчю на сцені"],
  ["🤖","РобоАрена 3D","/seredovyshcha/roboarena/","«🎒 Мій герой — робот»: вийде на арену замість робота"],
+ ["👗","Ательє героя","/atelie/","«Рука» → «З рюкзака»: одягни на голову, груди чи спину"],
  ["🏍️","Фрірайдер","/fririder/","«🎒 Взяти героя з рюкзака»: стане прапорцем на ровері"],
  ["🎮","ГраМайстерня 3D","/hramaisternia/","«🎒 Мій герой»: ним гратимуть у твоїй грі"],
  ["🖍️","Барвинка","/barvynka/","Наліпки → «Мої персонажі»: наклей на малюнок"],

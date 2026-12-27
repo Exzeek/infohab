@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ательє героя: гра «одягни героя» і дизайн одягу для 1–4 класу</title>
+<meta name="description" content="Безкоштовна гра для 1–4 класу: одягни героя, намалюй власну тканину по клітинках, склади правила для погоди й виведи героя у світ, що відповідає на одяг.">
+<link rel="canonical" href="https://urokinfo.com.ua/atelie/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#7048e8">
+<meta property="og:title" content="Ательє героя"><meta property="og:locale" content="uk_UA">
+<meta property="og:description" content="Одягни героя, намалюй тканину й подивися, як світ відповідає на твій одяг. Гра з інформатики для 1–4 класу."><meta property="og:image" content="https://urokinfo.com.ua/media/og/atelie.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../site/fonts.css"><link rel="stylesheet" href="./atelie.css?v=1">
+<script src="../site/live.js" id="liveJs" defer></script><script src="../site/xp.js" defer></script><script src="../site/game_live.js" defer></script>
+<script src="../site/skrynia.js" defer></script><script src="../site/qrcode.js" defer></script>
+</head><body data-mode="home">
+<canvas id="hc" aria-hidden="true"></canvas>
+<section id="home" class="mode"><a class="ib hm" href="/" aria-label="На головну сайту">‹</a>
+ <div class="hbx"><h1>Ательє <span>героя</span></h1><p>Одягни героя, намалюй тканину й подивись, що скаже світ</p>
+ <div class="hbt"><button class="btn big" data-a="mis"><i>📮</i><span><b>Місії</b><small id="hM">Замовлення і нові речі</small></span></button><button class="btn big alt" data-a="free"><i>✂️</i><span><b>Вільно</b><small>Одягай як хочеш</small></span></button></div>
+ <button class="lnk" data-a="ward" id="hW">👗 Мої образи</button></div></section>
+<section id="mis" class="mode"><header class="top"><button class="ib" data-a="home" aria-label="Назад">‹</button><h2>Місії</h2><span class="pt" id="pt"></span></header><div class="scr" id="ml"></div></section>
+<section id="ed" class="mode"><header class="top"><button class="ib" data-a="back" aria-label="Назад">‹</button><h2 id="et"></h2><button class="ib" data-a="undo" id="bU" aria-label="Скасувати">↶</button><button class="ib" data-a="redo" id="bR" aria-label="Повернути">↷</button><button class="ib" data-a="menu" aria-label="Меню">⋯</button></header>
+ <div id="cvb"><canvas id="cv" aria-label="Герой в одязі"></canvas><button id="nd" data-a="need" hidden></button><button class="btn go" data-a="go" id="bG">На вихід ▶</button></div>
+ <div id="gr"><canvas id="px" tabindex="0" aria-label="Клітинки тканини"></canvas></div>
+ <nav id="tabs" aria-label="Що одягаємо"></nav><div id="pn"></div></section>
+<section id="stage" class="mode" hidden><canvas id="sc"></canvas><p id="cap" role="status"></p><div id="rc" role="dialog" aria-label="Підсумок" hidden></div></section>
+<div id="sh" hidden><div class="shb" role="dialog" aria-modal="true"></div></div><div id="ts" role="status" hidden></div>
+<noscript>Для гри потрібен JavaScript.</noscript>
+<script src="../site/syla.js?v=1" defer></script><script src="../site/trofei.js?v=3" defer></script><script type="module" src="./hra.js?v=1"></script>
+</body></html>

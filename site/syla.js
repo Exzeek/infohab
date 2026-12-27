@@ -13,12 +13,13 @@ var KIND={
  sts:{e:"🎆",n:"Сцена",d:"Святкові ефекти в іграх і твоїх роботах.",c:"#da77f2"}};
 var OF={fririder:"zah",fortetsia:"zah",dvobii:"zah",raketa:"chas",korabel:"chas",kosmos:"chas",dokument:"pid",tablytsi:"pid",robotmuz:"pid",rybalka:"uda",ferma:"uda",prezentatsiia:"sts",dyzain:"sts",kodstudiia:"sts",
  bdzhilka:"uda",myshka:"uda",klaviatura:"chas",poshta:"pid",providnyk:"pid",rozum:"pid",internet:"chas",merezha:"zah",git:"zah",sortuvannia:"uda",istoriialab:"sts",kibershchyt:"zah",hralab:"chas",
- roboarena:"zah",pk:"pid",fizlab:"uda",kaviarnia:"chas",vektor:"sts",fotolab:"pid",hramaisternia:"zah"};
+ roboarena:"zah",pk:"pid",fizlab:"uda",kaviarnia:"chas",vektor:"sts",fotolab:"pid",hramaisternia:"zah",atelie:"sts"};
 var NM={fririder:"Шолом фрірайдера",fortetsia:"Кібер-щит",dvobii:"Корона Семестрона",raketa:"Поштова ракета Тимка",korabel:"Корабель Піксика",kosmos:"Золотий марсохід",dokument:"Перо фенікса",tablytsi:"Кристал даних",robotmuz:"Робот-хранитель музею",rybalka:"Золота рибка",ferma:"Капібара-талісман",prezentatsiia:"Неоновий мікрофон",dyzain:"Веселковий пензель",kodstudiia:"Котячі RGB-навушники",
  bdzhilka:"Медова бджілка",myshka:"Кришталева мишка",klaviatura:"Вогняна клавіша",poshta:"Голуб-листоноша",providnyk:"Ключ від усіх папок",rozum:"Лампа здогадів",internet:"Супутник зв'язку",merezha:"Роутер-маяк",git:"Годинник версій",sortuvannia:"Золоті терези",istoriialab:"Книга, що оживає",kibershchyt:"Замок-охоронець",hralab:"Золотий геймпад",
- roboarena:"Кубок робочемпіона",pk:"Вікно у світ",fizlab:"Яблуко влучності",kaviarnia:"Чарівна чашка «Байту»",vektor:"Зоря з вузликів",fotolab:"Зіркий об'єктив",hramaisternia:"Чарівна цеглинка"};
+ roboarena:"Кубок робочемпіона",pk:"Вікно у світ",fizlab:"Яблуко влучності",kaviarnia:"Чарівна чашка «Байту»",vektor:"Зоря з вузликів",fotolab:"Зіркий об'єктив",hramaisternia:"Чарівна цеглинка",atelie:"Золотий наперсток"};
 /* де сила діє: [значок, назва, адреса, {сила: що робить}] */
 var FX={
+ atelie:["👗","Ательє героя","/atelie/",{zah:"перша невдала спроба в місії не рахується",chas:"перед виходом нагадає, що ще не виконано",pid:"перша підказка до умови видно одразу",uda:"за замовлення дня дві нашивки",sts:"конфеті після вдалого виходу"}],
  fririder:["🏍️","Фрірайдер","/fririder/",{zah:"перше падіння за заїзд перемотується назад, ніби його не було",chas:"ракетний старт, а на трасах на час ще +5 секунд",pid:"стрілка веде до найближчого бага, а потім до фінішу",uda:"очки за трюки множаться на 1,5",sts:"веселковий слід за ровером і салют на фініші"}],
  dvobii:["⚔️","Інфо-двобій: Вежа і бій з Байтом","/infodvobii/",{zah:"перший пропущений удар у бою не шкодить",chas:"бій довший на 15 секунд",pid:"у першому питанні раунду менше хибних відповідей",uda:"кожен удар сильніший на 2",sts:"салют після перемоги"}],
  rybalka:["🎣","Рибалка","/rybalka/",{zah:"волосінь витримує один зрив на кожній рибі",chas:"на кожну рибу на чверть більше часу",pid:"видно, хто клює, ще до підсікання",uda:"рідкісна риба клює частіше",sts:"салют за нову, рідкісну й рекордну рибу"}],

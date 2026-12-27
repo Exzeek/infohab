@@ -16,7 +16,7 @@ var P=location.pathname.replace(/index\.html$/,""),DAY=864e5,
  WORK=FAST?15:900,      /* с роботи до питання «на паузі» */
  MIN=FAST?4:180,        /* менше — ще нема про що питати */
  GAP=14*DAY,SES=18e5,TICK=FAST?2:10;
-var GAMES={rybalka:"Рибалка",fortetsia:"Кібер-фортеця",ferma:"Цифрова ферма",kosmos:"Космодиспетчер",fririder:"Фрірайдер",infodvobii:"Інфо-двобій",infobytva:"Інфо-битва","bah-dnia":"Баг дня",matematyka:"Математика",chytannia:"Читання"},
+var GAMES={rybalka:"Рибалка",fortetsia:"Кібер-фортеця",ferma:"Цифрова ферма",kosmos:"Космодиспетчер",fririder:"Фрірайдер",atelie:"Ательє героя",infodvobii:"Інфо-двобій",infobytva:"Інфо-битва","bah-dnia":"Баг дня",matematyka:"Математика",chytannia:"Читання"},
  MAKE={barvynka:"Барвинка","prostir-3d":"Простір 3D",hramaisternia:"ГраМайстерня",rozmalovky:"Розмальовки"};
 var top1=P.split("/")[1]||"",
  kind=/^\/a\//.test(P)?"lesson":/^\/seredovyshcha\/./.test(P)?"env":GAMES[top1]?"game":MAKE[top1]?"env":

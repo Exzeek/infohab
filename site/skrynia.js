@@ -22,7 +22,7 @@ var KINDS={hero:{e:"🧑‍🎨",n:"Герой",many:"Герої"},item:{e:"🎁
 var OPEN={kodstudiia:"/seredovyshcha/kodstudiia/",vitryna:"/skrynia/vitryna/",dokument:"/seredovyshcha/dokument/",prezentatsiia:"/seredovyshcha/prezentatsiia/",tablytsi:"/seredovyshcha/tablytsi/",hramaisternia:"/hramaisternia/",multstudiia:"/seredovyshcha/multstudiia/"};
 var MAXF=12*1048576,EMPTYF={sound:"Запиши звук у МультСтудії («🎙 Мої звуки» → 🎒).",doc:"Документи, презентації, таблиці й код потрапляють сюди самі, щойно ти попрацюєш у середовищі.",game:"У ГраМайстерні натисни «🎒 Гру в рюкзак».",film:"У МультСтудії натисни 🎒 угорі → «Покласти в рюкзак цей мультик»."};
 var MAX={hero:1024,item:1024,bg:1920,frames:4096,poster:1920};
-var ENVN={stezhka:"Стежка Піксика",vitryna:"Вітрина проєкту",rybalka:"Рибалка",ostrovy:"Острови 2–4 класів",infodvobii:"Інфо-двобій",ferma:"Цифрова ферма",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Мій рюкзак",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
+var ENVN={atelie:"Ательє героя",stezhka:"Стежка Піксика",vitryna:"Вітрина проєкту",rybalka:"Рибалка",ostrovy:"Острови 2–4 класів",infodvobii:"Інфо-двобій",ferma:"Цифрова ферма",barvynka:"Барвинка",maliuvalka:"Малювалка",multstudiia:"МультСтудія 3D",hramaisternia:"ГраМайстерня 3D",fotolab:"ФотоЛаб",skrynia:"Мій рюкзак",import:"з файлу",prostir:"Простір 3D",kosmos:"Космодиспетчер",bdzhilka:"Бджілка",dokument:"ДокументЛаб",dyzain:"ДизайнЛаб",fizlab:"ФізЛаб",git:"ГітЛаб",hralab:"ГраЛаб",internet:"ІнтернетЛаб",istoriialab:"ІсторіяЛаб",kibershchyt:"Кібербезпека",klaviatura:"Клавіатура",kodstudiia:"КодСтудія",merezha:"Мережа",myshka:"Мишка й клавіатура",pk:"ПК",poshta:"Пошта",prezentatsiia:"ПрезентаціяЛаб",providnyk:"Провідник",roboarena:"РобоАрена",rozum:"Розум",sortuvannia:"Сортування",tablytsi:"Таблиці",vektor:"Вектор",zalizo:"ЗалізоЛаб"};
 var dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("no-idb"));return}
  var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:"id"});s.createIndex("kind","kind");s.createIndex("t","t")}};
@@ -236,7 +236,8 @@ var WHERE=[
  ["🎨","ДизайнЛаб","/seredovyshcha/dyzain/",["hero","item","bg","poster"],"стане частиною постера",1],
  ["📄","ДокументЛаб","/seredovyshcha/dokument/",["hero","item","bg","poster"],"стане малюнком у тексті",1],
  ["🖥️","ПрезентаціяЛаб","/seredovyshcha/prezentatsiia/",["hero","item","bg","poster"],"з'явиться на слайді",1],
- ["🎮","ГраМайстерня 3D","/hramaisternia/",["hero","item"],"там натисни «🎒 Мій герой», і ним гратимуть",0]];
+ ["🎮","ГраМайстерня 3D","/hramaisternia/",["hero","item"],"там натисни «🎒 Мій герой», і ним гратимуть",0],
+ ["👗","Ательє героя","/atelie/",["hero","item"],"одягнеш героя у свій одяг",1]];
 SKR.where=function(rec){var go=function(r){if(!r)return;var L=WHERE.filter(function(w){return w[3].indexOf(r.kind)>=0});
   dlg("🧭 Куди взяти «"+esc(r.name)+"»?",'<p class="skr-note" style="font-size:16px;margin:0 0 10px">Вибери середовище. Робота в рюкзаку лишиться.</p><div class="skr-menu">'+L.map(function(w){return'<a class="skr-b" style="text-decoration:none;font-weight:600" href="'+SKR.href(w[2])+(w[5]?"#skr="+r.id:"")+'"><b>'+w[0]+" "+w[1]+"</b><br>"+w[4]+"</a>"}).join("")+
    (r.trophy?'<button class="skr-b" data-tr>⚡ <b>Сила трофея</b><br>у яких іграх вона допомагає</button>':"")+"</div>",{open:function(d,close){var t=d.querySelector("[data-tr]");if(t)t.onclick=function(){close();needTrof().then(function(){TROF.open(r.trophy)})}}})};
@@ -272,7 +273,7 @@ SKR.shareDialog=function(o){o=o||{};var env=o.env||"",url=o.url||(location.origi
 function PK(k){return k==="ih-xp"||k==="trofei"||k==="isl-r"||/^env-/.test(k)}
 function PKOK(k){return PK(k)||PUPIL.test(k)}
 /* усе, що належить учневі (у файл рюкзака і в очищення «Новий учень»). Дані вчителя (Конструктор kb-*, Журнал zj-*, Пульт pult-*, відгуки ufb-*, форма uk-forma, клас РобоАрени arena-class, вибір Інфо-битви ib-sel) і налаштування пристрою (тема, звук, 3D) сюди не входять */
-var PUPIL=/^(env-|mh-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names|hero)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga|isl-|g2:|u-badges-|prak-)|^(ih-xp|ih-name|inv-eq|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
+var PUPIL=/^(atelie(-im)?$|env-|mh-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names|hero)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga|isl-|g2:|u-badges-|prak-)|^(ih-xp|ih-name|inv-eq|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
 SKR.PUPIL=PUPIL;
 /* бази браузера з роботами учня: малюнки й чернетки Барвинки, 3D-сцени Простору 3D */
 var IDBS=["barvynka","urokinfo-prostir"];
@@ -371,6 +372,7 @@ SKR.onNew=function(cb){var c=bc();if(c)c.addEventListener("message",function(e){
 var BASE=(location.pathname.match(/^\/Exzeek\/infohab\/[0-9a-f]{40}/)||[""])[0];SKR.href=function(h){return BASE+h};
 /* ---------- «Що далі?»: м'яка підказка після збереження, щоб робота жила далі ---------- */
 var NEXT={
+ dress:{e:"👗",t:"Одягни свого героя",d:"Ательє героя → «Вигляд» → «Свій герой»",h:"/atelie/"},
  film:{e:"🎬",t:"Зніми мультик",d:"МультСтудія 3D → «👥 Герої» → «🎒 З рюкзака»",h:"/seredovyshcha/multstudiia/"},
  frames:{e:"🎞️",t:"Зніми мультик із цих кадрів",d:"МультСтудія 3D → «Кадр за кадром» → «🎒 Кадри з рюкзака»",h:"/seredovyshcha/multstudiia/#kadry"},
  game:{e:"🎮",t:"Зроби гру зі своїм героєм",d:"ГраМайстерня → «🎒 Мій герой»",h:"/hramaisternia/"},

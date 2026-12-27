@@ -2,6 +2,8 @@
    Крій не картинка поверх героя: його форма щоразу рахується з розмірів тіла (рамка R), тому сидить на кожному герої й рухається з ним.
    Одиниці: земля y=0, угору — мінус; герой заввишки близько 330. */
 import{tile,cell,pal,mix,lum}from"./tkanyna.js";
+/* старі iPad не мають roundRect */
+{const p=CanvasRenderingContext2D.prototype;if(!p.roundRect)p.roundRect=function(x,y,w,h,r){r=Math.min(Math.abs(+r||0),Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()}}
 export const OUT="#1b1e28";const LW=4.2,PI=Math.PI,{sin,cos,min,max,abs,hypot}=Math;
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>max(a,min(b,v));
 export const BODY={

@@ -125,6 +125,12 @@ def svii(t):
     t.ev("document.querySelectorAll('.skr-nx').forEach(e=>e.remove())"); t.tap("#rc [data-a=bag]", 150); t.tap("[data-a=bf]"); t.p.wait_for_selector(".skr-nx", timeout=15000); F = t.ev("SKR.list({kind:'frames'}).then(l=>l.map(r=>[r.name,r.n,r.w,r.h]))"); t.ok(F and F[0][1] == 8, f"кадрів немає: {F}")
     t.ev("async()=>{for(const r of await SKR.list({kind:'hero'}))await SKR.del(r.id);localStorage.removeItem('atelie-im')}"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR"); t.p.wait_for_timeout(1200); t.tap("[data-a=free]", 300); t.ok(t.ev("__at.L().h") != "mine", "герой видалений, а гра не перейшла на ляльку"); t.shot("bez-heroia")
 @sc
+def zipsovane(t):
+    """зіпсоване чи чуже збереження не ламає гру; старий iPad без roundRect малює"""
+    for v in ("null", "{}", "[]", "не json", '{"h":"mine","mi":{"id":"nema"},"looks":5,"b":{"kid":{"st":"xx"}},"free":{"w":{"top":{"k":"nema"},"bot":{"k":"sht","v":[99,-5,"a"],"f":{"n":8,"d":"1","p":"vesel"}},"hand":{"k":"item"}}},"dr":{"m1":{"w":{"top":{"k":"tee","f":{"n":8,"d":"' + "9" * 64 + '","p":"zzz","r":"row","s":1}}}}}}'):
+        t.new(); t.ev("v=>{localStorage.setItem('atelie',v);localStorage.setItem('atelie-im','ламане');const s=localStorage.setItem;Storage.prototype.setItem=()=>{}}", v); t.c.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR"); t.p.wait_for_timeout(500); t.mission("m1"); t.wear("top", "tee"); t.fab(); t.cell(5); t.ok(t.ev("__at.L().h") in ("kid", "mine"), "герой зник"); t.c.close()
+    t.new("/atelie/#t=AT0000x/AAA"); t.ok(t.ev("document.body.dataset.mode") == "ed", "поганий код із посилання зламав старт")
+@sc
 def den(t):
     """замовлення дня можна виконати щодня (60 днів наперед)"""
     t.new(); r = t.ev("""async()=>{const M=await import('/atelie/misii.js'),T=await import('/atelie/tkanyna.js'),{CUT}=await import('/atelie/lialka.js');const C={синього:['vesel',4],зеленого:['vesel',3],червоного:['vesel',1],жовтого:['vesel',2],фіолетового:['vesel',5]},bad=[],SQ={park:['top:tee','bot:sho','shoe:san','head:kep'],mist:['top:kur','shoe:cho','back:pla','hand:par'],zyma:['top:hud','bot:sht','head:sha','back:sha'],sviato:['top:sor','head:kap','bot:shr'],stadion:['top:mai','bot:sho','shoe:kro','head:kep']},ns=new Set;

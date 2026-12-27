@@ -3,6 +3,7 @@
    голова киває, ноги крокують, руки машуть, і шкіра плавно гнеться без розрізів.
    Якщо малюнок замалий або пристрій не впорався, студія показує паперового героя, як раніше. */
 import * as THREE from "../../site/vendor/three.module.min.js";
+import {findFace,faceFrames,headBox} from "../../site/oblychchia.js";
 const S=512,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wx=px=>px/256-1,wy=py=>2.02-py/256;
 
@@ -30,12 +31,15 @@ function findArms(M,w,h,neck,hip){const N=w*h,INF=1e6,k=S/w,D=(on)=>{const d=new
     /* кут руки від «звисає вниз» назовні: 0 — опущена, π/2 — вбік, π — вгору */a:Math.atan2(Math.abs(tx-rx),ty-ry)}}
  return{L:res.L,R:res.R,lb}}
 
+/* руки вже відомі (Ательє знає, де вони під одягом): cells — сітка n×n зі знаками 0 — ні, 1 — ліва, 2 — права */
+function givenArms(A,M,w,h){const n=Math.round(Math.sqrt(A.cells.length)),k=S/w,lb=new Int32Array(w*h);for(let i=0;i<w*h;i++)if(M[i]){const X=(i%w+.5)/w*n|0,Y=(((i/w)|0)+.5)/h*n|0;lb[i]=+A.cells[Y*n+X]}
+ const q=(o,id)=>o&&{id,x:o.x/k,y:o.y/k,a:o.a};return{L:q(A.L,1),R:q(A.R,2),lb}}
 /* геометрія, текстура й кістки для одного малюнка; рахуємо один раз і ділимо між героєм і калькою */
 export function heroModel(canvas,rig){const C=window.BVCore;if(!C||!C.heroMesh||!canvas)return null;const src=solidify(canvas),m=C.heroMesh(src,{size:168});if(!m)return null;
  const w=m.w,h=m.h,k=S/w,nv=m.nv,tot=m.verts,pos=new Float32Array(m.pos),M=new Uint8Array(w*h);m.cell.forEach(c=>M[c]=1);
  /* товщина з верхньою межею: великий колобок не має випирати з пів сцени */
  const Z=.6;for(let i=0;i<tot;i++){pos[i*3]*=2;pos[i*3+1]=pos[i*3+1]*2+1.02;const z=pos[i*3+2]*2;pos[i*3+2]=Z*Math.tanh(z/Z)}
- const neck=rig&&rig.neck||null,legs=rig&&rig.legs||null,arms=findArms(M,w,h,neck,legs&&legs.hip),B=5,W=Array.from({length:B},()=>new Float32Array(w*h));
+ const neck=rig&&rig.neck||null,legs=rig&&rig.legs||null,arms=rig&&rig.arms?givenArms(rig.arms,M,w,h):findArms(M,w,h,neck,legs&&legs.hip),B=5,W=Array.from({length:B},()=>new Float32Array(w*h));
  for(let i=0;i<w*h;i++){if(!M[i])continue;const x=(i%w+.5)*k,y=(((i/w)|0)+.5)*k,l=arms.lb?arms.lb[i]:0;
   if(l&&arms.L&&l===arms.L.id)W[3][i]=1;else if(l&&arms.R&&l===arms.R.id)W[4][i]=1;else if(neck&&y<neck.y)W[0][i]=1;else if(legs&&y>legs.hip)W[x<legs.split?1:2][i]=1}
  /* плавний перехід на суглобах: розмиваємо ваги всередині фігури */
@@ -59,3 +63,12 @@ export function heroPose(b,st){const set=(o,x,y,z)=>o&&o.rotation.set(x,y,z);set
  /* рука піднімається від того кута, як її намалювали, до «вгору»; опускається лише трохи, щоб не зайти в тіло */
  const up=(a,a0)=>a>0?a*clamp((2.75-a0)/2.6,.05,1):Math.max(a*.5,-a0*.6);
  if(b.armL)b.armL.rotation.set(st.cl?-.2:0,st.cl?.35+.55*(st.cl-1):0,-up(st.aL,b.armA[0]));if(b.armR)b.armR.rotation.set(st.cl?-.2:0,st.cl?-.35-.55*(st.cl-1):0,up(-st.aR,b.armA[1]))}
+
+/* 👗 свій малюнок, одягнений в Ательє (образ L, L.im — тіло з уже зафарбованим одягом): тіло надуваємо, а убір, спідниця, плащ і річ у руці — окремі 3D-речі на кістках.
+   A3 — рушій site/heroi3d.js, mk(текстура) → матеріал тіла */
+export function dressed(A3,L,mk,live){if(!L.m3){const c=document.createElement("canvas");c.width=c.height=S;c.getContext("2d").drawImage(L.im,0,0,S,S);const R=L.R;L.src3=c;L.m3=heroModel(c,{neck:{x:256+R.cx*L.k,y:500+R.ys*L.k},legs:L.lg||null,arms:L.ar||null})||0}if(!L.m3)return null;
+ const b=heroBody(L.m3,mk(L.m3.tex)),p=L.m3.geo.attributes.position.array,J=L.m3.joints,B=b.mesh.skeleton.bones,dep=(x,y)=>{let z=0;for(let i=0;i<p.length;i+=3)if(p[i+2]>z&&Math.abs(p[i]-x)<.05&&Math.abs(p[i+1]-y)<.05)z=p[i+2];return z};
+ b.gear=A3.gear(THREE,L,{s:L.k/256,y0:2.02-500/256,base:B[0],head:b.head,hj:J[0],arm:b.armR,aj:J[4],dep});if(live)drawnFace(b,L.src3,L);return b}
+/* 🙂 намальований герой кліпає й говорить: на малюнку міняються лише очі й рот. Очей не знайшли — обличчя лишається як намальоване */
+export function drawnFace(b,cv,look,neck){b.fc=null;try{let f=look?look.fc:null;if(!look){const x=headBox(cv,neck&&neck.y);f=x&&findFace(cv,x)}if(!f)return;const n=b.mesh.material.map,q=faceFrames(n.image,f),T=c=>{if(!c)return null;const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};b.fc={n,blink:T(q.blink),talk:T(q.talk),o:Math.random()*4}}catch(e){b.fc=null}}
+export function faceTick(b,t,talk,sleep,calm){const f=b.fc;if(!f)return;const c=(t*.9+f.o)%4.2,m=talk&&f.talk&&!calm&&Math.sin(t*10.5+f.o)*Math.sin(t*6.1+1)>-.25&&Math.sin(t*17)>-.4?f.talk:sleep||!calm&&c<.17?f.blink:f.n;if(b.mesh.material.map!==m)b.mesh.material.map=m}

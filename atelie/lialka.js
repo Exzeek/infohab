@@ -247,7 +247,7 @@ function draw1(c,L,P,o){P=P||pose();const M=L.h==="mine"?L.M:null;if(L.h==="mine
  c.scale(P.sx||1,P.sy||1);c.rotate(P.lean||0);c.translate(0,P.bob||0);
  const it=w.hand&&w.hand.k==="item"&&w.hand.im?w.hand:null;
  const itAt=(x,y,s)=>{const q=it.im,k=s*(.55+(it.z??5)*.09)/max(q.width,q.height);c.drawImage(q,x-q.width*k/2,y-q.height*k/2,q.width*k,q.height*k)};
- if(w.back)backWear(c,w.back,R,P);if(it&&it.pl==="spyna")itAt(R.cx,lerp(R.ys,R.yh,.4),R.sh*4.2);
+ if(o.flat){drawMine(c,L,R,P,w,M,o);c.restore();return}if(w.back)backWear(c,w.back,R,P);if(it&&it.pl==="spyna")itAt(R.cx,lerp(R.ys,R.yh,.4),R.sh*4.2);
  (M?drawMine:drawDoll)(c,L,R,P,w,M,o);
  if(it&&it.pl==="chest")itAt(R.cx,lerp(R.ys,R.yh,.52),R.sh*1.5);
  if(it&&it.pl==="head")at(c,R.head.x,R.head.y,P.head||0,()=>{const q=it.im,k=R.head.rx*2.5*(.55+(it.z??5)*.09)/max(q.width,q.height);itAt(0,-R.head.ry*.5-q.height*k/2,R.head.rx*2.5)});
@@ -296,10 +296,10 @@ function drawMine(c,L,R,P,w,M,o){const T=w.top,Bt=w.bot,S=w.shoe,{W,H,K}=M,py=y=
  if(o.naked)return;const legs=-R.yh;
  if(Bt&&Bt.k!=="spi"){const y1=py(lerp(R.yh+legs*.25,-(R.ank)+2,tk(Bt.v[0])));region(c,M,"b"+(y1|0),(l,y)=>(l===4&&y<=y1)||(l===2&&y>=M.yw-(M.yw-M.yn)*.14),Bt.f)}
  if(S){const top=S.k==="cho"?py(-R.ank-legs*(.1+.3*tk(S.v[0]))):S.k==="rak"?py(-R.ank-legs*.12):py(-R.ank);region(c,M,"s"+(top|0),(l,y)=>l===4&&y>=top,S.f)}
- if(Bt&&Bt.k==="spi")skirt(c,R,Bt,P,R.yh-8,lerp(R.yh+legs*.25,-8,tk(Bt.v[0])),6+tk(Bt.v[2])*38,P.sw||0);
+ if(Bt&&Bt.k==="spi"&&!o.flat)skirt(c,R,Bt,P,R.yh-8,lerp(R.yh+legs*.25,-8,tk(Bt.v[0])),6+tk(Bt.v[2])*38,P.sw||0);
  if(T){const k=T.k,dr=k==="suk",y1=dr?R.yh:lerp(R.yh-8,R.yh+legs*.4,tk(T.v[0])),Y1=py(y1),sl=T.v[1]<0?-1:.12+tk(T.v[1])*.76;region(c,M,"t"+(Y1|0)+"_"+sl.toFixed(2),(l,y,d)=>(l===2&&y<=Y1)||(l===4&&y<=Y1)||(l===3&&d<=sl),T.f,{emb:lerp(R.ys,y1,.55)});
-   if(dr)skirt(c,R,T,P,R.yh-6,lerp(R.yh+legs*.25,-8,tk(T.v[0])),6+tk(T.v[2])*36,P.sw||0);else if(R.sh>20)topDetail(c,k==="mai"?"":k,R,T,y1)}
- if(w.back)frontWear(c,w.back,R,P);
+   if(dr){if(!o.flat)skirt(c,R,T,P,R.yh-6,lerp(R.yh+legs*.25,-8,tk(T.v[0])),6+tk(T.v[2])*36,P.sw||0)}else if(R.sh>20)topDetail(c,k==="mai"?"":k,R,T,y1)}
+ if(o.flat)return;if(w.back)frontWear(c,w.back,R,P);
  if(w.head)at(c,R.head.x,R.head.y+hatUp('mine',w.head.k,R.head.ry),0,()=>hat(c,w.head.k,w.head,R.head,P.t));
  if(w.hand&&(w.hand.k!=="item"||w.hand.pl==="hand"||!w.hand.pl))at(c,R.hand.x,R.hand.y,0,()=>hand(c,w.hand,P,{k:.4,x:R.hand.x-R.head.x,y:max(118,R.hand.y-(R.head.y-R.head.ry)+16)}))}
 

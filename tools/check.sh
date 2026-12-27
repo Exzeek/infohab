@@ -15,6 +15,8 @@ node tools/pomichnyk_test.js
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT
 python3 tools/misto_klas_test.py http://localhost:$PORT   # місії змінюють район, місто класу від Пульту до учня
+python3 tools/misto_ihry_test.py http://localhost:$PORT   # улов, урожай і мультик учня видно в місті
+python3 tools/dani_test.py http://localhost:$PORT || { echo "❌ числа з ігор не доходять до таблиці"; exit 1; }   # Рибалка, Ферма, Фрірайдер → рюкзак → ТаблиціЛаб → слайд
 python3 tools/misto_zvuk_test.py http://localhost:$PORT   # звук міста: сигнал, вимикачі, запис, відмова від мікрофона
 python3 tools/prohulianka_test.py http://localhost:$PORT   # прогулянка містом від 1 лиця: кроки, двері, назад, торкання, легкий режим
 python3 tools/ekrany_test.py http://localhost:$PORT || { echo "❌ «Екрани класу» не працюють"; exit 1; }   # учитель і шестеро учнів: картинки, пауза, показ класу, прибирання

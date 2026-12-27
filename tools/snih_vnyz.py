@@ -1,6 +1,6 @@
 import sys,json,time
 from playwright.sync_api import sync_playwright
-B="http://localhost:8765";DEV={"tel":(360,654,1),"plan":(768,1024,1),"pk":(1366,768,0)};bad=[]
+B="https://urokinfo.com.ua";DEV={"tel":(360,654,1),"plan":(768,1024,1),"pk":(1366,768,0)};bad=[]
 def ck(n,ok,x=""):
     print("CHECK","OK " if ok else "BAD",J,n,x,flush=True)
     if not ok: bad.append(n)

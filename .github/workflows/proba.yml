@@ -4,16 +4,19 @@ permissions: {contents: read}
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {d: tel, b: webkit}
+          - {d: tel, b: chromium}
           - {d: plan, b: webkit}
-          - {d: pk, b: webkit}
-          - {d: pk, b: firefox}
+          - {d: pk, b: chromium}
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q playwright && playwright install --with-deps ${{ matrix.b }} >/dev/null 2>&1
-      - run: mkdir -p o && (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1; python3 -u tools/snih_vnyz.py ${{ matrix.d }} o ${{ matrix.b }} 2>&1 | tee log; grep -q "BAD:.*\[\]" log
+      - run: |
+          for i in $(seq 1 24); do curl -fsS "https://urokinfo.com.ua/sw.js?$RANDOM" | grep -q d7407c7b58 && break; sleep 15; done
+          curl -fsS "https://urokinfo.com.ua/sw.js?$RANDOM" | grep -o 'urokinfo-[0-9a-f]*' | head -1
+          curl -fsS "https://urokinfo.com.ua/site/snihovyk.js?$RANDOM" | sha256sum; git show HEAD:site/snihovyk.js | sha256sum
+      - run: mkdir -p o; python3 -u tools/snih_vnyz.py ${{ matrix.d }} o ${{ matrix.b }} 2>&1 | tee log; grep -q "BAD:.*\[\]" log

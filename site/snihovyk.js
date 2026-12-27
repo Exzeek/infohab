@@ -1,10 +1,10 @@
 /* Сніговик на головній: ходить верхнім краєм карток «Я учень» / «Я вчитель», згортає сніг і скидає його вбік.
    Підключає лише site/season.js (1 грудня – 14 січня, тільки головна). Прибрати зовсім: видалити цей файл і рядок snihovyk.js у season.js.
    Не рухається: при prefers-reduced-motion, поки учень вводить код, у режимі проектора, коли вкладку чи картки не видно, на дуже повільних пристроях.
-   Сам робить AUTO проходів і відпочиває; клацання чи дотик підсипає снігу. Його можна взяти мишею чи пальцем і перенести на іншу картку, кнопку чи блок головної. Кнопка ❄ у шапці ховає його разом зі снігом. */
+   Прибрав ряд карток — зістрибує на ряд нижче й чистить далі. Якщо нижчого ряду ще не видно, чекає, поки сторінку прогорнуть: сам її не гортає. Клацання чи дотик підсипає снігу. Його можна взяти мишею чи пальцем і перенести на іншу картку, кнопку чи блок головної. Кнопка ❄ у шапці ховає його разом зі снігом. */
 (function(){
   if(window.SNIH)return;
-  var INK="#18202f",ST=4,AUTO=3,MAXL=760;
+  var INK="#18202f",ST=4,MAXL=760;
   var ease=function(p){return p<0?0:p>1?1:p*p*(3-2*p)},lerp=function(a,b,p){return a+(b-a)*p};
 
   /* ── малюнок: x,y — точка під ногами, k — масштаб, d — куди дивиться (1 / -1), P — поза ── */
@@ -59,11 +59,11 @@
   /* ── сцена ──
      Усе лежить у шарі L (нульовий блок у body). T — поверхня, на якій стоїть сніговик; PL — її картка разом із сусідами в тому самому ряду. */
   var DOC=typeof document!=="undefined",D=DOC&&document.querySelector(".doors"),L,cv,c,css,bub,hnd,snw,T,W,H,PAD,K,DPR,Z=1,X0=0,Y0=0,PL=[],A=[],SN=[],raf=0,last=0,seen=true,slow=0,fr=0,bt=0,red=false,alive=false,io,ro,iv=0,sg="",HS=11,G=null,lazy=false,rq=0;
-  var M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:AUTO};
+  var M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:1};
   var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
   /* фраза на бульбашці: за датою, інакше по черзі */
   function say(){var d=new Date(),m=d.getMonth(),n=d.getDate(),h=m===11?(n<=5?"З першим снігом!":n===6?"З Миколаєм!":n<24?"Скоро Новий рік!":n<27?"З Різдвом!":"З Новим роком!"):n<8?"З Новим роком!":"Гарного дня!";
-    return[h,"Підсип мені снігу!","Готово, чисто!"][M.n++%3]}
+    return[h,"Підсип мені снігу!"][M.n++]||""} /* далі прибирає мовчки */
   function bubble(t,ms){if(!bub)return;clearTimeout(bt);if(!t){bub.className="snB";return}
     bub.textContent=t;var bw=bub.offsetWidth,g=24*K,x=X0+M.x,v=L.getBoundingClientRect().left/Z,rt=document.documentElement.clientWidth/Z-v-6,r=x+g+10+bw<rt;
     bub.className="snB on"+(r?"":" l");bub.style.left=(r?x+g+8:Math.max(4-v,x-g-8-bw))+"px";bub.style.top=Y0+H-60+"px";
@@ -88,10 +88,24 @@
       if(!/^(A|BUTTON|ARTICLE|SECTION|DIV|FORM|INPUT|DETAILS|SUMMARY|NAV|LI|FOOTER)$/.test(e.tagName)||e.closest(".qrov,.totop,svg"))return;
       var r=surf(e);if(!r)return;var k=clip(e,m),a=Math.max(r.left,k[0]),b=Math.min(r.right,k[1]);if(b-a<76)return;
       /* вкладений блок майже на самому краю своєї картки — це та сама поверхня */
-      for(var p=e.parentElement,n=0;p&&n<6;p=p.parentElement,n++)if(up.has(p)&&r.top-up.get(p)<14)return;up.set(e,r.top);o.push({e:e,a:a,b:b,t:r.top+y,h:r.height})});return o}
+      for(var p=e.parentElement,n=0;p&&n<6;p=p.parentElement,n++)if(up.has(p)&&r.top-up.get(p)<14)return;var u=e.parentElement;while(u&&!up.has(u))u=u.parentElement;up.set(e,r.top);o.push({e:e,a:a,b:b,t:r.top+y,h:r.height,out:!u})});return o}
   /* найближча поверхня до точки (x,y) у вікні: під нею або картка, над якою відпустили */
   function near(S,x,y,strict){var top=(document.querySelector("header.un")||{offsetHeight:0}).offsetHeight+56,nav=document.querySelector(".unb"),bot=innerHeight-(nav?nav.offsetHeight:0)-6,b=null,bc=1e9;
     S.forEach(function(s){var t=s.t-scrollY,dx=Math.max(0,s.a+14-x,x-s.b+14),dy=t-y;if(strict&&(t<top||t>bot))return;if(dy<-10&&y>t+s.h)return;var q=(dy<0?-dy*1.15:dy)+dx*2.2;if(q<bc-.5){bc=q;b=s}});return b}
+
+  /* куди стрибнути далі: перший ряд карток під нинішнім. Якщо його ще не видно — широка картка-посилання всередині нинішньої («Баг дня»);
+     поля й кнопки минає, щоб не заважати вводити код.
+     Вертає елемент, false — ряд є, але його ще не видно, null — нижче нічого немає */
+  function below(){
+    if(!M.q||M.q.some(function(e){return!e.isConnected}))M.q=all().filter(function(s){s.e._sn=!s.out;return(s.out||/^(A|ARTICLE)$/.test(s.e.tagName)&&s.b-s.a>=240*Z)&&s.e.tagName!=="FOOTER"&&!s.e.closest("footer.uf")}).map(function(s){return s.e});
+    var hd=(document.querySelector("header.un")||{offsetHeight:0}).offsetHeight+60*Z,nav=document.querySelector(".unb"),bot=innerHeight-(nav?nav.offsetHeight:0)-24,o=origin(),x=o.left+(X0+M.x)*Z,R=T.getBoundingClientRect(),y0,t,b,bd,L2,more=false;
+    for(var inn=0;inn<2;inn++){y0=Math.max(inn?R.top+30*Z:R.bottom-4,hd);t=1e9;b=null;bd=1e9;L2=[];
+      M.q.forEach(function(e){if(!e.offsetWidth||!!e._sn!==!!inn||e===T||e.contains(T))return;var r=e.getBoundingClientRect(),k=clip(e);if(r.top<y0||Math.min(r.right,k[1])-Math.max(r.left,k[0])<84)return;L2.push([e,r]);t=Math.min(t,r.top)});
+      if(t===1e9)continue;if(t>bot){if(!inn)more=true;continue}
+      L2.forEach(function(q){var r=q[1];if(r.top>t+4)return;var d=Math.max(0,r.left-x,x-r.right);if(d<bd){bd=d;b=q[0]}});return b}
+    return more?false:null}
+  function hop(){var e=below();M.done=M.wait=0;if(e){var o=origin();bubble("");start(e,o.left+(X0+M.x)*Z,o.top+(Y0+H-10)*Z,true);return}
+    if(e===false){M.wait=1;if(M.st==="rest"&&seen&&!M.told){M.told=1;bubble("Гортай, нижче ще сніг!",5000)}}else if(M.n)bubble("Готово, чисто!",5000)}
 
   /* ряд поверхонь: сама T і сусіди впритул на тій самій висоті, на них він перестрибує */
   function row(){var P=T.parentElement,r=T.getBoundingClientRect(),o=[],i,j;if(!P||r.width<40)return[];
@@ -124,14 +138,14 @@
     if(document.documentElement.dataset.mode==="t"){if(!L.hidden){bubble("");show(false);pause()}return}
     if(!T||!T.isConnected||!T.offsetWidth||!T.getBoundingClientRect().height){
       var h=home();if(L.hidden){if(!h)return;T=h;show(true);watch();reset();return}
-      var o=origin(),x=o.left+(X0+M.x)*Z,y=o.top+(Y0+H-10)*Z,b=near(all(),x,y);if(b&&!red&&alive&&Math.abs(b.t-scrollY-y)<700){start(b.e,x,y);return}
+      var o=origin(),x=o.left+(X0+M.x)*Z,y=o.top+(Y0+H-10)*Z,b=near(all(),x,y);if(b&&!red&&alive&&Math.abs(b.t-scrollY-y)<700){start(b.e,x,y,true);return}
       if(!h){show(false);pause();return}T=h;watch();reset();return}
     if(L.hidden){show(true);reset();return}
     var w=innerWidth+"|"+D.offsetWidth;if(w!==sync.w){sync.w=w;room()}
     var p=origin(),q=sig();if(q!==sg){reset();return}
     var r=row();if(!r.length)return;var nx=(r[0].a-p.left)/Z-PAD,ny=(T.getBoundingClientRect().top-p.top)/Z+10-H;if(Math.abs(nx-X0)>.4||Math.abs(ny-Y0)>.4){X0=nx;Y0=ny;put();hand();if(/ on/.test(bub.className))bubble("")}}
   function reset(){bubble("");if(!measure()){return}fill(4);SN=[];M.load=0;var p=PL[0];M.x=p.a+Math.min(34*K,(p.b-p.a)/2);
-    if(red)still();else{if(M.st!=="wait"&&M.st!=="rise"){set("rest");M.t=1;M.gone=0}draw();play()}}
+    if(red)still();else{if(M.st!=="wait"&&M.st!=="rise"){set("rest");M.t=1;M.q=null;M.done=lazy||M.wait?0:1;M.pz=2.6}draw();play()}}
   function fill(h){A=[];for(var x=0;x<=W;x+=ST)A.push(h*cap(x)*(1+.22*Math.sin(x*.07)+.16*Math.sin(x*.19+1)))}
 
   function shape(){var on=false,i,x;c.beginPath();
@@ -164,7 +178,7 @@
   function toss(){var x=M.x+M.d*26*K,y=ground(M.x)-46*K,n=Math.min(15,5+Math.round(M.load/55));for(var i=0;i<n;i++)SN.push({x:x+Math.random()*10*M.d,y:y+Math.random()*8,vx:M.d*(50+Math.random()*95),vy:-(20+Math.random()*60),r:1.8+Math.random()*2.6});M.load=0}
   function puff(n){for(var i=0;i<n;i++)SN.push({x:M.x+(Math.random()-.5)*30,y:ground(M.x)-6,vx:(Math.random()-.5)*120,vy:-60-Math.random()*90,r:1.6+Math.random()*2})}
   function plan(){if(excess(M.d)>14){set("go");return}if(excess(-M.d)>14){M.d=-M.d;set("go");return}
-    if(M.st!=="rest"){M.left--;set("rest");M.gone=0;bubble(say(),5200)}}
+    if(M.st!=="rest"){set("rest");M.wait=0;M.done=lazy?0:1;M.pz=M.n<2?2.6:.9;bubble(say(),2500)}}
   function step(dt){
     var i,f,p,nx,bx;M.t+=dt;M.T+=dt;
     for(i=SN.length;i--;){f=SN[i];f.vy+=430*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;p=edge(f.x)-(A[Math.round(f.x/ST)]||0);if(f.vy>0&&f.y>Math.min(p,H+6)||f.x<-8||f.x>W+8){if(f.add&&p<H)add(f.x,f.add,11);SN.splice(i,1)}}
@@ -177,9 +191,9 @@
     if(M.st==="tick"){if(M.t>.8){set("rest");M.t=1;plan()}return}
     if(M.st==="toss"){if(M.t>=.33&&M.load)toss();if(M.t>.72)plan();return}
     if(M.st==="jump"){M.x=lerp(M.ja,M.jb,Math.min(1,M.t/M.jt));if(M.t>=M.jt)plan();return}
-    if(M.st==="rest"){M.gone+=dt;
-      if(M.left>0)for(i=0;i<A.length;i++)if(Math.abs(i*ST-M.x)>26*K){p=cap(i*ST);if(A[i]<HS*p)A[i]+=dt*.45*p*(.85+.2*Math.sin(i*.28)+.16*Math.sin(i*.76+1))}
-      if(M.poke&&M.t>.45||M.left>0&&M.gone>22){M.poke=0;if(excess(1)>14||excess(-1)>14){bubble("");plan()}}return}
+    if(M.st==="rest"){
+      if(M.poke&&M.t>.45){M.poke=0;if(excess(1)>14||excess(-1)>14){bubble("");plan();return}}
+      if(M.done&&M.t>M.pz&&!SN.length)hop();return}
     if(M.st==="go"){
       var pl=plat(M.x)||PL[0],v=(66-Math.min(22,M.load*.03))*K;M.walk+=dt*v*.19;nx=M.x+M.d*v*dt;
       /* сніг перед лопатою збирається в купу */
@@ -216,32 +230,32 @@
     if(!bad){g.x=e.clientX;g.y=e.clientY;look()}
     var to=bad?null:g.to,x=g.x+g.ox,y=g.y+g.oy;g.f.remove();hnd.classList.remove("on");G=null;M.k=g.k;start(to?to.e:T,x,y)}
   /* падіння (чи підскок угору) з точки x,y у вікні на верхній край e */
-  function start(e,x,y){var old=T;T=e;SN=[];M.load=0;if(!measure()){T=old&&old.isConnected&&old.offsetWidth?old:home();if(!T||!measure()){if(M.k){M.k.remove();M.k=null}set("rest");return}}
+  function start(e,x,y,auto){var old=T;T=e;SN=[];M.load=0;if(!measure()){T=old&&old.isConnected&&old.offsetWidth?old:home();if(!T||!measure()){if(M.k){M.k.remove();M.k=null}set("rest");return}}
     if(!M.k)M.k=lift();fill(0);watch();set("fall");
     var o=origin(),lx=(x-o.left)/Z-X0,b=null,i,q=1e9;for(i=0;i<PL.length;i++){var u=Math.max(PL[i].a+20*K,Math.min(PL[i].b-20*K,lx));if(PL[i].b-PL[i].a<40*K)u=(PL[i].a+PL[i].b)/2;if(Math.abs(u-lx)<q){q=Math.abs(u-lx);b=u}}
-    M.x=b;M.fx=x;M.fy=y;M.sy=scrollY;var t=o.top+(Y0+H-10)*Z;M.ft=t>y?Math.max(.12,Math.sqrt((t-y)/1500)):.3;M.left=Math.max(M.left,lazy?1:2);drop(0);play()}
+    M.x=b;M.fx=x;M.fy=y;M.sy=scrollY;M.auto=auto;M.done=M.wait=0;M.q=null;var t=o.top+(Y0+H-10)*Z;M.ft=t>y?Math.max(.12,Math.sqrt((t-y)/1500)):.3;drop(0);play()}
   function drop(){var o=origin(),tx=o.left+(X0+M.x)*Z,ty=o.top+(Y0+H-10)*Z,p=Math.min(1,M.t/M.ft),y0=M.fy-(scrollY-M.sy),y=ty>y0?y0+(ty-y0)*p*p:y0+(ty-y0)*ease(p)-Math.sin(p*Math.PI)*16;
     fill(HS*Math.min(1,M.t/Math.max(.3,M.ft)));
     paint(M.k,M.fx+(tx-M.fx)*ease(p),y,{t:M.T*3,walk:1.2,hat:2+5*p,joy:1,a:-.2});
     if(p>=1){M.k.remove();M.k=null;fill(HS);for(var i=0;i<A.length;i++)if(Math.abs(i*ST-M.x)<17*K)A[i]=Math.min(A[i],1.5);set("land");puff(12);draw();
-      /* став за краєм екрана — підгортаємо сторінку до нього */
-      var hd=(document.querySelector("header.un")||{offsetHeight:0}).offsetHeight,dy=ty-70<hd?ty-hd-110:ty>innerHeight-80?ty-innerHeight+160:0;if(dy)scrollBy({top:dy,behavior:"smooth"})}}
+      /* поставили рукою за край екрана — підгортаємо сторінку до нього */
+      var hd=(document.querySelector("header.un")||{offsetHeight:0}).offsetHeight,dy=ty-70<hd?ty-hd-110:ty>innerHeight-80?ty-innerHeight+160:0;if(dy&&!M.auto)scrollBy({top:dy,behavior:"smooth"})}}
 
-  function held(){var a=document.activeElement;return M.st!=="held"&&M.st!=="fall"&&M.st!=="land"&&(a&&a.tagName==="INPUT"&&D.contains(a)||document.documentElement.classList.contains("u-proj"))}
+  function held(){var a=document.activeElement;return M.st!=="held"&&M.st!=="fall"&&M.st!=="land"&&(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||document.documentElement.classList.contains("u-proj"))}
   function loop(t){raf=requestAnimationFrame(loop);var g=t-last;if(g<(M.st==="held"||M.st==="fall"?12:30))return;last=t;
-    if(g<250&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.left=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
+    if(g<250&&M.st!=="held"&&M.st!=="fall"){fr++;slow=slow*.95+g*.05;if(!lazy&&fr>60&&slow>110){lazy=true;M.done=0;if(M.st!=="rest"){M.load=0;fill(.9);set("rest");M.t=1}draw();pause();return}} /* повільний пристрій: сам більше не ходить, але перенести й підсипати можна */
     if(held()){if(!M.hold){M.hold=1;bubble("")}return}M.hold=0;
     step(Math.min(M.st==="fall"||M.st==="land"?.15:.06,g/1000));if(!raf)return;if(M.st!=="held"||SN.length)draw();
     /* усе прибрано, проходи скінчились: зупиняємо малювання зовсім */
-    if(M.st==="rest"&&M.left<=0&&M.t>8&&!SN.length&&!M.poke)pause()}
+    if(M.st==="rest"&&!M.done&&M.t>3&&!SN.length&&!M.poke&&!/ on/.test(bub.className))pause()}
   function play(){if(red||!alive||raf||L.hidden||!seen&&M.st!=="held"&&M.st!=="fall"||document.hidden)return;last=performance.now();raf=requestAnimationFrame(loop)}
   function pause(){cancelAnimationFrame(raf);raf=0}
   function vis(){document.hidden?pause():play()}
-  function tickle(){if(!alive)return;if(M.st==="rest"||M.st==="go"||M.st==="hint"){if(M.load)toss();set("tick");bubble("Ой, лоскотно!",1600);M.left=Math.max(M.left,1);play()}}
+  function tickle(){if(!alive)return;if(M.st==="rest"||M.st==="go"||M.st==="hint"){if(M.load)toss();set("tick");bubble("Ой, лоскотно!",1600);play()}}
   function tap(e){if(red||!alive||M.st==="wait"||M.st==="rise"||M.st==="held"||M.st==="fall"||M.st==="land")return;var x=(e.clientX-origin().left)/Z-X0,i;
     if(Math.abs(x-M.x)<19*K){tickle();return}
     if(!plat(x))return;for(i=0;i<12;i++)SN.push({x:x+(Math.random()-.5)*26,y:H-88*K-Math.random()*26,vx:(Math.random()-.5)*16,vy:30+Math.random()*50,r:1.8+Math.random()*2.4,add:2.6});
-    M.poke=1;M.left=Math.max(M.left,1);bubble("");if(M.st==="rest")M.t=0;play()}
+    M.poke=1;bubble("");if(M.st==="rest")M.t=0;play()}
   function still(){fill(11);var i;M.x=PL[0].a+(PL[0].b-PL[0].a)*.3;M.d=1;for(i=0;i<A.length;i++)if(i*ST<M.x+30*K)A[i]=Math.min(A[i],.9);M.st="rest";M.t=1;M.T=1;draw();bubble(say())}
   function watch(){if(!ro)return;ro.disconnect();ro.observe(document.body);ro.observe(T);if(T.parentElement)[].forEach.call(T.parentElement.children,function(e){ro.observe(e)})}
   function on(){
@@ -256,8 +270,10 @@
     var el=function(t,n){var e=document.createElement(t);e.className=n;L.appendChild(e);return e};
     L=document.createElement("div");L.className="snL";L.setAttribute("aria-hidden","true");document.body.appendChild(L);snw=el("div","snT");cv=el("canvas","snC");hnd=el("div","snH");hand.k="";bub=el("div","snB");c=cv.getContext("2d");
     if(!c){off();return}
-    if(window.ResizeObserver)ro=new ResizeObserver(function(){if(!rq)rq=requestAnimationFrame(function(){rq=0;sync()})});iv=setInterval(function(){if(!document.hidden)sync()},500);addEventListener("resize",sync);document.addEventListener("scroll",side,{capture:true,passive:true});
-    M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,left:AUTO,gone:0};alive=!red;if(red)hnd.hidden=snw.hidden=true;
+    if(window.ResizeObserver)ro=new ResizeObserver(function(){if(!rq)rq=requestAnimationFrame(function(){rq=0;sync()})});iv=setInterval(function(){if(document.hidden)return;sync();if(!alive||L.hidden||G||held())return;if(M.wait&&M.st==="rest"){hop();return}
+      /* учень прогорнув далі посеред роботи: решту снігу ніхто не бачить, тож наздоганяє у видимому ряду (коли сторінка вже стоїть) */
+      var y=scrollY,o=y===M.gy;M.gy=y;if(o&&!seen&&!lazy&&/^(go|toss|jump|rest|tick)$/.test(M.st)&&T.getBoundingClientRect().bottom<0){var e=below();if(e)hop()}},500);addEventListener("resize",sync);document.addEventListener("scroll",side,{capture:true,passive:true});
+    M={x:0,d:1,st:"wait",t:0,T:0,walk:0,load:0,n:0,done:0,wait:0};alive=!red;if(red)hnd.hidden=snw.hidden=true;
     if(window.IntersectionObserver&&!red){io=new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;seen?play():M.st==="held"||M.st==="fall"||pause()});io.observe(cv)}
     if(!red){snw.addEventListener("click",tap);hnd.addEventListener("pointerdown",down);hnd.addEventListener("pointermove",move);hnd.addEventListener("pointerup",up);hnd.addEventListener("pointercancel",up);
       hnd.addEventListener("touchstart",function(e){e.preventDefault()},{passive:false}); /* старі iPad: не гортати сторінку, коли тягнуть його */
@@ -269,6 +285,6 @@
   function side(e){if(T&&e.target!==document&&e.target.contains&&e.target.contains(T))sync()}
   function off(){pause();alive=false;clearTimeout(bt);clearInterval(iv);if(G){if(G.k)G.k.remove();if(G.f)G.f.remove();G=null}if(M.k){M.k.remove();M.k=null}if(io){io.disconnect();io=null}if(ro){ro.disconnect();ro=null}
     document.removeEventListener("visibilitychange",vis);document.removeEventListener("scroll",side,true);removeEventListener("resize",sync);if(L){L.remove();css.remove();L=cv=bub=hnd=null}SN=[];seen=true;sync.w="";if(D)D.style.marginTop=""}
-  window.SNIH={man:man,on:on,off:off,state:function(){var o=L?L.getBoundingClientRect():{left:0,top:0},r=T&&T.getBoundingClientRect();return{st:M.st,x:M.x,left:M.left,run:!!raf,n:M.n,snow:A.reduce(function(a,b){return a+b},0),pl:PL.length,hidden:!L||L.hidden,
+  window.SNIH={man:man,on:on,off:off,state:function(){var o=L?L.getBoundingClientRect():{left:0,top:0},r=T&&T.getBoundingClientRect();return{st:M.st,x:M.x,wait:M.wait,run:!!raf,n:M.n,snow:A.reduce(function(a,b){return a+b},0),pl:PL.length,hidden:!L||L.hidden,
     fx:o.left+(X0+M.x)*Z,fy:o.top+(Y0+H-10)*Z,ty:r?r.top:0,on:T?T.tagName+"."+T.className:"",box:PL.map(function(p){return[o.left+(X0+p.a-1)*Z,(p.b-p.a+2)*Z]})}},el:function(){return T}};
 })();

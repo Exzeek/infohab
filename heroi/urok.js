@@ -31,7 +31,7 @@ const ACT=[["wave","👋 Махай"],["walk","🚶 Іди"],["dance","💃 Та
 $("#acts").innerHTML=ACT.map(a=>`<button type="button" data-act="${a[0]}">${a[1].replace(/^(\S+) /,"<i>$1</i> ")}</button>`).join("");
 $("#acts").onclick=e=>{const b=e.target.closest("[data-act]");if(b)go(b.dataset.act,3.2)};
 function go(k,s){if(!G||!has)return;G.act(k,s);$$("#acts button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.act===k));clearTimeout(go.t);go.t=setTimeout(()=>$$("#acts button").forEach(b=>b.setAttribute("aria-pressed",false)),s*1000)}
-function none(on){has=!on;$("#scNone").hidden=!on;$("#acts").hidden=on;if(on&&G)G.clear();say("")}
+function none(on){has=!on;$(".sc").classList.toggle("emp",on);$("#scNone").hidden=!on;$("#acts").hidden=on;if(on&&G)G.clear();say("")}
 function say(t,s){const b=$("#say");clearTimeout(say.t);b.hidden=!t;b.textContent=t||"";if(t&&s){G&&has&&G.act("say",s);say.t=setTimeout(()=>{b.hidden=true},s*1000)}}
 const sheet=(p,o)=>{const c=document.createElement("canvas");c.width=c.height=512;glek(c.getContext("2d",{willReadFrequently:true}),p,o);return c};
 function showGlek(p){if(!G)return null;const r=G.draw(sheet(p));none(false);return r}
@@ -161,7 +161,7 @@ async function reset(){ls.s(KEY+"-n",S.n);clearEnv();film=null;await vid("del");
 /* ---------- вікно середовища ---------- */
 let ov=null;
 function makeOv(w,src,title,fin,tip){dropOv();ov=document.createElement("div");ov.id="ov";ov.dataset.w=w;ov.setAttribute("role","dialog");ov.setAttribute("aria-label",title);
- ov.innerHTML=`<div class="tb"><button type="button" id="oB">← Урок</button><b>${title}</b><button type="button" id="oT" aria-label="Підказка" aria-expanded="false">${w==="mult"?"📜":"❔"}</button><button type="button" class="fin" id="oF" ${fin[1]?"":"disabled"}>${fin[0]}</button></div><iframe title="${title}" src="${src}" allow="microphone; autoplay; fullscreen; clipboard-write"></iframe>`;
+ ov.innerHTML=`<div class="tb"><button type="button" id="oB">← Урок</button><b>${title}</b><button type="button" id="oT" aria-label="Підказка" aria-expanded="false">${w==="mult"?"📜":"❔"}</button><button type="button" class="fin" id="oF" ${fin[1]?"":"disabled"}>${fin[0]}</button></div><iframe title="${title}" src="${new URL(".."+src,import.meta.url).href}" allow="microphone; autoplay; fullscreen; clipboard-write"></iframe>`;
  document.body.append(ov);$("#oB").onclick=closeOv;$("#oT").onclick=()=>tipOv(tip);if(tip&&!ls.g("heroi-tip-"+w,0)){ls.s("heroi-tip-"+w,1);tipOv(tip)}showOv();return ov}
 function tipOv(t){const o=$(".tip",ov);if(o){o.remove();$("#oT").setAttribute("aria-expanded",false);return}const d=document.createElement("div");d.className="tip";d.innerHTML=t()+'<button type="button" class="btn">Зрозуміло</button>';d.querySelector(".btn").onclick=()=>tipOv(t);ov.append(d);$("#oT").setAttribute("aria-expanded",true);d.querySelector(".btn").focus()}
 function showOv(){ov.classList.remove("off");document.documentElement.style.overflow="hidden";if(G)G.off=true}

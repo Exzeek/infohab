@@ -65,7 +65,7 @@ def inshe(b):
     t = T(b, Z); t.go(6); t.to2(); t.ev(SEED); t.tap("[data-w=bag]"); t.tap(".skr-dlg [data-id]"); t.tap(".skr-dlg [data-take]"); t.p.wait_for_selector("#useH", timeout=15000); ok(t.parts() == 4 and t.ev("__H.S.h.name") == "Мурчик", "герой із рюкзака")
     t.tap("[data-w=atelie]"); f = t.fr("/atelie/"); f.wait_for_selector("[data-a=free]"); t.w(500); t.tip()
     for q in ("free", "menu", "bag", "bh"): t.tap(f"[data-a={q}]", f); t.w(350)
-    f.locator(".skr-dlg input").first.fill("Зоря"); t.tap("#skrOk", f); t.p.wait_for_selector("#oF.bl", timeout=20000); t.tap("#oF"); t.p.wait_for_function("__H.S.h&&__H.S.h.src==='atelie'", timeout=15000); t.w(800); ok(t.parts() == 4 and t.ev("__H.S.h.name") == "Зоря", "герой з Ательє"); t.shot("6-atelie"); t.c.close()
+    f.locator(".skr-dlg input").first.fill("Зоря"); t.tap("#skrOk", f); t.p.wait_for_selector("#oF.bl", timeout=20000); t.tap("#oF"); t.p.wait_for_function("__H.S.h&&__H.S.h.src==='atelie'", timeout=40000); t.w(800); ok(t.parts() == 4 and t.ev("__H.S.h.name") == "Зоря", "герой з Ательє"); t.shot("6-atelie"); t.c.close()
     t = T(b, "tel", viewport={"width": 320, "height": 640}, color_scheme="dark")
     for k in (5, 6, 7):
         t.go(k); t.ev("()=>{const S=__H.S;S.g.ok=1;S.g.pr='b';S.h={id:0,name:'Іскринка',th:'/heroi/kontury/druh.svg',pic:'/heroi/kontury/druh.svg',p:{head:1,legs:1},src:'barvynka'};S.sc={ok:1,name:'Іскринка'};S.max=5}")

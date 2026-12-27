@@ -2,7 +2,7 @@
 """Ательє героя: проходить гру як учень, лише дотиками (на ПК мишкою).
 Запуск: python3 -m http.server 8765 у корені, потім python3 tools/atelie_test.py [tel|tab|pc] [сценарій…]
 Змінні: BASE (адреса), CHROMIUM (браузер), OUT (куди знімки)."""
-import json, os, sys
+import json, os, sys, time
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE", "http://localhost:8765"); OUT = os.environ.get("OUT", "/tmp/atelie"); os.makedirs(OUT, exist_ok=True)
 SZ = {"tel": (360, 654), "tab": (820, 1180), "pc": (1366, 768), "bik": (654, 360)}
@@ -104,6 +104,26 @@ def svity(t):
     t.new(); t.ev("()=>{for(let i=1;i<10;i++)__at.S.done['m'+i]=1}"); t.tap("[data-a=free]", 150); t.tap("#bG", 250); t.shot("mistsia"); ks = t.ev("[...document.querySelectorAll('[data-a=scgo]')].map(b=>b.dataset.k)")
     for k in ks:
         t.tap(f'[data-a=scgo][data-k={k}]', 3000); t.shot("s-" + k); t.ev("()=>{window.__q=setInterval(()=>window.__stg&&__stg.skip(),120)}"); t.p.wait_for_function("!document.querySelector('#rc').hidden", timeout=15000); t.ev("clearInterval(__q)"); t.p.wait_for_timeout(400); t.ok(len(t.p.inner_text("#rc li")) > 15, f"{k}: порожній підсумок"); t.tap("#rc [data-a=scn]", 200)
+HERO = """async kd=>{const c=document.createElement('canvas');c.width=600;c.height=800;const x=c.getContext('2d');x.lineWidth=12;x.strokeStyle='#1b1e28';x.lineJoin=x.lineCap='round';const e=(a,b,r,s,f)=>{x.beginPath();x.ellipse(a,b,r,s,0,0,7);x.fillStyle=f;x.fill();x.stroke()},ln=(w,q,...p)=>{for(const[z,k]of[[w+12,'#1b1e28'],[w-12,q]]){x.lineWidth=z;x.strokeStyle=k;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}x.lineWidth=12;x.strokeStyle='#1b1e28'};
+ if(kd=='A'){ln(60,'#ffb38a',240,420,120,520);ln(60,'#ffb38a',360,420,480,360);ln(70,'#ffb38a',255,620,240,740);ln(70,'#ffb38a',345,620,360,740);e(300,510,95,140,'#ffb38a');e(300,220,150,140,'#ffb38a');e(250,210,14,20,'#1b1e28');e(350,210,14,20,'#1b1e28')}
+ else{e(300,600,170,170,'#8ce99a');e(180,745,60,34,'#8ce99a');e(420,745,60,34,'#8ce99a');e(110,560,40,80,'#8ce99a');e(490,560,40,80,'#8ce99a');e(300,280,190,170,'#8ce99a');e(230,260,20,28,'#1b1e28');e(370,260,20,28,'#1b1e28')}
+ const b=document.createElement('canvas');b.width=960;b.height=540;const y=b.getContext('2d');y.fillStyle='#b197fc';y.fillRect(0,0,960,540);y.fillStyle='#51cf66';y.fillRect(0,400,960,140);await SKR.put({kind:'bg',name:'Лука',from:'barvynka',img:b});await SKR.put({kind:'item',name:'Кубик',from:'barvynka',img:(()=>{const q=document.createElement('canvas');q.width=q.height=200;const z=q.getContext('2d');z.fillStyle='#fa5252';z.fillRect(20,20,160,160);return q})()});return SKR.put({kind:'hero',name:'Мій друг',from:'barvynka',img:c})}"""
+def beru(t, name):
+    t.p.wait_for_selector(".skr-dlg [data-id]", timeout=8000); t.p.wait_for_timeout(300); l = t.p.locator(".skr-dlg [data-id]", has_text=name).first; (l.click if t.z == "pc" else l.tap)(); t.p.wait_for_timeout(200); t.tap(".skr-dlg [data-take]", 500)
+@sc
+def svii(t):
+    """свій герой із рюкзака: примірка, усі речі, предмет, свій фон, збереження, назад у рюкзак героєм і кадрами"""
+    t.new(); t.ev(HERO, "A"); t.ev("()=>{for(let i=1;i<10;i++)__at.S.done['m'+i]=1}"); t.tap("[data-a=free]", 150); t.slot("body"); t.tap("[data-a=mine]", 200); beru(t, "Мій друг"); t.p.wait_for_selector("#fit canvas", timeout=8000); t.p.wait_for_timeout(500); t.shot("prymirka")
+    a = t.ev("JSON.stringify(__at.S.mi.ln)"); b = t.p.locator("#fit canvas").bounding_box(); y = b["y"] + b["height"] * (.06 + .9 * json.loads(a)["w"]); m = t.p.mouse; m.move(b["x"] + b["width"] * .9, y); m.down(); m.move(b["x"] + b["width"] * .9, y - 24, steps=4); m.up(); n = t.ev("JSON.stringify(__at.S.mi.ln)"); t.ok(json.loads(n)["w"] < json.loads(a)["w"], "лінія пояса не тягнеться"); t.tap("[data-a=fitok]", 200); t.ok(t.ev("__at.L().h") == "mine", "не свій герой")
+    for s in ("head", "top", "bot", "shoe", "back", "hand"):
+        t.slot(s)
+        for k in t.ev("[...document.querySelectorAll('[data-a=wear]')].map(b=>b.dataset.k)"): t.tap(f'[data-a=wear][data-k="{k}"]', 10); t.ok(t.ev("([s,k])=>{const c=document.createElement('canvas');return __at.cur.w[s].k===k}", [s, k]), f"{s}:{k}")
+    t.shot("mii"); t.tap("[data-a=item]", 200); beru(t, "Кубик"); t.ok(t.ev("__at.cur.w.hand.k") == "item", "предмет не в руці")
+    for q in ("head", "chest", "spyna"): t.tap(f"[data-a=pl][data-p={q}]")
+    t.tap("[data-a=pl][data-p=head]", 150); t.slide("z", 8); t.shot("predmet"); w = t.ev("JSON.stringify([__at.cur.w,__at.S.mi])"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR"); t.tap("[data-a=free]", 600); t.ok(t.ev("JSON.stringify([__at.cur.w,__at.S.mi])") == w and t.ev("__at.L().h==='mine'&&!!__at.L().w.hand.im"), "після перезавантаження свій герой чи предмет зник")
+    t.tap("#bG", 200); t.tap("[data-a=scbg]", 200); beru(t, "Лука"); t.ev("()=>{window.__q=setInterval(()=>window.__stg&&__stg.skip(),120)}"); t.p.wait_for_function("!document.querySelector('#rc').hidden", timeout=15000); t.ev("clearInterval(__q)"); t.p.wait_for_timeout(400); t.shot("fon"); t.tap("#rc [data-a=bag]", 150); t.tap("[data-a=bh]", 500); t.shot("u-riukzak"); t0 = time.time(); t.tap("#skrOk"); t.p.wait_for_selector(".skr-dlg", state="detached", timeout=15000); print("  у рюкзак за", round(time.time() - t0, 1), "с"); t.p.wait_for_timeout(300); t.shot("dali"); H = t.ev("SKR.list({kind:'hero'}).then(l=>l.map(r=>[r.name,r.from,r.w,r.h]))"); t.ok(any(h[1] == "atelie" for h in H), f"героя з Ательє немає в рюкзаку: {H}")
+    t.ev("document.querySelectorAll('.skr-nx').forEach(e=>e.remove())"); t.tap("#rc [data-a=bag]", 150); t.tap("[data-a=bf]"); t.p.wait_for_selector(".skr-nx", timeout=15000); F = t.ev("SKR.list({kind:'frames'}).then(l=>l.map(r=>[r.name,r.n,r.w,r.h]))"); t.ok(F and F[0][1] == 8, f"кадрів немає: {F}")
+    t.ev("async()=>{for(const r of await SKR.list({kind:'hero'}))await SKR.del(r.id);localStorage.removeItem('atelie-im')}"); t.p.reload(); t.p.wait_for_function("window.__at&&window.SKR"); t.p.wait_for_timeout(1200); t.tap("[data-a=free]", 300); t.ok(t.ev("__at.L().h") != "mine", "герой видалений, а гра не перейшла на ляльку"); t.shot("bez-heroia")
 @sc
 def den(t):
     """замовлення дня можна виконати щодня (60 днів наперед)"""

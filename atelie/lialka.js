@@ -67,11 +67,13 @@ export function autoLines(im){const S=scan(im);const{W,H,run}=S;let bi=.45,bw=1e
  /* шия має бути вужча за голову; інакше ділимо за пропорцією */
  const hd=max(...run.slice(0,max(2,bi*H|0)).map(r=>r?r[1]-r[0]:0));const nk=run[bi*H|0];if(!nk||nk[1]-nk[0]>hd*.86)bi=.46;
  return{t:+(max(0,run.findIndex(Boolean))/H).toFixed(3),n:+bi.toFixed(3),w:+(bi+(1-bi)*.52).toFixed(3),a:.92}}
-function scan(im){const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,H=min(320,h0),W=max(8,Math.round(w0*H/h0)),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);const D=x.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);let sx=0,n=0;
- for(let i=0;i<W*H;i++)if(D[i*4+3]>90){m[i]=1;sx+=i%W;n++}const cx=n?sx/n:W/2,run=[];
+function scan(im){const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,H=min(320,h0),W=max(8,Math.round(w0*H/h0)),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);const D=x.getImageData(0,0,W,H).data,m=new Uint8Array(W*H),hol=new Uint8Array(W*H);let sx=0,n=0;for(let i=0;i<W*H;i++)if(D[i*4+3]>90)m[i]=1;
+ /* незафарбоване всередині контуру — теж герой (у Барвинці воно прозоре): заливаємо від краю, решта порожнього — дірки */
+ {const o=new Uint8Array(W*H),q=[];const p=i=>{if(!m[i]&&!o[i]){o[i]=1;q.push(i)}};for(let x=0;x<W;x++){p(x);p((H-1)*W+x)}for(let y=0;y<H;y++){p(y*W);p(y*W+W-1)}while(q.length){const i=q.pop(),x=i%W;if(x)p(i-1);if(x<W-1)p(i+1);if(i>=W)p(i-W);if(i<W*(H-1))p(i+W)}for(let i=0;i<W*H;i++)if(!m[i]&&!o[i])m[i]=hol[i]=1}
+ for(let i=0;i<W*H;i++)if(m[i]){sx+=i%W;n++}const cx=n?sx/n:W/2,run=[];
  /* у рядку беремо відрізок, найближчий до осі героя (дрібні просвіти ігноруємо) */
  for(let y=0;y<H;y++){const L=[];let a=-1,gap=0;for(let q=0;q<=W;q++){const on=q<W&&m[y*W+q];if(on){if(a<0)a=q;gap=0}else if(a>=0&&++gap>3){L.push([a,q-gap]);a=-1}}if(a>=0)L.push([a,W-1]);L.sort((p,q)=>max(0,p[0]-cx,cx-p[1])-max(0,q[0]-cx,cx-q[1])||(q[1]-q[0])-(p[1]-p[0]));run.push(L[0]||null)}
- return{W,H,D,m,cx,run,n}}
+ return{W,H,D,m,hol,cx,run,n}}
 export const UH=330;
 export function prepMine(im,ln){const S=scan(im),{W,H,D,m,run}=S,K=UH/H,yn=cl(ln.n*H|0,4,H-8),yw=cl(ln.w*H|0,yn+3,H-4),ya=cl(ln.a*H|0,yw+2,H-1),yt=cl(ln.t*H|0,0,yn-2);
  const med=(a,q)=>{a=a.filter(v=>v!=null).sort((p,r)=>p-r);return a.length?a[min(a.length-1,a.length*q|0)]:0};
@@ -85,9 +87,9 @@ export function prepMine(im,ln){const S=scan(im),{W,H,D,m,run}=S,K=UH/H,yn=cl(ln
  for(let k=0;k<q.length;k++){const i=q[k],x=i%W;for(const j of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<W*H&&lb[j]===9){lb[j]=4;q.push(j)}}
  for(let i=0;i<W*H;i++)if(lb[i]===9)lb[i]=3;
  const mx=[1,1],jy=yn+(yw-yn)*.14;for(let i=0;i<W*H;i++)if(lb[i]===3){const x=i%W,y=i/W|0,s=x<tcx?0:1,d=hypot(x-(tcx+(s?thw:-thw)),y-jy);ds[i]=d;if(d>mx[s])mx[s]=d}for(let i=0;i<W*H;i++)if(lb[i]===3)ds[i]/=mx[i%W<tcx?0:1];
- let hand=[tcx+thw+6,yn+(yw-yn)*.8],bd=-1;for(let i=0;i<W*H;i++)if(lb[i]===3&&i%W>tcx&&ds[i]>bd){bd=ds[i];hand=[i%W,i/W|0]}
+ let hand=[tcx+thw+6,yn+(yw-yn)*.8],bd=-1;for(let i=0;i<W*H;i++)if(lb[i]===3&&i%W>tcx){const d=i%W-tcx+.35*abs((i/W|0)-jy);if(d>bd){bd=d;hand=[i%W,i/W|0]}}
  const X=x=>(x-W/2)*K,Y=y=>(y-H)*K,ys=Y(yn),yh=Y(yw),sh=thw*K;
- const c=document.createElement("canvas");const k2=min(3,1000/H);c.width=W*k2;c.height=H*k2;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);
+ const c=document.createElement("canvas");const k2=min(3,1000/H);c.width=W*k2;c.height=H*k2;const g=c.getContext("2d");g.imageSmoothingQuality="high";if(S.hol.includes(1)){/* білий папір під незафарбованим */const q=document.createElement("canvas");q.width=W;q.height=H;const I=new ImageData(W,H);for(let i=0;i<W*H;i++)if(S.hol[i])I.data.fill(255,i*4,i*4+4);q.getContext("2d").putImageData(I,0,0);for(const[a,b]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(q,a*k2,b*k2,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);
  /* темні лінії малюнка лишаються поверх тканини; якщо тіло саме темне — лише контур одягу */
  const L=new Uint8ClampedArray(W*H*4);let dk=0,bn=0;for(let i=0;i<W*H;i++)if(lb[i]>1){bn++;const v=D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11;if(v<84){dk++;L[i*4+3]=min(255,(84-v)*7);L[i*4]=27;L[i*4+1]=30;L[i*4+2]=40}}
  let lc=null;if(dk<bn*.4){lc=document.createElement("canvas");lc.width=W;lc.height=H;lc.getContext("2d").putImageData(new ImageData(L,W,H),0,0)}
@@ -228,7 +230,7 @@ function shoe(c,k,G,z,w,L){const F=G.f,s=[...new Set(F.d)].map(i=>pal(F)[+i]),q=
 /* річ у руці: (0,0) — долоня */
 function hand(c,G,P,up){up=up||{x:90,y:150};const F=G.f,t=P.t,k=G.k;
  if(k==="myach"){circ(c,0,17,21,"#fff");c.save();c.beginPath();c.arc(0,17,19,0,7);c.clip();fabFill(c,F,{y0:-4});c.fill;c.restore();c.beginPath();c.arc(0,17,21,0,7);c.lineWidth=LW;c.strokeStyle=OUT;c.stroke();ell(c,-7,9,6,4,"rgba(255,255,255,.65)",0,-.5)}
- if(k==="par"){const D=max(0,hypot(up.x,up.y)-108);c.rotate(-Math.atan2(up.x,up.y)*.92);line(c,8,OUT,0,10,0,-112-D);line(c,3.4,"#dee2e6",0,10,0,-112-D);c.beginPath();c.arc(-7,12,7,0,PI);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.translate(0,-D);shp(c,c=>{c.moveTo(-94,-108);c.bezierCurveTo(-84,-196,84,-196,94,-108);for(let i=0;i<4;i++)c.quadraticCurveTo(94-47*i-23.5,-122,94-47*(i+1),-108);c.closePath()},F,{b:[-94,94],y0:-180,emb:{x:0,y:-140,w:46}});for(const z of[-1,1])line(c,2.600,"rgba(20,16,50,.35)",0,-172,z*47,-110);line(c,6,OUT,0,-174,0,-184)}
+ if(k==="par"){const D=max(0,hypot(up.x,up.y)-108);c.rotate(-Math.atan2(up.x,up.y)*(up.k||.92));line(c,8,OUT,0,10,0,-112-D);line(c,3.4,"#dee2e6",0,10,0,-112-D);c.beginPath();c.arc(-7,12,7,0,PI);c.lineWidth=7;c.strokeStyle=OUT;c.stroke();c.translate(0,-D);shp(c,c=>{c.moveTo(-94,-108);c.bezierCurveTo(-84,-196,84,-196,94,-108);for(let i=0;i<4;i++)c.quadraticCurveTo(94-47*i-23.5,-122,94-47*(i+1),-108);c.closePath()},F,{b:[-94,94],y0:-180,emb:{x:0,y:-140,w:46}});for(const z of[-1,1])line(c,2.600,"rgba(20,16,50,.35)",0,-172,z*47,-110);line(c,6,OUT,0,-174,0,-184)}
  if(k==="lih"){at(c,0,2,-1.15,()=>{if(P.beam){const g=c.createLinearGradient(0,0,190,0);g.addColorStop(0,"rgba(255,243,176,.75)");g.addColorStop(1,"rgba(255,243,176,0)");c.beginPath();c.moveTo(26,-10);c.lineTo(200,-62);c.lineTo(200,62);c.lineTo(26,10);c.closePath();c.fillStyle=g;c.fill()}shp(c,c=>c.roundRect(-18,-8,36,16,5),F,{b:[-18,18],y0:-8});shp(c,c=>{c.moveTo(16,-9);c.lineTo(30,-14);c.lineTo(30,14);c.lineTo(16,9);c.closePath()},"#ffe066",{sh:0})})}
  if(k==="pal"){at(c,0,0,.5,()=>{line(c,9,OUT,0,16,0,-52);line(c,4.500,"#fff",0,16,0,-52);at(c,0,-62,t*.8,()=>shp(c,c=>{for(let i=0;i<10;i++){const r=i%2?9:21,a=i*PI/5-PI/2;c[i?"lineTo":"moveTo"](cos(a)*r,sin(a)*r)}c.closePath()},F,{b:[-20,20],y0:-20}))});for(let i=0;i<3;i++){const a=t*2+i*2.1;circ(c,26+cos(a)*26,-52+sin(a)*22,3,"#ffe066",0)}}
  if(k==="pra"){line(c,8,OUT,0,18,0,-104);line(c,3.500,"#f4d8a8",0,18,0,-104);shp(c,c=>{const w=sin(t*5)*5;c.moveTo(2,-102);c.quadraticCurveTo(30,-112+w,68,-98-w);c.lineTo(68,-58-w);c.quadraticCurveTo(30,-70+w,2,-60);c.closePath()},F,{b:[0,70],x0:35,y0:-104,emb:{x:35,y:-80,w:36}})}
@@ -246,7 +248,7 @@ function draw1(c,L,P,o){P=P||pose();const M=L.h==="mine"?L.M:null;if(L.h==="mine
  if(w.back)backWear(c,w.back,R,P);if(it&&it.pl==="spyna")itAt(R.cx,lerp(R.ys,R.yh,.4),R.sh*4.2);
  (M?drawMine:drawDoll)(c,L,R,P,w,M,o);
  if(it&&it.pl==="chest")itAt(R.cx,lerp(R.ys,R.yh,.52),R.sh*1.5);
- if(it&&it.pl==="head")at(c,R.head.x,R.head.y,P.head||0,()=>itAt(0,-R.head.ry*.86,R.head.rx*2.7));
+ if(it&&it.pl==="head")at(c,R.head.x,R.head.y,P.head||0,()=>{const q=it.im,k=R.head.rx*2.5*(.55+(it.z??5)*.09)/max(q.width,q.height);itAt(0,-R.head.ry*.5-q.height*k/2,R.head.rx*2.5)});
  c.restore()}
 function topY(R,k,v){return k==="suk"?R.yh-6:lerp(R.yh-22,R.yh+R.leg*.36,tk(v[0]))}
 const HOLD={par:2.05,lih:.95,pal:1.05,pra:1.15,myach:.6,item:.8};
@@ -297,9 +299,9 @@ function drawMine(c,L,R,P,w,M,o){const T=w.top,Bt=w.bot,S=w.shoe,{W,H,K}=M,py=y=
    if(dr)skirt(c,R,T,P,R.yh-6,lerp(R.yh+legs*.25,-8,tk(T.v[0])),6+tk(T.v[2])*36,P.sw||0);else if(R.sh>20)topDetail(c,k==="mai"?"":k,R,T,y1)}
  if(w.back)frontWear(c,w.back,R,P);
  if(w.head)at(c,R.head.x,R.head.y+hatUp('mine',w.head.k,R.head.ry),0,()=>hat(c,w.head.k,w.head,R.head,P.t));
- if(w.hand&&(w.hand.k!=="item"||w.hand.pl==="hand"||!w.hand.pl))at(c,R.hand.x,R.hand.y,0,()=>hand(c,w.hand,P,{x:R.hand.x-R.head.x,y:max(118,R.hand.y-(R.head.y-R.head.ry)+16)}))}
+ if(w.hand&&(w.hand.k!=="item"||w.hand.pl==="hand"||!w.hand.pl))at(c,R.hand.x,R.hand.y,0,()=>hand(c,w.hand,P,{k:.4,x:R.hand.x-R.head.x,y:max(118,R.hand.y-(R.head.y-R.head.ry)+16)}))}
 
 /* картинка образу на прозорому тлі, обрізана по краях */
-export function render(L,P,o={}){const k=o.k||2.4,pad=o.pad||230,c=document.createElement("canvas");c.width=pad*2*k;c.height=(o.h||520)*k;const x=c.getContext("2d",{willReadFrequently:true});x.setTransform(k,0,0,k,pad*k,(o.h||520)*k-26*k);draw(x,L,P,{shadow:false,...o});if(o.trim===false)return c;
+export function render(L,P,o={}){const k=o.k||2.4,pad=o.pad||230,c=document.createElement("canvas");c.width=pad*2*k;c.height=(o.h||620)*k;const x=c.getContext("2d",{willReadFrequently:true});x.setTransform(k,0,0,k,pad*k,(o.h||620)*k-26*k);draw(x,L,P,{shadow:false,...o});if(o.trim===false)return c;
  const W=c.width,H=c.height,D=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y+=2)for(let X=0;X<W;X+=2)if(D[(y*W+X)*4+3]>12){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return c;x0=max(0,x0-6);y0=max(0,y0-6);x1=min(W-1,x1+6);y1=min(H-1,y1+6);const t=document.createElement("canvas");t.width=x1-x0+1;t.height=y1-y0+1;t.getContext("2d").drawImage(c,-x0,-y0);return t}

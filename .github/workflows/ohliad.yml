@@ -1,0 +1,13 @@
+name: Огляд екранів у Safari та Firefox
+on: {push: {branches: [claude/ohliad-ekrany]}}
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {b: [webkit, firefox]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install playwright pillow && python -m playwright install --with-deps ${{ matrix.b }}
+      - run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && python -u ohliad.py ${{ matrix.b }}

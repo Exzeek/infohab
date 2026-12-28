@@ -732,7 +732,7 @@ function render(){requestAnimationFrame(render);if(!D)return;const t=(performanc
  if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;if(camRec){if(el-camRec.last>=.1){camRec.last=el;camRec.pts.push([+el.toFixed(2),...camT.p.toArray().map(v=>+v.toFixed(3)),...camT.l.toArray().map(v=>+v.toFixed(3))])}}else if(D.camPath&&!orb&&!(recording&&recording.cam!=="path"))camPathAt(el)}
  KR.uT.value=RM?0:t;if(!recording||recording.done)KR.measure();stepPT(t);camera.position.lerp(camT.p,.06);camL.lerp(camT.l,.06);camera.lookAt(camL);bgAnim.forEach(f=>f(t));propsTick();
  const says=[];let ph=null;
- if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=el;
+ if(playing&&playing.kind==="dir"){const el=(performance.now()-playing.t0)/1000*playing.spd;ph=playing.el=el;
   D.actors.forEach(a=>{const o=ACTORS.get(a.id);if(!o)return;const r=poseAt(a,planOf(playing,a),el,t);o.s=r.st;if(r.st.say)says.push([o,r.st.say]);});
   hiBlock(el);
   if(el>=playing.dur+.4)stopPlay(true)}
@@ -1267,8 +1267,8 @@ function setup(m0,keep){
  if(D.scenes)scLink();shownBg=null;(D.frames||[]).forEach(f=>{if(!f.bg)f.bg=D.bg;if(!f.cam)f.cam=D.cam});useBg(D.bg);const c=CAMS[D.cam]||CAMS.wide;camT.p.set(...c.p);camT.l.set(...c.l);camera.position.copy(camT.p);camL.copy(camT.l);if(D.camFree){camT.p.fromArray(D.camFree.p);camT.l.fromArray(D.camFree.l);camera.position.copy(camT.p);camL.copy(camT.l)}camUI();
  sel=0;curFrame=-1;syncActors();drawActors();drawScript();drawPoses();setMode(m0);$("#fps").value=D.fps;$("#fpsV").textContent=D.fps;$("#onOp").value=D.onion||28;$("#onOpV").textContent=(D.onion||28)+"%";hud();if(!keep){UNDO.length=REDO.length=0;histLast=histSer();undoBtns()}}
 drawPal();drawPad();
-const VIEW=new URLSearchParams(location.search).get("view");
-if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)},
+const REPM=self!==top&&new URLSearchParams(location.search).get("rep")==="1",VIEW=REPM?"~":new URLSearchParams(location.search).get("view");
+if(REPM)repStart();else if(VIEW)viewer(VIEW);else KIT.start({id:"multstudiia",title:"МультСтудія 3D",sub:"створи свій мультфільм",cls:2,sets:SETS,onSet(k,fresh){load(k,fresh)},
  /* 🎬 мультик у рюкзак: увесь проєкт (сцени, герої, фони, звуки) файлом .json; з рюкзака — відкрити знову */
  skrynia:{putFileLabel:"🎬 цей мультик",putFile:()=>{if(!D||!D.actors.length&&!(D.scenes||[]).some(c=>(c.actors||[]).length)){KIT.toast("Спершу додай героя на сцену");return null}stopPlay(false);scSync();
    let th=null;try{const c=document.createElement("canvas");c.width=480;c.height=270;c.getContext("2d").drawImage(out,0,0,480,270);th=c.toDataURL("image/jpeg",.8)}catch(e){}
@@ -1284,6 +1284,37 @@ function galGet(){if(!D.actors.length){KIT.toast("Спершу додай гер
  return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r({env:"mult",envName:"МультСтудія 3D",title:D.title,img:out,data:galData(),note:(D.sounds||[]).length?"Записаний голос у галерею не потрапляє — лише бульбашки й звуки.":"",onSent(){L.gal=(L.gal||0)+1;save()}}))))}
 function galBtn(){const host=$("#bRec");if(!host||!window.GAL||$("#bGal"))return;const b=GAL.button(null,galGet);b.id="bGal";b.className="tb";host.after(b)}
 if(!VIEW){if(window.GAL)galBtn();else{const t=setInterval(()=>{if(window.GAL){clearInterval(t);galBtn()}},300);setTimeout(()=>clearInterval(t),15000)}}
+/* ---------- 📰 «Репортер» із ФотоЛабу (?rep=1): мультик іде по колу, учень крутить камеру й ловить мить ----------
+   Нічого не зберігає. ФотоЛаб кличе window.REP: load(мультик) → список митей, shot() → кадр і виміри. */
+async function repStart(){document.documentElement.classList.add("ms-view","ms-rep");KIT.store=KIT.touch=KIT.refresh=()=>{};const K=await import("../fotolab/kadr.js");let M=[],dur=0,spd=1,fr=false,tm=null;
+ const nm=a=>a.kind==="hero"&&heroOf(a.hero)?heroOf(a.hero).name:(KINDS[a.kind]||KINDS.cat).n,faced=a=>!(a.kind==="hero"&&!isDoll(a))&&!/^(ball|gift|ufo|fir)$/.test(a.kind);
+ /* що цікавого робить герой: [частина дії від…до, слова завдання, вага] */
+ const HOT={jump:[.24,.76,"у стрибку",9],fly:[.24,.76,"у польоті",9],hero:[.24,.76,"у геройському польоті",9],flip:[.24,.76,"у сальто",9],hop:[.2,.8,"у стрибку",7],spring:[.05,.95,"стрибає, як пружинка",6],win:[.05,.95,"святкує перемогу",8],strong:[.12,.88,"показує силу",7],clap:[.1,.9,"плескає",6],heart:[.1,.9,"показує сердечко",7],laugh:[.05,.95,"сміється",6],sad:[.15,1,"сумує",6],scared:[.05,.95,"злякався чогось",7],sleep:[.3,1,"спить",6],dance:[.05,.95,"танцює",6],floss:[.05,.95,"танцює флос",6],robo:[.05,.95,"танцює, як робот",6],moon:[.05,.95,"іде місячною ходою",6],dab:[.2,.8,"робить деб",7],tornado:[.1,.9,"крутиться, мов вихор",7],spin:[.05,.95,"крутиться",5],wave:[0,1,"махає",6],point:[.12,.88,"показує кудись",5],circle:[.05,.95,"біжить по колу",4]};
+ const POSE={jump:["у стрибку",9],up:["підняв руки",6],wave:["махає",6],hug:["розкрив обійми",6],clap:["плескає",6],point:["показує кудись",5],strong:["показує силу",7]};
+ function pairs(at,T,st){/* зустріч: двоє підійшли найближче, а до того були далеко */const A=D.actors,R=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){let mn=9,mx=0;const Q=[];for(let t=0;t<=T;t+=st){const p=at(A[i],t),q=at(A[j],t);if(!p||!q){Q.push(9);continue}const l=Math.hypot(p.x-q.x,p.z-q.z);Q.push(l);mn=Math.min(mn,l);mx=Math.max(mx,l)}
+   if(mn<2.1&&mx-mn>1.1){const k=Q.indexOf(mn);let a=k,b=k;while(a>0&&Q[a-1]<mn+.35)a--;while(b<Q.length-1&&Q[b+1]<mn+.35)b++;R.push({a:a*st,b:Math.min(T,b*st+(st>.2?st:0)),ids:[A[i].id,A[j].id],who:[nm(A[i]),nm(A[j])],txt:"поруч",w:8,k:"meet"})}}return R}
+ function find(){const R=[];if(fr){const n=D.frames.length,f=1/D.fps;dur=n*f;D.actors.forEach(a=>{for(let i=0;i<n;i++){const s=D.frames[i].a[a.id],p=s&&POSE[s.y>.3?"jump":s.pose];if(!p)continue;let j=i;while(j+1<n){const q=D.frames[j+1].a[a.id];if(q&&POSE[q.y>.3?"jump":q.pose]===p)j++;else break}R.push({a:i*f,b:(j+1)*f,ids:[a.id],who:[nm(a)],txt:p[0],w:p[1],k:p[0]});i=j}});R.push(...pairs((a,t)=>D.frames[Math.min(n-1,Math.round(t/f))].a[a.id],dur-f,f))}
+  else{const P=playing.plans;dur=playing.dur;D.actors.forEach(a=>{P[a.id].plan.forEach(p=>{const h=HOT[p.b.a];if(h)R.push({a:p.t0+h[0]*p.d,b:p.t0+h[1]*p.d,ids:[a.id],who:[nm(a)],txt:h[2],w:h[3],k:p.b.a});else if(p.b.a==="say"&&(p.b.t||"").trim())R.push({a:p.t0+.05,b:p.t0+p.d,ids:[a.id],who:[nm(a)],txt:"каже: «"+p.b.t.trim().slice(0,60)+"»",w:7,k:"say"})})});R.push(...pairs((a,t)=>posAt(a,P[a.id],t),dur,.05))}
+  R.forEach(r=>{const d=.5-(r.b-r.a);if(d>0){r.a=Math.max(0,r.a-d/2);r.b+=d/2}});
+  /* три різні миті: спершу найцікавіші, не однакові й не той самий герой щоразу; у грі від довшої до коротшої */
+  const O=[];while(O.length<3&&R.length){R.forEach(r=>r.v=r.w-(O.some(o=>o.k===r.k)?5:0)-(O.some(o=>o.ids.join()===r.ids.join())?1.5:0));R.sort((x,y)=>y.v-x.v);const r=R.shift();if(O.length&&r.v<1)break;if(!O.some(o=>o.txt===r.txt&&o.ids.join()===r.ids.join()))O.push(r)}
+  return O.sort((x,y)=>(y.b-y.a)-(x.b-x.a))}
+ const restart=()=>{if(!playing||fr)return;const p={};D.actors.forEach(a=>p[a.id]=runPlan(a));meetPass(p);playing.plans=p;playing.t0=performance.now()};
+ const el=()=>fr?Math.max(0,curFrame)/D.fps+.01:playing?playing.el||0:0;
+ function load(o){clearInterval(tm);stopPlay(false);D=Object.assign(freshD(),JSON.parse(JSON.stringify(o.D)));L=freshL();D.music="none";delete D.camPath;delete D.camFree;fr=o.mode==="fr"&&(D.frames||[]).length>1;if(!D.sounds)D.sounds=[];
+  /* кілька сцен: беремо ту, де найбільше дії */if(D.scenes&&D.scenes.length){let b=0,n=-1;D.scenes.forEach((c,i)=>{const k=fr?(c.frames||[]).length:(c.actors||[]).reduce((s,a)=>s+(a.script||[]).length,0);if(k>n){n=k;b=i}});D.sc=b}
+  if(!fr&&!(D.scenes?D.scenes[D.sc].actors:D.actors).some(a=>(a.script||[]).length))return[];setup(fr?"fr":"dir");if(D.scenes){delete D.scenes;D.sc=0}
+  if(fr){D.fps=Math.min(D.fps,3);D.frames.forEach(f=>{f.cam="";delete f.cf});playing={kind:"fr",t0:performance.now(),loops:0}}
+  else{play();if(!playing)return[];playing.dur=1e9;playing.spd=spd=1;playing.dur0=Math.max(...D.actors.map(a=>planOf(playing,a).dur));playing.dur=playing.dur0;const m=find();playing.dur=1e9;M=m;dur=playing.dur0;tm=setInterval(()=>{if(playing&&(playing.el||0)>dur+1)restart()},60)}
+  if(fr)M=find();/* хтось злітає: камера стоїть далі й вище, щоб політ уліз у кадр */const hi=M.some(m=>/^(fly|hero|jump|flip|spring|у стрибку)$/.test(m.k));camT.p.set(0,hi?3:2.6,hi?10.8:9);camT.l.set(0,hi?1.7:1,0);camera.position.copy(camT.p);camL.copy(camT.l);zoom(1);
+  return M.map(m=>({a:+m.a.toFixed(2),b:+m.b.toFixed(2),who:m.who,txt:m.txt,k:m.k}))}
+ let z=1;const zoom=k=>{z=clamp(k,1,4);camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)/z)*180/Math.PI;camera.updateProjectionMatrix()};
+ /* короткий дотик: камера націлюється на героя чи місце під пальцем */
+ let dn=null;out.addEventListener("pointerdown",e=>{dn=PTR.size>1?null:[e.clientX,e.clientY,performance.now()]});
+ out.addEventListener("pointerup",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>9||performance.now()-dn[2]>450)return;const r=out.getBoundingClientRect(),w=Math.min(r.width,r.height*W/H),h=w*H/W,q=new THREE.Vector2((e.clientX-r.left-(r.width-w)/2)/w*2-1,1-(e.clientY-r.top-(r.height-h)/2)/h*2);ray.setFromCamera(q,camera);let b=null;ACTORS.forEach(o=>{const x=ray.intersectObject(o.P.root,true)[0];if(x&&(!b||x.distance<b.d))b={d:x.distance,p:new THREE.Vector3(o.P.root.position.x,o.P.root.position.y*.5+.95*o.s.scale,o.P.root.position.z)}});
+  if(!b){const p=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),p))b={p:new THREE.Vector3(clamp(p.x,-6,6),clamp(p.y,.3,4),0)}}if(!b)return;const off=camT.p.clone().sub(camT.l);camT.l.copy(b.p);camT.p.copy(b.p).add(off)});
+ function shot(i){const g=M[i],t=el(),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(out,0,0);camera.updateMatrixWorld();const m=(g?g.ids:[]).map(id=>{const a=D.actors.find(x=>x.id===id),P=ACTORS.get(id).P;P.shadow.userData.nk=1;return{...K.look(camera,P.root,scene),face:faced(a)}});return{img:c,t,m}}
+ window.REP={kind:"film",load,get M(){return M},zoom,get z(){return z},shot,el,get dur(){return dur},stop(){clearInterval(tm);stopPlay(false)},cam:camT,snapCam(){camera.position.copy(camT.p);camL.copy(camT.l)}};dispatchEvent(new Event("rep-ready"))}
 /* ---------- перегляд мультика з галереї (?view=id) ---------- */
 async function viewer(id){document.documentElement.classList.add("ms-view");KIT.store=KIT.touch=KIT.refresh=()=>{};
  const sc=$("#screen");sc.insertAdjacentHTML("beforeend",`<div class="vwo" id="vwo"><div class="vwc"><div class="vwi">🎬</div><h2 id="vwT">Завантажую мультик…</h2><p id="vwM"></p><button class="tb play" id="vwP" disabled>▶ Дивитись</button></div></div>`);

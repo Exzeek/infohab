@@ -23,7 +23,7 @@ body{font-size:16px}
 .screen{position:relative;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 10px 30px #0003,0 0 0 4px #1b1e28;aspect-ratio:16/9;width:100%;max-height:calc(100dvh - 300px);align-self:center;touch-action:none}
 @media (max-width:860px){.screen{max-height:none}}
 html.ms-view .k-top,html.ms-view .k-side,html.ms-view .ms>:not(#screen),html.ms-view .hint,html.ms-view .hud{display:none!important}
-html.ms-view body{background:#000;overflow:hidden}html.ms-view #screen{position:fixed;inset:0;max-height:none;border-radius:0;box-shadow:none;aspect-ratio:auto;z-index:20}html.ms-view #screen canvas{object-fit:contain;cursor:default}
+html.ms-view body{background:#000;overflow:hidden}html.ms-view #screen{position:fixed;inset:0;max-height:none;border-radius:0;box-shadow:none;aspect-ratio:auto;z-index:20}html.ms-view #screen canvas{object-fit:contain;cursor:default}html.ms-rep #screen canvas{cursor:grab}html.ms-rep .un,html.ms-rep .toast,html.ms-rep .skr-fab,html.ms-rep .envt{display:none!important}
 .vwo{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(#0006,#000c);color:#fff;text-align:center;padding:16px}.vwo[hidden]{display:none}.vwc{display:grid;gap:8px;justify-items:center}.vwi{font-size:54px}.vwo h2{margin:0;font:800 clamp(20px,4vw,34px) Unbounded,sans-serif}.vwo p{margin:0;opacity:.85;font-weight:800}.vwo .tb{font-size:20px;padding:12px 26px}
 .screen canvas{width:100%;height:100%;display:block;cursor:grab}#out{touch-action:none}
 .screen .hud{position:absolute;top:10px;left:12px;display:flex;gap:6px;pointer-events:none}

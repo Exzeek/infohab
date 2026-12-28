@@ -219,8 +219,8 @@ let openPend=0,lastName="";
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,label");if(!b||b.closest(".skr-dlg,.k-top"))return;const t=b.textContent||"";
   if(b.id==="bNew"||/^[^А-ЯҐЄІЇа-яґєії]*(Нов(ий|а|е)|Чистий|Почати (з нуля|заново))/.test(t)){try{localStorage.removeItem("aw-"+C.id+"-"+setKey)}catch(x){}}else if(b.id==="bOpen"||/Відкрити/.test(t))openPend=1},true);
 ["keydown","pointerdown","input","change"].forEach(ev=>document.addEventListener(ev,()=>{lastIn=Date.now();dirty=1},true));
-setInterval(()=>{if(Date.now()-lastIn>20000)autoFile()},10000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S&&S.t0&&!S.res)save();autoFile()}else{tkAt=Date.now();acted()}});
+setInterval(()=>{if(C&&Date.now()-lastIn>20000)autoFile()},10000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S&&S.t0&&!S.res)save();C&&autoFile()}else{tkAt=Date.now();acted()}});
 /* ✨ «Що далі?» як у Барвинці: після здачі чи збереження PNG — поклади роботу в рюкзак і візьми в інше середовище */
 const NEXT_IT={dyzain:["scene","film"],vektor:["film","game"],fotolab:["scene","film"]};
 function offerNext(ask){if(document.documentElement.classList.contains("k-embed"))return;let put=null;try{put=safe(putSource())}catch(e){}if(!put)return;

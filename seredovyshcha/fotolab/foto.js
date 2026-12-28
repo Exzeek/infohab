@@ -233,7 +233,9 @@ function drawPal(){$("#apal").innerHTML=PAL.map(c=>`<button class="sw" style="ba
 function drawRef(){$("#refBox").innerHTML=SET&&SET.heart?`<p class="note" style="margin:0 0 4px">Зразок для 8×8:</p><div class="ref" style="grid-template-columns:repeat(8,1fr)">${HEART.join("").split("").map(v=>`<div style="background:${v==="1"?"#e03131":"#fff"}"></div>`).join("")}</div>`:""}
 
 /* ===================== вкладки й керування ===================== */
-function showTab(t){tab=t;$$(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#tStudio").hidden=t!=="studio";$("#tPix").hidden=t!=="pix";$("#tArt").hidden=t!=="art";if(t==="pix")requestAnimationFrame(drawPix);if(t==="art")drawArt()}
+function showTab(t){tab=t;$$(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#tStudio").hidden=t!=="studio";$("#tPix").hidden=t!=="pix";$("#tArt").hidden=t!=="art";if(t==="pix")requestAnimationFrame(drawPix);if(t==="art")drawArt();$("#tRep").hidden=t!=="rep";if(t==="rep")repo()}
+/* 📰 режим «Репортер» вантажиться, лише коли його відкрили */
+let RP=null;function repo(){RP=RP||import("./reporter.js?v=1").then(m=>{m.mount($("#tRep"),{toast:KIT.toast});return m},()=>{RP=null;KIT.toast("«Репортер» не завантажився, спробуй ще раз")})}
 $$(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function bindCtl(){[["key",v=>v],["keyA",v=>v+"°"],["exp",v=>v.toFixed(1)],["zoom",v=>v+"°"],["orb",v=>v+"°"],["hgt",v=>v.toFixed(1)],["fx",v=>v.toFixed(1)],["fy",v=>v.toFixed(1)]].forEach(([k,f])=>{const el=$("#"+k);el.value=D[k];$("#"+k+"V").textContent=f(D[k]);el.oninput=()=>{touch();D[k]=+el.value;$("#"+k+"V").textContent=f(D[k]);applyLights();save()}});
  $("#fill").checked=D.fill;$("#rim").checked=D.rim;$("#fill").onchange=()=>{D.fill=$("#fill").checked;applyLights();save()};$("#rim").onchange=()=>{D.rim=$("#rim").checked;applyLights();save()};
@@ -274,7 +276,7 @@ const SETS={
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();SET=SETS[k];SH=[];cur=-1;sel=null;qKey="";D.sub=Object.assign(freshSub(),D.sub);D.objs=(D.objs||[]).filter(o=>o&&o.img);D.nid=Math.max(D.nid||1,...D.objs.map(o=>o.id+1));selId="subj";HI=[];HJ=[];AH=[];AJ=[];aUI();
  setSubj();syncObjs();setBack();applyLights();bindCtl();drawDepth();drawPal();setCol(col);drawArt();drawRef();drawFilm();showTab(k==="f3"&&false?"art":"studio");$("#pinfo").textContent="Клацни будь-який піксель на фото.";$("#fsize").innerHTML=""}
 KIT.start({id:"fotolab",title:"ФотоЛаб",sub:"фотостудія і пікселі",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)},skrynia:{take:{kinds:["hero","item","bg","poster"],label:"Взяти в студію",title:"🎒 Що поставити в студію?",fn:takeRec}}});
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);if(/(^|[#&])rep\b/.test(location.hash))showTab("rep");
 window.__FL={get D(){return D},get L(){return L},snap,showTab,get SH(){return SH},OM,place,undo,redo,addObjImg:async(img,name)=>{push();const o={id:D.nid++,name:name||"Тест",img,x:1.6,z:.5,ry:0,rx:0,s:.8,flip:false};D.objs.push(o);selId=o.id;await syncObjs();return o},get sel(){return selId},camera,pickAt};
 /* ---------- галерея ---------- */
 function galPhoto(){const rv=ring.visible;ring.visible=false;renderer.render(scene,camera);ring.visible=rv;const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(renderer.domElement,0,0);return{env:"foto",envName:"ФотоЛаб",title:"",img:c}}

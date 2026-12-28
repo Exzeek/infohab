@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://urokinfo.com.ua/seredovyshcha/fotolab/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ФотоЛаб — онлайн-фотостудія для 3–9 класу"><meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/site/fonts.css">
-<link rel="stylesheet" href="../kit.css">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="reporter.css?v=1">
 <style>
 :root{--acc:#e8590c}
 @media (prefers-color-scheme:dark){:root{--acc:#ff922b}}
@@ -13,7 +13,7 @@ body{font-size:16px}[hidden]{display:none!important}
 .fl{display:flex;flex-direction:column;gap:10px;padding:10px 10px 80px;max-width:1200px;margin:0 auto}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:800 15px var(--f-body);cursor:pointer;min-height:44px}
-.tab[aria-pressed=true]{background:#b8430a;border-color:#b8430a;color:#fff}
+.tab br{display:none}.tab[aria-pressed=true]{background:#b8430a;border-color:#b8430a;color:#fff}
 .tb{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 14px var(--f-body);cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .tb:hover{border-color:var(--acc)}.tb[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface))}
 .shot{background:linear-gradient(135deg,#c2410c,#b45309);color:#fff;border-color:transparent;box-shadow:0 6px 18px #e8590c55;font-size:16px;padding:10px 20px}
@@ -51,14 +51,14 @@ body{font-size:16px}[hidden]{display:none!important}
 .ref{display:grid;gap:1px;width:96px;aspect-ratio:1;background:var(--line);padding:1px;border-radius:6px}
 .snr{margin-top:8px}.shot{flex:1 1 150px;justify-content:center}.apal{margin-top:8px;justify-content:center}.apal .sw{width:34px;height:34px}.pxe{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;border:0;background:#2b3040;color:#fff;font:800 16px var(--f-body);cursor:pointer;width:100%}.pxe svg{width:150px;max-width:44%;height:auto}.pxe b{background:#c2410c;border-radius:999px;padding:8px 18px}
 .flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:fls .45s ease-out forwards}@keyframes fls{to{opacity:0}}@media (prefers-reduced-motion:reduce){.flash{display:none}}
-@media (max-width:700px){.fl{padding:6px 8px 80px;gap:8px}.tabs{flex-wrap:nowrap;gap:5px}.tab{flex:1 1 auto;padding:6px 6px;font-size:14px;white-space:nowrap}.screen{border-radius:16px;box-shadow:0 0 0 3px #18202f}#tStudio>div:first-child{display:contents}.stk{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}.ctl{grid-template-columns:122px 1fr 44px;min-height:36px}.chips button{min-height:40px}.ref{width:80px}}
+@media (max-width:700px){.fl{padding:6px 8px 80px;gap:8px}.tabs{flex-wrap:nowrap;gap:5px}.tab{flex:1 1 0;min-width:0;padding:5px 2px;font-size:13px;line-height:1.25;white-space:nowrap;border-radius:14px}.tab br{display:inline}.screen{border-radius:16px;box-shadow:0 0 0 3px #18202f}#tStudio>div:first-child{display:contents}.stk{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}.ctl{grid-template-columns:122px 1fr 44px;min-height:36px}.chips button{min-height:40px}.ref{width:80px}}
 .note{font:600 13px var(--f-body);color:var(--muted)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/gallery.js" defer></script><script src="/site/no3d.js?v=1" data-mode="block" data-what="зробити 3D-фото" data-alt="/seredovyshcha/dyzain/" data-alt-t="🖼 Зробити плакат у ДизайнЛаб"></script>
 <!--og--><meta property="og:image" content="https://urokinfo.com.ua/media/og/4cfc44fa65e5.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main id="app">
 <div class="fl">
- <div class="tabs"><button class="tab" data-t="studio" aria-pressed="true">📸 Студія</button><button class="tab" data-t="pix" aria-pressed="false">🔍 Пікселі</button><button class="tab" data-t="art" aria-pressed="false">✏️ Піксель-арт</button></div>
+ <div class="tabs"><button class="tab" data-t="studio" aria-pressed="true">📸<br> Студія</button><button class="tab" data-t="pix" aria-pressed="false">🔍<br> Пікселі</button><button class="tab" data-t="art" aria-pressed="false">✏️<br> Піксель-арт</button><button class="tab" data-t="rep" aria-pressed="false">📰<br> Репортер</button></div>
  <section id="tStudio" class="ws">
   <div><div class="stk"><div class="screen"><canvas id="out" width="1280" height="720" aria-label="Видошукач фотокамери: тягни героя пальцем, тягни порожнє місце, щоб обійти камерою"></canvas></div>
    <div class="row snr"><button class="tb shot" id="snap">📸 Зняти</button><button class="tb" id="thirds" aria-pressed="false">#️⃣ Сітка третин</button><span class="note" id="snapInfo"></span></div>
@@ -111,6 +111,7 @@ body{font-size:16px}[hidden]{display:none!important}
    <div class="row"><span id="cSw" style="width:54px;height:54px;border-radius:12px;border:2px solid var(--line)"></span><div class="info">HEX <code id="cHex"></code><br><span class="bits" id="cBin"></span></div></div>
    <div id="refBox" style="margin-top:10px"></div></div>
  </section>
+ <section id="tRep" hidden aria-label="Репортер"></section>
 </div>
 </main>
 <script type="importmap">{"imports":{"three":"/site/vendor/three.module.min.js"}}</script>

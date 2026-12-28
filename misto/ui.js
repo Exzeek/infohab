@@ -4,7 +4,7 @@ const Y=window.CITY,NB=Y.b.length,TQ=Y.b.reduce((s,b)=>s+b.les.length,0),$=s=>do
 /* «Моє місто» з головної й рюкзака (?my): відкриваємо місто того класу, де учень був востаннє */
 /* 👥 місто класу: адреса з #klas=… (числа без імен, misto/klas.js). Те саме місто, але росте від суми робіт класу */
 const HK=/^#klas=(.+)$/.exec(location.hash),KQ=HK&&unpack((()=>{try{return decodeURIComponent(HK[1])}catch(e){return""}})()),KL=KQ&&KQ.k===Y.k&&KQ.p.length===NB?KQ:null;if(KQ&&KQ.k!==Y.k)location.replace(href(pack(KQ)));
-addEventListener("hashchange",()=>location.reload());if(KL){const o=unpack(ls("mk-"+Y.k));if(!o||o.c===KL.c)ls("mk-"+Y.k,pack(KL))}
+addEventListener("hashchange",()=>location.reload());if(KL&&self===top){const o=unpack(ls("mk-"+Y.k));if(!o||o.c===KL.c)ls("mk-"+Y.k,pack(KL))}
 /* 📰 ?rep=1 — місто відкрив «Репортер» із ФотоЛабу: показуємо, але нічого не зберігаємо й ні про що не питаємо */
 const REP=self!==top&&/[?&]rep=1/.test(location.search),MQ=MIS[Y.k],LAST=ls("mb-last"),MY=!KL&&/[?&]my\b/.test(location.search);if(MY&&LAST&&LAST!==Y.k)location.replace("/misto/"+(LAST===6?"":LAST+"/"));else if(!MY&&!KL&&!REP)ls("mb-last",Y.k);
 /* хто будує: BUD — site/bud.js; null — власний пристрій або ім'я ще не вибрано */

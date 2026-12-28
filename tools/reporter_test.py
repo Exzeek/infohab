@@ -120,7 +120,7 @@ with sync_playwright() as p:
                 else: break
             c.close(); print("✓", sz, "свої мультики", flush=True)
         if "mista" in parts:
-            for tag, ls in (("своє", {"mb-last": "7", "env-misto7": json.dumps({"done": {}, "from": 60, "seen": [[8, 0]] * 5}), "mb-list": '{"solo":1}'}), ("класу", {"mb-last": "6", "mk-6": json.dumps("1~6~6-А~4~3~11110~11000~00000~8.8.5.3.0~1.0.0.0.0")})):
+            for tag, ls in (("своє", {"mb-last": "7", "env-misto7": json.dumps({"done": {}, "from": 60, "seen": [[8, 0]] * 5}), "mb-list": '{"solo":1}'}), ("класу", {"mb-last": "6", "mk-6": json.dumps("1~6~6-А~4~9~88530~10000~10000~0.0.2.4.6~4.3.2.1.0")})):
                 c, g = page(sz, ls=ls); g.wait_for_selector(".rc"); before = g.evaluate("JSON.stringify(Object.entries(localStorage).filter(e=>/^(env-misto|mb-|mk-)/.test(e[0])).sort())"); tap(g, "[data-go=city]"); ready(g); r = g.evaluate("[__RP.S.R.name,__RP.S.R.future,__RP.S.R.built.length,__RP.S.b.n,__RP.S.R.built.includes(__RP.S.R.b.findIndex(b=>b.n===__RP.S.b.n))]"); print("  ", sz, tag, r)
                 ok(not r[1] and r[4], f"{sz}: місто {tag}: не те місто або подія біля недобудованої споруди {r}"); pic(g, f"{sz}_misto_{'klas' if tag == 'класу' else 'svoie'}")
                 s = g.evaluate(SPOT, [1]); ok(s, f"{sz}: місто {tag}: нема звідки зняти"); L = shoot(g); ok(all(x.startswith("✓") for x in L), f"{sz}: місто {tag}: {L}"); g.go_back(); g.wait_for_function("!document.querySelector('.rp')")

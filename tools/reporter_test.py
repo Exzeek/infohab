@@ -2,18 +2,18 @@
 """«Репортер» у ФотоЛабі, як учень: python3 tools/reporter_test.py [http://localhost:8765] [tel|tab|pc|zv …] [misto|try|mit|svij|vilno …]
 misto — три репортажі поспіль: перший раз ідемо до події самі (клавіші або палець), знімаємо повз, тоді влучно, підпис, рюкзак, наступний репортаж.
 try — три кадри події. mit — три миті готового мультика. svij — учень сам робить мультик у МультСтудії, кладе в рюкзак і знімає його; покадровий і порожній теж.
-vilno — гуляємо, фото в рюкзак. OUT=папка — складати знімки екрана."""
+vilno — гуляємо, фото в рюкзак. mista — місто, яке збудував учень (7 клас), і місто класу. OUT=папка — складати знімки екрана."""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
 A = sys.argv[1:]; BASE = A.pop(0) if A and A[0].startswith("http") else os.environ.get("BASE", "http://localhost:8765")
 SZ = {"tel": (360, 654), "tab": (820, 1180), "pc": (1366, 768), "zv": (654, 360)}
-sizes = [a for a in A if a in SZ] or ["tel"]; parts = [a for a in A if a in ("misto", "try", "mit", "svij", "vilno")] or ["misto", "try", "mit", "svij", "vilno"]
+sizes = [a for a in A if a in SZ] or ["tel"]; parts = [a for a in A if a in ("misto", "try", "mit", "svij", "vilno", "mista")] or ["misto", "try", "mit", "svij", "vilno", "mista"]
 OUT = os.environ.get("OUT"); bad = []
 def ok(c, t):
     if not c: bad.append(t); print("  ❌", t, flush=True)
     return c
 # стати там, звідки виходить потрібний кадр: приміряємо камеру, як учень, що ходить довкола
-SPOT = """async([want])=>{const X=__RP.S,R=X.R,W=R.W,S=await import('/seredovyshcha/fotolab/sud.js'),p=R.ep,ok=e=>typeof want==='number'?e.main.in>.95&&e.main.see>.7&&(want!==2||e.two.in>.94)&&S.city(want,e,X.P,X.b.n).every(q=>q.ok):S.plan(e,X.P).k===want;
+SPOT = """async([want])=>{const X=__RP.S,R=X.R,W=R.W,S=await import('/seredovyshcha/fotolab/sud.js'),p=R.ep,ok=e=>typeof want==='number'?e.main.in>.95&&e.main.see>.7&&(want!==2||e.two.in>.94)&&S.city(want,e,X.P,X.b.n).every(q=>q.ok):S.plan(e,X.P).k===want&&(want!=='wide'||e.main.in>.98&&e.two.in>.97&&e.main.see>.6&&e.main.h<.4)&&(want!=='mid'||e.main.y>.01&&e.main.see>.65&&e.main.ang<65);
  const go=(x,z,y,t,k)=>{R.zoom(k);W.put(x,z,y,t);W.step(0,1);return R.test(X.fr.fh,4/3)[0]};
  for(const d of want==='det'?[2,2.6,3.2]:want==='wide'?[4,4.6,5.2,3.4]:[2.4,3,3.6,4.4])for(let a=0;a<18;a++){let y=a*.35,t=-.05,x=p.x+Math.sin(y)*d,z=p.z+Math.cos(y)*d;if(W.blocked(x,z))continue;
   if(want==='det'){let y1=y;t=-.25;let e=go(x,z,y1,t,1).detail;for(let n=0;n<3;n++){const f=W.cam.fov*Math.PI/180*X.fr.fh;y1-=(e.x+e.w/2-.5)*f*4/3;t-=(e.y+e.h/2-.5)*f;e=go(x,z,y1,t,1).detail}const k=Math.min(5,.5/Math.max(.02,e.h));if(ok(go(x,z,y1,t,k))){X.zoom(k);return[d,a]}continue}
@@ -34,6 +34,7 @@ with sync_playwright() as p:
     def ready(g): g.wait_for_function("document.querySelector('.rp-h')&&!document.querySelector('.rp-h').disabled", timeout=90000); g.wait_for_timeout(500)
     def shoot(g): tap(g, ".rp-h"); g.wait_for_selector(".rr h2"); g.wait_for_timeout(150); return [x.inner_text().replace("\n", " ") for x in g.query_selector_all(".rr li")]
     def seen(g, sz, t):   # нічого не виходить за край, головну кнопку видно без пошуків
+        k = g.evaluate("()=>{const b=document.querySelector('.rr .go'),r=b&&b.getBoundingClientRect(),h=document.querySelector('.rr h2');return!b||h.getBoundingClientRect().top<innerHeight*.75}"); ok(k, f"{sz} {t}: вирок редактора сховано під фото")
         r = g.evaluate("()=>{const w=innerWidth,L=[...document.querySelectorAll('.rp button,.rp textarea,.rp h2,.rp li')].filter(e=>e.offsetWidth&&(e.closest('.rr')||!document.querySelector('.rr')));return L.filter(e=>{const r=e.getBoundingClientRect();return r.left<-1||r.right>w+1}).map(e=>(e.className||e.tagName)+' '+e.textContent.slice(0,20))}"); ok(not r, f"{sz} {t}: за краєм екрана {r}")
     def walk(g, sz):      # дійти до події самому: повернутись і йти
         fr = g.locator(".rp iframe").element_handle().content_frame(); box = g.locator(".rp-s").bounding_box(); t0 = time.time(); d0 = d = g.evaluate("__RP.S.R.near()")
@@ -118,6 +119,13 @@ with sync_playwright() as p:
                 if catch(g, f"svij{i}"): g.wait_for_selector(".rr [data-s]"); pic(g, f"{sz}_svij{i}_kartka"); tap(g, ".rr [data-n]"); g.wait_for_function("!document.querySelector('.rp')")
                 else: break
             c.close(); print("✓", sz, "свої мультики", flush=True)
+        if "mista" in parts:
+            for tag, ls in (("своє", {"mb-last": "7", "env-misto7": json.dumps({"done": {}, "from": 60, "seen": [[8, 0]] * 5}), "mb-list": '{"solo":1}'}), ("класу", {"mb-last": "6", "mk-6": json.dumps("1~6~6-А~4~3~11110~11000~00000~8.8.5.3.0~1.0.0.0.0")})):
+                c, g = page(sz, ls=ls); g.wait_for_selector(".rc"); before = g.evaluate("JSON.stringify(Object.entries(localStorage).filter(e=>/^(env-misto|mb-|mk-)/.test(e[0])).sort())"); tap(g, "[data-go=city]"); ready(g); r = g.evaluate("[__RP.S.R.name,__RP.S.R.future,__RP.S.R.built.length,__RP.S.b.n,__RP.S.R.built.includes(__RP.S.R.b.findIndex(b=>b.n===__RP.S.b.n))]"); print("  ", sz, tag, r)
+                ok(not r[1] and r[4], f"{sz}: місто {tag}: не те місто або подія біля недобудованої споруди {r}"); pic(g, f"{sz}_misto_{'klas' if tag == 'класу' else 'svoie'}")
+                s = g.evaluate(SPOT, [1]); ok(s, f"{sz}: місто {tag}: нема звідки зняти"); L = shoot(g); ok(all(x.startswith("✓") for x in L), f"{sz}: місто {tag}: {L}"); g.go_back(); g.wait_for_function("!document.querySelector('.rp')")
+                ok(before == g.evaluate("JSON.stringify(Object.entries(localStorage).filter(e=>/^(env-misto|mb-|mk-)/.test(e[0])).sort())"), f"{sz}: зйомка змінила місто учня ({tag})"); c.close()
+            print("✓", sz, "своє місто й місто класу", flush=True)
         if "vilno" in parts:
             c, g = page(sz); g.wait_for_selector(".rc"); tap(g, "[data-v=f]"); pic(g, f"{sz}_vilno"); tap(g, "[data-go=fcity]"); ready(g)
             for _ in range(2): tap(g, ".rp-h"); g.wait_for_timeout(700)

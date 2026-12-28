@@ -155,6 +155,14 @@ robotmuz(g,k){const{M,B,C,S,O,U,E,sh,Grp,tk}=k,q=Grp(g,0,-.02,0),vl=M(0x8f6bf0,{
  C(g,.72,.8,.08,M(0x3b2f73,{m:.4,r:.4}),0,-.96,0,36);O(g,.74,.02,M(0xffd43b,{e:.7}),0,-.92,0).rotation.x=PI/2;
  tk.push(t=>{R.rotation.z=2.35+Math.sin(t*3.2)*.28;h.rotation.y=Math.sin(t*.7)*.22;h.rotation.z=Math.sin(t*1.1)*.03;const b=(t%3.6)<.12?.12:1;ey.forEach(e=>e.scale.y=b);hr.scale.setScalar(1+Math.max(0,Math.sin(t*4))*.08);an.rotation.y=t*2})}
 };
+/* 📰 камера репортера: режим «Репортер» у ФотоЛабі */
+MK.reporter=(g,k)=>{const{T,M,B,C,O,S,U,E,Grp,sh,tk}=k,q=Grp(g,0,-.16,0),red=M(0xe03131,{r:.38,e:.14}),st=M(0xdee2e6,{m:.5,r:.25,e:.12}),go=M(0xffc42e,GO),dk=M(0x1b1e28,{r:.3});
+ B(q,1.9,1.16,.56,red,0,-.1,0,.13);B(q,1.92,.13,.58,st,0,.22,0,.03);E(q,sh([[-.4,0],[.4,0],[.27,.27],[-.27,.27]]),.4,st,0,.46,0,.04);
+ const fl=B(q,.34,.15,.06,M(0xfff3bf,{e:.5,ec:0xffe066}),0,.6,.24,.02).material;B(q,.3,.14,.26,go,-.62,.54,0,.05);S(q,.065,M(0x69db7c,{e:.8}),.76,.36,.27);
+ const l=Grp(q,0,-.14,.28);[[.52,.2,st,.1],[.47,.16,red,.26],[.44,.16,dk,.38]].forEach(([r,h,m,z])=>C(l,r,r,h,m,0,0,z,40).rotation.x=PI/2);O(l,.44,.045,go,0,0,.46);S(l,.38,M(0x4dabf7,{r:.08,m:.2,e:.25,ec:0x3b2fb8}),0,0,.4,1,1,.35);S(l,.07,M(0xffffff,{e:.9}),-.13,.14,.53,1,1,.4);
+ U(q,[[-.95,.2,0],[-1.02,.75,-.1],[-.5,1.24,-.2],[0,1.32,-.22],[.5,1.24,-.2],[1.02,.75,-.1],[.95,.2,0]],.045,go,50);
+ const p=[];for(let i=0;i<10;i++){const a=PI/2+i*PI/5,r=i%2?.1:.23;p.push([Math.cos(a)*r,Math.sin(a)*r])}E(q,sh(p),.05,go,.7,-.42,.32,.02);
+ /* спалах раз на кілька секунд */tk.push(t=>{fl.emissiveIntensity=t%3.4<.18&&t>1?2.4:.45})};
 export const KEYS=Object.keys(MK);
 /* трофеї без окремої моделі: товста золота медаль, на обох боках малюнок трофея */
 const has=key=>!!(MK[key]||window.TROF&&TROF.by(key));

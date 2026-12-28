@@ -14,7 +14,9 @@ const rc=new T.Raycaster();
 export function seen(cam,P,root,own,k=9){const o=new T.Vector3().setFromMatrixPosition(cam.matrixWorld),s=Math.max(1,Math.floor(P.length/k)),mine=new Set();own.forEach(g=>g.traverse(m=>mine.add(m)));let n=0,ok=0;rc.camera=cam;
  for(let i=0;i<P.length;i+=s){v.copy(P[i]).project(cam);if(v.x<-1||v.x>1||v.y<-1||v.y>1)continue;n++;q.copy(P[i]).sub(o);const d=q.length();rc.set(o,q.multiplyScalar(1/d));rc.near=.05;rc.far=d-.12;if(!rc.intersectObject(root,true).some(h=>!mine.has(h.object)&&real(h.object)))ok++}
  return n?ok/n:0}
+/* дев'ять променів, а коли героя видно лише частково — ще двадцять, щоб не помилитися */
+const sure=(c,P0,root,own)=>{/* самі п'яти стоять у траві: вони не рахуються */const Q=P0.filter(p=>p.y>.14),P=Q.length>12?Q:P0,a=seen(c,P,root,own);return a>.25&&a<.85?(a*9+seen(c,P.slice(3),root,own,20)*20)/29:a};
 /* кут між «обличчям» героя (його +z) і камерою: 0 — дивиться на нас, 180 — спина */
 export function facing(cam,g){g.updateWorldMatrix(true,false);const f=new T.Vector3(0,0,1).transformDirection(g.matrixWorld),c=new T.Vector3().setFromMatrixPosition(cam.matrixWorld).sub(new T.Vector3().setFromMatrixPosition(g.matrixWorld));f.y=c.y=0;return Math.round(f.angleTo(c)*180/Math.PI)}
 /* усе разом для одного героя */
-export function look(cam,g,root,own=[g],ray=true){const P=points(g),r=rect(cam,P);return{x:+r.x.toFixed(3),y:+r.y.toFixed(3),w:+r.w.toFixed(3),h:+r.h.toFixed(3),in:+r.in.toFixed(2),see:r.in>.05&&ray?+seen(cam,P,root,own).toFixed(2):0,ang:facing(cam,g)}}
+export function look(cam,g,root,own=[g],ray=true){const P=points(g),r=rect(cam,P);return{x:+r.x.toFixed(3),y:+r.y.toFixed(3),w:+r.w.toFixed(3),h:+r.h.toFixed(3),in:+r.in.toFixed(2),see:r.in>.05&&ray?+sure(cam,P,root,own).toFixed(2):0,ang:facing(cam,g)}}

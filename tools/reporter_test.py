@@ -13,7 +13,7 @@ def ok(c, t):
     if not c: bad.append(t); print("  ❌", t, flush=True)
     return c
 # стати там, звідки виходить потрібний кадр: приміряємо камеру, як учень, що ходить довкола
-SPOT = """async([want])=>{const X=__RP.S,R=X.R,W=R.W,S=await import('/seredovyshcha/fotolab/sud.js'),p=R.ep,ok=e=>typeof want==='number'?S.city(want,e,X.P,X.b.n).every(q=>q.ok):S.plan(e,X.P).k===want;
+SPOT = """async([want])=>{const X=__RP.S,R=X.R,W=R.W,S=await import('/seredovyshcha/fotolab/sud.js'),p=R.ep,ok=e=>typeof want==='number'?e.main.in>.95&&e.main.see>.7&&(want!==2||e.two.in>.94)&&S.city(want,e,X.P,X.b.n).every(q=>q.ok):S.plan(e,X.P).k===want;
  const go=(x,z,y,t,k)=>{R.zoom(k);W.put(x,z,y,t);W.step(0,1);return R.test(X.fr.fh,4/3)[0]};
  for(const d of want==='det'?[2,2.6,3.2]:want==='wide'?[4,4.6,5.2,3.4]:[2.4,3,3.6,4.4])for(let a=0;a<18;a++){let y=a*.35,t=-.05,x=p.x+Math.sin(y)*d,z=p.z+Math.cos(y)*d;if(W.blocked(x,z))continue;
   if(want==='det'){let y1=y;t=-.25;let e=go(x,z,y1,t,1).detail;for(let n=0;n<3;n++){const f=W.cam.fov*Math.PI/180*X.fr.fh;y1-=(e.x+e.w/2-.5)*f*4/3;t-=(e.y+e.h/2-.5)*f;e=go(x,z,y1,t,1).detail}const k=Math.min(5,.5/Math.max(.02,e.h));if(ok(go(x,z,y1,t,k))){X.zoom(k);return[d,a]}continue}
@@ -69,7 +69,11 @@ with sync_playwright() as p:
                 g.evaluate("()=>{const W=__RP.S.R.W,p=__RP.S.R.ep;W.put(W.pos.x,W.pos.z,Math.atan2(W.pos.x-p.x,W.pos.z-p.z)+3.14,0)}"); L = shoot(g); ok(any(x.startswith("!") for x in L), f"{sz} репортаж {lv}: кадр повз подію прийнято {L}"); pic(g, f"{sz}_povz{lv}"); tap(g, ".rr .go")
                 s = g.evaluate(SPOT, [lv]); 
                 if not ok(s, f"{sz} репортаж {lv}: нема звідки зняти"): break
-                L = shoot(g); ok(L and all(x.startswith("✓") for x in L), f"{sz} репортаж {lv}: {L}"); pic(g, f"{sz}_dobre{lv}"); seen(g, sz, f"аркуш {lv}"); tap(g, ".rr .go"); g.wait_for_selector(".rr textarea"); cap(g, sz, f"misto{lv}"); ok(g.evaluate(m).get(f"c{lv}") == 3, f"{sz}: репортаж {lv} без зірок")
+                for a in range(4):   # перехожий або сам герой може на мить затулити
+                    L = shoot(g)
+                    if L and all(x.startswith("✓") for x in L): break
+                    if a < 3: tap(g, ".rr .go"); g.wait_for_timeout(700); g.evaluate(SPOT, [lv])
+                ok(L and all(x.startswith("✓") for x in L), f"{sz} репортаж {lv}: {L}"); pic(g, f"{sz}_dobre{lv}"); seen(g, sz, f"аркуш {lv}"); tap(g, ".rr .go"); g.wait_for_selector(".rr textarea"); cap(g, sz, f"misto{lv}"); ok(g.evaluate(m).get(f"c{lv}") == 3, f"{sz}: репортаж {lv} без зірок")
                 tap(g, ".rr [data-n]")
                 if lv < 3: g.wait_for_function("lv=>{const S=__RP.S;return S&&S.R&&S.P&&!document.querySelector('.rr')&&!document.querySelector('.rp-h').disabled&&document.querySelectorAll('.rp').length===1}", arg=lv, timeout=90000); g.wait_for_timeout(600)
             g.wait_for_function("!document.querySelector('.rp')"); g.wait_for_timeout(1300); pic(g, f"{sz}_dali"); ok(len(g.evaluate(skr)) == 3, f"{sz}: у рюкзаку не три репортажі {g.evaluate(skr)}"); ok("/fotolab/" in g.url and g.locator(".rc").first.is_visible(), f"{sz}: після виходу не у ФотоЛабі"); c.close(); print("✓", sz, "репортаж із міста", flush=True)
@@ -78,7 +82,11 @@ with sync_playwright() as p:
             for k in ("det", "wide", "mid"):
                 s = g.evaluate(SPOT, [k]); 
                 if not ok(s, f"{sz}: кадр {k} нема звідки зняти"): break
-                shoot(g); ok(g.locator(".rr h2.ok").count(), f"{sz}: кадр {k} не прийнято: " + g.inner_text(".rr h2")); pic(g, f"{sz}_try_{k}"); seen(g, sz, k); tap(g, ".rr .go"); g.wait_for_timeout(200)
+                for a in range(4):
+                    shoot(g)
+                    if g.locator(".rr h2.ok").count(): break
+                    if a < 3: tap(g, ".rr .go"); g.wait_for_timeout(700); g.evaluate(SPOT, [k])
+                ok(g.locator(".rr h2.ok").count(), f"{sz}: кадр {k} не прийнято: " + g.inner_text(".rr h2")); pic(g, f"{sz}_try_{k}"); seen(g, sz, k); tap(g, ".rr .go"); g.wait_for_timeout(200)
             g.wait_for_selector(".rr textarea"); cap(g, sz, "try"); ok(g.evaluate(m).get("try") == 3, f"{sz}: три кадри без зірок"); tap(g, ".rr [data-n]"); g.wait_for_function("!document.querySelector('.rp')"); c.close(); print("✓", sz, "три кадри", flush=True)
         def catch(g, tag):    # чекаємо на мить і тиснемо; замалий герой — додаємо зум
             n = 0
@@ -95,6 +103,21 @@ with sync_playwright() as p:
             c, g = page(sz); g.wait_for_selector(".rc"); i = sizes.index(sz) % 3; tap(g, "[data-go=mit]"); g.wait_for_selector(".rf"); g.wait_for_timeout(300); pic(g, f"{sz}_filmy"); tap(g, f"[data-r='{i}']"); ready(g); pic(g, f"{sz}_mit"); g.wait_for_timeout(300)
             if catch(g, "mit"): g.wait_for_selector(".rr [data-s]"); pic(g, f"{sz}_mit_kartka"); tap(g, ".rr [data-s]"); g.wait_for_function("/рюкзаку/.test(document.querySelector('.rr [data-s]').textContent)"); ok(g.evaluate(m).get("mit") == 3, f"{sz}: миті без зірок"); tap(g, ".rr [data-n]"); g.wait_for_function("!document.querySelector('.rp')")
             c.close(); print("✓", sz, "упіймай мить", flush=True)
+        if "svij" in parts:   # учень робить три мультики в МультСтудії: з діями, покадровий і порожній — і знімає їх
+            c, g = page(sz, "/seredovyshcha/multstudiia/?set="); g.wait_for_function("window.__MS&&__MS.D&&window.KIT"); g.wait_for_timeout(1500); g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+            def her(k): tap(g, "#addA"); tap(g, f"dialog[open] [data-k={k}]"); g.wait_for_function("!document.querySelector('dialog[open]')"); g.wait_for_timeout(400)
+            def put(n): tap(g, "#kSkrB"); tap(g, "[data-m=putf]"); g.wait_for_selector("#skrN"); g.fill("#skrN", n); tap(g, "#skrOk"); g.wait_for_function("n=>SKR.list({kind:'film'}).then(l=>l.some(r=>r.name===n))", arg=n); g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); g.wait_for_timeout(200)
+            her("cat"); her("robot"); put("Порожній"); tap(g, ".rl.mo"); tap(g, "#pal [data-a=jump]"); tap(g, "#pal [data-a=toCam]"); tap(g, ".rl.lo"); tap(g, "#pal [data-a=wave]"); put("Мій мультик")
+            tap(g, "#mFr"); g.wait_for_selector("#bShot"); g.wait_for_timeout(500); tap(g, ".rl.mov")
+            for q in ("stand", "stand", "up", "up", "up", "wave", "wave", "wave", "stand", "stand"): tap(g, f"[data-p={q}]"); g.wait_for_timeout(80); tap(g, "#bShot"); g.wait_for_timeout(250)
+            ok(g.evaluate("__MS.D.frames.length") == 10, f"{sz}: кадрів не 10"); put("Покадровий"); g.goto(BASE + "/seredovyshcha/fotolab/#rep"); g.wait_for_selector(".rc"); g.wait_for_timeout(600); ok(not g.locator("dialog[open]").count(), f"{sz}: за посиланням #rep вікно закриває завдання")
+            for i, n in enumerate(("Порожній", "Мій мультик", "Покадровий")):
+                tap(g, "[data-go=mit]"); g.wait_for_selector("[data-f]"); ok(g.locator("[data-f]").count() == 3, f"{sz}: у списку не три свої мультики"); pic(g, f"{sz}_svoi") if i == 0 else None; tap(g, f"[data-f]:has-text('{n}')"); g.wait_for_selector(".rp"); ready(g)
+                if i == 0: g.wait_for_selector(".rr h2.no"); pic(g, f"{sz}_porozhnii"); tap(g, ".rr .go"); g.wait_for_selector("[data-f]"); g.wait_for_function("!document.querySelector('.rp')"); tap(g, "[data-back]"); continue
+                M = g.evaluate("__RP.S.R.M.map(m=>m.who.join()+' '+m.txt)"); print(f"  {sz} «{n}»: {M}"); ok(M, f"{sz}: у мультику «{n}» не знайдено миті"); pic(g, f"{sz}_svij{i}")
+                if catch(g, f"svij{i}"): g.wait_for_selector(".rr [data-s]"); pic(g, f"{sz}_svij{i}_kartka"); tap(g, ".rr [data-n]"); g.wait_for_function("!document.querySelector('.rp')")
+                else: break
+            c.close(); print("✓", sz, "свої мультики", flush=True)
         if "vilno" in parts:
             c, g = page(sz); g.wait_for_selector(".rc"); tap(g, "[data-v=f]"); pic(g, f"{sz}_vilno"); tap(g, "[data-go=fcity]"); ready(g)
             for _ in range(2): tap(g, ".rp-h"); g.wait_for_timeout(700)

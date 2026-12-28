@@ -275,7 +275,7 @@ const SETS={
 };
 function load(k,fresh){const d=!fresh&&KIT.load(null);D=d&&d.D?Object.assign(freshD(),d.D):freshD();L=d&&d.L?Object.assign(freshL(),d.L):freshL();SET=SETS[k];SH=[];cur=-1;sel=null;qKey="";D.sub=Object.assign(freshSub(),D.sub);D.objs=(D.objs||[]).filter(o=>o&&o.img);D.nid=Math.max(D.nid||1,...D.objs.map(o=>o.id+1));selId="subj";HI=[];HJ=[];AH=[];AJ=[];aUI();
  setSubj();syncObjs();setBack();applyLights();bindCtl();drawDepth();drawPal();setCol(col);drawArt();drawRef();drawFilm();showTab(k==="f3"&&false?"art":"studio");$("#pinfo").textContent="Клацни будь-який піксель на фото.";$("#fsize").innerHTML=""}
-KIT.start({id:"fotolab",title:"ФотоЛаб",sub:"фотостудія і пікселі",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)},skrynia:{take:{kinds:["hero","item","bg","poster"],label:"Взяти в студію",title:"🎒 Що поставити в студію?",fn:takeRec}}});
+KIT.start({id:"fotolab",deep:/(^|[#&])rep\b/.test(location.hash),title:"ФотоЛаб",sub:"фотостудія і пікселі",cls:3,sets:SETS,onSet(k,fresh){load(k,fresh)},skrynia:{take:{kinds:["hero","item","bg","poster"],label:"Взяти в студію",title:"🎒 Що поставити в студію?",fn:takeRec}}});
 requestAnimationFrame(loop);if(/(^|[#&])rep\b/.test(location.hash))showTab("rep");
 window.__FL={get D(){return D},get L(){return L},snap,showTab,get SH(){return SH},OM,place,undo,redo,addObjImg:async(img,name)=>{push();const o={id:D.nid++,name:name||"Тест",img,x:1.6,z:.5,ry:0,rx:0,s:.8,flip:false};D.objs.push(o);selId=o.id;await syncObjs();return o},get sel(){return selId},camera,pickAt};
 /* ---------- галерея ---------- */

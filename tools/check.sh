@@ -17,6 +17,7 @@ python3 tools/misto_test.py http://localhost:$PORT
 python3 tools/misto_klas_test.py http://localhost:$PORT   # місії змінюють район, місто класу від Пульту до учня
 python3 tools/misto_zvuk_test.py http://localhost:$PORT   # звук міста: сигнал, вимикачі, запис, відмова від мікрофона
 python3 tools/prohulianka_test.py http://localhost:$PORT   # прогулянка містом від 1 лиця: кроки, двері, назад, торкання, легкий режим
+python3 tools/reporter_test.py http://localhost:$PORT tel || { echo "❌ «Репортер» у ФотоЛабі не проходиться"; exit 1; }   # репортажі з міста, мить у мультику (і своєму), три кадри, вільна зйомка — дотиками
 python3 tools/ekrany_test.py http://localhost:$PORT || { echo "❌ «Екрани класу» не працюють"; exit 1; }   # учитель і шестеро учнів: картинки, пауза, показ класу, прибирання
 python3 tools/shliakh_test.py http://localhost:$PORT tel
 python3 tools/stezhka_test.py http://localhost:$PORT   # «Стежка Піксика»: п'ять днів від початку до рюкзака на 4 екранах

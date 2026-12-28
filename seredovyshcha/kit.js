@@ -264,7 +264,7 @@ window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,
     /* перший вхід без ?set: якщо клас відомий (учень прийшов зі сторінки класу чи уроку) — одразу набір цього класу, найлегший; інакше — вікно вибору */
     const mine=first?classSet(keys):null;
     const k=(q&&C.sets[q])?q:(mine||ls.get("env-last-"+C.id,keys[0]));chooseSet(C.sets[k]?k:keys[0],false);
-    if(first&&!mine&&keys.length>1&&!EMB&&!SKR_IN)setTimeout(openStart,400);
+    if(first&&!mine&&keys.length>1&&!EMB&&!SKR_IN&&!C.deep)setTimeout(openStart,400);
     if(!q&&!first&&!EMB&&keys.length>1){const s=ls.get("env-"+C.id+"-"+k,null),x=s&&setStat(k);if(x&&x.c)setTimeout(()=>toast("Продовжуємо: "+C.sets[k].name+" · "+x.t,4500),500)}
     if(mine&&keys.length>1&&!EMB)setTimeout(()=>toast("Набір для "+C.sets[mine].cls+" класу: "+C.sets[mine].name,4000),500);
     if(!EMB){/* перший візит: спершу вибір набору, а екскурсія — лише після того, як вікно наборів закрито (не двома вікнами поспіль) */

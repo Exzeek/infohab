@@ -17,8 +17,6 @@ var OF={fririder:"zah",fortetsia:"zah",dvobii:"zah",raketa:"chas",korabel:"chas"
 var NM={fririder:"Шолом фрірайдера",fortetsia:"Кібер-щит",dvobii:"Корона Семестрона",raketa:"Поштова ракета Тимка",korabel:"Корабель Піксика",kosmos:"Золотий марсохід",dokument:"Перо фенікса",tablytsi:"Кристал даних",robotmuz:"Робот-хранитель музею",rybalka:"Золота рибка",ferma:"Капібара-талісман",prezentatsiia:"Неоновий мікрофон",dyzain:"Веселковий пензель",kodstudiia:"Котячі RGB-навушники",
  bdzhilka:"Медова бджілка",myshka:"Кришталева мишка",klaviatura:"Вогняна клавіша",poshta:"Голуб-листоноша",providnyk:"Ключ від усіх папок",rozum:"Лампа здогадів",internet:"Супутник зв'язку",merezha:"Роутер-маяк",git:"Годинник версій",sortuvannia:"Золоті терези",istoriialab:"Книга, що оживає",kibershchyt:"Замок-охоронець",hralab:"Золотий геймпад",
  roboarena:"Кубок робочемпіона",pk:"Вікно у світ",fizlab:"Яблуко влучності",kaviarnia:"Чарівна чашка «Байту»",vektor:"Зоря з вузликів",fotolab:"Зіркий об'єктив",hramaisternia:"Чарівна цеглинка",atelie:"Золотий наперсток"};
-/* режим «Репортер» у ФотоЛабі: упіймав мить, тож у грі часу трохи більше */
-OF.reporter="chas";NM.reporter="Камера репортера";
 /* де сила діє: [значок, назва, адреса, {сила: що робить}] */
 var FX={
  atelie:["👗","Ательє героя","/atelie/",{zah:"перша невдала спроба в місії не рахується",chas:"перед виходом нагадає, що ще не виконано",pid:"перша підказка до умови видно одразу",uda:"за замовлення дня дві нашивки",sts:"конфеті після вдалого виходу"}],
@@ -31,6 +29,8 @@ var FX={
  multstudiia:["🎬","МультСтудія 3D","/seredovyshcha/multstudiia/",{sts:"салют у кінці мультика"}],
  prezentatsiia:["🖥️","ПрезентаціяЛаб","/seredovyshcha/prezentatsiia/",{sts:"салют на останньому слайді показу"}],
  barvynka:["🖍️","Барвинка","/barvynka/",{sts:"ще один пензель: «Зірковий слід»"}]};
+/* режим «Репортер» у ФотоЛабі: упіймав мить, тож у грі часу трохи більше */
+OF.reporter="chas";NM.reporter="Камера репортера";
 function J(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}}
 function live(){var L=J("live",null);return!!(L&&L.name&&Date.now()-(L.at||0)<90*6e4)}
 /* слот порожній від початку — діє останній здобутий; учень сам зняв трофей (trofK="") — не діє нічого */

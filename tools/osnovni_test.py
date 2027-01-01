@@ -383,4 +383,70 @@ def _(t):
         t.check((db.get(f"s/{code}/st/stud1") or {}).get("n"), "учителю не дійшло ім'я учня"); t.shot(sp, "pult-uchen"); t.shot(tp, "pult"); done(t)
     finally: tc.close(); sc.close()
 
+# ---------- 9. оцінка: з кодом із 5 цифр і без нього (аудит, робота 1) ----------
+def klas(t):
+    """учитель на ПК і двоє учнів із телефонами, база спільна й підставна"""
+    br, db = t.ctx.browser, FakeDB(); tc = br.new_context(viewport={"width": 1366, "height": 768}, service_workers="block", locale="uk-UA")
+    S = [br.new_context(viewport={"width": 360, "height": 654}, is_mobile=True, has_touch=True, service_workers="block", accept_downloads=True, locale="uk-UA") for _ in (1, 2)]
+    for c, uid in zip([tc] + S, ("teacher", "stud1", "stud2")):
+        c.route(lambda u: not LOCAL(u), lambda r: r.abort()); pidminyty(c, db, uid, []); c.add_init_script("try{localStorage.setItem('ih-tour-kit','1')}catch(e){}")
+    t.ready = 1; return db, tc, S
+CD = "()=>/^\\d{5}$/.test(document.querySelector('#cd').textContent)&&document.querySelector('#cd').textContent"
+def zavershyty(pg, p):
+    """учень робить одну вправу як уміє й завершує урок"""
+    pg.wait_for_function("window.LIVE&&window.IHPROOF&&window.KARTKA", timeout=15000)
+    p.tap('nav.tabs [data-t="ex"]', wait=600)
+    pg.evaluate("()=>{for(const e of (window.L||{}).ex||[])if(e.type==='choice'&&e.o&&typeof e.a==='number'){const t=document.createElement('i');t.innerHTML=e.o[e.a];const o=[...document.querySelectorAll('#exList .opt')].find(x=>x.textContent.trim()===t.textContent.trim());if(o){o.click();const c=o.closest('.card');[...c.querySelectorAll('button')].find(x=>/Перевірити/.test(x.textContent)).click()}}}"); pg.wait_for_timeout(500)
+    p.tap('nav.tabs [data-t="res"]', wait=700); p.tap("#finish", wait=1800); pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    g = pg.inner_text("#rGrade")
+    if not g.isdigit(): raise Fail(f"після «Завершити» немає оцінки: {g}")
+    return int(g)
+
+@scenario("Учитель: тема → «Почати урок з оцінками» → код → оцінка учня в Пульті й у журналі під назвою класу")
+def _(t):
+    db, tc, (s1, s2) = klas(t)
+    try:
+        tp, T = go(t, "/5-klas/rozdil-1/tema-1/", touch=False, ctx=tc); t.shot(tp, "tema-pk"); T.tap("a", "Почати урок з оцінками", wait=2500)
+        t.check("/pult/" in tp.url and tp.input_value("#lbl") == "", f"у полі «Клас» стоїть «{tp.input_value('#lbl')}», а має бути порожньо")
+        T.type("#lbl", "5-Б"); T.tap("#new", wait=900); code = T.till(CD, "код уроку не з'явився"); n = len(db.get(f"s/{code}/meta/tasks") or [])
+        t.check(db.get(f"s/{code}/meta/lbl") == "5-Б", "клас, який вписав учитель, не зберігся"); t.check(n >= 2, "завдання уроку не додались")
+        # учень: головна → код → ім'я → урок → оцінка
+        sp, S = go(t, "/", ctx=s1); S.type("#codeIn", code); sp.keyboard.press("Enter"); sp.wait_for_timeout(2500); S.type("#name", "Оля К."); S.tap("#b", wait=1500)
+        S.till("()=>{const g=document.querySelector('#go');return g&&!g.hidden&&g.href&&g.getBoundingClientRect().height>20}", "учень не отримав завдання", 20000)
+        sp.goto(BASE + "/501/", wait_until="load"); sp.wait_for_url("**/a/**"); sp.wait_for_timeout(1500); g = zavershyty(sp, S)
+        t.check(S.sees("#lvMe"), "учень не бачить, що оцінка йде вчителю сама"); S.tap("#jSend", wait=2500); t.shot(sp, "uchen-z-kodom")
+        t.check("Надіслано вчителю" in sp.inner_text("#jMsg"), "під кнопкою немає слів, що надіслано: " + sp.inner_text("#jMsg")[:80])
+        # другий учень пройшов урок за кодом теми і впізнав код лише наприкінці
+        qp, Q = go(t, "/501/", 2000, ctx=s2); g2 = zavershyty(qp, Q); Q.type("#jName", "Бондар Іван"); Q.type("#jCls", "5-Б"); Q.tap("#jSend", wait=900)
+        Q.type("#liveAsk [name=c]", "501"); Q.tap("#liveAsk button", "^ ?Надіслати", wait=500); e = qp.inner_text("#liveAsk .e"); t.check("код теми" in e, "на код теми немає пояснення: " + e); t.shot(qp, "kod-temy")
+        qp.fill("#liveAsk [name=c]", ""); Q.type("#liveAsk [name=c]", code); Q.tap("#liveAsk button", "^ ?Надіслати", wait=3500)
+        # учитель
+        tp.reload(wait_until="load"); tp.wait_for_timeout(2500); tx = tp.inner_text("body"); t.check("Оля К." in tx and "Іван Б." in tx, "у Пульті немає учнів"); t.shot(tp, "pult-otsinky")
+        tp.wait_for_function("g=>{const J=JSON.parse(localStorage.getItem('pult-jrnl')||'null');const s=J?Object.values(J.L).flatMap(l=>Object.values(l.st)):[];return s.some(x=>x.n==='Оля К.'&&x.g===g[0])&&s.some(x=>x.n==='Іван Б.'&&x.g===g[1])}", arg=[g, g2], timeout=9000)
+        jp, J = go(t, "/zhurnal/", touch=False, ctx=tc); r = jp.evaluate("[document.querySelector('#fCls').value,document.querySelectorAll('#sOut tbody tr').length]"); t.check(r == ["5-Б", 2], f"журнал показав {r}, а має 5-Б і двох учнів"); t.shot(jp, "zhurnal"); done(t)
+    finally: [c.close() for c in (tc, s1, s2)]
+
+@scenario("Учень без коду: картка результату, картинка й перевірка коду вчителем")
+def _(t):
+    db, tc, (s1, s2) = klas(t)
+    try:
+        sp, S = go(t, "/5-klas/rozdil-1/tema-1/", ctx=s1); t.shot(sp, "tema-tel"); S.tap("a", "Відкрити урок для учнів", wait=2500); g = zavershyty(sp, S)
+        t.check("5 цифр" in sp.inner_text("#jMsg") or "Надіслати" in sp.inner_text("#jMsg"), "під кнопкою старі слова"); S.type("#jName", "Коваль Оля"); S.type("#jCls", "5-А"); S.tap("#jSend", wait=900); t.shot(sp, "bez-kodu")
+        S.tap("#liveAsk .kt", wait=1200); t.check(S.sees('#kart [data-a="png"]') and S.sees('#kart [data-a="x"]'), "кнопки картки не видно"); tx = sp.inner_text("#kart"); t.shot(sp, "kartka")
+        t.check("Коваль Оля" in tx and "5-А" in tx and sp.inner_text("#kart .kg strong") == str(g), "на картці не те ім'я, клас чи оцінка"); t.check(not db.d, "картка щось надіслала в базу")
+        with sp.expect_download(timeout=9000) as d: S.tap('#kart [data-a="png"]', wait=600)
+        from PIL import Image
+        im = Image.open(d.value.path()); t.check(im.size[0] == 1080 and im.size[1] > 900, f"картинка {im.size}"); SH = os.environ.get("SHOTS"); SH and im.save(SH + "/kartka-png.png")
+        u = sp.evaluate("KARTKA.parse(window.__urow?__urow('Коваль Оля','5-А'):G5line('Коваль Оля','5-А')).url"); S.tap('#kart [data-a="x"]'); t.check("сама не надсилалася" in sp.inner_text("#jMsg"), "після картки під кнопкою не сказано, що оцінку не надіслано")
+        vp, V = go(t, u.replace("https://urokinfo.com.ua", ""), 900, touch=False, ctx=tc); t.check(f"Оцінка {g} з 12" in vp.inner_text("#out"), "сторінка перевірки не визнала код з картки: " + vp.inner_text("#out")[:90]); t.shot(vp, "perevirka"); done(t)
+    finally: [c.close() for c in (tc, s1, s2)]
+
+@scenario("Домашнє з теми: «Задати додому» відкриває Пульт з цими завданнями")
+def _(t):
+    db, tc, (s1, s2) = klas(t)
+    try:
+        tp, T = go(t, "/7-klas/rozdil-1/tema-1/", touch=False, ctx=tc); T.tap("a", "Задати додому", wait=2800); t.check(T.sees("#newhw"), "блок домашнього не відкрито"); T.type("#lbl", "7-А"); T.tap("#newhw", wait=1200)
+        code = T.till(CD, "код домашнього не з'явився"); m = db.get(f"s/{code}/meta") or {}; t.check(m.get("hw") == 1 and m.get("lbl") == "7-А" and m.get("tasks"), f"домашнє створено не так: {m}"); done(t)
+    finally: [c.close() for c in (tc, s1, s2)]
+
 if __name__ == "__main__": sys.exit(R.main())

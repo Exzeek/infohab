@@ -8,13 +8,13 @@ var NM={"В":"вправа","Л":"етап місії","К":"етап квест
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function v(x){x=String(x||"").trim();return x==="—"||x==="·"?"":x}
 function parse(row){var f=String(row||"").split("|");if(f[0]!=="v1"||f.length<15)return null;
-  var g=parseInt(f[7],10),name=v(f[4]),now=new Date(),path=location.pathname,d={k:v(f[1]),t:v(f[2]),c:v(f[3]),n:name,at:v(f[5])||"1",g:g>=1&&g<=12?g:null,ex:v(f[8]),m:v(f[9]),e:parseInt(f[10],10)||0,T:v(f[11]),fin:/^завершено/.test(f[14]||"")};
+  var g=parseInt(f[7],10),name=v(f[4]),now=new Date(),path=location.pathname,d={k:v(f[1]),t:v(f[2]),c:v(f[3]),n:name,at:v(f[5])||"1",g:g>=1&&g<=12?g:null,ex:v(f[8]),m:v(f[9]),e:parseInt(f[10],10)||0,T:v(f[11]),fin:/^завершено/.test(f[14]||""),les:/(^|,)В\d/.test(f[15]||"")};
   d.err=String(f[15]||"").split(",").map(function(q){var m=/^([ВЛКПР])(\d+):(\d+)$/.exec(q.trim());return m&&+m[3]>0?NM[m[1]]+" "+m[2]:null}).filter(Boolean);
-  d.date=now.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})+", "+now.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
+  d.kl=/^\d{1,2}$/.test(d.k)&&!/клас/.test(d.t)?" · "+d.k+" клас":"";d.date=now.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})+", "+now.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
   try{d.code=d.g&&d.n&&window.IHPROOF?IHPROOF.code(path,d.n,d.g):""}catch(e){d.code=""}
   d.url=d.code?"https://urokinfo.com.ua/perevirka/#u="+encodeURIComponent(IHPROOF.page(path))+"&n="+encodeURIComponent(d.n)+"&c="+d.code:"";return d}
 function word(n){var m=n%10,h=n%100;return m===1&&h!==11?"помилка":m>=2&&m<=4&&(h<12||h>14)?"помилки":"помилок"}
-function facts(d){var F=[];if(d.ex)F.push([d.ex,"виконано"]);if(d.m!==""&&d.k&&/^\d+$/.test(d.m))F.push([d.m+"%",/з/.test(d.ex)?"місія":"виконано"]);F.push([String(d.e),word(d.e)]);if(d.T&&/\d/.test(d.T))F.push([d.T,"час"]);return F.slice(0,4)}
+function facts(d){var F=[],x=d.ex.split(" · ")[0].replace(/^([\d.,]+)\s*\/\s*(\d+)$/,"$1 з $2").replace(/^(\d+)[.,]0+ з/,"$1 з");if(x)F.push([x,/^[\d.,]+ з \d+$/.test(x)?(d.les?"вправи":"завдання"):"виконано"]);if(/^\d+$/.test(d.m))F.push([d.m+"%",d.les?"місія":"виконано"]);F.push([String(d.e),word(d.e)]);if(/хв/.test(d.T))F.push([d.T,"час"]);return F.slice(0,4)}
 function qr(d,cb){if(!d.url)return;var go=function(){try{var q=qrcode(0,"M");q.addData(unescape(encodeURIComponent(d.url)));q.make();cb(q)}catch(e){}};
   if(window.qrcode)return go();var s=document.createElement("script");s.src="/site/qrcode.js";s.onload=go;document.head.appendChild(s)}
 var CSS="#kart{position:fixed;inset:0;z-index:100003;background:#10142bcc;display:grid;place-items:center;padding:10px;overflow:auto;-webkit-overflow-scrolling:touch}"+
@@ -30,7 +30,7 @@ function open(row){var d=typeof row==="object"&&row?row:parse(row);if(!d)return 
   if(!document.getElementById("kartCss")){var s=document.createElement("style");s.id="kartCss";s.textContent=CSS;document.head.appendChild(s)}
   var back=document.activeElement;o=document.createElement("div");o.id="kart";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Картка результату");
   var share=null;try{share=navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.png",{type:"image/png"})]})}catch(e){}
-  o.innerHTML='<div class="kb"><div class="kh"><small>🪪 Картка результату · urokinfo.com.ua</small><b>'+esc(d.n||"Учень")+'</b><span>'+esc([d.c,d.date].filter(Boolean).join(" · "))+'</span></div><div class="kc"><p class="kt">'+esc(d.t)+(d.k&&!/—/.test(d.k)?" · "+esc(d.k)+" клас":"")+'</p>'+
+  o.innerHTML='<div class="kb"><div class="kh"><small>🪪 Картка результату · urokinfo.com.ua</small><b>'+esc(d.n||"Учень")+'</b><span>'+esc([d.c,d.date].filter(Boolean).join(" · "))+'</span></div><div class="kc"><p class="kt">'+esc(d.t)+esc(d.kl)+'</p>'+
    '<div class="kg">'+(d.g?'<strong>'+d.g+'</strong><span>з 12</span>':'<span>Оцінки ще немає</span>')+(+d.at>1?'<span style="font-size:16px;color:#3b4657">спроба '+esc(d.at)+'</span>':"")+'</div>'+
    '<ul class="kf">'+facts(d).map(function(x){return"<li><b>"+esc(x[0])+"</b>"+esc(x[1])+"</li>"}).join("")+'</ul>'+
    (d.err.length?'<p class="ke">Помилки були тут: '+esc(d.err.slice(0,6).join(", "))+(d.err.length>6?" та ще "+(d.err.length-6):"")+'.</p>':"")+
@@ -52,7 +52,7 @@ function png(d){var F=document.fonts&&document.fonts.load?Promise.all([document.
    function txt(s,X,Y,f,col,max,lh,lim){x.font=f;x.fillStyle=col;var w=String(s).split(" "),l="",n=0,y=Y;for(var i=0;i<w.length;i++){var t=l?l+" "+w[i]:w[i];if(x.measureText(t).width>max&&l){if(++n>=(lim||9)){while(l&&x.measureText(l+"…").width>max)l=l.slice(0,-1);x.fillText(l+"…",X,y);return y}x.fillText(l,X,y);y+=lh;l=w[i]}else l=t}while(l.length>2&&x.measureText(l).width>max)l=l.slice(0,-1);x.fillText(l,X,y);return y}
    x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#1b5e2b";x.fillRect(0,0,W,300);
    txt("Картка результату · urokinfo.com.ua",60,80,"800 34px "+N,"#fff",960,40,1);txt(d.n||"Учень",60,168,"800 62px "+U,"#fff",960,70,1);txt([d.c,d.date].filter(Boolean).join(" · "),60,246,"700 38px "+N,"#fff",960,44,1);
-   var y=txt(d.t+(d.k&&!/—/.test(d.k)?" · "+d.k+" клас":""),60,384,"800 44px "+N,"#18202f",960,54,3)+150;
+   var y=txt(d.t+d.kl,60,384,"800 44px "+N,"#18202f",960,54,3)+150;
    if(d.g){x.font="800 150px "+U;x.fillStyle="#1b5e2b";x.fillText(d.g,60,y);var gw=x.measureText(d.g).width;txt("з 12",60+gw+30,y,"800 60px "+N,"#18202f",400,60,1)}else txt("Оцінки ще немає",60,y-20,"800 60px "+N,"#18202f",960,60,1);
    y+=50;facts(d).forEach(function(q,i){var X=60+(i%2)*490,Y=y+Math.floor(i/2)*140;x.fillStyle="#eef3ec";x.beginPath();x.roundRect?x.roundRect(X,Y,470,120,24):x.rect(X,Y,470,120);x.fill();txt(q[0],X+30,Y+56,"800 44px "+N,"#18202f",410,44,1);txt(q[1],X+30,Y+98,"700 32px "+N,"#3b4657",410,36,1)});
    y+=Math.ceil(facts(d).length/2)*140+44;if(d.err.length)y=txt("Помилки були тут: "+d.err.slice(0,6).join(", ")+(d.err.length>6?" та ще "+(d.err.length-6):"")+".",60,y,"700 34px "+N,"#3b4657",960,44,3)+50;

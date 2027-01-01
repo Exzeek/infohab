@@ -36,6 +36,7 @@ var TYPE=[["slides",/презентац|слайд/],["game",/(^|\s)(гр[аиу
 
 var LEAD=[[/^(excel|ексел\S*|ексель|calc|електронн\S* таблиц\S*|google таблиц\S*)$/,["810","7121","8135","9121"]],[/^(word|ворд\S*|текстов\S* редактор\S*)$/,["512","5108","5124","6124","7119","8131"]],[/^(python|пайтон\S*|пітон\S*|питон\S*)$/,["715","7102","816","8105","916"]],
 [/^((створення|створюємо|створити|розробка|зробити|робимо)\s+)?(веб-?)?(сайт\S*|сторінк\S*)$/,["827","706","828","707"]],[/^(комп'ютерн\S* )?миш(а|і|у|ка|ки|ку|кою|ею)$/,["2113","4111","2114"]]];
+function lead(t){for(var i=0;i<LEAD.length;i++)if(LEAD[i][0].test(t))return LEAD[i][1];return[]}
 /* часті питання. Кожна відповідь перевірена за сторінкою, на яку веде кнопка */
 var FAQ=[
  {id:"start",chip:"Як почати?",re:/(як|куди|де).{0,18}(зайти|заходит|увійти|ввести|вводит)|як (почати|розпочати|користуват|працю|провести|проводити)|з чого (почати|починати)|вперше|перший раз|інструкц|я нов(ий|а|енька)/,t:"Перший урок за три кроки",a:["Знайдіть тему тут і відкрийте урок.","Напишіть код уроку на дошці.","Учні вводять його на головній у полі «Я учень», без реєстрації."],b:[["Старт за 5 хвилин","/start/"],["Готовий урок на 45 хв","/konstruktor/#ready"]]},
@@ -113,7 +114,7 @@ function ask(q,D){
   if(nt&&T[nt-1])T=[T[nt-1]];if(T.length){T.slice(0,3).forEach(function(r){out.items.push(item(r.L[0],r.L))});if(nr)out.more=["Усі теми розділу "+nr,"/#k"+k+"-r"+nr];return out}}
  var ks=keys(ql),strong=f&&(!soft||!ks.length);
  /* назва інструмента без теми («Excel», «Пайтон», «мишка»): спершу той урок, з якого починають */
- if(!ty&&!f){var ld=low(ql).replace(/\S*клас\S*|(^|[^а-яіїєґ\d])\d{1,2}(?!\d)|[.,!?«»"()]/g," ").trim();LEAD.forEach(function(z){if(out.items.length||!z[0].test(ld))return;z[1].forEach(function(c){var x=P.CU[c];if(x&&(!k||x.k===k)&&out.items.length<3)out.items.push(item(x,same(P,x)))})});if(out.items.length)return out}
+ if(!ty&&!f){var ld=low(ql).replace(/\S*клас\S*|(^|[^а-яіїєґ\d])\d{1,2}(?!\d)|[.,!?«»"()]/g," ").trim();lead(ld).forEach(function(c){var x=P.CU[c];if(x&&(!k||x.k===k)&&out.items.length<3)out.items.push(item(x,same(P,x)))});if(out.items.length)return out}
  var R=P.R.filter(function(r){return r.k&&(!k||r.k===k||k===11&&r.k===10)}),rs=rank(ql,R);
  rs.forEach(function(x){var r=R[x.i];if(ty){x.s+=r.L.some(function(y){return y.y===ty})?1.6:-.4}else if(r.L[0].y==="ex"&&x.t)x.s=x.s*(1+.3*x.c)+1.2*x.c;else if(/Лаб|студія|щит/i.test(r.name))x.s+=.2;var tl=low(r.name).match(/^(документ|презентація|таблиці|дизайн)лаб/);if(tl&&!ks.some(function(z){return tl[1].indexOf(z)===0}))x.s*=.6;if(r.L[0].c)x.s+=.4});
  rs.sort(function(a,b){return b.s-a.s});
@@ -182,7 +183,7 @@ function mount(el){if(!el||el._pom)return;el._pom=1;var st=document.createElemen
  function fromHash(){var m=location.hash.match(/^#q=(.+)/);if(m){try{I.value=decodeURIComponent(m[1])}catch(e){return}run(I.value)}}
  addEventListener("hashchange",fromHash);fromHash()}
 
-G.POM={EXA:EXA,CALM:CALM,ask:ask,mount:mount,html:html,rank:rank,keys:keys,klas:klas,FAQ:FAQ};
+G.POM={EXA:EXA,CALM:CALM,ask:ask,mount:mount,html:html,rank:rank,lead:function(t){return lead(low(t).trim())},keys:keys,klas:klas,FAQ:FAQ};
 if(typeof module!=="undefined"&&module.exports)module.exports=G.POM;
 if(typeof document!=="undefined"){var go=function(){mount(document.getElementById("pom"))};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()}
 })(typeof window!=="undefined"?window:globalThis);

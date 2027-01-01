@@ -1,4 +1,5 @@
 import json,re,html,os
+from vidminky import pl
 D=json.load(open('/tmp/topics.json'));T=D['T'];S=D['S']
 M=json.load(open('/tmp/meta.json'))
 PR=json.load(open('/home/claude/infohab/tools/data/prohrama.json'))
@@ -122,7 +123,7 @@ def sec_html(k,slug,sid,sname,lst,link=True):
   topics.sort(key=lambda t:int(re.match(NUMRE,t['t']).group(1)))
   title_sec=(f'Розділ {sid}' if isinstance(sid,int) else '')
   ss=sslug(sid)
-  cnt=', '.join(x for x in [(f'{len(topics)} тем' if topics else ''),(f'{len(extra)} {"матеріалів" if not topics else "інших"}' if extra else '')] if x)
+  cnt=', '.join(x for x in [(pl(len(topics),'тема','теми','тем') if topics else ''),(('ще ' if topics else '')+pl(len(extra),'матеріал','матеріали','матеріалів') if extra else '')] if x)
   h=f'<section class="sec" id="{ss}"><div class="sh"><div><span class="no">{E(title_sec or "Розділ класу")}</span><h2>{E(sname)}</h2></div><small>{cnt}</small>'+(f'<a class="go" href="/{slug}/{ss}/">сторінка розділу →</a>' if link else '')+'</div>'
   if topics: h+='<ol class="path">'+''.join(f'<li>{topic_html(t,sid,i)}</li>' for i,t in enumerate(topics))+'</ol>'
   if extra: h+=f'<div class="xt">{"<h3>Також у розділі</h3>" if topics else ""}<div class="xg">'+''.join(topic_html(t,sid,0) for t in extra)+'</div></div>'
@@ -190,7 +191,7 @@ for k in ORDER:
     pages.append(spath)
   if 2<=k<=10:
     desc=f'Інтерактивні уроки інформатики для {cname}у за підручником Біос: вправи з автоперевіркою, квести, ігри на великий екран і практичні проєкти. Безкоштовно, без реєстрації.'
-    lead=E(f'{len(tk)} {(lambda n:"тема" if n%10==1 and n%100!=11 else "теми" if 2<=n%10<=4 and not 12<=n%100<=14 else "тем")(len(tk))} і матеріалів до них за розділами підручника. Оберіть розділ, натисніть на тему — і побачите все до неї: урок із кодом і середовища для учнів, презентацію й готовий план для вчителя. Учні відкривають сторінки в браузері на телефоні чи комп\'ютері й надсилають результат учителю.')
+    lead=E(f'{len(tk)} {(lambda n:"тема" if n%10==1 and n%100!=11 else "теми" if 2<=n%10<=4 and not 12<=n%100<=14 else "тем")(len(tk))} і матеріали до них за розділами підручника. Оберіть розділ, натисніть на тему — і побачите все до неї: урок із кодом і середовища для учнів, презентацію й готовий план для вчителя. Учні відкривають сторінки в браузері на телефоні чи комп\'ютері й надсилають результат учителю.')
     title=f'Інформатика {cname} — інтерактивні уроки, вправи та ігри'
     h1=f'Інформатика {cname}: інтерактивні уроки'
   else:

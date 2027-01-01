@@ -17,6 +17,7 @@ import html, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dopysy import misto_block
+from vidminky import pl, forma
 from env_seo import CSS as ENV_CSS  # спільний вигляд блоку «Для вчителя»
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -425,7 +426,7 @@ def author_pages():
             ntop = sum(len(s["rows"]) for s in kd["s"])
             nmat = len({m["u"] for s in kd["s"] for r in s["rows"] for m in r["m"]})
             title = f"Інформатика {k} клас {short} — уроки й вправи за темами"
-            desc = (f"Інформатика {k} клас НУШ за підручником {gen}: {ntop} тем і {nmat} інтерактивних уроків, вправ і середовищ до них. "
+            desc = (f"Інформатика {k} клас НУШ за підручником {gen}: {pl(ntop,'тема','теми','тем')} і {nmat} {forma(nmat,'інтерактивний матеріал','інтерактивні матеріали','інтерактивних матеріалів')} до них: уроки, вправи, середовища. "
                     "Безкоштовно, без реєстрації.")[:160]
             secs = []
             for s in kd["s"]:

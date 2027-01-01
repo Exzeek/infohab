@@ -22,7 +22,7 @@ def secname(k, r):
     for s in S.get(str(k), []):
         if str(s[0]) == str(r): return s[1]
     return None
-def clean(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(s or ''))).strip()
+def clean(s): return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(s or ''))).strip())  # знаки < > ' кодує лише E()
 def aid(u):
     m = re.match(r'(?:\.\./|/)?a/([A-Za-z0-9]+)/', u or ''); return m.group(1) if m else None
 
@@ -103,7 +103,7 @@ def block(i):
     cards = L.get('cards') or []
     if cards:
         p.append('<h3>Ключові поняття</h3><ul>' + ''.join(
-            f'<li><b>{E(clean(c[0]))}</b> — {E(clean(c[1]))}</li>' for c in cards[:15] if isinstance(c, list) and len(c) >= 2) + '</ul>')
+            f'<li><b>{E(clean(c[0]) or str(c[0]))}</b> — {E(clean(c[1]))}</li>' for c in cards[:15] if isinstance(c, list) and len(c) >= 2) + '</ul>')
     if L.get('pages'):
         p.append(f'<p>За підручником «Інформатика» (Біос), {E(L.get("grade") or (ctx[0]["k"] if ctx else ""))} клас, с. {E(L["pages"])}. '
                  'Працює в браузері на комп\'ютері, планшеті й телефоні — без реєстрації.</p>')

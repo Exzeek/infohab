@@ -9,7 +9,7 @@ import json, re, os, html
 ROOT = '/home/claude/infohab'; B = 'https://urokinfo.com.ua'
 os.chdir(ROOT)
 E = lambda s: html.escape(str(s), quote=True)
-clean = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(s or ''))).strip()
+clean = lambda s: html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(s or ''))).strip())  # звичайний текст: знаки ' " < > кодує лише E()
 D = json.load(open('/tmp/topics.json')); T = D['T']
 M = json.load(open('/tmp/meta.json'))
 LS = json.load(open('/tmp/Ls.json')) if os.path.exists('/tmp/Ls.json') else {}

@@ -147,7 +147,7 @@ function openStart(){const d=setsDlg(),L=[...new Set(Object.values(C.sets).map(s
 function openSets(){const d=setsDlg();
   const keys=Object.keys(C.sets);
   d.innerHTML=`<div class="k-sets-h"><h3>📚 ${esc(C.title)}: усі набори завдань (${keys.length})</h3><button type="button" class="k-x" onclick="this.closest('dialog').close()" aria-label="Закрити">✕</button></div><p class="k-sets-p">Обери набір. Кожен набір має свої завдання й окрему оцінку; прогрес зберігається.</p><div class="k-sets-g">`+
-    keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдань</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
+    keys.map((k,i)=>{const s=C.sets[k],stt=setStat(k);return`<button type="button" data-k="${k}" class="${k===setKey?"cur ":""}${stt.c}"><b>${i+1}. ${esc(s.name)}</b><span>${s.cls||C.cls||""} клас${s.lvl?" · "+LVN[s.lvl]:""} · ${s.tasks.length} завдан${s.tasks.length===1||s.tasks.length>20&&s.tasks.length%10===1||s.tasks.length%10>1&&s.tasks.length%10<5&&(s.tasks.length<12||s.tasks.length>14)?"ня":"ь"}</span><i>${k===setKey?"▶ відкрито зараз":stt.t}</i></button>`}).join("")+`</div>`;
   d.showModal()}
 /* SEO-блок середовища (section.envt) — у кінець прокручуваної області середовища, а не поруч із ним у body:
    body — flex-колонка висотою 100%, тож блок поруч стискав середовище до нуля на телефоні (видно лише текст) */

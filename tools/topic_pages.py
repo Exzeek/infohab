@@ -10,6 +10,7 @@ YN={'ex':'Урок','game':'Гра','env':'Тренажер','proj':'Проєк�
 # перелік добірок і правила відбору — у tools/temy.py (спільні з посиланнями з уроків)
 import sys;sys.path.insert(0,ROOT+"/tools")
 from temy import TOP
+from vidminky import pl, klasiv
 # острови / зали / сторінки ігрових карт 2–4 класу як окремі теми
 ISL=[]
 for mid,k,word in [('N8nWk6s9qJxtMWec8NqHsV',2,'Острів'),('Uwp87XtSAtqkAf14gCRYmR',3,'Сторінка'),('6Y1an4szqVVtwZXv39sRtr',4,'Зала')]:
@@ -53,7 +54,7 @@ for slug,name,h1w,desc,rx in TOP:
   it=items_for(rx)
   stu=[x for x in it if x['y']!='slides'];sl=[x for x in it if x['y']=='slides']
   if len(stu)<3: continue
-  ks=sorted({x['k'] for x in stu});kr=f"{KL[ks[0]].split()[0]}–{KL[ks[-1]]}" if len(ks)>1 else KL[ks[0]]
+  ks=sorted({x['k'] for x in stu});kr=f"{ks[0]}–{11 if ks[-1]==10 else ks[-1]} клас" if len(ks)>1 else KL[ks[0]]
   top='<nav class="cl">'+''.join(f'<a href="#k{k}">{KL[k]}</a>' for k in ks)+'</nav>';body=[]
   ilist=[]
   for k in ks:
@@ -69,10 +70,10 @@ for slug,name,h1w,desc,rx in TOP:
     body.append(f'<section class="c{k}"><h2 id="k{k}">{h1w} — {KL[k]} <a href="/{KS[k]}/" style="font:600 14px Nunito,sans-serif">усі теми класу →</a></h2><div class="card"><ul class="r">{"".join(li)}</ul></div></section>')
   rel=[t for t in TOP if t[0]!=slug][:0]
   title=f'{name} — інтерактивні уроки інформатики {kr}'
-  lead=f'{E(desc)} Усього {len(stu)} матеріалів для {kr}: відкриваються в браузері без реєстрації, учні входять за кодом.'
+  lead=f'{E(desc)} Усього {pl(len(stu),'матеріал','матеріали','матеріалів')} для {klasiv(ks)}: відкриваються в браузері без реєстрації, учні входять за кодом.'
   page(f'/tema/{slug}/',title,f'{desc} {kr}, безкоштовно, без реєстрації.',f'{name}: уроки інформатики {kr}',lead,''.join(body)+DOD.get(slug,''),[('Головна','/'),('Теми','/tema/'),(name,f'/tema/{slug}/')],{"@context":"https://schema.org","@type":"ItemList","itemListElement":ilist[:100]},badge=f'Тема · {kr}',top=top)
   idx.append((slug,name,kr,len(stu)));made.append(slug)
-cards=''.join(f'<a class="tc" href="/tema/{s}/"><b>{E(n)}</b><small>{kr} · {c} матеріалів</small></a>' for s,n,kr,c in idx)
+cards=''.join(f'<a class="tc" href="/tema/{s}/"><b>{E(n)}</b><small>{kr} · {pl(c,'матеріал','матеріали','матеріалів')}</small></a>' for s,n,kr,c in idx)
 page('/tema/','Теми з інформатики — уроки за темами для 2–11 класу','Інтерактивні уроки інформатики за темами: Скретч, алгоритми, Python, електронні таблиці, бази даних, презентації, безпека в інтернеті та інші — для 2–11 класу.',
      'Інформатика за темами','Шукаєте все про одну тему з різних класів? Тут матеріали зібрані за темами: від перших алгоритмів у 2 класі до Python і баз даних у старших.',f'<div class="grid">{cards}</div>',[('Головна','/'),('Теми','/tema/')],badge='2–11 клас')
 # sitemap

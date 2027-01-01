@@ -960,7 +960,7 @@ async function animFrames(){const a=anim2;if(!a)return;const n=8,fw=400,fh=300,c
 /* кадри в рюкзак → МультСтудія 3D («Кадр за кадром» → «🎒 Кадри з рюкзака»): смужка зліва направо, фон прозорий */
 const AMN={jump:"стрибає",sway:"гойдається",dance:"танцює",spin:"крутиться"};
 async function framesToSkr(btn,strip,n,name,clean){if(!window.SKR){say("Зачекай секунду і спробуй ще раз.","tip");return}btn.disabled=true;
-  try{await SKR.put({kind:"frames",name,from:"barvynka",img:strip,n,clean});EV("frames",{n});say("🎒 "+n+" кадрів у рюкзаку! У МультСтудії 3D: «Кадр за кадром» → «🎒 Кадри з рюкзака».","ok",4600);whatNext("Кадри в рюкзаку. Збери з них мультик!",["frames","box"],true)}
+  try{await SKR.put({kind:"frames",name,from:"barvynka",img:strip,n,clean});EV("frames",{n});say("🎒 У рюкзаку кадрів: "+n+"! У МультСтудії 3D: «Кадр за кадром» → «🎒 Кадри з рюкзака».","ok",4600);whatNext("Кадри в рюкзаку. Збери з них мультик!",["frames","box"],true)}
   catch(e){say("Не вдалося покласти кадри: браузер не дав місця. Звільни рюкзак або збережи кадри файлом.","tip")}btn.disabled=false}
 async function animToSkr(btn){const a=anim2;if(!a)return;const n=8,fw=400,fh=300,c=mk(fw*n,fh),x=c.getContext("2d"),f=mk(800,600),fx=f.getContext("2d");
   for(let i=0;i<n;i++){drawAnimFrame(fx,a,i/n,true);x.drawImage(f,i*fw,0,fw,fh)}await framesToSkr(btn,c,n,(titleNow()||"Мій герой").slice(0,24)+" "+(AMN[a.mode]||"рухається"),false)}

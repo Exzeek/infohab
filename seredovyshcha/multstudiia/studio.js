@@ -854,7 +854,7 @@ function liveEdit2(a){const o=ACTORS.get(a.id);if(o)o.s.cel=a.cel|0}
 async function framesFromSkr(rec){if(!window.SKR){KIT.toast("Рюкзак ще завантажується, спробуй за мить");return}
  const r=rec||await SKR.pick({kinds:["frames"],title:"🎒 Кадри з рюкзака"});if(!r)return;
  if((D.heroes||[]).length>=6){KIT.toast("Уже 6 власних героїв — перемалюй когось ✏️");return}
- const n=Math.max(1,r.n|0||1);if(D.frames.length+n>60){KIT.toast("На плівці місця на "+(60-D.frames.length)+" кадрів, а тут "+n+". Видали кілька кадрів 🗑");return}
+ const n=Math.max(1,r.n|0||1);if(D.frames.length+n>60){KIT.toast("На плівці вільних місць: "+(60-D.frames.length)+", а кадрів тут "+n+". Видали кілька кадрів 🗑");return}
  let cels;try{cels=await cutCels(r.blob,n)}catch(e){KIT.toast("Не вдалося відкрити кадри 😢");return}
  if(!cels){KIT.toast("Кадри порожні — оживи героя в Барвинці ще раз");return}
  touch();const nm=(r.name||"Мій герой").slice(0,16),id=D.nid++;D.heroes=D.heroes||[];D.heroes.push({id,name:nm,img:cels[n-1],cels,skr:r.id});L.heroMade=1;L.heroes=Math.max(L.heroes||0,D.heroes.length);
@@ -862,7 +862,7 @@ async function framesFromSkr(rec){if(!window.SKR){KIT.toast("Рюкзак ще �
  if(mode!=="fr")setMode("fr");let at=curFrame>=0?curFrame+1:D.frames.length;
  for(let k=0;k<n;k++){a.cel=k;D.frames.splice(at+k,0,frameState());THUMBS.splice(at+k,0,null)}
  a.cel=n-1;curFrame=at+n-1;showFrame(curFrame,false);regenThumbs();save();chk();hud();sfx("ding");
- setTimeout(()=>{try{$("#screen").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}},350);KIT.toast("🎞️ «"+nm+"»: "+n+" кадрів на плівці. Натисни ▶ Програти кадри!")}
+ setTimeout(()=>{try{$("#screen").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}},350);KIT.toast("🎞️ «"+nm+"» на плівці, кадрів: "+n+". Натисни ▶ Програти кадри!")}
 /* смужку ділимо на кадри, спільна рамка для всіх (рух усередині кадру лишається), кожен — квадрат 224 px */
 async function cutCels(blob,n){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(blob)});
  const fw=Math.floor(im.naturalWidth/n),fh=im.naturalHeight,c=document.createElement("canvas");c.width=fw*n;c.height=fh;const x=c.getContext("2d");x.drawImage(im,0,0);URL.revokeObjectURL(im.src);

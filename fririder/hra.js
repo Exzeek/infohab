@@ -7,7 +7,7 @@ import { Music } from "./muzyka.js?v=2";
 import { SEG, GROUPS, COVER, TGOALS, DRAW0, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
 import { MAPS2 } from "./trasy2.js?v=3";
 import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft, goalOk } from "./fizyka.js?v=3";
-import * as EL from "./elementy.js?v=1";
+import * as EL from "./elementy.js?v=2";
 import * as GR from "./grafika.js?v=2";
 import { UNLOCK, ITEMS, contracts, TRICKN } from "./nahorody.js?v=1";
 const ALL = [...MAPS, ...MAPS2], N1 = MAPS.length; // 1–10 від легких до складних, 11–20 печери й петлі
@@ -351,7 +351,7 @@ function rewards(m) {
   const was = P.tp; P.tp += p; if (p > (m.tr || 0)) m.tr = p; const got = UNLOCK.filter((u) => u.at > was && u.at <= P.tp), nx = UNLOCK.find((u) => u.at > P.tp);
   got.forEach((u) => { P.un[u.v] = 1; if (u.k === "item") giveItem(u.v, 900) }); save();
   h = `<br>🌀 Трюки: <b>${p}</b> очок` + h; if (got.length) h += got.map((u) => `<br>🎁 Відкрито: <b>${u.e} ${u.n}</b>${u.k === "item" ? "" : " (у «Мій роверист»)"}`).join("");
-  else if (nx) { const a = (UNLOCK[UNLOCK.indexOf(nx) - 1] || { at: 0 }).at; h += `<span class="un"><span>🎁 ${nx.e} ${nx.n}: ще ${nx.at - P.tp} очок</span><i><i style="width:${Math.max(4, Math.round((P.tp - a) / (nx.at - a) * 100))}%"></i></i></span>` }
+  else if (nx) { const a = (UNLOCK[UNLOCK.indexOf(nx) - 1] || { at: 0 }).at; h += `<span class="un"><span>🎁 ${nx.e} ${nx.n}: ще ${nx.at - P.tp} ${(n=>n%10===1&&n%100!==11?"очко":n%10>1&&n%10<5&&(n%100<12||n%100>14)?"очки":"очок")(nx.at - P.tp)}</span><i><i style="width:${Math.max(4, Math.round((P.tp - a) / (nx.at - a) * 100))}%"></i></i></span>` }
   return h;
 }
 function giveItem(k, wait) { // предмет у рюкзак, один раз

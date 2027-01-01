@@ -88,12 +88,12 @@ const kChips=`<button data-k="" aria-pressed="true">Усі класи</button>`+
 const tChips=`<button data-t="" aria-pressed="true">Усе</button>`+Object.keys(TN).filter(t=>cnt[t]).map(t=>`<button data-t="${t}" aria-pressed="false">${TN[t][0]} ${TN[t][1]} <i>${cnt[t]}</i></button>`).join('');
 const html=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Бібліотека інтерактивів з інформатики 2–11 клас — уроки, ігри, середовища | urokinfo</title>
-<meta name="description" content="${CAT.length} інтерактивних матеріалів з інформатики за підручниками Біос: уроки з вправами, ігри на великий екран, середовища (таблиці, документи, Git, пошта), проєкти й презентації. Фільтри за класом і типом, коди для швидкого входу.">
+<meta name="description" content="${new Set(CAT.map(x=>x.i)).size} інтерактивних матеріалів з інформатики за підручниками Біос: уроки з вправами, ігри на великий екран, середовища (таблиці, документи, Git, пошта), проєкти й презентації. Фільтри за класом і типом, коди для швидкого входу.">
 <link rel="canonical" href="https://urokinfo.com.ua/vse/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Бібліотека інтерактивів з інформатики 2–11 клас"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/vse/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Бібліотека інтерактивів з інформатики","url":"https://urokinfo.com.ua/vse/","inLanguage":"uk","about":"Інформатика 2–11 клас","numberOfItems":CAT.length})}</script>
+<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Бібліотека інтерактивів з інформатики","url":"https://urokinfo.com.ua/vse/","inLanguage":"uk","about":"Інформатика 2–11 клас","numberOfItems":new Set(CAT.map(x=>x.i)).size})}</script>
 <style>
 :root{--bg:#f6f7fb;--s:#fff;--ink:#1b1e28;--mut:#5c6375;--line:#e3e6ee;--acc:#c2255c}
 @media (prefers-color-scheme:dark){:root{--bg:#12141b;--s:#1b1e28;--ink:#eef0f5;--mut:#a3a9b8;--line:#2c3040;--acc:#f06595}}
@@ -145,6 +145,7 @@ section h2{color:color-mix(in srgb,var(--cc) 72%,var(--dk))!important}.c .cta{co
 .hide,.cut{display:none!important}.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin:14px 0}.pk h2{grid-column:1/-1;margin:0;color:var(--ink)!important;font:800 20px Unbounded,sans-serif}.pk button{min-height:84px;border:2px solid var(--cc,var(--line));border-bottom-width:6px;border-radius:18px;background:color-mix(in srgb,var(--cc,#888) 10%,var(--s));color:var(--ink);font:800 19px/1.2 Unbounded,sans-serif;padding:8px;overflow-wrap:anywhere;cursor:pointer}.pk button small{display:block;font:700 14px Nunito,sans-serif;color:var(--mut);margin-top:4px}.pk .al{grid-column:1/-1;min-height:52px;font:800 16px Nunito,sans-serif}
 .mr{display:block;margin:12px auto 0;min-height:50px;padding:10px 26px;border:2px solid var(--cc);border-radius:999px;background:var(--s);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer}
 @media (max-width:560px){.pk{grid-template-columns:1fr 1fr}.pk button{font-size:16px}.hd p:last-child{display:none}.sr input{min-width:100%}.row button{min-height:40px}}
+.bst{margin:0 0 18px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--acc) 9%,var(--s));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}.bst h2{margin:0 0 10px;font-size:19px}.bst p{margin:0 0 10px;font-size:16px;color:var(--mut)}.bst>div{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.bst a{position:relative;display:flex;flex-direction:column;gap:3px;min-height:44px;padding:12px 14px;border-radius:14px;background:var(--s);border:1px solid var(--line);color:var(--ink);text-decoration:none}.bst a:hover,.bst a:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}.bst small{font-size:14px;font-weight:700;color:var(--mut);padding-right:60px}.bst b{font-size:18px;line-height:1.25}.bst span{font-size:15px;line-height:1.35;color:var(--mut)}.bst .kc{position:absolute;top:10px;right:10px;font:700 14px ui-monospace,Menlo,monospace;font-style:normal;padding:2px 8px;border-radius:7px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}
 .hide{display:none!important}.empty{padding:30px;text-align:center;color:var(--mut)}
 /* ---- ігри: картка зі знімком і вкладка «Ігри» (html.gm) ---- */
 .c.gp{padding:0 0 12px;gap:6px;border-radius:16px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 40%,transparent)}.c.gp>:not(.gi){margin-left:12px;margin-right:12px}.c.gp .gi{display:block;aspect-ratio:16/9;background:color-mix(in srgb,var(--tc) 22%,var(--s))}.c.gp b{font-size:17px}.c.gp .lb{color:var(--ink);font-size:15px}.c.gp .cta{margin-top:auto;padding:8px 16px;font-size:15px;text-decoration:none}.c.gp .beta{align-self:flex-start}
@@ -167,13 +168,13 @@ p.h-g{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;color:var(--ink)!i
 .gk{grid-template-columns:1fr 1fr}#gl{flex-wrap:wrap;gap:8px 12px}#gl .gi{width:92px}#gl i.n{flex:1 0 100%;text-align:center;padding:10px 12px}}
 @media (prefers-color-scheme:dark){.gc small{color:color-mix(in srgb,var(--tc) 45%,#fff)}}
 </style><script>if(/[?&]t=game(&|$)/.test(location.search))document.documentElement.classList.add("gm")</script></head><body>
-<div class="hd"><h1 class="h-l">Бібліотека інтерактивів</h1><p class="h-g" role="heading" aria-level="1">Ігри</p><p class="h-l" style="margin:0 0 6px"><a href="/konstruktor/" style="color:var(--acc);font-weight:800">🧩 Зібрати свій урок з цих блоків →</a></p><p class="h-l">Усі уроки, ігри, середовища й проєкти з інформатики 2–11 клас за підручниками Біос. Обери клас і тип, клацни картку — відкриється одразу, без реєстрації. Число на картці — код для учнів.</p></div>
+<div class="hd"><h1 class="h-l">Бібліотека інтерактивів</h1><p class="h-g" role="heading" aria-level="1">Ігри</p><p class="h-l" style="margin:0 0 6px"><a href="/konstruktor/" style="color:var(--acc);font-weight:800">🧩 Зібрати свій урок з цих блоків →</a></p><p class="h-l">Усі уроки, ігри, середовища й проєкти з інформатики 2–11 клас за підручниками Біос. Обери клас і тип або напиши тему звичайними словами. Картка — це одна тема чи гра; у ній буває кілька матеріалів, наприклад урок і тренажер. Число на картці — код, за яким матеріал відкриють учні.</p></div>
 <div class="fl"><div>
  <div class="row" id="fk" aria-label="Клас">${kChips}</div>
  <div class="row" id="ft" aria-label="Тип">${tChips}</div>
  <div class="sr"><input type="search" id="q" placeholder="Пошук: тема, слово або код…" aria-label="Пошук"><label>Для кого <select id="w"><option value="s">учням</option><option value="t">вчителю</option><option value="">усе</option></select></label><span id="n"></span></div>
 </div></div>
-<main><div class="pk hide" id="pk"></div><div id="gv"><a id="gl" class="hide" href="#"></a>${EKB}${shelves}<p class="gall"><a href="/vse/?k=all">📚 Уроки, середовища й проєкти</a></p></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
+<main><div class="bst hide" id="bst" aria-live="polite"></div><div class="pk hide" id="pk"></div><div id="gv"><a id="gl" class="hide" href="#"></a>${EKB}${shelves}<p class="gall"><a href="/vse/?k=all">📚 Уроки, середовища й проєкти</a></p></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
 <dialog id="gd" aria-labelledby="gdT"><div class="in"></div></dialog>
 <script>const IG=${IGJ};</script>
 <script>
@@ -181,15 +182,28 @@ const $=s=>document.querySelector(s),cards=[...document.querySelectorAll('.c')],
 const st={k:'',t:'',w:'s',q:''},LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};const TT=document.title;
 try{const p=new URLSearchParams(location.search);['k','t','w','q'].forEach(x=>{if(p.has(x))st[x]=p.get(x)});if(st.t==='slides'&&!p.has('w'))st.w=''}catch(e){}
 if(st.k==='all'){st.k='';all=1}else if(!st.k&&!st.q){const v=LS.get();if(v==='all')all=1;else if(v&&secs.some(s=>s.dataset.k===v))st.k=v}
-function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game';let n=0;document.documentElement.classList.toggle('gm',gm);document.title=gm?'Ігри з інформатики на урок':TT;
- if(gm){n=apG(q);$('#none').classList.toggle('hide',n>0)}else{
- cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!st.k||s===st.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||c.dataset.q.includes(q));c.classList.toggle('hide',!ok);if(ok){n++;if(c.dataset.g)gset(c,s,q)}});
+/* пошук звичайною фразою: «безпека 6 клас», «Ворд», «створення сайтів». Клас із запиту важить більше за обраний угорі;
+   збіг рахуємо від початку слова («ші» не знаходить «більші»), решту добирає site/pomichnyk.js за змістом */
+const low=s=>s.toLowerCase().replace(/[’\`ʼ]/g,"'"),KR=/(^|[^\\d])(1[01]|[1-9])(\\s*[-–]?\\s*(го|му|й|ий))?\\s*клас\\S*|клас[іиу]?\\s*(1[01]|[1-9])(?!\\d)/g;
+let DB=null,rows=null;
+function need(){if(DB===null&&window.POM){DB=0;Promise.all(['catalog','codes','ktp_authors'].map(f=>fetch('/site/'+f+'.json').then(r=>r.json()))).then(a=>{DB={catalog:a[0],codes:a[1],authors:a[2]};if(st.q.trim())ap()}).catch(()=>{DB=null})}}
+function find(raw){const q=low(raw.trim()),P=window.POM,kq=P&&/клас/.test(q)?P.klas(q):0,k=kq?String(kq===11?10:kq):'',cod=/^\\d+$/.test(q),t=k?q.replace(KR,' ').replace(/[\\s,.;:]+$/,'').trim():q,
+  re=t&&new RegExp("(^|[^a-zа-яіїєґ0-9'])"+t.replace(/[.*+?^\${}()|[\\]\\\\]/g,'\\\\$&')+(t.length<3&&!cod?"(?![a-zа-яіїєґ'])":'')),lit=s=>!t||re.test(low(s)),N=new Map(),add=new Set();
+  if(q&&P&&!cod&&t.length>1&&P.keys(t).length){rows=rows||cards.map(c=>({title:(c.querySelector('b')||c).textContent,text:c.dataset.q}));const L=cards.map((c,i)=>i).filter(i=>!k||cards[i].closest('section').dataset.k===k),R=P.rank(t,L.map(i=>rows[i])).filter(x=>x.c>=.6);R.slice(0,60).forEach(x=>{if(x.s>=R[0].s*.45)N.set(cards[L[x.i]],x.s)})}
+  return{q,t,cod,lit,near:N,k:k&&secs.some(s=>s.dataset.k===k)?k:st.k,add,ok:c=>lit(c.dataset.q)||N.has(c)||add.size>0&&[...c.querySelectorAll('a')].concat(c).some(a=>add.has(a.getAttribute('href')))}}
+/* «Найкраще підходить»: до трьох матеріалів, що проходять крізь обрані фільтри */
+function best(F){const b=$('#bst');let L=[],note='';if(F.q.length>1&&DB&&window.POM){const o=POM.ask(st.q+(F.k&&!/клас/.test(F.q)&&+F.k>1&&+F.k<11?' '+F.k+' клас':''),DB);note=o.note&&o.items.length&&/класу такої теми немає/.test(o.note)?o.note:'';
+   L=o.items.filter(i=>{const x=DB.catalog.find(x=>x.u===i.u);return x&&(!st.t||x.y===st.t)&&(!st.w||x.w===st.w)})}
+ L.forEach(i=>F.add.add(i.u));b.classList.toggle('hide',!L.length);b.innerHTML=L.length?'<h2>Найкраще підходить</h2>'+(note?'<p>'+E(note)+'</p>':'')+'<div>'+L.map(i=>'<a href="'+E(i.u)+'"'+(/^https?:/.test(i.u)?' target="_blank" rel="noopener"':'')+'><small>'+E([i.kl,i.kind].filter(Boolean).join(' · '))+'</small><b>'+E(i.title)+'</b>'+(i.about&&i.about!==i.title?'<span>'+E(i.about)+'</span>':'')+(i.code?'<i class="kc">'+i.code+'</i>':'')+'</a>').join('')+'</div>':'';return L.length}
+function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game',F=find(st.q);if(q)need();let n=0;document.documentElement.classList.toggle('gm',gm);document.title=gm?'Ігри з інформатики на урок':TT;
+ const bn=best(F);if(gm){n=apG(F.t||'',F);$('#none').classList.toggle('hide',n>0||bn>0)}else{
+ cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!F.k||s===F.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||F.ok(c));c.classList.toggle('hide',!ok);if(ok){n++;if(c.dataset.g)gset(c,s,F.lit(c.dataset.q)||F.cod?q:'')}});
  const pick=!st.k&&!all&&!q;$('#pk').classList.toggle('hide',!pick);
- secs.forEach(s=>{const L=[...s.querySelectorAll('.c:not(.hide)')],m=LIM[s.dataset.k]||(q?24:st.k?12:4);s.classList.toggle('hide',pick||!L.length);L.forEach((c,i)=>c.classList.toggle('cut',i>=m));
+ secs.forEach(s=>{const L=[...s.querySelectorAll('.c:not(.hide)')],m=LIM[s.dataset.k]||(q?12:st.k?12:4);s.classList.toggle('hide',pick||!L.length);L.forEach((c,i)=>c.classList.toggle('cut',i>=m));
   let b=s.querySelector('.mr');if(L.length>m){if(!b){b=document.createElement('button');b.type='button';b.className='mr';b.onclick=()=>{const v=[...s.querySelectorAll('.c:not(.hide)')],k=v.findIndex(c=>c.classList.contains('cut'));LIM[s.dataset.k]=k+24;ap();const f=v[k]&&(v[k].matches('a')?v[k]:v[k].querySelector('a'));f&&f.focus({preventScroll:true})};s.append(b)}b.textContent='Показати ще (залишилось '+(L.length-m)+')';b.hidden=false}else if(b)b.remove()});
  if(pick)$('#pk').innerHTML='<h2>Який клас?</h2>'+[...document.querySelectorAll('#fk button')].slice(1).map(b=>{const c=[...document.querySelectorAll('section[data-k="'+b.dataset.k+'"] .c:not(.hide)')].length;return c?'<button type="button" data-k="'+b.dataset.k+'" style="'+(b.getAttribute('style')||'')+'">'+b.textContent+'<small>матеріалів: '+c+'</small></button>':''}).join('')+'<button type="button" class="al" data-k="all">Показати всі класи разом</button>';
- $('#n').textContent=n+' з ${total}';$('#none').classList.toggle('hide',n>0);PK=pick}
- document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===st.k:!st.k&&(gm||!PK)));
+ $('#n').textContent=q||!pick?n+' '+pl(n,['картка','картки','карток']):'';$('#none').classList.toggle('hide',n>0||bn>0);PK=pick}
+ document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===F.k:!F.k&&(gm||!PK)));
  document.querySelectorAll('#ft button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.t));
  $('#w').value=st.w;$('#q').value!==st.q&&($('#q').value=st.q);
  const p=new URLSearchParams();if(st.k)p.set('k',st.k);else if(all)p.set('k','all');if(st.t)p.set('t',st.t);if(st.w!=='s')p.set('w',st.w);if(st.q)p.set('q',st.q);
@@ -201,10 +215,11 @@ const gV=(id,k)=>IG[id].V.filter(v=>!v[5]&&(!k||v[0].includes(+k)));
 const row=(v,c)=>'<a class="'+c+'" href="'+E(v[3])+'"><span><b>'+E(v[1])+'</b>'+(v[2]?'<small>'+E(v[2])+'</small>':'')+'</span>'+(v[4]?'<span class="kc">'+v[4]+'</span>':'')+'</a>';
 /* кнопка «Грати» веде на варіант класу; якщо варіантів кілька — відкриває вибір; у пошуку показує знайдені етапи й розділи */
 function gset(el,k,q){const g=IG[el.dataset.g],V=gV(el.dataset.g,k);el.querySelectorAll('a.go,a.cta,a.gi').forEach(a=>a.href=(V[0]||g.V[0])[3]);
- const own=!q||g.q.includes(q),H=q?g.V.filter(v=>(!k||v[0].includes(+k))&&((v[1]+' '+v[2]+' '+v[4]).toLowerCase().includes(q))&&(!own||v[4]===q)).sort((a,b)=>(b[4]===q)-(a[4]===q)):[];
+ q=q&&low(q);const own=!q||low(g.q).includes(q),H=q?g.V.filter(v=>(!k||v[0].includes(+k))&&((v[1]+' '+v[2]+' '+v[4]).toLowerCase().includes(q))&&(!own||v[4]===q)).sort((a,b)=>(b[4]===q)-(a[4]===q)):[];
  el.querySelector('.hit').innerHTML=H.slice(0,4).map(v=>'<a href="'+E(v[3])+'"><span>'+(v[5]?E(v[2]+' · '):!k&&g.k.length>1&&v[0].length===1?KN[v[0][0]]+' · ':'')+E(v[1])+'</span>'+(v[4]?'<span class="kc">'+v[4]+'</span>':'')+'</a>').join('');return own||H.length>0}
-function apG(q){let n=0;if(st.k&&!Object.values(IG).some(g=>g.k.includes(+st.k)))st.k='';
- document.querySelectorAll('.gc').forEach(c=>{const g=IG[c.dataset.g],ok=(!st.k||g.k.includes(+st.k))&&gset(c,st.k,q);c.classList.toggle('hide',!ok);if(ok)n++});
+function apG(q,F){let n=0;const K=F.k,ids=Object.keys(IG),hit=id=>!q||F.lit(IG[id].q+' '+IG[id].V.map(v=>v[1]+' '+v[2]+' '+v[4]).join(' ')),any=ids.some(hit),near=new Set();
+ if(q&&!any&&window.POM&&!F.cod){const R=POM.rank(q,ids.map(id=>({title:IG[id].t,text:IG[id].q+' '+IG[id].V.map(v=>v[1]+' '+v[2]).join(' ')}))).filter(x=>x.c>=.6);R.forEach(x=>{if(x.s>=R[0].s*.45)near.add(ids[x.i])})}if(st.k&&!Object.values(IG).some(g=>g.k.includes(+st.k)))st.k='';
+ document.querySelectorAll('.gc').forEach(c=>{const g=IG[c.dataset.g],ok=(!K||g.k.includes(+K))&&(near.size?near.has(c.dataset.g)&&gset(c,K,''):gset(c,K,q));c.classList.toggle('hide',!ok);if(ok)n++});
  document.querySelectorAll('.shelf').forEach(s=>s.classList.toggle('hide',!s.querySelector('.gc:not(.hide)')));last(q);
  $('#n').textContent=n+' '+pl(n,['гра','гри','ігор']);return n}
 const B0=location.pathname.replace(/vse\\/.*$/,''),NU=u=>String(u||'').replace(B0==='/'?/^\\//:B0,'').replace(/^\\//,''),hist=()=>{try{return JSON.parse(localStorage.getItem('ui-hist')||'[]')}catch(e){return[]}};
@@ -234,9 +249,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return
 addEventListener('pageshow',e=>{if(e.persisted&&st.t==='game')last('')});
 $('#fk').onclick=$('#pk').onclick=e=>{const b=e.target.closest('button');if(b){const v=b.dataset.k||'all';all=v==='all'?1:0;st.k=all?'':v;LS.set(v);LIM={};ap();if(b.closest('#pk'))scrollTo(0,0)}};
 $('#ft').onclick=e=>{const b=e.target.closest('button');if(b){st.t=b.dataset.t;if(st.t==='slides'&&st.w==='s')st.w='';ap()}};
-$('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').oninput=e=>{st.q=e.target.value;LIM={};ap()};ap();
+$('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').onfocus=need;$('#q').oninput=e=>{st.q=e.target.value;LIM={};ap()};ap();if(st.q&&!window.POM)addEventListener('DOMContentLoaded',()=>ap());
 </script>
-<script src="/site/nav.js" defer></script>
+<script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script>
 </body></html>`;
 fs.writeFileSync('/home/claude/infohab/vse/index.html',html);
 {const seen=new Set(),out=CAT.filter(x=>!seen.has(x.i)&&seen.add(x.i));fs.writeFileSync('/home/claude/infohab/site/catalog.json',JSON.stringify(out));fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify({...cnt,cards:Object.values(cnt).reduce((a,b)=>a+b,0),items:out.length,codes:Object.keys(C).length,gk:Object.fromEntries(ORDER.map(k=>[k,GAMES.filter(g=>g.k.includes(k)).length]).filter(x=>x[1]))}));console.log('catalog',out.length,CAT.length)}console.log(total,cnt);

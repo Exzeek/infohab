@@ -61,5 +61,7 @@ python3 /home/claude/infohab/tools/klava_apply.py
 python3 /home/claude/infohab/tools/err_apply.py
 # місце під шапку, щоб сторінка не стрибала, коли шапка з'являється
 python3 /home/claude/infohab/tools/bar_space.py
+# «Надіслати вчителю»: оцінка йде в Пульт за кодом із 5 цифр, без коду — картка результату (старі слова про Google Форму зупиняють збірку)
+python3 /home/claude/infohab/tools/otsinky_apply.py
 # версія кешу sw.js з вмісту файлів (замість ручного підняття V)
 python3 /home/claude/infohab/tools/sw_version.py

@@ -180,8 +180,8 @@ function imp(){const m=/d=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try
 Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[]),fetch("/site/stats.json").then(r=>r.json()).catch(()=>({}))]).then(([j,rd,sn])=>{CAT=j;TOT=sn.items||j.length;j.forEach(x=>BY[x.i]=x);READY=rd;
  const ks=new Set(rd.map(x=>String(x.k)));[...$("#rk").options].forEach(o=>{if(o.value&&!ks.has(o.value))o.remove()});
  if(location.hash==="#ready"){const R=document.getElementById("ready");if(R){R.open=true;setTimeout(()=>R.scrollIntoView({block:"start"}),50)}}
- const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=/[#&]go=1/.test(location.hash);imp();
- if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1])){if(go){location.href="/pult/#d="+b64e(JSON.stringify(data()));return}toast("Готовий урок відкрито")}}
+ const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=(/[#&]go=(1|hw)/.exec(location.hash)||[])[1];imp();
+ if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1])){if(go){location.replace("/pult/#d="+b64e(JSON.stringify(data()))+(go==="hw"?"&hw=1":""));return}toast("Готовий урок відкрито")}}
  else if(!L.b.length)$("#ready").open=true;
  renderReady();draw()}).catch(()=>{$("#res").innerHTML='<p class="lead">Не вдалося завантажити каталог. Онови сторінку.</p>'});
 </script>

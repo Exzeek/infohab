@@ -53,7 +53,8 @@ function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.
 }
 function report(o){extra=Object.assign(extra,o||{});if(!me())return;clearTimeout(timer);timer=setTimeout(send,800)}
 function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"").trim().slice(0,40);
-  if(!/^\d{5}$/.test(code))return Promise.reject(new Error("Код уроку — 5 цифр"));
+  if(/^\d{3,4}$/.test(code))return Promise.reject(new Error(code+" — це код теми. Щоб оцінка дійшла, потрібен код із 5 цифр, який учитель показує на екрані."));
+  if(!/^\d{5}$/.test(code))return Promise.reject(new Error("Код від учителя має 5 цифр."));
   if(name.length<2)return Promise.reject(new Error("Впиши ім'я й першу літеру прізвища"));
   return api("s/"+code+"/meta").then(function(m){
     if(!m)throw new Error("Урок "+code+" не знайдено. Перевір код.");
@@ -148,7 +149,7 @@ function hookLesson(){if(!/^\/(a|kontrolna)\//.test(location.pathname))return;
 }
 
 /* ---------- «Надіслати вчителю»: результат іде в Пульт учителя, а не в Google Форму ----------
-   На пристроях, де вчитель увімкнув свій журнал (?forma=1), лишається стара Google Форма. */
+   Без коду учень відкриває картку результату. На пристроях, де автор увімкнув свій журнал (?forma=1), лишається стара Google Форма. */
 var FKEY="entry.1997531456";
 try{var fq=new URLSearchParams(location.search).get("forma");if(fq==="1")ls("uk-forma",1);if(fq==="0")ls("uk-forma",null)}catch(e){}
 function formOn(){return !!ls("uk-forma")}
@@ -158,24 +159,31 @@ function toast(t){var d=document.createElement("div");d.textContent=t;d.setAttri
   document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
 function deliver(row){var o=row&&parseRow(row);
   try{var L0=me();if(L0&&TI>=0){var D=ls("live-done-"+L0.code)||{};D[TI]=o&&o.g?o.g:1;ls("live-done-"+L0.code,D)}}catch(e){}if(o)report(o);
-  setTimeout(function(){send(true);var L=me();toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.")},o?900:300)}
+  setTimeout(function(){send(true);var L=me();said("✅ Надіслано вчителю (урок "+L.code+").");toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.")},o?900:300)}
 function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4]:"").trim();
   var m=document.getElementById("liveAsk");if(m)m.remove();m=document.createElement("div");m.id="liveAsk";
-  m.style.cssText="position:fixed;inset:0;z-index:100000;background:#0008;display:grid;place-items:center;padding:12px";
+  m.style.cssText="position:fixed;inset:0;z-index:100000;background:#0008;display:grid;place-items:center;padding:12px;overflow:auto";
   m.innerHTML='<form style="background:#fff;color:#1b1e28;border-radius:20px;padding:18px;width:min(440px,100%);font:16px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 18px 50px #0006">'+
    '<b style="display:block;font:900 20px/1.25 Nunito,system-ui,sans-serif;margin-bottom:6px">📤 Надіслати вчителю</b>'+
-   '<p style="margin:0 0 10px">Впиши код уроку або домашнього, який дав учитель (5 цифр).</p>'+
+   '<p style="margin:0 0 10px">Впиши код від учителя, у ньому 5 цифр. Оцінка одразу з\'явиться в учителя на екрані.</p>'+
    '<input name="c" inputmode="numeric" maxlength="5" placeholder="Код, напр. 48213" autocomplete="off" style="width:100%;box-sizing:border-box;font:800 22px ui-monospace,monospace;letter-spacing:.15em;padding:10px;border:2px solid #ccd;border-radius:12px;margin-bottom:8px">'+
    '<input name="n" maxlength="40" placeholder="Ім\'я та перша літера прізвища" autocomplete="off" style="width:100%;box-sizing:border-box;font:700 17px Nunito,system-ui,sans-serif;padding:10px;border:2px solid #ccd;border-radius:12px">'+
    '<div class="e" style="color:#c92a2a;font-weight:800;min-height:1.4em;margin:6px 0"></div>'+
    '<div style="display:flex;gap:8px"><button style="flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;background:#2b8a3e;color:#fff;cursor:pointer">Надіслати</button><button type="button" class="x" style="flex:1;border:0;border-radius:12px;padding:12px;font:800 16px Nunito,system-ui,sans-serif;background:#eef0f5;color:#1b1e28;cursor:pointer">Скасувати</button></div>'+
-   '<p style="margin:10px 0 0;font-size:14px;color:#5c6375">Немає коду? Покажи вчителю екран з результатом. <a href="/dani/" target="_blank" style="color:#5c6375">Які дані надсилаються</a></p></form>';
+   (f.length>14?'<div style="margin-top:12px;border-top:2px dashed #ccd;padding-top:10px"><b style="display:block;font-size:17px">Учитель не давав коду з 5 цифр?</b><p style="margin:2px 0 8px;font-size:15px;color:#3b4657">Тоді оцінка сама до нього не дійде. Покажи йому картку результату або збережи її картинкою.</p><button type="button" class="kt" style="width:100%;border:2px solid #2b8a3e;border-radius:12px;padding:11px;font:800 16px Nunito,system-ui,sans-serif;background:#fff;color:#1b5e2b;cursor:pointer">🪪 Відкрити картку результату</button></div>':"")+
+   '<p style="margin:10px 0 0;font-size:14px;color:#5c6375"><a href="/dani/" target="_blank" style="color:#5c6375">Які дані надсилаються</a></p></form>';
   document.body.appendChild(m);var F=m.querySelector("form");var w=nm.split(/\s+/).filter(Boolean);F.n.value=(w.length>=2&&!/^.\.?$/.test(w[1])?w[1]+" "+w[0].charAt(0)+".":nm).slice(0,40);F.c.focus();
-  m.querySelector(".x").onclick=function(){m.remove()};m.onclick=function(e){if(e.target===m)m.remove()};
+  m.querySelector(".x").onclick=function(){m.remove()};var kt=m.querySelector(".kt");if(kt)kt.onclick=function(){kartka(function(K){var q=f.slice();if(!nm||nm==="—")q[4]=F.n.value.trim()||"—";if(K&&K.open(q.join("|"))){m.remove();said("Картку показано. Оцінка вчителю сама не надсилалася.")}else F.querySelector(".e").textContent="Не вдалося відкрити картку. Покажи вчителю екран з результатом."})};m.onclick=function(e){if(e.target===m)m.remove()};
   F.onsubmit=function(e){e.preventDefault();var b=F.querySelector("button");b.disabled=true;F.querySelector(".e").textContent="";
     join(F.c.value,F.n.value).then(function(){m.remove();badge();hookLesson();return meta(me().code).then(function(x){META=x;TI=taskIdx(x);drawBadge()})}).then(function(){deliver(row)})
     .catch(function(er){b.disabled=false;F.querySelector(".e").textContent=er&&er.message&&!/^db |^auth /.test(er.message)?er.message:"Немає зв'язку. Спробуй ще раз."})}}
-function relabel(){if(formOn())return;document.querySelectorAll('a[href*="'+FKEY+'"]').forEach(function(a){if(a.dataset.rl)return;a.dataset.rl=1;if(/форм/i.test(a.textContent))a.textContent="📤 Надіслати вчителю →";var p=a.closest("div,p,section");var box=p&&p.parentNode;[p,box].forEach(function(x){if(!x)return;x.querySelectorAll(".msg").forEach(function(m){if(/відкриється форма/i.test(m.textContent))m.textContent="Натисни кнопку й впиши код уроку або домашнього, який дав учитель."})})})}
+/* картка результату для учня без коду (site/kartka.js) */
+function kartka(cb){if(window.KARTKA)return cb&&cb(KARTKA);var s=document.getElementById("kartJs");if(!s){s=document.createElement("script");s.id="kartJs";s.src="/site/kartka.js";s.defer=true;(document.head||document.documentElement).appendChild(s)}if(cb){s.addEventListener("load",function(){cb(window.KARTKA)});s.addEventListener("error",function(){s.remove();cb(null)})}}
+/* рядок під кнопкою: замість «впиши у віконці код» — що справді сталося */
+function said(t){document.querySelectorAll("#jMsg,#kMsg,#pMsg,.msg,.tip,.jm,.muted,.dim,.hint,.hintline").forEach(function(e){if(!e.children.length&&/^Впиш(?:и|іть) у віконці код/.test(e.textContent))e.textContent=t})}
+/* на комп'ютерах автора (?forma=1) відкривається його Google Форма: там і слова про неї */
+var fwT=0;function formWords(){if(fwT)return;fwT=setTimeout(function(){fwT=0;document.querySelectorAll("p,div,span,small").forEach(function(e){if(!e.children.length&&/код від учителя \(5 цифр\)/.test(e.textContent))e.textContent="Відкриється Google Форма журналу: натисни в ній «Надіслати»."})},700)}
+function relabel(){if(formOn())return formWords();document.querySelectorAll('a[href*="'+FKEY+'"]').forEach(function(a){if(a.dataset.rl)return;a.dataset.rl=1;if(/форм/i.test(a.textContent))a.textContent="📤 Надіслати вчителю →";})}
 /* учень уже в Пульті: ім'я відоме — не питаємо вдруге */
 function fillSend(){if(formOn())return;var L=me(),n=document.getElementById("jName");if(!L||!L.name||!n||n.dataset.lv)return;if(!META&&Date.now()-(L.at||0)>6*3600e3)return;n.dataset.lv=1;
   n.value=L.name;var c=document.getElementById("jCls");if(c&&!c.value.trim())c.value="—";
@@ -189,7 +197,7 @@ addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target
   e.preventDefault();e.stopImmediatePropagation();intercept(a.href)});
 var wo0=window.open;window.open=function(u){try{if(String(u||"").indexOf(FKEY)>-1){if(formOn()){if(me()){var o=parseRow(rowOf(u));if(o){report(o);setTimeout(function(){send(true)},900)}}}else{intercept(u);return null}}}catch(x){}return wo0.apply(this,arguments)};
 /* 🛡 справжній результат і код перевірки (site/proof.js) */
-(function(){if(window.IHPROOF||document.getElementById("ihpJs")||!/^\/(a|kontrolna|seredovyshcha|kosmos|fortetsia|ferma|rybalka|hramaisternia)\//.test(location.pathname))return;var s=document.createElement("script");s.id="ihpJs";s.src="/site/proof.js";s.defer=true;(document.head||document.documentElement).appendChild(s)})();
+(function(){if(window.IHPROOF||document.getElementById("ihpJs")||!/^\/(a|kontrolna|seredovyshcha|kosmos|fortetsia|ferma|rybalka|hramaisternia)\//.test(location.pathname))return;var s=document.createElement("script");s.id="ihpJs";s.src="/site/proof.js";s.defer=true;(document.head||document.documentElement).appendChild(s);kartka()})();
 window.LIVE={join:join,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send,act:function(){ACT=Date.now()},badge:function(open){if(open)try{sessionStorage.setItem("liveMin","0");setTimeout(function(){try{if((innerWidth<=640||FULL)&&sessionStorage.getItem("liveMin")==="0"){sessionStorage.setItem("liveMin","1");drawBadge()}}catch(e){}},9000)}catch(e){}drawBadge()}};
 if(me()){
   var go=function(){badge();watchTask(true);send(true);hookLesson();setInterval(function(){if(!document.hidden)send()},30000);setInterval(function(){if(!document.hidden)watchTask()},8000)};

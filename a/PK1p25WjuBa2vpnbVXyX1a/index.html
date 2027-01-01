@@ -247,7 +247,7 @@ a.sendgo{display:inline-block;text-align:center;background:var(--send);color:var
       <b>📤 Надіслати результат учителю</b>
       <div class="f"><input type="text" id="jName" placeholder="Прізвище та ім'я" autocomplete="off" aria-label="Прізвище та ім'я"><input type="text" id="jCls" placeholder="Клас, 9-А" maxlength="6" autocomplete="off" aria-label="Клас"></div>
       <div><a class="sendgo" id="jSend" href="#" target="_blank" rel="noopener">Надіслати вчителю</a></div>
-      <div class="muted" id="jMsg">Спершу натисни «Завершити й отримати оцінку». Потім відкриється Google Форма з твоїм результатом — натисни в ній «Надіслати». Вхід в акаунт не потрібен.</div>
+      <div class="muted" id="jMsg">Спершу натисни «Завершити й отримати оцінку». Потім надішли: знадобиться код від учителя (5 цифр). Немає коду? Отримаєш картку результату.</div>
     </div>
   </div>
   <div class="card">
@@ -637,12 +637,12 @@ function interimBox(stage){
   const n=el("input",{type:"text",placeholder:"Прізвище та ім'я",autocomplete:"off","aria-label":"Прізвище та ім'я",value:$("#jName").value});
   const c=el("input",{type:"text",placeholder:"Клас",maxlength:"6",autocomplete:"off","aria-label":"Клас",value:$("#jCls").value,style:"flex:0 1 120px"});
   const a=el("a",{class:"sendgo",href:"#",target:"_blank",rel:"noopener"},"📤 Надіслати проміжний результат");
-  const m=el("div",{class:"muted"},"Так учитель побачить твій прогрес у рейтингу класу. Відкриється Google Форма — натисни в ній «Надіслати».");
+  const m=el("div",{class:"muted"},"Так учитель побачить твій прогрес. Знадобиться код від учителя (5 цифр).");
   a.addEventListener("click",e=>{ const nv=n.value.trim(), cv=c.value.trim();
     if(!nv||!cv){ e.preventDefault(); m.textContent="Впиши прізвище, ім'я та клас ☝️"; (nv?c:n).focus(); return; }
     $("#jName").value=nv; $("#jCls").value=cv;
     const f=sendLine(nv,cv).split("|"); f[7]="—"; f[13]="проміжний: "+stage; f[14]="не завершено";
-    a.href=FORM+encodeURIComponent(f.join("|")); m.textContent="Форму відкрито в новій вкладці — натисни там «Надіслати» ✔"; });
+    a.href=FORM+encodeURIComponent(f.join("|")); m.textContent="Впиши у віконці код від учителя (5 цифр). Без коду відкрий там картку результату."; });
   box.append(el("b",{},"🏆 Покажи прогрес у рейтингу класу"),el("div",{class:"f"},n,c),el("div",{},a),m);
   return box;
 }
@@ -663,7 +663,7 @@ $("#jSend").addEventListener("click",e=>{
   if(!S.frozen){ e.preventDefault(); m.textContent="Спершу натисни «Завершити й отримати оцінку» ☝️"; $("#finish").focus(); return; }
   if(!n||!c){ e.preventDefault(); m.textContent="Впиши прізвище, ім'я та клас ☝️"; (n?$("#jCls"):$("#jName")).focus(); return; }
   e.currentTarget.href = FORM + encodeURIComponent(sendLine(n,c));
-  m.textContent="Форму відкрито в новій вкладці — натисни там «Надіслати» ✔";
+  m.textContent="Впиши у віконці код від учителя (5 цифр). Без коду відкрий там картку результату.";
 });
 $("#jFab").addEventListener("click",()=>{ showTab("res"); $("#sendbox").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"}); (S.frozen?$("#jName"):$("#finish")).focus({preventScroll:true}); });
 

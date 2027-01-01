@@ -473,8 +473,8 @@ const pn=document.createElement("div"); pn.id="jPanel"; pn.hidden=true;
 pn.innerHTML=`<button class="jx" type="button" aria-label="Закрити">×</button><b class="h">📤 Надіслати результат учителю</b>
 <div class="jm">Надсилай, коли пройдеш усі вправи й тест. Вхід в акаунт не потрібен.</div>
 <div class="jrow"><input id="jName" placeholder="Прізвище та ім'я" autocomplete="off"><input id="jCls" placeholder="Клас, 8-А" maxlength="6" autocomplete="off"></div>
-<a class="jgo" id="jSend" href="#" target="_blank" rel="noopener">Відкрити форму з результатом</a>
-<div class="jm" id="jMsg">Відкриється Google Форма з уже записаним результатом — натисни в ній «Надіслати».</div>`;
+<a class="jgo" id="jSend" href="#" target="_blank" rel="noopener">📤 Надіслати вчителю</a>
+<div class="jm" id="jMsg">Натисни кнопку і впиши код від учителя (5 цифр). Немає коду? Отримаєш картку результату.</div>`;
 document.body.appendChild(fab); document.body.appendChild(pn);
 const nm=pn.querySelector("#jName"), cl=pn.querySelector("#jCls"), a=pn.querySelector("#jSend"), msg=pn.querySelector("#jMsg");
 fab.addEventListener("click",()=>{ pn.hidden=!pn.hidden; if(pn.hidden) return;
@@ -485,7 +485,7 @@ pn.querySelector(".jx").addEventListener("click",()=>pn.hidden=true);
 a.addEventListener("click",e=>{
   if(!nm.value.trim()||!cl.value.trim()){ e.preventDefault(); msg.textContent="Спершу впиши прізвище, ім'я та клас ☝️"; (nm.value.trim()?cl:nm).focus(); return; }
   a.href=FORM_PREFILL.replace(/(entry\.\d+=)[^&]*/,(m,p)=>p+encodeURIComponent(line(nm.value.trim(),cl.value.trim())));
-  msg.textContent="Форму відкрито в новій вкладці — натисни там «Надіслати» ✔";
+  msg.textContent="Впиши у віконці код від учителя (5 цифр). Без коду відкрий там картку результату.";
 });
 })();
 </script>

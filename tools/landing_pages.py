@@ -58,7 +58,8 @@ ul.mt{list-style:none;padding:0;margin:0;background:var(--surface);border:1px so
 ol.q{padding-left:22px}ol.q li{margin:10px 0}ol.q .o{color:var(--muted);font-size:15px}details summary{cursor:pointer;color:var(--c);font-size:14px;font-weight:700}
 .nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px}.nx a{font-weight:700;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .faq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 10px}.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 6px;color:var(--muted)}p.nt{font-size:14px;color:var(--muted)}
-@media(max-width:640px){.btn{padding:9px 12px;font-size:15px}table.plan td:first-child{width:70px}}</style>'''
+.yk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}.yk h2{grid-column:1/-1;margin:0;font-size:18px}.yk>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}.yk>div.g{border-color:var(--c)}.yk h3{margin:0;font-size:18px;line-height:1.25}.yk p{margin:0 0 auto;font-size:16px}.yk p b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:1.12em}.yk .cta{margin:4px 0 0}
+@media(max-width:640px){.yk{grid-template-columns:1fr}.btn{padding:9px 12px;font-size:15px}table.plan td:first-child{width:70px}}</style>'''
 
 made = []
 for ks, secs in KTP.items():
@@ -102,7 +103,7 @@ for ks, secs in KTP.items():
             lead = (f'Розділ {r} «{E(secname)}», тема {num}' + (f', підручник Біос с. {E(p)}' if p else '') + '. ' + E(story))
             facts = ([f'Підручник с. {p}'] if p else []) + ['45 хв', 'без реєстрації'] + ([f'код {code}'] if code else [])
             # план уроку
-            plan = [('0–5 хв', f'Розминка: {len(L.get("warm", [])) or 3} питання на повторення попередніх тем (без оцінки). Учні входять за кодом <b>{E(code)}</b> на urokinfo.com.ua.'),
+            plan = [('0–5 хв', f'Розминка: {len(L.get("warm", [])) or 3} питання на повторення попередніх тем (без оцінки). Учні входять на urokinfo.com.ua за кодом із Пульта (5 цифр), а без оцінок за кодом <b>{E(code)}</b>.'),
                     ('5–12 хв', 'Нове: картки з поняттями' + (f' ({", ".join(E(t) for t in terms[:4])}…)' if terms else '') + (' і презентація на екрані.' if slides else '.')),
                     (f'12–{12 + (norm.get("ex") or 13)} хв', f'{nex} інтерактивних вправ із варіантами для кожного учня: вибір, відповідність, впорядкування, введення відповіді, пошук помилок.')]
             t0 = 12 + (norm.get('ex') or 13)
@@ -110,12 +111,12 @@ for ks, secs in KTP.items():
             plan.append((f'{t0}–{t1} хв', f'Місія «{E(mtitle)}»' + (f' ({E(mfmt)})' if mfmt else '') + ' — застосування знань у сюжетній ситуації.' if mtitle else 'Місія — застосування знань у сюжетній ситуації.'))
             if envs:
                 plan.append((f'{t1}–42 хв', 'Тренажер: ' + '; '.join(f'{E(e["l"])} (код {E(e["c"])})' for e in envs[:2]) + '. Сильнішим учням — рівень ⭐⭐⭐.'))
-            plan.append(('42–45 хв', 'Підсумок: учні натискають «Надіслати вчителю», ви бачите результати в Пульті; рефлексія за картками.'))
+            plan.append(('42–45 хв', 'Підсумок: оцінки вже у вашому Пульті, якщо учні ввійшли за кодом із 5 цифр. Без нього учні показують картку результату. Рефлексія за картками.'))
             goals = []
             if terms: goals.append('пояснює поняття: ' + ', '.join(E(t) for t in terms[:6]))
             goals.append(f'застосовує знання теми «{E(title)}» у практичній сюжетній задачі')
             if envs: goals.append('виконує практичні дії в тренажері, що імітує справжню програму чи сервіс')
-            goals.append('оцінює свій результат з урахуванням часу й помилок і надсилає його вчителю')
+            goals.append('оцінює свій результат з урахуванням часу й помилок')
             # приклади завдань (з даних уроку)
             qs = []
             for e in (L.get('ex') or []):
@@ -131,8 +132,14 @@ for ks, secs in KTP.items():
                 if s not in al: al.append(s)
             # ---- HTML
             hero = f'<div class="facts">' + ''.join(f'<span>{E(x)}</span>' for x in facts) + '</div>'
-            hero += f'<div class="cta"><a class="btn p" href="/a/{aid}/">▶ Відкрити урок для учнів</a>' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={READY[aid]}&go=1">📡 Провести наживо (готовий урок 45 хв)</a><a class="btn" href="/konstruktor/#r={READY[aid]}">🧩 Змінити план у Конструкторі</a>' if aid in READY else f'<a class="btn" href="/pult/">📡 Провести через Пульт</a>') + '</div>'
-            hero += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
+            # вибір учителя: потренуватися за кодом теми чи отримати оцінки за кодом із 5 цифр (аудит, робота 1)
+            rd = READY.get(aid)
+            hero += ('<section class="yk" aria-labelledby="ykH"><h2 id="ykH">Як проведете урок?</h2>'
+                     f'<div><h3>Просто потренуватися</h3><p>Дайте учням код <b>{E(code)}</b>. Свою оцінку кожен бачить на екрані, до вас вона сама не приходить. Учень може показати картку результату.</p><div class="cta"><a class="btn" href="/a/{aid}/">▶ Відкрити урок для учнів</a></div></div>'
+                     '<div class="g"><h3>Отримати оцінки</h3><p>Сайт покаже код із <b>5</b> цифр. Учні вводять його' + (f' замість {E(code)}' if code else '') + ', і оцінки самі приходять вам у Пульт і в журнал.</p><div class="cta">'
+                     + (f'<a class="btn p" href="/konstruktor/#r={rd}&go=1">📡 Почати урок з оцінками</a><a class="btn" href="/konstruktor/#r={rd}&go=hw">📚 Задати додому</a>' if rd else '<a class="btn p" href="/pult/">📡 Відкрити Пульт</a>') + '</div></div></section>')
+            hero += '<div class="cta">' + (f'<a class="btn" href="{E(slides)}" target="_blank" rel="noopener">🖥 Презентація для вчителя</a>' if slides else '') + (f'<a class="btn" href="/konstruktor/#r={rd}">🧩 Змінити план у Конструкторі</a>' if rd else '') + '</div>'
+            hero += ('<div class="cta"><span class="ush"><a class="cr" target="_blank" rel="noopener" href="https://classroom.google.com/share?url=' + quote(f'{B}/a/{aid}/', safe='') + '&title=' + quote(title, safe='') + '&body=' + quote('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю», збережи картку результату й прикріпи її сюди.', safe='') + '&itemtype=assignment">🏫 Поділитися в Classroom</a>'
                      + f'<button type="button" class="col" data-u="{B}{path_for(k, r, num)}" data-t="{E(title)}">👩‍🏫 Надіслати колезі</button></span></div>')
             body = ''
             if TT.get(f'{k}-{r}-{num}'): body += f'<h2>Про тему «{E(title)}»</h2><p>{E(TT[f"{k}-{r}-{num}"])}</p>'
@@ -144,7 +151,7 @@ for ks, secs in KTP.items():
                     if c: pk.append(f'<li><a href="{E(c["u"])}"' + (' target="_blank" rel="noopener"' if c['u'].startswith('http') else '') + f'>{ICO.get(c["y"], "📄")} {E(c["n"])}: {E(c["ti"])}</a> <small>· {z[1]} хв</small></li>')
                 body += ('<h2>📦 Пакет уроку</h2><div class="card"><p>Усе для цієї теми в одному наборі — відкривається одним натисканням у Конструкторі, порядок і час можна змінити.</p>'
                          f'<ul class="ok">{"".join(pk)}</ul><p class="cta"><a class="btn p" href="/konstruktor/#r={READY[aid]}">🧩 Увесь пакет у Конструктор</a>'
-                         f'<a class="btn" href="/pult/#hw">📚 Задати домашнє</a></p></div>')
+                         f'</p></div>')
             body += '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
@@ -154,7 +161,7 @@ for ks, secs in KTP.items():
             mats += [f'<li><a href="{E(g["u"])}">{E(g["l"])}</a> — гра на великий екран для повторення розділу</li>' for g in games[:1]]
             mats += [f'<li><a href="{E(e["u"])}">Також у розділі: {E(e["l"])}</a><span class="cd">{E(e["c"])}</span></li>' for e in sec_env[:3]]
             mats += [f'<li><a href="{E(x["u"])}">Практичний проєкт розділу: {E(x["l"])}</a><span class="cd">{E(x.get("c",""))}</span></li>' for x in sec.get('proj', [])[:1]]
-            body += '<h2>Матеріали до уроку</h2><ul class="mt">' + ''.join(mats) + '</ul><p class="nt">Код біля матеріалу учні вводять на головній urokinfo.com.ua — і одразу потрапляють на потрібну сторінку. Можна задати й як домашнє завдання з терміном здачі через Пульт.</p>'
+            body += '<h2>Матеріали до уроку</h2><ul class="mt">' + ''.join(mats) + '</ul><p class="nt">Код біля матеріалу учні вводять на головній urokinfo.com.ua — і одразу потрапляють на потрібну сторінку. Оцінки за таким кодом учень бачить лише в себе.</p>'
             if qs:
                 body += '<h2>Приклади завдань з уроку</h2><p style="color:var(--mut);font-size:15px">У самому уроці вправи щоразу інші: змінюються варіанти, порядок і числа.</p><ol class="q">'
                 for q, o, a in qs:
@@ -163,8 +170,8 @@ for ks, secs in KTP.items():
             if concepts: body += '<h2>Ключові поняття</h2><ul class="mt">' + ''.join(f'<li>{c}</li>' for c in concepts) + '</ul>'
             if al: body += '<h2>Працюєте за іншою програмою?</h2><p>Цей урок підходить до тем:</p><ul>' + ''.join(f'<li>{x}</li>' for x in al[:6]) + '</ul>'
             faq = [(f'Чи потрібна учням реєстрація для уроку «{title}»?', f'Ні. Учні відкривають urokinfo.com.ua, вводять код {code} і працюють у браузері на телефоні чи комп\'ютері. Акаунти не потрібні.'),
-                   ('Як побачити результати учнів?', 'Запустіть Пульт і дайте учням код класу: результати кожного з’являються наживо, з помилками за кожним завданням. Без Пульта учень може натиснути «Надіслати вчителю».'),
-                   ('Чи можна дати цей урок як домашнє завдання?', 'Так. У Пульті створіть домашнє з терміном здачі — учні виконують удома, а ви бачите, хто здав і де помилявся.'),
+                   ('Як побачити результати учнів?', 'Натисніть «Почати урок з оцінками» і дайте учням код із 5 цифр: результати кожного з’являються в Пульті наживо, з помилками за кожним завданням, і лишаються в журналі на вашому комп’ютері. За кодом ' + str(code) + ' оцінки до вас не надходять: учень може показати картку результату з кодом перевірки.'),
+                   ('Чи можна дати цей урок як домашнє завдання?', 'Так. Натисніть «Задати додому» і вкажіть термін здачі: учні отримають код із 5 цифр, а ви побачите, хто здав і де помилявся.'),
                    (f'Чи є презентація й КТП до теми «{title}»?', ('Так, презентація Canva для вчителя є в матеріалах вище. ' if slides else '') + f'Тема входить у готове КТП для {k} класу з датами — його можна завантажити для Word або Excel.')]
             body += '<h2>Питання вчителів</h2><div class="faq">' + ''.join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q, a in faq) + '</div>'
             body += za_html(aid, 'h2')

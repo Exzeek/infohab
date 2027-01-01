@@ -146,7 +146,7 @@ def block(i):
     # 📚 Google Classroom: учитель одним натиском задає урок класу (офіційне посилання Classroom, без входу й ключів)
     from urllib.parse import quote as _q
     crh = ('https://classroom.google.com/share?url=' + _q(f'https://urokinfo.com.ua/a/{i}/', safe='') + '&title=' + _q(clean(m['name'])[:100], safe='')
-           + '&body=' + _q('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю».', safe='') + '&itemtype=assignment')
+           + '&body=' + _q('Відкрий урок, пройди розминку, вправи й місію, а наприкінці натисни «Надіслати вчителю», збережи картку результату й прикріпи її сюди.', safe='') + '&itemtype=assignment')
     crb = ('<p class="ucr" style="margin:8px 0 2px"><a class="cr" target="_blank" rel="noopener" href="' + E(crh) + '" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #1e8e3e;border-radius:999px;padding:6px 14px;color:#1e7a36;font-weight:800;text-decoration:none">'
            '📚 Задати в Google Classroom</a></p>')
     return ('<!--seobody-->' + CSS + '<section class="uis' + (f' k{ctx[0]["k"]}' if ctx and ctx[0]['k'] in KC else '') + '" aria-label="Про цей матеріал">' + top + nxh + crb +

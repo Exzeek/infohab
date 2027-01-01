@@ -1744,7 +1744,7 @@ h2{font:800 11.5pt Unbounded,Arial,sans-serif;margin:4mm 0 2mm}ul{margin:0;paddi
 <div class="box">Код уроку в Пульті (для учнів): <b class="big">_ _ _ _ _</b> &nbsp;·&nbsp; <small>учні: urokinfo.com.ua → «Увійти на урок»</small></div></div>
 <div class="qr"><div id="qr"></div>${lc?"Урок: код "+lc:"Відскануйте, щоб відкрити урок"}</div></div>
 <table><tr><th>№</th><th>Час</th><th>Етап і що роблять учні</th><th>Нотатки вчителя</th></tr>${rows}</table>
-<h2>Домашнє завдання</h2><ul><li>Завершити інтернет-урок удома${lc?`: <b>urokinfo.com.ua → код ${lc}</b>`:""}, вкладка «Результат» → «Надіслати вчителю».</li><li>Повторити картки з терміном теми (вкладка «Картки»).</li><li>Підготувати 1 запитання за темою до наступного уроку.</li></ul>
+<h2>Домашнє завдання</h2><ul><li>Завершити інтернет-урок удома: <b>urokinfo.com.ua → код _ _ _ _ _</b> (5 цифр дає Пульт: «Задати як домашнє завдання», і оцінки прийдуть вам).${lc?` Без оцінок вистачить коду <b>${lc}</b>.`:""}</li><li>Повторити картки з терміном теми (вкладка «Картки»).</li><li>Підготувати 1 запитання за темою до наступного уроку.</li></ul>
 <h2>Хто потребує уваги</h2><div class="line"></div><div class="line"></div>
 <script src="/site/qrcode.js"><\/script><script>try{var q=qrcode(0,"M");q.addData(${JSON.stringify(ab(les&&les.u)||O)});q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}<\/script></body></html>`);w.document.close()}
 function cardHTML(t,c){

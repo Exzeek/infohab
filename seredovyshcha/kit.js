@@ -246,7 +246,7 @@ function tour(auto){if(document.documentElement.classList.contains("k-embed"))re
       {el:"#kTasks",t:"Завдання",d:"Виконуй по черзі прямо в робочому полі. Виконане завдання саме позначається ✓.",side:"left"},
       {el:"#app",t:"Робоче поле",d:"Тут ти працюєш руками: вписуєш, перетягуєш, будуєш. Тут ніщо не зламається, пробуй сміливо.",side:"top"},
       {el:"#kSubmit",t:"Здати роботу",d:"Коли готово, здай роботу: отримаєш оцінку з 12, зірки й XP.",side:"left"},
-      {el:"#kSend",t:"Надіслати вчителю",d:"Впиши ім'я та клас і надішли результат. На живому уроці він піде в Пульт сам."},
+      {el:"#kSend",t:"Надіслати вчителю",d:"Впиши ім'я та клас і надішли за кодом від учителя. Без коду отримаєш картку результату. На живому уроці результат піде вчителю сам."},
       {el:"#kTourB",t:"Екскурсія ще раз",d:"Цей компас покаже все знову."}],{auto})};
   if(window.IHTOUR)return go();
   if(!document.getElementById("tourJs")){const s=document.createElement("script");s.id="tourJs";s.src="/site/tour.js?v=1";s.onload=go;document.head.appendChild(s)}}

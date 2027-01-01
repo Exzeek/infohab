@@ -287,7 +287,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.8rem;background:var(--s
     <div class="row" style="border:0"><label for="stName">Прізвище та ім'я</label><input type="text" id="stName" autocomplete="off"></div>
     <div class="row" style="border:0"><label for="stClass">Клас (напр. 6-А)</label><input type="text" id="stClass" autocomplete="off" maxlength="6" style="max-width:120px"></div>
     <div class="actions" id="sendRow" hidden><a class="btn" id="sendRes" href="#" target="_blank" rel="noopener">📤 Надіслати вчителю</a><span id="sendMsg" class="muted"></span></div>
-    <p class="muted" id="sendHelp" hidden style="margin:0">Відкриється Google Форма з уже заповненим результатом — натисни в ній «Надіслати».</p>
+    <p class="muted" id="sendHelp" hidden style="margin:0">Натисни кнопку і впиши код від учителя (5 цифр). Немає коду? Отримаєш картку результату.</p>
     <div class="actions"><button class="btn ghost" id="copyRes">Скопіювати рядок для вчителя</button><span id="copyMsg" class="muted"></span></div>
     <textarea id="csv" readonly aria-label="Рядок CSV для вчителя"></textarea>
   </div>
@@ -770,7 +770,7 @@ function updSend(){
   const u=FORM_PREFILL.replace(/(entry\.\d+=)[^&]*/,(m,p)=>p+encodeURIComponent(sendLine()));
   a.href=ready?u:"#";
 }
-$("#sendRes").addEventListener("click",e=>{ if($("#sendRes").getAttribute("aria-disabled")==="true"){e.preventDefault();updSend();return} $("#sendMsg").textContent="Форму відкрито в новій вкладці — натисни там «Надіслати» ✔"; });
+$("#sendRes").addEventListener("click",e=>{ if($("#sendRes").getAttribute("aria-disabled")==="true"){e.preventDefault();updSend();return} $("#sendMsg").textContent="Впиши у віконці код від учителя (5 цифр). Без коду відкрий там картку результату."; });
 ["#stName","#stClass"].forEach(id=>$(id).addEventListener("input",()=>{$("#csv").value=csvLine();updSend()}));
 $("#copyRes").addEventListener("click",()=>{const t=csvLine();$("#csv").value=t;const sel=()=>{$("#csv").select();$("#copyMsg").textContent="Виділено — натисни Ctrl+C"};
   try{navigator.clipboard.writeText(t).then(()=>$("#copyMsg").textContent="Скопійовано",sel)}catch(e){sel()}});

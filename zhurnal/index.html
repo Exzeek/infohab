@@ -94,13 +94,18 @@ function sems(){const n=new Date(),y=n.getMonth()>=8?n.getFullYear():n.getFullYe
   {id:"2-"+(y-1),name:"ІІ семестр "+(y-1)+"/"+y,a:new Date(y,0,1).getTime(),b:new Date(y,4,31,23,59,59).getTime()},
   {id:"c",name:"Свої дати…"}]}
 const S=sems();
-function curSem(){const n=Date.now();return(S.find(s=>s.a&&n>=s.a&&n<=s.b+30*864e5)||S[0]).id}
+/* який семестр відкрити: той, де останній урок класу (у січні до першого уроку — ще І, після нього — вже ІІ); уроків немає — останній, що почався.
+   Вибір учителя пам'ятаємо, доки в класі не з'явиться новіший урок */
+let PICK=false;
+function lastT(c){return lessons().filter(l=>cls(l)===c).reduce((m,l)=>Math.max(m,l.t||0),0)}
+function curSem(c){const t=lastT(c),n=Date.now(),v=ls("pult-jrnl-sem");if(v&&v.id&&v.c===c&&v.t===t&&S.some(s=>s.id===v.id))return v.id;
+ return((t&&S.find(s=>s.a&&t>=s.a&&t<=s.b))||S.filter(s=>s.a&&s.a<=n).sort((x,y)=>y.a-x.a)[0]||S[0]).id}
 function range(){const id=$("#fSem").value;if(id!=="c"){const s=S.find(x=>x.id===id);return[s.a,s.b]}
  const a=$("#fFrom").value?new Date($("#fFrom").value+"T00:00").getTime():0,b=$("#fTo").value?new Date($("#fTo").value+"T23:59:59").getTime():Date.now();return[a,b]}
 function lessons(){return Object.entries(J.L).map(([k,l])=>Object.assign({k},l)).sort((a,b)=>a.t-b.t)}
 function fill(){const C=[...new Set(lessons().map(cls))].sort((a,b)=>a.localeCompare(b,"uk",{numeric:true}));
  const cur=$("#fCls").value||ls("pult-jrnl-cls");$("#fCls").innerHTML=C.map(c=>`<option${c===cur?" selected":""}>${esc(c)}</option>`).join("");
- if(!$("#fSem").options.length){$("#fSem").innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");$("#fSem").value=ls("pult-jrnl-sem")||curSem()}
+ if(!$("#fSem").options.length){$("#fSem").innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");$("#fSem").value=curSem($("#fCls").value)}
  $("#cust").hidden=$("#fSem").value!=="c"}
 let LAST=null;
 function compute(){const c=$("#fCls").value,[a,b]=range();
@@ -135,8 +140,8 @@ function drawLes(){const L=lessons().reverse();
  $$("[data-rm]").forEach(b=>b.onclick=()=>{const l=J.L[b.dataset.rm];if(!confirm("Видалити з журналу "+(l.hw?"домашнє":"урок")+" за "+dfull(l.t)+"? Оцінки з нього зникнуть із підсумку."))return;delete J.L[b.dataset.rm];delete X.ex[b.dataset.rm];save();drawLes()})}
 function tab(t){$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#pSum").hidden=t!=="sum";$("#pLes").hidden=t!=="les";$("#pIo").hidden=t!=="io";if(t==="sum")drawSum();if(t==="les")drawLes()}
 $$(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-$("#fCls").onchange=()=>{ls("pult-jrnl-cls",$("#fCls").value);drawSum()};
-$("#fSem").onchange=()=>{ls("pult-jrnl-sem",$("#fSem").value);drawSum()};$("#fFrom").onchange=$("#fTo").onchange=drawSum;
+$("#fCls").onchange=()=>{const c=$("#fCls").value;ls("pult-jrnl-cls",c);if(!PICK)$("#fSem").value=curSem(c);drawSum()};
+$("#fSem").onchange=()=>{const c=$("#fCls").value;PICK=true;ls("pult-jrnl-sem",{id:$("#fSem").value,c,t:lastT(c)});drawSum()};$("#fFrom").onchange=$("#fTo").onchange=drawSum;
 $("#rstOv").onclick=()=>{if(!confirm("Повернути розраховані оцінки замість змінених вручну?"))return;LAST.rows.forEach(r=>delete X.ov[r.ovk]);save();drawSum()};
 $("#csv").onclick=()=>{const R=LAST;if(!R)return;const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';const inc=R.L.filter(l=>!X.ex[l.k]);
  const head=["Учень"].concat(inc.map(l=>d2(l.t)+(l.hw?" ДЗ":""))).concat(["Оцінок","Середня","Семестрова"]);

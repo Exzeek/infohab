@@ -18,7 +18,7 @@ main button{margin-top:14px;border:0;border-radius:12px;padding:12px 18px;font:8
 ol li{margin:6px 0}kbd{font:700 15px ui-monospace,Menlo,monospace;background:var(--s);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"></head><body><main>
 <h1>🛡 Перевірка оцінки учня</h1>
-<p class="lead">На екрані результату під оцінкою є код перевірки з 4 знаків. Він рахується з оцінки, уроку й імені учня, тому число, змінене в панелі розробника, з кодом не збігається.</p>
+<p class="lead">На екрані й на картці результату є код перевірки з 4 знаків. Він рахується з оцінки, уроку й імені учня, тому число, змінене в панелі розробника, з кодом не збігається.</p>
 <form class="box" id="f" autocomplete="off">
 <label for="u">Урок</label><input id="u" placeholder="Код уроку, напр. 6132, або посилання" required>
 <p class="hint">Код уроку є в адресі (urokinfo.com.ua/6132) або на сторінці уроку.</p>
@@ -32,7 +32,7 @@ ol li{margin:6px 0}kbd{font:700 15px ui-monospace,Menlo,monospace;background:var
 <ol>
 <li><b>Оновіть сторінку</b> на пристрої учня (<kbd>F5</kbd> або потягнути вниз на телефоні). Картка «🛡 Справжній результат» залишиться зі справжньою оцінкою й кодом, а змінене вручну число зникне.</li>
 <li><b>Пульт.</b> Якщо учні увійшли в урок за кодом, оцінка йде в Пульт під час роботи. Під оцінкою учня в Пульті є той самий код 🛡 — він має збігатися з кодом на екрані учня.</li>
-<li><b>Ця сторінка.</b> Для знімка екрана чи учня без Пульта: впишіть урок, ім'я й код — сторінка скаже, якій оцінці він відповідає.</li>
+<li><b>Ця сторінка.</b> Для картки результату чи учня без Пульта: наведіть камеру телефона на QR картки або впишіть урок, ім'я й код. Сторінка скаже, якій оцінці він відповідає.</li>
 </ol>
 <p class="hint">Якщо учень змінив оцінку на екрані, сайт повертає справжню і пише «⚠ оцінку на екрані змінювали вручну». Повністю захистити програму в браузері неможливо, тому головне джерело правди — Пульт.</p>
 </main>
@@ -44,7 +44,7 @@ function path(v){v=String(v||"").trim();var m=v.match(/^\d{3,5}$/)?[0,v]:null,p=
   if(m)return codes().then(function(j){var x=j[m[1]];if(!x)throw new Error("Урок з кодом "+m[1]+" не знайдено.");return x});
   return p?Promise.resolve(p):Promise.reject(new Error("Впишіть код уроку (цифри) або посилання на урок."))}
 var f=document.getElementById("f"),o=document.getElementById("out");
-try{var q=new URLSearchParams(location.search);["u","n","c"].forEach(function(k){if(q.get(k))document.getElementById(k).value=q.get(k)});if(q.get("u")&&q.get("n")&&q.get("c"))addEventListener("load",function(){f.requestSubmit?f.requestSubmit():f.onsubmit(new Event("submit"))})}catch(e){}
+try{var q=new URLSearchParams(location.hash.length>3?location.hash.slice(1):location.search);["u","n","c"].forEach(function(k){if(q.get(k))document.getElementById(k).value=q.get(k)});if(q.get("u")&&q.get("n")&&q.get("c"))addEventListener("load",function(){f.requestSubmit?f.requestSubmit():f.onsubmit(new Event("submit"))})}catch(e){}
 f.onsubmit=function(e){e.preventDefault();o.hidden=false;o.className="";o.textContent="Перевіряю…";
   path(f.u.value).then(function(p){var c=f.c.value.trim(),n=f.n.value.trim(),g=IHPROOF.check(p,n,c);
     if(g){o.className="ok";o.innerHTML='<span class="big">✅ Оцінка '+g+' з 12</span>Код справжній для цього уроку й імені. Якщо на екрані учня інше число — його змінили вручну.'}

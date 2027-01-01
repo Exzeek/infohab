@@ -742,12 +742,12 @@ function sendLineJ(){const errs=EX.reduce((s,e)=>s+((S.ex[e.id]&&S.ex[e.id].trie
   const a=h("a",{class:"btn",id:"sendBtn",href:"#",target:"_blank",rel:"noopener",style:"text-decoration:none;display:inline-block"},"📤 Надіслати вчителю");
   const msg=h("span",{class:"dim",id:"sendMsg"});
   const wrap=h("div",{class:"row"},a,msg);row.parentNode.insertBefore(wrap,row);
-  wrap.after(h("p",{class:"dim",style:"margin:8px 0 0"},"Відкриється Google Форма з уже заповненим результатом — натисніть у ній «Надіслати». Не оновлюйте цю сторінку, доки не надішлете: прогрес не зберігається."));
+  wrap.after(h("p",{class:"dim",style:"margin:8px 0 0"},"Натисніть кнопку і впишіть код від учителя (5 цифр). Немає коду? Отримаєте картку результату. Не оновлюйте цю сторінку, доки не надішлете: прогрес не зберігається."));
   cb.classList.add("ghost");cb.textContent="Скопіювати рядок (запасний варіант)";
   a.addEventListener("click",e=>{
     if(!String(S.name||"").trim()||!String(S.cls||"").trim()){e.preventDefault();msg.textContent="Спершу впишіть ім'я, прізвище та клас.";return}
     a.href=FORM_PREFILL.replace(/(entry\.\d+=)[^&]*/,(m,p)=>p+encodeURIComponent(sendLineJ()));
-    msg.textContent="Форму відкрито в новій вкладці — натисніть там «Надіслати» ✔";});
+    msg.textContent="Впишіть у віконці код від учителя (5 цифр). Без коду відкрийте там картку результату.";});
 })();
 
 /* ---------- старт ---------- */

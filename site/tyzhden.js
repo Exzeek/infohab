@@ -65,7 +65,7 @@ const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/
 function data(o){const r=readyOf(o.t.rd),c=o.c;let b;
  if(r)b=r.d.b;else{const x=BYU[o.t.u];b=[["_",3,"Код уроку на екрані — учні входять на urokinfo.com.ua/klas","👋 Вхід за кодом"]];
   if(x)b.push([x.i,34,x.l||o.t.l]);else b.push(["_",34,o.t.l||"Робота над темою",o.t.t,/^\/[a-z0-9\/._-]*$/i.test(o.t.u)?o.t.u:""]);b.push(["_",5,"Що нового? Що було складно? Де це знадобиться?","🔁 Рефлексія"])}
- return b64(JSON.stringify({n:c.n,k:String(c.k),b}))}
+ return b64(JSON.stringify({n:c.n,c:1,k:String(c.k),b}))/* c — n це назва класу, а не уроку (Пульт ставить її в поле «Клас») */}
 const urls=o=>{if(!o.t)return[];const r=readyOf(o.t.rd),L=r?r.d.b.filter(x=>x[0]!=="_").map(x=>(CAT[x[0]]||{}).u):[o.t.u];return[...new Set(L.filter(u=>u&&u[0]==="/").map(u=>u.split("#")[0]))]};
 
 /* ---------- коротка копія на 60 днів для головної й Пульта ---------- */

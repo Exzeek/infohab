@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Умови та розгалуження — інформатика 8 клас, інтерактивний урок</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script><script src="/site/spokii.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 8 клас, розділ «Програмування». Ліга класу, епізод 19: Сейф медалей ліги. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/Np4ecwgvB8Y8UhuvHeDwjB/">
 <meta property="og:type" content="website">
@@ -172,16 +172,16 @@ ex:[
   v:[{},{rows:[["a + 3 == b",0],["a * 2 > b",0],["b % 2 == 1",1],["a < 5 or b > 7",0],["a > 1 and b < 8",1],["not a == 5",1]]}]},
  {type:"match",lv:1,q:"З'єднай слово з його роллю.",pairs:[["if","Якщо умова істинна"],["elif","Інакше, якщо…"],["else","В усіх інших випадках"],["while","Повторювати, поки умова істинна"]],
   v:[{},{pairs:[["for","Повторити задану кількість разів"],["break","Перервати цикл"],["continue","Перейти до наступного кроку"],["range(4)","Числа 0, 1, 2, 3"]]}]},
- {type:"input",lv:1,q:"pts = 12. Що виведе код?\nif pts >= 10:\n    print(\"Плей-офф\")\nelse:\n    print(\"Виліт\")",a:["плей-офф"],
-  v:[{},{q:"pts = 7. Що виведе код?\nif pts >= 10:\n    print(\"Плей-офф\")\nelse:\n    print(\"Виліт\")",a:["виліт"]}]},
+ {type:"input",lv:1,q:"pts = 12. Що виведе код?\nif pts >= 10:\n    print(\"Плей-оф\")\nelse:\n    print(\"Виліт\")",a:["плей-оф"],
+  v:[{},{q:"pts = 7. Що виведе код?\nif pts >= 10:\n    print(\"Плей-оф\")\nelse:\n    print(\"Виліт\")",a:["виліт"]}]},
  {type:"number",lv:2,q:"Скільки разів виконається print у циклі for i in range(5)?",a:5,
   v:[{},{q:"Скільки разів виконається тіло циклу for i in range(2, 8)?",a:6},{q:"Скільки разів виконається тіло циклу for i in range(0, 10, 2)?",a:5},{q:"Яке останнє значення i у циклі for i in range(1, 6)?",a:5}],
   steps:["range(a, b) — числа від a до b−1.","Третє число — крок."]},
  {type:"choice",lv:2,q:"Перемог 16. Золото — від 18, срібло — від 15, бронза — від 10. Що виведе ланцюжок if / elif / else?",o:["Срібло","Золото","Бронза","Без медалі"],a:0,
-  v:[{},{q:"Перемог 9. Золото — від 18, срібло — від 15, бронза — від 10. Що виведе ланцюжок if / elif / else?",o:["Без медалі","Бронзова","Срібна","Золота медаль"],a:0}]},
- {type:"order",lv:2,q:"Склади програму: ввести очки, якщо 10 і більше — «Плей-офф», інакше «Виліт».",items:["p = int(input(\"Очки: \"))","if p >= 10:","    print(\"Плей-офф\")","else:","    print(\"Виліт\")"]},
+  v:[{},{q:"Перемог 9. Золото — від 18, срібло — від 15, бронза — від 10. Що виведе ланцюжок if / elif / else?",o:["Без медалі","Бронзова медаль","Срібна медаль","Золота медаль"],a:0}]},
+ {type:"order",lv:2,q:"Склади програму: ввести очки, якщо 10 і більше — «Плей-оф», інакше «Виліт».",items:["p = int(input(\"Очки: \"))","if p >= 10:","    print(\"Плей-оф\")","else:","    print(\"Виліт\")"]},
  {type:"errors",lv:3,q:"Програма пароля судді має 3 помилки. Познач рядки з помилками.",head:["Рядок коду","Що задумали"],
-  rows:[["pw = input(\"Пароль: \")","Ввести пароль",0],["while len(pw) < 6","Повторювати, поки коротший за 6",1],["    print(\"Мінімум 6 символів\")","Підказка",0],["    pw = input(\"Ще раз: \")","Нове введення",0],["if pw = \"admin123\":","Заборонений пароль",1],["print(\"Пароль прийнято\")","Під if, з відступом",1]],
+  rows:[["pw = input(\"Пароль: \")","Ввести пароль",0],["while len(pw) < 6","Повторювати, поки коротший за 6",1],["    print(\"Мінімум 6 символів\")","Підказка",0],["    pw = input(\"Ще раз: \")","Нове введення",0],["if pw = \"admin123\":","Заборонений пароль",1],["print(\"Пароль заборонено\")","Під if, з відступом",1]],
   hw:["після умови while — двокрапка","порівняння — це ==","рядок під if має бути з відступом"]},
  {type:"input",lv:3,q:"Що виведе код?\ns = 0\nfor i in range(1, 5):\n    s += i\nprint(s)",a:["10"],
   v:[{},
@@ -315,7 +315,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

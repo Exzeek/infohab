@@ -42,6 +42,30 @@ def filtry(ctx, n, chk):
 def snih(ctx, n, chk):
     for u in ("/vchyteliu/", "/provesty/", "/kody/", "/konstruktor/", "/start/", "/tyzhden/", "/pult/", "/zhurnal/", "/ktp/"):
         g = ctx(); g.goto(B + u); g.wait_for_timeout(1000); im = g.evaluate("()=>[...document.querySelectorAll('canvas')].filter(c=>getComputedStyle(c).position==='fixed'&&c.offsetWidth>=innerWidth*.9).length+(document.body.innerText.includes('🎄')?1:0)"); chk("без снігу й ялинки " + u, im == 0, im)
+def vchytel(ctx, n, chk):
+    for u, main in (("/vchyteliu/", ["Створити розклад"]), ("/pult/", ["Почати урок"]), ("/pult/?demo=1", []), ("/zhurnal/", [])):
+        g = ctx(); g.goto(B + u); g.wait_for_timeout(1800)
+        if "demo" in u: g.wait_for_timeout(1500); g.keyboard.press("Escape"); g.wait_for_timeout(500)
+        m = g.evaluate("()=>[...document.querySelectorAll('main button.p,main .cbb,main .btn.pri')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])')&&!e.closest('#hwbox')).map(e=>e.textContent.trim())"); chk(u + " головна кнопка " + (main[0] if main else "не потрібна"), m == main, m)
+        e = g.evaluate(r"()=>(document.querySelector('main').innerText.replace(/[\u{1F534}\u{1F535}\u{1F7E0}-\u{1F7EB}✓✔✕→←↑↓↩]/gu,'').match(/.{0,20}\p{Extended_Pictographic}.{0,12}/gu)||[]).slice(0,5)"); chk(u + " без емодзі", not e, e)
+        o = g.evaluate("document.documentElement.scrollWidth-innerWidth"); chk(u + " не ширше за екран", o <= 0, o)
+        if u == "/vchyteliu/": chk("значки видно", g.evaluate("()=>[...document.querySelectorAll('.tls .i use')].every(x=>document.querySelector(x.getAttribute('href')))")); chk("пояснення згорнуті й розгортаються", g.locator(".vd").count() >= 5 and (g.click(".vd summary") or g.locator(".vd[open] .steps").is_visible()))
+        if "demo" in u: chk("учні одразу після чисел", g.evaluate("document.querySelector('#stats').nextElementSibling.id") == "tbw")
+def sem2(ctx, n, chk):
+    import urllib.request
+    g = ctx(); g.goto(B + "/"); g.wait_for_timeout(1300); chk("новорічного блоку немає, теми 2 семестру є", g.evaluate("!document.querySelector('.xmb')&&document.querySelector('#s2').getClientRects().length>0"))
+    chk("5 клас відкрито, 4 теми", g.locator("#s2 li:visible").count() == 4 and "517" in g.inner_text("#s2")); g.click('[data-s2="8"]'); g.click('[data-s2l="8"] .s2m'); chk("8 клас: усі теми", g.locator("#s2 li:visible").count() == 21)
+    g.reload(); g.wait_for_timeout(900); chk("клас запам'ятався", g.evaluate("document.querySelector('[data-s2=\"8\"]').getAttribute('aria-pressed')") == "true")
+    if n == "pk":
+        L = g.eval_on_selector_all("#s2 li a", "a=>a.map(x=>x.getAttribute('href'))"); bad_ = []
+        for x in L:
+            try: urllib.request.urlopen(B + x).read(200)
+            except Exception as e: bad_.append(x)
+        chk(f"усі {len(L)} посилань відкриваються", len(L) > 120 and not bad_, bad_)
+        for q in ("новорічний мультик", "різдво"):
+            g.goto(B + "/vse/"); g.wait_for_function("window.POM"); g.fill("#q", q); g.wait_for_timeout(700); chk(f"бібліотека: «{q}» знаходить святкове", "set=ny" in g.evaluate("document.querySelector('#bst').innerHTML"))
+        g.fill("#q", "новий проєкт"); g.wait_for_timeout(600); chk("«новий проєкт» не тягне святкового", "set=ny" not in g.evaluate("document.querySelector('#bst').innerHTML"))
+    else: g.click('[data-s2="2"]'); g.tap('[data-s2l="2"] li a'); g.wait_for_timeout(1500); chk("урок відкривається", "/t17.html" in g.url, g.url)
 def holovna(ctx, n, chk):
     g = ctx(); g.goto(B + "/"); g.wait_for_timeout(1500); H = g.evaluate("()=>[...document.querySelectorAll('h2')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())")
     chk("один блок «Спробуйте зараз», без «Новинок»", sum("Спробуйте зараз" in x for x in H) == 1 and not any("Новинки" in x for x in H), H)
@@ -51,7 +75,7 @@ with sync_playwright() as pw:
     kw = {"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}
     b = pw.chromium.launch(args=["--no-sandbox"], **kw)
     for w, h, n in ((360, 654, "tel"), (1366, 768, "pk")):
-        for nm, f in (("konstr", konstr), ("filtry", filtry), ("snih", snih), ("holovna", holovna)):
+        for nm, f in (("konstr", konstr), ("filtry", filtry), ("snih", snih), ("holovna", holovna), ("vchytel", vchytel), ("sem2", sem2)):
             if only and nm not in only: continue
             E = []
             def ctx():

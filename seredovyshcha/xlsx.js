@@ -3,7 +3,7 @@
    st = {b,i,u,fc:"#rrggbb",bg:"#rrggbb",al:"left|center|right",nf:"gen|num|cur|pct|date",d:2,bd:1,fs:pt}  */
 (function(){
 const X=s=>OZIP.xesc(String(s));
-const ERRX={"#ДІЛ/0!":"#DIV/0!","#ЗНАЧ!":"#VALUE!","#ПОСИЛ!":"#REF!","#ЧИСЛО!":"#NUM!","#Н/Д":"#N/A","#ЦИКЛ":"#REF!","#ПОМИЛКА":"#NAME?"};
+const ERRX={"#DIV/0!":"#DIV/0!","#VALUE!":"#VALUE!","#REF!":"#REF!","#NUM!":"#NUM!","#N/A":"#N/A","#ЦИКЛ":"#REF!","#ПОМИЛКА":"#NAME?"};
 const ERRU={};Object.entries(ERRX).forEach(([u,e])=>{if(!ERRU[e])ERRU[e]=u});ERRU["#NULL!"]="#ПОМИЛКА";
 const colName=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
 const parseRef=s=>{const m=/^\$?([A-Z]+)\$?(\d+)$/i.exec(s);if(!m)return null;let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;return{c:c-1,r:+m[2]-1}};

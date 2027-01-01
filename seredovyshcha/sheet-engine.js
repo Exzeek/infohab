@@ -18,14 +18,14 @@ function crit(c){
     switch(op){case"=":return x===y||(n!=null&&+v===n);case"<>":return x!==y;case"<":return x<y;case">":return x>y;case"<=":return x<=y;case">=":return x>=y}};
 }
 alias("SUM,СУМ,СУММ",(...a)=>nums(a).reduce((s,x)=>s+x,0));
-alias("AVERAGE,СЕРЕДНЄ,СРЗНАЧ",(...a)=>{const n=nums(a);return n.length?n.reduce((s,x)=>s+x,0)/n.length:ERR("#ДІЛ/0!")});
+alias("AVERAGE,СЕРЕДНЄ,СРЗНАЧ",(...a)=>{const n=nums(a);return n.length?n.reduce((s,x)=>s+x,0)/n.length:ERR("#DIV/0!")});
 alias("MAX,МАКС",(...a)=>{const n=nums(a);return n.length?Math.max(...n):0});
 alias("MIN,МІН,МИН",(...a)=>{const n=nums(a);return n.length?Math.min(...n):0});
 alias("COUNT,РАХУНОК,СЧЁТ,СЧЕТ",(...a)=>nums(a).length);
 alias("COUNTA,РАХУНОКЗНАЧ,СЧЁТЗ",(...a)=>flat(a).filter(v=>v!==""&&v!=null).length);
 alias("COUNTIF,РАХУНОКЯКЩО,СЧЁТЕСЛИ",(r,c)=>{const f=crit(c);return flat([r]).filter(f).length});
 alias("SUMIF,СУМЯКЩО,СУММЕСЛИ",(r,c,s)=>{const f=crit(c),a=flat([r]),b=s?flat([s]):a;let t=0;a.forEach((v,i)=>{if(f(v)&&typeof b[i]==="number")t+=b[i]});return t});
-alias("AVERAGEIF,СЕРЕДНЄЯКЩО",(r,c,s)=>{const f=crit(c),a=flat([r]),b=s?flat([s]):a;let t=0,n=0;a.forEach((v,i)=>{if(f(v)&&typeof b[i]==="number"){t+=b[i];n++}});return n?t/n:ERR("#ДІЛ/0!")});
+alias("AVERAGEIF,СЕРЕДНЄЯКЩО",(r,c,s)=>{const f=crit(c),a=flat([r]),b=s?flat([s]):a;let t=0,n=0;a.forEach((v,i)=>{if(f(v)&&typeof b[i]==="number"){t+=b[i];n++}});return n?t/n:ERR("#DIV/0!")});
 alias("IF,ЯКЩО,ЕСЛИ",(c,a,b)=>c?(a===undefined?true:a):(b===undefined?false:b));
 alias("AND,І,И",(...a)=>flat(a).every(Boolean));
 alias("OR,АБО,ИЛИ",(...a)=>flat(a).some(Boolean));
@@ -34,11 +34,11 @@ alias("ROUND,ОКРУГЛ",(x,d)=>{const p=Math.pow(10,d||0);return Math.round(x
 alias("ABS",x=>Math.abs(x));
 alias("CONCATENATE,ЗЧЕПИТИ,СЦЕПИТЬ,CONCAT",(...a)=>flat(a).map(v=>v==null?"":String(v)).join(""));
 alias("POWER,СТЕПІНЬ",(a,b)=>Math.pow(a,b));
-alias("SQRT,КОРІНЬ",a=>a<0?ERR("#ЧИСЛО!"):Math.sqrt(a));
+alias("SQRT,КОРІНЬ",a=>a<0?ERR("#NUM!"):Math.sqrt(a));
 alias("PRODUCT,ДОБУТОК,ПРОИЗВЕД",(...a)=>nums(a).reduce((s,x)=>s*x,1));
-alias("MEDIAN,МЕДІАНА,МЕДИАНА",(...a)=>{const n=nums(a).sort((x,y)=>x-y);if(!n.length)return ERR("#ЧИСЛО!");const m=n.length>>1;return n.length%2?n[m]:(n[m-1]+n[m])/2});
+alias("MEDIAN,МЕДІАНА,МЕДИАНА",(...a)=>{const n=nums(a).sort((x,y)=>x-y);if(!n.length)return ERR("#NUM!");const m=n.length>>1;return n.length%2?n[m]:(n[m-1]+n[m])/2});
 alias("INT,ЦІЛА,ЦЕЛОЕ",x=>Math.floor(x));
-alias("MOD,ОСТАЧА,ОСТАТ",(a,b)=>b===0?ERR("#ДІЛ/0!"):a-b*Math.floor(a/b));
+alias("MOD,ОСТАЧА,ОСТАТ",(a,b)=>b===0?ERR("#DIV/0!"):a-b*Math.floor(a/b));
 alias("ROUNDUP,ОКРУГЛВГОРУ,ОКРУГЛВВЕРХ",(x,d)=>{const p=Math.pow(10,d||0);return Math.sign(x)*Math.ceil(Math.abs(x)*p-1e-9)/p});
 alias("ROUNDDOWN,ОКРУГЛВНИЗ",(x,d)=>{const p=Math.pow(10,d||0);return Math.sign(x)*Math.floor(Math.abs(x)*p+1e-9)/p});
 alias("LEN,ДОВЖИНА,ДСТР,ДЛСТР",s=>String(s==null?"":s).length);
@@ -58,9 +58,9 @@ alias("DAY,ДЕНЬ",n=>new Date(Date.UTC(1899,11,30)+n*864e5).getUTCDate());
 alias("COUNTBLANK,РАХУНОКПУСТИХ,СЧИТАТЬПУСТОТЫ",r=>flat([r]).filter(v=>v===""||v==null).length);
 alias("SUMPRODUCT,СУМДОБУТКІВ,СУММПРОИЗВ",(...a)=>{const f=a.map(x=>flat([x]));let s=0;for(let i=0;i<f[0].length;i++){let p=1;f.forEach(v=>p*=typeof v[i]==="number"?v[i]:0);s+=p}return s});
 alias("RANK,РАНГ",(x,r,o)=>{const n=nums([r]);return 1+n.filter(v=>o?v<x:v>x).length});
-alias("VLOOKUP,ВПР",(k,tab,col,approx)=>{if(!Array.isArray(tab))return ERR("#Н/Д");const K=typeof k==="string"?k.toLowerCase():k;
-  if(approx===false||approx===0){const row=tab.find(r=>(typeof r[0]==="string"?r[0].toLowerCase():r[0])===K);if(!row)return ERR("#Н/Д");return row[col-1]===undefined?ERR("#ПОСИЛ!"):row[col-1]}
-  let best=null;tab.forEach(r=>{if(typeof r[0]===typeof k&&r[0]<=k)best=r});if(!best)return ERR("#Н/Д");return best[col-1]});
+alias("VLOOKUP,ВПР",(k,tab,col,approx)=>{if(!Array.isArray(tab))return ERR("#N/A");const K=typeof k==="string"?k.toLowerCase():k;
+  if(approx===false||approx===0){const row=tab.find(r=>(typeof r[0]==="string"?r[0].toLowerCase():r[0])===K);if(!row)return ERR("#N/A");return row[col-1]===undefined?ERR("#REF!"):row[col-1]}
+  let best=null;tab.forEach(r=>{if(typeof r[0]===typeof k&&r[0]<=k)best=r});if(!best)return ERR("#N/A");return best[col-1]});
 alias("COUNTIFS,РАХУНОКЯКЩОМН",(...a)=>{const fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);let n=0;for(let j=0;j<fs[0][0].length;j++)if(fs.every(([r,f])=>f(r[j])))n++;return n});
 alias("SUMIFS,СУМЯКЩОМН",(s,...a)=>{const S=flat([s]),fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);let t=0;S.forEach((v,j)=>{if(typeof v==="number"&&fs.every(([r,f])=>f(r[j])))t+=v});return t});
 alias("MAXIFS,МАКСЯКЩО",(s,...a)=>{const S=flat([s]),fs=[];for(let i=0;i<a.length;i+=2)fs.push([flat([a[i]]),crit(a[i+1])]);const v=S.filter((x,j)=>typeof x==="number"&&fs.every(([r,f])=>f(r[j])));return v.length?Math.max(...v):0});
@@ -130,12 +130,12 @@ Sheet.prototype.evalNode=function(n,st){
     if(en==="IFERROR"){try{const v=ev(n.args[0]);return v}catch(e){return n.args[1]?ev(n.args[1]):""}}
     if(en==="IF"){const c=ev(n.args[0]);const pick=c&&c!==0?n.args[1]:n.args[2];if(pick===undefined)return !!c&&c!==0;return ev(pick)}
     const a=n.args.map(ev);const r=FN[n.n](...a);if(isErr(r))throw r;return r}
-  const num=v=>{if(typeof v==="boolean")return v?1:0;if(v===""||v==null)return 0;if(typeof v==="number")return v;const x=+String(v).replace(",",".");if(isNaN(x))throw ERR("#ЗНАЧ!");return x};
+  const num=v=>{if(typeof v==="boolean")return v?1:0;if(v===""||v==null)return 0;if(typeof v==="number")return v;const x=+String(v).replace(",",".");if(isNaN(x))throw ERR("#VALUE!");return x};
   switch(n.op){
     case"neg":return-num(ev(n.a));
     case"+":return num(ev(n.a))+num(ev(n.b));case"-":return num(ev(n.a))-num(ev(n.b));
     case"*":return num(ev(n.a))*num(ev(n.b));
-    case"/":{const d=num(ev(n.b));if(d===0)throw ERR("#ДІЛ/0!");return num(ev(n.a))/d}
+    case"/":{const d=num(ev(n.b));if(d===0)throw ERR("#DIV/0!");return num(ev(n.a))/d}
     case"^":return Math.pow(num(ev(n.a)),num(ev(n.b)));
     case"&":return String(ev(n.a))+String(ev(n.b));
     default:{const a=ev(n.a),b=ev(n.b);const A=typeof a==="string"?a.toLowerCase():a,B=typeof b==="string"?b.toLowerCase():b;
@@ -146,7 +146,7 @@ Sheet.prototype.evalSafe=function(ref){const v=this.value(ref);if(isErr(v))retur
 function shift(formula,dc,dr){
   return formula.replace(/("[^"]*")|(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-zА-Яа-яІіЇїЄє(])/g,(m,str,ca,c,ra,r)=>{
     if(str)return str;let ci=colIdx(c),ri=+r-1;if(!ca)ci+=dc;if(!ra)ri+=dr;
-    if(ci<0||ri<0||ci>=COLS||ri>=ROWS)return"#ПОСИЛ!";return ca+colName(ci)+ra+(ri+1)});
+    if(ci<0||ri<0||ci>=COLS||ri>=ROWS)return"#REF!";return ca+colName(ci)+ra+(ri+1)});
 }
 function errText(e){return e.err}
 /* формула → англійські назви й коми (для .xlsx) */
@@ -159,6 +159,6 @@ function toEnglish(f){let out="",i=0;const s=f,dec=decComma(f);while(i<s.length)
   if(m){out+=m[0];i+=m[0].length;continue}
   out+=ch===";"?",":ch;i++}return out}
 /* зсув посилань при вставленні/видаленні рядків і стовпців: map(c,r)→[c,r]|null */
-function remap(formula,map){return formula.replace(/("[^"]*")|(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-zА-Яа-яІіЇїЄє(\d])/g,(m,str,ca,c,ra,r)=>{if(str)return str;const x=map(colIdx(c),+r-1);if(!x)return"#ПОСИЛ!";return ca+colName(x[0])+ra+(x[1]+1)})}
+function remap(formula,map){return formula.replace(/("[^"]*")|(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-zА-Яа-яІіЇїЄє(\d])/g,(m,str,ca,c,ra,r)=>{if(str)return str;const x=map(colIdx(c),+r-1);if(!x)return"#REF!";return ca+colName(x[0])+ra+(x[1]+1)})}
 window.SHEET={Sheet,parse,shift,parseRef,refStr,colName,colIdx,COLS,ROWS,isErr,FN,EN,errText,toEnglish,remap};
 })();

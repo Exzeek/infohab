@@ -45,10 +45,10 @@ function openT(){if(document.querySelector(".ufb-w"))return;if(!document.getElem
    .then(function(x){return x.json()}).then(function(j){if(!j.success)throw 0;localStorage.setItem("ufb-last",Date.now());localStorage.setItem("ufb-teacher","1");M.className="msg ok";M.textContent="Дякуємо! Ваш відгук уже в автора 💌";setTimeout(close,2000)})
    .catch(function(){b.disabled=false;b.textContent="Надіслати відгук";M.className="msg bad";M.textContent="Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз."})};
 }
-function ctx(){var c={};try{var K=window.KIT;var s=document.querySelector("#kSet");if(s)c.set=s.options[s.selectedIndex].text;var k=document.querySelector("#kCount");if(k)c.progress=k.textContent}catch(e){}return c}
+function ctx(){var c={};try{var K=window.KIT;var s=document.querySelector("#kSet");if(s)c.set=s.options[s.selectedIndex].text;var k=document.querySelector("#kCount");if(k)c.progress=k.textContent}catch(e){}if(window.UFB_CTX)for(var i in UFB_CTX)c[i]=UFB_CTX[i];return c}
 function open(type){if(type==="teacher")return openT();if(type==="adult"){ask({role:"v",pick:"b",page:location.pathname,title:document.title,kind:"adult"});return}if(document.querySelector(".ufb-w"))return;if(!document.getElementById("ufbcss"))(css.id="ufbcss",document.head.appendChild(css));
  var w=el("div","ufb-w"),f=el("form","ufb");w.appendChild(f);
- f.innerHTML='<h3>Напишіть нам</h3><p>Знайшли помилку, маєте ідею чи побажання? Повідомлення прочитає автор сайту.</p>'+
+ f.innerHTML='<h3>Напишіть нам</h3><p>Знайшли помилку, маєте ідею чи побажання? Повідомлення прочитає автор сайту.</p>'+(window.UFB_CTX&&UFB_CTX.set?'<p class="ufb-z"><b>Завдання:</b> <span></span></p>':'')+
  '<div class="ty"><label><input type="radio" name="t" value="Помилка" '+(type!=="idea"?"checked":"")+'>🐞 Помилка</label><label><input type="radio" name="t" value="Ідея" '+(type==="idea"?"checked":"")+'>💡 Ідея</label><label><input type="radio" name="t" value="Інше">💬 Інше</label></div>'+
  '<label>Що сталося або що запропонуєте?<textarea name="m" required minlength="5" placeholder="Напр.: на телефоні не видно кнопки «Здати роботу» після 4-го завдання"></textarea></label>'+
  '<label>Хто ви (необов\'язково)<input type="text" name="n" maxlength="60" placeholder="Ім\'я, клас або «вчитель»"></label>'+
@@ -56,7 +56,7 @@ function open(type){if(type==="teacher")return openT();if(type==="adult"){ask({r
  '<small>Разом із повідомленням надішлеться адреса цієї сторінки й розмір екрана — так легше знайти помилку.</small>'+
  '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">'+
  '<div class="row"><button type="button" class="no">Скасувати</button><button type="submit" class="go">Надіслати</button></div><div class="msg" role="status"></div>';
- document.body.appendChild(w);f.m.focus();
+ document.body.appendChild(w);var z=f.querySelector('.ufb-z span');if(z)z.textContent=UFB_CTX.set;f.m.focus();
  var close=function(){w.remove()};f.querySelector(".no").onclick=close;w.onclick=function(e){if(e.target===w)close()};
  document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
  f.onsubmit=function(e){e.preventDefault();var M=f.querySelector(".msg");if(f.botcheck.checked)return;

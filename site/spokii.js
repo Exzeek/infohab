@@ -1,6 +1,6 @@
 /* Спокійний екран уроку: лишаються етап, загальний прогрес, одна головна кнопка й XP.
    Таймер, рівень, серія та помилки — під кнопкою «Деталі», а потім у результаті.
-   Вмикається лише там, де підключено цей файл (зразок: урок 501). Оцінювання й збереження не чіпає. */
+   Підключений на всіх уроках із вправами (tools/zmist_apply.py). Оцінювання й збереження не чіпає. */
 (function(){
 var D=document,H=D.documentElement,$=function(s,r){return(r||D).querySelector(s)},head=$("header.top"),tabs=$("nav.tabs"),hud=$(".hud",head||D);
 if(!window.__LF||!head||!tabs||!hud||window.__SP)return;window.__SP=1;
@@ -30,7 +30,7 @@ var css=mk("style");css.id="spCss";css.textContent=
 /* одна головна кнопка: «Далі» з'являється, коли завдання зроблено */
 "html.sp .lf-next.ghost{display:none}html.sp .lf-f .btn.ghost{background:none;border:0;box-shadow:none;color:var(--muted);padding:8px 0;text-decoration:underline}html.sp .lf-f.hot .btn.ghost{background:var(--bg);padding:8px 10px;border-radius:12px}"+
 "html.sp .card.gx-unlock,html.sp .lf-next.hot{animation:none!important}html.sp #p-mission #mStat{display:none}"+
-"@media (max-width:560px){html.sp .wrap{--sp:1}html.sp #warmList>.card,html.sp #exList>.card{padding:16px}html.sp nav.tabs{gap:4px!important;padding:2px 0 6px!important}html.sp nav.tabs button{min-height:36px;font-size:0!important;text-align:center}html.sp nav.tabs button::before{content:attr(data-n);font-size:14px}html.sp nav.tabs button[aria-selected=true]{flex:2.2 1 0!important;font-size:14px!important;text-align:left}html.sp nav.tabs button[aria-selected=true]::before{content:attr(data-n) \". \"}html.sp:not(.lf) nav.tabs button{min-height:44px}.sp-b{min-height:40px;padding:0 10px}}";
+"@media (max-width:560px){html.sp .wrap{--sp:1}html.sp #warmList>.card,html.sp #exList>.card{padding:16px}html.sp nav.tabs{gap:4px!important;padding:2px 0 6px!important}html.sp nav.tabs button{min-height:36px;font-size:0!important;text-align:center}html.sp nav.tabs button::before{content:attr(data-n);font-size:14px}html.sp nav.tabs button[aria-selected=true]{flex:0 0 auto!important;min-width:30%!important;max-width:64%;font-size:14px!important;text-align:left}html.sp nav.tabs button[aria-selected=true]::before{content:attr(data-n) \". \"}html.sp:not(.lf) nav.tabs button{min-height:44px}.sp-b{min-height:40px;padding:0 10px}}";
 D.head.append(css);
 
 /* ---- «Деталі» ---- */

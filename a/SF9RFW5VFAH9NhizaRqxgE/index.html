@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Як створюють програми: етапи, вправи, 9 клас</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script><script src="/site/spokii.js" defer></script>
 <meta name="description" content="Вправи для 9 класу: етапи створення програмного продукту, ролі, тестування й супровід. Автоперевірка, місія, результат учителю. Без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/SF9RFW5VFAH9NhizaRqxgE/">
 <meta property="og:type" content="website">
@@ -178,7 +178,7 @@ ex:[
   rows:[["Тестувати лише після релізу","Знайти баги якомога дешевше",1],["Розбити код на модулі","Щоб команда працювала паралельно",0],["Увесь код в одному main.py на 5000 рядків","Зручно шукати помилки",1],["Зберігати версії в Git","Можна повернутися назад",0],["Кожен пише у своєму стилі","Код легко читати всім",1],["Описати проєкт у README.md","Новачок швидко розбереться",0]],
   hw:["що раніше знайдено помилку, то дешевше","модулі — легше шукати","єдиний стиль — PEP 8"]},
  {type:"choice",lv:3,q:"Помилку знайшли на етапі тестування, а не після релізу. Чому це краще?",o:["Дешевше й легше виправити","Помилка зникне сама","Користувачі не помітять релізу","Тести стануть непотрібні"],a:0},
- {type:"choice",lv:2,trend:true,q:"Як у 2025 році команди використовують ШІ-асистентів (GitHub Copilot) у розробці?",o:["Пропонують код, люди перевіряють","Повністю замінюють усю команду","Забороняють писати будь-які тести","Видаляють Git з усього проєкту"],a:0}
+ {type:"choice",lv:2,trend:true,q:"Як команди використовують ШІ-асистентів (GitHub Copilot) у розробці?",o:["Пропонують код, люди перевіряють","Повністю замінюють усю команду","Забороняють писати будь-які тести","Видаляють Git з усього проєкту"],a:0}
 ],
 cards:[["Програма","Набір інструкцій, які комп'ютер виконує для мети."],["Програмний продукт","Цілісне рішення з багатьох модулів, яке розвивається роками."],["Життєвий цикл","Аналіз → проєктування → розробка → тестування → документування → підтримка."],["Модуль","Окремий файл/частина коду з чітким завданням."],["Модульність","Код поділено на незалежні частини: команда працює паралельно."],["Структура папок","src/ — код, tests/ — тести, docs/ — документація."],["requirements.txt","Список залежностей проєкту."],["PEP 8","Стандарт стилю коду Python: єдиний для всієї команди."],["Git","Система контролю версій: історія змін, повернення, злиття."],["Автотести","Перевіряють, що зміна не зламала інше (регресія)."],["Регресія","Нова помилка в старій частині після змін."],["Правило Парето","80 % наслідків від 20 % причин."],["Раннє тестування","Що раніше знайдено помилку, то дешевше її виправити."]],
 mission:{
@@ -305,7 +305,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

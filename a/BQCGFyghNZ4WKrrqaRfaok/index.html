@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Списки та кортежі — інформатика 9 клас, інтерактивний урок</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script><script src="/site/spokii.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт»: квитки замовлень. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/BQCGFyghNZ4WKrrqaRfaok/">
 <meta property="og:type" content="website">
@@ -171,7 +171,7 @@ ex:[
   v:[{},
      {q:"З'єднай вираз із результатом для menu = [\"лате\", \"какао\", \"чай\"].",pairs:[["menu.index(\"чай\")","2"],["\"лате\" in menu","True"],["menu[0:2]","['лате', 'какао']"],["\"кава\" in menu","False"]]}]},
  {type:"chips",lv:1,q:"Що краще використати для даних кав'ярні?",cats:["Список","Кортеж","Словник"],
-  rows:[["Черга замовлень, що постійно змінюється",0],["Координати кав'ярні (широта, довгота)",1],["Ціна кожного напою за назвою",2],["Дні тижня, коли працює «Байт»",1]],
+  rows:[["Черга замовлень, що постійно змінюється",0],["Координати кав'ярні (широта, довгота)",1],["Ціна кожного напою за назвою",2],["Назви днів тижня: вони не змінюються",1]],
   v:[{},
      {rows:[["Список покупок на тиждень, який доповнюють",0],["Розмір склянки (мл) S, M, L — незмінний набір",1],["Кількість залишку за назвою продукту",2],["RGB-колір логотипа (120, 60, 20)",1]]}]},
  {type:"choice",lv:2,q:"Чим кортеж відрізняється від списку?",o:["Його не можна змінити","Він завжди порожній","Він зберігає лише числа","Він не має індексів"],a:0,
@@ -197,7 +197,7 @@ ex:[
      {q:"orders = [3, 5, 2, 6, 4]. Що виведе print(orders[::2])?",a:["[3, 2, 4]","[3,2,4]"]},
      {q:"orders = [3, 5, 2, 6, 4]. Що виведе print(orders[-2:])?",a:["[6, 4]","[6,4]"]}],
   steps:["[a:b] — від a до b−1.","[::2] — кожен другий, починаючи з 0.","[-2:] — останні два."]},
- {type:"choice",lv:2,trend:true,q:"Python 3.14 (жовтень 2025) офіційно підтримує окрему збірку, що краще використовує кілька ядер процесора. Як її називають?",o:["Free-threaded (без GIL)","Python 2 Classic Edition","Офлайн-версія для принтерів","Python для смарт-годинників"],a:0}
+ {type:"choice",lv:2,trend:true,q:"Новий Python має окрему збірку, що краще використовує кілька ядер процесора. Як її називають?",o:["Free-threaded (без GIL)","Python 2 Classic Edition","Офлайн-версія для принтерів","Python для смарт-годинників"],a:0}
 ],
 cards:[["Список","Упорядкована змінювана колекція в [ ]: menu = [\"лате\", \"чай\"]."],["Індекс","Позиція елемента; з 0; від'ємні — з кінця (−1 — останній)."],["Зріз","s[a:b] — від a до b−1; s[::2] — кожен другий."],["append · insert","Додати в кінець · вставити на позицію."],["remove · pop · del","Видалити значення · забрати за індексом (типово останній) · видалити за індексом."],["index · in","Знайти позицію · перевірити, чи є елемент (True/False)."],["len · count","Кількість елементів · скільки разів трапляється значення."],["Кортеж","Упорядкована незмінна колекція в ( ): size = (250, 350)."],["Чому кортеж","Захищає дані від змін і працює швидше за список."],["Словник","Пари ключ: значення в { }: prices[\"лате\"] → 45."],["keys · values · items","Усі ключі · усі значення · пари."],["Додати в словник","prices[\"чай\"] = 20 — новий ключ або нове значення."],["TypeError","Помилка, наприклад, при спробі змінити кортеж."]],
 mission:{
@@ -324,7 +324,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

@@ -14,7 +14,7 @@
   '.un form{display:flex;gap:0;flex:none;position:relative}.un input{width:74px;padding:7px 9px;border:1px solid var(--un-line,#d6d9e3);border-right:0;border-radius:10px 0 0 10px;font:700 15px ui-monospace,Menlo,monospace;background:var(--un-bg,#fff);color:var(--un-ink,#1b1e28)}'+
   '.un button{border:1px solid #c2255c;background:#c2255c;color:#fff;border-radius:0 10px 10px 0;padding:7px 10px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}'+
   '.un .m{position:absolute;right:0;top:110%;background:#1b1e28;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;display:none}.un .m.on{display:block}'+
-  '@media (prefers-color-scheme:dark){.un{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
+  '@media (prefers-color-scheme:dark){.un,.uf{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
   '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh,.un #unInst{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}'+
   '@media screen and (min-width:561px) and (max-width:1130px){.un .un-f{display:none}.un .un-s{display:inline}.un nav a{padding:8px 8px;order:3}.un nav a[href="/"],.un nav a[href="/vse/?t=game"]{order:1}.un nav a[href="/skrynia/"]{order:2}.un .b{margin-right:2px}}@media screen and (min-width:561px) and (max-width:900px){.un #unFs,.un #unSh{display:none}}@media screen and (min-width:561px) and (max-width:800px){.un nav a{padding:8px 6px}}'; /* планшет: «Рюкзак» одразу в шапці, а не за краєм */
   document.head.appendChild(css);
@@ -41,7 +41,7 @@
    var k=b.querySelector("button"),op=function(o){m.classList.toggle("on",o);k.setAttribute("aria-expanded",o);if(o)m.querySelector("a").focus({preventScroll:true})};
    k.onclick=function(){op(!m.classList.contains("on"))};m.onclick=function(e){if(e.target===m)op(false);if(e.target.closest("[data-sh]")){op(false);h.querySelector("#unSh").click()}};
    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("on")){op(false);k.focus()}})})();document.documentElement.classList.remove("ub-w"); /* .ub-w — місце під шапку, tools/bar_space.py */
-  (function(){var d=new Date(),m=d.getMonth();if(m===11||m===0&&d.getDate()<=29||/[?&]season=/.test(location.search)){var z=document.createElement("script");z.src="/site/season.js?v=2";z.defer=true;document.head.appendChild(z)}})();
+  (function(){var d=new Date(),m=d.getMonth();if(m===11||m===0&&d.getDate()<=29||/[?&]season=/.test(location.search)){var z=document.createElement("script");z.src="/site/season.js?v=3";z.defer=true;document.head.appendChild(z)}})();
   var f=h.querySelector("form"),i=h.querySelector("input"),m=h.querySelector(".m"),C=null;
   function say(t){m.textContent=t;m.classList.add("on");setTimeout(function(){m.classList.remove("on")},2500)}
   f.onsubmit=function(e){e.preventDefault();var c=i.value.replace(/\D/g,"");if(c.length<3){say("У коді 3, 4 або 5 цифр");return}

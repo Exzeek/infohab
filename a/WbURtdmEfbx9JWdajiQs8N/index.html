@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Бібліотеки мови програмування — інформатика 9 клас</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script><script src="/site/spokii.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт», епізод 19: Майстерня бібліотек. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/WbURtdmEfbx9JWdajiQs8N/">
 <meta property="og:type" content="website">
@@ -181,7 +181,7 @@ ex:[
   rows:[["import Math","Підключити math",1],["from random import randint","Узяти randint",0],["sales = [120, 85, 99]","Виручка за 3 дні",0],["print(sqrt(16))","Корінь після import math",1],["bonus = randint(1, 10)","Випадковий бонус",0],["print(random.choice(sales))","Випадковий день",1]],
   hw:["назви модулів малими: math","після import math — math.sqrt","random не імпортовано повністю"]},
  {type:"input",lv:3,q:"Яка команда встановить усі пакети з файлу requirements.txt?",a:["pip install -r requirements.txt"],hw:["pip install -r …"]},
- {type:"choice",lv:2,trend:true,q:"Що таке uv, який у 2025 році став популярним у Python-розробників?",o:["Менеджер пакетів","Новий тип змінних","Текстовий редактор","Вірус, що ламає pip"],a:0}
+ {type:"choice",lv:2,trend:true,q:"Що таке uv, яким користується багато Python-розробників?",o:["Менеджер пакетів","Новий тип змінних","Текстовий редактор","Вірус, що ламає pip"],a:0}
 ],
 cards:[["Модуль","Файл .py з готовими функціями, які можна підключити."],["Бібліотека","Набір модулів для цілої галузі задач (numpy, pandas)."],["Пакет","Бібліотека, яку встановлюють з PyPI."],["import math","Підключити модуль; виклик через крапку: math.sqrt(9)."],["from … import …","Взяти лише потрібне: from random import choice."],["import … as …","Коротке ім'я: import numpy as np."],["Стандартна бібліотека","Модулі, вбудовані в Python: math, random, datetime."],["PyPI","Python Package Index — сховище понад пів мільйона пакетів."],["pip","Програма, що завантажує й встановлює пакети з PyPI."],["pip install / uninstall / list","Встановити / видалити / показати встановлені."],["requirements.txt","Список пакетів проєкту; pip install -r requirements.txt."],["ModuleNotFoundError","Модуль не встановлено або встановлено в інше середовище."],["random · math · datetime","Випадковість · математика · дата й час."]],
 mission:{
@@ -308,7 +308,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

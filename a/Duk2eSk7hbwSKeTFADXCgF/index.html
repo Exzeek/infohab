@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head><meta charset=utf8><style id="ihSp">@media screen{html.ub-w body{border-top:45px solid transparent}}@media (max-width:560px){html.ub-w .tabs{flex-wrap:wrap;overflow-x:visible}html.ub-w .tabs>button{flex:1 1 auto;padding:8px 10px;font-size:14px}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Тестування та налагодження — інформатика 9 клас</title>
 <!--seo-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><script src="/site/app.js" defer></script><script src="/site/lesson-focus.js" defer></script><script src="/site/spokii.js" defer></script>
 <meta name="description" content="Інтерактивний урок з інформатики, 9 клас, розділ «Програмні проєкти». Кав&#x27;ярня «Байт», епізод 22: QA-лабораторія. Безкоштовно, без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/a/Duk2eSk7hbwSKeTFADXCgF/">
 <meta property="og:type" content="website">
@@ -177,7 +177,7 @@ ex:[
   rows:[["def discount(price, student):","Знижка 10 % студентам",0],["    if student = True:","Перевірити, чи студент",1],["        return price * 0.1","Ціна зі знижкою 10 %",1],["    return price","Без знижки",0],["print(discount(50, True))","Тест: має бути 45.0",0],["print(discount(\"50\", False))","Тест: має бути 50",1]],
   hw:["порівняння — ==","ціна зі знижкою — price * 0.9","аргумент має бути числом, не рядком"]},
  {type:"choice",lv:3,q:"Бариста пише: «Застосунок незручний, кнопки дрібні». Це…",o:["Відгук, що продовжує тести","Не стосується якості продукту","Привід видалити весь застосунок","Помилка синтаксису в коді"],a:0},
- {type:"choice",lv:2,trend:true,q:"Як у 2025 році ШІ допомагає тестувальникам?",o:["Генерує чернетки тест-кейсів","Скасовує всі тести назавжди","Сам вирішує, коли реліз","Видаляє знайдені баги з журналу"],a:0}
+ {type:"choice",lv:2,trend:true,q:"Як ШІ допомагає тестувальникам?",o:["Генерує чернетки тест-кейсів","Скасовує всі тести назавжди","Сам вирішує, коли реліз","Видаляє знайдені баги з журналу"],a:0}
 ],
 cards:[["Тестування","Систематичний пошук помилок і перевірка вимог."],["Налагодження","Знаходження причини бага та його виправлення."],["Баг","Помилка: програма поводиться не так, як задумано."],["Тест-кейс","Вхідні дані + очікуваний результат."],["Чекліст","Перелік кроків, які треба перевірити."],["Нормальні дані","Типові значення, з якими програма працює щодня."],["Граничні дані","Значення на межі: 1 і 10 для діапазону 1–10."],["Недійсні дані","Неправильні: 0, −5, текст замість числа."],["assert","Перевірка в коді: assert total([1]) == 1."],["Регресія","Повторні тести після виправлення: чи не зламалося інше."],["Види помилок","Синтаксичні, виконання, логічні, інтерфейсні."],["Відгуки","Продовження тестування в реальних умовах."],["Відлагоджувач","Інструмент IDE: точки зупинки, крок за кроком."]],
 mission:{
@@ -316,7 +316,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

@@ -29,15 +29,15 @@ details.help{margin-top:14px}details.help summary{cursor:pointer;font-weight:800
 @media (max-width:520px){.les .it{grid-template-columns:minmax(0,1fr)}}
 @media print{body{background:#fff;color:#000}header,nav,.noprint,.tabs,#pLes,details.help,#fb{display:none!important}.card{border:0;padding:0}.tw{overflow:visible;border:0}td.l{position:static}td.sem input{border:0;box-shadow:none!important}main{padding:0}table{font-size:11px}th,td{padding:3px 5px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><script src="/site/app.js" defer></script><script src="/site/kopiia.js"></script>
-</head><body><main>
+<link rel="stylesheet" href="/site/vchytel.css"></head><body><main>
 <p class="mut noprint" style="margin:0 0 6px"><a href="/pult/">← Пульт уроку</a> · <a href="/vchyteliu/">Для вчителя</a></p>
-<h1>📒 Журнал результатів</h1>
-<p class="mut" style="margin:0">Оцінки з уроків і домашніх, які ви проводили в <a href="/pult/">Пульті</a> на цьому комп'ютері. Журнал заповнюється сам: щойно учні здають роботи, оцінки записуються сюди. 🔒 Дані зберігаються лише в цьому браузері й нікуди не надсилаються.</p>
+<h1>Журнал результатів</h1>
+<p class="mut" style="margin:0">Оцінки з <a href="/pult/">Пульта</a> записуються сюди самі. Дані лишаються тільки в цьому браузері.</p>
 <div class="kop noprint" id="kop" hidden><span></span><button type="button" class="p">Зберегти копію</button></div>
-<div class="tabs noprint" role="tablist"><button role="tab" data-t="sum" aria-selected="true">🎓 Підсумок за семестр</button><button role="tab" data-t="les" aria-selected="false">📚 Уроки в журналі</button><button role="tab" data-t="io" aria-selected="false">💾 Перенести / зберегти</button></div>
+<div class="tabs noprint" role="tablist"><button role="tab" data-t="sum" aria-selected="true">Підсумок</button><button role="tab" data-t="les" aria-selected="false">Уроки</button><button role="tab" data-t="io" aria-selected="false">Перенести / зберегти</button></div>
 
 <section class="card" id="pSum">
- <h2>🎓 Підсумок за семестр</h2>
+ <h2>Підсумок за семестр</h2>
  <div class="row noprint">
   <label>Клас <select id="fCls"></select></label>
   <label>Семестр <select id="fSem"></select></label>
@@ -46,21 +46,21 @@ details.help{margin-top:14px}details.help summary{cursor:pointer;font-weight:800
  <p class="note noprint" style="margin:8px 0 0">Семестрова оцінка — середнє арифметичне оцінок учня за уроки й домашні на сайті, округлене до цілого (від ,5 — угору). Це розрахунок лише за роботами на urokinfo: остаточну оцінку виставляєте ви — її можна змінити в клітинці. Щоб не враховувати урок, зніміть позначку над його датою.</p>
  <div id="sOut"></div>
  <div id="zCharts" class="noprint" hidden aria-live="polite"></div>
- <div class="row noprint" style="margin-top:12px"><button id="csv">⬇ CSV для Excel / Google Таблиць</button><button id="prn">🖨 Друк</button><button id="grB" aria-expanded="false" disabled>📈 Графіки класу</button><button id="pdfB" disabled>🏅 Сертифікати PDF</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
+ <div class="row noprint" style="margin-top:12px"><button id="csv">CSV для Excel / Google Таблиць</button><button id="prn">Друк</button><button id="grB" aria-expanded="false" disabled>Графіки класу</button><button id="pdfB" disabled>Сертифікати PDF</button><button id="rstOv" class="d" hidden>↺ Скинути ручні зміни</button></div>
  <div id="mkc" class="noprint" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px" hidden></div>
 </section>
 
 <section class="card" id="pLes" hidden>
- <h2>📚 Уроки в журналі</h2>
+ <h2>Уроки в журналі</h2>
  <p class="note" style="margin:0">Тут усі збережені уроки й домашні. Назву класу журнал бере з поля «Назва уроку» в Пульті (наприклад, «5-Б»), тому вписуйте її однаково. Неправильну назву можна виправити тут.</p>
  <div class="les" id="lList"></div>
 </section>
 
 <section class="card" id="pIo" hidden>
- <h2>💾 Перенести на інший комп'ютер</h2>
+ <h2>Перенести на інший комп'ютер</h2>
  <p class="note" style="margin:0">Журнал живе лише в цьому браузері. Збережіть копію файлом, візьміть файл на флешці, у пошті чи на своєму диску й на іншому комп'ютері натисніть «Відкрити копію». Уроки додадуться до тих, що там уже є.</p>
  <p style="margin:10px 0 0;font-weight:800" id="ioBak" role="status"></p>
- <div class="row" style="margin-top:10px"><button class="p" id="exp">⬇ Зберегти копію журналу</button><label class="btn" style="cursor:pointer">⬆ Відкрити копію<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="d" id="wipe">🗑 Очистити журнал</button></div>
+ <div class="row" style="margin-top:10px"><button class="p" id="exp">Зберегти копію журналу</button><label class="btn" style="cursor:pointer">Відкрити копію<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="d" id="wipe">Очистити журнал</button></div>
  <div class="note" id="ioMsg" role="status" style="margin-top:8px"></div>
 </section>
 
@@ -139,7 +139,7 @@ function drawSum0(){fill();const R=compute();
   if(i.value===""||!(v>=1&&v<=12)||v===r.calc){delete X.ov[k]}else X.ov[k]=v;save();drawSum()})}
 function drawLes(){const L=lessons().reverse();
  $("#lList").innerHTML=L.length?L.map(l=>{const st=Object.values(l.st||{}),G=st.map(s=>s.g).filter(v=>typeof v==="number");
-  return`<div class="it"><div><b>${dfull(l.t)}</b> · ${l.hw?"📚 домашнє":"📡 урок"} · клас <b>${esc(cls(l))}</b> · ${st.length} учн. · середня ${G.length?num((G.reduce((a,b)=>a+b,0)/G.length).toFixed(1)):"—"}<small>${esc((l.tasks||[]).join(" · ")||"Без завдань")}</small></div><div class="row"><button data-rn="${esc(l.k)}">✏️ Клас</button><button class="d" data-rm="${esc(l.k)}">🗑</button></div></div>`}).join(""):'<div class="empty">Ще немає жодного уроку.</div>';
+  return`<div class="it"><div><b>${dfull(l.t)}</b> · ${l.hw?"домашнє":"урок"} · клас <b>${esc(cls(l))}</b> · ${st.length} учн. · середня ${G.length?num((G.reduce((a,b)=>a+b,0)/G.length).toFixed(1)):"—"}<small>${esc((l.tasks||[]).join(" · ")||"Без завдань")}</small></div><div class="row"><button data-rn="${esc(l.k)}">Клас</button><button class="d" data-rm="${esc(l.k)}">Видалити</button></div></div>`}).join(""):'<div class="empty">Ще немає жодного уроку.</div>';
  $$("[data-rn]").forEach(b=>b.onclick=()=>{const l=J.L[b.dataset.rn],v=prompt("Назва класу для цього уроку (як у Пульті, напр. 5-Б):",l.lbl||"");if(v==null)return;l.lbl=v.trim().slice(0,60);save();drawLes()});
  $$("[data-rm]").forEach(b=>b.onclick=()=>{const l=J.L[b.dataset.rm];if(!confirm("Видалити з журналу "+(l.hw?"домашнє":"урок")+" за "+dfull(l.t)+"? Оцінки з нього зникнуть із підсумку."))return;delete J.L[b.dataset.rm];delete X.ex[b.dataset.rm];save();drawLes()})}
 function tab(t){$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#pSum").hidden=t!=="sum";$("#pLes").hidden=t!=="les";$("#pIo").hidden=t!=="io";if(t==="sum")drawSum();if(t==="les")drawLes()}
@@ -155,14 +155,14 @@ $("#csv").onclick=()=>{const R=LAST;if(!R)return;const q=s=>'"'+String(s??"").re
 $("#prn").onclick=()=>print();
 /* 💾 коли збережено останню копію (site/kopiia.js): дата завжди на вкладці «Перенести / зберегти», рядок угорі — лише коли час нагадати */
 function kop(){$("#ioBak").textContent=KOPIIA.text();const k=$("#kop");k.hidden=!KOPIIA.due();k.firstChild.textContent=KOPIIA.text()+" Журнал є лише на цьому комп'ютері."}
-const kopGo=()=>{KOPIIA.save();kop();$("#ioMsg").textContent="✅ Копію збережено у файл. Знайдете його в завантаженнях."};
-$("#exp").onclick=kopGo;$("#kop button").onclick=()=>{kopGo();const k=$("#kop");k.hidden=false;k.firstChild.textContent="✅ Копію збережено. Файл у завантаженнях.";k.querySelector("button").remove()};
+const kopGo=()=>{KOPIIA.save();kop();$("#ioMsg").textContent="Копію збережено у файл. Знайдете його в завантаженнях."};
+$("#exp").onclick=kopGo;$("#kop button").onclick=()=>{kopGo();const k=$("#kop");k.hidden=false;k.firstChild.textContent="Копію збережено. Файл у завантаженнях.";k.querySelector("button").remove()};
 $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.kind!=="urokinfo-jrnl"||!d.J||!d.J.L)throw 0;let n=0;const nX=!Object.keys(J.L).length;
   Object.entries(d.J.L).forEach(([k,l])=>{if(!l||typeof l.t!=="number"||typeof l.st!=="object")return;if(!J.L[k])n++;J.L[k]=J.L[k]?KOPIIA.join(J.L[k],l):l});
   if(d.X){/* ручні правки з файлу додаємо, але свої, зроблені тут, не затираємо */X.ex=Object.assign({},d.X.ex||{},X.ex);X.ov=Object.assign({},d.X.ov||{},X.ov)}
-  save();const ck=ls(JK);if(!ck||Object.keys(ck.L||{}).length!==Object.keys(J.L).length){$("#ioMsg").textContent="⚠ Копія не вмістилася в пам'ять браузера. Звільніть місце або відкрийте її в іншому браузері.";return}
-  /* порожній журнал заповнено з файлу: цей файл і є його копія */if(nX&&d.at)ls("pult-jrnl-bak",{t:d.at,n});kop();$("#ioMsg").textContent="✅ Додано уроків: "+n+". Разом у журналі: "+Object.keys(J.L).length+".";fill()}
- catch(err){$("#ioMsg").textContent="⚠ Це не файл журналу urokinfo."}e.target.value=""};r.readAsText(f)};
+  save();const ck=ls(JK);if(!ck||Object.keys(ck.L||{}).length!==Object.keys(J.L).length){$("#ioMsg").textContent="Копія не вмістилася в пам'ять браузера. Звільніть місце або відкрийте її в іншому браузері.";return}
+  /* порожній журнал заповнено з файлу: цей файл і є його копія */if(nX&&d.at)ls("pult-jrnl-bak",{t:d.at,n});kop();$("#ioMsg").textContent="Додано уроків: "+n+". Разом у журналі: "+Object.keys(J.L).length+".";fill()}
+ catch(err){$("#ioMsg").textContent="Це не файл журналу urokinfo."}e.target.value=""};r.readAsText(f)};
 $("#wipe").onclick=()=>{if(!confirm("Очистити весь журнал на цьому комп'ютері? Повернути можна лише зі збереженої копії."))return;J={v:1,L:{}};X={ex:{},ov:{}};save();$("#ioMsg").textContent="Журнал очищено.";fill()};
 window.addEventListener("storage",e=>{if(e.key==="pult-jrnl-bak")kop();if(e.key===JK){kop();J=ls(JK)||{v:1,L:{}};J.L=J.L||{};if(!$("#pSum").hidden)drawSum()}});
 tab(location.hash==="#kopiia"?"io":"sum");kop();

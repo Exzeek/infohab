@@ -24,6 +24,7 @@ P=(); for i in 0 1 2; do python3 -u tools/otsinka_raz_test.py http://localhost:$
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/raz.[0-2]; [ $R = 0 ] || { echo "❌ помилка знижує оцінку двічі"; exit 1; }
 P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/otsinka_test.py http://localhost:$PORT >/tmp/otsinka.$i 2>&1 & P+=($!); done
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/otsinka.[1-4]; [ $R = 0 ] || { echo "❌ пояснення після помилки або режими оцінки"; exit 1; }
+python3 tools/zmist_test.py http://localhost:$PORT || { echo "❌ зміст уроків: варіанти відповідей, кнопка про помилку або дата перевірки"; exit 1; }
 python3 tools/zhurnal_sem_test.py http://localhost:$PORT || { echo "❌ журнал відкриває не той семестр"; exit 1; }
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT

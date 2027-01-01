@@ -22,6 +22,7 @@ var css=mk("style");css.id="lfCss";css.textContent=
 ".lf-n:focus-visible,.lf-s:focus-visible{outline:3px solid var(--class);outline-offset:2px}"+
 "html.lf-w #jFab{display:none!important}.lf-1>.lf-off~*:not(.card){margin-top:10px}.lf-f{display:flex;gap:8px;align-items:center;margin:10px 0 0}html:not(.lf) .lf-f{display:none}.lf-f.hot{position:sticky;bottom:10px;z-index:6;pointer-events:none}.lf-f>*{pointer-events:auto}.lf-f.hot .btn{box-shadow:0 4px 14px rgba(20,30,60,.22)}.lf-f .btn{min-height:46px}.lf-f .lf-next{margin-left:auto}.lf-next.hot{animation:lfh 1.1s ease 2}@keyframes lfh{50%{transform:scale(1.05)}}"+
 ".lf-a{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted,var(--ink));text-decoration:underline;font:inherit;font-size:14px;padding:10px;cursor:pointer}"+
+"html:not(.lf) .lf-e{display:none}.lf-e{margin-top:4px}.lf-v{margin:10px 0 0;font-size:16px;font-weight:700;color:var(--ok)}html.lf .lf-v{display:none}"+
 ".lf-i{font-size:14px;margin-top:8px}.lf-i summary{cursor:pointer;padding:8px 0;font-weight:700}"+
 "@media screen{.lf-1>.lf-off{display:none!important}}"+
 "@media (max-width:560px){html.lf #hudXp{display:none}html.lf nav.tabs button{padding:6px 3px;font-size:12.5px;letter-spacing:-.01em}html.lf nav.tabs{gap:3px}html.lf nav.tabs button{flex:1 0 auto}html.lf nav.tabs [data-t=mission]{flex:1 1 44px;min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf-n{font-size:14px;border-radius:9px}"+
@@ -71,5 +72,12 @@ var T=[];
 function fab(){var w=!all&&P.some(function(o){return!o.box.closest("[hidden]")&&o.i<o.n});D.documentElement.classList.toggle("lf-w",on&&w)}
 function paint(){P.forEach(function(o){o.draw()});fab();T.forEach(function(b){b.textContent=all?"Показувати по одній":"Показати всі вправи разом"})}
 ["#p-warm","#p-ex"].forEach(function(q){var p=$(q);if(!p)return;var b=mk("button","lf-a");b.onclick=function(){all=!all;try{localStorage.setItem("lf-all",all?"1":"0")}catch(e){}paint();top()};p.append(b);T.push(b)});
+/* «Знайшли помилку?» під завданням: форма вже знає, про яке завдання мова */
+["#p-warm","#p-cards","#p-ex","#p-mission"].forEach(function(q){var p=$(q);if(!p)return;var b=mk("button","lf-a lf-e","🐞 Знайшли помилку?");b.onclick=function(){
+ var c=$(".lf-1>.card:not(.lf-off)",p),h=c&&($(".q",c)||$("h3",c)),n=c&&[].indexOf.call(c.parentNode.children,c)+1,t=$('[data-t="'+q.slice(3)+'"]',tabs);
+ window.UFB_CTX={set:((t?t.getAttribute("aria-label")||t.textContent:"")+(n?" · завдання "+n:"")+(h?" · «"+h.textContent.trim().slice(0,160)+"»":"")).trim()};
+ if(window.UFBgo)UFBgo("bug")};p.append(b)});
+/* дата, коли зміст перевірив учитель (tools/data/zmist/perevireno.json). Немає дати — немає рядка */
+var pv=$('meta[name="zmist-perevireno"]');if(pv){var pd=new Date(pv.content+"T12:00:00");if(!isNaN(pd))go.before(mk("p","lf-v","✓ Зміст перевірив учитель: "+pd.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})))}
 paint();
 })();

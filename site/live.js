@@ -36,22 +36,50 @@ function stream(path,cb){var es=null,stop=false;
   open();return{close:function(){stop=true;if(es)es.close()}}}
 /* ---------- учень ---------- */
 var last="",lastT=0,timer=null,extra={};
-function me(){return ls("live")}
+/* урок, який учитель завершив, лишається в пам'яті з позначкою end: смужка це покаже, але чужим іменем наступний учень уже не підпишеться */
+function me(){var L=ls("live");return L&&!L.end?L:null}
+function over(L){L=L||ls("live");if(L&&!L.end){L.end=Date.now();ls("live",L)}}
 function page(){var t=document.title.split(" — ")[0].split(" | ")[0];return t.slice(0,80)}
 function norm(u){try{var x=new URL(u,location.origin);x.searchParams.delete("povtor");return x.pathname.replace(/\/?$/,"/")+x.search}catch(e){return u}}
 function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.pathname.replace(/\/?$/,"/"),i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url)===here)return i;
   for(i=0;i<T.length;i++)if(T[i].url&&norm(T[i].url).split("?")[0]===hp&&!/\?/.test(norm(T[i].url)))return i;return -1}
-var META=null,TI=-1;
-function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.top.LIVE)return}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
+var META=null,TI=-1,DATA=null;
+/* відповідь: ok — учитель уже має результат, net — немає зв'язку, результат чекає на пристрої, end — урок завершено */
+function send(force){var L=me();if(!L)return Promise.resolve("end");try{if(window.top!==window&&window.top.LIVE)return Promise.resolve("ok")}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return Promise.resolve("end")}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
   /* контрольну здано, учень тренується: оцінку в Пульті не чіпаємо */if(TI>=0&&window.OTS&&OTS.mute)d.ti=TI;else if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null,gp:extra.gp==null?null:extra.gp};d.ti=TI}else d.ti=-1;
   if(!(META&&META.hw)){d.idl=idle();d.h=null}
-  var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
-  d.ts={".sv":"timestamp"};
-  token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",d)}).catch(function(e){if(e.status===401||e.status===403){badge("⛔ Урок завершено")}else if(!e.status){last="";if(!send.w){send.w=1;addEventListener("online",function(){send.w=0;send(true)},{once:true})}}});
-}
-function report(o){extra=Object.assign(extra,o||{});if(!me())return;clearTimeout(timer);timer=setTimeout(send,800)}
+  DATA=Object.assign({},d);var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return Promise.resolve("ok");last=sig;lastT=Date.now();
+  return post(L,d)}
+/* 📶 недослане: те, що не дійшло через обрив зв'язку, лежить у localStorage «live-out» і йде на сервер, щойно зв'язок повернеться,
+   навіть коли сторінку закрили. Запис тримає вхід того учня, чий це результат: за одним комп'ютером можуть працювати двоє. */
+var OK="ok",NET="net",END="end";
+function outs(v){if(v===undefined)return(ls("live-out")||[]).filter(function(x){return Date.now()-x.at<8*864e5});ls("live-out",v.length?v:null)}
+function stash(L,a,d){if(!a||!a.uid)return;var O=outs(),o=O.filter(function(x){return x.c===L.code&&x.a.uid===a.uid})[0];
+  if(!o){o={c:L.code,a:{uid:a.uid,rt:a.rt},d:{}};O.push(o)}o.at=Date.now();Object.keys(d).forEach(function(k){if(!/^(ts|idl|h|pg|u)$/.test(k))o.d[k]=d[k]});outs(O.slice(-6));return o}
+function unstash(c,uid,at){outs(outs().filter(function(x){return!(x.c===c&&x.a.uid===uid&&(!at||x.at<=at))}))}
+function wait(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error("slow"))},ms)})])}
+function post(L,d){var a0=ls("fb-auth"),got=Object.keys(d).some(function(k){return/^r\//.test(k)&&d[k]&&d[k].g})||d.g;if(got)stash(L,a0,d);
+  var old=a0&&outs().filter(function(x){return x.c===L.code&&x.a.uid===a0.uid})[0],b=Object.assign({},old&&old.d,d,{ts:{".sv":"timestamp"}}),at=Date.now();
+  return wait(token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",b).then(function(){unstash(L.code,a.uid,at);return OK})}),15000).catch(function(e){
+    if(e.status===401||e.status===403){if(a0)unstash(L.code,a0.uid);badge(META&&META.hw?"⏰ Термін домашнього минув":"⛔ Урок завершено");return END}
+    last="";stash(L,a0,d);return NET})}
+/* вхід учня, чий це запис: чинний, якщо він той самий, інакше оновлюємо його ключ */
+function authOf(a){var c=ls("fb-auth");if(c&&c.uid===a.uid)return token();
+  return fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)}).then(function(r){if(!r.ok){var e=new Error("auth");if(r.status<500)e.status=401;throw e}return r.json()}).then(function(j){return{t:j.id_token,uid:j.user_id}})}
+var flushing=null;
+function flush(){if(flushing)return flushing;var O=outs();if(!O.length)return Promise.resolve();
+  return flushing=O.reduce(function(p,o){return p.then(function(){var g=Object.keys(o.d).some(function(k){return o.d[k]&&o.d[k].g})||o.d.g,at=o.at;
+    return wait(authOf(o.a).then(function(a){return fetch(DB+"s/"+o.c+"/st/"+a.uid+".json?auth="+a.t,{method:"PATCH",body:JSON.stringify(Object.assign({},o.d,{ts:{".sv":"timestamp"}}))})}).then(function(r){if(!r.ok){var e=new Error("db");e.status=r.status;throw e}
+      unstash(o.c,o.a.uid,at);if(g)tell("✅ Зв'язок повернувся: оцінку надіслано вчителю (урок "+o.c+")")}),15000)
+    .catch(function(e){if(e.status===401||e.status===403){unstash(o.c,o.a.uid,at);if(g)tell("Урок "+o.c+" уже завершено, оцінка не дійшла. Покажи вчителю картку результату.",1)}})})},Promise.resolve()).then(function(){flushing=null},function(){flushing=null})}
+function tell(t,w){if(document.body&&window.top===window)toast(t,w)}
+addEventListener("online",function(){last="";flush()});
+setInterval(function(){if(navigator.onLine!==false&&outs().length)flush()},15000);
+function report(o){extra=Object.assign(extra,o||{});if(!me())return;clearTimeout(timer);timer=setTimeout(function(){timer=null;send()},800)}
+/* сторінку закрили, поки результат ще чекав відправлення */
+addEventListener("pagehide",function(){if(!timer||!me())return;clearTimeout(timer);timer=null;var L=me();last="";send(true);stash(L,ls("fb-auth"),DATA||{})});
 function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"").trim().slice(0,40);
   if(/^\d{3,4}$/.test(code))return Promise.reject(new Error(code+" — це код теми. Щоб оцінка дійшла, потрібен код із 5 цифр, який учитель показує на екрані."));
   if(!/^\d{5}$/.test(code))return Promise.reject(new Error("Код від учителя має 5 цифр."));
@@ -59,9 +87,19 @@ function join(code,name){code=String(code).replace(/\D/g,"");name=String(name||"
   return api("s/"+code+"/meta").then(function(m){
     if(!m)throw new Error("Урок "+code+" не знайдено. Перевір код.");
     if(!m.open)throw new Error("Учитель закрив вхід на цей урок.");if(m.hw&&m.due&&Date.now()>m.due)throw new Error("Термін здачі цього домашнього завдання минув.");
-    ls("live",{code:code,name:name,at:Date.now()});return token().then(function(a){
-      return api("s/"+code+"/st/"+a.uid,"PUT",{n:name,pg:page(),u:location.pathname,ts:{".sv":"timestamp"},j:{".sv":"timestamp"}})}).then(function(){return m})});
+    return wait(flush(),5000).catch(function(){}).then(function(){return seat(code,name)}).then(function(known){
+      ls("live",{code:code,name:name,at:Date.now()});return token().then(function(a){seat(code,name,a);
+        /* той самий учень повернувся на урок: зроблене не стираємо */
+        var d={n:name,pg:page(),u:location.pathname,ts:{".sv":"timestamp"}};
+        return known?api("s/"+code+"/st/"+a.uid,"PATCH",Object.assign(d,{off:null})):api("s/"+code+"/st/"+a.uid,"PUT",Object.assign(d,{j:{".sv":"timestamp"}}))})}).then(function(){return m})});
 }
+/* кожен учень цього уроку на спільному комп'ютері має свій запис у Пульті: без цього другий стирав би результат першого.
+   live-ids: {c:код, m:{ім'я: вхід}}. Пристрій учителя (є Пульт) вхід не міняє: інакше він утратив би свій урок. */
+function nk(n){return String(n||"").toLowerCase().replace(/[^a-zа-яґєії0-9]/g,"")}
+function seat(code,name,a){var I=ls("live-ids"),k=nk(name);if(!I||I.c!==code)I={c:code,m:{}};
+  if(a){I.m[k]=a;ls("live-ids",I);return}
+  var was=I.m[k],c=ls("fb-auth");if(was){if(!c||c.uid!==was.uid)ls("fb-auth",was);return true}
+  if(Object.keys(I.m).length&&!ls("pult")&&!(ls("pult-hist")||[]).length){ls("fb-auth",null);return token().then(function(){return false},function(e){ls("fb-auth",c);throw e})}return false}
 function leave(){var L=me();ls("live",null);var b=document.getElementById("liveB");if(b)b.remove();
   if(L)token().then(function(a){return api("s/"+L.code+"/st/"+a.uid+"/off","PUT",true)}).catch(function(){})}
 /* 🖥 «Екрани класу» й пауза «Увага» (site/ekran.js) вантажаться лише тоді, коли вчитель ними користується */
@@ -124,7 +162,10 @@ function drawBadge(){var L=me();if(!L)return;var T=(META&&META.tasks)||[],c=META
     badge("⚠ Ти не на завданні уроку",true,k<T.length?{href:T[k].url,txt:"Відкрити завдання "+(k+1)+" →"}:{href:"/klas/",txt:"📋 Завдання"})}
   else badge("🟢 Урок "+L.code+" · "+L.name+" · чекай завдання",false,{href:"/klas/",txt:"📋 Завдання"})}
 function watchTask(first){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pathname))return;
-  meta(L.code).then(function(m){if(!m){META=null;badge("⛔ Урок завершено");return}
+  meta(L.code).then(function(m){if(!m){META=null;ls("live-meta",null);if(!outs().length){badge("⛔ Урок завершено");over(L)}return}
+    /* ім'я з попереднього уроку: за цим комп'ютером уже, мабуть, хтось інший */
+    if(!m.hw&&Date.now()-(L.at||0)>2*36e5){ls("live",null);META=null;var ob=document.getElementById("liveB");if(ob)ob.remove();return}
+    ls("live-meta",{c:L.code,m:{tasks:m.tasks||null,cur:m.cur,hw:m.hw||null,due:m.due||null}});
     var was=TI;META=m;TI=taskIdx(m);var T=m.tasks||[],c=typeof m.cur==="number"?m.cur:-1,sg=tsig(T);
     drawBadge();if(!first&&TI!==was)send(true);
     if(first){cur0=c;n0=T.length;sig0=sg;
@@ -134,6 +175,8 @@ function watchTask(first){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pat
     if(T.length>n0){var nt=T[T.length-1];n0=T.length;sig0=sg;notice("🆕 Нове завдання "+T.length,nt.title,nt.url||null,0);return}
     if(sg!==sig0){sig0=sg;n0=T.length;notice("✏️ Учитель змінив завдання уроку",TI>=0&&T[TI]?"Ти зараз на завданні "+(TI+1)+": "+T[TI].title:"Відкрий список, щоб побачити нові завдання","/klas/",0)}
   }).catch(function(){})}
+/* план уроку з минулого разу: без нього результат, зроблений без зв'язку, не знав би, до якого завдання він належить */
+function recall(){var L=me(),q=ls("live-meta");if(L&&q&&q.c===L.code&&!META){META=q.m;TI=taskIdx(q.m)}}
 /* ---------- сторінки уроків: читаємо рядок «Надіслати вчителю» ---------- */
 function parseRow(r){var f=String(r).split("|");if(f[0]!=="v1"||f.length<15)return null;
   var x=(f[15]||"").trim(),items=x&&x!=="—"?x.split(","):[],d=0;
@@ -156,12 +199,15 @@ var FKEY="entry.1997531456";
 try{var fq=new URLSearchParams(location.search).get("forma");if(fq==="1")ls("uk-forma",1);if(fq==="0")ls("uk-forma",null)}catch(e){}
 function formOn(){return !!ls("uk-forma")}
 function rowOf(u){try{return new URL(u,location.href).searchParams.get(FKEY)}catch(e){return null}}
-function toast(t){var d=document.createElement("div");d.textContent=t;d.setAttribute("role","status");
-  d.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100001;background:#2b8a3e;color:#fff;border-radius:16px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center";
-  document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
+function toast(t,w){var o=document.getElementById("liveT");if(o)o.remove();var d=document.createElement("div");d.id="liveT";d.textContent=t;d.setAttribute("role","status");
+  d.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100001;width:max-content;box-sizing:border-box;background:"+(w?"#a03c00":"#1f6b38")+";color:#fff;border-radius:16px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center";
+  document.body.appendChild(d);setTimeout(function(){d.remove()},w?9000:5000)}
 function deliver(row){var o=row&&parseRow(row);
   try{var L0=me();if(L0&&TI>=0){var D=ls("live-done-"+L0.code)||{};D[TI]=o&&o.g?o.g:1;ls("live-done-"+L0.code,D)}}catch(e){}if(o){o.w=wrongs()||extra.w||null;report(o)}
-  setTimeout(function(){send(true);var L=me();said("✅ Надіслано вчителю (урок "+L.code+").");toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.")},o?900:300)}
+  said("Надсилаю…");setTimeout(function(){var L=me();if(!L){ask(row);return}send(true).then(function(r){
+    if(r==="ok"){said("✅ Надіслано вчителю (урок "+L.code+").");toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.");return}
+    if(r==="net"){said("📶 Немає зв'язку. Оцінку збережено на цьому пристрої, вона надішлеться сама, коли з'явиться інтернет.");toast("📶 Немає зв'язку. Оцінку збережено, вона надішлеться сама, коли з'явиться інтернет.",1);return}
+    said("Урок уже завершено, оцінка не дійшла. Покажи вчителю картку результату.");toast("Урок уже завершено, оцінка не дійшла. Покажи вчителю картку результату.",1);if(row)kartka(function(K){K&&K.open(row)})})},o?900:300)}
 function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4]:"").trim();
   var m=document.getElementById("liveAsk");if(m)m.remove();m=document.createElement("div");m.id="liveAsk";
   m.style.cssText="position:fixed;inset:0;z-index:100000;background:#0008;display:grid;place-items:center;padding:12px;overflow:auto";
@@ -182,7 +228,7 @@ function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4
 /* картка результату для учня без коду (site/kartka.js) */
 function kartka(cb){if(window.KARTKA)return cb&&cb(KARTKA);var s=document.getElementById("kartJs");if(!s){s=document.createElement("script");s.id="kartJs";s.src="/site/kartka.js";s.defer=true;(document.head||document.documentElement).appendChild(s)}if(cb){s.addEventListener("load",function(){cb(window.KARTKA)});s.addEventListener("error",function(){s.remove();cb(null)})}}
 /* рядок під кнопкою: замість «впиши у віконці код» — що справді сталося */
-function said(t){document.querySelectorAll("#jMsg,#kMsg,#pMsg,.msg,.tip,.jm,.muted,.dim,.hint,.hintline").forEach(function(e){if(!e.children.length&&/^Впиш(?:и|іть) у віконці код/.test(e.textContent))e.textContent=t})}
+function said(t){document.querySelectorAll("#jMsg,#kMsg,#pMsg,.msg,.tip,.jm,.muted,.dim,.hint,.hintline").forEach(function(e){if(!e.children.length&&(/^Впиш(?:и|іть) у віконці код/.test(e.textContent)||e.dataset.sd)){e.dataset.sd=1;e.textContent=t}})}
 /* на комп'ютерах автора (?forma=1) відкривається його Google Форма: там і слова про неї */
 var fwT=0;function formWords(){if(fwT)return;fwT=setTimeout(function(){fwT=0;document.querySelectorAll("p,div,span,small").forEach(function(e){if(!e.children.length&&/код від учителя \(5 цифр\)/.test(e.textContent))e.textContent="Відкриється Google Форма журналу: натисни в ній «Надіслати»."})},700)}
 function relabel(){if(formOn())return formWords();document.querySelectorAll('a[href*="'+FKEY+'"]').forEach(function(a){if(a.dataset.rl)return;a.dataset.rl=1;if(/форм/i.test(a.textContent))a.textContent="📤 Надіслати вчителю →";})}
@@ -200,9 +246,9 @@ addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target
 var wo0=window.open;window.open=function(u){try{if(String(u||"").indexOf(FKEY)>-1){if(formOn()){if(me()){var o=parseRow(rowOf(u));if(o){report(o);setTimeout(function(){send(true)},900)}}}else{intercept(u);return null}}}catch(x){}return wo0.apply(this,arguments)};
 /* 🛡 справжній результат і код перевірки (site/proof.js) */
 (function(){if(window.IHPROOF||document.getElementById("ihpJs")||!/^\/(a|kontrolna|seredovyshcha|kosmos|fortetsia|ferma|rybalka|hramaisternia)\//.test(location.pathname))return;var s=document.createElement("script");s.id="ihpJs";s.src="/site/proof.js";s.defer=true;(document.head||document.documentElement).appendChild(s);kartka()})();
-window.LIVE={join:join,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send,act:function(){ACT=Date.now()},badge:function(open){if(open)try{sessionStorage.setItem("liveMin","0");setTimeout(function(){try{if((innerWidth<=640||FULL)&&sessionStorage.getItem("liveMin")==="0"){sessionStorage.setItem("liveMin","1");drawBadge()}}catch(e){}},9000)}catch(e){}drawBadge()}};
+window.LIVE={join:join,over:over,flush:flush,leave:leave,report:report,me:me,meta:meta,api:api,stream:stream,token:token,send:send,act:function(){ACT=Date.now()},badge:function(open){if(open)try{sessionStorage.setItem("liveMin","0");setTimeout(function(){try{if((innerWidth<=640||FULL)&&sessionStorage.getItem("liveMin")==="0"){sessionStorage.setItem("liveMin","1");drawBadge()}}catch(e){}},9000)}catch(e){}drawBadge()}};
 if(me()){
-  var go=function(){badge();watchTask(true);send(true);hookLesson();setInterval(function(){if(!document.hidden)send()},30000);setInterval(function(){if(!document.hidden)watchTask()},8000)};
+  var go=function(){recall();if(TI>=0)drawBadge();else badge();watchTask(true);flush();send(true);hookLesson();setInterval(function(){if(!document.hidden)send()},30000);setInterval(function(){if(!document.hidden)watchTask()},8000)};
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
   document.addEventListener("visibilitychange",function(){if(!document.hidden){clearTimeout(hT);ACT=Date.now();send(true);watchTask()}else hid()});
 }

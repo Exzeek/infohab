@@ -70,7 +70,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
  <div class="card" id="mkc" style="margin-top:14px" hidden></div>
 </section></main>
 <div id="big"><div><p>Заходь на <u>urokinfo.com.ua/klas</u></p><b id="bigc"></b><div class="qr" id="bigq"></div><button id="bigx">✕ Закрити</button></div></div>
-<script src="/site/qrcode.js"></script><script src="/site/proof.js" defer></script><script src="/site/live.js"></script><script src="/site/rezhym.js"></script><script src="/pult/demo.js?v=1"></script><script src="/site/share.js"></script>
+<script src="/site/qrcode.js"></script><script src="/site/proof.js" defer></script><script src="/site/live.js"></script><script src="/site/rezhym.js"></script><script src="/site/kopiia.js"></script><script src="/pult/demo.js?v=1"></script><script src="/site/share.js"></script>
 <script>
 /* посилання з чужого #d=… — лише http(s) або адреса сайту, без javascript: */
 const safeU=u=>/^(https?:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"#";
@@ -82,9 +82,9 @@ function qrSvg(t){try{const q=qrcode(0,"M");q.addData(t);q.make();return q.creat
 const clsLike=x=>/^\s*\d{1,2}(\s*клас|\s*[-–—]?\s*[а-яґєії])?\s*$/i.test(String(x||""));
 async function create(tasks,lbl,due,own){if(window.DEMO)return DEMO.no();lbl=String((!own&&$("#lbl").value.trim())||lbl||"").trim();const b=$("#new");b.disabled=true;$("#e1").textContent="";
  try{const a=await LIVE.token();for(let i=0;i<6;i++){const c=String(10000+Math.floor(Math.random()*90000));
-   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:lbl.slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",lbl.slice(0,30))}catch(e){}ls("pult",{code:c});if(IMP&&tasks&&tasks===IMP.tasks&&IMP.pl.some(x=>x.w))ls("pult-plan",{c,b:IMP.pl});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:lbl.slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
+   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:lbl.slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",lbl.slice(0,30))}catch(e){}ls("pult",{code:c});if(IMP&&tasks&&tasks===IMP.tasks&&IMP.pl.some(x=>x.w))ls("pult-plan",{c,b:IMP.pl});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:lbl.slice(0,60)}:{}));ls("pult-hist",H.slice(-60));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
    throw new Error("busy")}catch(e){$("#e1").textContent="Не вдалося створити урок. Перевірте інтернет і спробуйте ще раз.";console.warn(e)}finally{b.disabled=false}}
-async function show(c){CODE=c;if(/d=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);try{$("#resume")&&$("#resume").remove()}catch(e){}$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
+async function show(c){/* запис попереднього уроку завершуємо до зміни коду, щоб його учні не потрапили в журнал нового */clearTimeout(JT);if(CODE&&CODE!==c)jSave();if(CODE!==c)ST={};CODE=c;if(/d=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);try{$("#resume")&&$("#resume").remove()}catch(e){}$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
  try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}planList();drawMeta();try{EKP.start()}catch(e){}
  if(STR)STR.close();STR=LIVE.stream("s/"+c+"/st",onEv);}
@@ -124,11 +124,17 @@ function gradable(){const L=T(),G=new Set();Object.values(ST).forEach(s=>{if(!s|
 function fin(s,GI){const R=s.r||{},g=GI.map(j=>R[j]&&R[j].g).filter(Boolean);return g.length?{v:Math.round(10*g.reduce((a,b)=>a+b,0)/g.length)/10,n:g.length,of:GI.length}:null}
 /* 📒 журнал: оцінки кожного уроку й домашнього зберігаються лише на цьому комп'ютері (localStorage «pult-jrnl») → /zhurnal/ («Підсумок за семестр») */
 let JT=0;function jSoon(){clearTimeout(JT);JT=setTimeout(jSave,1500)}
-function jSave(){try{if(!CODE)return;const R=rows();if(!R.length)return;const t=+META.t||Date.now(),k=CODE+"-"+t,J=ls("pult-jrnl")||{v:1,L:{}};J.L=J.L||{};const o=J.L[k]||{},st=o.st||{},GN=gradable().length,U=(o.u||[]).slice(),UI=T().map(x=>{const u=String(x.url||"").slice(0,160);if(!u)return-1;let i=U.indexOf(u);if(i<0)i=U.push(u)-1;return i});
+function jSave(){try{if(!CODE||window.DEMO)return;const R=rows();if(!R.length)return;const t=+META.t||Date.now(),k=CODE+"-"+t,J=ls("pult-jrnl")||{v:1,L:{}};J.L=J.L||{};const o=J.L[k]||{},ow=JSON.stringify(Object.assign({},o,{m:undefined})),st=o.st||{},GN=gradable().length,U=(o.u||[]).slice(),UI=T().map(x=>{const u=String(x.url||"").slice(0,160);if(!u)return-1;let i=U.indexOf(u);if(i<0)i=U.push(u)-1;return i});
  R.forEach(r=>{const g=r.fg?r.fg.v:(typeof r.g==="number"&&r.g>0?r.g:null),pv=st[r.id]||{};st[r.id]={n:String(r.n||"").slice(0,40),g:g!=null?g:(pv.g!=null?pv.g:null),gn:r.fg?r.fg.n:(g!=null?1:0),of:Math.max(GN,r.fg?r.fg.of:0),p:Math.round(100*r.p)};
   /* зроблені завдання (від 70 % або на 7+) — лише щоб росло місто класу */const dn=new Set(pv.d||[]);Object.entries(r.r||{}).forEach(([j,x])=>{if(x&&UI[j]>=0&&(+x.g>=7||(+x.t>0&&x.d/x.t>=.7)))dn.add(UI[j])});if(dn.size)st[r.id].d=[...dn]});
  J.L[k]={c:CODE,t,lbl:String(META.lbl||"").slice(0,60),hw:META.hw?1:0,due:+META.due||0,tasks:T().map(x=>String(x.title||"").slice(0,80)),st,...(U.length?{u:U}:{})};
- const ks=Object.keys(J.L);if(ks.length>400)ks.sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-400).forEach(x=>delete J.L[x]);ls("pult-jrnl",J);mkSoon()}catch(e){}}
+ /* m — коли запис востаннє змінився: за ним копія знає, чи є в ній усе */if(JSON.stringify(J.L[k])!==ow)J.L[k].m=Date.now();else if(o.m)J.L[k].m=o.m;
+ const ks=Object.keys(J.L),bk=(ls("pult-jrnl-bak")||{}).t||0;/* найдавніші уроки прибираємо, лише коли вони вже є у збереженій копії */if(ks.length>900)ks.filter(x=>Math.max(J.L[x].m||0,J.L[x].t)<bk).sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-900).forEach(x=>delete J.L[x]);
+ const tx=JSON.stringify(J);try{localStorage.setItem("pult-jrnl",tx)}catch(e){jFull()}mkSoon()}catch(e){}}
+/* пам'ять браузера заповнена: мовчати не можна, оцінки нового уроку не збереглися б */
+function jFull(){if($("#jful"))return;const d=document.createElement("div");d.id="jful";d.className="card";d.setAttribute("role","alert");d.style.cssText="margin-bottom:12px;border:2px solid var(--bad)";d.innerHTML='<b>Журнал не вміщає нових оцінок: пам\'ять браузера заповнена.</b><p style="margin:6px 0 10px">Збережіть оцінки цього уроку в CSV кнопкою внизу, а потім копію журналу, і видаліть у ньому старі уроки.</p><a class="btn" href="/zhurnal/#kopiia" target="_blank">Відкрити журнал</a>';($("#live").offsetParent?$("#live"):$("#start")).before(d)}
+/* забрати в журнал результати уроку чи домашнього, яке зараз не відкрите в Пульті */
+async function jPull(c){const d=await LIVE.api("s/"+c);if(!d||!d.meta||!d.st)return;const was=[CODE,META,ST];CODE=c;META=d.meta;ST=d.st;try{jSave()}finally{[CODE,META,ST]=was}}
 /* 👥 місто класу (misto/klas.js): рахуємо з журналу, учням іде лише рядок із чисел у meta уроку */
 let MKT=0,MKS="",MKA=0;function mkSoon(){if(window.DEMO)return;clearTimeout(MKT);MKT=setTimeout(mkGo,600)}
 async function mkGo(){const box=$("#mkc"),code=CODE;try{const K=await import("/misto/klas.js"),c=K.clsOf(META.lbl),R=c?await K.fromJournal(c):null;if(CODE!==code||!code)return;box.hidden=!R;if(!R)return;
@@ -288,9 +294,18 @@ $("#csv").onclick=()=>{const R=rows(),L=T(),q=s=>'"'+String(s??"").replace(/"/g,
 $("#pjCsv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"',P=rows().filter(r=>r.pj);
  const t="\ufeff"+["Учень"].concat(PJS.map(s=>s[2])).concat(["Кроків"]).map(q).join(";")+"\n"+P.map(r=>[r.n].concat(PJS.map(s=>{const x=r.pj[s[0]];return x?(String(x.nm||"здано")+" ("+(PJO[x.o]||"своє")+")"):""})).concat([PJS.filter(s=>r.pj[s[0]]).length+" з "+PJS.length]).map(q).join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="proiekt-"+CODE+".csv";a.click()};
-$("#end").onclick=async()=>{if(window.DEMO)return DEMO.end();if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено з сервера. Оцінки лишаться у вашому журналі на цьому комп'ютері (📒 Журнал)."))return;clearTimeout(JT);jSave();
+$("#end").onclick=async()=>{if(window.DEMO)return DEMO.end();
+ /* хто ще не здав і зник із зв'язку: його оцінка дійде, лише доки урок триває */
+ const lost=META.hw?[]:rows().filter(r=>!r.on&&!r.off&&r.p<.999&&!r.g).map(r=>r.n);
+ if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а оцінки лишаться у вашому журналі на цьому комп'ютері."+(lost.length?"\n\nНе на зв'язку й ще не здали: "+lost.slice(0,6).join(", ")+(lost.length>6?" та ще "+(lost.length-6):"")+". Після завершення їхні оцінки вже не дійдуть.":"")))return;
+ clearTimeout(JT);$("#end").disabled=true;let got=false;try{const d=await Promise.race([LIVE.api("s/"+CODE+"/st"),new Promise((_,n)=>setTimeout(()=>n(new Error("slow")),6000))]);got=true;if(d)ST=d}catch(e){}$("#end").disabled=false;jSave();
+ if(!got&&!confirm("Немає зв'язку із сервером, тож останні оцінки могли ще не дійти сюди. Завершити все одно?\n\nЯкщо зачекати, вони з'являться, щойно повернеться інтернет."))return;
  let SUM=null;try{const R=rows(),L=T(),G=R.map(r=>r.fg?r.fg.v:r.g).filter(Boolean);SUM={lbl:META.lbl||"",tasks:L.map(t=>t.title).join(" · ").slice(0,300),n:R.length,p:R.length?Math.round(100*R.reduce((a,r)=>a+r.p,0)/R.length):0,g:G.length?Math.round(10*G.reduce((a,b)=>a+b,0)/G.length)/10:"—",hw:!!META.hw}}catch(e){}
- try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);try{EKP.end()}catch(e){}CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n)askFb(SUM)};
+ try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);try{EKP.end()}catch(e){}CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n){askFb(SUM);askKop()}};
+/* 💾 після уроку: де лежать оцінки і коли була остання копія (site/kopiia.js) */
+function askKop(){const o=$("#kopc");o&&o.remove();if(!KOPIIA.lessons())return;const w=document.createElement("div");w.id="kopc";w.className="card";w.style.cssText="scroll-margin-top:80px;margin-bottom:14px;border:2px solid var(--acc)";
+ w.innerHTML=`<h3 style="margin:0 0 6px">Оцінки записано в журнал</h3><p style="margin:0 0 10px"><span id="kopT">${KOPIIA.text()}</span> Журнал є лише на цьому комп'ютері, копія збереже його у файл.</p><div class="row"><button class="p" id="kopB">Зберегти копію журналу</button><a class="btn" href="/zhurnal/">Відкрити журнал</a></div>`;
+ ($("#fbw")||$("#start")).before(w);$("#kopB").onclick=()=>{KOPIIA.save();$("#kopT").textContent=KOPIIA.text();const b=$("#kopB");b.textContent="✅ Копію збережено";b.disabled=true};w.scrollIntoView({block:"start"})}
 /* 🍎 короткий відгук після уроку → пошта автора (Web3Forms, як форма «Відгук учителя») */
 function askFb(m){try{if(localStorage.getItem("pult-fb-off")==="1")return}catch(e){}
  /* це і є питання вчителю: картка site/vidhuk.js на цьому пристрої мовчатиме 2 тижні */try{const v=JSON.parse(localStorage.getItem("vh")||"null")||{};v.ask=Date.now();v.as=0;localStorage.setItem("vh",JSON.stringify(v))}catch(e){}
@@ -325,7 +340,9 @@ async function go1(){let g=null;try{g=JSON.parse(sessionStorage.getItem("pult-go
 /* підказки в полі «Клас»: класи, що вже є в журналі, свіжіші спершу */
 (function(){const J=ls("pult-jrnl"),M={};Object.values((J&&J.L)||{}).forEach(l=>{const c=String(l.lbl||"").trim();if(clsLike(c))M[c]=Math.max(M[c]||0,l.t||0)});$("#lblL").innerHTML=Object.keys(M).sort((a,b)=>M[b]-M[a]).slice(0,12).map(c=>`<option value="${esc(c)}">`).join("")})();
 function keep(x){return x.due?Date.now()<x.due+7*864e5:Date.now()-x.t<=864e5}
-(function(){const H=ls("pult-hist")||[],old=H.filter(x=>!keep(x));if(!old.length)return;ls("pult-hist",H.filter(keep));old.forEach(x=>LIVE.api("s/"+x.c,"DELETE").catch(()=>{}))})();
+(function(){const H=ls("pult-hist")||[],old=H.filter(x=>!keep(x));/* домашнє й незавершені уроки: оцінки потрапляють у журнал, навіть якщо вчитель їх більше не відкривав; із сервера старе зникає лише після цього */
+ if(window.DEMO||!H.length)return;setTimeout(async()=>{for(const x of H){if(x.c===CODE)continue;try{await jPull(x.c)}catch(e){if(e.status!==401&&e.status!==403)continue}
+  if(old.includes(x)){LIVE.api("s/"+x.c,"DELETE").catch(()=>{});ls("pult-hist",(ls("pult-hist")||[]).filter(y=>y.c!==x.c))}}},1200)})();
 const P=ls("pult");
 /* Відновлення уроку після оновлення сторінки: той самий код, доки урок не завершено */
 function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",null);return}

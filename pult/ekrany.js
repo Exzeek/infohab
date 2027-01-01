@@ -24,7 +24,7 @@ document.head.appendChild(css);
 function E(t,id,h){var e=document.createElement(t);if(id)e.id=id;if(h)e.innerHTML=h;return e}
 var tabs=E("div","ekT",'<div class="tb" role="tablist" aria-label="Вигляд уроку"><button type="button" role="tab" id="ek0" aria-selected="true">📋 Прогрес</button><button type="button" role="tab" id="ek1" aria-selected="false" aria-controls="ekP">🖥 Екрани</button></div><div class="ac"><button type="button" id="ekA" title="Закрити сторінки urokinfo в усіх учнів, щоб слухали вас">⏸ Увага</button><button type="button" id="ekV">▶ Завдання всім</button></div>');
 var zb=E("div","ekZ",'<span role="status"></span><button type="button">▶ Зняти паузу</button>');zb.hidden=true;zb.style.display="none";
-var pan=E("section","ekP",'<div id="ekC"></div><div id="ekG"></div>');pan.hidden=true;pan.style.display="none";pan.setAttribute("aria-label","Екрани учнів");
+var pan=E("section","ekP",'<div id="ekC"></div><div id="ekG"></div><p class="mut" style="margin:0"><a href="/dani/#ekrany" target="_blank" rel="noopener">Що видно, а що ні: пояснення для батьків</a></p>');pan.hidden=true;pan.style.display="none";pan.setAttribute("aria-label","Екрани учнів");
 live.prepend(tabs,zb,pan);
 var $=function(s){return document.querySelector(s)};
 function patch(o){return LIVE.api("s/"+CODE+"/meta","PATCH",o)}

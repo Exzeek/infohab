@@ -103,7 +103,7 @@ function cardHtml(){var c=CUR&&CUR.rec,o=others(),h="";
     if(c.dom)h+='<div class="w">⚠ Під час цієї спроби оцінку на екрані змінювали вручну ('+times(c.dom)+'). Повернуто справжню.</div>';
     h+='<p><span class="g">'+c.g+'</span> <span class="m">з 12</span>'+(c.c?' · код перевірки <span class="c">'+esc(c.c)+'</span>':"")+'</p>';
     h+='<p class="m">'+(c.sc?"виконано "+esc(c.sc)+" · ":"")+"помилок "+(c.e||0)+(c.f?" · завершено "+tm(c.tf):" · урок ще триває")+(c.n?" · для: "+esc(c.n):" · впиши ім'я, щоб код був лише твоїм")+'</p>'}
-  else if(o.ok.length){var r=o.ok[0];h+='<h4>📌 Твій збережений результат у цьому уроці</h4><p><span class="g">'+r.g+'</span> <span class="m">з 12</span>'+(r.c?' · код перевірки <span class="c">'+esc(r.c)+'</span>':"")+'</p><p class="m">спроба '+esc(r.at)+(r.sc?" · виконано "+esc(r.sc):"")+" · помилок "+(r.e||0)+(r.f?" · завершено "+tm(r.tf):" · не завершено, "+tm(r.ts))+(r.n?" · для: "+esc(r.n):"")+'</p>';
+  else if(o.ok.length){var r=o.ok[0];h+='<h4>📌 '+(r.n?"Збережений результат: "+esc(r.n):"Твій збережений результат у цьому уроці")+'</h4><p><span class="g">'+r.g+'</span> <span class="m">з 12</span>'+(r.c?' · код перевірки <span class="c">'+esc(r.c)+'</span>':"")+'</p><p class="m">спроба '+esc(r.at)+(r.sc?" · виконано "+esc(r.sc):"")+" · помилок "+(r.e||0)+(r.f?" · завершено "+tm(r.tf):" · не завершено, "+tm(r.ts))+(r.n?" · для: "+esc(r.n):"")+'</p>';
     if(r.out)h+='<div class="w bad">⚠ Оцінку цієї спроби змінювали вручну (було '+r.g+', стало '+r.out+'). Дійсна — '+r.g+'.</div>';
     if(r.dom)h+='<div class="w">⚠ Під час цієї спроби оцінку на екрані змінювали вручну.</div>';
     o.ok=o.ok.slice(1)}

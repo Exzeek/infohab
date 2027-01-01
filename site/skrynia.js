@@ -341,8 +341,10 @@ SKR.autoWatch=function(fn,key){var last=Date.now(),dirty=0,busy=0;if(key)documen
 /* після очищення ця сторінка вже нічого не записує, поки не перезавантажиться */
 function freeze(){try{Storage.prototype.setItem=function(){}}catch(e){}}
 var KEEP=/(^|-)(theme|sound|mute|3d)$|^pult-|^off-saved$|^infohab-theme$|^ih-reset$/;
+/* сліди уроків: спроби, здані контрольні, зроблені завдання (той самий перелік у site/uchni.js) */
+var LES=/^(g\d+-|kontr-|arc:|chyt|liga|pylab-|flow-|scratchlab|brauzer3|live-done-|ots-k$|ih-proof$|shl-pic$)/;SKR.LES=LES;
 SKR.resetting=0;
-function wipe(){SKR.resetting=1;var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PUPIL.test(k)&&!KEEP.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.removeItem("shl-pic");localStorage.removeItem("mb-last");var mb=JSON.parse(localStorage.getItem("mb-list")||"null");if(mb){mb.cur="";localStorage.setItem("mb-list",JSON.stringify(mb))}localStorage.setItem("ih-reset",String(Date.now()))}catch(e){}freeze();
+function wipe(){SKR.resetting=1;var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if((PUPIL.test(k)||LES.test(k))&&!KEEP.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.removeItem("shl-pic");localStorage.removeItem("mb-last");var mb=JSON.parse(localStorage.getItem("mb-list")||"null");if(mb){mb.cur="";localStorage.setItem("mb-list",JSON.stringify(mb))}localStorage.setItem("ih-reset",String(Date.now()))}catch(e){}freeze();
  try{bc()&&bc().postMessage({reset:Date.now()})}catch(e){}
  var gone=function(n){return new Promise(function(res){try{var r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=r.onblocked=function(){res()}}catch(e){res()}setTimeout(res,3000)})};
  return tx("readwrite",function(s){return s.clear()}).catch(function(){}).then(function(){return Promise.all(IDBS.map(gone))}).then(function(){return ks.length})}

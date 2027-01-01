@@ -44,7 +44,7 @@
   (function(){var d=new Date(),m=d.getMonth();if(m===11||m===0&&d.getDate()<=29||/[?&]season=/.test(location.search)){var z=document.createElement("script");z.src="/site/season.js?v=1";z.defer=true;document.head.appendChild(z)}})();
   var f=h.querySelector("form"),i=h.querySelector("input"),m=h.querySelector(".m"),C=null;
   function say(t){m.textContent=t;m.classList.add("on");setTimeout(function(){m.classList.remove("on")},2500)}
-  f.onsubmit=function(e){e.preventDefault();var c=i.value.replace(/\D/g,"");if(c.length<3){say("Введи 3–4 цифри");return}
+  f.onsubmit=function(e){e.preventDefault();var c=i.value.replace(/\D/g,"");if(c.length<3){say("У коді 3, 4 або 5 цифр");return}
     if(c.length===5){location.href="/klas/?c="+c;return}
     var go=function(){if(C[c])location.href=C[c];else say("Код "+c+" не знайдено")};
     if(C)go();else fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;go()}).catch(function(){location.href="/"+c+"/"})};

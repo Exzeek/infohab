@@ -24,6 +24,8 @@ cp /home/claude/infohab/tools/data/codes.json /tmp/codes_prev.json
 python3 /home/claude/infohab/tools/codes.py >/dev/null
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
 node /home/claude/infohab/tools/build_lib.js >/dev/null
+# назви за кодом для вікна «Я учень» на головній
+python3 /home/claude/infohab/tools/kody_nazvy.py
 python3 /home/claude/infohab/tools/build_kontrolni.py >/dev/null
 python3 /home/claude/infohab/tools/next_map.py >/dev/null
 python3 /home/claude/infohab/tools/ready_lessons.py

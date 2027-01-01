@@ -4,6 +4,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 D = {"2": "N8nWk6s9qJxtMWec8NqHsV", "3": "Uwp87XtSAtqkAf14gCRYmR", "4": "6Y1an4szqVVtwZXv39sRtr"}
 OLD = "const b=AUD[L[i]];\n    if(b){"
 NEW = "const b=AUD[L[i]];\n    if(!b&&window.AUDwait>0){setTimeout(()=>play(i),120);return} /* записи ще завантажуються */\n    if(b){"
+TTS = [("else{speakTTS(L[i],force);}", "else{speakTTS(L[i],force,()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)});}"),
+       ("function speakTTS(t,force){\n  if(!('speechSynthesis' in window))return; if(!ukVoice){ if(force) fact('На цьому комп’ютері немає українського голосу. Спробуйте браузер Edge.'); return; }",
+        "function speakTTS(t,force,nx){\n  if(!('speechSynthesis' in window)){nx&&nx();return} if(!ukVoice){ if(force) fact('На цьому комп’ютері немає українського голосу. Спробуйте браузер Edge.'); nx&&nx(); return; }"),
+       ("u.rate=.92; u.pitch=1.1; speechSynthesis.speak(u);\n}", "u.rate=.92; u.pitch=1.1; if(nx)u.onend=nx; speechSynthesis.speak(u);\n}")]
 n = 0
 for g, d in D.items():
     for f in sorted(glob.glob(f"{ROOT}/a/{d}/t*.html")):
@@ -19,5 +23,7 @@ for g, d in D.items():
         else:
             k = s.index("window.AUDwait=2"); k = s.index("</script>", k) + 9; s = s[:k] + "\n" + tags + s[k:]
         if NEW not in s: assert s.count(OLD) == 1, f; s = s.replace(OLD, NEW)
+        # фраза без запису: читає голос пристрою, і після нього звучить наступна (досі після такої фрази все замовкало)
+        for x, y in TTS: s = s.replace(x, y)
         if s != o: open(f, "w", encoding="utf8").write(s); n += 1
 print("змінено сторінок:", n)

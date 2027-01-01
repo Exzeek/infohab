@@ -602,11 +602,11 @@ function speak0(t,force){
   const play=i=>{if(i>=L.length||my!==spSeq)return;const b=AUD[L[i]];
     if(!b&&window.AUDwait>0){setTimeout(()=>play(i),120);return} /* записи ще завантажуються */
     if(b){curA=new Audio('data:audio/mpeg;base64,'+b);curA.onended=()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)};curA.play().catch(()=>{});}
-    else{speakTTS(L[i],force);}};
+    else{speakTTS(L[i],force,()=>{window.__spGap=Date.now();setTimeout(()=>play(i+1),250)});}};
   play(0);}
-function speakTTS(t,force){
-  if(!('speechSynthesis' in window))return; if(!ukVoice){ if(force) fact('На цьому комп’ютері немає українського голосу. Спробуйте браузер Edge.'); return; }
-  const u=new SpeechSynthesisUtterance(plain(t)); u.voice=ukVoice; u.lang=ukVoice.lang; u.rate=.92; u.pitch=1.1; speechSynthesis.speak(u);
+function speakTTS(t,force,nx){
+  if(!('speechSynthesis' in window)){nx&&nx();return} if(!ukVoice){ if(force) fact('На цьому комп’ютері немає українського голосу. Спробуйте браузер Edge.'); nx&&nx(); return; }
+  const u=new SpeechSynthesisUtterance(plain(t)); u.voice=ukVoice; u.lang=ukVoice.lang; u.rate=.92; u.pitch=1.1; if(nx)u.onend=nx; speechSynthesis.speak(u);
 }
 /* ---------- sound ---------- */
 let AC=null;

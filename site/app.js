@@ -54,7 +54,7 @@ window.__ihNav=function(){return !!document.querySelector('header.un,script[src^
  if(back){var ba=document.createElement("a");ba.className="ub-b";ba.href=back[0];ba.textContent=back[1];row.insertBefore(ba,row.children[1])}
  var fm=b.querySelector("form"),inp=b.querySelector("input"),msg=b.querySelector(".m"),C=null;
  var say=function(t){msg.textContent=t;msg.classList.add("on");setTimeout(function(){msg.classList.remove("on")},2500)};
- fm.onsubmit=function(e){e.preventDefault();var c=inp.value.replace(/\D/g,"");if(c.length<3){say("Введи 3–4 цифри");return}
+ fm.onsubmit=function(e){e.preventDefault();var c=inp.value.replace(/\D/g,"");if(c.length<3){say("У коді 3, 4 або 5 цифр");return}
   if(c.length===5){location.href="/klas/?c="+c;return}
   var go=function(){if(C[c])location.href=C[c];else say("Код "+c+" не знайдено")};
   if(C)go();else fetch("/site/codes.json").then(function(r){return r.json()}).then(function(j){C=j;go()}).catch(function(){location.href="/"+c+"/"})};

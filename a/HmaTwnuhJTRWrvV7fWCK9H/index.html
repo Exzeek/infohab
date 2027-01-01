@@ -263,7 +263,7 @@ function touch(){if(!S.t0&&!S.frozen){S.t0=Date.now();save()}}
 function elapsed(){if(!S.t0)return 0;return ((S.t1||Date.now())-S.t0)/1000}
 function share(){return S.st.reduce((a,s)=>a+s.pts,0)/S.st.length}
 function errs(){return S.st.reduce((a,s)=>a+s.err,0)}
-function grade(){const sh=share(),e=errs(),T=elapsed();const base=12*sh;const tPen=T<=NORM?0:(T<=1.5*NORM?1:2);
+function grade(){const sh=share(),e=errs(),T=elapsed();const base=12*sh;const tPen=0/* час на оцінку не впливає (1.01.2027) */;
  let g=Math.min(12,Math.round(base-tPen));return {g:Math.max(1,g),base,tPen,T,sh,e,tooFast:T<0.3*NORM}}
 function hud(){const d=S.st.filter(s=>s.done).length;$("#hLv").textContent="🔷 "+d+"/"+LV.length;$("#hXp").textContent="XP "+S.xp;const T=elapsed();$("#hTm").textContent="⏱ "+Math.floor(T/60)+":"+String(Math.floor(T%60)).padStart(2,"0");$("#hTm").style.color=T>NORM?"var(--warn)":""}
 setInterval(hud,1000);
@@ -352,7 +352,7 @@ function cardStat(){const n=S.cards.length;$("#cardCnt").textContent="Відкр
 // ===== Результат і надсилання =====
 function drawRes(){const r=grade();$("#rGrade").textContent=S.frozen?r.g:"—";
  $("#rLvl").textContent=S.frozen?(r.g>=10?"Високий рівень":r.g>=7?"Достатній рівень":r.g>=4?"Середній рівень":"Початковий рівень"):"Попередньо: "+r.g+" з 12 · натисни «Завершити», щоб зафіксувати";
- const rows=STAGES.map((s,i)=>[s[0]+" "+s[1],S.st[i].done?Math.round(S.st[i].pts*100)+" %":"не виконано"]).concat([["Місія разом",Math.round(r.sh*100)+" %"],["Помилок",String(r.e)],["Час проти норми",hm(r.T)+" / "+hm(NORM)],["Бали до оцінки",dec(r.base)+" з 12"],["Штраф за час","−"+r.tPen],["Спроба",String(attempt)]]);
+ const rows=STAGES.map((s,i)=>[s[0]+" "+s[1],S.st[i].done?Math.round(S.st[i].pts*100)+" %":"не виконано"]).concat([["Місія разом",Math.round(r.sh*100)+" %"],["Помилок",String(r.e)],["Час / орієнтир",hm(r.T)+" / "+hm(NORM)],["Бали до оцінки",dec(r.base)+" з 12"],["Спроба",String(attempt)]]);
  $("#rTable").innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join("")+(r.tooFast&&S.frozen?`<tr><td colspan="2" class="warnTxt">⚠ занадто швидко</td></tr>`:"");$("#finishBtn").disabled=S.frozen}
 function taskStr(){return S.st.map((s,i)=>"Л"+(i+1)+":"+s.err+(s.done&&!(s.pts===0&&s.tries>=3)?"":"н")).join(",")}
 function rowStr(n,c){const r=grade();return ["v1",GR,TITLE,c,n,attempt,"гра",S.frozen?r.g:"—",dec(r.sh*12)+" з 12",Math.round(r.sh*100),r.e,hm(r.T),hm(NORM),r.tooFast?"занадто швидко":"",S.frozen?"завершено":"не завершено",taskStr()].map(clean).join("|")}

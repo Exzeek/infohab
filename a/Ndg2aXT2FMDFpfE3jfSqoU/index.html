@@ -278,7 +278,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:.8rem;background:var(--s
       <div class="stat"><small>Помилки</small><b id="rErr">0</b></div>
     </div>
     <div class="tblwrap"><table class="brk" id="brk"></table></div>
-    <p class="muted" style="margin:0">12 балів — лише коли набрано щонайменше 95 % балів, не більше 2 помилок і час у межах норми. Квест дає зірки й XP для рейтингу.</p>
+    <p class="muted" style="margin:0">Помилка вже зменшила бал за своє завдання, а час на оцінку не впливає. Квест дає зірки й XP для рейтингу.</p>
     <div id="finWarn"></div>
     <div class="actions" id="finActions"></div>
   </div>
@@ -702,9 +702,8 @@ function compute(){
   if(G.fin) return G.fin;
   const E=exPts()/EX.length, L=G.lab.score, P=0.6*E+0.4*L;
   const errors=exErrs()+G.lab.errs, T=totalT();
-  const timePen=T<=NORM_TOTAL*1.5?0:1;
-  let grade=Math.max(1,Math.round(12*P-timePen));
-  const elite=P>=0.95&& T<=NORM_TOTAL; if(grade>=12&&!elite) grade=11; grade=Math.min(12,grade);
+  const timePen=0/* час на оцінку не впливає (1.01.2027) */;
+  let grade=Math.max(1,Math.round(12*P-timePen)); grade=Math.min(12,grade);
   const done=Object.values(G.ex).filter(x=>x.done).length;
   return {E,L,P,errors,T,tEx:G.tEx,tLab:G.tLab,timePen,grade,done,tooFast:T>0&&T<NORM_TOTAL*0.3,labSub:G.lab.submits};
 }
@@ -729,7 +728,7 @@ function renderRes(){
   row("Лабораторія: "+Math.round(r.L*100)+"% × 0,4", dec(12*0.4*r.L));
   row("Основа (з 12)", dec(12*r.P));
  row("Помилок: "+r.errors+". Кожна вже зменшила бал за свою вправу","",false);
-  row("Час: "+fmt(r.T)+" з норми "+fmt(NORM_TOTAL)+" (вправи "+fmt(r.tEx)+", лабораторія "+fmt(r.tLab)+")", r.timePen?"−"+r.timePen:"0", r.timePen>0);
+  row("Час: "+fmt(r.T)+" з норми "+fmt(NORM_TOTAL)+" (вправи "+fmt(r.tEx)+", лабораторія "+fmt(r.tLab)+")","",false);
   row("Спроба №", String(G.attempt));
   row("Варіант №", String(SEED));
   const w=$("#finWarn"); w.innerHTML="";
@@ -746,8 +745,8 @@ function renderRes(){
   $("#csv").value=csvLine(); updSend();
 }
 function csvLine(){const r=compute(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const H=["Ім'я","Клас","Тема","Спроба","Вправи (бали з 14)","Лабораторія %","Здач лабораторії","Помилок","Час вправи","Час лабораторія","Час разом","Норма","Основа","Штраф час","Оцінка","Позначка","Статус","Зірки квесту","XP","Варіант","Завдання (помилок; н — не виконано)"];
-  const V=[q($("#stName").value||"—"),q($("#stClass").value||GRADE_CLASS),q(TOPIC),G.attempt,dec(exPts(),1),Math.round(r.L*100),G.lab.submits,r.errors,fmt(r.tEx),fmt(r.tLab),fmt(r.T),fmt(NORM_TOTAL),dec(12*r.P),r.timePen,r.grade,r.tooFast?"занадто швидко":"",G.fin?"завершено":"не завершено",G.q.stars.reduce((a,b)=>a+(b||0),0),G.xp,SEED,q(taskStr())];
+  const H=["Ім'я","Клас","Тема","Спроба","Вправи (бали з 14)","Лабораторія %","Здач лабораторії","Помилок","Час вправи","Час лабораторія","Час разом","Норма","Основа","Оцінка","Позначка","Статус","Зірки квесту","XP","Варіант","Завдання (помилок; н — не виконано)"];
+  const V=[q($("#stName").value||"—"),q($("#stClass").value||GRADE_CLASS),q(TOPIC),G.attempt,dec(exPts(),1),Math.round(r.L*100),G.lab.submits,r.errors,fmt(r.tEx),fmt(r.tLab),fmt(r.T),fmt(NORM_TOTAL),dec(12*r.P),r.grade,r.tooFast?"занадто швидко":"",G.fin?"завершено":"не завершено",G.q.stars.reduce((a,b)=>a+(b||0),0),G.xp,SEED,q(taskStr())];
   return H.join(";")+"\n"+V.join(";")}
 // ---------- ЖУРНАЛ: деталі по кожному завданню ----------
 // число = скільки помилок у завданні (0 — з першої спроби), «н» — не виконано

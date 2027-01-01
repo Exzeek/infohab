@@ -684,7 +684,7 @@ function submitLab(){const L=S.lab;const n=L.done.filter(Boolean).length;L.submi
 // ===== Оцінка =====
 function compute(){const exPts=S.ex.reduce((a,r)=>a+r.pts,0),exShare=exPts/14,labShare=S.lab.score||0;
  const exErr=S.ex.reduce((a,r)=>a+r.err,0),errs=exErr+S.lab.errs;
- const base=12*(.6*exShare+.4*labShare);const T=S.tTot;const pTime=T<=NORM.total?0:T<=NORM.total*1.5?1:2;
+ const base=12*(.6*exShare+.4*labShare);const T=S.tTot;const pTime=0/* час на оцінку не впливає (1.01.2027) */;
  let g=Math.max(1,Math.min(12,Math.round(base-pTime)));
  const fast=S.finished&&T<NORM.total*.3;return{exPts,exShare,labShare,errs,exErr,base,pTime,grade:g,fast}}
 function taskStr(){const a=[];S.ex.forEach((r,i)=>a.push(`В${i+1}:${r.err}${r.done?"":"н"}`));
@@ -703,7 +703,7 @@ function renderRes(){const T=$("#t-re");T.innerHTML="";const c=compute();
  else{card.appendChild(el("h2","","Твій результат"));card.appendChild(el("p","hintline","Коли все зробиш — натисни «Завершити й отримати оцінку». Після цього відповіді змінити не можна."))}
  if(c.fast)card.appendChild(el("div","warnf","⚠ Занадто швидко: менше ніж 30 % норми часу"));
  const rows=[["Вправи",`${c.exPts} з 14 (${Math.round(c.exShare*100)} %)`],["Лабораторія",S.lab.score==null?"не здано":Math.round(c.labShare*100)+" %"],["Помилки",`${c.errs} (вправи ${c.exErr}, лабораторія ${S.lab.errs})`],
-  ["Час: вправи / лабораторія",`${fmt(S.tEx)} / ${fmt(S.tLab)}`],["Час разом / норма",`${fmtLong(S.tTot)} / ${fmtLong(NORM.total)}`],["Бали до оцінки",String(Math.round(c.base*10)/10).replace(".",",")+" з 12"],["Штраф за час",c.pTime?"−"+c.pTime:"0"],["Спроба №",S.attempt],["Квест (не в оцінці)",`⭐ ${S.quest.res.reduce((a,r)=>a+(r?r.stars:0),0)} з 15`],["XP",S.xp]];
+  ["Час: вправи / лабораторія",`${fmt(S.tEx)} / ${fmt(S.tLab)}`],["Час разом / норма",`${fmtLong(S.tTot)} / ${fmtLong(NORM.total)}`],["Бали до оцінки",String(Math.round(c.base*10)/10).replace(".",",")+" з 12"],["Спроба №",S.attempt],["Квест (не в оцінці)",`⭐ ${S.quest.res.reduce((a,r)=>a+(r?r.stars:0),0)} з 15`],["XP",S.xp]];
  const tb=el("table","br");rows.forEach(r=>{const tr=el("tr");tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td>`;tb.appendChild(tr)});card.appendChild(tb);
  if(!S.finished){const b=el("button","btn","🏁 Завершити й отримати оцінку");b.style.marginTop="12px";twoStep(b,()=>{const left=S.ex.filter(r=>!r.done).length;return left?`Не виконано вправ: ${left}.`:""},()=>{if(S.lab.score==null)submitLab();S.finished=true;save();confetti();pushBoard();renderRes();hud()});card.appendChild(b)}
  else{const b=el("button","btn ghost","🔄 Пройти знову (нові варіанти)");b.style.marginTop="12px";twoStep(b,()=>"Усе обнулиться.",()=>{newAttempt();labCur=0;renderAll();show("ex")});card.appendChild(b)}

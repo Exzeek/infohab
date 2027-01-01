@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Одна помилка знижує оцінку лише раз (він сказав «Так, виправ усюди», 1.01.2027): python3 tools/otsinka_raz_test.py http://localhost:8765 [i/n]
+"""Одна помилка знижує оцінку лише раз, а час її не знижує (він сказав «Так, виправ усюди» і «Так, прибери всюди», 1.01.2027): python3 tools/otsinka_raz_test.py http://localhost:8765 [i/n]
 1) у жодній сторінці уроку немає окремого штрафу за кількість помилок;
 2) по уроку кожного класу й виду: вправи розв'язано з помилками, оцінка дорівнює сумі балів, рядок під нею складається саме в цю оцінку, про штраф за помилки ані слова.
 SHOTS=тека — знімки результату."""
@@ -10,6 +10,10 @@ def ok(c, t): print("✅" if c else "❌", t, flush=True); c or bad.append(t)
 SH = next((tuple(map(int, x.split("/"))) for x in A if re.fullmatch(r"\d+/\d+", x)), (0, 1))
 P = sorted(glob.glob(R + "/a/*/index.html")); old = [p[len(R):] for p in P if re.search(r"-\s*2\)\)?\s*\*\s*0?\.25|[Шш]траф за помилки|errPen", open(p, encoding="utf8").read())]
 ok(not old, f"окремого штрафу за помилки немає в {len(P)} сторінках {old[:3]}")
+TXT = re.compile(r"(?:timePen|tPen|pTime|penTime|pT)\s*=\s*(?:T|s)\s*<=|T<=NORM(?:_TOTAL)?(?:\*1\.5)?;\s*if\(grade|[Шш]траф за час|За час знято|час у межах норми|оцінка (?:за час|з урахуванням часу)|[Чч]ас впливають на оцінку")
+import itertools
+slow = [p[len(R):] for p in itertools.chain(*(glob.glob(R + x) for x in ("/a/*/*.html", "/seredovyshcha/kit.js", "/seredovyshcha/*/index.html", "/*/index.html", "/*-klas/**/index.html", "/index.html"))) if TXT.search(open(p, encoding="utf8", errors="ignore").read())]
+SH[0] == 0 and ok(not slow, f"час ніде не знижує оцінки й тексти цього не кажуть {sorted(set(slow))[:5]}")
 # рушій уроку: усі сторінки, де його видно (window.computeGrade)
 E = [p for p in P if "window.computeGrade=compute" in (s := open(p, encoding="utf8").read())]; L = E[SH[0]::SH[1]]; kinds = {}; no = []
 with sync_playwright() as pw:
@@ -17,10 +21,10 @@ with sync_playwright() as pw:
     for p in L:
         u = p[len(R):-len("index.html")]; g = c.new_page(); er = []; g.on("pageerror", lambda e: er.append(str(e)[:120])); g.goto(B + u, wait_until="domcontentloaded")
         # 6 вправ з першої спроби, решта з другої або третьої; половина місії з помилками
-        r = g.evaluate("""()=>{const S=window.__LS.S,L=window.__LS.L,n=L.ex.length;L.ex.forEach((e,i)=>{const t=i<6?0:i%2+1;S.ex[i]={tries:t,done:true,pts:t===0?1:t===1?.5:0}});const I=S.m.items||[];I.forEach((x,i)=>{x.err=i%3+1;x.done=true});S.m.score=.75;S.m.errors=9;const r=computeGrade();
-          const E=S.ex?L.ex.reduce((s,e,i)=>s+S.ex[i].pts,0)/n:0;return{g:r.grade,P:.6*E+.4*.75,T:r.timePen||0,er:r.errors,ots:!!window.OTS}}""")
+        r = g.evaluate("""()=>{const S=window.__LS.S,L=window.__LS.L,n=L.ex.length;L.ex.forEach((e,i)=>{const t=i<6?0:i%2+1;S.ex[i]={tries:t,done:true,pts:t===0?1:t===1?.5:0}});const I=S.m.items||[];I.forEach((x,i)=>{x.err=i%3+1;x.done=true});S.m.score=.75;S.m.errors=9;S.t0=Date.now()-9e6;S.tEnd=0;const r=computeGrade();
+          const E=S.ex?L.ex.reduce((s,e,i)=>s+S.ex[i].pts,0)/n:0;return{g:r.grade,P:.6*E+.4*.75,T:r.timePen||0,dovho:r.T,er:r.errors,ots:!!window.OTS}}""")
         g.click("[data-t=res]"); g.wait_for_timeout(120); t = g.inner_text("#rPen"); w = round(12 * r["P"] - r["T"] + 1e-6); m = re.findall(r"Разом ([\d,]+), тож оцінка (\d+)", t); q = [float(x.replace(",", ".")) for x in re.findall(r"([\d,]+)(?: бал\w*)? із [74],", t)]
-        good = r["g"] == g.inner_text("#rGrade") == str(r["g"]) or g.inner_text("#rGrade") == str(r["g"]); good = good and abs(r["g"] - (12 * r["P"] - r["T"])) <= .6 and m and int(m[0][1]) == r["g"] and abs(sum(q) - r["T"] - float(m[0][0].replace(",", "."))) < .01 and r["er"] > 5 and "помил" not in t and not er
+        good = r["g"] == g.inner_text("#rGrade") == str(r["g"]) or g.inner_text("#rGrade") == str(r["g"]); good = good and abs(r["g"] - (12 * r["P"] - r["T"])) <= .6 and m and int(m[0][1]) == r["g"] and abs(sum(q) - r["T"] - float(m[0][0].replace(",", "."))) < .01 and r["er"] > 5 and r["dovho"] > 5000 and not r["T"] and "час" not in t.lower() and "помил" not in t and not er
         if not good: no.append(u); print("  ", u, r, t, er, flush=True)
         k = re.search(r"grade:\s*(\d+)", open(p, encoding="utf8").read()); k = k[1] if k else "5"
         if SHOTS and k not in kinds: kinds[k] = 1; g.locator("#rPen").scroll_into_view_if_needed(); g.screenshot(path=f"{SHOTS}/r{k}-{SH[0]}.png")

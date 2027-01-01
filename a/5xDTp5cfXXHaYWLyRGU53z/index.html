@@ -1353,7 +1353,7 @@ function copyResults(){
 </script>
 <script>window.G6_PAGE="prez6";</script>
 <script>
-/* ===== Оцінювання з урахуванням часу й помилок (доповнення, 6 клас) ===== */
+/* ===== Оцінювання з урахуванням помилок (доповнення, 6 клас) ===== */
 (function(){
 const PAGE = window.G6_PAGE || "page";
 const G = {
@@ -1471,12 +1471,10 @@ function compute(){
   const F=G.finalFirst ? G.finalFirst.correct/G.finalFirst.total : 0;
   const P=0.5*E+0.25*Pr+0.25*F;
   const errors=countErrors(), T=elapsed();
-  const timePen=T<=NORM*1.5?0:1;
+  const timePen=0/* час на оцінку не впливає (1.01.2027) */;
   let grade=Math.round(12*P-timePen);
   grade=Math.max(1, Math.min(12, grade));
-  const elite = P>=0.95 && T<=NORM*1.5;
-  if(grade===12 && !elite) grade=11;
-  return {E,Pr,F,P,errors,T,timePen,grade,elite,done,missing,
+  return {E,Pr,F,P,errors,T,timePen,grade,done,missing,
     tooFast: T>0 && T<NORM*0.3, hasPr:!!G.practicalFirst, hasF:!!G.finalFirst};
 }
 window.G6compute = compute;
@@ -1511,9 +1509,8 @@ function panelHtml(){
      <tr><td>Практичне завдання (перша здача)</td><td>${r.hasPr?pc(r.Pr):"—"} × 0,25</td></tr>
      <tr><td>Фінальний тест (зараховується перша спроба)</td><td>${r.hasF?pc(r.F):"—"} × 0,25</td></tr>
      <tr><td>Бали: ${pc(r.P)} від 12</td><td>${(12*r.P).toFixed(1).replace(".",",")}</td></tr>
-     <tr><td>Час: у межах норми — 0, до 1,5 норми — −1, довше — −2</td><td class="${r.timePen?"g6-neg":""}">${r.timePen?"−"+r.timePen:"0"}</td></tr>
    </table>
-   <div class="g6-note">12 балів — лише коли набрано ≥95 %, не більше 2 помилок і час у межах норми.</div>
+   <div class="g6-note">Помилка вже зменшила бал за своє завдання, а час на оцінку не впливає.</div>
    ${r.tooFast?`<div class="g6-warn">⚠ Занадто швидко: менше 30 % норми часу. Учитель побачить цю позначку.</div>`:""}
    ${!f && miss.length?`<div class="g6-warn">Ще не виконано: ${miss.join("; ")}. Невиконане рахується як 0.</div>`:""}
    ${f?`<div class="g6-note">Після фіксації нові відповіді на оцінку не впливають. Завантажте файл і надішліть учителю.</div>`:
@@ -1544,8 +1541,8 @@ buildResultRow = function(){
   const gi = header.indexOf("Оцінка (12-бальна)");
   if(gi>=0){ header.splice(gi,1); row.splice(gi,1); }
   const r = G.frozen || compute();
-  header.push("Тест: спроб","Час","Норма часу","Помилок","Бали %","Штраф за час","Оцінка (12)","Спроба №","Позначка","Статус");
-  row.push(G.finalAttempts, fmt(r.T), fmt(NORM), r.errors, Math.round(r.P*100), r.timePen,
+  header.push("Тест: спроб","Час","Норма часу","Помилок","Бали %","Оцінка (12)","Спроба №","Позначка","Статус");
+  row.push(G.finalAttempts, fmt(r.T), fmt(NORM), r.errors, Math.round(r.P*100),
     r.grade, G.attemptNo, r.tooFast?"занадто швидко":"", G.frozen?"завершено":"НЕ завершено (попередня)");
   return {header,row};
 };

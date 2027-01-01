@@ -1,5 +1,6 @@
 // Бібліотека інтерактивів → /vse/index.html (статичні картки + фільтри; стан фільтрів у адресі ?k=8&t=env&w=s&q=)
 const fs=require('fs');
+const UM=require('./umovy.js'); // хвилини, пристрій, робота, оцінка — для фільтрів
 const IH=require('./ihry.js'); // одна картка на гру (вкладка «Ігри» і картки класів)
 const d=require('/tmp/res.json'),C=require('/home/claude/infohab/tools/data/codes.json');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -26,6 +27,8 @@ const secName=(k,r)=>{const s=(d.sect[k]||[]).find(x=>String(x[0])===String(r));
 const items=d.res.filter(r=>r.kind!=='Архів'&&r.url);
 const fnv=s=>{let h=0x811c9dc5;for(const ch of Buffer.from(s,'utf8')){h^=ch;h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
 const CAT=[];
+/* умови уроку на картці: h — хвилини (найменше–найбільше), r — робота, d — пристрій, o — оцінка */
+const US=s=>[...new Set(s)].join(''),uat=L=>{const m=L.map(a=>a.m).filter(Boolean),a=m.length?Math.min(...m):0,b=m.length?Math.max(...m):0;return ` data-h="${a}" data-x="${b}" data-r="${US(L.map(x=>x.r).join(''))}" data-d="${US(L.map(x=>x.d).join(''))}" data-o="${L.some(x=>x.o)?1:0}"`};
 const cnt={},kc={},SB=[];
 let body='';
 for(const k of ORDER){
@@ -54,14 +57,15 @@ for(const k of ORDER){
     const q=(tt+' '+kd+' '+sec+' '+L.map(x=>x.lb+' '+x.code+' '+x.kind).join(' ')).toLowerCase();
     const top=`<span class="top"><span class="kd">${TN[t][0]} ${esc(kd)}</span>${w==='t'?'<span class="tch">вчителю</span>':''}${g.items.some(x=>x.st==='beta')?'<span class="beta" title="Бета: уже працює, але ще доробляється. Помітили помилку — напишіть через «Відгук».">🧪 бета</span>':''}${L.length===1&&L[0].code?`<span class="kc">${L[0].code}</span>`:''}</span>`;
     const foot=pm?`<small>${esc([pm[1],strip(r0.title)].filter(Boolean).join(' · '))}</small>`:sm?`<small>${esc(sm[1])} · ${esc(strip(r0.title))}</small>`:sec||topic?`<small>${esc(topic)}${esc(sec)}</small>`:'';
+    const UA=uat(g.items.map(x=>UM.um({u:/^https?:/.test(x.url)?x.url:'/'+x.url,y:t,n:x.kind,ti:tt,l:strip(x.label||x.kind)})));
     if(L.length===1){const x=L[0];
       const f=t==='ex'?FMT(x.lb):'';const lbh=pm?`<span class="lb">${esc(r0.kind==='Творчий'?'Творчий практикум':r0.kind==='Практична'?'Практична робота':r0.kind)}${pm[2]&&r0.kind!=='QR'?' · '+esc(pm[2]):''}</span>`:sm?`<span class="lb">${/gamma/i.test(x.href)?'Gamma':'Canva'}-презентація</span>`:f?`<span class="fmt">${FI(f)} ${esc(f)}</span>`:`<span class="lb">${esc(x.lb)}</span>`;
       const tl=t==='proj'?TOOL(strip(r0.label||''),strip(r0.story||''),r0.kind,r0.r==='p'):null;
       const ei=t==='env'?ENVI(tt):tl?[tl[0],tl[2]]:null;
-      sb+=`<a class="c t-${t}${tl?' tw':''}"${tl?` data-tl="${r0.kind==='Проєкт'?'проєкт':r0.kind==='Творчий'?'творчий практикум':'практична'}"`:''}${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN[t][0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${tl?`<span class="tool">Виконується: <b>${esc(tl[1])}</b></span>`:''}${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
+      sb+=`<a class="c t-${t}${tl?' tw':''}"${tl?` data-tl="${r0.kind==='Проєкт'?'проєкт':r0.kind==='Творчий'?'творчий практикум':'практична'}"`:''}${ei?` style="--tc:${ei[1]}"`:''} href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''} data-t="${t}" data-w="${w}"${UA} data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ei?ei[0]:TN[t][0]}</i>${(ei?top.replace(TN[t][0],'<span class="ei">'+ei[0]+'</span>'):top)}<b>${esc(tt)}</b>${tl?`<span class="tool">Виконується: <b>${esc(tl[1])}</b></span>`:''}${lbh}${foot}<span class="cta">${CTA[t]}</span></a>`;}
     else{
       const ej=t==='env'?ENVI(tt):null;
-      sb+=`<div class="c multi t-${t}"${ej?` style="--tc:${ej[1]}"`:''} data-t="${t}" data-w="${w}" data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ej?ej[0]:TN[t][0]}</i>${ej?top.replace(TN.env[0],'<span class="ei">'+ej[0]+'</span>'):top}<b>${esc(tt)}</b><span class="sets">${(()=>{const one=x=>`<a href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span>${esc(kinds.length>1&&!x.lb.includes(x.kind)?x.kind+': '+x.lb:x.lb)}</span>${x.code?`<span class="kc">${x.code}</span>`:''}</a>`;return L.length>7?L.slice(0,5).map(one).join('')+`<details class="more"><summary>Показати ще ${L.length-5} ▾</summary><span class="sets">${L.slice(5).map(one).join('')}</span></details>`:L.map(one).join('')})()}</span>${foot}</div>`;}
+      sb+=`<div class="c multi t-${t}"${ej?` style="--tc:${ej[1]}"`:''} data-t="${t}" data-w="${w}"${UA} data-q="${esc(q)}"><i class="wm" aria-hidden="true">${ej?ej[0]:TN[t][0]}</i>${ej?top.replace(TN.env[0],'<span class="ei">'+ej[0]+'</span>'):top}<b>${esc(tt)}</b><span class="sets">${(()=>{const one=x=>`<a href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span>${esc(kinds.length>1&&!x.lb.includes(x.kind)?x.kind+': '+x.lb:x.lb)}</span>${x.code?`<span class="kc">${x.code}</span>`:''}</a>`;return L.length>7?L.slice(0,5).map(one).join('')+`<details class="more"><summary>Показати ще ${L.length-5} ▾</summary><span class="sets">${L.slice(5).map(one).join('')}</span></details>`:L.map(one).join('')})()}</span>${foot}</div>`;}
   }
   SB.push({k,sb,gAt:gAt<0?sb.length:gAt});
 }
@@ -74,13 +78,13 @@ const beta=g=>g.beta?'<span class="beta" title="Бета: уже працює, �
 const gq=(g,k)=>[g.ti,g.d,g.kl,'гра',...g.V.filter(v=>!k||v.k.includes(k)).map(v=>v.t+' '+v.l+' '+v.c)].join(' ').toLowerCase();
 /* картка в класі: знімок, назва, речення, «Грати». data-g — ключ для вибору розділу */
 const gcard=(g,k)=>{const V=g.V.filter(v=>!v.st&&v.k.includes(k)),w=V.some(v=>v.w==='s')?'s':'t';
-  return `<div class="c t-game gp" style="--tc:${g.c}" data-g="${g.id}" data-t="game" data-w="${w}" data-q="${esc(gq(g,k))}"><a class="gi" href="${esc(V[0].u)}" tabindex="-1" aria-hidden="true">${gimg(g)}</a><b>${esc(g.ti)}</b>${beta(g)}<span class="lb">${esc(g.d)}</span><span class="hit"></span><a class="cta" href="${esc(V[0].u)}" aria-label="Грати: ${esc(g.ti)}">▶ Грати</a></div>`};
+  return `<div class="c t-game gp" style="--tc:${g.c}" data-g="${g.id}" data-t="game" data-w="${w}"${uat([UM.game(g)])} data-q="${esc(gq(g,k))}"><a class="gi" href="${esc(V[0].u)}" tabindex="-1" aria-hidden="true">${gimg(g)}</a><b>${esc(g.ti)}</b>${beta(g)}<span class="lb">${esc(g.d)}</span><span class="hit"></span><a class="cta" href="${esc(V[0].u)}" aria-label="Грати: ${esc(g.ti)}">▶ Грати</a></div>`};
 for(const {k,sb,gAt} of SB){const L=GAMES.filter(g=>g.k.includes(k)&&!(g.k.includes(12)&&k!==12)&&g.V.some(v=>!v.st&&v.k.includes(k)));kc[k]=(kc[k]||0)+L.length;
   body+=`<section data-k="${k}" style="--cc:${CC[k]}"><h2>${CN[k]}</h2><div class="grid">${sb.slice(0,gAt)}${L.map(g=>gcard(g,k)).join('')}${sb.slice(gAt)}</div></section>`}
 cnt.game=GAMES.length;
 /* вкладка «Ігри»: полиці */
 const EKB=`<style>.ekb{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:#23264a;color:#fff!important;text-decoration:none;font:700 16px/1.35 Nunito,system-ui,sans-serif}.ekb i{font-style:normal;font-size:28px;line-height:1}.ekb span{flex:1}.ekb b{display:block;font-size:17px;color:#ffd43b}.ekb em{font-style:normal;font-weight:800;color:#ffd43b;white-space:nowrap}.ekb:hover,.ekb:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media (max-width:560px){.ekb em{font-size:0}.ekb em:after{content:"→";font-size:24px}}.ekb{margin:0 0 18px}</style><a class="ekb" href="/ekspedytsiia/"><i aria-hidden="true">🧭</i><span><b>Експедиція тижня</b>Одна історія, 3–4 ігри й середовища, трофей у кінці. 3–9 клас</span><em>Вирушити →</em></a>`;
-const shelves=IH.SHELF.map(([id,e,n,d])=>{const L=GAMES.filter(g=>g.sh===id);return L.length?`<div class="shelf" data-sh="${id}"><h2>${e} ${n}</h2><p>${d}</p><div class="gg">${L.map(g=>`<article class="gc" style="--tc:${g.c}" data-g="${g.id}">${g.mp4?`<button type="button" class="gv" data-v="${g.mp4}" aria-pressed="false" aria-label="Подивитися відео: ${esc(g.ti)}">${gimg(g)}<span class="pl" aria-hidden="true">▶ Відео</span></button>`:`<div class="gv">${gimg(g)}</div>`}<h3>${esc(g.ti)}</h3><p>${esc(g.d)}</p><small>${esc(g.kl)}${beta(g)}</small><span class="hit"></span><a class="go" href="${esc(g.V[0].u)}">▶ Грати</a></article>`).join('')}</div></div>`:''}).join('');
+const shelves=IH.SHELF.map(([id,e,n,d])=>{const L=GAMES.filter(g=>g.sh===id);return L.length?`<div class="shelf" data-sh="${id}"><h2>${e} ${n}</h2><p>${d}</p><div class="gg">${L.map(g=>`<article class="gc" style="--tc:${g.c}" data-g="${g.id}"${uat([UM.game(g)])}>${g.mp4?`<button type="button" class="gv" data-v="${g.mp4}" aria-pressed="false" aria-label="Подивитися відео: ${esc(g.ti)}">${gimg(g)}<span class="pl" aria-hidden="true">▶ Відео</span></button>`:`<div class="gv">${gimg(g)}</div>`}<h3>${esc(g.ti)}</h3><p>${esc(g.d)}</p><small>${esc(g.kl)}${beta(g)}</small><span class="hit"></span><a class="go" href="${esc(g.V[0].u)}">▶ Грати</a></article>`).join('')}</div></div>`:''}).join('');
 const IGJ=JSON.stringify(Object.fromEntries(GAMES.map(g=>[g.id,{t:g.ti,e:g.e,c:g.c,p:g.img,k:g.k,q:(g.ti+' '+g.d+' '+g.kl).toLowerCase(),V:g.V.map(v=>[v.k,v.t,v.l,v.u,v.c,v.st||0])}]))).replace(/</g,'\\u003c');
 fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify(cnt));
 const total=Object.values(kc).reduce((a,b)=>a+b,0);
@@ -108,6 +112,10 @@ const html=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta nam
 .sr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sr input{flex:1;min-width:180px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:var(--ink);font:15px Nunito,sans-serif}
 .sr label{font-weight:700;font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}.sr select{font:700 14px Nunito,sans-serif;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--s);color:var(--ink)}
+#uB{display:none;min-height:40px;border:1px solid var(--line);background:var(--s);color:var(--ink);border-radius:10px;padding:6px 12px;font:700 15px Nunito,sans-serif;cursor:pointer}#uB.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fu{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}.fu label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;color:var(--mut)}.fu select{font:700 14px Nunito,sans-serif;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--s);color:var(--ink)}.fu select.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#uX{border:0;background:none;color:var(--ink);font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:32px}#uX[hidden],#uL[hidden]{display:none}#uL{font:800 15px/1.3 Nunito,sans-serif;color:var(--acc);padding:8px 0}html.uo #gv>.ekb{display:none}
+.um{display:none}html.uo .um{display:block;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.35}
+@media (max-width:760px){#uB{display:inline-block}.fu{display:none}.fu.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fu label{display:grid;gap:3px}.fu select{width:100%;min-height:44px;font-size:16px}#uX{min-height:44px}.fl:has(.fu.on){position:static}}
 #n{font-weight:800;color:var(--mut);font-size:14px}
 main{max-width:1200px;margin:0 auto;padding:6px 14px 40px}
 section h2{font:800 20px Unbounded,sans-serif;color:var(--cc);margin:22px 0 10px}
@@ -172,15 +180,16 @@ p.h-g{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;color:var(--ink)!i
 <div class="fl"><div>
  <div class="row" id="fk" aria-label="Клас">${kChips}</div>
  <div class="row" id="ft" aria-label="Тип">${tChips}</div>
- <div class="sr"><input type="search" id="q" placeholder="Пошук: тема, слово або код…" aria-label="Пошук"><label>Для кого <select id="w"><option value="s">учням</option><option value="t">вчителю</option><option value="">усе</option></select></label><span id="n"></span></div>
+ <div class="sr"><input type="search" id="q" placeholder="Пошук: тема, слово або код…" aria-label="Пошук"><label>Для кого <select id="w"><option value="s">учням</option><option value="t">вчителю</option><option value="">усе</option></select></label><button type="button" id="uB" aria-expanded="false" aria-controls="fu">Умови уроку</button><span id="n"></span></div>
+ <div class="fu" id="fu" role="group" aria-label="Умови уроку"><label>Час <select data-u="h"><option value="">будь-який</option><option value="5">до 5 хв</option><option value="10">до 10 хв</option><option value="15">до 15 хв</option><option value="25">до 25 хв</option><option value="40">увесь урок</option></select></label><label>Робота <select data-u="r"><option value="">будь-яка</option><option value="s">кожен сам</option><option value="p">у парі</option><option value="t">команди, весь клас</option></select></label><label>Пристрій <select data-u="d"><option value="">будь-який</option><option value="f">телефон</option><option value="k">комп'ютер</option><option value="e">великий екран</option></select></label><label>Оцінка <select data-u="o"><option value="">байдуже</option><option value="1">з оцінкою</option><option value="0">без оцінки</option></select></label><button type="button" id="uX" hidden>Скинути</button><a id="uL" href="/provesty/" hidden>Готові плани на 40–45 хв →</a></div>
 </div></div>
 <main><div class="bst hide" id="bst" aria-live="polite"></div><div class="pk hide" id="pk"></div><div id="gv"><a id="gl" class="hide" href="#"></a>${EKB}${shelves}<p class="gall"><a href="/vse/?k=all">📚 Уроки, середовища й проєкти</a></p></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
 <dialog id="gd" aria-labelledby="gdT"><div class="in"></div></dialog>
 <script>const IG=${IGJ};</script>
 <script>
 const $=s=>document.querySelector(s),cards=[...document.querySelectorAll('.c')],secs=[...document.querySelectorAll('section')];
-const st={k:'',t:'',w:'s',q:''},LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};const TT=document.title;
-try{const p=new URLSearchParams(location.search);['k','t','w','q'].forEach(x=>{if(p.has(x))st[x]=p.get(x)});if(st.t==='slides'&&!p.has('w'))st.w=''}catch(e){}
+const st={k:'',t:'',w:'s',q:'',h:'',r:'',d:'',o:''},UK=['h','r','d','o'],LS={get(){try{return localStorage.getItem('vse-k')}catch(e){}},set(v){try{localStorage.setItem('vse-k',v)}catch(e){}}};let all=0,LIM={};const TT=document.title;
+try{const p=new URLSearchParams(location.search);['k','t','w','q',...UK].forEach(x=>{if(p.has(x))st[x]=p.get(x)});if(st.t==='slides'&&!p.has('w'))st.w=''}catch(e){}
 if(st.k==='all'){st.k='';all=1}else if(!st.k&&!st.q){const v=LS.get();if(v==='all')all=1;else if(v&&secs.some(s=>s.dataset.k===v))st.k=v}
 /* пошук звичайною фразою: «безпека 6 клас», «Ворд», «створення сайтів». Клас із запиту важить більше за обраний угорі;
    збіг рахуємо від початку слова («ші» не знаходить «більші»), решту добирає site/pomichnyk.js за змістом */
@@ -193,11 +202,16 @@ function find(raw){const q=low(raw.trim()),P=window.POM,kq=P&&/клас/.test(q)
   return{q,t,cod,lit,near:N,k:k&&secs.some(s=>s.dataset.k===k)?k:st.k,add,ok:c=>lit(c.dataset.q)||N.has(c)||add.size>0&&[...c.querySelectorAll('a')].concat(c).some(a=>add.has(a.getAttribute('href')))}}
 /* «Найкраще підходить»: до трьох матеріалів, що проходять крізь обрані фільтри */
 function best(F){const b=$('#bst');let L=[],note='';if(F.q.length>1&&DB&&window.POM){const o=POM.ask(st.q+(F.k&&!/клас/.test(F.q)&&+F.k>1&&+F.k<11?' '+F.k+' клас':''),DB);note=o.note&&o.items.length&&/класу такої теми немає/.test(o.note)?o.note:'';
-   L=o.items.filter(i=>{const x=DB.catalog.find(x=>x.u===i.u);return x&&(!st.t||x.y===st.t)&&(!st.w||x.w===st.w)})}
+   L=o.items.filter(i=>{const x=DB.catalog.find(x=>x.u===i.u);return x&&!uOn()&&(!st.t||x.y===st.t)&&(!st.w||x.w===st.w)})}
  L.forEach(i=>F.add.add(i.u));b.classList.toggle('hide',!L.length);b.innerHTML=L.length?'<h2>Найкраще підходить</h2>'+(note?'<p>'+E(note)+'</p>':'')+'<div>'+L.map(i=>'<a href="'+E(i.u)+'"'+(/^https?:/.test(i.u)?' target="_blank" rel="noopener"':'')+'><small>'+E([i.kl,i.kind].filter(Boolean).join(' · '))+'</small><b>'+E(i.title)+'</b>'+(i.about&&i.about!==i.title?'<span>'+E(i.about)+'</span>':'')+(i.code?'<i class="kc">'+i.code+'</i>':'')+'</a>').join('')+'</div>':'';return L.length}
+/* умови уроку: час — скільки хвилин є (коротше теж підходить), «увесь урок» — від 35 хв */
+const uOn=()=>UK.some(x=>st[x]!==''),uOk=c=>{const a=c.dataset,h=+st.h;return(!h||(h===40?+a.x>=35:+a.h>0&&+a.h<=h))&&(!st.r||a.r.includes(st.r))&&(!st.d||a.d.includes(st.d))&&(st.o===''||a.o===st.o)};
+const UR={s:'кожен сам',p:'у парі',t:'команди чи клас'},UD={f:'телефон',k:"комп'ютер",e:'великий екран'},uTx=a=>[+a.h?(a.h===a.x?a.h:a.h+'–'+a.x)+' хв':'',[...a.r].map(x=>UR[x]).join(' або '),[...a.d].map(x=>UD[x]).join(', '),+a.o?'з оцінкою':'без оцінки'].filter(Boolean).join(' · ');
+function uUI(){const on=uOn(),n=UK.filter(x=>st[x]!=='').length;document.querySelectorAll('#fu select').forEach(s=>{s.value=st[s.dataset.u];s.classList.toggle('on',s.value!=='')});$('#uX').hidden=!on;$('#uL').hidden=st.h!=='40';$('#uB').textContent='Умови уроку'+(n?': '+n:'');$('#uB').classList.toggle('on',on);document.documentElement.classList.toggle('uo',on);
+ if(on)document.querySelectorAll('.c:not(.hide):not(.cut),.gc:not(.hide)').forEach(c=>{if(c.querySelector('.um'))return;const e=document.createElement('span');e.className='um';e.textContent=uTx(c.dataset);const b=c.querySelector('b,h3');b&&b.after(e)})}
 function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game',F=find(st.q);if(q)need();let n=0;document.documentElement.classList.toggle('gm',gm);document.title=gm?'Ігри з інформатики на урок':TT;
  const bn=best(F);if(gm){n=apG(F.t||'',F);$('#none').classList.toggle('hide',n>0||bn>0)}else{
- cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!F.k||s===F.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||F.ok(c));c.classList.toggle('hide',!ok);if(ok){n++;if(c.dataset.g)gset(c,s,F.lit(c.dataset.q)||F.cod?q:'')}});
+ cards.forEach(c=>{const s=c.closest('section').dataset.k;const ok=(!F.k||s===F.k)&&(!st.t||c.dataset.t===st.t)&&(!st.w||c.dataset.w===st.w)&&(!q||F.ok(c))&&uOk(c);c.classList.toggle('hide',!ok);if(ok){n++;if(c.dataset.g)gset(c,s,F.lit(c.dataset.q)||F.cod?q:'')}});
  const pick=!st.k&&!all&&!q;$('#pk').classList.toggle('hide',!pick);
  secs.forEach(s=>{const L=[...s.querySelectorAll('.c:not(.hide)')],m=LIM[s.dataset.k]||(q?12:st.k?12:4);s.classList.toggle('hide',pick||!L.length);L.forEach((c,i)=>c.classList.toggle('cut',i>=m));
   let b=s.querySelector('.mr');if(L.length>m){if(!b){b=document.createElement('button');b.type='button';b.className='mr';b.onclick=()=>{const v=[...s.querySelectorAll('.c:not(.hide)')],k=v.findIndex(c=>c.classList.contains('cut'));LIM[s.dataset.k]=k+24;ap();const f=v[k]&&(v[k].matches('a')?v[k]:v[k].querySelector('a'));f&&f.focus({preventScroll:true})};s.append(b)}b.textContent='Показати ще (залишилось '+(L.length-m)+')';b.hidden=false}else if(b)b.remove()});
@@ -206,7 +220,7 @@ function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game',F=find(st.q);if
  document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===F.k:!F.k&&(gm||!PK)));
  document.querySelectorAll('#ft button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.t));
  $('#w').value=st.w;$('#q').value!==st.q&&($('#q').value=st.q);
- const p=new URLSearchParams();if(st.k)p.set('k',st.k);else if(all)p.set('k','all');if(st.t)p.set('t',st.t);if(st.w!=='s')p.set('w',st.w);if(st.q)p.set('q',st.q);
+ const p=new URLSearchParams();if(st.k)p.set('k',st.k);else if(all)p.set('k','all');if(st.t)p.set('t',st.t);if(st.w!=='s')p.set('w',st.w);if(st.q)p.set('q',st.q);UK.forEach(x=>{if(st[x]!=='')p.set(x,st[x])});uUI();
  history.replaceState(null,'',location.pathname+(p+''?'?'+p:''))}
 let PK=false;
 /* ---- ігри: IG[id]={t назва,p знімок,k класи,V:[[класи],назва,опис,адреса,код,етап]} ---- */
@@ -219,7 +233,7 @@ function gset(el,k,q){const g=IG[el.dataset.g],V=gV(el.dataset.g,k);el.querySele
  el.querySelector('.hit').innerHTML=H.slice(0,4).map(v=>'<a href="'+E(v[3])+'"><span>'+(v[5]?E(v[2]+' · '):!k&&g.k.length>1&&v[0].length===1?KN[v[0][0]]+' · ':'')+E(v[1])+'</span>'+(v[4]?'<span class="kc">'+v[4]+'</span>':'')+'</a>').join('');return own||H.length>0}
 function apG(q,F){let n=0;const K=F.k,ids=Object.keys(IG),hit=id=>!q||F.lit(IG[id].q+' '+IG[id].V.map(v=>v[1]+' '+v[2]+' '+v[4]).join(' ')),any=ids.some(hit),near=new Set();
  if(q&&!any&&window.POM&&!F.cod){const R=POM.rank(q,ids.map(id=>({title:IG[id].t,text:IG[id].q+' '+IG[id].V.map(v=>v[1]+' '+v[2]).join(' ')}))).filter(x=>x.c>=.6);R.forEach(x=>{if(x.s>=R[0].s*.45)near.add(ids[x.i])})}if(st.k&&!Object.values(IG).some(g=>g.k.includes(+st.k)))st.k='';
- document.querySelectorAll('.gc').forEach(c=>{const g=IG[c.dataset.g],ok=(!K||g.k.includes(+K))&&(near.size?near.has(c.dataset.g)&&gset(c,K,''):gset(c,K,q));c.classList.toggle('hide',!ok);if(ok)n++});
+ document.querySelectorAll('.gc').forEach(c=>{const g=IG[c.dataset.g],ok=(!K||g.k.includes(+K))&&uOk(c)&&(near.size?near.has(c.dataset.g)&&gset(c,K,''):gset(c,K,q));c.classList.toggle('hide',!ok);if(ok)n++});
  document.querySelectorAll('.shelf').forEach(s=>s.classList.toggle('hide',!s.querySelector('.gc:not(.hide)')));last(q);
  $('#n').textContent=n+' '+pl(n,['гра','гри','ігор']);return n}
 const B0=location.pathname.replace(/vse\\/.*$/,''),NU=u=>String(u||'').replace(B0==='/'?/^\\//:B0,'').replace(/^\\//,''),hist=()=>{try{return JSON.parse(localStorage.getItem('ui-hist')||'[]')}catch(e){return[]}};
@@ -249,6 +263,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return
 addEventListener('pageshow',e=>{if(e.persisted&&st.t==='game')last('')});
 $('#fk').onclick=$('#pk').onclick=e=>{const b=e.target.closest('button');if(b){const v=b.dataset.k||'all';all=v==='all'?1:0;st.k=all?'':v;LS.set(v);LIM={};ap();if(b.closest('#pk'))scrollTo(0,0)}};
 $('#ft').onclick=e=>{const b=e.target.closest('button');if(b){st.t=b.dataset.t;if(st.t==='slides'&&st.w==='s')st.w='';ap()}};
+let uW=0;$('#fu').onchange=e=>{const s=e.target;st[s.dataset.u]=s.value;if(st.w==='s'&&(st.r==='t'||st.d==='e')){st.w='';uW=1}LIM={};ap()};
+$('#uX').onclick=()=>{UK.forEach(x=>st[x]='');if(uW){st.w='s';uW=0}LIM={};ap();$('#fu select').focus({preventScroll:true})};
+$('#uB').onclick=()=>{const o=$('#fu').classList.toggle('on');$('#uB').setAttribute('aria-expanded',o)};
 $('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').onfocus=need;$('#q').oninput=e=>{st.q=e.target.value;LIM={};ap()};ap();if(st.q&&!window.POM)addEventListener('DOMContentLoaded',()=>ap());
 </script>
 <script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script>

@@ -16,9 +16,26 @@ ENG = [
 ]
 TY = {"choice", "input", "number", "chips", "match", "order", "errors"}
 bad = []
+def zap(a, e, w):
+    """запитання після помилки має пасувати до кожної можливої неправильної відповіді"""
+    t, n = e.get("type"), None
+    if isinstance(a, list):
+        n = {"choice": lambda: len(e["o"]), "chips": lambda: len(e["cats"]), "match": lambda: len(e["pairs"])}.get(t, lambda: -1)()
+        if len(a) != n or any(not x for j, x in enumerate(a) if not (t == "choice" and j == e["a"])):
+            bad.append(f"{w}: запитань {len(a)}, а відповідей {n}, або є порожні")
+    elif isinstance(a, dict):
+        if "r" in a and (t != "chips" or len(a["r"]) != len(e["rows"]) or not all(a["r"])) or "over" in a and t != "errors" or "re" in a and not a.get("d"):
+            bad.append(f"{w}: запитання не для цього виду вправи")
+    elif t in ("choice", "chips", "match", "errors"):
+        bad.append(f"{w}: одне запитання на всі відповіді")
 for i, d in D.items():
     p = R / "a" / i / "index.html"
     s = o = p.read_text(encoding="utf-8")
+    E = json.loads(__import__("subprocess").run(["node", "-e", "const s=require('fs').readFileSync(process.argv[1],'utf8'),i=s.search(/^window\\.L\\s*=/m);const window={};eval(s.slice(i,s.indexOf('</script>',i)).replace(/^window\\.L\\s*=/,'var L=window.L='));const c=x=>x.map(e=>({type:e.type,o:e.o,a:e.a,cats:e.cats,rows:e.rows,pairs:e.pairs,q:e.q}));console.log(JSON.stringify([c(window.L.warm),c(window.L.ex)]))", str(p)], capture_output=True, text=True, check=True).stdout)
+    if len(E[0]) != len(d["w"]) or len(E[1]) != len(d["x"]):
+        bad.append(f'{d["kod"]}: вправ у даних {len(d["w"])}+{len(d["x"])}, на сторінці {len(E[0])}+{len(E[1])}')
+    for j, (e, x) in enumerate([*zip(E[0], d["w"]), *zip(E[1], d["x"])]):
+        zap(x.get("ask"), e, f'{d["kod"]}: {"розминка" if j < len(E[0]) else "вправа"} {j % len(E[0]) + 1 if j < len(E[0]) else j - len(E[0]) + 1}')
     for n, x in enumerate(d["x"]):
         q = x.get("n") or {}
         if not all(x.get(k) for k in ("ask", "hint", "why")) or not all(q.get(k) for k in ("q", "hint", "why")) or q.get("type") not in TY:

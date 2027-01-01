@@ -1,31 +1,35 @@
 /* Пояснення після помилки й оцінка за вибором учителя (аудит, робота 4).
    Працює поверх рушія уроку: рушій кличе OTS.task замість buildTask, OTS.grade замість compute, OTS.res після екрана результату.
    Дані уроку — window.L.pid={w:[…],x:[…]} (tools/data/zmist/pidkazky.json → tools/pidkazky_apply.py): до кожної вправи
-     ask  — запитання про вибрану відповідь після першої помилки (рядок; список за номером відповіді; {re:[[шаблон,текст]],d}; {over,miss})
+     ask  — запитання про вибрану відповідь після першої помилки (рядок; список за номером відповіді; {re:[[шаблон,текст]],d}; {r:[за номером рядка]}; {over,miss})
      hint — підказка після другої, why — пояснення після третьої, ok — уточнення після правильної, n — нове схоже завдання {…,hint,why}.
    Режими: n навчальний, z звичайний, k контрольний, b без оцінки (site/rezhym.js). */
 (function(){
 "use strict";
 if(window.OTS||!window.L||!L.pid)return;
-var H=null,S=null,O=window.OTS={mode:"z",time:0,mute:false,given:null};
+var H=null,S=null,O=window.OTS={mode:"z",time:0,mute:false,given:null,open:true};
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 var PATH=location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/");
-/* режим: урок учителя → ?rezhym=… (щоб подивитися) → звичайний */
+/* режим: урок учителя → ?rezhym=… (щоб подивитися) → звичайний.
+   o: чи можна вже показати правильні відповіді контрольної. У живому уроці їх відкриває вчитель у Пульті (або кінець уроку чи термін домашнього) */
 function want(){var me=ls("live"),o=ls("live-rm"),r=null;
  if(me&&me.code){if(o&&String(o.c)===String(me.code))r=(o.r||[]).filter(function(x){return String(x[0]).split("?")[0]===PATH})[0];
-  var g=(ls("ots-k")||{})[me.code+PATH];if(g)return{m:"b",t:0,g:g};
-  return r?{m:r[1],t:r[1]==="k"&&r[2]?1:0}:{m:"z",t:0}}
- var q=/[?&]rezhym=([nzkb])(t?)/.exec(location.search);return q?{m:q[1],t:q[1]==="k"&&q[2]?1:0}:{m:"z",t:0}}
+  var g=(ls("ots-k")||{})[me.code+PATH];if(g)return{m:"b",t:0,g:g,o:!(r&&r[1]==="k")||!!r[3]};
+  return r?{m:r[1],t:r[1]==="k"&&r[2]?1:0,o:r[1]!=="k"||!!r[3]}:{m:"z",t:0,o:true}}
+ var q=/[?&]rezhym=([nzkb])(t?)/.exec(location.search);return q?{m:q[1],t:q[1]==="k"&&q[2]?1:0,o:true}:{m:"z",t:0,o:true}}
 function started(){return!!(S&&(S.frozen||[].concat(vals(S.ex)).some(function(x){return x.tries||x.done})||(S.m&&S.m.items||[]).some(function(x){return x.err||x.done})))}
 function vals(o){return Object.keys(o||{}).map(function(k){return o[k]})}
-function take(w){O.mode=w.m;O.time=w.t;O.given=w.g||null;O.mute=!!w.g}
+function take(w){O.mode=w.m;O.time=w.t;O.given=w.g||null;O.mute=!!w.g;O.open=w.o}
 take(want());
 /* учитель змінив режим: діє для тих, хто ще не почав */
-O.live=function(){if(!H||started())return;var w=want();if(w.m===O.mode&&w.t===O.time&&!w.g===!O.given)return;take(w);H.renderWarm();H.renderEx();paint();H.hud()};
+O.live=function(){if(!H)return;var w=want();
+ if(w.o!==O.open&&(O.given||O.mode==="k")){O.open=w.o;if(O.given||S.frozen){H.renderEx();paint();if(S.frozen)O.res(S.frozen);return}paint()}
+ if(O.given||started())return;if(w.m===O.mode&&w.t===O.time&&!w.g===!O.given)return;take(w);H.renderWarm();H.renderEx();paint();H.hud()};
 
 var fill=function(t,c){return String(t||"").replace(/\{([vabn])\}/g,function(_,k){return c[k]==null?"":c[k]})};
 function ask(P,c){var a=P&&P.ask;if(!a)return"Прочитай завдання ще раз. Що в ньому головне?";
  if(typeof a==="string")return fill(a,c);if(Array.isArray(a))return fill(a[c.i]||P.askd||"Чому саме так? Поясни собі одним реченням.",c);
+ if(a.r)return fill(a.r[c.r]||a.d,c);
  if(a.re){var v=String(c.v||"").toLowerCase();for(var i=0;i<a.re.length;i++)if(new RegExp(a.re[i][0],"i").test(v))return fill(a.re[i][1],c);return fill(a.d,c)}
  return fill(c.over?a.over:a.miss,c)}
 
@@ -39,13 +43,13 @@ function field(ex,seed){var el=H.el,on=function(){F.on&&F.on()},F={};
  else if(ex.type==="input"||ex.type==="number"){var inp=el("input",{type:"text",inputmode:ex.type==="number"?"decimal":null,autocomplete:"off","aria-label":"Відповідь",placeholder:ex.ph||"Твоя відповідь"}),num=function(){return parseFloat(String(inp.value).replace(/\s+/g,"").replace(",","."))};
   inp.addEventListener("input",function(){on()});inp.addEventListener("keydown",function(e){if(e.key==="Enter")F.enter&&F.enter()});
   F={node:inp,full:function(){return ex.type==="number"?!isNaN(num()):!!inp.value.trim()},need:ex.type==="number"?"Спершу впиши число.":"Спершу впиши відповідь.",ok:function(){return ex.type==="number"?num()===ex.a:ex.re?new RegExp(ex.re,ex.flags==null?"i":ex.flags).test(inp.value.trim()):ex.a.map(H.norm).includes(H.norm(inp.value))},raw:function(){return inp.value},set:function(v){inp.value=v},
-   bad:function(){var v=inp.value.trim().slice(0,40);return{v:v,w:v}},lock:function(){inp.disabled=true},show:function(){},right:function(){return ex.type==="number"?String(ex.a).replace(".",","):ex.show||ex.a[0]}}}
+   bad:function(){var v=inp.value.trim().slice(0,40);return{v:v,w:v}},lock:function(){inp.disabled=true},show:function(){},right:function(){return ex.type==="number"?String(ex.a).replace(".",","):ex.show||(ex.a||[""])[0]}}}
  else if(ex.type==="chips"){var pk={},R=[],nd=el("div",{class:"ots-rows"});
   var pt=function(){R.forEach(function(cs,r){cs.forEach(function(c,j){c.setAttribute("aria-pressed",String(pk[r]===j))})})};
   ex.rows.forEach(function(r,ri){var ch=el("div",{class:"chips"}),cs=ex.cats.map(function(c,ci){var b=el("button",{class:"chip",type:"button","aria-pressed":"false",onclick:function(){pk[ri]=ci;pt();on()}},c);ch.append(b);return b});R.push(cs);nd.append(el("div",{class:"row"},el("span",{},r[0]),ch))});
   var w1=function(){return ex.rows.findIndex(function(r,i){return pk[i]!==r[1]})};
   F={node:nd,full:function(){return ex.rows.every(function(r,i){return pk[i]!=null})},need:"Спершу познач кожен рядок.",ok:function(){return w1()<0},raw:function(){return Object.assign({},pk)},set:function(v){pk=Object.assign({},v);pt()},
-   bad:function(){var i=w1();return{i:pk[i],a:ex.rows[i][0],v:ex.cats[pk[i]],w:ex.rows[i][0]+" → "+ex.cats[pk[i]]}},lock:function(){R.forEach(function(cs){cs.forEach(function(b){b.disabled=true})})},
+   bad:function(){var i=w1();return{i:pk[i],r:i,a:ex.rows[i][0],v:ex.cats[pk[i]],w:ex.rows[i][0]+" → "+ex.cats[pk[i]]}},lock:function(){R.forEach(function(cs){cs.forEach(function(b){b.disabled=true})})},
    show:function(){R.forEach(function(cs,r){cs.forEach(function(b,j){if(j===ex.rows[r][1])b.classList.add("ok");else if(j===pk[r])b.classList.add("no")})})},right:function(){return ex.rows.map(function(r){return r[0]+": "+ex.cats[r[1]]}).join("; ")}}}
  else if(ex.type==="match"){/* пари: ліворуч річ, під нею місце; торкнись речі, а тоді опису */
   var at={},cur=0,rows=el("div",{class:"ots-pairs"}),bank=el("div",{class:"ots-bank"}),ord=H.shuffle(ex.pairs.map(function(p,i){return i}),seed+3),dead=false,mark=false;
@@ -79,10 +83,14 @@ O.task=function(ex,st,onDone,opts){var el=H.el,warm=!!opts.warm,ix=(warm?L.warm:
  var pts=function(){if(O.mode==="n")return 1;return st.tries?.5:1};
  var win=function(box,text){var g=warm?5:st.tries?5:10;S.xp+=g;st.pts=warm?0:pts();say(box,"ok",warm||O.mode!=="z"?"Правильно!":st.pts===1?"Правильно! +1 бал.":"Правильно! +0,5 бала.",text||"")};
 
+ /* розбір контрольної: своя відповідь, правильна й пояснення */
+ function rev(){F.set(st.ans==null?(ex.type==="input"||ex.type==="number"?"":null):st.ans);if(st.right==null)st.right=st.ans!=null&&F.ok();F.lock();F.show();acts.hidden=true;card.classList.add("done");
+  if(st.right)say(fb,"ok","Правильно.",P.ok||"");else{card.classList.add("ots-no");say(fb,"bad",st.ans==null?"Відповіді не було.":"Неправильно.",P.why||"",/input|number/.test(ex.type)&&F.right()?"Правильна відповідь: "+F.right():"")}return card}
+ if(!warm&&O.given&&O.given.a&&O.open)return rev();
  /* контрольна: відповідь лише приймаємо, перевірка після завершення */
  if(!warm&&O.mode==="k"){
-  if(S.frozen){F.set(st.ans==null?(ex.type==="input"||ex.type==="number"?"":null):st.ans);F.lock();F.show();acts.hidden=true;card.classList.add("done");
-   if(st.right)say(fb,"ok","Правильно.",P.ok||"");else{card.classList.add("ots-no");say(fb,"bad",st.ans==null?"Відповіді не було.":"Неправильно.",P.why||"",/input|number/.test(ex.type)?"Правильна відповідь: "+F.right():"")}return card}
+  if(S.frozen&&!O.open){if(st.ans!=null)F.set(st.ans);F.lock();acts.hidden=true;card.classList.add("done");say(fb,"info",st.ans==null?"Відповіді не було.":"Відповідь здано.","");return card}
+  if(S.frozen)return rev();
   btn.textContent="Відповісти";var sync=function(){var s=st.ans!=null,ch=s&&F.val()!==JSON.stringify(st.ans);btn.disabled=s&&!ch;btn.textContent=s?(ch?"Зберегти зміну":"Прийнято ✓"):"Відповісти";btn.classList.toggle("ghost",s&&!ch)};
   if(st.ans!=null)F.set(st.ans);F.on=sync;sync();
   btn.addEventListener("click",function(){if(S.frozen)return;H.start();if(!F.full()){say(fb,"info","",F.need);return}st.ans=F.raw();st.right=F.ok();st.w=st.right?null:F.bad();var f=!st.done;st.done=true;card.classList.add("done");say(fb,"info","Відповідь прийнято.","Її можна змінити, доки не завершиш.");sync();onDone()});
@@ -117,24 +125,25 @@ O.grade=function(NORM,T){var m=O.mode,n=L.ex.length,I=S.m.items||[],fin=!!S.tEnd
  if(m==="k"&&fin&&!O.sum){O.sum=1;X.forEach(function(s,i){s.pts=s.right?1:0;s.tries=s.ans!=null&&!s.right?1:0;if(s.right)S.xp+=10;if(s.w)(window.__WR=window.__WR||[]).push({c:"В"+(i+1),a:String(s.w.w||"").slice(0,70)})})}
  var p=X.reduce(function(a,s){return a+(s.pts||0)},0),E=p/n,M=m==="n"||m==="b"?(I.length?I.filter(function(x){return x.done&&!x.skip}).length/I.length:0):Math.max(0,Math.min(1,S.m.score||0));
  var er=X.reduce(function(a,s){return a+Math.min(2,s.tries||0)},0)+I.reduce(function(a,x){return a+Math.min(2,x.err||0)},0);
- var a=r1(7.2*E),b=r1(4.8*M),pe=m==="z"?r1(Math.min(3,Math.max(0,er-2)*.25)):0,pt=m==="k"&&O.time&&T>NORM*1.5?1:0,tot=r1(a+b-pe-pt),g=Math.max(1,Math.min(12,Math.round(tot+1e-6))),cap=0;
- if(m==="z"&&g===12&&er>2){g=11;cap=1}
+ var a=r1(7.2*E),b=r1(4.8*M),pt=m==="k"&&O.time&&T>NORM*1.5?1:0,tot=r1(a+b-pt),g=Math.max(1,Math.min(12,Math.round(tot+1e-6)));
  var any=p>0||M>0||m==="k"&&fin;if(m==="b"||m==="k"&&!fin||!any)g=null;
- return{grade:g,exPts:p,E:E,M:M,P:.6*E+.4*M,errors:er,errPen:pe,timePen:pt,T:T,tooFast:any&&T>0&&T<NORM*.3,a:a,b:b,tot:tot,cap:cap,mode:m}};
+ return{grade:g,exPts:p,E:E,M:M,P:.6*E+.4*M,errors:er,errPen:0,timePen:pt,T:T,tooFast:any&&T>0&&T<NORM*.3,a:a,b:b,tot:tot,mode:m}};
+var WAIT="Правильні відповіді відкриє вчитель, коли закінчать усі.";
 /* один рядок для учня: з чого склалася оцінка */
 function line(r){var w=(L.mission.tab||"Місія").toLowerCase(),d=vals(S.ex).filter(function(s){return s.done}).length;
- if(r.mode==="b")return O.given?"Контрольну вже здано: "+O.given.g+" з 12. Зараз можна потренуватися, оцінка не зміниться.":"Це урок без оцінки. Зроблено вправ: "+d+" з "+L.ex.length+".";
+ if(r.mode==="b")return O.given?"Контрольну вже здано: "+O.given.g+" з 12. "+(O.open?"Розбір твоїх відповідей у вкладці «Вправи».":WAIT):"Це урок без оцінки. Зроблено вправ: "+d+" з "+L.ex.length+".";
  if(r.mode==="k"&&r.grade==null)return"Є відповіді на "+d+" з "+L.ex.length+" вправ. Оцінка буде, коли завершиш.";
  if(r.grade==null)return"Оцінка з'явиться після першої вправи.";
- var s="Вправи дали "+bal(r.a)+" із 7,2, "+w+" "+bal(r.b)+" із 4,8";if(r.errPen)s+=", за помилки знято "+dec(r.errPen);if(r.timePen)s+=", за час знято 1";
- s+=r.tot<1?". Найменша оцінка 1.":". Разом "+dec(r.tot)+", тож оцінка "+r.grade+".";if(r.cap)s+=" 12 буває, коли помилок не більше двох.";return s}
+ var s="Вправи дали "+bal(r.a)+" із 7,2, "+w+" "+bal(r.b)+" із 4,8";if(r.timePen)s+=", за час знято 1";
+ s+=r.tot<1?". Найменша оцінка 1.":". Разом "+dec(r.tot)+", тож оцінка "+r.grade+".";return s}
 O.res=function(r){var $=function(i){return document.getElementById(i)},m=O.mode,pen=$("rPen"),tile=$("rGrade").parentNode,d=vals(S.ex).filter(function(s){return s.done}).length;
  tile.hidden=m==="b";if(m==="k"&&r.grade==null){$("rLvl").textContent="після завершення";$("rErr").textContent="—"}
  if(m==="k"&&r.grade==null||m==="b")$("rEx").textContent=d+" з "+L.ex.length;
  $("rNorm").textContent=O.time?"до "+Math.round((L.norm.ex+L.norm.mission)*1.5)+" хв без зниження":"на оцінку не впливає";
  pen.textContent="";pen.className="ots-line";pen.append(line(r)+(S.attempt>1&&m!=="b"?" Спроба "+S.attempt+".":""));if(r.tooFast&&m!=="b"&&S.frozen)pen.append(H.el("div",{class:"warnline"},"⚠ занадто швидко"));
  $("finish").textContent=m==="b"?"Завершити урок":"Завершити й отримати оцінку";
- if(m==="k"&&S.frozen){$("again").hidden=!!(ls("live"));if(!$("otsR")){var b=H.el("button",{class:"btn",id:"otsR",type:"button"},"Розібрати відповіді");b.addEventListener("click",function(){H.showTab("ex");scrollTo({top:0})});$("finish").after(b);document.documentElement.classList.add("ots-rev");bar.textContent="Розбір контрольної: оцінка вже не зміниться.";H.renderEx()}}};
+ if(O.given)$("finish").hidden=$("sendbox").hidden=true;
+ if(m==="k"&&S.frozen){$("again").hidden=!!(ls("live"));if(!O.open){bar.textContent=WAIT;bar.hidden=false;pen.append(H.el("p",{class:"ots-more"},WAIT));H.renderEx()}else if(!$("otsR")){var b=H.el("button",{class:"btn",id:"otsR",type:"button"},"Розібрати відповіді");b.addEventListener("click",function(){H.showTab("ex");scrollTo({top:0})});$("finish").after(b);document.documentElement.classList.add("ots-rev");bar.textContent="Розбір контрольної: оцінка вже не зміниться.";bar.hidden=false;H.renderEx()}}};
 /* рядок на фініші майстерні */
 O.fin=function(g){var d=vals(S.ex).filter(function(s){return s.done}).length,n=L.ex.length;
  if(O.mode==="b")return"Майстерню зроблено! Вправ зроблено "+d+" з "+n+".";if(O.mode==="k")return"Є відповіді на "+d+" з "+n+" вправ. Оцінка буде, коли завершиш.";
@@ -143,15 +152,15 @@ O.hints=function(){return O.mode!=="k"};
 
 /* ---------- сторінка ---------- */
 var NOTE={z:"З першої спроби вправа дає 1 бал. Якщо помилишся, але дійдеш до відповіді, буде пів бала.",n:"",k:"",b:""},
- TOP={z:"",n:"Навчальний урок: помилки оцінку не знижують.",k:"Контрольна: правильні відповіді побачиш, коли завершиш.",b:"Урок без оцінки: пробуй спокійно."};
+ TOP={z:"",n:"Навчальний урок: помилки оцінку не знижують.",k:"Контрольна: правильні відповіді побачиш, коли "+(ls("live")?"їх відкриє вчитель.":"завершиш."),b:"Урок без оцінки: пробуй спокійно."};
 var note=null,bar=null;
 function paint(){if(note){note.textContent=NOTE[O.mode];note.hidden=!NOTE[O.mode]}
- var t=O.given?"Контрольну здано. Тут можна потренуватися, оцінка не зміниться.":TOP[O.mode]+(O.time?" Час теж рахується.":"");bar.textContent=t;bar.hidden=!t;document.documentElement.classList.toggle("ots-t",!!O.time)}
-O.init=function(h){H=h;S=h.S;var ex=document.getElementById("p-ex");note=ex.querySelector("p.muted");bar=h.el("p",{class:"ots-top",role:"status"});ex.prepend(bar);paint();
+ var t=O.given?"Контрольну здано: "+O.given.g+" з 12. "+(O.open?"Ось розбір твоїх відповідей.":WAIT):TOP[O.mode]+(O.time?" Час теж рахується.":"");bar.textContent=t;bar.hidden=!t;document.documentElement.classList.toggle("ots-t",!!O.time);document.documentElement.classList.toggle("ots-hold",!!O.given&&!O.open)}
+O.init=function(h){H=h;S=h.S;var ex=document.getElementById("p-ex");note=ex.querySelector("p.muted");bar=h.el("p",{class:"ots-top",role:"status"});ex.prepend(bar);paint();if(O.given&&O.given.a)L.ex.forEach(function(e,i){S.ex[i]={tries:0,done:true,pts:0,ans:O.given.a[i]}});
  var f=document.getElementById("finish"),arm=0;
  /* контрольна: спершу сказати, скільки вправ без відповіді */
  f.addEventListener("click",function(e){var n=O.mode==="k"?L.ex.length-vals(S.ex).filter(function(s){return s.ans!=null}).length:0;if(n&&!arm){arm=1;setTimeout(function(){arm=0},6000);e.stopImmediatePropagation();document.getElementById("rPen").textContent="Без відповіді: "+n+(n===1?" вправа":n<5?" вправи":" вправ")+". Натисни ще раз, якщо все одно завершуєш."}},true);
- f.addEventListener("click",function(){var me=ls("live"),r=S.frozen;if(O.mode==="k"&&r&&r.grade!=null&&me&&me.code){var o=ls("ots-k")||{},k=Object.keys(o);if(k.length>40)delete o[k[0]];o[me.code+PATH]={g:r.grade,t:Date.now()};ls("ots-k",o)}if(O.mode==="b"&&S.frozen)document.getElementById("jMsg").textContent="Урок завершено. Впиши прізвище, ім'я та клас і натисни «Надіслати вчителю».";if(O.mute)document.getElementById("sendbox").hidden=true})};
+ f.addEventListener("click",function(){var me=ls("live"),r=S.frozen;if(O.mode==="k"&&r&&r.grade!=null&&me&&me.code){var o=ls("ots-k")||{},k=Object.keys(o);if(k.length>40)delete o[k[0]];o[me.code+PATH]={g:r.grade,t:Date.now(),a:L.ex.map(function(e,i){var s=S.ex[i];return s&&s.ans!=null?s.ans:null})};ls("ots-k",o)}if(O.mode==="b"&&S.frozen)document.getElementById("jMsg").textContent="Урок завершено. Впиши прізвище, ім'я та клас і натисни «Надіслати вчителю».";if(O.mute)document.getElementById("sendbox").hidden=true})};
 var css=document.createElement("style");css.textContent=
 ".ots .fb{font-size:17px;line-height:1.45}.ots .fb b{font-weight:800}.ots-more{margin:6px 0 0}.card.ots .gx-react,.card.ots .gx-stamp{display:none!important}"+
 ".ots-top{margin:0;padding:8px 12px;border-radius:10px;background:var(--surface-2);color:var(--ink);font-weight:800;font-size:16px}"+
@@ -159,7 +168,7 @@ var css=document.createElement("style");css.textContent=
 "html:not(.ots-t) .hud .over{color:inherit}"+
 ".ots .opt:disabled,.ots .chip:disabled,.ots-p:disabled{opacity:1;cursor:default;color:var(--ink)}body .ots .opt.ok,body .ots .chip.ok,.ots-p.ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}body .ots .opt.no,body .ots .chip.no,.ots-p.no{border-color:var(--bad)!important;background:var(--bad-bg)!important}"+
 ".ots .opt.ok::after{content:\" ✓\";color:var(--ok);font-weight:800}.ots .opt.no::after{content:\" ✕\";color:var(--bad);font-weight:800}"+
-"table.err tr.ots-e td{background:var(--bad-bg)}table.err tr.ots-e td:first-child::before{content:\"✕ \";color:var(--bad);font-weight:800}html.ots-rev #frzT{display:none!important}"+
+"table.err tr.ots-e td{background:var(--bad-bg)}table.err tr.ots-e td:first-child::before{content:\"✕ \";color:var(--bad);font-weight:800}html.ots-rev #frzT,html.ots-hold #p-ex>:not(.ots-top){display:none!important}"+
 ".ots-m2,.ots-pairs,.ots-bank{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.ots-p{font:inherit;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 12px;align-items:center;background:var(--surface-2);color:var(--ink);border:2px solid transparent;border-radius:var(--r-md,12px);padding:10px 12px;cursor:pointer;min-height:48px}.ots-p span{font-weight:600;border-left:3px solid var(--line);padding-left:10px}.ots-p .nil{color:var(--muted)}.ots-p.cur{border-color:var(--class)}"+
 ".ots-bank{border-top:1px dashed var(--line);padding-top:10px}@media(min-width:620px){.ots-bank{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ots-p{grid-template-columns:1fr}.ots-p span{border-left:0;padding-left:0}}"+
 ".ots-new{display:grid;gap:12px;border-top:3px solid var(--class);padding-top:12px;grid-template-columns:minmax(0,1fr)}.ots-new h4{margin:0;font:800 17px var(--f-body);color:var(--class)}"+

@@ -18,7 +18,9 @@ python3 tools/biblioteka_test.py http://localhost:$PORT || { echo "❌ пошу�
 python3 tools/pershyi_urok_test.py http://localhost:$PORT || { echo "❌ перший урок нового вчителя: план, час або демоурок"; exit 1; }
 node --check site/otsinka.js && node --check site/rezhym.js
 python3 tools/holovna_kod_test.py http://localhost:$PORT || { echo "❌ вікно «Я учень» на головній"; exit 1; }   # порожній, хибний, 3, 4 і 5 цифр на чотирьох екранах
-python3 tools/otsinka_test.py http://localhost:$PORT || { echo "❌ пояснення після помилки або режими оцінки"; exit 1; }   # запитання → підказка → пояснення → нове завдання, чотири режими, контрольна від учителя до Пульта
+# пояснення після помилки: кожна вправа 29 уроків 5 класу на двох екранах; режими, контрольна від учителя до Пульта, відповіді відкриває вчитель
+P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/otsinka_test.py http://localhost:$PORT >/tmp/otsinka.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/otsinka.[1-4]; [ $R = 0 ] || { echo "❌ пояснення після помилки або режими оцінки"; exit 1; }
 python3 tools/zhurnal_sem_test.py http://localhost:$PORT || { echo "❌ журнал відкриває не той семестр"; exit 1; }
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT

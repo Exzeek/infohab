@@ -41,7 +41,7 @@ function flash(el,label,fbScope){
  if(!inView(el))showFloat(el,label);}
 
 function onNewQ(q){var h=host(q),card=q.closest(".card");markCounters(card||document);
- var lbl=/Тікет|тікет/.test((card&&card.textContent)||"")?"🆕 Новий тікет":"🆕 Нове питання";flash(h,lbl,card)}
+ if(card&&card.classList.contains("ots"))return;/* site/otsinka.js показує нове завдання сам */var lbl=/Тікет|тікет/.test((card&&card.textContent)||"")?"🆕 Новий тікет":"🆕 Нове питання";flash(h,lbl,card)}
 
 var mo=new MutationObserver(function(ms){
  var now=Date.now(),qs=[],cards=[];

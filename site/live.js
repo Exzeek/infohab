@@ -45,7 +45,7 @@ function taskIdx(m){var T=(m&&m.tasks)||[],here=norm(location.href),hp=location.
 var META=null,TI=-1;
 function send(force){var L=me();if(!L)return;try{if(window.top!==window&&window.top.LIVE)return}catch(e){}if(META&&META.hw&&META.due&&Date.now()>META.due){badge("⏰ Термін домашнього минув");return}
   var d=Object.assign({n:L.name,pg:page(),u:location.pathname+location.search},extra);
-  if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null,gp:extra.gp==null?null:extra.gp};d.ti=TI}else d.ti=-1;
+  /* контрольну здано, учень тренується: оцінку в Пульті не чіпаємо */if(TI>=0&&window.OTS&&OTS.mute)d.ti=TI;else if(TI>=0){d["r/"+TI]={v:1,d:extra.d==null?null:extra.d,t:extra.t==null?null:extra.t,g:extra.g==null?null:extra.g,e:extra.e==null?null:extra.e,x:extra.x||null,w:extra.w||null,gp:extra.gp==null?null:extra.gp};d.ti=TI}else d.ti=-1;
   if(!(META&&META.hw)){d.idl=idle();d.h=null}
   var sig=JSON.stringify(d);if(!force&&sig===last&&Date.now()-lastT<45000)return;last=sig;lastT=Date.now();
   d.ts={".sv":"timestamp"};
@@ -75,7 +75,9 @@ var ACT=Date.now(),hT=null;
 function idle(){var i=Math.floor((Date.now()-ACT)/60000);return i>=5?i:null}
 function hid(){clearTimeout(hT);if(!document.hidden||!me()||!META||META.hw)return;hT=setTimeout(function(){var L=me();if(!document.hidden||!L)return;token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",{h:{".sv":"timestamp"}})}).catch(function(){})},3000)}
 /* mk — місто класу: рядок із самих чисел від учителя (misto/klas.js), запам'ятовуємо для сторінки міста */
-function meta(code){return api("s/"+code+"/meta").then(function(m){try{ekr(m)}catch(e){}try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
+/* режим оцінки, який вибрав учитель (site/rezhym.js): запам'ятовуємо ще на сторінці завдань, щоб урок відкрився вже в ньому */
+function rezh(code,m){var r=[];((m&&m.tasks)||[]).forEach(function(t){if(t&&t.url&&/^[nzkb]$/.test(t.rm||""))r.push([norm(t.url),t.rm,t.tm?1:0])});var o=r.length?{c:String(code),r:r}:null;if(JSON.stringify(ls("live-rm"))!==JSON.stringify(o))ls("live-rm",o);if(window.OTS&&OTS.live)OTS.live()}
+function meta(code){return api("s/"+code+"/meta").then(function(m){try{ekr(m)}catch(e){}try{rezh(code,m)}catch(e){}try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
 function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pathname))return;
   if(!document.getElementById("liveCss")){var s=document.createElement("style");s.id="liveCss";s.textContent=
   "#liveB{position:fixed;left:12px;bottom:14px;z-index:9997;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#2b8a3e;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font:800 15px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px #0004;max-width:min(560px,calc(100vw - 24px))}"+
@@ -158,7 +160,7 @@ function toast(t){var d=document.createElement("div");d.textContent=t;d.setAttri
   d.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100001;background:#2b8a3e;color:#fff;border-radius:16px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0005;max-width:calc(100vw - 24px);text-align:center";
   document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
 function deliver(row){var o=row&&parseRow(row);
-  try{var L0=me();if(L0&&TI>=0){var D=ls("live-done-"+L0.code)||{};D[TI]=o&&o.g?o.g:1;ls("live-done-"+L0.code,D)}}catch(e){}if(o)report(o);
+  try{var L0=me();if(L0&&TI>=0){var D=ls("live-done-"+L0.code)||{};D[TI]=o&&o.g?o.g:1;ls("live-done-"+L0.code,D)}}catch(e){}if(o){o.w=wrongs()||extra.w||null;report(o)}
   setTimeout(function(){send(true);var L=me();said("✅ Надіслано вчителю (урок "+L.code+").");toast(TI>=0||!META?"✅ Надіслано вчителю (урок "+L.code+")":"✅ Надіслано вчителю (урок "+L.code+"). Учитель побачить оцінку в рядку з твоїм ім'ям.")},o?900:300)}
 function ask(row){var f=row?String(row).split("|"):[],nm=(f[4]&&f[4]!=="—"?f[4]:"").trim();
   var m=document.getElementById("liveAsk");if(m)m.remove();m=document.createElement("div");m.id="liveAsk";

@@ -50,8 +50,8 @@ function pager(id){var box=D.getElementById(id);if(!box)return;
  o.draw=function(){var cs=cards(),n=cs.length;if(!n)return;o.n=n;if(o.i>n)o.i=n;
   box.classList.toggle("lf-1",!all);bar.hidden=false;foot.hidden=all;if(all)foot.style.display="none";else foot.style.display="";
   if(bar.children.length!==n+1){bar.textContent="";for(var k=0;k<=n;k++)(function(k){var b=mk("button","lf-n",k<n?k+1:"🏁");b.onclick=function(){o.to(k)};bar.append(b)})(k)}
-  [].forEach.call(bar.children,function(b,k){var c=cs[k],ok=c&&done(c),sk=c&&!ok&&c.classList.contains("skipped"),cl="lf-n"+(k===o.i&&!all?" on":ok?" ok":sk?" sk":"");if(b.className!==cl)b.className=cl;
-   var t=k===n?"🏁":ok&&k!==o.i?"✓":String(k+1);if(b.textContent!==t)b.textContent=t;b.setAttribute("aria-label",k===n?"Підсумок":"Завдання "+(k+1)+(ok?", виконано":sk?", пропущено":""));if(k===o.i&&!all)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  [].forEach.call(bar.children,function(b,k){var c=cs[k],no=c&&c.classList.contains("ots-no")/* закрита без бала (site/otsinka.js) */,ok=c&&!no&&done(c),sk=c&&!ok&&(no||c.classList.contains("skipped")),cl="lf-n"+(k===o.i&&!all?" on":ok?" ok":sk?" sk":"");if(b.className!==cl)b.className=cl;
+   var t=k===n?"🏁":k!==o.i&&(ok||no)?(no?"✕":"✓"):String(k+1);if(b.textContent!==t)b.textContent=t;b.setAttribute("aria-label",k===n?"Підсумок":"Завдання "+(k+1)+(ok?", виконано":no?", без бала":sk?", пропущено":""));if(k===o.i&&!all)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
   [].forEach.call(box.children,function(c){var k=cs.indexOf(c),off=k<0?o.i!==n:k!==o.i;if(c.classList.contains("lf-off")!==off)c.classList.toggle("lf-off",off)});
   prev.style.visibility=o.i?"":"hidden";next.hidden=o.i>=n;
   var cur=cs[o.i],d=cur&&done(cur);next.classList.toggle("ghost",!d);foot.classList.toggle("hot",!!d);if(d&&!next.classList.contains("hot"))next.classList.add("hot");if(!d)next.classList.remove("hot");

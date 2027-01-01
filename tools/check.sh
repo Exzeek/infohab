@@ -16,6 +16,8 @@ python3 tools/slova_scratch.py || { echo "❌ назва блока не так�
 node tools/vyrazy_test.js || { echo "❌ шаблон відповіді, якого браузер не розуміє"; exit 1; }
 python3 tools/biblioteka_test.py http://localhost:$PORT || { echo "❌ пошук у бібліотеці не знаходить теми з аудиту"; exit 1; }
 python3 tools/pershyi_urok_test.py http://localhost:$PORT || { echo "❌ перший урок нового вчителя: план, час або демоурок"; exit 1; }
+node --check site/otsinka.js && node --check site/rezhym.js
+python3 tools/otsinka_test.py http://localhost:$PORT || { echo "❌ пояснення після помилки або режими оцінки"; exit 1; }   # запитання → підказка → пояснення → нове завдання, чотири режими, контрольна від учителя до Пульта
 python3 tools/zhurnal_sem_test.py http://localhost:$PORT || { echo "❌ журнал відкриває не той семестр"; exit 1; }
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT

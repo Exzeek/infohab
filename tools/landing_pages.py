@@ -167,7 +167,7 @@ for ks, secs in KTP.items():
                     en = next(_CAT[z[0]]['ti'] for z in rdd['p'] if (_CAT.get(z[0]) or {}).get('y') == 'env')
                     body += (f'<details class="card plp"><summary>З практикою: {E(en)} замість гри, теж {T_} хвилин</summary><table class="plan">{rows_of(rdd["p"])}</table>'
                              f'<p class="cta"><a class="btn" href="/konstruktor/#r={rd}&p=1">🧩 Відкрити цей план у Конструкторі</a></p></details>')
-                if nr: body += f'<p class="nt">На сам інтерактивний урок норма {sum(nr)} хв. Її ж учень бачить на екрані результату.</p>'
+                if nr: body += f'<p class="nt">На сам інтерактивний урок норма {sum(nr)} хв.</p>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
             mats = [f'<li><a href="/a/{aid}/">Інтерактивний урок «{E(title)}»</a><span class="cd">{E(code)}</span></li>']

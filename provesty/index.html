@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style id="ihSp">@media screen{html.ub-w body{border-top:51px solid transparent}}@media screen and (max-width:560px){html.ub-w body{border-top:50px solid transparent}}</style><script id="ihSpJ">if(self===top)document.documentElement.classList.add("ub-w")</script><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Провести урок інформатики: готовий план за 2 хвилини</title><meta name="description" content="Оберіть клас і тему, перегляньте готовий план уроку інформатики на 45 хвилин і почніть: учні входять за кодом, ви бачите прогрес і оцінки. Без реєстрації.">
 <link rel="canonical" href="https://urokinfo.com.ua/provesty/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site/fonts.css">
@@ -20,7 +20,7 @@ input{font:700 18px Nunito,sans-serif;width:100%;padding:12px 14px;border-radius
 .tl a{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 16px;color:var(--ink);text-decoration:none;font-weight:800}.tl a:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}.tl span{flex:1;min-width:0}.tl small{display:block;font-weight:600;color:var(--mut);font-size:15px}.tl i{font-style:normal;color:var(--c-text);font-size:22px;line-height:1}
 .pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;padding:0;border:0}.pl label{display:block;border:3px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--s);cursor:pointer;font-weight:800}.pl small{display:block;color:var(--mut);font-weight:600;font-size:15px;line-height:1.35}.pl input{position:absolute;opacity:0;width:1px;height:1px}.pl label:has(:checked){border-color:var(--c)}.pl label:has(:checked)::after{content:"✓ обрано";color:var(--c-text);font-size:15px}.pl label:has(:focus-visible){outline:3px solid var(--c);outline-offset:2px}
 .tm{list-style:none;margin:0;padding:4px 16px;background:var(--s);border:1px solid var(--line);border-radius:16px}.tm li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:11px 0;align-items:baseline}.tm li+li{border-top:1px solid var(--line)}.tm b{font:800 17px "JetBrains Mono",ui-monospace,monospace;color:var(--c-text);white-space:nowrap}.tm strong{display:block;line-height:1.3}.tm small{color:var(--mut);font-size:15px;line-height:1.4;display:block}
-.go{background:var(--s);border:3px solid var(--c);border-radius:20px;padding:16px;margin:18px 0 0;display:grid;gap:12px}.go label{font-weight:800}.go label input{margin-top:6px;max-width:240px;display:block}.go p{margin:0;color:var(--mut);font-size:16px}
+.go{background:var(--s);border:3px solid var(--c);border-radius:20px;padding:16px;margin:18px 0 0;display:grid;gap:12px}.go label{font-weight:800}.go label input{margin-top:6px;max-width:240px;display:block}.go p{margin:0;color:var(--mut);font-size:16px}.go select{display:block;margin-top:6px;font:700 18px Nunito,sans-serif;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--s);color:var(--ink);max-width:100%;min-width:240px}.go select:focus-visible{outline:3px solid var(--c);outline-offset:2px}.go label.tmc{display:flex;gap:10px;align-items:center;min-height:40px}.go label.tmc[hidden]{display:none}.go label.tmc input{width:24px;height:24px;margin:0;flex:none}
 .big{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:12px 26px;border-radius:16px;border:0;background:var(--c);color:var(--on);font:800 20px Nunito,sans-serif;cursor:pointer;text-decoration:none}.big:disabled{opacity:.6}
 .al{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;font-weight:700}.al a{min-height:40px;display:inline-flex;align-items:center}
 .nil{color:var(--mut);padding:14px 2px}
@@ -30,6 +30,7 @@ input{font:700 18px Nunito,sans-serif;width:100%;padding:12px 14px;border-radius
 <div id="v" aria-live="polite"><h1>Провести урок</h1><p class="sub">Завантажую теми…</p></div>
 <noscript><p>Оберіть клас: <a href="/5-klas/">5</a>, <a href="/6-klas/">6</a>, <a href="/7-klas/">7</a>, <a href="/8-klas/">8</a>, <a href="/9-klas/">9</a>.</p></noscript>
 </main>
+<script src="/site/rezhym.js"></script>
 <script>
 /* Провести урок: клас → тема → план → почати (аудит, робота 3). Плани — site/ready.json (tools/ready_lessons.py), ті самі, що на сторінці теми й у Конструкторі.
    Стан в адресі: #k=5 — теми класу, #r=501 — план, #r=501&p=1 — план із практикою. Кнопка «Назад» у браузері веде на крок назад.
@@ -60,6 +61,8 @@ function vTm(k){paint(k);var A=R.filter(function(x){return x.k==k}).sort(functio
    h+=li(x)});
   $("#l").innerHTML=n?h+"</ul>":near()||'<p class="nil">Такої теми в цьому класі немає. Спробуйте інше слово або пошукайте <a href="/vse/?w=t">в усій бібліотеці</a>.</p>'};
  $("#q").oninput=go;go()}
+/* режими оцінки є лише в уроках із запитаннями й поясненнями після помилки (site/rezhym.js) */
+function rz(x){return window.REZH&&!x.screen&&x.d.b.some(function(y){var c=C[y[0]];return c&&REZH.has(c.u)})}
 function plan(x,p){return p&&x.p||x.d.b}
 function data(x,p){var b=plan(x,p).filter(function(y){return y[0]==="_"||C[y[0]]}),s=JSON.stringify({n:x.d.n+(p&&x.p?" з практикою":""),k:x.d.k,b:b});
  return btoa(String.fromCharCode.apply(String,Array.prototype.slice.call(new TextEncoder().encode(s)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -76,13 +79,14 @@ function vPl(id,p){var x=R.find(function(r){return String(r.id)===id});if(!x)ret
  $("#v").innerHTML="<h1>"+esc(x.ti)+'</h1><p class="sub">'+kn(x.k)+", "+KL(len)+(x.screen?", без оцінок":"")+"</p>"+
  (x.p?'<fieldset class="pl" id="pl"><label><input type="radio" name="p" value="0"'+(p?"":" checked")+'>Базовий<small>Урок і гра всім класом</small></label><label><input type="radio" name="p" value="1"'+(p?" checked":"")+">З практикою<small>Замість гри "+esc(en)+"</small></label></fieldset>":"")+
  '<ol class="tm">'+B.map(function(y){return one(y,x)}).join("")+"</ol>"+
- '<form class="go" id="f">'+(x.screen?"<p>Діти виходять до дошки по черзі, пристрої їм не потрібні. На екрані буде таймер кожного етапу.</p>":'<label>Ваш клас для журналу<input id="c" maxlength="12" list="cl" autocomplete="off" placeholder="'+(x.k===10?"10-А":x.k+"-Б")+'"></label><datalist id="cl">'+Object.keys(K).map(function(c){return'<option value="'+esc(c)+'">'}).join("")+"</datalist><p>За ним журнал збирає оцінки за семестр. Можна не вписувати.</p>")+
+ '<form class="go" id="f">'+(x.screen?"<p>Діти виходять до дошки по черзі, пристрої їм не потрібні. На екрані буде таймер кожного етапу.</p>":'<label>Ваш клас для журналу<input id="c" maxlength="12" list="cl" autocomplete="off" placeholder="'+(x.k===10?"10-А":x.k+"-Б")+'"></label><datalist id="cl">'+Object.keys(K).map(function(c){return'<option value="'+esc(c)+'">'}).join("")+"</datalist><p>За ним журнал збирає оцінки за семестр. Можна не вписувати.</p>")+(rz(x)?'<label>Як оцінювати<select id="rz">'+REZH.opts()+'</select></label><p id="rzh">'+REZH.M.z[1]+'</p><label class="tmc" id="tmL" hidden><input type="checkbox" id="tmC"> Час впливає на оцінку</label>':"")+
  '<div><button class="big" type="submit">'+(x.screen?"Почати на великому екрані":"Почати урок")+"</button></div>"+(x.screen?"":"<p>Одразу побачите код із 5 цифр для учнів.</p>")+"</form>"+
  '<p class="al"><a href="/konstruktor/#r='+esc(x.id)+(p?"&p=1":"")+'">Змінити план</a>'+(x.screen?"":demo())+"</p>";
  if(x.p)$("#pl").onchange=function(e){var y=scrollY;history.replaceState(null,"","#r="+id+(e.target.value==="1"?"&p=1":""));vPl(id,+e.target.value);scrollTo(0,y);var i=$('#pl input:checked');i&&i.focus({preventScroll:true})};
+ if($("#rz"))$("#rz").onchange=function(){$("#rzh").textContent=REZH.M[this.value][1];$("#tmL").hidden=this.value!=="k"};
  $("#f").onsubmit=function(e){e.preventDefault();$("#f .big").disabled=true;
   if(x.screen){location.href="/urok/#d="+data(x)+"&v=t";return}
-  try{sessionStorage.setItem("pult-go",JSON.stringify({t:Date.now(),c:($("#c").value.trim()||(x.k===10?"10 клас":x.k+" клас")).slice(0,30)}))}catch(z){}
+  try{sessionStorage.setItem("pult-go",JSON.stringify({t:Date.now(),o:$("#rz")?$("#rz").value:"",m:$("#tmC")&&$("#tmC").checked?1:0,c:($("#c").value.trim()||(x.k===10?"10 клас":x.k+" клас")).slice(0,30)}))}catch(z){}
   location.href="/pult/#d="+data(x,p)}}
 addEventListener("pageshow",function(e){if(e.persisted){var b=$("#f .big");if(b)b.disabled=false}});
 function route(){var h=location.hash,k=(/[#&]k=(\d+)/.exec(h)||[])[1],r=(/[#&]r=([0-9a-z]+)/.exec(h)||[])[1];

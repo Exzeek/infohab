@@ -259,7 +259,10 @@ def solve(p, box, ex):
     elif ty == "chips":
         for r, row in enumerate(ex["rows"]): one("(d,r,k)=>d.querySelectorAll('.row')[r].querySelectorAll('.chip')[k]", r, row[1])
     elif ty == "match":
-        for k in range(len(ex["pairs"])):
+        if pg.evaluate("s=>!!document.querySelector(s+' .ots-p')", c):   # урок із поясненнями (site/otsinka.js): торкнись речі, тоді опису
+            for k, pr in enumerate(ex["pairs"]): one("(d,k)=>d.querySelectorAll('.ots-p')[k]", k); one("(d,t)=>[...d.querySelectorAll('.ots-bank .opt')].find(b=>b.textContent===t)", pr[1])
+        else:
+          for k in range(len(ex["pairs"])):
             for col in (":first-child", ":nth-child(2)"): p.tap(f'{c} .col{col} .mi[data-i="{k}"]', wait=70)
     elif ty == "order":
         for it in ex["items"]: one("(d,t)=>[...d.querySelectorAll('.chips .chip')].find(b=>b.textContent===t)", it)
@@ -282,7 +285,7 @@ def mk_lesson(code):
         t.check(re.search(r"\d", pg.evaluate("()=>(document.querySelector('#rGrade')||{}).textContent||''")), "немає оцінки"); t.shot(pg, f"urok-{code}")
         p.type("#jName", "Оля К."); p.type("#jCls", "6-А"); p.tap("#jSend,a[href*='entry.1997531456']", wait=800)
         p.till("()=>!!document.querySelector('#liveAsk input[name=c]')", "вікно «Надіслати вчителю» не відкрилось"); done(t)
-for c in (510, 611, 715, 801, 905): mk_lesson(c)
+for c in (501, 510, 611, 715, 801, 905): mk_lesson(c)
 
 CUT = r"""()=>{const o=[];const vis=e=>e.offsetParent;
 document.querySelectorAll('nav.tabs [role=tab],nav.tabs button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&r.right>innerWidth-2)o.push('вкладка за краєм: '+b.textContent.trim())});

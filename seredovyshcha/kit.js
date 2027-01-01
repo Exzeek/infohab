@@ -278,7 +278,7 @@ window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,
   again(){ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)},
   get set(){return setKey},
   load(def){return ls.get("env-data-"+C.id+"-"+setKey,def)},
-  store(v){ls.set("env-data-"+C.id+"-"+setKey,v)},
+  store(v){try{localStorage.setItem("env-data-"+C.id+"-"+setKey,JSON.stringify(v));KIT.full=0}catch(e){if(!KIT.full){KIT.full=1;toast("⚠️ Пам'ять браузера заповнена, зміни не зберігаються. Поклади роботу в рюкзак 🎒 або збережи файлом.",9000)}}},
   frozen(){return !!(S&&S.res)}
 };
 })();

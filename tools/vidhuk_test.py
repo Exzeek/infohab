@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Відгук на паузі: з'являється лише в дозволені моменти, не повторюється, закривається одним дотиком, не закриває кнопок.
 Запуск: python3 tools/vidhuk_test.py [http://localhost:8765] [--shots=тека]   CHROMIUM=/шлях — свій браузер."""
-import asyncio, json, os, sys
+import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
 BASE = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://localhost:8765").rstrip("/")
 SH = next((a[8:] for a in sys.argv[1:] if a.startswith("--shots=")), None)
@@ -106,10 +106,12 @@ async def main():
         async def timer():  # справжній відлік: 15 «секундних» хвилин на короткому порозі
             pg = await page("/seredovyshcha/tablytsi/", None, "pk", "localStorage.setItem('vh-t','1')")
             await pg.wait_for_function("window.__vh")
+            t0 = time.monotonic()
             for _ in range(20):
                 await pg.keyboard.press("Shift"); await pg.wait_for_timeout(1000)
+            real = time.monotonic() - t0   # на зайнятому комп'ютері 20 кроків тривають довше за 20 с
             ok(await pg.locator(".vhk").count() == 0, "посеред роботи мовчить, хоч час минув")
-            s = await pg.evaluate("JSON.parse(localStorage.getItem('vh')).s"); ok(16 <= s <= 22, f"час роботи рахує правильно ({s} с із 20)")
+            s = await pg.evaluate("JSON.parse(localStorage.getItem('vh')).s"); ok(real - 4 <= s <= real + 2, f"час роботи рахує правильно ({s} с із {real:.0f})")
             await pg.goto(BASE + "/seredovyshcha/", wait_until="domcontentloaded"); ok(await card(pg), "вийшов у перелік середовищ → питання")
             ok("Таблиці" in await pg.inner_text(".vhk .vhq"), "питає про те, де працював"); await pg.context.close()
         async def summary():

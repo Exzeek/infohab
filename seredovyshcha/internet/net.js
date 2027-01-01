@@ -9,7 +9,8 @@ const sv=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.set
 let D,L,SET,screen;
 const freshD=()=>({home:{power:0,wan:0,laptop:0,tv:0,phone:""},pic:"🐱",edges:{},wifi:{r:{x:14.5,y:1.2},m:null,band:"2.4"}});
 const freshL=()=>({err:0,web:{},sends:[],header:0,noRoute:0,resentOk:0,lostSeen:0,w24ok:0,w5:0,w5mesh:0,speed:{},wrongNet:{}});
-const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{KIT.store({D,L})}catch(e){}},200)}})();
+/* закрили чи оновили вкладку одразу після дії: дописуємо, не чекаючи паузи */
+const save=(()=>{let t=0;const go=()=>{clearTimeout(t);t=0;try{KIT.store({D,L})}catch(e){}};addEventListener("pagehide",()=>t&&go());document.addEventListener("visibilitychange",()=>document.hidden&&t&&go());return()=>{clearTimeout(t);t=setTimeout(go,200)}})();
 const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e){}};
 let AC=null;function tone(f,d,ty,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sOk=()=>{tone(660,.12);setTimeout(()=>tone(990,.2),90)},sNo=()=>tone(220,.25,"triangle"),sPop=()=>tone(880,.06,"square",.05);

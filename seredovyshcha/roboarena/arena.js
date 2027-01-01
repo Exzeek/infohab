@@ -32,7 +32,8 @@ const RIVALS=[
 let D,L,phase="build",sim=null,shareOK=false;
 const freshD=()=>({bot:{name:"",face:null,chassis:"wheels",weapon:"blaster",color:"#f03e3e",abl:"dash",stats:{hp:4,spd:4,pow:4,rng:4,rad:4,en:4,sh:4}},rules:[{c:"always",a:"attack"}],mode:"survival",rivals:["tank","flash","sniper","ninja","collector","guard","chaos"]});
 const freshL=()=>({battles:[],recorded:0,shared:0,statsSeen:0,faceMade:0,progs:{}});
-const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{if(!CLASS_MODE)KIT.store({D,L})}catch(e){}},250)}})();
+/* закрили чи оновили вкладку одразу після дії: дописуємо, не чекаючи паузи */
+const save=(()=>{let t=0;const go=()=>{clearTimeout(t);t=0;try{if(!CLASS_MODE)KIT.store({D,L})}catch(e){}};addEventListener("pagehide",()=>t&&go());document.addEventListener("visibilitychange",()=>document.hidden&&t&&go());return()=>{clearTimeout(t);t=setTimeout(go,250)}})();
 const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e){}};
 const used=()=>Object.values(D.bot.stats).reduce((a,b)=>a+b,0);
 /* умова правила: c (+ НЕ n) і, для 8 класу, друга умова c2 (+ НЕ n2) через «І». Рядок: "!see&lowhp" */

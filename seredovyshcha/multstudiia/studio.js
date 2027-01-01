@@ -70,7 +70,8 @@ let D,L,sel=0,mode="dir",playing=null,recording=null,curFrame=-1;
 let PROPS=[],propSel=-1,PV=null,helperOff=0,FLAT=null;
 function freshD(){return{bg:"stage",cam:"wide",music:"fun",title:"",hero:null,heroes:[],sounds:[],actors:[],frames:[],props:{},fps:6,nid:1,vol:{m:50,v:100},onion:28}}
 function freshL(){return{played:0,runs:[],framesPlayed:[],recorded:0,recMeta:null,heroMade:0,bgs:{},cams:{},kinds:{},onionUsed:0,delFrame:0,spd:{},allPlayed:0,copyFrame:0,undo:0,onionOp:0,vol:0}}
-const save=(()=>{let t;return()=>{hist();clearTimeout(t);t=setTimeout(()=>{try{scSync();KIT.store({D,L})}catch(e){}},250)}})();
+/* закрили чи оновили вкладку одразу після дії: дописуємо, не чекаючи паузи */
+const save=(()=>{let t=0;const go=()=>{clearTimeout(t);t=0;try{scSync();KIT.store({D,L})}catch(e){}};addEventListener("pagehide",()=>t&&go());document.addEventListener("visibilitychange",()=>document.hidden&&t&&go());return()=>{hist();clearTimeout(t);t=setTimeout(go,250)}})();
 function touch(){try{KIT.touch()}catch(e){}}
 function chk(){try{KIT.refresh()}catch(e){}}
 

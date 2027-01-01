@@ -303,7 +303,10 @@ const SETS={
 /* ---------- редактор ---------- */
 try{document.execCommand("styleWithCSS",false,false);document.execCommand("defaultParagraphSeparator",false,"p")}catch(e){}
 let saveT,dirty=false;
-function persist(){dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>{KIT.store({html:doc.innerHTML,h:hdr.innerHTML,f:ftr.innerHTML,hon:!hdr.classList.contains("off"),name:$("#fName").value,lay,st:{...st,mdata:readM()}});KIT.refresh();stats();$("#stSave").textContent="✓ збережено в браузері"},300)}
+/* закрили чи оновили вкладку одразу після дії: дописуємо, не чекаючи паузи */
+function persistNow(){clearTimeout(saveT);saveT=0;KIT.store({html:doc.innerHTML,h:hdr.innerHTML,f:ftr.innerHTML,hon:!hdr.classList.contains("off"),name:$("#fName").value,lay,st:{...st,mdata:readM()}});KIT.refresh();stats();$("#stSave").textContent="✓ збережено в браузері"}
+function persist(){dirty=true;clearTimeout(saveT);saveT=setTimeout(persistNow,300)}
+addEventListener("pagehide",()=>saveT&&persistNow());document.addEventListener("visibilitychange",()=>document.hidden&&saveT&&persistNow());
 [doc,hdr,ftr].forEach(el=>el.addEventListener("input",persist));
 /* текст завжди в абзацах: обгортаємо «голі» рядки в <p> */
 function ensureP(){if(!doc.firstChild){doc.innerHTML="<p><br></p>";const r=document.createRange();r.setStart(doc.firstChild,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}

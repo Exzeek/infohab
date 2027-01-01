@@ -3,7 +3,7 @@
    Режими: вільна їзда (медалі, привид рекорду), «Ловець багів» (тестування гри зі звітом), конструктор трас.
    Дані лише в браузері: localStorage "fririder-v1", траси для обміну — код у посиланні #t=…, Рюкзак 🎒. */
 import * as THREE from "../site/vendor/three.module.min.js"; /* не "three": importmap не працює в Safari до 16.4 */
-import { Music } from "./muzyka.js?v=1";
+import { Music } from "./muzyka.js?v=2";
 import { SEG, GROUPS, COVER, TGOALS, DRAW0, MAPS, BUGS, DECOYS, SEV, GRADES, build, compileFn, encodeTrack, decodeTrack, clampSeg, hashTrack } from "./trasy.js?v=6";
 import { MAPS2 } from "./trasy2.js?v=3";
 import { FRAMES, DT, WR, coll, newState, step as fizStep, doTurn as fizTurn, doVolt as fizVolt, fromFlag, moved, shapeAt, timeLeft, goalOk } from "./fizyka.js?v=3";
@@ -300,15 +300,16 @@ function crash(t, p) {
   S.over = true; keysOff();
   if (RUN.mode === "test") { const h = hashTrack(RUN.def), a = P.heat[h] || (P.heat[h] = []); a.push([+p.x.toFixed(1), +p.y.toFixed(1)]); if (a.length > 60) a.shift(); save() }
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 6; puff.emit(p.x, p.y, 0, Math.cos(a) * v, Math.sin(a) * v + 2, Math.random() * 3 - 1, .7, .4, i % 3 ? "#ffffff" : P.cTrail) }
-  Music.sfx("crash"); showMsg("💥 Ой!", esc(t) + (S.cp ? "<br>⚑ Прапорець стоїть там, де ти спіймав останн" + (isB() ? "ю фігуру." : "ього бага.") : ""), "crash");
+  Music.sfx("fall"); showMsg("💥 Ой!", esc(t) + (S.cp ? "<br>⚑ Прапорець стоїть там, де ти спіймав останн" + (isB() ? "ю фігуру." : "ього бага.") : ""), "crash");
 }
 function medalOf(def, t) { if (!def.gold) return 0; return t <= def.gold ? 3 : t <= def.silver ? 2 : 1 }
 const MED = ["", "🥉 бронза", "🥈 срібло", "🥇 золото"];
 function win() {
-  S.over = true; keysOff(); Music.sfx("win"); if (sy("sts")) SYLA.salut(4000);
+  S.over = true; keysOff(); Music.sfx("fin"); if (sy("sts")) SYLA.salut(4000);
   const t = S.shown, shownT = bug("finish") ? t + 5 : t;
   if (RUN.mode === "bug") { showMsg("🏁 Фініш!", `Час: <b>${fmt(shownT)}</b>.<br>Тепер заповни звіт тестувальника: що в цій збірці працювало не так?`, "bugfin"); return }
   if (RUN.mode === "fixed") { showMsg("✅ Виправлення перевірено", `Час: <b>${fmt(t)}</b>. Ти проїхав ту саму трасу після виправлень. Тестувальники називають це <b>регресійним тестуванням</b>.` + `<span class="fx">${RUN.fixed.map((b) => `<span>🔧 ${esc(b.n)}: <b>більше немає</b></span>`).join("")}</span>`, "win"); try { window.XP && XP.gain("fririder:fixed:" + RUN.def.id, 5, "fririder") } catch (e) { } return }
+  if (window.DANI && RUN.from == null) DANI.add("frid", [String(RUN.def.n || "Траса").slice(0, 30), +t.toFixed(2), S.falls || 0, Math.round(S.tp || 0)]);
   let html = `Твій час: <b>${fmt(t)}</b>${S.falls ? ` (падінь: ${S.falls})` : ""}`, xpN = 0;
   if (RUN.mode === "free" && RUN.mapIdx != null) {
     const m = P.maps[RUN.def.id] || (P.maps[RUN.def.id] = {}), md = medalOf(RUN.def, t), rec = m.best == null || t < m.best;
@@ -333,10 +334,11 @@ function win() {
   }
   showMsg("🏁 Фініш!", html, "win");
 }
+const SKRT = $("#mSkr").textContent;
 function showMsg(h, t, kind) {
   $("#flash").hidden = true; $("#mH").textContent = h; $("#mT").innerHTML = t; $("#msg").hidden = false;
   $("#mAgain").hidden = kind === "bugfin"; $("#mReport").hidden = !(RUN.mode === "bug"); const fl = kind === "crash" && !!S.cp; $("#mFlag").hidden = !fl; $("#mAgain").textContent = fl ? "↻ Спочатку" : "↻ Ще раз"; $("#mAgain").classList.toggle("ghost", fl);
-  $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win" || RUN.mode === "fixed";
+  $("#mBuild").hidden = RUN.mode !== "test"; $("#mSkr").hidden = kind !== "win" || RUN.mode === "fixed"; const tab = kind === "win" && !!window.DANI && DANI.ready("frid"), sk = $("#mSkr"); sk.disabled = false; sk.dataset.tab = tab ? 1 : ""; sk.textContent = tab ? DANI.G.frid.btn : SKRT;
   $("#mNext").hidden = !(kind === "win" && RUN.mode === "free" && RUN.next != null);
   (kind === "bugfin" ? $("#mReport") : fl ? $("#mFlag") : $("#mAgain")).focus();
 }
@@ -531,7 +533,7 @@ $("#mFlag").onclick = () => toFlag();
 $("#mNext").onclick = () => { const i = RUN.next; if (i != null) startRun({ mode: "free", def: ALL[i], mapIdx: i }) };
 $("#mReport").onclick = () => openReport();
 $("#mBuild").onclick = () => go("build");
-$("#mSkr").onclick = () => skrRider();
+$("#mSkr").onclick = (e) => e.currentTarget.dataset.tab ? DANI.offer("frid", e.currentTarget) : skrRider();
 $("#mMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");
 $("#again").onclick = () => reset();
 $("#toMaps").onclick = () => RUN.mode === "test" ? go("build") : go("maps");
@@ -619,11 +621,15 @@ $("#frm").onclick = (e) => { const b = e.target.closest("button"); if (!b) retur
 $("#hel").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; P.helmet = b.dataset.k; save(); drawEditor() };
 $("#trl").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; P.trail = b.dataset.k; save(); drawEditor() };
 $("#cape").onchange = (e) => { P.cape = e.target.checked; save(); drawEditor() };
+/* 🎙 свої звуки з МультСтудії: вибір лише тут, у гаражі */
+const ZV = [["mus", "🎵 У заїзді"], ["fin", "🏁 На фініші"], ["fall", "💥 Коли впав"]];
+function drawZv() { if (window.SVZ) SVZ.panel($("#zv"), "frid", ZV, { btn: "btn sm", ghost: "btn ghost sm", on: (s, r) => { Music.own(); if (r) { window.XP && XP.gain("fririder:zvuk", 5, "fririder"); if (s === "mus") setTimeout(() => Music.demo(), 300) } }, test: (s) => s === "mus" && Music.demo() }) }
+function zvFromHash(r) { if (!r || r.kind !== "sound" || !window.SVZ) return; SVZ.take("frid", ZV, r).then((s) => { go("ed"); $('#tabs [data-p="pZ"]').click(); if (s) Music.own() }) }
 $("#nm").oninput = (e) => { P.name = e.target.value.slice(0, 16); save() };
 $("#tabs").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   $$("#tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-  $$(".pane").forEach((p) => p.hidden = p.id !== b.dataset.p);
+  $$(".pane").forEach((p) => p.hidden = p.id !== b.dataset.p); if (b.dataset.p === "pZ") drawZv();
 };
 $("#rnd").onclick = () => {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -914,6 +920,7 @@ loadSticker().then(() => {
   const m = location.hash.match(/t=([\w-]+)/), t = m && decodeTrack(m[1]);
   if (t) { addMy(t); history.replaceState(null, "", location.pathname + location.search); startRun({ mode: "free", def: t }); toast("Траса від друга: «" + t.n + "»") }
   else go(location.hash === "#konstruktor" ? "build" : "home");
+  if (/[#&]skr=/.test(location.hash)) (function w(n) { if (window.SKR && window.SVZ) SKR.fromHash().then(zvFromHash); else if (n < 40) setTimeout(() => w(n + 1), 150) })(0);
   requestAnimationFrame(frame);
 });
 window.FR = { Music, get S() { return S }, get RUN() { return RUN }, get fin() { return T.B.fin }, keys, step: () => step(), doTurn, doVolt, startRun, startBug, MAPS, MAPS2, ALL, go, P, openReport, toFlag, get T() { return T }, gcam, R };

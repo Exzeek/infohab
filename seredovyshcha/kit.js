@@ -201,7 +201,7 @@ function skrKinds(){const cf=C.skrynia||{};return cf.putKinds||(window.ED&&windo
 /* 📤 Поділитися: робота з екрана з позначкою «Зроблено на urokinfo.com.ua» і посиланнями urokinfo в соцмережах */
 function shareWork(){needSkr().then(()=>{const cf=C.skrynia||{};if(cf.share){cf.share();return}const put=safe(putSource()),img=put&&put();if(!img){toast("На екрані поки нема роботи, якою можна поділитися 🙂");return}
   SKR.shareDialog({img,name:(cf.putName||C.title||"Моя робота"),env:C.id,url:location.origin+location.pathname})},()=>toast("Не вдалося відкрити «Поділитися» — онови сторінку"))}
-function skrMenu(){needSkr().then(()=>{const cf=C.skrynia||{};
+function skrMenu(){needSkr().then(()=>{keepOn();const cf=C.skrynia||{};
   SKR.menu({env:C.id,title:C.title,put:safe(putSource()),putKinds:skrKinds(),putName:cf.putName,take:takeW(cf.take),putFile:cf.putFile,putFileLabel:cf.putFileLabel})},()=>toast("Рюкзак не відкрився — онови сторінку"))}
 /* «▶ Відкрити» зі сторінки «Мій рюкзак»: адреса середовища з #skr=id → запис іде в take.fn середовища */
 function takeW(t){return t&&t.fn?Object.assign({},t,{fn:r=>{try{/* картинка чи звук — це вставка, а не «моя відкрита робота»: інакше автозбереження перезаписало б її */if(/^(doc|film|game)$/.test(r&&r.kind))SKR.setWork(C.id+"-"+setKey,r);lastName=r&&r.name||"";openPend=0}catch(e){}return t.fn(r)}}):t}
@@ -210,10 +210,12 @@ const SKR_IN=/[#&]skr=/.test(location.hash);
 function skrHash(){const cf=C.skrynia||{};if(!/[#&]skr=/.test(location.hash)||!cf.take||!cf.take.fn)return;needSkr().then(()=>SKR.fromHash()).then(r=>{if(r)setTimeout(()=>takeW(cf.take).fn(r),300)},()=>{})}
 /* 📄 Документ, презентація, таблиця й код самі потрапляють у «Мій рюкзак»: коли учень зупинився (20 с без дій) або пішов з вкладки */
 let lastIn=Date.now(),dirty=0,autoBusy=0;
-function autoFile(){const cf=C.skrynia||{};if(window.SKR&&SKR.resetting)return;if(!dirty||autoBusy||!cf.putFile||!/^(dokument|prezentatsiia|tablytsi|kodstudiia)$/.test(C.id)||document.documentElement.classList.contains("k-embed"))return;
-  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!document.hidden)return;if(document.querySelector("mark.find"))return;
-  autoBusy=1;dirty=0;QUIET=1;Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;return needSkr().then(()=>{const key=C.id+"-"+setKey;if(!f||!f.file){SKR.newWork(key);return}
+function autoFile(force){const cf=C.skrynia||{};if(window.SKR&&SKR.resetting)return;if(!dirty||autoBusy||!cf.putFile||!(force||/^(dokument|prezentatsiia|tablytsi|kodstudiia)$/.test(C.id))||document.documentElement.classList.contains("k-embed"))return;
+  const a=document.activeElement;if(!force&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!document.hidden)return;if(document.querySelector("mark.find"))return;
+  autoBusy=1;dirty=0;QUIET=1;return Promise.resolve().then(()=>cf.putFile()).then(f=>{QUIET=0;return needSkr().then(()=>{const key=C.id+"-"+setKey;if(!f||!f.file){SKR.newWork(key);return}
     if(openPend&&f.name!==lastName)SKR.newWork(key);openPend=0;lastName=f.name;return SKR.putAuto&&SKR.putAuto(Object.assign({},f,{from:C.id,wid:SKR.workId(key)}))})}).catch(()=>{}).then(()=>{QUIET=0;autoBusy=0})}
+/* 🧭 вихід на карту експедиції: і мультик теж (сам він у рюкзак не лягає, бо збереження зупиняє показ) */
+function keepOn(){if(window.SKR&&C&&C.skrynia&&C.skrynia.putFile)SKR.keep=()=>{dirty=1;const a=document.activeElement;a&&a.blur&&a.blur();return autoFile(1)}}
 let openPend=0,lastName="";
 /* «Новий» чи «Чистий аркуш» — нова робота; «Відкрити» — нова, якщо відкрили інший файл */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,label");if(!b||b.closest(".skr-dlg,.k-top"))return;const t=b.textContent||"";
@@ -271,7 +273,9 @@ window.KIT={pic:(r,m)=>pic(r,m),hero:HER,reveal,openSets:()=>openSets(),line:(n,
       const aT=()=>{try{if(localStorage.getItem("ih-tour-kit"))return;const d=document.getElementById("kSets");if(d&&d.open){d.addEventListener("close",()=>setTimeout(aT,700),{once:true});return}tour(true)}catch(e){}};
       setTimeout(aT,1200)}
     setInterval(refresh,1500);},
-  refresh,touch,toast,esc,ls,
+  refresh,touch,toast,esc,ls,needSkr:()=>needSkr(),
+  /* набір заново без запитання: середовище вже спитало саме */
+  again(){ls.set("env-att-"+C.id+"-"+setKey,ls.get("env-att-"+C.id+"-"+setKey,1)+1);chooseSet(setKey,true)},
   get set(){return setKey},
   load(def){return ls.get("env-data-"+C.id+"-"+setKey,def)},
   store(v){ls.set("env-data-"+C.id+"-"+setKey,v)},

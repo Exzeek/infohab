@@ -79,6 +79,7 @@ for(const {k,sb,gAt} of SB){const L=GAMES.filter(g=>g.k.includes(k)&&!(g.k.inclu
   body+=`<section data-k="${k}" style="--cc:${CC[k]}"><h2>${CN[k]}</h2><div class="grid">${sb.slice(0,gAt)}${L.map(g=>gcard(g,k)).join('')}${sb.slice(gAt)}</div></section>`}
 cnt.game=GAMES.length;
 /* вкладка «Ігри»: полиці */
+const EKB=`<style>.ekb{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:#23264a;color:#fff!important;text-decoration:none;font:700 16px/1.35 Nunito,system-ui,sans-serif}.ekb i{font-style:normal;font-size:28px;line-height:1}.ekb span{flex:1}.ekb b{display:block;font-size:17px;color:#ffd43b}.ekb em{font-style:normal;font-weight:800;color:#ffd43b;white-space:nowrap}.ekb:hover,.ekb:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media (max-width:560px){.ekb em{font-size:0}.ekb em:after{content:"→";font-size:24px}}.ekb{margin:0 0 18px}</style><a class="ekb" href="/ekspedytsiia/"><i aria-hidden="true">🧭</i><span><b>Експедиція тижня</b>Одна історія, 3–4 ігри й середовища, трофей у кінці. 3–9 клас</span><em>Вирушити →</em></a>`;
 const shelves=IH.SHELF.map(([id,e,n,d])=>{const L=GAMES.filter(g=>g.sh===id);return L.length?`<div class="shelf" data-sh="${id}"><h2>${e} ${n}</h2><p>${d}</p><div class="gg">${L.map(g=>`<article class="gc" style="--tc:${g.c}" data-g="${g.id}">${g.mp4?`<button type="button" class="gv" data-v="${g.mp4}" aria-pressed="false" aria-label="Подивитися відео: ${esc(g.ti)}">${gimg(g)}<span class="pl" aria-hidden="true">▶ Відео</span></button>`:`<div class="gv">${gimg(g)}</div>`}<h3>${esc(g.ti)}</h3><p>${esc(g.d)}</p><small>${esc(g.kl)}${beta(g)}</small><span class="hit"></span><a class="go" href="${esc(g.V[0].u)}">▶ Грати</a></article>`).join('')}</div></div>`:''}).join('');
 const IGJ=JSON.stringify(Object.fromEntries(GAMES.map(g=>[g.id,{t:g.ti,e:g.e,c:g.c,p:g.img,k:g.k,q:(g.ti+' '+g.d+' '+g.kl).toLowerCase(),V:g.V.map(v=>[v.k,v.t,v.l,v.u,v.c,v.st||0])}]))).replace(/</g,'\\u003c');
 fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify(cnt));
@@ -172,7 +173,7 @@ p.h-g{font:800 clamp(24px,5vw,34px)/1.15 Unbounded,sans-serif;color:var(--ink)!i
  <div class="row" id="ft" aria-label="Тип">${tChips}</div>
  <div class="sr"><input type="search" id="q" placeholder="Пошук: тема, слово або код…" aria-label="Пошук"><label>Для кого <select id="w"><option value="s">учням</option><option value="t">вчителю</option><option value="">усе</option></select></label><span id="n"></span></div>
 </div></div>
-<main><div class="pk hide" id="pk"></div><div id="gv"><a id="gl" class="hide" href="#"></a>${shelves}<p class="gall"><a href="/vse/?k=all">📚 Уроки, середовища й проєкти</a></p></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
+<main><div class="pk hide" id="pk"></div><div id="gv"><a id="gl" class="hide" href="#"></a>${EKB}${shelves}<p class="gall"><a href="/vse/?k=all">📚 Уроки, середовища й проєкти</a></p></div>${body}<p class="empty hide" id="none">Нічого не знайдено. Спробуй інше слово або зніми фільтр.</p></main>
 <dialog id="gd" aria-labelledby="gdT"><div class="in"></div></dialog>
 <script>const IG=${IGJ};</script>
 <script>

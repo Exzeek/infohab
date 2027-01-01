@@ -1263,7 +1263,7 @@ def ost_ok(pg, wait=0):
         except Exception: pass
     pg.wait_for_timeout(600)
     while pg.locator(".trof-c").count():
-        out.append(pg.locator(".trof-c").first.inner_text()); pg.locator(".trof-c button").first.click(); pg.wait_for_timeout(700)
+        out.append(pg.locator(".trof-c").first.inner_text()); pg.locator(".trof-c button").first.click(); pg.wait_for_timeout(1500)   # наступне вікно трофея будує 3D, на слабкому ПК це до секунди
     return out
 
 OST_ITEMS = "async()=>(await SKR.list({})).filter(r=>r.ost||r.trophy).map(r=>[r.ost||r.trophy,r.name,r.kind,r.id])"

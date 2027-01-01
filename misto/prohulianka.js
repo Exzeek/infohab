@@ -60,7 +60,7 @@ export function start(c){
   const fl=room?0:map.floor(p.x,p.z),ey=(room?room.eye||1.5:EYE)+fl;y+=(ey-y)*(1-Math.exp(-dt*11));bob+=d*4.6;
   rig.position.set(p.x,0,p.z);rig.rotation.y=yaw;head.position.y=y+(RM?0:Math.sin(bob)*.022);head.rotation.x=pit;
   if(room){room.tick(t,p);caption(room.near(p,yaw));if(!fade&&p.z>room.z1)leave();return}
-  let best=null,bd=6.2;BL.forEach((b,i)=>{const q=Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z);if(q<bd){bd=q;best=i}});caption(best==null?"":info(best).e+" "+info(best).n+" · "+info(best).p);
+  let best=null,bd=6.2;BL.forEach((b,i)=>{const q=Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z);if(q<bd){bd=q;best=i}});const kg=Object.values(c.KG||{}).find(k=>Math.hypot(k.p.x-p.x,k.p.z-p.z)<3.6);caption(kg?kg.t:best==null?"":info(best).e+" "+info(best).n+" · "+info(best).p);
   names.forEach((s,i)=>{const q=Math.hypot(s.position.x-p.x,s.position.z-p.z);s.material.opacity=Math.max(0,Math.min(1,(q-4.5)/2))});let nd=0;
   doors.forEach(q=>{q.a.position.y=q.y+(RM?0:Math.sin(t*3)*.07);const l=Math.hypot(q.q.x-p.x,q.q.z-p.z);q.s.material.opacity=q.a.material.opacity=Math.max(0,Math.min(1,(l-1.3)/1.1));if(l<1.75)nd=1;if(!lockDoor&&!fade&&l<1.05){lockDoor=1;enter(q)}});if(!nd)lockDoor=0}
  return{step,size,cam,get scene(){return room?room.scene:sc},get room(){return room&&room.d.t},get yaw(){return yaw},pos:p,put(x,z,a=yaw,b=pit){p.x=x;p.z=z;yaw=a;pit=b;vx=vz=0;y=EYE},enter:i=>enter(doors[i]),leave,blocked,doors,back:()=>room?(leave(),true):false,

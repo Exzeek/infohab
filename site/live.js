@@ -76,7 +76,7 @@ function idle(){var i=Math.floor((Date.now()-ACT)/60000);return i>=5?i:null}
 function hid(){clearTimeout(hT);if(!document.hidden||!me()||!META||META.hw)return;hT=setTimeout(function(){var L=me();if(!document.hidden||!L)return;token().then(function(a){return api("s/"+L.code+"/st/"+a.uid,"PATCH",{h:{".sv":"timestamp"}})}).catch(function(){})},3000)}
 /* mk — місто класу: рядок із самих чисел від учителя (misto/klas.js), запам'ятовуємо для сторінки міста */
 /* режим оцінки, який вибрав учитель (site/rezhym.js): запам'ятовуємо ще на сторінці завдань, щоб урок відкрився вже в ньому */
-function rezh(code,m){var r=[];((m&&m.tasks)||[]).forEach(function(t){if(t&&t.url&&/^[nzkb]$/.test(t.rm||""))r.push([norm(t.url),t.rm,t.tm?1:0])});var o=r.length?{c:String(code),r:r}:null;if(JSON.stringify(ls("live-rm"))!==JSON.stringify(o))ls("live-rm",o);if(window.OTS&&OTS.live)OTS.live()}
+function rezh(code,m){var r=[];((m&&m.tasks)||[]).forEach(function(t){if(t&&t.url&&/^[nzkb]$/.test(t.rm||""))r.push([norm(t.url),t.rm,t.tm?1:0,t.rv||m.hw&&m.due&&Date.now()>m.due?1:0])});var o=r.length?{c:String(code),r:r}:null;if(JSON.stringify(ls("live-rm"))!==JSON.stringify(o))ls("live-rm",o);if(window.OTS&&OTS.live)OTS.live()}
 function meta(code){return api("s/"+code+"/meta").then(function(m){try{ekr(m)}catch(e){}try{rezh(code,m)}catch(e){}try{var q=m&&typeof m.mk==="string"&&m.mk.length<200&&/^1~([5-9])~\d{1,2}(-[А-ЯҐЄІЇ])?~[\d.~]+$/.exec(m.mk);if(q)ls("mk-"+q[1],m.mk)}catch(e){}return m})}
 function badge(txt,warn,link){var L=me();if(!L||/^\/(pult|klas)\//.test(location.pathname))return;
   if(!document.getElementById("liveCss")){var s=document.createElement("style");s.id="liveCss";s.textContent=

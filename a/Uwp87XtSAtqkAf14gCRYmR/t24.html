@@ -6,7 +6,7 @@ window.setTimeout=function(f,d){var a=[].slice.call(arguments,2),id=st(function(
 window.clearTimeout=function(id){T.delete(id);ct(id);};window.__clearT=function(){T.forEach(ct);T.clear();};})();</script>
 <meta charset="utf-8"><script id="ihEq">window.__eq=[];addEventListener("error",function(e){__eq.length<20&&__eq.push(e)},true);addEventListener("unhandledrejection",function(e){__eq.length<20&&__eq.push(e)})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Як відтворювати звуки в Скретч? — гра, інформатика 3 клас</title><link rel="canonical" href="https://urokinfo.com.ua/a/Uwp87XtSAtqkAf14gCRYmR/t24.html"><meta name="description" content="Гра до теми «Як відтворювати звуки в Скретч?» для 3 класу: вкладка Звуки, блок «відтворити звук», звуки в програмі. 4 завдання на дошку чи планшет, озвучено, без…">
+<title>Як відтворювати звуки в Скретч? — гра, інформатика 3 клас</title><link rel="canonical" href="https://urokinfo.com.ua/a/Uwp87XtSAtqkAf14gCRYmR/t24.html"><meta name="description" content="Гра до теми «Як відтворювати звуки в Скретч?» для 3 класу: вкладка Звуки, блок «відтворити звук», звуки в програмі. 4 завдання на дошку чи планшет, озвучено…">
 <style>
 :root{
   --c2:#1e8fd6; --c2d:#0b5c99; --c2l:#e3f2fd; --on:#fff;
@@ -540,7 +540,7 @@ function idle(fn){hintFn=fn;clearTimeout(idleT); if(fn) idleT=setTimeout(()=>{if
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));idle(null);hand.style.display='none';}
 function sayBox(html,cls){return `<div class="talk ${cls||''}">${ROBOT}<div class="bubble">${html} <button class="say" title="Прочитати">🔊</button></div></div>`;}
 function wireSay(root,text){root.querySelectorAll('.say').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(text&&(!Array.isArray(text)||text.length)?text:b.parentNode.textContent,true);});}
-function robotDo(root,cls){const r=root.querySelector('.robot');if(!r)return;r.classList.remove(cls);void r.getBBox();r.classList.add(cls);}
+function robotDo(root,cls){const r=root.querySelector('.robot');if(!r)return;r.classList.remove(cls);void r.getBoundingClientRect();r.classList.add(cls);}
 
 /* intro */
 function intro(){const s=$('#intro');s.innerHTML=`${ROBOT}<h1>${G.title}</h1>

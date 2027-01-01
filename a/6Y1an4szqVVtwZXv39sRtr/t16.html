@@ -578,7 +578,7 @@ function idle(fn){hintFn=fn;clearTimeout(idleT); if(fn) idleT=setTimeout(()=>{if
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));idle(null);hand.style.display='none';}
 function sayBox(html,cls){return `<div class="talk ${cls||''}">${ROBOT}<div class="bubble">${html} <button class="say" title="Прочитати">🔊</button></div></div>`;}
 function wireSay(root,text){root.querySelectorAll('.say').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(text&&(!Array.isArray(text)||text.length)?text:b.parentNode.textContent,true);});}
-function robotDo(root,cls){const r=root.querySelector('.robot');if(!r)return;r.classList.remove(cls);void r.getBBox();r.classList.add(cls);}
+function robotDo(root,cls){const r=root.querySelector('.robot');if(!r)return;r.classList.remove(cls);void r.getBoundingClientRect();r.classList.add(cls);}
 
 /* intro */
 function intro(){const s=$('#intro');s.innerHTML=`${ROBOT}<h1>${G.title}</h1>

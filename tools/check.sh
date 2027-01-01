@@ -12,7 +12,9 @@ python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!
 trap "kill $SRV 2>/dev/null" EXIT
 sleep 1
 node tools/pomichnyk_test.js
+python3 tools/slova_scratch.py || { echo "❌ назва блока не така, як у Scratch: python3 tools/slova_scratch.py --vypravyty"; exit 1; }
 node tools/vyrazy_test.js || { echo "❌ шаблон відповіді, якого браузер не розуміє"; exit 1; }
+python3 tools/biblioteka_test.py http://localhost:$PORT || { echo "❌ пошук у бібліотеці не знаходить теми з аудиту"; exit 1; }
 python3 tools/zhurnal_sem_test.py http://localhost:$PORT || { echo "❌ журнал відкриває не той семестр"; exit 1; }
 node --check site/bud.js && node --check site/skrynia.js
 python3 tools/misto_test.py http://localhost:$PORT

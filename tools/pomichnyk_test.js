@@ -3,7 +3,13 @@
    Рядок: запит | очікувані коди або faq:назва через кому (перший результат має бути одним із них; «~» на початку — серед перших трьох). */
 const path=require("path"),fs=require("fs"),R=path.join(__dirname,".."),P=require(path.join(R,"site/pomichnyk.js")),J=f=>JSON.parse(fs.readFileSync(path.join(R,"site",f),"utf8"));
 const D={catalog:J("catalog.json"),codes:J("codes.json"),authors:J("ktp_authors.json")};
-const T=`5 клас Scratch алгоритми|517
+const T=`Excel|810
+Ворд|512
+Пайтон|715
+створення сайтів|827
+мишка|2113
+безпека 6 клас|6121,6122,6116
+5 клас Scratch алгоритми|517
 Що є на електронні таблиці для 7 класу|7111,7121,7122
 гра на повторення про безпеку в інтернеті 6 клас|6116
 код 517|517

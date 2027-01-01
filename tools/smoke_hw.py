@@ -177,6 +177,7 @@ def run(browser, base, problems, shots=None):
         sp.fill("#code", code)
         sp.fill("#name", "Петро М.")
         sp.click("#b")
+        sp.click("#whoN")   # за цим комп'ютером щойно була Оля: сайт питає, чи це інший учень
         sp.wait_for_function("(document.querySelector('#err')||{}).textContent?.includes('минув')", timeout=8000)
     except Exception as e:
         bad("після терміну учня ще пускає: " + str(e)[:120])

@@ -19,6 +19,9 @@ python3 tools/pershyi_urok_test.py http://localhost:$PORT || { echo "❌ пер�
 node --check site/otsinka.js && node --check site/rezhym.js
 python3 tools/holovna_kod_test.py http://localhost:$PORT || { echo "❌ вікно «Я учень» на головній"; exit 1; }   # порожній, хибний, 3, 4 і 5 цифр на чотирьох екранах
 # пояснення після помилки: кожна вправа 29 уроків 5 класу на двох екранах; режими, контрольна від учителя до Пульта, відповіді відкриває вчитель
+# одна помилка знижує оцінку лише раз: кожен урок, лабораторія й квест
+P=(); for i in 0 1 2; do python3 -u tools/otsinka_raz_test.py http://localhost:$PORT $i/3 >/tmp/raz.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/raz.[0-2]; [ $R = 0 ] || { echo "❌ помилка знижує оцінку двічі"; exit 1; }
 P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/otsinka_test.py http://localhost:$PORT >/tmp/otsinka.$i 2>&1 & P+=($!); done
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/otsinka.[1-4]; [ $R = 0 ] || { echo "❌ пояснення після помилки або режими оцінки"; exit 1; }
 python3 tools/zhurnal_sem_test.py http://localhost:$PORT || { echo "❌ журнал відкриває не той семестр"; exit 1; }
@@ -46,6 +49,11 @@ BASE=http://localhost:$PORT python3 tools/heroi3d_test.py || { echo "❌ гер�
 python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px
 # ЗалізоЛаб: паста, кабелі й 11 клієнтів дотиком, без 3D (потрібен node playwright)
 node tools/zalizo_test.js http://localhost:$PORT || { echo "❌ майстерня ЗалізоЛабу не проходиться"; exit 1; }
+# збереження даних: обрив зв'язку, двоє учнів за одним ПК, копія журналу; потім кожен урок, гра й практика з планів без мережі
+P=(); for i in zviazok dvoie zhurnal; do python3 -u tools/zberezhennia_test.py http://localhost:$PORT $i >/tmp/zber.$i 2>&1 & P+=($!); done; python3 -u tools/ofline_test.py http://localhost:$PORT dii >/tmp/zber.dii 2>&1 & P+=($!)
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/zber.*; [ $R = 0 ] || { echo "❌ оцінки чи збережений урок можуть загубитися"; exit 1; }
+P=(); for i in 0 1 2; do python3 -u tools/ofline_test.py http://localhost:$PORT $i/3 >/tmp/ofl.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/ofl.[0-2]; [ $R = 0 ] || { echo "❌ частина уроків не відкривається без інтернету"; exit 1; }
 # основні дії справжніми дотиками на телефоні 360 px, чотири частини водночас: кнопку сховано чи дію не завершити — не викладати
 P=(); for i in 1 2 3 4; do SHARD=$i/4 python3 -u tools/osnovni_test.py http://localhost:$PORT >/tmp/osnovni.$i 2>&1 & P+=($!); done
 R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/osnovni.[1-4]; [ $R = 0 ] || { echo "❌ основні дії не проходять"; exit 1; }

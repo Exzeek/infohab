@@ -4,69 +4,12 @@
 «Завдання всім», прибирання картинок, Журнал без картинок, домашнє без екранів. Firebase підмінено маленьким сервером
 з тими самими правилами запису й справжнім потоком подій. SHOTS=тека — знімки, CHROME_PATH — свій браузер."""
 import json, os, queue, sys, threading, time, urllib.parse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from baza_mock import *
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765").rstrip("/")
-SHOTS = os.environ.get("SHOTS"); bad = []; LOCK = threading.RLock(); DB = {}; SUBS = []; LOG = []
+SHOTS = os.environ.get("SHOTS"); bad = []
 def ok(c, t): print("✅" if c else "❌", t, flush=True); c or bad.append(t)
-def sv(v): return int(time.time() * 1000) if isinstance(v, dict) and v.get(".sv") == "timestamp" else {k: x for k, x in ((k, sv(x)) for k, x in v.items()) if x is not None} if isinstance(v, dict) else v
-def ks(p): return [k for k in p.strip("/").split("/") if k]
-def get(p):
-    n = DB
-    for k in ks(p):
-        n = n[int(k)] if isinstance(n, list) and k.isdigit() and int(k) < len(n) else n.get(k) if isinstance(n, dict) else None
-        if n is None: return None
-    return n
-def setv(p, v):
-    K = ks(p); n = DB
-    for k in K[:-1]: n = n.setdefault(k, {})
-    if v is None: n.pop(K[-1], None)
-    else: n[K[-1]] = sv(v)
-def tell(p, kind, data):
-    for q, L in list(SUBS):
-        if p == L or p.startswith(L + "/"): q.put((kind, p[len(L):] or "/", data))
-        elif L.startswith(p + "/"): q.put(("put", "/", get(L)))
-class H(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
-    def log_message(self, *a): pass
-    def out(self, code, body, ct="application/json"):
-        b = body.encode(); self.send_response(code)
-        for k, v in {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "*", "Access-Control-Allow-Headers": "*", "Content-Type": ct, "Content-Length": len(b)}.items(): self.send_header(k, str(v))
-        self.end_headers(); self.wfile.write(b)
-    def do_OPTIONS(self): self.out(200, "")
-    def do(self):
-        u = urllib.parse.urlparse(self.path); p = u.path[:-5].strip("/"); uid = (urllib.parse.parse_qs(u.query).get("auth") or ["t-?"])[0][2:]
-        n = int(self.headers.get("Content-Length") or 0); body = json.loads(self.rfile.read(n) or "null") if n else None; K = ks(p); m = self.command
-        with LOCK:
-            own = (get("/".join(K[:2])) or {}).get("owner"); les = get("/".join(K[:2])) is not None
-            if m == "GET":
-                if not (own == uid or K[2:3] == ["meta"]): return self.out(401, '{"error":"Permission denied"}')
-                if "event-stream" in (self.headers.get("Accept") or ""): return self.stream(p)
-                return self.out(200, json.dumps(get(p)))
-            # правила з tools/firebase-rules/database.rules.json
-            may = own == uid or not les and len(K) == 2 or K[2:3] == ["st"] and K[3:4] == [uid] and (get("/".join(K[:4])) is not None or (get("/".join(K[:2]) + "/meta") or {}).get("open") is True)
-            if may and K[2:3] == ["st"] and own != uid:
-                may = bool((get("/".join(K[:4])) or {}).get("n") or (isinstance(body, dict) and body.get("n"))) and not ((get("/".join(K[:2]) + "/meta") or {}).get("due") or 9e15) < time.time() * 1000
-            if not may: LOG.append(("403", m, p)); return self.out(401, '{"error":"Permission denied"}')
-            LOG.append((m, p, n, "print=silent" in u.query))
-            if m == "PATCH":
-                for k, v in body.items(): setv(p + "/" + k, v)
-                tell(p, "patch", {k: sv(v) for k, v in body.items()})
-            else: setv(p, None if m == "DELETE" else body); tell(p, "put", None if m == "DELETE" else get(p))
-        self.out(204 if "print=silent" in u.query else 200, "" if "print=silent" in u.query else json.dumps(body))
-    do_GET = do_PUT = do_PATCH = do_DELETE = do
-    def stream(self, p):
-        q = queue.Queue(); q.put(("put", "/", get(p))); SUBS.append((q, p))
-        self.send_response(200); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Type", "text/event-stream"); self.send_header("Connection", "close"); self.end_headers()
-        self.close_connection = True; LOCK.release()   # потік живе довго: базу не тримаємо
-        try:
-            while True:
-                try: k, a, d = q.get(timeout=5); s = f"event: {k}\ndata: {json.dumps({'path': a, 'data': d})}\n\n"
-                except queue.Empty: s = "event: keep-alive\ndata: null\n\n"
-                self.wfile.write(s.encode()); self.wfile.flush()
-        except OSError: pass
-        finally: LOCK.acquire(); [SUBS.remove(x) for x in SUBS[:] if x[0] is q]
-srv = ThreadingHTTPServer(("127.0.0.1", 0), H); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start(); FB = f"http://127.0.0.1:{srv.server_port}/"
 INIT = """(()=>{const R=u=>String(u).replace(/^https:\\/\\/[^/]*firebasedatabase\\.app\\//,'%s'),f=window.fetch,A={t:'t-%s',rt:'r',uid:'%s',exp:Date.now()+9e8};window.fetch=(u,o)=>f(typeof u==='string'?R(u):u,o);
 const E=window.EventSource;window.EventSource=function(u){return new E(R(u))};try{localStorage.setItem('fb-auth',JSON.stringify(A));localStorage.setItem('ih-tour-pult','1')}catch(e){}window.EKR_T={first:100,jit:300,every:2500,pz:1000}})()"""
 PUP = [("Анна Б.", 360, 654, "/a/A5F7QdrJfhdMaaFkBNdjRb/"), ("Богдан Т.", 820, 1180, "/barvynka/"), ("Вікторія Л.", 1366, 768, "/prostir-3d/"), ("Гнат Р.", 360, 654, "/stezhka/"), ("Данило К.", 1366, 768, "/seredovyshcha/tablytsi/?set=t1"), ("Злата П.", 360, 654, "/rozmalovky/svyata/")]

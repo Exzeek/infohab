@@ -455,7 +455,7 @@ html.shl-on .doors .siteurl,html.shl-on[data-mode="s"] #span{display:none}
     <a class="tp" href="/vchyteliu/"><span aria-hidden="true">🧑‍🏫</span><b>Кабінет учителя</b><small>Журнал, домашнє, презентації та все інше</small></a>
   </section>
   <nav class="kls" aria-label="Обрати клас"><b>📚 Обрати клас</b><a href="/stezhka/">Малюкам</a><a href="/2-klas/">2</a><a href="/3-klas/">3</a><a href="/4-klas/">4</a><a href="/5-klas/">5</a><a href="/6-klas/">6</a><a href="/7-klas/">7</a><a href="/8-klas/">8</a><a href="/9-klas/">9</a><a href="/10-11-klas/">10–11</a><a class="kall" href="/vse/">Уся бібліотека →</a></nav>
-  <div class="trust"><ul class="perks" aria-label="Переваги"><li>🆓 Безкоштовно, без реєстрації</li><li>📲 Встановлюється на телефон чи ПК</li><li>📴 Працює без інтернету</li><li>📡 Пульт уроку: прогрес класу наживо</li><li>⏱ Готові уроки на 45 хв</li><li>🗓 КТП під вашу програму</li></ul>
+  <div class="trust"><ul class="perks" aria-label="Переваги"><li>🆓 Безкоштовно, без реєстрації</li><li>📲 Встановлюється на телефон чи ПК</li><li>📴 Збережені уроки працюють без інтернету</li><li>📡 Пульт уроку: прогрес класу наживо</li><li>⏱ Готові уроки на 45 хв</li><li>🗓 КТП під вашу програму</li></ul>
       <p class="hstat" id="hstat"><a href="vse/?t=ex">📘 <b>196</b>уроків і вправ</a><a href="vse/?t=game">🎮 <b>36</b>ігор</a><a href="vse/?t=env">🧪 <b>94</b>середовищ і наборів</a><a href="vse/?t=proj">🛠️ <b>56</b>проєктів</a><a href="vse/?t=slides&amp;w=t">🖥️ <b>264</b>презентацій</a></p><p class="htot" id="htot">Разом 1032 матеріали, усі безкоштовні</p></div>
   <section class="nov" id="nov" aria-roledescription="карусель" aria-labelledby="novH">
     <a class="nvv" id="nvV" href="/fririder/" tabindex="-1" aria-hidden="true"><video muted playsinline preload="none" poster="/media/demo/fririder.jpg"></video></a>
@@ -1700,27 +1700,19 @@ document.addEventListener("click",e=>{const bt=e.target.closest("[data-run]");if
     <div class="ra"><a class="pri" href="/pult/#d=${h}">📡 Почати з Пультом<small>учні входять за кодом, ви бачите прогрес кожного</small></a><a href="/urok/#d=${h}&v=t" target="_blank" rel="noopener">🖥️ Вести з екрана без Пульта</a><a href="/konstruktor/#d=${h}">✏️ Змінити сценарій у Конструкторі</a><button type="button" data-print>🖨️ Роздрукувати план уроку (A4)</button><button type="button" data-x>Закрити</button></div>`;
     d._P=P;d._t=t;d._h=h;d.querySelector("[data-print]").onclick=()=>runPrint(d._t,d._P,d._h);
     d.showModal()}).catch(()=>alert("Не вдалося завантажити матеріали. Перевірте інтернет.")).finally(()=>{bt.disabled=false})});
-/* 📥 Зберегти тему для роботи без інтернету: сторінки теми + їхні файли → кеш «urokinfo-off» (його не чистить оновлення сайту) */
-const OFFC="urokinfo-off";
-function offLs(v){try{if(v===undefined)return JSON.parse(localStorage.getItem("off-saved")||"{}");localStorage.setItem("off-saved",JSON.stringify(v))}catch(e){return{}}}
+/* 📥 Зберегти тему для роботи без інтернету: site/ofline.js зберігає сторінки з усіма файлами й перевіряє кожен */
+function offLs(){try{return JSON.parse(localStorage.getItem("off-saved")||"{}")||{}}catch(e){return{}}}
 function offKey(t){return t.k+"|"+t.t+"|"+t.title}
 function offUrls(t){return [...new Set(visibleRes(t).filter(r=>r.kind!=="Архів"&&r.url&&!/^https?:/.test(r.url)).map(r=>r.url.startsWith("/")?r.url:"/"+r.url))]}
+function offTx(t){return visibleRes(t).some(r=>r.kind==="Слайди"&&/^https?:/.test(r.url))?"✅ Доступно без інтернету, крім слайдів":"✅ Доступно без інтернету"}
 function offBtn(t){if(!("caches" in window)||!offUrls(t).length)return "";const s=offLs()[offKey(t)];
-  return `<button type="button" class="offb${s?" ok":""}" data-off="${TOPICS.indexOf(t)}" title="${s?"Збережено "+new Date(s.ts).toLocaleDateString("uk-UA")+". Натисніть, щоб оновити":"Урок відкриватиметься навіть без інтернету (укриття, вимкнене світло)"}">${s?"✅ Доступно без інтернету":"📥 Зберегти для роботи без інтернету"}</button>`}
-async function offSave(t,bt){const c=await caches.open(OFFC),done=new Set(),pages=offUrls(t);let n=0,fail=0;
-  const ASSET=/\.(js|css|json|png|jpe?g|webp|svg|gif|ico|mp3|ogg|wav|m4a|woff2?|ttf)(\?|$)/i;
-  async function get(u,parse){if(done.has(u))return;done.add(u);
-    try{const r=await fetch(u,{cache:"reload"});if(!r.ok){fail++;return}await c.put(u,r.clone());n++;bt.textContent=`⏳ Зберігаю… ${n}`;
-      if(!parse)return;const h=await r.text(),base=new URL(u,location.origin),L=[];
-      h.replace(/\b(?:src|href)\s*=\s*["']([^"'#]+)["']/gi,(m,x)=>{if(/^(data:|mailto:|tel:|javascript:|blob:)/i.test(x))return;try{const v=new URL(x,base);if(v.origin===location.origin&&ASSET.test(v.pathname+v.search))L.push(v.pathname+v.search)}catch(e){}});
-      for(const x of L)await get(x,false)}catch(e){fail++}}
-  for(const u of pages)await get(u,true);
-  for(const u of ["/","/offline/","/site/app.js","/site/nav.js","/site/fonts.css","/site/catalog.json"])await get(u,false);
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if(!n)throw new Error("net");const S=offLs();S[offKey(t)]={t:t.title,k:t.k,ts:Date.now(),u:pages};offLs(S);return{n,fail}}
-document.addEventListener("click",e=>{const bt=e.target.closest("[data-off]");if(!bt)return;const t=TOPICS[+bt.dataset.off];bt.disabled=true;bt.textContent="⏳ Зберігаю…";
-  offSave(t,bt).then(r=>{bt.classList.add("ok");bt.textContent="✅ Доступно без інтернету";bt.title="Збережено щойно. Без інтернету відкривайте сайт як звичайно — урок завантажиться з пристрою"})
-  .catch(()=>{bt.textContent="⚠ Не вдалося зберегти — перевірте інтернет"}).finally(()=>{bt.disabled=false})});
+  return `<button type="button" class="offb${s?" ok":""}" data-off="${TOPICS.indexOf(t)}" title="${s?"Збережено "+new Date(s.ts).toLocaleDateString("uk-UA")+". Натисніть, щоб оновити":"Урок відкриватиметься на цьому пристрої навіть без інтернету (укриття, вимкнене світло)"}">${s?offTx(t):"📥 Зберегти для роботи без інтернету"}</button>`}
+function offJs(){return window.OFFLINE?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="/site/ofline.js";s.onload=ok;s.onerror=()=>{s.remove();no(new Error("net"))};document.head.appendChild(s)})}
+document.addEventListener("click",e=>{const bt=e.target.closest("[data-off]");if(!bt)return;const t=TOPICS[+bt.dataset.off],U=offUrls(t);bt.disabled=true;bt.textContent="⏳ Зберігаю…";
+  offJs().then(()=>OFFLINE.save(U,n=>{bt.textContent=`⏳ Зберігаю… ${n}`})).then(r=>{const g=r.parts.filter(p=>p.ok).length;
+    if(!r.ok){bt.textContent=g?`⚠ Збережено ${g} з ${r.parts.length}, натисніть ще раз`:"⚠ Не збереглося, натисніть ще раз";return}
+    OFFLINE.note(offKey(t),{t:t.title,k:t.k,u:U});bt.classList.add("ok");bt.textContent=offTx(t);bt.title="Збережено щойно на цьому пристрої. Без інтернету відкривайте сайт як звичайно"})
+  .catch(()=>{bt.textContent="⚠ Не вдалося зберегти: перевірте інтернет"}).finally(()=>{bt.disabled=false})});
 /* 🖨️ План уроку на одну сторінку A4: етапи з хвилинами, коди й QR для учнів, домашнє */
 function runPrint(t,P,h){const IC={};for(const k in CODES)IC[CODES[k].replace(/^\/?/,"/")]=k;const O="https://urokinfo.com.ua";
   const ab=u=>u?(/^https?:/.test(u)?u:O+(u.startsWith("/")?u:"/"+u)):"",cd=u=>u?IC[(u.startsWith("/")?u:"/"+u).split("#")[0]]:"";
@@ -1748,7 +1740,7 @@ function cardHTML(t,c){
   const lbl=t.sum?"Підсумок розділу":"";
   return `<article class="card${t.sum?" sum":""}" id="t${TOPICS.indexOf(t)}" style="--c:var(${c.c})"><div class="code"><span>${esc(t.t)}</span>${lbl?`<small>${lbl}</small>`:""}</div><h3>${esc(t.title)}</h3>${t.story?`<p class="story">${esc(t.story)}</p>`:""}<div class="res">`+
     (()=>{const V=visibleRes(t),sl=V.filter(r=>r.kind==="Слайди"),many=sl.length>4,main=many?V.filter(r=>r.kind!=="Слайди"):V;
-    const one=r=>`<div class="r"><a class="go" href="${r.url}" target="_blank" rel="noopener"><span class="kind${kindCls(r)}">${r.kind}</span><span class="lbl">${esc(r.label)}${r.short&&!/^(a\/|https:\/\/exzeek)/.test(r.url)?`<small>tinyurl.com/${r.short}</small>`:""}${URLCODE[r.url]?`<span class="code">код ${URLCODE[r.url]}</span>`:""}</span></a>${st.mode==="t"?`<button class="copy" data-u="${r.url}">Копіювати</button>`:""}</div>`;
+    const one=r=>`<div class="r"><a class="go" href="${r.url}" target="_blank" rel="noopener"><span class="kind${kindCls(r)}">${r.kind}</span><span class="lbl">${esc(r.label)}${r.short&&!/^(a\/|https:\/\/exzeek)/.test(r.url)?`<small>tinyurl.com/${r.short}</small>`:""}${URLCODE[r.url]?`<span class="code">код ${URLCODE[r.url]}</span>`:""}${st.mode==="t"&&/^https?:/.test(r.url)?"<small>потрібен інтернет</small>":""}</span></a>${st.mode==="t"?`<button class="copy" data-u="${r.url}">Копіювати</button>`:""}</div>`;
     const M=main.length>6?main.slice(0,4).map(one).join("")+`<details class="moregrp"><summary>Показати ще ${main.length-4} ▾</summary>${main.slice(4).map(one).join("")}</details>`:main.map(one).join("");
     return M+(many?`<details class="slgrp"><summary>🖥️ Презентації до кожного уроку <b>${sl.length}</b> <span>▾</span></summary><div class="slg">${sl.map(r=>`<a href="${r.url}" target="_blank" rel="noopener">${esc(r.label.replace(/ — Canva-презентація$/,""))}</a>`).join("")}</div></details>`:"")})()+
     `</div>${st.mode==="t"?runBtns(t):""}${offBtn(t)}</article>`;

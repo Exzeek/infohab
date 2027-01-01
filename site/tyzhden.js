@@ -138,11 +138,11 @@ function menu(o){const d=$("#dlg"),t=o.t,U=t?urls(o):[],past=o.d<today();
 function launch(o,how){if(!o||!o.t)return;const h=data(o);ev(how||"provesty");if(how==="scr")window.open("/urok/#d="+h+"&v=t","_blank","noopener");else location.href=(how==="ed"?"/konstruktor/#d=":"/pult/#d=")+h}
 async function offline(b){const U=[...new Set([...Array(7)].flatMap((_,i)=>les(add(W,i)).filter(o=>!o.skip).flatMap(urls)))];if(!U.length){toast("Цього тижня немає що зберігати");return}
  if(!("caches" in window)){toast("Цей браузер не вміє зберігати уроки");return}
- b.disabled=true;const tx=b.textContent,c=await caches.open("urokinfo-off"),done=new Set();let n=0,bad=0;const A=/\.(js|css|json|png|jpe?g|webp|svg|gif|ico|mp3|ogg|wav|m4a|woff2?|ttf|glb)(\?|$)/i;
- async function get(u,parse){if(done.has(u))return;done.add(u);try{const r=await fetch(u,{cache:"reload"});if(!r.ok){bad++;return}await c.put(u,r.clone());if(!parse)return;n++;b.textContent=`⏳ ${n} з ${U.length}`;const h=await r.text(),L=[];
-   h.replace(/\b(?:src|href)\s*=\s*["']([^"'#]+)["']/gi,(m,x)=>{if(/^(data:|mailto:|tel:|javascript:|blob:)/i.test(x))return;try{const v=new URL(x,new URL(u,location.origin));if(v.origin===location.origin&&A.test(v.pathname+v.search))L.push(v.pathname+v.search)}catch(e){}});for(const x of L)await get(x)}catch(e){bad++}}
- for(const u of U)await get(u,1);for(const u of["/","/tyzhden/","/urok/","/offline/","/site/tyzhden.js","/site/ktp-plan.js","/site/ktp.json","/site/ktp_authors.json","/site/ready.json","/site/catalog.json","/site/nav.js","/site/app.js","/site/fonts.css"])await get(u);
- b.disabled=false;b.textContent=n===U.length&&!bad?"✅ Тиждень збережено":tx;toast(n?bad?`Збережено ${n} з ${U.length}, частина файлів не завантажилась. Спробуйте ще раз.`:`Збережено ${pl(n,"матеріал","матеріали","матеріалів")}. Без інтернету ведіть урок «з екрана без Пульта».`:"Не вдалося зберегти. Перевірте інтернет.");ev("offline")}
+ b.disabled=true;const tx=b.textContent;let R=null;
+ try{if(!window.OFFLINE)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/site/ofline.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+  R=await OFFLINE.save(U.concat(["/tyzhden/","/urok/"]),n=>{b.textContent=`⏳ Зберігаю… ${n}`})}catch(e){}
+ const n=R?R.parts.filter(p=>p.ok).length-2:0,all=R&&R.ok;
+ b.disabled=false;b.textContent=all?"✅ Тиждень збережено":tx;toast(all?`Збережено ${pl(U.length,"матеріал","матеріали","матеріалів")}. Без інтернету ведіть урок «з екрана без Пульта».`:R?`Збережено ${Math.max(0,n)} з ${U.length}, частина файлів не завантажилась. Спробуйте ще раз.`:"Не вдалося зберегти. Перевірте інтернет.");ev("offline")}
 function demo(){S=fresh();S.demo=1;[["5-А",5],["6-Б",6],["7-А",7],["8-В",8],["9-Б",9],["3-А",3]].forEach(([n,k],i)=>S.cls.push({id:"d"+i,n,k,src:"bios",a:{d:mon(today()),p:0,i:k===3?14:13}}));
  [[1,2,0],[1,3,1],[1,5,3],[2,1,2],[2,2,4],[2,4,0],[3,3,5],[3,4,1],[3,6,4],[4,2,3],[4,3,2],[5,1,0],[5,4,3],[5,5,4]].forEach(x=>S.slots.push({d:x[0],p:x[1],c:"d"+x[2]}));S.notes.d1="Зупинились на вправі 6, дві команди не здали місію";
  const J=(y0+1)+"-01-";S.hol=[{a:y0+"-12-28",b:J+"10",n:"Зимові канікули"}];ch();save();view="week";W=mon(today());draw();ev("demo")}

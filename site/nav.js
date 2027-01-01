@@ -51,7 +51,7 @@
 
   /* 📤 поділитися сайтом: посилання, месенджери, QR на весь екран */
   (function(){var sb=h.querySelector("#unSh");if(!sb)return;
-   var U="https://urokinfo.com.ua/",TX="Безкоштовні інтерактивні уроки інформатики для 2–11 класів: тренажери, ігри, Пульт уроку. Без реєстрації, працює без інтернету.";
+   var U="https://urokinfo.com.ua/",TX="Безкоштовні інтерактивні уроки інформатики для 2–11 класів: тренажери, ігри, Пульт уроку. Без реєстрації, збережені уроки працюють без інтернету.";
    sb.onclick=function(){
     if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"urokinfo.com.ua",text:TX,url:U}).catch(function(){});return}
     var old=document.getElementById("unShD");if(old){old.remove();return}

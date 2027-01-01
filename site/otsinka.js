@@ -12,7 +12,7 @@ function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 var PATH=location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/");
 /* режим: урок учителя → ?rezhym=… (щоб подивитися) → звичайний.
    o: чи можна вже показати правильні відповіді контрольної. У живому уроці їх відкриває вчитель у Пульті (або кінець уроку чи термін домашнього) */
-function want(){var me=ls("live"),o=ls("live-rm"),r=null;
+function want(){var me=ls("live"),o=ls("live-rm"),r=null;if(me&&me.end&&Date.now()-me.end>18e5)me=null;/* урок давно завершено: за комп'ютером, мабуть, уже інший учень */
  if(me&&me.code){if(o&&String(o.c)===String(me.code))r=(o.r||[]).filter(function(x){return String(x[0]).split("?")[0]===PATH})[0];
   var g=(ls("ots-k")||{})[me.code+PATH];if(g)return{m:"b",t:0,g:g,o:!(r&&r[1]==="k")||!!r[3]};
   return r?{m:r[1],t:r[1]==="k"&&r[2]?1:0,o:r[1]!=="k"||!!r[3]}:{m:"z",t:0,o:true}}

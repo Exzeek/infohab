@@ -93,7 +93,7 @@ def block(i):
         if L.get('cards'): items.append(f'картки з поняттями ({len(L["cards"])})')
         if n_ex: items.append(f'{n_ex} інтерактивних вправ із різними варіантами при кожному проходженні')
         if ms.get('title'): items.append(f'місія «{clean(ms["title"])}»' + (f' — {clean(ms.get("format"))}' if ms.get('format') else ''))
-        items.append('оцінка з урахуванням часу й помилок, результат можна надіслати вчителю')
+        items.append('оцінка за точність, час на неї не впливає, результат можна надіслати вчителю')
     else:
         for t, r in studs[:4]:
             lab = clean(r.get('label'))

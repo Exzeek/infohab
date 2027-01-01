@@ -625,7 +625,7 @@ function compute(){
   const exErr=EX.reduce((s,e)=>s+((S.ex[e.id]&&S.ex[e.id].tries)||0),0);
   const E=exPts/EX.length, L=S.lab.score||0, P=0.6*E+0.4*L;
   const errors=exErr+S.lab.errs, T=elapsed();
-  const timePen=T<=NORM*1.5?0:1;
+  const timePen=0/* час на оцінку не впливає (1.01.2027) */;
   let grade=Math.max(1,Math.min(12,Math.round(12*P-timePen)));
   const any = exPts>0 || S.lab.score!=null;
   return {grade:any?grade:null, exPts, E, L, P, errors, timePen, T, tooFast: any && T>0 && T<NORM*0.3};
@@ -637,9 +637,9 @@ function renderRes(){
   tick(); const r=S.frozen||compute();
   $("#rGrade").textContent=r.grade==null?"—":r.grade; $("#rLvl").textContent=lvlWord(r.grade);
   $("#rEx").textContent=dec(r.exPts)+" з 14"; $("#rLab").textContent=S.lab.score==null?"не здано":Math.round(r.L*100)+"%";
-  $("#rErr").textContent=r.errors; $("#rT").textContent=fmt(r.T); $("#rNorm").textContent="норма "+fmt(NORM)+" · вправи "+fmt(S.exT)+" · лаб. "+fmt(S.labT);
+  $("#rErr").textContent=r.errors; $("#rT").textContent=fmt(r.T); $("#rNorm").textContent="на оцінку не впливає";
   $("#rQ").textContent="⭐ "+S.stars+" · XP "+S.xp;
-    $("#rPen").innerHTML=""; $("#rPen").append(r.grade==null?"Оцінка з'явиться після першої вправи.":"Бали до оцінки: "+dec(12*r.P)+" з 12."+(r.timePen?" За час знято "+r.timePen+".":"")+" Оцінка "+r.grade+". Спроба "+S.attempt+".");
+    $("#rPen").innerHTML=""; $("#rPen").append(r.grade==null?"Оцінка з'явиться після першої вправи.":"Бали до оцінки: "+dec(12*r.P)+" з 12."+" Оцінка "+r.grade+". Спроба "+S.attempt+".");
   if(r.tooFast) $("#rPen").append(el("div",{class:"warnline"},"⚠ занадто швидко"));
   $("#finish").hidden=!!S.frozen; $("#again").hidden=!S.frozen;
 }

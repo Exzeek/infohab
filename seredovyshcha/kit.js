@@ -58,7 +58,7 @@ function refresh(){
 function compute(){
   const st=set(),tot=st.tasks.length,n=Object.keys(S.done).length,T=elapsed(),norm=(st.norm||15)*60000;
   const mult=S.sub>1?0.8:1;const base=12*(n/tot)*mult;
-  const timePen=T<=norm*1.5?0:1;
+  const timePen=0/* час на оцінку не впливає (1.01.2027) */;
   const grade=Math.max(1,Math.min(12,Math.round(base-timePen)));
   return{grade,n,tot,T,norm,timePen,mult,tooFast:T<0.3*norm,err:S.err};
 }
@@ -109,7 +109,7 @@ function renderRes(){
   if(!S.res){box.classList.remove("on");$("#kSubmit").hidden=false;$("#kAgain").hidden=false;$("#kRedo").hidden=true;return}
   const r=S.res;box.classList.add("on");
   $("#kGrade").textContent=r.grade;
-  $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.timePen?`<span>· штраф за час −${r.timePen}</span>`:""}${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
+  $("#kInfo").innerHTML=`${r.xp!=null?`<span class="k-xp">${r.stars?"⭐".repeat(r.stars)+" · ":""}+${r.xp} XP</span>`:""}<span>виконано ${r.n} з ${r.tot}</span><span>· невиконаних при здачі: ${r.err}</span><span>· час ${hm(r.T)} (норма ${hm(r.norm)})</span>${r.mult<1?`<span>· повторна здача ×0,8</span>`:""}${r.tooFast?`<span>· ⚠ занадто швидко</span>`:""}`;
   {let nx=$("#kNext");const N=campNext()||NEXT[C.id];if(N&&!$("#shlC")&&!document.documentElement.classList.contains("k-embed")){if(!nx){nx=document.createElement("a");nx.id="kNext";nx.className="k-next";$("#kInfo").after(nx)}nx.href=N[0];nx.textContent=N[1]+" →"}else if(nx)nx.remove()}
   $("#kSubmit").hidden=true;$("#kAgain").hidden=false;
   $("#kRedo").hidden=!(S.sub<2&&r.n<r.tot);

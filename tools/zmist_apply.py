@@ -7,6 +7,7 @@ data/zmist/pravky.json — [[id, було, стало]…] точкові пра
 import glob, json, pathlib, re
 R = pathlib.Path("/home/claude/infohab")
 Z = R / "tools/data/zmist"
+SPOKII = {"TxvzcRe3CvzHG8BNdVc2M2"}
 CH = json.loads((Z / "chomu.json").read_text(encoding="utf-8"))
 FIX = json.loads((Z / "pravky.json").read_text(encoding="utf-8"))
 OLD = re.compile(r'<script id="ihZm">.*?</script>', re.S)
@@ -51,6 +52,10 @@ for p in sorted(glob.glob(str(R / "a/*/index.html"))):
     LF = '<script src="/site/lesson-focus.js" defer></script>'
     if LF not in s and 'class:"tabs"' in s and "gx-hud{" not in s:
         s = s.replace('<script src="/site/app.js" defer></script>', '<script src="/site/app.js" defer></script>' + LF, 1)
+    # спокійний екран уроку (site/spokii.js): зразок лише на 501; поширити = додати адреси сюди
+    SP = '<script src="/site/spokii.js" defer></script>'
+    if i in SPOKII and SP not in s and LF in s:
+        s = s.replace(LF, LF + SP, 1)
     if s != o:
         open(p, "w", encoding="utf-8").write(s)
         n += 1

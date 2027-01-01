@@ -49,5 +49,8 @@ with sync_playwright() as pw:
         p.tap('nav.tabs [data-t="mission"]', wait=900); shot("maisternia"); p.tap('nav.tabs [data-t="res"]'); p.tap("#finish", wait=700); g.evaluate("scrollTo(0,0)"); shot("rezultat")
         r = g.inner_text("#p-res"); chk("у результаті є помилки, найдовша серія й час", all(x in r.lower() for x in ("помилок", "найдовша серія", "час")) and int(g.inner_text("#spBest")) >= 5, g.inner_text("#spBest"))
         ov = g.evaluate("document.documentElement.scrollWidth-innerWidth"); chk("сторінка не ширша за екран", ov <= 0, ov); chk("без помилок", not E, E)
+    g = b.new_context(viewport={"width": 820, "height": 700}, color_scheme="dark", service_workers="block").new_page(); g.goto(B + URL); g.wait_for_function("window.__SP"); g.wait_for_timeout(600); g.click(".lf-go"); g.wait_for_timeout(300)
+    lum = g.evaluate("()=>['nav.tabs [aria-selected=true]','.sp-e','#hudXp','.lf-n.on','.q'].map(s=>{const m=getComputedStyle(document.querySelector(s)).color.match(/[\\d.]+/g).map(Number);return [s,(m[0]+m[1]+m[2])/3]})")
+    dk = [x for x in lum if x[1] < 120]; print("❌ темний вигляд: текст не читається" if dk else "✅ темний вигляд: текст видно", dk or ""); bad += [str(x) for x in dk]
     b.close()
 print("ГОТОВО" if not bad else f"Не пройшло: {len(bad)}"); sys.exit(1 if bad else 0)

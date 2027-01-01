@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Збереження даних (аудит, робота 5). python3 tools/zberezhennia_test.py http://localhost:8765 [zviazok|dvoie|zhurnal]
+"""Збереження даних (аудит, робота 5). python3 tools/zberezhennia_test.py http://localhost:8765 [zviazok|dvoie|zhurnal|vidrazu]
 zviazok — зв'язок зник посеред уроку: «Надіслано» не бреше, оцінка доходить сама, навіть якщо сторінку закрили чи оновили без мережі; урок завершили раніше — учень про це знає;
 dvoie   — двоє учнів за одним комп'ютером: у кожного свій рядок у Пульті й свій прогрес, перший повертається й нічого не втрачає, чуже ім'я саме не підставляється;
 zhurnal — копія журналу: картка після уроку, дата, нагадування, інший комп'ютер, злиття без втрати оцінок, забуте домашнє, повна пам'ять браузера.
@@ -8,7 +8,7 @@ import json, os, re, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baza_mock import *
-A = sys.argv[1:]; BASE = (A[0] if A and A[0].startswith("http") else "http://localhost:8765").rstrip("/"); PART = [x for x in A if not x.startswith("http")] or ["zviazok", "dvoie", "zhurnal"]
+A = sys.argv[1:]; BASE = (A[0] if A and A[0].startswith("http") else "http://localhost:8765").rstrip("/"); PART = [x for x in A if not x.startswith("http")] or ["zviazok", "dvoie", "zhurnal", "vidrazu"]
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS = os.environ.get("SHOTS"); bad = []
 def ok(c, t): print("✅" if c else "❌", t, flush=True); c or bad.append(t)
 INIT = """(()=>{const R=u=>String(u).replace(/^https:\\/\\/[^/]*firebasedatabase\\.app\\//,'%s').replace(/^https:\\/\\/(identitytoolkit|securetoken)\\.googleapis\\.com\\//,'%s'),f=window.fetch;window.fetch=(u,o)=>f(typeof u==='string'?R(u):u,o);
@@ -45,6 +45,17 @@ with sync_playwright() as p:
     def deliver(g, name, n): g.evaluate("r=>{window.__urow=()=>r;window.open('https://docs.google.com/forms/x?entry.1997531456='+encodeURIComponent(r))}", row(name, n))
     seen = lambda g, t, s=8: until(lambda: t in g.inner_text("body"), s)
 
+    if "vidrazu" in PART:
+        # середовище пише роботу з паузою: закрили вкладку одразу після дії — зміна все одно має лишитись
+        for e, act in (("dokument", "()=>{const d=document.querySelector('#doc');d.innerHTML='<p>Збереглось</p>';d.dispatchEvent(new InputEvent('input',{bubbles:true}))}"), ("fotolab", "()=>document.querySelector('#oFlip').click()"), ("internet", "()=>document.querySelector('#hReset').click()"),
+                       ("roboarena", "()=>document.querySelector('#mapRnd').click()"), ("multstudiia", "()=>__MS.addActor('ball')")):
+            g = page(ctx()); g.goto(BASE + f"/seredovyshcha/{e}/?set=", wait_until="load"); g.wait_for_function("window.KIT&&KIT.set"); g.wait_for_timeout(2500)
+            g.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());window.__st=0;const o=KIT.store;KIT.store=v=>{window.__st++;o(v)}}")
+            # та сама мить: дія, пауза ще не минула, сторінку закривають
+            r = g.evaluate("a=>{eval('('+a+')()');const b=__st;dispatchEvent(new Event('pagehide'));return[b,__st,Object.keys(localStorage).filter(k=>k.startsWith('env-data-')).length]}", act)
+            ok(r[0] == 0 and r[1] == 1 and r[2] > 0, f"{e}: закрили одразу після дії, зміну записано {r}"); g.context.close()
+        g = page(ctx()); g.goto(BASE + "/seredovyshcha/dokument/?set=", wait_until="load"); g.wait_for_function("window.KIT&&KIT.set"); g.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('env-data-'))throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)};KIT.store({html:'x'})}")
+        ok("заповнена" in g.inner_text(".toast"), "пам'ять браузера заповнена: учня попереджено"); SHOTS and g.screenshot(path=f"{SHOTS}/povna.png"); g.context.close()
     if "zviazok" in PART:
         urok("11111"); c = ctx(360, 654, "allow"); g = page(c); enter(g, "11111", "Оля К."); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(2500)
         lesson(g, L1); g.wait_for_timeout(1500); deliver(g, "Оля К.", 9); ok(seen(g, "✅ Надіслано вчителю") and until(lambda: st("11111")["Оля К."]["r"]["0"]["g"] == 9), "зв'язок є: оцінка в учителя, тоді «Надіслано»")

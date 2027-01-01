@@ -13,7 +13,8 @@ const RES=[[16,9],[32,18],[64,36],[160,90],[320,180],[1280,720]];
 const DEPTH={1:"1 біт · 2 кольори",4:"4 біти · 16 кольорів",8:"8 бітів · 256 кольорів",24:"24 біти · 16,7 млн"};
 const freshD=()=>({subj:"cat",bg:"#74c0fc",key:5,keyA:-40,gel:"white",fill:false,rim:false,exp:1,zoom:34,orb:0,hgt:1.6,fx:0,fy:0,res:"64x36",depth:24,artN:8,art:{},sub:freshSub(),objs:[],nid:1,back:null});
 const freshL=()=>({shots:[],zoomMax:0,pix:0,depths:{},calc:0,art8:0,dl:0,artDl:0});
-const save=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{try{KIT.store({D,L})}catch(e){}},300)}})();
+/* закрили чи оновили вкладку одразу після дії: дописуємо, не чекаючи паузи */
+const save=(()=>{let t=0;const go=()=>{clearTimeout(t);t=0;try{KIT.store({D,L})}catch(e){}};addEventListener("pagehide",()=>t&&go());document.addEventListener("visibilitychange",()=>document.hidden&&t&&go());return()=>{clearTimeout(t);t=setTimeout(go,300)}})();
 const touch=()=>{try{KIT.touch()}catch(e){}},chk=()=>{try{KIT.refresh()}catch(e){}};
 
 /* ===================== 3D-студія ===================== */

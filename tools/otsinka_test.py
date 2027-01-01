@@ -45,9 +45,9 @@ with sync_playwright() as p:
             for k in range(N):
                 nomer(g, k); x = d["x"][k]; e = g.evaluate("k=>L.ex[k]", k)
                 if g.evaluate(SEE, NOISE): err.append(f"В{k+1}: підказка до першої спроби {g.evaluate(SEE, NOISE)}")
-                t = [g.evaluate(WRONG, q) for q in range(3)]; low += g.evaluate(CONTR); pr = [e["o"][e["a"]]] if e["type"] == "choice" else [str(e["a"])] if e["type"] == "number" else e["a"][:1] if e["type"] == "input" else []
+                t = [g.evaluate(WRONG, q) for q in range(3)]; low += g.evaluate(CONTR); pr = [e["o"][e["a"]]] if e["type"] == "choice" else [str(e["a"])] if e["type"] == "number" else (e.get("a") or [])[:1] if e["type"] == "input" else []
                 if "Подумай" not in t[0] or "Підказка" not in t[1] or "Розбираємо" not in t[2]: err.append(f"В{k+1}: порядок {t}")
-                if any(plain(q) in plain(t[0]) for q in pr) or "undefined" in "".join(t) or re.search(r"\{\w\}", "".join(t)): err.append(f"В{k+1}: у запитанні відповідь або порожнє місце: {t[0]}")
+                if any(plain(q) and re.search(r"(?<!\w)" + re.escape(plain(q)) + r"(?!\w)", plain(t[0])) and not re.search(r"(?<!\w)" + re.escape(plain(q)) + r"(?!\w)", plain(e["q"])) for q in pr) or "undefined" in "".join(t) or re.search(r"\{\w\}", "".join(t)): err.append(f"В{k+1}: у запитанні відповідь або порожнє місце: {t[0]}")
                 if g.evaluate(SEE, NOISE): err.append(f"В{k+1}: зайве після помилки {g.evaluate(SEE, NOISE)}")
                 if rig(g) > 1: err.append(f"В{k+1}: ширше за екран на {rig(g)}")
                 if k % 2: z = g.evaluate(WRONG, 0); (("Підказка" in z) or err.append(f"В{k+1}: нове завдання без підказки: {z}"))

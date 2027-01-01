@@ -43,7 +43,7 @@ function field(ex,seed){var el=H.el,on=function(){F.on&&F.on()},F={};
  else if(ex.type==="input"||ex.type==="number"){var inp=el("input",{type:"text",inputmode:ex.type==="number"?"decimal":null,autocomplete:"off","aria-label":"Відповідь",placeholder:ex.ph||"Твоя відповідь"}),num=function(){return parseFloat(String(inp.value).replace(/\s+/g,"").replace(",","."))};
   inp.addEventListener("input",function(){on()});inp.addEventListener("keydown",function(e){if(e.key==="Enter")F.enter&&F.enter()});
   F={node:inp,full:function(){return ex.type==="number"?!isNaN(num()):!!inp.value.trim()},need:ex.type==="number"?"Спершу впиши число.":"Спершу впиши відповідь.",ok:function(){return ex.type==="number"?num()===ex.a:ex.re?new RegExp(ex.re,ex.flags==null?"i":ex.flags).test(inp.value.trim()):ex.a.map(H.norm).includes(H.norm(inp.value))},raw:function(){return inp.value},set:function(v){inp.value=v},
-   bad:function(){var v=inp.value.trim().slice(0,40);return{v:v,w:v}},lock:function(){inp.disabled=true},show:function(){},right:function(){return ex.type==="number"?String(ex.a).replace(".",","):ex.show||ex.a[0]}}}
+   bad:function(){var v=inp.value.trim().slice(0,40);return{v:v,w:v}},lock:function(){inp.disabled=true},show:function(){},right:function(){return ex.type==="number"?String(ex.a).replace(".",","):ex.show||(ex.a||[""])[0]}}}
  else if(ex.type==="chips"){var pk={},R=[],nd=el("div",{class:"ots-rows"});
   var pt=function(){R.forEach(function(cs,r){cs.forEach(function(c,j){c.setAttribute("aria-pressed",String(pk[r]===j))})})};
   ex.rows.forEach(function(r,ri){var ch=el("div",{class:"chips"}),cs=ex.cats.map(function(c,ci){var b=el("button",{class:"chip",type:"button","aria-pressed":"false",onclick:function(){pk[ri]=ci;pt();on()}},c);ch.append(b);return b});R.push(cs);nd.append(el("div",{class:"row"},el("span",{},r[0]),ch))});
@@ -85,7 +85,7 @@ O.task=function(ex,st,onDone,opts){var el=H.el,warm=!!opts.warm,ix=(warm?L.warm:
 
  /* розбір контрольної: своя відповідь, правильна й пояснення */
  function rev(){F.set(st.ans==null?(ex.type==="input"||ex.type==="number"?"":null):st.ans);if(st.right==null)st.right=st.ans!=null&&F.ok();F.lock();F.show();acts.hidden=true;card.classList.add("done");
-  if(st.right)say(fb,"ok","Правильно.",P.ok||"");else{card.classList.add("ots-no");say(fb,"bad",st.ans==null?"Відповіді не було.":"Неправильно.",P.why||"",/input|number/.test(ex.type)?"Правильна відповідь: "+F.right():"")}return card}
+  if(st.right)say(fb,"ok","Правильно.",P.ok||"");else{card.classList.add("ots-no");say(fb,"bad",st.ans==null?"Відповіді не було.":"Неправильно.",P.why||"",/input|number/.test(ex.type)&&F.right()?"Правильна відповідь: "+F.right():"")}return card}
  if(!warm&&O.given&&O.given.a&&O.open)return rev();
  /* контрольна: відповідь лише приймаємо, перевірка після завершення */
  if(!warm&&O.mode==="k"){

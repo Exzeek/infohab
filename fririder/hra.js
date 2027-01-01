@@ -366,7 +366,7 @@ function loadGhost(id) { try { return JSON.parse(localStorage.getItem("fririder-
 /* ================= режими й екрани ================= */
 let mode = "home";
 function go(m) {
-  mode = m; document.body.dataset.mode = m; keysOff(); const nx = document.querySelector(".skr-nx"); if (nx) nx.remove();
+  mode = m; document.body.dataset.mode = m; if (m === "game" && RUN) document.body.dataset.tr = RUN.mapIdx == null ? "svoia" : (RUN.mode === "bug" ? "b" : "t") + (RUN.mapIdx + 1); /* для site/kroky.js */ keysOff(); const nx = document.querySelector(".skr-nx"); if (nx) nx.remove();
   if (m === "home" || m === "ed" || m === "maps") { if (m === "ed") drawEditor(); if (m === "maps") drawMaps(); if (m === "home") drawHome(); rebuildShop() }
   if (m === "build") drawBuild();
   Music.set(m === "game" && RUN ? (RUN.mode === "bug" ? "bugs" : "ride") : "menu");

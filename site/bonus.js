@@ -76,7 +76,7 @@ function start(){if(started)return;started=true;
 
 /* ---------- 1. Склади програму (SortableJS) ---------- */
 var PROG={
- square:{blocks:[["move","🐱 перемістити на 10 кроків"],["turn","↻ поворот на 90°"],["say","💬 сказати «Привіт!»"],["rep","🔁 повторити 4 рази",4],["rep","🔁 повторити 2 рази",2]],
+ square:{blocks:[["move","🐱 перемістити на 10 кроків"],["turn","↻ поворот на 90°"],["say","💬 говорити «Привіт!»"],["rep","🔁 повторити 4 рази",4],["rep","🔁 повторити 2 рази",2]],
   py:{move:"forward(10)",turn:"right(90)",say:'say("Привіт!")'},max:3,
   run:function(p){var x=0,y=0,d=0,pts=[[0,0]],say=0,n=0,err="";
    (function go(p){p.forEach(function(b){if(err)return;if(++n>300){err="Програма не зупиняється.";return}
@@ -87,7 +87,7 @@ var PROG={
    var svg='<svg class="bx-svg" viewBox="0 0 220 220" role="img" aria-label="Малюнок кота"><path d="'+path+'" fill="none" stroke="'+acc()+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="'+(30+(x-mx)*sc)+'" y="'+(36+(y-my)*sc)+'" font-size="26" text-anchor="middle">🐱</text></svg>';
    var msg,ok=false;
    if(err)msg=err;else if(pts.length<2)msg="Кіт не зробив жодного кроку. Додай «перемістити».";
-   else if(closed&&say)msg="Квадрат є, але «сказати» тут зайве.";
+   else if(closed&&say)msg="Квадрат є, але «говорити» тут зайве.";
    else if(closed&&n>this.max&&!p.some(function(b){return b.a==="rep"}))msg="Квадрат є! Але програма довга. Зберіть однакові кроки в «повторити».";
    else if(closed&&count(p)>this.max)msg="Квадрат є! Скороти програму до 3 блоків.";
    else if(closed){ok=true;msg="Чудово! «Повторити 4 рази» робить 4 сторони й 4 повороти — і всього 3 блоки."}

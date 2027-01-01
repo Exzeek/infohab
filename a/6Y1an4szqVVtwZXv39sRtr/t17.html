@@ -520,8 +520,8 @@ const GEN={
  frames(){return sh([
   ()=>{const f=ri(3,5),n=ri(2,4);return{e:"🎞️",q:`Мультфільм має ${f} ${pl(f,'кадр','кадри','кадрів')}. Їх показують ${rz(n)} поспіль. Скільки кадрів побачимо?`,a:[String(f*n)],ok:`${f} · ${n} = ${f*n}.`,hint:`${rz(n)} по ${f}.`}},
   ()=>{const f=pk([6,8,10,12]),s=ri(2,4);return{e:"⏱️",q:`За 1 секунду показують ${f} кадрів. Скільки кадрів за ${s} секунди?`,a:[String(f*s)],ok:`${f} · ${s} = ${f*s} кадрів.`,hint:`${rz(s)} по ${f}.`}},
-  ()=>{const n=pk([4,6,8,10,5,7,9]);return{e:"🐱",q:`У кота 2 костюми, на початку — костюм 1. «Наступний костюм» повторили ${rz(n)}. Номер костюма в кінці?`,a:[String(n%2===0?1:2)],ok:n%2===0?"Костюм 1: парна кількість змін повертає на початок.":"Костюм 2: після непарної кількості змін.",hint:"1 → 2 → 1 → 2 … порахуйте по черзі."}},
-  ()=>{const c=ri(3,4),n=ri(2,3);return{e:"👕",q:`У Сортика ${c} костюми. Кожен показали по ${rz(n)}. Скільки змін костюма?`,a:[String(c*n)],ok:`${c} · ${n} = ${c*n}.`,hint:"Помножте."}}
+  ()=>{const n=pk([4,6,8,10,5,7,9]);return{e:"🐱",q:`У кота 2 образи, на початку — образ 1. «Наступний образ» повторили ${rz(n)}. Номер образу в кінці?`,a:[String(n%2===0?1:2)],ok:n%2===0?"Образ 1: парна кількість змін повертає на початок.":"Образ 2: після непарної кількості змін.",hint:"1 → 2 → 1 → 2 … порахуйте по черзі."}},
+  ()=>{const c=ri(3,4),n=ri(2,3);return{e:"👕",q:`У Сортика ${c} образи. Кожен показали по ${rz(n)}. Скільки змін образу?`,a:[String(c*n)],ok:`${c} · ${n} = ${c*n}.`,hint:"Помножте."}}
  ]).slice(0,3).map(f=>f())},
  strat(){const out=[];const ns=sh([4,5,7,8,10,11]).slice(0,2);
   ns.forEach(n=>out.push({e:"🏺",q:`Лежить ${n} експонатів, брати можна 1 або 2. Скільки взяти, щоб Сортику залишилось 3, 6 або 9?`,a:[String(n%3)],ok:`Беремо ${n%3} — лишається ${n-n%3}.`,hint:"Яке найближче менше число ділиться на 3?"}));
@@ -1064,7 +1064,7 @@ function stPixel(g,a){let k=0;const w=el('div','xw');a.appendChild(w);
 
 /* ---- BLOCKS: Скретч-блоки на сцені ---- */
 const XB={f:{t:'➡ крок',c:'mv'},l:{t:'↺ ліворуч',c:'tn'},r:{t:'↻ праворуч',c:'tn'},p:{t:'✏ олівець',c:'pn'},s:{t:'🐾 штамп',c:'pn'},
-  r2:{t:'🔁 2 рази',c:'rp'},r3:{t:'🔁 3 рази',c:'rp'},r4:{t:'🔁 4 рази',c:'rp'},x:{t:'🌈 костюм',c:'lk'},say:{t:'💬 сказати',c:'lk'}};
+  r2:{t:'🔁 2 рази',c:'rp'},r3:{t:'🔁 3 рази',c:'rp'},r4:{t:'🔁 4 рази',c:'rp'},x:{t:'🌈 образ',c:'lk'},say:{t:'💬 говорити',c:'lk'}};
 function stBlocks(g,a){let k=0;const w=el('div','xw');a.appendChild(w);
   const lv=()=>{if(k>=g.levels.length){stageDone();return;}const L=g.levels[k];setDots(g.levels.length,k);xsay(L.q);const prog=[];let busy=false,fails=0;
     w.innerHTML=`<div class="xstage" style="grid-template-columns:repeat(${L.w},1fr)"></div><div class="xprog"></div><div class="xblocks"></div><div class="xrow"><button class="hintbtn xdel">⌫ Стерти</button><button class="big xrun" style="font-size:1.05rem">🚩 Запуск</button></div>`;

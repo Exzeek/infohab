@@ -984,7 +984,7 @@ function stPixel(g,a){let k=0;const w=el('div','xw');a.appendChild(w);
 
 /* ---- BLOCKS: Скретч-блоки на сцені ---- */
 const XB={f:{t:'➡ крок',c:'mv'},l:{t:'↺ ліворуч',c:'tn'},r:{t:'↻ праворуч',c:'tn'},p:{t:'✏ олівець',c:'pn'},s:{t:'🐾 штамп',c:'pn'},
-  r2:{t:'🔁 2 рази',c:'rp'},r3:{t:'🔁 3 рази',c:'rp'},r4:{t:'🔁 4 рази',c:'rp'},x:{t:'🌈 костюм',c:'lk'},say:{t:'💬 сказати',c:'lk'}};
+  r2:{t:'🔁 2 рази',c:'rp'},r3:{t:'🔁 3 рази',c:'rp'},r4:{t:'🔁 4 рази',c:'rp'},x:{t:'🌈 образ',c:'lk'},say:{t:'💬 говорити',c:'lk'}};
 function stBlocks(g,a){let k=0;const w=el('div','xw');a.appendChild(w);
   const lv=()=>{if(k>=g.levels.length){stageDone();return;}const L=g.levels[k];setDots(g.levels.length,k);xsay(L.q);const prog=[];let busy=false,fails=0;
     w.innerHTML=`<div class="xstage" style="grid-template-columns:repeat(${L.w},1fr)"></div><div class="xprog"></div><div class="xblocks"></div><div class="xrow"><button class="hintbtn xdel">⌫ Стерти</button><button class="big xrun" style="font-size:1.05rem">🚩 Запуск</button></div>`;

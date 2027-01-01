@@ -464,7 +464,7 @@ const T={
       else tr.append(A.el("td",{class:(r===0&&S.head!==false)?"xlh":(typeof v==="number"?"num":"")},v==null?"":String(v))); }
     tb.append(tr); });
   const list=A.el("ol",{class:"xltasks"},...tasks.map(t=>A.el("li",{},A.el("b",{style:"font-family:var(--f-mono)"},t.cell),": "+t.q)));
-  const hint=A.el("p",{class:"muted",style:"margin:0;font-size:14px"},"Формули можна писати англійською (SUM, AVERAGE, IF) або українською (СУМ, СРЗНАЧ, ЯКЩО); роздільник — «;» або «,».");
+  const hint=A.el("p",{class:"muted",style:"margin:0;font-size:14px"},"Функції пиши як в українському Excel: SUM, AVERAGE, IF; роздільник — «;» або «,».");
   const go=A.el("button",{class:"btn",type:"button"},S.button||"Перевірити таблицю");
   box.append(tw,list,hint,go); /* живий перерахунок: результат видно одразу, без «Перевірити» */ const liveCalc=()=>{ Object.keys(inputs).forEach(a=>{ const inp=inputs[a], f=inp.value.trim(); inp.closest("td").className="xltask"; if(!f.startsWith("=")){ inp._res.textContent=f?"✗ починай з «=»":""; return; } let v; try{ v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#ПОМИЛКА"; } inp._res.textContent="= "+v; }); Object.keys(fillTd).forEach(a=>{ let v="↓"; try{ if(inputs[fillOf[a]].value.trim().startsWith("=")) v=XL.show(XL.cellVal(S.data,a,formulaOf,[])); }catch(e){ v=e.message||"#"; } fillTd[a].textContent=v; }); }; let liveT=null; Object.values(inputs).forEach(inp=>inp.addEventListener("input",()=>{ if(done) return; clearTimeout(liveT); liveT=setTimeout(liveCalc,300); }));
   const formulaOf=a=> inputs[a]?inputs[a].value.trim(): (fillOf[a]&&inputs[fillOf[a]].value.trim().startsWith("=")? XL.shift(inputs[fillOf[a]].value.trim(),fillOf[a],a) : null);

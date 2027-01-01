@@ -25,5 +25,7 @@ with sync_playwright() as p:
         t = g.inner_text(".ufb-z"); chk(k + ": форма знає завдання", "завдання 3" in t and "«" in t and "Вправа" not in t, t); g.screenshot(path=f"/tmp/zmist-{k}.png"); chk(k + ": без помилок", not E, E)
     g = b.new_context(viewport={"width": 360, "height": 740}, service_workers="block").new_page(); h = (R / U["702"].strip("/") / "index.html").read_text(encoding="utf-8").replace("</head>", '<meta name="zmist-perevireno" content="2026-12-28"></head>', 1)
     g.route("**" + U["702"], lambda r: r.fulfill(body=h, content_type="text/html; charset=utf-8")); g.goto(B + U["702"]); g.wait_for_selector(".lf-go")
-    t = g.locator(".lf-v").inner_text() if g.locator(".lf-v").count() else ""; chk("дата перевірки вчителем видна до старту", "28 грудня 2026" in t, t); g.screenshot(path="/tmp/zmist-data.png"); b.close()
+    t = g.locator(".lf-v").inner_text() if g.locator(".lf-v").count() else ""; chk("дата перевірки вчителем видна до старту", "28 грудня 2026" in t, t); g.screenshot(path="/tmp/zmist-data.png")
+    g = b.new_context(viewport={"width": 1000, "height": 700}, color_scheme="dark", service_workers="block").new_page(); g.goto(B + "/zhurnal/"); g.wait_for_selector("footer.uf")
+    c = g.evaluate("getComputedStyle(document.querySelector('footer.uf')).backgroundColor.match(/\\d+/g).map(Number)"); chk("низ сторінки темний у темному вигляді", max(c[:3]) < 60, c); b.close()
 print("ГОТОВО" if not bad else f"Не пройшло: {len(bad)}"); sys.exit(1 if bad else 0)

@@ -14,7 +14,7 @@
   '.un form{display:flex;gap:0;flex:none;position:relative}.un input{width:74px;padding:7px 9px;border:1px solid var(--un-line,#d6d9e3);border-right:0;border-radius:10px 0 0 10px;font:700 15px ui-monospace,Menlo,monospace;background:var(--un-bg,#fff);color:var(--un-ink,#1b1e28)}'+
   '.un button{border:1px solid #c2255c;background:#c2255c;color:#fff;border-radius:0 10px 10px 0;padding:7px 10px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}'+
   '.un .m{position:absolute;right:0;top:110%;background:#1b1e28;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;display:none}.un .m.on{display:block}'+
-  '@media (prefers-color-scheme:dark){.un{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
+  '@media (prefers-color-scheme:dark){.un,.uf{--un-bg:#14161e;--un-ink:#eef0f5;--un-mut:#a3a9b8;--un-line:#2c3040;--un-hov:#232634}.un .b span{color:#f06595}}'+
   '.un .un-s{display:none}@media (max-width:560px){.un nav,.un #unFs,.un #unSh,.un #unInst{display:none}.un .b{margin-right:auto}.un>div{padding:8px 12px;gap:6px}.un form{flex:none}}'+
   '@media screen and (min-width:561px) and (max-width:1130px){.un .un-f{display:none}.un .un-s{display:inline}.un nav a{padding:8px 8px;order:3}.un nav a[href="/"],.un nav a[href="/vse/?t=game"]{order:1}.un nav a[href="/skrynia/"]{order:2}.un .b{margin-right:2px}}@media screen and (min-width:561px) and (max-width:900px){.un #unFs,.un #unSh{display:none}}@media screen and (min-width:561px) and (max-width:800px){.un nav a{padding:8px 6px}}'; /* планшет: «Рюкзак» одразу в шапці, а не за краєм */
   document.head.appendChild(css);

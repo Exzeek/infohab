@@ -4,7 +4,7 @@
 set -e
 cd /home/claude/infohab
 bash tools/rebuild.sh >/tmp/rebuild.log 2>&1 || { tail -20 /tmp/rebuild.log; echo "❌ rebuild.sh впав"; exit 1; }
-node --check site/live.js && node --check site/ekran.js && node --check pult/ekrany.js && node --check site/app.js && node --check site/nav.js && node --check site/gx.js && node --check site/xp.js
+node --check site/live.js && node --check site/ekran.js && node --check pult/ekrany.js && node --check site/app.js && node --check site/nav.js && node --check site/gx.js && node --check site/xp.js && node --check site/kroky.js && node --check kroky/zvedennia.js
 python3 tools/gx_build.py --check || { echo "❌ site/gx.js застарів: python3 tools/gx_build.py"; exit 1; }
 cp infodvobii/dvobii.js /tmp/dvobii.mjs && node --check /tmp/dvobii.mjs && node --check pult/dvobii-pult.js && node --check infodvobii/temy.js
 PORT=$((8800 + RANDOM % 100))
@@ -28,6 +28,9 @@ python3 tools/stezhka_test.py http://localhost:$PORT   # «Стежка Пікс
 python3 tools/smoke.py http://localhost:$PORT
 python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий результат не лягає поверх гри, акваріум угорі садка
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить
+# лічильник кроків: урок, острів, середовище й ігри дотиком, що саме пораховано й що йде в базу
+P=(); for i in 1 2 3; do SHARD=$i/3 python3 -u tools/kroky_test.py http://localhost:$PORT >/tmp/kroky.$i 2>&1 & P+=($!); done
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/kroky.[1-3]; [ $R = 0 ] || { echo "❌ лічильник кроків рахує не те"; exit 1; }
 BASE=http://localhost:$PORT python3 tools/atelie_test.py tel || { echo "❌ Ательє героя не проходиться"; exit 1; }   # 9 місій, кожна річ, свій герой, збереження — дотиками
 BASE=http://localhost:$PORT python3 tools/heroi3d_test.py || { echo "❌ герой з Ательє не оживає в 3D"; exit 1; }   # гра → 🎒 → МультСтудія → Простір 3D, рухи, обличчя, збереження
 python3 tools/krai_test.py http://localhost:$PORT   # кнопки за краєм екрана на 360 і 800 px

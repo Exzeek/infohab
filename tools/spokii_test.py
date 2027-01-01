@@ -1,14 +1,46 @@
 #!/usr/bin/env python3
 """Спокійний екран уроку (site/spokii.js, зразок: 501). Учень бачить етап, загальний прогрес, XP і одну головну кнопку;
-час, рівень, серія й помилки відкриваються за бажанням і стоять у результаті. Запуск: python3 tools/spokii_test.py [http://localhost:8765]; SHOTS=тека"""
+час, рівень, серія й помилки відкриваються за бажанням і стоять у результаті. Запуск: python3 tools/spokii_test.py [http://localhost:8765]; SHOTS=тека
+«usi»: коротко кожен урок (SHARD=1/4), телефон і ПК"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-B = next((a for a in sys.argv[1:] if a.startswith("http")), "http://localhost:8765"); sys.argv = [sys.argv[0], B]
+B = next((a for a in sys.argv[1:] if a.startswith("http")), "http://localhost:8765"); USI = "usi" in sys.argv; sys.argv = [sys.argv[0], B]
 import osnovni_test as O
 from playwright.sync_api import sync_playwright
 SH = os.environ.get("SHOTS"); bad = []
 URL = "/a/TxvzcRe3CvzHG8BNdVc2M2/"
 MAIN = """()=>[...document.querySelectorAll('.wrap button,.wrap a')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(!r.width||c.visibility==='hidden'||e.closest('.sp-d'))return false;const k=getComputedStyle(document.documentElement).getPropertyValue('--class');return e.classList.contains('btn')&&!e.classList.contains('ghost')&&!e.classList.contains('skipx')}).map(e=>e.textContent.trim())"""
+def usi():
+    import glob
+    L = [p.split("/")[-2] for p in sorted(glob.glob(os.path.join(O.ROOT, "a/*/index.html"))) if "spokii.js" in open(p, encoding="utf-8").read()]
+    a, n_ = map(int, os.environ.get("SHARD", "1/1").split("/")); L = L[a - 1::n_]
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=["--no-sandbox"], **({"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}))
+        for w, h, t, c in ((360, 654, True, "light"), (1366, 768, False, "dark")):
+            X = b.new_context(viewport={"width": w, "height": h}, has_touch=t, is_mobile=t, color_scheme=c, locale="uk-UA", service_workers="block")
+            for l in L:
+                g = X.new_page(); E = []; P = []; g.on("pageerror", lambda e: E.append(str(e)[:150]))
+                def ck(nm, ok, d=""): ok or P.append(nm + (": " + str(d)[:200] if d != "" else ""))
+                try:
+                    g.goto(f"{B}/a/{l}/"); g.wait_for_function("window.__SP&&document.querySelector('.lf-n')", timeout=20000); g.wait_for_timeout(250)
+                    ck("старт", g.evaluate(MAIN) == ["▶ Почати урок"], g.evaluate(MAIN)); ck("старт видно", g.evaluate("document.querySelector('.lf-go').getBoundingClientRect().top<innerHeight*1.15"), g.evaluate("document.querySelector('.lf-go').getBoundingClientRect().bottom"))
+                    g.evaluate("document.querySelector('.lf-go').click()"); g.wait_for_timeout(250); m = g.evaluate(MAIN); ck("розминка: одна головна кнопка", len(m) == 1, m)
+                    for tab in ("ex", "mission", "res", "cards"):
+                        g.evaluate("t=>document.querySelector(`nav.tabs [data-t=${t}]`).click()", tab); g.wait_for_timeout(350 if tab != "mission" else 700)
+                        o = g.evaluate("document.documentElement.scrollWidth-innerWidth"); ck(tab + ": ширше за екран", o <= 0, o)
+                        r = g.evaluate("""()=>{const t=document.querySelector('nav.tabs [aria-selected=true]'),m=getComputedStyle(t).color.match(/[\\d.]+/g).map(Number),l=(m[0]+m[1]+m[2])/3,k=matchMedia('(prefers-color-scheme:dark)').matches;
+                          return {c:k?l>120:l<110,w:t.scrollWidth<=t.clientWidth+1,e:document.querySelector('.sp-e').textContent,b:[...document.querySelectorAll('#hudT,.gx-l,#exList .lvl,.gx-hud,#mStat')].filter(e=>e.getClientRects().length).length}}""")
+                        ck(tab + ": назва етапу видна", r["c"] and r["w"], r); ck(tab + ": зайвого не видно", r["b"] == 0, r["b"]); ck(tab + ": прогрес", " з 0" not in r["e"] and r["e"].startswith("Етап"), r["e"])
+                        if tab == "ex": m = g.evaluate(MAIN); ck("вправа: одна головна кнопка", len(m) == 1, m)
+                        if SH and l in (os.environ.get("ZNIMKY") or "").split(","): g.screenshot(path=f"{SH}/{l[:5]}-{tab}-{w}.png")
+                    ck("помилки скриптів", not E, E)
+                except Exception as e: P.append("зупинка: " + str(e)[:200])
+                if P: bad.append(l); print("❌", w, l, P, flush=True)
+                g.close()
+            X.close()
+        b.close()
+    print(f"Уроків {len(L)}, з проблемами {len(set(bad))}"); sys.exit(bool(bad))
+if USI: usi()
 with sync_playwright() as pw:
     kw = {"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}
     b = pw.chromium.launch(args=["--no-sandbox"], **kw)

@@ -1,4 +1,4 @@
-/* Журнал: 📈 графіки класу (Chart.js) і 🏅 сертифікати семестру (jsPDF). Бібліотеки локальні (site/vendor), вантажаться лише за натиском.
+/* Журнал: графіки класу (Chart.js) і сертифікати семестру (jsPDF). Бібліотеки локальні (site/vendor), вантажаться лише за натиском.
    Дані приходять з inline-скрипту сторінки подією "zj:sum" ({R, sem}) після кожного перерахунку підсумку. Нічого не йде в мережу. */
 (function(){"use strict";
 const $=s=>document.querySelector(s);
@@ -62,7 +62,7 @@ function drawCharts(){const box=$("#zCharts");if(!CUR||!box)return;const R=CUR.R
  $("#zcStu").onchange=pick;pick()}
 function charts_(){const box=$("#zCharts");box.hidden=!box.hidden;$("#grB").setAttribute("aria-expanded",!box.hidden);if(box.hidden)return;
  box.innerHTML='<p class="note">Завантажую графіки…</p>';
- load("/site/vendor/chart/chart.umd.min.js",()=>window.Chart).then(drawCharts).catch(()=>{box.innerHTML='<p class="note">⚠ Не вдалося завантажити графіки. Перевірте інтернет.</p>'})}
+ load("/site/vendor/chart/chart.umd.min.js",()=>window.Chart).then(drawCharts).catch(()=>{box.innerHTML='<p class="note">Не вдалося завантажити графіки. Перевірте інтернет.</p>'})}
 
 /* ---------- 🏅 Сертифікати PDF ---------- */
 const ab2b64=b=>{let s="";const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
@@ -112,13 +112,13 @@ function certPage(doc,r,o){const W=297,H=210,C=hex(o.col),soft=mix(o.col,.88),in
 function certDialog(){if(!CUR||!CUR.R.rows.length)return;let d=$("#zCert");
  if(!d){d=document.createElement("dialog");d.id="zCert";d.className="zc-dlg";document.body.append(d)}
  const st=(()=>{try{return JSON.parse(localStorage.getItem("zj-cert")||"{}")}catch(e){return{}}})();
- d.innerHTML=`<form method="dialog"><h2>🏅 Сертифікати семестру</h2><p class="note" style="margin:0 0 10px">PDF з окремою сторінкою на кожного учня: клас ${esc(CUR.R.c)}, ${esc(CUR.sem)}. Файл створюється на цьому комп'ютері, нічого не надсилається.</p>
+ d.innerHTML=`<form method="dialog"><h2>Сертифікати семестру</h2><p class="note" style="margin:0 0 10px">PDF з окремою сторінкою на кожного учня: клас ${esc(CUR.R.c)}, ${esc(CUR.sem)}. Файл створюється на цьому комп'ютері, нічого не надсилається.</p>
  <label>Кому<select id="zcWho"><option value="0">Усім учням із семестровою оцінкою</option><option value="7">Достатній і високий рівень (7–12)</option><option value="10">Лише високий рівень (10–12)</option></select></label>
  <label class="zc-ck"><input type="checkbox" id="zcGr" ${st.grade?"checked":""}> Писати семестрову оцінку на сертифікаті</label>
  <label>Учитель (необов'язково)<input id="zcTe" maxlength="60" value="${esc(st.teacher||"")}" placeholder="Напр. Олена Петрівна"></label>
  <label>Школа (необов'язково)<input id="zcSc" maxlength="80" value="${esc(st.school||"")}" placeholder="Напр. Ліцей № 5, Львів"></label>
  <p class="note" id="zcN" role="status"></p>
- <div class="row"><button type="button" class="p" id="zcGo">⬇ Створити PDF</button><button value="x">Скасувати</button></div></form>`;
+ <div class="row"><button type="button" class="p" id="zcGo">Створити PDF</button><button value="x">Скасувати</button></div></form>`;
  const who=()=>CUR.R.rows.filter(r=>r.sem!=null&&r.sem>=+$("#zcWho").value);
  const cnt=()=>{$("#zcN").textContent="Сертифікатів: "+who().length};$("#zcWho").onchange=cnt;cnt();
  $("#zcGo").onclick=()=>{const list=who();if(!list.length){$("#zcN").textContent="Немає учнів для сертифікатів з цим вибором.";return}
@@ -129,9 +129,9 @@ function certDialog(){if(!CUR||!CUR.R.rows.length)return;let d=$("#zCert");
   load("/site/vendor/jspdf/jspdf.umd.min.js",()=>window.jspdf).then(()=>{const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
    return fonts(doc).then(()=>{list.forEach((r,i)=>{if(i)doc.addPage("a4","landscape");certPage(doc,r,o)});
     doc.setProperties({title:"Сертифікати · "+o.cls+" · "+o.sem,creator:"urokinfo.com.ua"});
-    doc.save("sertyfikaty-"+o.cls.replace(/[^\wа-яіїєґ-]+/gi,"_")+".pdf");$("#zcN").textContent="✅ Готово: "+list.length+" сторінок у PDF.";
+    doc.save("sertyfikaty-"+o.cls.replace(/[^\wа-яіїєґ-]+/gi,"_")+".pdf");$("#zcN").textContent="Готово: "+list.length+" сторінок у PDF.";
     if(window.goatcounter&&goatcounter.count)try{goatcounter.count({path:"ev-zhurnal-cert",event:true})}catch(e){}})})
-  .catch(()=>{$("#zcN").textContent="⚠ Не вдалося створити PDF. Перевірте інтернет і спробуйте ще раз."}).finally(()=>{$("#zcGo").disabled=false})};
+  .catch(()=>{$("#zcN").textContent="Не вдалося створити PDF. Перевірте інтернет і спробуйте ще раз."}).finally(()=>{$("#zcGo").disabled=false})};
  d.showModal()}
 
 /* ---------- підключення до сторінки ---------- */

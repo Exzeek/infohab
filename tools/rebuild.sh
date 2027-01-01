@@ -22,6 +22,8 @@ node /home/claude/infohab/tools/extract_L.js /home/claude/infohab >/dev/null
 python3 /home/claude/infohab/tools/seo_body.py
 cp /home/claude/infohab/tools/data/codes.json /tmp/codes_prev.json
 python3 /home/claude/infohab/tools/codes.py >/dev/null
+# головна: «Теми 2 семестру» за класами
+python3 /home/claude/infohab/tools/sem2.py
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
 node /home/claude/infohab/tools/build_lib.js >/dev/null
 # назви за кодом для вікна «Я учень» на головній

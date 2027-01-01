@@ -1,0 +1,28 @@
+/* Спокійні сторінки вчителя (Пульт, Журнал, Кабінет) за зразком Конструктора: одна головна кнопка, менше рамок, прості знаки. 2.01.2027 */
+:root{--acc:#c2255c}
+@media (prefers-color-scheme:dark){:root{--acc:#f06595}}
+.i{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vn{display:flex;flex-wrap:wrap;gap:2px 20px;margin:2px 0 8px}.vn a,.vn button{display:inline-flex;align-items:center;min-height:44px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:6px!important;color:var(--ink)!important;font:700 16px Nunito,system-ui,sans-serif!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);cursor:pointer}.vn a:hover,.vn button:hover{text-decoration-color:currentColor}
+main button,main .btn{font-weight:700;min-height:44px;border-radius:10px}
+main button.p{font-size:17px;font-weight:800;min-height:52px;padding:10px 22px;justify-self:start}
+main .card{border-radius:14px}
+main :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main a:not([class]):not(.vn a):not(.tls a):not(.cbl a){color:var(--ink);text-underline-offset:3px}
+#s2pc{position:static!important;transform:none!important;width:max-content;margin:0 auto 90px!important;background:none!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid var(--line)}
+/* Пульт */
+#live #tl li{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}#live #tl li.cur{background:none;border-color:var(--line)}#live #tl li.cur::before{background:var(--acc);color:#fff}#live #tl li button{min-height:40px;padding:4px 12px;font-size:15px}
+#live .stats{gap:6px 28px;padding:2px}#live .stats div{display:flex;align-items:baseline;gap:7px;border:0;background:none;padding:0;font-weight:400;color:var(--mut)}#live .stats span{font:800 20px Nunito,system-ui,sans-serif;color:var(--ink)}
+#live table{border-radius:14px}#live .tops>div{background:none;padding:6px 0}
+#ekT{border-bottom:1px solid var(--line)!important}#ekT .tb{gap:22px!important}#ekT .tb button{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:var(--mut)!important;padding:8px 0!important}#ekT .tb button[aria-selected=true]{border-color:var(--acc)!important;color:var(--ink)!important;font-weight:800}
+#ekA{background:var(--s)!important;border-color:var(--line)!important;color:var(--ink)!important}
+/* Журнал */
+.tabs{gap:4px 24px!important;border-bottom:1px solid var(--line)}.tabs button{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:var(--mut)!important;padding:8px 0!important;font-size:17px}.tabs button[aria-selected=true]{border-color:var(--acc)!important;color:var(--ink)!important;font-weight:800}
+#pSum,#pLes,#pIo{border:0;background:none;padding:0;margin-top:20px}.kop{border:1px solid var(--line)!important;background:var(--s)}
+.les{gap:0!important}.les .it{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important}
+/* Кабінет */
+#cab{border:0!important;border-radius:14px!important;padding:20px!important}
+#pom{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}#pom .go{background:var(--s)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}#pom .ch button{border:0!important;background:none!important;padding:0!important;margin-right:12px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--mut)}
+.tls{gap:0 28px!important}.tls a,.tls button{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:10px 0!important;grid-template-columns:34px 1fr!important;min-height:64px!important}.tls .i{grid-row:1/3;color:var(--mut)}.tls a:hover b,.tls button:hover b{text-decoration:underline}
+.vd{border-bottom:1px solid var(--line)}.vd>summary{display:flex;justify-content:space-between;align-items:center;min-height:56px;cursor:pointer;list-style:none;font:800 18px/1.3 Nunito,system-ui,sans-serif}.vd>summary::-webkit-details-marker{display:none}.vd>summary h2{font:inherit;margin:0}.vd>summary::after{content:"";width:10px;height:10px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.vd[open]>summary::after{transform:rotate(-135deg)}.vd>div{padding:0 0 20px}.vd .c,.vd .steps li,.vd .qrw{border:0;background:none;padding-left:0;padding-right:0}.vd .steps li{padding-left:46px}.vd .steps li::before{left:0;background:var(--line);color:var(--ink)}.vd a.c b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:560px){.tabs{gap:4px 18px!important}.tabs button{font-size:16px!important}.tls{grid-template-columns:1fr!important}.tls a,.tls button{min-height:56px!important}.tls small{display:block!important}.vn{gap:0 18px}}
+@media print{.vn{display:none}}

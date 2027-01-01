@@ -1,4 +1,4 @@
-/* Пульт: вкладка «🖥 Екрани» — картинки сторінок, на яких працюють учні, пауза «⏸ Увага» і «▶ Завдання всім».
+/* Пульт: вкладка «Екрани» — картинки сторінок, на яких працюють учні, пауза «Увага» і «Завдання всім».
    Працює поверх глобальних CODE, META, ST, SEEN, HIDE, T, rows, setMeta, esc з pult/index.html. Бік учня — site/ekran.js.
    Поки вкладка відкрита, раз на хвилину міняємо meta.sc: учні шлють картинки лише доти. meta.fo — чию картинку відкрито великою.
    Картинки лежать тут у PIC, а не в ST: у Журнал, CSV і таблицю вони не потрапляють. */
@@ -6,7 +6,7 @@
 var live=document.getElementById("live");if(!live)return;
 var PIC={},GOT={},ON=false,FO=null,FLT="",beat=null,t0=0,PZ=0,pzT=null,big=null,EL={},PMAX=300000;
 var css=document.createElement("style");css.textContent=
-"main.ek>a,main.ek>p,main.ek>#tourB,main.ek>#tyT{display:none!important}#live.ek>*:not(#ekT):not(#ekP):not(#ekZ){display:none!important}"+
+"main.ek>a,main.ek>p,main.ek>.vn,main.ek>#tyT{display:none!important}#live.ek>*:not(#ekT):not(#ekP):not(#ekZ){display:none!important}"+
 "#ekT{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:4px solid var(--acc)}#ekT .tb{display:flex;gap:6px}#ekT .tb button{border-radius:14px 14px 0 0;border-bottom:0;font-size:17px;padding:10px 18px;background:var(--line);margin:0}#ekT .tb button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}"+
 "#ekT .ac{display:flex;gap:8px;padding-bottom:8px}#ekA{background:#ffb020;border-color:#d98a00;color:#2a1a00}"+
 "#ekZ{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#ffb020;color:#2a1a00;border-radius:16px;padding:12px 16px;font-weight:800;font-size:17px}#ekZ button{background:#2a1a00;color:#fff;border-color:#2a1a00}"+
@@ -22,8 +22,8 @@ var css=document.createElement("style");css.textContent=
 "@media (max-width:560px){#ekT .tb{width:100%}#ekT .tb button{flex:1;justify-content:center;padding:10px 6px;font-size:16px}#ekT .ac{order:-1;width:100%}#ekT .ac button{flex:1;justify-content:center}#ekC .mut{margin-left:0;width:100%}}";
 document.head.appendChild(css);
 function E(t,id,h){var e=document.createElement(t);if(id)e.id=id;if(h)e.innerHTML=h;return e}
-var tabs=E("div","ekT",'<div class="tb" role="tablist" aria-label="Вигляд уроку"><button type="button" role="tab" id="ek0" aria-selected="true">📋 Прогрес</button><button type="button" role="tab" id="ek1" aria-selected="false" aria-controls="ekP">🖥 Екрани</button></div><div class="ac"><button type="button" id="ekA" title="Закрити сторінки urokinfo в усіх учнів, щоб слухали вас">⏸ Увага</button><button type="button" id="ekV">▶ Завдання всім</button></div>');
-var zb=E("div","ekZ",'<span role="status"></span><button type="button">▶ Зняти паузу</button>');zb.hidden=true;zb.style.display="none";
+var tabs=E("div","ekT",'<div class="tb" role="tablist" aria-label="Вигляд уроку"><button type="button" role="tab" id="ek0" aria-selected="true">Прогрес</button><button type="button" role="tab" id="ek1" aria-selected="false" aria-controls="ekP">Екрани</button></div><div class="ac"><button type="button" id="ekA" title="Закрити сторінки urokinfo в усіх учнів, щоб слухали вас">Увага</button><button type="button" id="ekV">Завдання всім</button></div>');
+var zb=E("div","ekZ",'<span role="status"></span><button type="button">Зняти паузу</button>');zb.hidden=true;zb.style.display="none";
 var pan=E("section","ekP",'<div id="ekC"></div><div id="ekG"></div><p class="mut" style="margin:0"><a href="/dani/#ekrany" target="_blank" rel="noopener">Що видно, а що ні: пояснення для батьків</a></p>');pan.hidden=true;pan.style.display="none";pan.setAttribute("aria-label","Екрани учнів");
 live.prepend(tabs,zb,pan);
 var $=function(s){return document.querySelector(s)};
@@ -40,18 +40,18 @@ tabs.querySelector(".tb").onkeydown=function(e){if(e.key==="ArrowRight"||e.key==
 /* ---------- пауза ---------- */
 function pz(at,push){PZ=at;clearInterval(pzT);var on=!!at;zb.hidden=!on;zb.style.display=on?"":"none";$("#ekA").disabled=on;
  if(push){META.pz=at||undefined;patch({pz:at||null}).catch(function(){if(at){pz(0);alert("Немає зв'язку з сервером. Паузу не ввімкнено.")}else alert("Немає зв'язку з сервером. Пауза в учнів зніметься сама.")})}
- if(on){var f=function(){var l=PZ+PMAX-Date.now();if(l<=0)return pz(0,true);var s=Math.ceil(l/1000);zb.firstChild.textContent="⏸ Пауза в усіх учнів. Зніметься сама через "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();pzT=setInterval(f,1000)}}
+ if(on){var f=function(){var l=PZ+PMAX-Date.now();if(l<=0)return pz(0,true);var s=Math.ceil(l/1000);zb.firstChild.textContent="Пауза в усіх учнів. Зніметься сама через "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();pzT=setInterval(f,1000)}}
 $("#ekA").onclick=function(){if(CODE&&!PZ)pz(Date.now(),true)};zb.lastChild.onclick=function(){pz(0,true)};
 /* ---------- завдання всім: та сама дія, що «▶ всім» у списку ---------- */
 $("#ekV").onclick=function(){var d=E("dialog","ekL"),L=T(),any=L.some(function(t){return t.url});
- d.innerHTML='<b style="font-size:19px">▶ Відкрити завдання в усіх</b>'+(any?'<ol>'+L.map(function(t,i){return t.url?'<li><button type="button" data-i="'+i+'"'+(META.cur===i?' aria-current="true"':"")+'>'+(i+1)+". "+esc(t.title)+(META.cur===i?" · відкрито":"")+'</button></li>':""}).join("")+"</ol>":'<p>Завдань ще немає. Додайте їх на вкладці «Прогрес».</p>')+'<button type="button" class="x">Закрити</button>';
+ d.innerHTML='<b style="font-size:19px">Відкрити завдання в усіх</b>'+(any?'<ol>'+L.map(function(t,i){return t.url?'<li><button type="button" data-i="'+i+'"'+(META.cur===i?' aria-current="true"':"")+'>'+(i+1)+". "+esc(t.title)+(META.cur===i?" · відкрито":"")+'</button></li>':""}).join("")+"</ol>":'<p>Завдань ще немає. Додайте їх на вкладці «Прогрес».</p>')+'<button type="button" class="x">Закрити</button>';
  document.body.appendChild(d);d.addEventListener("close",function(){d.remove()});d.onclick=function(e){var b=e.target.closest("button");if(e.target===d||b&&b.className==="x")return d.close();if(b){setMeta({cur:+b.dataset.i});d.close()}};d.showModal()};
 /* ---------- картки ---------- */
 function mins(ms){return Math.max(1,Math.round(ms/60000))+" хв"}
 function state(r){
  if(r.off)return{k:"off",o:9,c:"g",t:"урок закрито"};
  if(r.h||!r.on)return{k:"out",o:0,c:"",w:1,t:"не на сторінці "+mins(Date.now()-Math.min(r.h||Infinity,SEEN[r.id]||Date.now(),Date.now()))};
- if(r.p>=.999&&T().length)return{k:"ok",o:3,c:"k",t:"✅ готово"};
+ if(r.p>=.999&&T().length)return{k:"ok",o:3,c:"k",t:"готово"};
  if(r.idl>=5)return{k:"idle",o:1,c:"",w:1,t:"без дій "+r.idl+" хв"};
  return{k:"",o:2}}
 function hole(r,s){if(s.k==="out")return"<b>🚪</b>картинки немає";if(s.k==="off")return"<b>👋</b>";var p=PIC[r.id],nm=esc(String(r.env||r.pg||"").slice(0,60));
@@ -59,7 +59,7 @@ function hole(r,s){if(s.k==="out")return"<b>🚪</b>картинки немає"
 function list(R){R=(R||rows()).slice().sort(function(a,b){return String(a.n).localeCompare(b.n,"uk")});R.forEach(function(r,i){r.nm=HIDE?"Учень "+(i+1):String(r.n);r.s=state(r)});return R}
 function draw(R0){if(!CODE)return;var h=hw();tabs.style.display=h?"none":"";if(h&&ON)tab(false);if(!ON)return;
  var R=list(R0),A=R.filter(function(r){return r.s.k==="idle"}),O=R.filter(function(r){return r.s.k==="out"});if(FLT==="idle"&&!A.length||FLT==="out"&&!O.length)FLT="";
- var ch='<button type="button" data-f="" aria-pressed="'+(!FLT)+'">Усі '+R.length+'</button>'+(A.length?'<button type="button" data-f="idle" aria-pressed="'+(FLT==="idle")+'">😕 Без дій '+A.length+'</button>':"")+(O.length?'<button type="button" data-f="out" aria-pressed="'+(FLT==="out")+'">🚪 Не на сторінці '+O.length+'</button>':"")+'<span class="mut">Код уроку <b>'+CODE+'</b> · учні бачать, що ви дивитесь</span>';
+ var ch='<button type="button" data-f="" aria-pressed="'+(!FLT)+'">Усі '+R.length+'</button>'+(A.length?'<button type="button" data-f="idle" aria-pressed="'+(FLT==="idle")+'">Без дій '+A.length+'</button>':"")+(O.length?'<button type="button" data-f="out" aria-pressed="'+(FLT==="out")+'">Не на сторінці '+O.length+'</button>':"")+'<span class="mut">Код уроку <b>'+CODE+'</b> · учні бачать, що ви дивитесь</span>';
  var C=$("#ekC");if(C.__h!==ch){var fc=document.activeElement&&document.activeElement.dataset&&C.contains(document.activeElement)?document.activeElement.dataset.f:null;C.innerHTML=ch;C.__h=ch;if(fc!=null){var fb=C.querySelector('[data-f="'+fc+'"]');fb&&fb.focus()}}
  var V=(FLT==="idle"?A:FLT==="out"?O:R).slice().sort(function(a,b){return a.s.o-b.s.o}),G=$("#ekG"),keepIds={};
  if(!V.length){G.innerHTML='<div class="card empty" style="grid-column:1/-1">Поки нікого. Покажіть учням код <b>'+CODE+'</b>, і тут з\'являться їхні екрани.</div>';EL={};G.__o="";return}
@@ -78,7 +78,7 @@ function pic(r,e){var u=(r.s.k===""||r.s.k==="ok"||r.s.k==="idle")&&good(PIC[r.i
 $("#ekC").onclick=function(e){var b=e.target.closest("[data-f]");if(b){FLT=b.dataset.f;draw()}};
 $("#ekG").onclick=function(e){var c=e.target.closest(".ekc");if(c)open(c.dataset.id)};
 /* ---------- велика картка й показ на проєктор ---------- */
-function open(id){FO=id;patch({fo:id}).catch(function(){});big=E("dialog","ekB",'<div class="h"><b></b><div class="r"><button type="button" id="ekS" class="p">📺 Показати класу</button><button type="button" id="ekX" aria-label="Закрити">✕</button></div></div><div class="v"></div>');
+function open(id){FO=id;patch({fo:id}).catch(function(){});big=E("dialog","ekB",'<div class="h"><b></b><div class="r"><button type="button" id="ekS" class="p">Показати класу</button><button type="button" id="ekX" aria-label="Закрити">✕</button></div></div><div class="v"></div>');
  document.body.appendChild(big);var me=big;
  $("#ekS").onclick=function(){me.classList.add("s");try{me.requestFullscreen&&me.requestFullscreen().catch(function(){})}catch(e){}$("#ekX").focus()};
  $("#ekX").onclick=function(){back()};me.addEventListener("cancel",function(e){e.preventDefault();back()});

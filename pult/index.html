@@ -35,7 +35,8 @@ td.nm{font-weight:800;white-space:nowrap}.dot{display:inline-block;width:10px;he
 #tl{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:t}#tl li{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;counter-increment:t}#tl li::before{content:counter(t);min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800}#tl li.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}#tl li a,#tl li span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}#tl li button{padding:4px 8px;font-size:13px}
 td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg small.pc{display:block;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mut)}.pg small.pc{display:inline}td.c small.gp{display:block;font-size:11px;color:var(--mut)}td.c.ok{color:var(--ok)}td.c .v{color:var(--mut)}th.c{text-align:center}details summary{cursor:pointer;font-weight:800}
 #hl{display:grid;gap:6px;margin-top:8px}#hl .hr{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center}#hl .hr b{font-family:"JetBrains Mono",monospace}#hl .hb{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}#hl .hb i{background:var(--bad)}#hl .hb u{background:#f59f00}
-.err{color:var(--bad);font-weight:800}
+#pln ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}#pln li{display:flex;gap:10px;align-items:baseline;min-height:32px}#pln li b{font-family:"JetBrains Mono",monospace;min-width:58px}#pln a{color:inherit;font-weight:800}
+.err{color:var(--bad);font-weight:800}.sta{display:block;color:var(--bad);font:800 14px/1.3 Nunito,sans-serif;white-space:normal}.sta.k{color:var(--ok)}
 #hw .hr{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--line)}#hw .hr b{font-family:"JetBrains Mono",monospace}
 @media (max-width:720px){.top{grid-template-columns:1fr}th.h,td.h{display:none}}
 /*a11y*/@media (prefers-color-scheme:dark){button.p{color:#120a2e}main a{color:#b197fc}}
@@ -47,7 +48,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
 <div class="card" id="tyT" hidden></div><style>#tyT{display:grid;gap:6px}#tyT[hidden]{display:none}#tyT p{margin:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}#tyT p a{font-weight:800;color:inherit}.tyl{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--bg);text-decoration:none!important;min-width:0}.tyl:hover{border-color:currentColor}.tyl span{font-weight:800;opacity:.75}.tyl b{white-space:nowrap}.tyl i{font-style:normal;flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}.tyl em{font-style:normal;font-weight:800;white-space:nowrap}#tyT{margin-bottom:12px}</style><script>if(/d=|^#hw/.test(location.hash));else (function(w){try{var o=JSON.parse(localStorage.getItem("tyzhden-day")||"null"),d=new Date(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),L=o&&o[k];if(!o)return;w.hidden=false;
  var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  w.innerHTML='<p><b>Сьогодні за розкладом</b><a href="/tyzhden/">Мій тиждень →</a></p>'+(L?L.map(function(x){return'<a class="tyl" href="/tyzhden/#go='+encodeURIComponent(x.h)+'"><span>'+(+x.p)+'</span><b>'+e(x.n)+'</b><i>'+e(x.t)+'</i><em>▶ Провести</em></a>'}).join(""):'<small>Уроків сьогодні немає</small>')}catch(x){}})(document.getElementById("tyT"));</script>
-<div class="card" id="start"><label><b>Клас</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б" list="lblL" autocomplete="off" aria-describedby="lblH"></label><datalist id="lblL"></datalist><p class="mut" id="lblH" style="margin:4px 0 0;font-size:15px">За класом журнал збирає оцінки за семестр, тож пишіть його щоразу однаково.</p>
+<div class="card" id="start"><p style="margin:0">Уперше тут? <a href="/pult/?demo=1" style="font-weight:800">Спробувати демоурок</a> з вигаданим класом.</p><label><b>Клас</b><br><input id="lbl" maxlength="30" placeholder="Наприклад: 5-Б" list="lblL" autocomplete="off" aria-describedby="lblH"></label><datalist id="lblL"></datalist><p class="mut" id="lblH" style="margin:4px 0 0;font-size:15px">За класом журнал збирає оцінки за семестр, тож пишіть його щоразу однаково.</p>
 <div id="impl" hidden class="mut"></div><p class="mut" style="margin:0;font-size:14px">🔒 Учні вписують лише ім'я й першу літеру прізвища. Прогрес і картинки з вкладки «Екрани» бачите тільки ви; після «Завершити урок» вони видаляються з сервера, а незавершені уроки — через добу. Оцінки зберігаються лише на цьому комп'ютері в 📒 Журналі. <a href="/dani/">Детальніше</a></p><button class="p" id="new">▶ Почати урок</button><div class="err" id="e1"></div><details id="hwbox" style="border-top:1px dashed var(--line);padding-top:10px"><summary>📚 Задати як домашнє завдання</summary><p class="mut" style="font-size:14px;margin:6px 0">Учні виконують удома за посиланням до вказаної дати. Ви бачите прогрес, оцінки й типові помилки класу; після терміну нові результати не приймаються. Дані зберігаються ще 7 днів після терміну.</p><div class="row"><label>Здати до <input type="date" id="due"></label><label>о <input type="time" id="duet" value="23:59" step="300"></label><button class="p" id="newhw">📚 Створити домашнє</button></div><div class="row" id="dueq" style="gap:6px;font-size:14px"><span class="mut">Швидко:</span><button type="button" data-q="1|08:00">завтра до 8:00</button><button type="button" data-q="3|23:59">за 3 дні</button><button type="button" data-q="7|08:00">через тиждень до 8:00</button></div></details><div id="hwlist"></div>
 <p class="mut" style="margin:0">Зібрати урок з кількох завдань зручно в <a href="/konstruktor/">Конструкторі</a> (кнопка «📡 Провести наживо»), або додайте завдання тут після старту. Учні відкривають <b>urokinfo.com.ua/klas</b> або вводять 5-значний код у полі «Код» угорі будь-якої сторінки.</p></div>
 <section id="live">
@@ -55,6 +56,7 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
    <div class="row" style="justify-content:center"><button id="bigb">⛶ Код на весь екран</button></div></div>
   <div class="card task"><div class="row" style="justify-content:space-between"><b>📌 Завдання уроку</b><span class="mut" id="lb"></span></div>
    <ol id="tl"></ol>
+   <details id="pln" hidden><summary>План уроку, слайди й гра</summary><ol></ol></details>
    <div class="row"><button id="mode" title="Як учні проходять завдання"></button><span class="mut" id="modeh" style="font-size:14px"></span></div>
    <details id="add"><summary>➕ Додати завдання з бібліотеки</summary><div class="row" style="margin-top:8px"><select id="tk"><option value="">Усі класи</option></select><input id="tq" placeholder="Пошук: назва, тема або код" style="flex:1"></div><div id="res" style="margin-top:6px"></div></details>
    <div class="row"><button id="lock">🔒 Закрити вхід</button><button id="hide">🙈 Сховати імена</button><button id="csv">⬇ CSV</button><button class="d" id="end">⏹ Завершити урок</button></div></div></div>
@@ -64,27 +66,27 @@ td.c{text-align:center;font-weight:800;white-space:nowrap}td.c small.pc,.pg smal
  <div class="card" id="fair" hidden><div class="row" style="justify-content:space-between"><b>🎮 Ярмарок ігор</b><small class="mut">ігри з ГраМайстерні, які автори пройшли самі — відкрийте на екрані й пограйте всім класом</small></div><div id="fairs" class="fairs"></div></div>
  <div class="card" id="club" hidden><b>🎯 Спільні цілі класу</b><div id="clubs" class="clubs"></div></div>
  <div class="card" id="hard" hidden><div class="row" style="justify-content:space-between"><b>🔥 Найважчі завдання</b><select id="hsel"></select></div><div id="hl"></div><div id="hwfix" class="row" style="margin-top:10px"></div></div>
- <div style="overflow-x:auto"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+ <div style="overflow-x:auto" id="tbw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="card" id="mkc" style="margin-top:14px" hidden></div>
 </section></main>
 <div id="big"><div><p>Заходь на <u>urokinfo.com.ua/klas</u></p><b id="bigc"></b><div class="qr" id="bigq"></div><button id="bigx">✕ Закрити</button></div></div>
-<script src="/site/qrcode.js"></script><script src="/site/proof.js" defer></script><script src="/site/live.js"></script><script src="/site/share.js"></script>
+<script src="/site/qrcode.js"></script><script src="/site/proof.js" defer></script><script src="/site/live.js"></script><script src="/pult/demo.js?v=1"></script><script src="/site/share.js"></script>
 <script>
 /* посилання з чужого #d=… — лише http(s) або адреса сайту, без javascript: */
 const safeU=u=>/^(https?:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"#";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 let CODE=null,META={},ST={},SEEN={},SORT="n",HIDE=false,STR=null,CAT=[];
-const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ls=window.DEMO?DEMO.ls:(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function qrSvg(t){try{const q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){return""}}
 /* назва для журналу: клас із поля, а без нього назва уроку; own — назву вже складено (домашнє з помилок) */
 const clsLike=x=>/^\s*\d{1,2}(\s*клас|\s*[-–—]?\s*[а-яґєії])?\s*$/i.test(String(x||""));
-async function create(tasks,lbl,due,own){lbl=String((!own&&$("#lbl").value.trim())||lbl||"").trim();const b=$("#new");b.disabled=true;$("#e1").textContent="";
+async function create(tasks,lbl,due,own){if(window.DEMO)return DEMO.no();lbl=String((!own&&$("#lbl").value.trim())||lbl||"").trim();const b=$("#new");b.disabled=true;$("#e1").textContent="";
  try{const a=await LIVE.token();for(let i=0;i<6;i++){const c=String(10000+Math.floor(Math.random()*90000));
-   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:lbl.slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",lbl.slice(0,30))}catch(e){}ls("pult",{code:c});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:lbl.slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
+   try{await LIVE.api("s/"+c,"PUT",{owner:a.uid,meta:Object.assign({open:true,cur:-1,t:{".sv":"timestamp"},lbl:lbl.slice(0,60),tasks:tasks||[]},due?{hw:1,due}:{})});try{window.UE&&UE(due?"ev-hw-create":"ev-pult-start",lbl.slice(0,30))}catch(e){}ls("pult",{code:c});if(IMP&&tasks&&tasks===IMP.tasks&&IMP.pl.some(x=>x.w))ls("pult-plan",{c,b:IMP.pl});const H=ls("pult-hist")||[];H.push(Object.assign({c,t:Date.now()},due?{due,lbl:lbl.slice(0,60)}:{}));ls("pult-hist",H.slice(-30));return show(c)}catch(e){if(e.status!==401&&e.status!==403)throw e}}
    throw new Error("busy")}catch(e){$("#e1").textContent="Не вдалося створити урок. Перевірте інтернет і спробуйте ще раз.";console.warn(e)}finally{b.disabled=false}}
 async function show(c){CODE=c;if(/d=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);try{$("#resume")&&$("#resume").remove()}catch(e){}$("#start").style.display="none";$("#live").style.display="grid";$("#cd").textContent=$("#bigc").textContent=c;
  const u="https://urokinfo.com.ua/klas/?c="+c;$("#qr").innerHTML=$("#bigq").innerHTML=qrSvg(u);
- try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}drawMeta();try{EKP.start()}catch(e){}
+ try{META=await LIVE.api("s/"+c+"/meta")||{}}catch(e){}planList();drawMeta();try{EKP.start()}catch(e){}
  if(STR)STR.close();STR=LIVE.stream("s/"+c+"/st",onEv);}
 function arenaBtn(){const bots=Object.values(ST||{}).filter(v=>v&&v.bot&&v.bot.stats);let b=document.getElementById("arenaB");
  if(!bots.length){if(b)b.remove();return}
@@ -96,6 +98,8 @@ function onEv(type,path,data){if(type==="cancel")return;const p=(path||"/").spli
  else{const id=p[0];SEEN[id]=Date.now();if(p.length===1){if(data===null)delete ST[id];else ST[id]=type==="patch"?nest(ST[id]||{},data):data}
   else{ST[id]=ST[id]||{};if(data===null)delete ST[id][p[1]];else ST[id][p[1]]=data}}
  draw();try{arenaBtn()}catch(e){}}
+/* план уроку для вчителя: слайди й гра на великий екран до учнів не йдуть, тож без цього списку вчитель їх тут не знайшов би */
+function planList(){const P=ls("pult-plan"),d=$("#pln"),y=!!(P&&P.c===CODE&&Array.isArray(P.b));d.hidden=!y;if(y)d.querySelector("ol").innerHTML=P.b.map(x=>`<li><b>${+x.m} хв</b> ${x.u?`<a href="${esc(safeU(x.u))}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)}</li>`).join("")}
 function T(){return META.tasks||[]}
 function drawMeta(){try{hwBar()}catch(e){}const L=T(),c=typeof META.cur==="number"?META.cur:-1;
  $("#tl").innerHTML=L.length?L.map((t,i)=>`<li class="${i===c?"cur":""}">${t.url?`<a href="${esc(safeU(t.url))}" target="_blank" rel="noopener">${esc(t.title)}</a>`:`<span>📝 ${esc(t.title)}</span>`}${t.url?`<button data-cur="${i}" title="Відкрити це завдання в усіх учнів">${i===c?"✔ відкрито":"▶ всім"}</button>`:""}<button data-up="${i}" title="Вище" ${i?"":"disabled"}>↑</button><button data-del="${i}" title="Прибрати">✕</button></li>`).join(""):'<li style="justify-content:center;color:var(--mut)">Ще немає завдань — додайте з бібліотеки нижче</li>';
@@ -120,7 +124,7 @@ function jSave(){try{if(!CODE)return;const R=rows();if(!R.length)return;const t=
  J.L[k]={c:CODE,t,lbl:String(META.lbl||"").slice(0,60),hw:META.hw?1:0,due:+META.due||0,tasks:T().map(x=>String(x.title||"").slice(0,80)),st,...(U.length?{u:U}:{})};
  const ks=Object.keys(J.L);if(ks.length>400)ks.sort((a,b)=>J.L[a].t-J.L[b].t).slice(0,ks.length-400).forEach(x=>delete J.L[x]);ls("pult-jrnl",J);mkSoon()}catch(e){}}
 /* 👥 місто класу (misto/klas.js): рахуємо з журналу, учням іде лише рядок із чисел у meta уроку */
-let MKT=0,MKS="",MKA=0;function mkSoon(){clearTimeout(MKT);MKT=setTimeout(mkGo,600)}
+let MKT=0,MKS="",MKA=0;function mkSoon(){if(window.DEMO)return;clearTimeout(MKT);MKT=setTimeout(mkGo,600)}
 async function mkGo(){const box=$("#mkc"),code=CODE;try{const K=await import("/misto/klas.js"),c=K.clsOf(META.lbl),R=c?await K.fromJournal(c):null;if(CODE!==code||!code)return;box.hidden=!R;if(!R)return;
  if(R.s!==box.dataset.s){box.dataset.s=R.s;box.innerHTML=K.card(R,K.href(R.s));K.bind(box,K.href(R.s))}
  if(R.s!==MKS&&R.s!==META.mk){const w=12000-(Date.now()-MKA);if(w>0){clearTimeout(MKT);MKT=setTimeout(mkGo,w);return}MKS=R.s;MKA=Date.now();META.mk=R.s;LIVE.api("s/"+code+"/meta","PATCH",{mk:R.s}).catch(()=>{MKS=""})}}catch(e){box.hidden=!box.innerHTML}}
@@ -160,13 +164,17 @@ function tops(R){try{teams(R)}catch(e){}try{club(R)}catch(e){}try{fair(R)}catch(
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="tmShow"){if(sessionStorage.getItem("pult-teams-show")==="1")sessionStorage.removeItem("pult-teams-show");else sessionStorage.setItem("pult-teams-show","1");try{draw()}catch(x){}}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="tmN"){localStorage.setItem("pult-teams",e.target.value);try{draw()}catch(x){}}if(e.target&&e.target.id==="tmP"){localStorage.setItem("pult-pers",e.target.checked?"1":"0");try{draw()}catch(x){}}});
 function rows(){const GI=gradable();return Object.entries(ST).filter(([,s])=>s&&s.n).map(([id,s])=>{const f=fin(s,GI);return{id,...s,on:online(s,id),p:prog(s),fg:f}})}
+/* хто закінчив і кому треба допомога: «без дій» і «не на сторінці» — ті самі ознаки, що на вкладці «Екрани» */
+function sta(r){if(META.hw)return"";const R=Object.values(r.r||{}).filter(Boolean),d=R.reduce((s,x)=>s+(+x.d||0),0),e=R.reduce((s,x)=>s+(x.g?0:+x.e||0),0),b=[];
+ if(r.p>=.999&&T().some(t=>t.url))return'<small class="sta k">✓ готово</small>';if(r.off)return"";
+ if(r.h)b.push("не на сторінці");else if(r.idl>=5)b.push("без дій "+(+r.idl)+" хв");if(e>=4&&e>d)b.push("багато помилок");return b.length?`<small class="sta">${b.join(", ")}</small>`:""}
 function draw(){jSoon();if(!JBUSY)try{hwSum()}catch(e){}const R=rows(),L=T();try{tops(R)}catch(e){}R.sort((a,b)=>SORT==="n"?String(a.n).localeCompare(b.n,"uk"):SORT==="pg"?(a.ti??-1)-(b.ti??-1):SORT==="g"?((b.fg?b.fg.v:b.g)||0)-((a.fg?a.fg.v:a.g)||0):b.p-a.p);
  const on=R.filter(r=>r.on).length,avg=R.length?Math.round(100*R.reduce((s,r)=>s+r.p,0)/R.length):0,G=[];R.forEach(r=>Object.values(r.r||{}).forEach(x=>x&&x.g&&G.push(x.g)));
  $("#stats").innerHTML=`<div><span>${R.length}</span>учнів</div><div><span>${on}</span>онлайн</div><div><span>${avg}%</span>середній прогрес</div><div><span>${G.length}</span>здано робіт</div><div><span>${G.length?(G.reduce((a,b)=>a+b,0)/G.length).toFixed(1):"—"}</span>середня оцінка</div>`;
  const GN=gradable().length;
  $("#th").innerHTML=`<tr><th data-s="n">Учень</th><th data-s="pg" class="h">Де зараз</th><th data-s="p">Прогрес</th>${L.map((t,i)=>`<th class="c" title="${esc(t.title)}">${i+1}</th>`).join("")}${GN>1?'<th class="c" data-s="g" title="Оцінка за урок: середня з оцінених завдань">Σ</th>':""}</tr>`;
  $("#th").querySelectorAll("th[data-s]").forEach(th=>th.onclick=()=>{SORT=th.dataset.s;draw()});
- $("#tb").innerHTML=R.length?R.map((r,i)=>`<tr><td class="nm"><span class="dot${r.on?" on":""}"></span>${HIDE?"Учень "+(i+1):esc(r.n)}</td><td class="h"><div class="pg" title="${esc(r.u)}">${r.ti>=0?"<b>"+(r.ti+1)+".</b> ":""}${esc(r.env?r.env+" · "+(r.set||""):r.pg)}${!(r.ti>=0)&&r.g?` · <b title="Оцінка за цю роботу">${r.g}/12</b>${pcode(r.u,r.n,r.g)?` <small class="pc" title="Код перевірки: має збігатися з кодом на екрані учня">🛡 ${pcode(r.u,r.n,r.g)}</small>`:""}`:""}</div></td>
+ $("#tb").innerHTML=R.length?R.map((r,i)=>`<tr><td class="nm"><span class="dot${r.on?" on":""}"></span>${HIDE?"Учень "+(i+1):esc(r.n)}${sta(r)}</td><td class="h"><div class="pg" title="${esc(r.u)}">${r.ti>=0?"<b>"+(r.ti+1)+".</b> ":""}${esc(r.env?r.env+" · "+(r.set||""):r.pg)}${!(r.ti>=0)&&r.g?` · <b title="Оцінка за цю роботу">${r.g}/12</b>${pcode(r.u,r.n,r.g)?` <small class="pc" title="Код перевірки: має збігатися з кодом на екрані учня">🛡 ${pcode(r.u,r.n,r.g)}</small>`:""}`:""}</div></td>
   <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(100*r.p)}%"></i></div><b>${Math.round(100*r.p)}%</b></div></td>${L.map((t,j)=>{const x=(r.r||{})[j];return`<td class="c${x&&(x.g||x.t&&x.d===x.t)?" ok":""}">${cell(x,t.url,r.n)}</td>`}).join("")}${GN>1?`<td class="c" style="font-weight:900" title="${r.fg?"Середня з "+r.fg.n+" з "+r.fg.of+" оцінених завдань":""}">${r.fg?String(r.fg.v).replace(".",",")+(r.fg.n<r.fg.of?`<small style="display:block;font-size:11px;color:var(--bad)">${r.fg.n} з ${r.fg.of}</small>`:""):""}</td>`:""}</tr>`).join("")
   :`<tr><td colspan="${3+L.length+(GN>1?1:0)}" class="empty">Поки нікого. Покажіть учням код <b>${CODE}</b> — вони з'являться тут.</td></tr>`;
  hard(R);try{EKP.draw(R)}catch(e){}try{const done=R.filter(r=>Object.values(r.r||{}).some(x=>x&&(x.g||x.d>0))).length;if(done>=5&&CODE&&!ls("ns-"+CODE)){ls("ns-"+CODE,1);window.UE&&UE(META.hw?"ev-hw-5plus":"ev-lesson-5plus",(META.lbl||"").slice(0,30))}}catch(e){}}
@@ -248,7 +256,7 @@ function fixBtn(R){const b=$("#hwfix");if(!b)return;LASTR=R;const F=META.hw?[]:f
  const d=new Date(Date.now()+3*864e5);
  b.innerHTML=dis+`<button id="hwfixB">📚 Задати домашнє з помилок</button><span class="mut" style="font-size:14px">${F.length} ${F.length===1?"завдання":"завдання"} з тим, де клас помилявся найбільше · до ${d.toLocaleDateString("uk-UA")}</span>`;
  $("#discB").onclick=disc;
- $("#hwfixB").onclick=()=>{if(!confirm("Створити домашнє-повторення до "+d.toLocaleDateString("uk-UA")+"?\n\n"+F.map((t,i)=>(i+1)+". "+t.title).join("\n")+"\n\nПульт перейде до домашнього. Повернутися до цього уроку можна кнопкою «↩ До уроку».")) return;
+ $("#hwfixB").onclick=()=>{if(window.DEMO)return DEMO.no();if(!confirm("Створити домашнє-повторення до "+d.toLocaleDateString("uk-UA")+"?\n\n"+F.map((t,i)=>(i+1)+". "+t.title).join("\n")+"\n\nПульт перейде до домашнього. Повернутися до цього уроку можна кнопкою «↩ До уроку».")) return;
   try{sessionStorage.setItem("pult-prev",JSON.stringify({c:CODE,lbl:META.lbl||""}))}catch(e){}
   const due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59).getTime();create(F,clsLike(META.lbl)?META.lbl:("Повторення: "+(META.lbl||"урок")).slice(0,60),due,true)}}
 $("#hsel").onchange=()=>{HSEL=+$("#hsel").value;draw()};
@@ -271,7 +279,7 @@ $("#csv").onclick=()=>{const R=rows(),L=T(),q=s=>'"'+String(s??"").replace(/"/g,
 $("#pjCsv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"',P=rows().filter(r=>r.pj);
  const t="\ufeff"+["Учень"].concat(PJS.map(s=>s[2])).concat(["Кроків"]).map(q).join(";")+"\n"+P.map(r=>[r.n].concat(PJS.map(s=>{const x=r.pj[s[0]];return x?(String(x.nm||"здано")+" ("+(PJO[x.o]||"своє")+")"):""})).concat([PJS.filter(s=>r.pj[s[0]]).length+" з "+PJS.length]).map(q).join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="proiekt-"+CODE+".csv";a.click()};
-$("#end").onclick=async()=>{if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено з сервера. Оцінки лишаться у вашому журналі на цьому комп'ютері (📒 Журнал)."))return;clearTimeout(JT);jSave();
+$("#end").onclick=async()=>{if(window.DEMO)return DEMO.end();if(!confirm("Завершити урок "+CODE+"? Учні вийдуть, а список прогресу буде видалено з сервера. Оцінки лишаться у вашому журналі на цьому комп'ютері (📒 Журнал)."))return;clearTimeout(JT);jSave();
  let SUM=null;try{const R=rows(),L=T(),G=R.map(r=>r.fg?r.fg.v:r.g).filter(Boolean);SUM={lbl:META.lbl||"",tasks:L.map(t=>t.title).join(" · ").slice(0,300),n:R.length,p:R.length?Math.round(100*R.reduce((a,r)=>a+r.p,0)/R.length):0,g:G.length?Math.round(10*G.reduce((a,b)=>a+b,0)/G.length)/10:"—",hw:!!META.hw}}catch(e){}
  try{await LIVE.api("s/"+CODE,"DELETE")}catch(e){}if(STR)STR.close();ls("pult",null);try{EKP.end()}catch(e){}CODE=null;ST={};$("#live").style.display="none";$("#start").style.display="grid";if(SUM&&SUM.n)askFb(SUM)};
 /* 🍎 короткий відгук після уроку → пошта автора (Web3Forms, як форма «Відгук учителя») */
@@ -298,8 +306,13 @@ function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");return decodeURICompone
 /* /pult/#hw — вхід «Домашнє» з головної: одразу відкрити блок домашнього */
 function hwOpen(){if(location.hash!=="#hw")return;const d=$("#hwbox");if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"center"}),200)}}
 async function imp(){const m=location.hash.match(/d=([^&]+)/);if(!m)return;try{const d=JSON.parse(b64d(decodeURIComponent(m[1])));const BY={};CAT.forEach(x=>BY[x.i]=x);
- IMP={lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?Object.assign({title:String(x[3]||"Своє завдання").slice(0,120)},/^\/[a-z0-9\/._-]*$/i.test(x[4]||"")?{url:x[4]}:{}):BY[x[0]]&&BY[x[0]].w!=="t"?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
- /* назву уроку в поле «Клас» не ставимо: інакше журнал збирав би оцінки під назвою уроку, а не класу */if(d.c||clsLike(IMP.lbl))$("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>"+esc(d.c||!IMP.lbl?"Урок з Конструктора":IMP.lbl)+":</b> "+IMP.tasks.length+" "+((n=>n%10==1&&n%100!=11?"завдання":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"завдання":"завдань")(IMP.tasks.length))+"<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями";if(/[#&]hw=1/.test(location.hash)){const h=$("#hwbox");h.open=true;$("#newhw").textContent="📚 Задати домашнє з цими завданнями";setTimeout(()=>h.scrollIntoView({block:"center"}),100)}}catch(e){console.warn(e)}}
+ const cut=s=>String(s||"").replace(/^[^\p{L}\d]+/u,"").slice(0,120),pl=(d.b||[]).slice(0,20).map(x=>{const c=BY[x[0]];return x[0]==="_"?{m:x[1],t:cut(x[3]),u:/^\/[a-z0-9\/._-]*$/i.test(x[4]||"")?x[4]:""}:c?{m:x[1],t:c.y==="slides"?"Презентація":c.y==="ex"?"Інтерактивний урок":c.y==="game"?"Гра: "+cut(c.ti):cut(c.ti),u:c.u,w:c.w==="t"?1:0}:null}).filter(Boolean);
+ IMP={pl,lbl:d.n||"",tasks:(d.b||[]).map(x=>x[0]==="_"?Object.assign({title:String(x[3]||"Своє завдання").slice(0,120)},/^\/[a-z0-9\/._-]*$/i.test(x[4]||"")?{url:x[4]}:{}):BY[x[0]]&&BY[x[0]].w!=="t"?{title:(BY[x[0]].ti+(BY[x[0]].l&&BY[x[0]].l!==BY[x[0]].ti?" — "+BY[x[0]].l:"")).slice(0,120),url:BY[x[0]].u}:null).filter(Boolean).slice(0,12)};
+ /* назву уроку в поле «Клас» не ставимо: інакше журнал збирав би оцінки під назвою уроку, а не класу */if(d.c||clsLike(IMP.lbl))$("#lbl").value=IMP.lbl;$("#impl").innerHTML="<b>"+esc(d.c||!IMP.lbl?"Урок з Конструктора":IMP.lbl)+":</b> "+IMP.tasks.length+" "+((n=>n%10==1&&n%100!=11?"завдання":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"завдання":"завдань")(IMP.tasks.length))+"<ol>"+IMP.tasks.map(t=>"<li>"+esc(t.title)+"</li>").join("")+"</ol>";$("#impl").hidden=false;$("#new").textContent="▶ Почати урок з цими завданнями";if(/[#&]hw=1/.test(location.hash)){const h=$("#hwbox");h.open=true;$("#newhw").textContent="📚 Задати домашнє з цими завданнями";setTimeout(()=>h.scrollIntoView({block:"center"}),100)}else go1()}catch(e){console.warn(e)}}
+/* прийшли з «Провести урок» (/provesty/): учитель уже вписав клас і натиснув «Почати», тож код показуємо одразу. Знак лежить у sessionStorage,
+   тому чуже посилання урок не почне. Якщо інший урок ще триває, лишаємо вибір учителю (#resume). */
+async function go1(){let g=null;try{g=JSON.parse(sessionStorage.getItem("pult-go")||"null");sessionStorage.removeItem("pult-go")}catch(e){}if(!g||Date.now()-g.t>6e4||!IMP||!IMP.tasks.length)return;
+ window.PGO=1;$("#lbl").value=String(g.c||"");if(P&&P.code){const m=await LIVE.api("s/"+P.code+"/meta").catch(()=>1);if(m)return}create(IMP.tasks,IMP.lbl)}
 /* підказки в полі «Клас»: класи, що вже є в журналі, свіжіші спершу */
 (function(){const J=ls("pult-jrnl"),M={};Object.values((J&&J.L)||{}).forEach(l=>{const c=String(l.lbl||"").trim();if(clsLike(c))M[c]=Math.max(M[c]||0,l.t||0)});$("#lblL").innerHTML=Object.keys(M).sort((a,b)=>M[b]-M[a]).slice(0,12).map(c=>`<option value="${esc(c)}">`).join("")})();
 function keep(x){return x.due?Date.now()<x.due+7*864e5:Date.now()-x.t<=864e5}
@@ -313,7 +326,7 @@ function resume(tries){LIVE.api("s/"+P.code+"/meta").then(m=>{if(!m){ls("pult",n
   r.innerHTML=`<b>Урок ${P.code} ще триває${m.lbl?" ("+esc(m.lbl)+")":""}.</b> <button class="p" id="rsBack">↩ Повернутися до нього</button> <span class="mut" style="font-size:14px">або почніть новий нижче</span>`;
   $("#start").prepend(r);$("#rsBack").onclick=()=>show(P.code)})
  .catch(()=>{if(tries<4)return setTimeout(()=>resume(tries+1),1500*(tries+1));$("#e1").innerHTML=`Не вдалося з'єднатися, щоб відновити урок <b>${P.code}</b>. Перевірте інтернет і оновіть сторінку — код не зміниться.`})}
-if(P&&P.code)resume(0);hwOpen();
+if(P&&P.code)resume(0);hwOpen();if(window.DEMO)DEMO.start();
 </script>
 <script src="/site/gg.js?v=2"></script><script src="/pult/gg-pult.js?v=2" defer></script><script src="/infodvobii/start.js?v=2" defer></script><script src="/infodvobii/temy.js?v=1" defer></script><script src="/pult/dvobii-pult.js?v=2" defer></script><script src="/pult/ekrany.js?v=1" defer></script><script src="/site/nav.js" defer>
 /* скільки робіт чекає перевірки в галереї (лише для вчителя-адміністратора) */
@@ -346,7 +359,7 @@ addEventListener("DOMContentLoaded",function(){
  var b=document.getElementById("tourB");
  function go(auto){if(window.IHTOUR)IHTOUR.run("pult",steps(),{auto:auto})}
  b.onclick=function(){if(window.IHTOUR)IHTOUR.run("pult",steps())};
- setTimeout(function(){if(!/[#&]d=/.test(location.hash))go(true)},900);
+ setTimeout(function(){if(!/[#&]d=/.test(location.hash)&&!window.PGO&&!window.DEMO)go(true)},900);
 });
 </script>
 </body></html>

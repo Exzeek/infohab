@@ -20,10 +20,8 @@ code{font:700 15px "JetBrains Mono",monospace;background:#fff0f6;color:#a61e4d;b
 .try{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .try a,.try button{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--s);border:2px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
 .try a:hover,.try button:hover{border-color:var(--acc)}.try b{font-size:16px}.try small{color:var(--mut);font-size:14px}
-.fb{margin-top:30px;background:linear-gradient(135deg,#fff0f6,#f3f0ff);border:2px solid var(--acc);border-radius:20px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-@media (prefers-color-scheme:dark){.fb{background:linear-gradient(135deg,#2a1622,#1f1a33)}}
-.fb div{flex:1 1 280px}.fb b{font:800 19px Unbounded,sans-serif}.fb p{margin:4px 0 0;color:var(--mut)}
-.go{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:800 16px Nunito,sans-serif;cursor:pointer}
+.first{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:18px 0 0;font-weight:800}.first a:not(.go){color:var(--ink)}.lnk{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--acc);text-decoration:underline;cursor:pointer}
+.go{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:800 17px Nunito,sans-serif;cursor:pointer;text-decoration:none}
 details{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px}summary{font-weight:800;cursor:pointer}details p{margin:8px 0 2px;color:var(--mut)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#5b3cc4"><link rel="apple-touch-icon" href="/site/apple-touch-icon.png"><!--og--><meta property="og:title" content="Старт за 5 хвилин — перший урок з urokinfo"><meta property="og:type" content="website"><meta property="og:locale" content="uk_UA"><meta property="og:url" content="https://urokinfo.com.ua/start/"><meta property="og:description" content="Вчителю інформатики: як за 5 хвилин провести перший інтерактивний урок на urokinfo. Код для учнів, ігри для 2–4 класу, уроки з оцінкою для 5–11, Пульт уроку…"><meta property="og:image" content="https://urokinfo.com.ua/media/og/a72e366b7bec.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og--></head><body>
 <main>
@@ -34,15 +32,17 @@ details{background:var(--s);border:1px solid var(--line);border-radius:12px;padd
 <figure class="vid" id="video" style="margin:18px 0 6px"><video controls playsinline preload="none" poster="/media/urok-z-pultom.jpg" style="width:100%;max-width:520px;aspect-ratio:4/5;border-radius:18px;background:#1b1e28;display:block" aria-label="Відео: урок із Пультом за 1 хвилину"><source src="/media/urok-z-pultom-4x5.mp4" type="video/mp4"></video>
 <figcaption class="mut" style="font-size:14px;margin-top:6px">🎬 Урок із Пультом за 1 хвилину. Кнопка «Наживо» з відео тепер зветься «Почати урок з оцінками».</figcaption></figure>
 
+<div class="first"><a class="go" href="/provesty/">Обрати готовий урок</a><a href="/pult/?demo=1">Спершу спробувати на вигаданому класі</a></div>
+
 <h2>Як це працює</h2>
-<section class="step"><div class="tx"><span class="n">1</span><b class="t">Знайдіть тему свого уроку</b>
-<p>Відкрийте <b>«Уроки»</b>, оберіть клас і тему. На сторінці теми є план на 45 хвилин, презентація, вправи й приклади завдань.</p>
+<section class="step"><div class="tx"><span class="n">1</span><b class="t">Оберіть клас і тему</b>
+<p>Натисніть <b>«Обрати готовий урок»</b>, потім клас і тему. Побачите план на 45 хвилин, а в ньому презентацію, вправи й гру.</p>
 <small>Біля кожної теми є її код: <code>827</code> = 8 клас, тема 27.</small></div>
-<img src="img/tema.webp" width="1100" height="690" alt="Сторінка теми 5 класу: вибір «Просто потренуватися» або «Отримати оцінки»" loading="lazy"></section>
+<img src="img/plan.webp" width="1100" height="690" alt="Готовий план уроку 5 класу «Комп'ютери та пристрої» з хвилинами на кожен етап" loading="lazy"></section>
 
 <section class="step"><div class="tx"><span class="n">2</span><b class="t">Потрібні оцінки? Код із 5 цифр</b>
-<p>Натисніть <b>«Почати урок з оцінками»</b>, впишіть клас і покажіть учням код із 5 цифр. Вони вводять його на <b>urokinfo.com.ua</b> разом з ім'ям і першою літерою прізвища.</p>
-<small>Так само задають домашнє: кнопка «Задати додому» і термін здачі.</small></div>
+<p>Впишіть клас, натисніть <b>«Почати урок»</b> і покажіть учням код із 5 цифр. Вони вводять його на <b>urokinfo.com.ua</b> разом з ім'ям і першою літерою прізвища.</p>
+<small>Домашнє задають на сторінці теми: кнопка «Задати додому» і термін здачі.</small></div>
 <img src="img/pult.webp?v=2" width="1100" height="690" alt="Пульт уроку: код із 5 цифр, QR і завдання уроку" loading="lazy"></section>
 
 <section class="step"><div class="tx"><span class="n">3</span><b class="t">Оцінки приходять самі</b>
@@ -76,9 +76,8 @@ details{background:var(--s);border:1px solid var(--line);border-radius:12px;padd
 <details><summary>Куди приходять оцінки?</summary><p>У Пульт, на ваш екран, якщо учні ввійшли за кодом із 5 цифр. Звідти вони самі записуються в <a href="/zhurnal/">журнал</a> на цьому ж комп'ютері. За кодом теми (3–4 цифри) оцінка до вас не приходить: учень показує картку результату, а її код можна <a href="/perevirka/">перевірити</a>.</p></details>
 <details><summary>Чи відповідає програмі?</summary><p>Теми йдуть за змістом підручників «Біос» 2–11 класу. Тексти й завдання — власні, без копіювання сторінок підручника.</p></details>
 <details><summary>Чи працює на старих комп'ютерах і телефонах?</summary><p>Так, потрібен лише сучасний браузер (Chrome, Edge, Firefox, Safari). Сайт можна встановити як застосунок, частина матеріалів працює без інтернету.</p></details>
-<details><summary>Я знайшов(-ла) помилку або бракує теми</summary><p>Напишіть через форму нижче — автор читає кожне повідомлення й виправляє здебільшого за день-два.</p></details>
+<details><summary>Я знайшов(-ла) помилку або бракує теми</summary><p><button type="button" class="lnk" onclick="UFBgo('bug')">Напишіть автору</button>: він читає кожне повідомлення й виправляє здебільшого за день-два.</p></details>
 
-<div class="fb"><div><b>🍎 Скажіть, що думаєте</b><p>Сайт робить учитель для вчителів. 2 хвилини вашого відгуку підкажуть, які теми й класи робити далі.</p></div><button class="go" type="button" onclick="UFBgo('teacher')">Залишити відгук</button></div>
 </main>
 <script>try{localStorage.setItem("seen-start","1")}catch(e){}</script>
 <script src="/site/nav.js" defer></script></body></html>

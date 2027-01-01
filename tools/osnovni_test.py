@@ -426,6 +426,30 @@ def _(t):
         jp, J = go(t, "/zhurnal/", touch=False, ctx=tc); r = jp.evaluate("[document.querySelector('#fCls').value,document.querySelectorAll('#sOut tbody tr').length]"); t.check(r == ["5-Б", 2], f"журнал показав {r}, а має 5-Б і двох учнів"); t.shot(jp, "zhurnal"); done(t)
     finally: [c.close() for c in (tc, s1, s2)]
 
+def mk_novyi(tel):
+    @scenario(f"Новий учитель {'з телефона' if tel else 'на ПК'}: головна → клас → тема → план → «Почати урок» → код → оцінка учня")
+    def _(t):
+        """кожен крок — видима кнопка; код з'являється одразу, клас потрапляє в журнал, другий урок не затирає першого"""
+        db, tc, (s1, s2) = klas(t); cx = tc
+        if tel: cx = s2
+        try:
+            tp, T = go(t, "/", touch=tel, ctx=cx); T.tap(".tdoor a", "Обрати готовий урок", wait=1500); t.check("/provesty/" in tp.url, "головна кнопка веде не туди: " + tp.url); t.shot(tp, "novyi-klas")
+            T.tap(".kl a", "^5", wait=600); T.tap(".tl a", "Комп.ютери та пристрої", wait=600); t.shot(tp, "novyi-plan"); T.tap("#pl label", "З практикою", wait=400); t.check("ЗалізоЛаб" in tp.inner_text(".tm"), "план із практикою не змінився")
+            T.tap("#pl label", "Базовий", wait=400); T.type("#c", "5-Б"); T.tap("#f button", "Почати урок", wait=2500); code = T.till(CD, "після «Почати урок» код не з'явився"); t.shot(tp, "novyi-kod")
+            m = db.get(f"s/{code}/meta") or {}; t.check(m.get("lbl") == "5-Б" and len(m.get("tasks") or []) >= 2, f"урок створено не так: {m}"); t.check(not tp.locator(".driver-popover").count(), "екскурсія закрила код")
+            T.tap("#pln summary", "План уроку", wait=300); t.check(tp.locator("#pln li").count() == 5 and T.sees("#pln a[href*='canva']"), "у Пульті немає плану зі слайдами"); t.shot(tp, "novyi-plan-pult")
+            sp, S = go(t, "/", ctx=s1); S.type("#codeIn", code); sp.keyboard.press("Enter"); sp.wait_for_timeout(2500); S.type("#name", "Оля К."); S.tap("#b", wait=1500); t.check(S.sees("#wait"), "учень не ввійшов")
+            sp.goto(BASE + "/501/", wait_until="load"); sp.wait_for_url("**/a/**"); sp.wait_for_timeout(1500); g = zavershyty(sp, S); S.tap("#jSend", wait=2500)
+            tp.wait_for_function("g=>{const J=JSON.parse(localStorage.getItem('pult-jrnl')||'null');return J&&Object.values(J.L).some(l=>l.lbl==='5-Б'&&Object.values(l.st).some(x=>x.n==='Оля К.'&&x.g===g))}", arg=g, timeout=9000)
+            # інший урок, поки цей триває: сайт питає, а не починає мовчки
+            pg, P = go(t, "/provesty/#r=502", touch=tel, ctx=cx); P.tap("#f button", "Почати урок", wait=2500); t.check(P.sees("#rsBack") and P.sees("#new"), "немає вибору між старим і новим уроком"); t.check(len(db.get("s") or {}) == 1, "новий урок почався мовчки"); t.check(pg.input_value("#lbl") == "5 клас", "без назви класу має бути «5 клас»"); done(t)
+        finally: [c.close() for c in (tc, s1, s2)]
+for z in (True, False): mk_novyi(z)
+
+@scenario("2 клас: готовий урок одразу на великому екрані, без коду")
+def _(t):
+    pg, p = go(t, "/provesty/", 900); p.tap(".kl a", "^2", wait=600); p.tap(".tl a", "Як я можу досліджувати світ", wait=600); p.tap("#f button", "великому екрані", wait=2000); t.check("/urok/" in pg.url and p.sees(".timer"), "екран уроку з таймером не відкрився"); t.shot(pg, "ekran-2"); done(t)
+
 @scenario("Учень без коду: картка результату, картинка й перевірка коду вчителем")
 def _(t):
     db, tc, (s1, s2) = klas(t)

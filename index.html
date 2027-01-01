@@ -41,11 +41,7 @@
 .span{margin-top:12px;background:var(--surface);border:1px solid var(--line,#e3e6ee);border-radius:16px;padding:12px 14px}
 .span h2{font-size:15px;margin:0 0 8px}.span ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
 .span a{display:inline-block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#e3e6ee);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
-.newb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 100%;border-top:1px dashed var(--line);padding:8px 0 0;margin:2px 0 0;font-size:14px}.newb[hidden]{display:none}
-.newb>span{font-size:18px}.newb p{margin:0;flex:1 1 220px}.newb .nb-go{background:#c2255c;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;text-decoration:none;font-size:14px}
-.newb button{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;color:#1b1e28}.newb .nb-x{border:0;background:none;font-size:18px;padding:4px 8px}
-@media (prefers-color-scheme:dark){.newb{border-color:#2c3040}.newb .nb-go{background:#f06595;color:#1b1e28}.newb button{background:#1b1e28;color:#eef0f5;border-color:#2c3040}}
-.tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}:is(.codebox,.tdoor) .newb button,:is(.codebox,.tdoor) .newb .nb-fb{font:700 13px Nunito,sans-serif;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:auto;height:auto}:is(.codebox,.tdoor) .newb .nb-x{border:0;background:none;font-size:16px;padding:2px 6px}
+.tabs[hidden],.tabs2[hidden]{display:none!important}.show .more{margin:12px 0 22px}
 .slgrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.slgrp summary{cursor:pointer;font-weight:800;list-style:none;display:flex;gap:6px;align-items:center}.slgrp summary::-webkit-details-marker{display:none}.slgrp summary b{background:var(--c);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}.slgrp summary span{margin-left:auto;color:var(--muted)}.slgrp[open] summary span{transform:rotate(180deg)}
 .slg{display:grid;gap:4px;margin-top:8px;max-height:340px;overflow:auto}.slg a{display:block;padding:6px 9px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}.slg a:hover{border-color:var(--c)}
 article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--c-text);padding:6px 2px;list-style:none}.moregrp summary::-webkit-details-marker{display:none}.moregrp[open] summary{display:none}.moregrp{display:grid;gap:inherit}
@@ -58,8 +54,7 @@ article.card{align-self:start}.moregrp summary{cursor:pointer;font-weight:800;fo
 header .brand{flex:1 1 100%}
 .doors{align-items:stretch}.doors .codebox{align-self:stretch;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}.doors>*{min-width:0}.doors .codebox>*{min-width:0;width:100%}.doors .codebox label{flex:0 0 auto}.doors .codebox form{flex:0 0 auto;display:flex}.doors .codebox input{flex:1 1 0;width:0;min-width:0;font-size:34px;padding:12px}.doors .codebox button{flex:0 0 auto}.doors .codebox button{padding:0 28px;font-size:19px}.doors .codebox .msg:empty{display:none}
 .codebox small a{color:var(--accent);font-weight:800}
-.tdoor .tdb{order:2}.tdoor .newb{order:3;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px;flex-wrap:nowrap;font-size:13px}.tdoor .newb p{flex:1 1 auto}.tdoor .newb a,.tdoor .newb button{white-space:nowrap}
-.tdb #tdAll{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:8px 2px;font-weight:700}
+.tdoor .tdb{order:2}.tdoor .tdl{order:3;display:flex;flex-wrap:wrap;gap:2px 20px;margin:0}.tdl a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font:800 16px var(--f-body);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--dc,#c2255c)}.doors .tdb .tdp{flex:1 1 auto;justify-content:center;min-height:56px;font-size:19px}
 .search .mode{flex:0 0 auto}
 @media (max-width:640px){.search{flex-wrap:wrap}.search .mode{order:-1}}
 .kls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:10px 14px;background:var(--surface);border:2px solid var(--line);border-radius:18px}
@@ -314,8 +309,8 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root{--c10:#6741d9}@media (prefers-color-scheme:dark){:root{--c10:#b197fc}}:root[data-theme="dark"]{--c10:#b197fc}
 /* Картка «Я вчитель» на ПК без порожнечі: кнопки під описом, унизу 3 кроки уроку (20.12) */
-.doors .tdoor .tdb{margin-top:2px}.doors .tdoor .newb{order:3}.tsteps{order:4;margin:auto 0 0;padding:12px 0 0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px dashed var(--line)}
-.tsteps li{display:flex;align-items:flex-start;gap:8px;font:700 14px/1.35 var(--f-body);color:var(--ink)}.tsteps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--dc,#c2255c) 16%,var(--surface));border:2px solid var(--ink);font:800 13px/1 var(--f-display);color:var(--ink)}
+.doors .tdoor .tdb{margin-top:2px}.tsteps{order:4;margin:6px 0 0;padding:14px 0 0;list-style:none;display:grid;flex:1;align-content:space-evenly;gap:12px;border-top:1px dashed var(--line)}
+.tsteps li{display:flex;align-items:center;gap:14px;font:700 17px/1.35 var(--f-body);color:var(--ink)}.tsteps b{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--dc,#c2255c) 16%,var(--surface));border:2px solid var(--ink);font:800 17px/1 var(--f-display);color:var(--ink)}
 @media (max-width:760px){.tsteps{display:none}}
 /* Блок «Хто робить» (20.12) */
 .khto{--kc:#c2255c;position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;margin:34px 0 10px;padding:20px;background:var(--KS);color:var(--KI);border:2px solid var(--KI);border-radius:24px;box-shadow:inset 0 8px 0 var(--kc),0 5px 0 var(--KI)}
@@ -377,7 +372,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 .span li{flex:0 0 auto;display:flex;scroll-snap-align:start}.span a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;box-sizing:border-box;max-width:240px;min-height:44px;white-space:normal;padding:4px 12px;border:0;border-left:4px solid var(--accent);border-radius:10px;background:var(--bg);line-height:1.3;align-content:center}
 .search{gap:10px 12px}.search .mode button{padding:10px 16px}.search .count{flex:1 1 0;min-width:0;white-space:normal;text-align:right;line-height:1.25}.search input{order:1;flex:1 1 100%;min-height:50px;box-sizing:border-box}
 .show{margin:8px 0 0}.show .more{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr}.show .more .sb{text-align:center;padding:10px 2px;font-size:14.5px;white-space:nowrap}.show .more .sb:last-child{grid-column:1/-1}.dmore{width:100%;margin:0}.demo{margin-bottom:12px}
-.tdoor .newb{flex-wrap:wrap}.tdoor .newb p{flex:1 1 60%}
+
 .khto,.usoc{margin:8px 0 0!important}.tabs2{margin-top:0}
 .tpan{grid-template-columns:1fr;gap:8px;margin:0}.tp{min-height:72px;padding:10px 14px}.tp span{width:36px;text-align:center}
 html[data-mode="s"] .howsec{display:none}
@@ -446,18 +441,13 @@ html.shl-on .doors .siteurl,html.shl-on[data-mode="s"] #span{display:none}
 (function(w){try{var o=JSON.parse(localStorage.getItem("tyzhden-day")||"null"),d=new Date(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),L=o&&o[k];if(!o)return;w.hidden=false;
  var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  w.innerHTML='<p><b>Сьогодні за розкладом</b><a href="/tyzhden/">Мій тиждень →</a></p>'+(L?L.map(function(x){return'<a class="tyl" href="/tyzhden/#go='+encodeURIComponent(x.h)+'"><span>'+(+x.p)+'</span><b>'+e(x.n)+'</b><i>'+e(x.t)+'</i><em>▶ Провести</em></a>'}).join(""):'<small>Уроків сьогодні немає</small>')}catch(x){}})(document.getElementById("tyT"));</script>
-      <div class="newb" id="newb" hidden><span aria-hidden="true">👋</span><p><b>Вперше тут?</b> Вчителю — як провести перший урок за 5 хвилин.</p><a class="nb-go" href="/start/">Почати →</a><button type="button" class="nb-fb" onclick="UFBgo('teacher')">🍎 Відгук</button><button type="button" class="nb-x" id="newbX" aria-label="Закрити">✕</button></div>
-      <div class="tdb">
-        <a class="tdp" href="/konstruktor/#ready">▶ Провести урок (45 хв)</a>
-        <a href="/vchyteliu/">🧑‍🏫 Кабінет учителя</a>
-        <a href="/pult/">📡 Пульт уроку</a>
-        <button type="button" id="tdAll">Усі інструменти</button>
-      </div>
-      <ol class="tsteps" aria-label="Як проходить урок"><li><b>1</b>Обираєте урок за темою</li><li><b>2</b>Учні вводять код на своїх пристроях</li><li><b>3</b>Прогрес і оцінки видно в Пульті</li></ol>
+      <div class="tdb"><a class="tdp" href="/provesty/">Обрати готовий урок</a></div>
+      <p class="tdl"><a href="/pult/?demo=1">Спробувати демоурок</a><a href="/vchyteliu/">Кабінет учителя</a><a href="/pult/">Пульт уроку</a></p>
+      <ol class="tsteps" aria-label="Як проходить урок"><li><b>1</b>Обираєте клас і тему, план уже готовий</li><li><b>2</b>Учні вводять код на своїх пристроях</li><li><b>3</b>Ви бачите прогрес і оцінки кожного</li></ol>
     </div>
   </div>
   <section class="tpan" id="tpan" hidden aria-label="Для вчителя">
-    <a class="tp pri" href="/konstruktor/#ready"><span aria-hidden="true">▶</span><b>Провести урок</b><small>Готовий урок за темою: відкрили й провели</small></a>
+    <a class="tp pri" href="/provesty/"><span aria-hidden="true">▶</span><b>Обрати готовий урок</b><small>Готовий урок за темою: відкрили й провели</small></a>
     <a class="tp" href="/pult/"><span aria-hidden="true">📡</span><b>Пульт уроку</b><small>Код для учнів і прогрес кожного наживо</small></a>
     <a class="tp" href="/vchyteliu/"><span aria-hidden="true">🧑‍🏫</span><b>Кабінет учителя</b><small>Журнал, домашнє, презентації та все інше</small></a>
   </section>
@@ -1681,11 +1671,14 @@ function rb64(s){return btoa(String.fromCharCode(...new TextEncoder().encode(s))
 function runLessons(t){if(t.sum)return[];const R=visibleRes(t).filter(r=>r.kind!=="Архів"&&r.url);return R.filter(r=>/^Урок( \d+)?$|^Уроки$/.test(r.kind))}
 function runBtns(t){const L=runLessons(t);if(!L.length)return "";const i=TOPICS.indexOf(t);
   return `<div class="runb">${L.map((r,j)=>`<button type="button" data-run="${i}|${j}">▶ Провести ${L.length>1?r.kind.toLowerCase():"урок"}</button>`).join("")}</div>`}
-let RCAT=null;const rcat=()=>RCAT?Promise.resolve(RCAT):fetch("/site/catalog.json").then(r=>r.json()).then(j=>{RCAT={};j.forEach(x=>RCAT[x.i]=x);RCAT._all=j;return RCAT});
+let RCAT=null;const rcat=()=>RCAT?Promise.resolve(RCAT):Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.json").then(r=>r.json()).catch(()=>[])]).then(([j,rd])=>{const C={};j.forEach(x=>C[x.i]=x);C._all=j;C._rd=rd;return RCAT=C});
 function runPlan(t,j,C){const L=runLessons(t),les=L[j],R=visibleRes(t);
   const sl=R.find(r=>r.kind==="Слайди"&&r.url),b=[],st=[];
   const add=(r,m,why,ti)=>{const x=C[rfnv(r.url)];if(!x)return;b.push([x.i,m,""]);st.push({ti:ti||x.ti,l:why,m,t:x.w==="t",u:x.u})};
   const own=(ti,m,l)=>{b.push(["_",m,"",ti]);st.push({ti,l,m,own:1})};
+  /* готовий план цього уроку (site/ready.json, «базовий») — той самий, що на сторінці теми й у «Провести урок» */
+  const rd=les&&C._rd.find(x=>x.d.b.some(y=>y[0]===rfnv(les.url)));
+  if(rd)return{d:rd.d,st:rd.d.b.map(y=>{const x=C[y[0]];return x?{ti:x.y==="slides"?"🖥️ Презентація до теми":x.y==="ex"?"📘 Інтерактивний урок":"🎮 "+x.ti.replace(/^[^\p{L}\d]+/u,""),l:y[2],m:y[1],t:x.w==="t",u:x.u}:{ti:y[3],l:y[2],m:y[1],own:1}})};
   own("Організаційний момент і мета уроку",3,"Привітання, тема й що вмітимемо в кінці");
   if(sl)add(sl,10,"Пояснення нового на проекторі","🖥️ Презентація до теми");
   add(les,22,String(les.label||les.kind).replace(/<[^>]+>/g,"").split(/ · /)[0]+" · учні працюють самостійно або в парах","📘 Інтерактивний урок");
@@ -1895,7 +1888,7 @@ else if(/^\d{5}$/.test(c)){go("klas/?c="+c)}
 else m.textContent=c?"Такого коду немає. Перевір цифри або відкрий «Усі коди».":"Введи код з 3 або 4 цифр."});})();
 
 $("#m-s").onclick=()=>setMode("s");
-$("#m-t").onclick=()=>setMode("t");if(location.hash==="#kod"){setTimeout(()=>{const c=document.getElementById("codeIn");if(c){c.scrollIntoView({block:"center"});c.focus()}},300)}{const b=document.getElementById("tdAll");if(b)b.onclick=()=>{setMode("t");location.href="/vchyteliu/#instrumenty"}}
+$("#m-t").onclick=()=>setMode("t");if(location.hash==="#kod"){setTimeout(()=>{const c=document.getElementById("codeIn");if(c){c.scrollIntoView({block:"center"});c.focus()}},300)}
 $("#q").oninput=e=>{st.q=e.target.value;render()};
 addEventListener("hashchange",()=>{const j=fromHash();if(j){st.q="";$("#q").value=""}render();if(j)goTo(j)});
 if(st.mode==="s"&&st.k==="arch")st.k="all";
@@ -1906,5 +1899,5 @@ if(jump) setTimeout(()=>goTo(jump),80);
 <script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script><script>fetch("/site/stats.json").then(r=>r.json()).then(n=>{
 const pg=n=>{const m=n%10,h=n%100;return m===1&&h!==11?"гра":m>1&&m<5&&(h<10||h>20)?"гри":"ігор"};
 const L=[["📘",n.ex,"уроків і вправ","vse/?t=ex"],["🎮",n.game,pg(n.game),"vse/?t=game"],["🧪",n.env,"середовищ і наборів","vse/?t=env"],["🛠️",n.proj,"проєктів","vse/?t=proj"],["🖥️",n.slides,"презентацій","vse/?t=slides&w=t"]];
-const h=document.getElementById("hstat");if(h)h.innerHTML=L.filter(x=>x[1]).map(x=>`<a href="${x[3]}">${x[0]} <b>${x[1]}</b>${x[2]}</a>`).join("");const pl=(n,a)=>{const m=n%10,h=n%100;return a[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||h>=20)?1:2]};const t=document.getElementById("htot");if(t&&n.items)t.textContent=`Разом ${n.items} ${pl(n.items,["матеріал","матеріали","матеріалів"])}, усі безкоштовні`}).catch(()=>{});</script><script>(function(){try{if(localStorage.getItem("seen-start")||localStorage.getItem("newb-x"))return}catch(e){return}var b=document.getElementById("newb");if(!b)return;b.hidden=false;document.getElementById("newbX").onclick=function(){b.remove();try{localStorage.setItem("newb-x","1")}catch(e){}}})()</script>
+const h=document.getElementById("hstat");if(h)h.innerHTML=L.filter(x=>x[1]).map(x=>`<a href="${x[3]}">${x[0]} <b>${x[1]}</b>${x[2]}</a>`).join("");const pl=(n,a)=>{const m=n%10,h=n%100;return a[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||h>=20)?1:2]};const t=document.getElementById("htot");if(t&&n.items)t.textContent=`Разом ${n.items} ${pl(n.items,["матеріал","матеріали","матеріалів"])}, усі безкоштовні`}).catch(()=>{});</script>
 <script src="/site/bud.js" defer></script><script src="/site/shliakh.js" defer></script><script>addEventListener("DOMContentLoaded",function(){var w=document.getElementById("way");if(!window.SHL){w.hidden=true;return}SHL.home(w);addEventListener("pageshow",function(e){if(e.persisted)SHL.home(w)})})</script></body></html>

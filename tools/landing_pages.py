@@ -57,7 +57,7 @@ ul.mt{list-style:none;padding:0;margin:0;background:var(--surface);border:1px so
 .cd{font:700 12px "JetBrains Mono",ui-monospace,monospace;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);margin-left:6px;white-space:nowrap}
 ol.q{padding-left:22px}ol.q li{margin:10px 0}ol.q .o{color:var(--muted);font-size:15px}details summary{cursor:pointer;color:var(--c);font-size:14px;font-weight:700}
 .nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px}.nx a{font-weight:700;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-.faq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 10px}.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 6px;color:var(--muted)}p.nt{font-size:14px;color:var(--muted)}
+.faq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 10px}.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 6px;color:var(--muted)}p.nt{font-size:14px;color:var(--muted)}h3.pl{margin:0 0 6px;font-size:17px}details.plp{margin-top:10px}details.plp summary{font-size:16px}
 .yk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}.yk h2{grid-column:1/-1;margin:0;font-size:18px}.yk>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}.yk>div.g{border-color:var(--c)}.yk h3{margin:0;font-size:18px;line-height:1.25}.yk p{margin:0 0 auto;font-size:16px}.yk p b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:1.12em}.yk .cta{margin:4px 0 0}
 @media(max-width:640px){.yk{grid-template-columns:1fr}.btn{padding:9px 12px;font-size:15px}table.plan td:first-child{width:70px}}</style>'''
 
@@ -102,20 +102,29 @@ for ks, secs in KTP.items():
             if len(desc) > 160: desc = desc[:159].rsplit(' ', 1)[0] + '…'
             lead = (f'Розділ {r} «{E(secname)}», тема {num}' + (f', підручник Біос с. {E(p)}' if p else '') + '. ' + E(story))
             facts = ([f'Підручник с. {p}'] if p else []) + ['45 хв', 'без реєстрації'] + ([f'код {code}'] if code else [])
-            # план уроку
-            plan = [('0–5 хв', f'Розминка: {len(L.get("warm", [])) or 3} питання на повторення попередніх тем (без оцінки). Учні входять на urokinfo.com.ua за кодом із Пульта (5 цифр), а без оцінок за кодом <b>{E(code)}</b>.'),
-                    ('5–12 хв', 'Нове: картки з поняттями' + (f' ({", ".join(E(t) for t in terms[:4])}…)' if terms else '') + (' і презентація на екрані.' if slides else '.')),
-                    (f'12–{12 + (norm.get("ex") or 13)} хв', f'{nex} інтерактивних вправ із варіантами для кожного учня: вибір, відповідність, впорядкування, введення відповіді, пошук помилок.')]
-            t0 = 12 + (norm.get('ex') or 13)
-            t1 = min(40, t0 + (norm.get('mission') or 12)) if envs else 42
-            plan.append((f'{t0}–{t1} хв', f'Місія «{E(mtitle)}»' + (f' ({E(mfmt)})' if mfmt else '') + ' — застосування знань у сюжетній ситуації.' if mtitle else 'Місія — застосування знань у сюжетній ситуації.'))
-            if envs:
-                plan.append((f'{t1}–42 хв', 'Тренажер: ' + '; '.join(f'{E(e["l"])} (код {E(e["c"])})' for e in envs[:2]) + '. Сильнішим учням — рівень ⭐⭐⭐.'))
-            plan.append(('42–45 хв', 'Підсумок: оцінки вже у вашому Пульті, якщо учні ввійшли за кодом із 5 цифр. Без нього учні показують картку результату. Рефлексія за картками.'))
+            # план уроку — той самий, що в «Провести урок» і Конструкторі (site/ready.json): базовий і, де є середовище, з практикою
+            rdd = READYD.get(READY.get(aid)) or {}
+            vst = 'Учні відкривають urokinfo.com.ua і вводять код із 5 цифр, який покаже Пульт.' + (f' Без оцінок досить коду <b>{E(code)}</b>.' if code else '')
+            def rows_of(bl):
+                t, out_ = 0, []
+                for z in bl:
+                    c = _CAT.get(z[0]) or {}; y = c.get('y')
+                    if y == 'slides' or z[0] == '_' and 'Пояснення' in z[3]:
+                        x = 'Нове: ' + ('презентація на екрані й ' if y else '') + 'картки з поняттями' + (f' ({", ".join(E(w) for w in terms[:4])}…)' if terms else '') + '.'
+                    elif y == 'ex':
+                        nr = rdd.get('nr'); zz = z[1] - sum(nr) if nr else 0
+                        x = (f'Інтерактивний урок: розминка на повторення, {nex} вправ' + (f' ({nr[0]} хв)' if nr else '') + ' і місія' + (f' «{E(mtitle)}»' if mtitle else '') + (f' ({nr[1]} хв)' if nr else '')
+                             + ('.' if zz <= 0 else f'. Ще {zz} хв запасу для тих, хто читає повільніше.'))
+                    elif y == 'env': x = f'Практика: <a href="{E(c["u"])}">{E(c["ti"])}</a>. Хто не встиг, закінчить удома.'
+                    elif y == 'game': x = f'Гра всім класом: <a href="{E(c["u"])}">{E(c["ti"])}</a>.'
+                    elif 'Вхід' in z[3]: x = vst
+                    else: x = 'Підсумок: оцінки вже у вашому Пульті. Без коду з 5 цифр учні показують картку результату. Рефлексія: що нового, що було складно.'
+                    out_.append((f'{t}–{t + z[1]} хв', x)); t += z[1]
+                return ''.join(f'<tr><td>{a_}</td><td>{b_}</td></tr>' for a_, b_ in out_)
             goals = []
             if terms: goals.append('пояснює поняття: ' + ', '.join(E(t) for t in terms[:6]))
             goals.append(f'застосовує знання теми «{E(title)}» у практичній сюжетній задачі')
-            if envs: goals.append('виконує практичні дії в тренажері, що імітує справжню програму чи сервіс')
+            if rdd.get('p'): goals.append('виконує практичні дії в середовищі, що імітує справжню програму чи сервіс')
             goals.append('оцінює свій результат з урахуванням часу й помилок')
             # приклади завдань (з даних уроку)
             qs = []
@@ -146,13 +155,19 @@ for ks, secs in KTP.items():
             if aid in READY:  # «Пакет уроку»: усе, що потрібно на урок, і кнопка «усе в Конструктор»
                 ICO = {'slides': '🖥', 'ex': '📘', 'env': '🧪', 'game': '🎮', 'proj': '🛠️'}
                 pk = []
-                for z in READYD[READY[aid]]['d']['b']:
+                for z in rdd['d']['b'][:-1] + [q for q in rdd.get('p', []) + [[rdd.get('e')]] if (_CAT.get(q[0]) or {}).get('y') == 'env']:
                     c = _CAT.get(z[0])
-                    if c: pk.append(f'<li><a href="{E(c["u"])}"' + (' target="_blank" rel="noopener"' if c['u'].startswith('http') else '') + f'>{ICO.get(c["y"], "📄")} {E(c["n"])}: {E(c["ti"])}</a> <small>· {z[1]} хв</small></li>')
-                body += ('<h2>📦 Пакет уроку</h2><div class="card"><p>Усе для цієї теми в одному наборі — відкривається одним натисканням у Конструкторі, порядок і час можна змінити.</p>'
-                         f'<ul class="ok">{"".join(pk)}</ul><p class="cta"><a class="btn p" href="/konstruktor/#r={READY[aid]}">🧩 Увесь пакет у Конструктор</a>'
-                         f'</p></div>')
-            body += '<h2>План уроку на 45 хвилин</h2><div class="card"><table class="plan">' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in plan) + '</table></div>'
+                    if c: pk.append(f'<li><a href="{E(c["u"])}"' + (' target="_blank" rel="noopener"' if c['u'].startswith('http') else '') + f'>{ICO.get(c["y"], "📄")} {E(c["n"])}: {E(c["ti"])}</a></li>')
+                body += ('<h2>📦 Пакет уроку</h2><div class="card"><p>Усі матеріали теми в одному місці. Скільки на що відвести часу, видно в плані нижче.</p>'
+                         f'<ul class="ok">{"".join(pk)}</ul></div>')
+            if rdd:
+                T_ = sum(z[1] for z in rdd['d']['b']); nr = rdd.get('nr')
+                body += f'<h2>План уроку на {T_} хвилин</h2><div class="card">' + ('<h3 class="pl">Базовий</h3>' if rdd.get('p') else '') + f'<table class="plan">{rows_of(rdd["d"]["b"])}</table></div>'
+                if rdd.get('p'):
+                    en = next(_CAT[z[0]]['ti'] for z in rdd['p'] if (_CAT.get(z[0]) or {}).get('y') == 'env')
+                    body += (f'<details class="card plp"><summary>З практикою: {E(en)} замість гри, теж {T_} хвилин</summary><table class="plan">{rows_of(rdd["p"])}</table>'
+                             f'<p class="cta"><a class="btn" href="/konstruktor/#r={rd}&p=1">🧩 Відкрити цей план у Конструкторі</a></p></details>')
+                if nr: body += f'<p class="nt">На сам інтерактивний урок норма {sum(nr)} хв. Її ж учень бачить на екрані результату.</p>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
             mats = [f'<li><a href="/a/{aid}/">Інтерактивний урок «{E(title)}»</a><span class="cd">{E(code)}</span></li>']

@@ -70,7 +70,7 @@ _R = {x['id']: x for x in json.load(open('/home/claude/infohab/site/ready.json')
 _C = {x['i']: x for x in json.load(open('/home/claude/infohab/site/catalog.json'))}
 for _s in (s for v in OUT.values() for s in v):
     for _r in _s['rows']:
-        _b = _R.get((_r.get('les') or {}).get('c'), {}).get('d', {}).get('b', [])
+        _x = _R.get((_r.get('les') or {}).get('c'), {}); _b = _x.get('d', {}).get('b', []) + _x.get('p', []) + [[_x.get('e')]]
         _e = [_C[x[0]] for x in _b if x[0] in _C and _C[x[0]]['y'] == 'env']
         if _e:
             _r['env'] = {'l': _e[0]['ti'] + ': ' + _e[0]['l'], 'u': _e[0]['u'], 'c': _e[0]['c']}

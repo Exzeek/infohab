@@ -1,6 +1,6 @@
 # Готові уроки на 45 хв: для кожної сторінки уроку (каталог, y=ex, для учня) збирає план
 # у форматі Конструктора: організаційний момент → презентація → урок (розминка, вправи, місія)
-# → середовище за темою (якщо знайдено) → рефлексія. Результат: site/ready.json.
+# → гра класом або середовище за темою → рефлексія. Результат: site/ready.json.
 # Запускається з rebuild.sh після build_lib.js (потрібен site/catalog.json).
 import json, re, collections
 R = '/home/claude/infohab/'
@@ -40,23 +40,45 @@ def best_env(x):
     sc.sort(key=lambda p: -p[0])
     return sc[0][1] if sc else None
 
+# норма часу самого уроку: та сама, що учень бачить на екрані результату (L.norm на сторінці уроку)
+def norma(u):
+    try: h = open(R + u.split('?')[0].split('#')[0].strip('/') + '/index.html', encoding='utf-8').read()
+    except OSError: return None
+    m = re.search(r'"?norm"?\s*:\s*\{\s*"?ex"?\s*:\s*(\d+)\s*,\s*"?mission"?\s*:\s*(\d+)', h)
+    return [int(m[1]), int(m[2])] if m else None
+
+def plan(x, sl, T, nr, env=None, game=None):
+    """План на T хвилин навколо норми уроку N: вхід 3 → пояснення → урок N → [середовище 7] → [гра 5] → рефлексія 5.
+    Пояснення забирає решту часу (від 6 до 12 хв); що лишилося понад 12 — запас уроку. Не вміщається — None."""
+    N = sum(nr) if nr else 22
+    P = T - 3 - 5 - N - (7 if env else 0) - (5 if game else 0)
+    if P < (6 if game else 5): return None
+    zap = max(0, P - 12); P -= zap
+    b = [['_', 3, 'Код уроку на екрані — учні входять на urokinfo.com.ua/klas', '👋 Вхід за кодом']]
+    b.append([sl['i'], P, 'Пояснення: слайд «Передбач» — спершу думки учнів, потім відповідь'] if sl else ['_', P, 'Нові поняття теми: 2–3 приклади на дошці', '📢 Пояснення вчителя'])
+    b.append([x['i'], N + zap, 'Розминка → вправи → місія; наприкінці «Надіслати вчителю»'])
+    if env: b.append([env['i'], 7, 'Практика в середовищі; хто не встиг — удома'])
+    if game: b.append([game['i'], 5, 'Закріплення грою' + (' на великому екрані: клас відповідає разом' if game['w'] == 't' else ': хто швидше й без помилок')])
+    return b + [['_', 5, 'Що нового? Що було складно? Де це знадобиться?', '🔁 Рефлексія']]
+
+# Два плани (аудит, робота 3): d — «базовий» (пояснення, урок за нормою, гра), p — «з практикою» (замість гри — середовище за темою).
+# nr — норма уроку [вправи, місія] у хвилинах, та сама, що на екрані результату учня.
 out, seen = [], set()
 for x in C:
     if x['y'] != 'ex' or x['w'] != 's' or x['n'] not in ('Урок', 'Урок 1', 'Урок 2', 'Уроки'): continue
     if x['u'] in seen: continue
     seen.add(x['u'])
-    sl = slides.get((x['k'], x['ti']), [])
-    e = best_env(x)
-    b = [['_', 3, 'Код уроку на екрані — учні входять на urokinfo.com.ua/klas', '👋 Вхід за кодом']]
-    if sl: b.append([sl[0]['i'], 10, 'Пояснення: слайд «Передбач» — спершу думки учнів, потім відповідь'])
-    else: b.append(['_', 10, 'Нові поняття теми: 2–3 приклади на дошці', '📢 Пояснення вчителя'])
-    g = best_game(x)
-    b.append([x['i'], 27 - (7 if e else 0) - (5 if g else 0), 'Розминка → вправи → місія; наприкінці «Надіслати вчителю»'])
-    if e: b.append([e['i'], 7, 'Практика в середовищі; хто не встиг — удома'])
-    if g: b.append([g['i'], 5, 'Закріплення грою' + (' на великому екрані: клас відповідає разом' if g['w'] == 't' else ': хто швидше й без помилок')])
-    b.append(['_', 5, 'Що нового? Що було складно? Де це знадобиться?', '🔁 Рефлексія'])
-    out.append({'id': x['c'] or x['i'], 'k': x['k'], 's': x['s'], 'ti': x['ti'], 'l': x['l'],
-                'd': {'n': x['ti'] + ' — урок 45 хв', 'k': str(x['k']), 'b': b}})
+    sl = (slides.get((x['k'], x['ti'])) or [None])[0]
+    T = 40 if x['k'] <= 4 else 45; nr = norma(x['u'])
+    b = plan(x, sl, T, nr, game=best_game(x)) or plan(x, sl, T, nr)
+    assert b and sum(z[1] for z in b) == T, (x['u'], nr)
+    o = {'id': x['c'] or x['i'], 'k': x['k'], 's': x['s'], 'ti': x['ti'], 'l': x['l'],
+         'd': {'n': f"{x['ti']} — урок {T} хв", 'k': str(x['k']), 'b': b}}
+    e = best_env(x); pr = plan(x, sl, T, nr, env=e) if e else None
+    if pr: o['p'] = pr
+    elif e: o['e'] = e['i']  # середовище є, але в урок не вміщається: лише як порада «вдома»
+    if nr: o['nr'] = nr
+    out.append(o)
 
 # 2–4 клас: острови (2), сторінки щоденника (3), зали музею (4) — гра на великий екран, без оцінок, урок 40 хв.
 import os
@@ -79,4 +101,4 @@ for x in C:
                 'd': {'n': f'{ti} — урок 40 хв', 'k': str(x['k']), 'b': b}})
 out.sort(key=lambda o: (o['k'], o['id']))
 json.dump(out, open(R + 'site/ready.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('ready', len(out), 'з грою', sum(1 for o in out if any(isinstance(z[0], str) and z[0] != '_' and z[2].startswith('Закріплення') for z in o['d']['b'])), '(2–4 кл:', sum(1 for o in out if o.get('screen')), ') з середовищем', sum(1 for o in out if any(z[2].startswith('Практика в середовищі') for z in o['d']['b'])))
+print('ready', len(out), 'з грою', sum(1 for o in out if any(isinstance(z[0], str) and z[0] != '_' and z[2].startswith('Закріплення') for z in o['d']['b'])), '(2–4 кл:', sum(1 for o in out if o.get('screen')), ') з середовищем', sum(1 for o in out if 'p' in o))

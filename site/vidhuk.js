@@ -21,7 +21,7 @@ var GAMES={rybalka:"Рибалка",fortetsia:"Кібер-фортеця",ferma:
 var top1=P.split("/")[1]||"",
  kind=/^\/a\//.test(P)?"lesson":/^\/seredovyshcha\/./.test(P)?"env":GAMES[top1]?"game":MAKE[top1]?"env":
   /^\/kontrolna\//.test(P)?"test":
-  /^\/(vchyteliu|tyzhden|konstruktor|zhurnal|ktp|pult|start|yak-korystuvatysia|perevirka)\//.test(P)?"adult":
+  /^\/(vchyteliu|provesty|tyzhden|konstruktor|zhurnal|ktp|pult|start|yak-korystuvatysia|perevirka)\//.test(P)?"adult":
   P==="/"||/^\/\d+(-\d+)?-klas\//.test(P)||/^\/(skrynia|progres|vse|kvesty|misto|galereia|tema|kody|instrumenty|seredovyshcha)\//.test(P)?"pause":"";
 if(!kind)return;
 /* 👣 лічильник кроків: де учні кидають урок чи гру (site/kroky.js) */

@@ -92,7 +92,7 @@ def mats(t):
     if not code and not ext and (kind.startswith('Урок') or kind in('Квест','Тренажер')): code=U2C.get(u.split('#')[0])
   rd=READY.get(code) if code else None
   if rd:
-    for b in rd['d']['b']:
+    for b in rd['d']['b']+rd.get('p',[])+[[rd.get('e')]]:
       c_=CAT.get(b[0])
       if not c_ or c_.get('y')!='env': continue
       u=c_['u']

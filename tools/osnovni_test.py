@@ -435,8 +435,7 @@ def _(t):
         S.tap("#liveAsk .kt", wait=1200); t.check(S.sees('#kart [data-a="png"]') and S.sees('#kart [data-a="x"]'), "кнопки картки не видно"); tx = sp.inner_text("#kart"); t.shot(sp, "kartka")
         t.check("Коваль Оля" in tx and "5-А" in tx and sp.inner_text("#kart .kg strong") == str(g), "на картці не те ім'я, клас чи оцінка"); t.check(not db.d, "картка щось надіслала в базу")
         with sp.expect_download(timeout=9000) as d: S.tap('#kart [data-a="png"]', wait=600)
-        from PIL import Image
-        im = Image.open(d.value.path()); t.check(im.size[0] == 1080 and im.size[1] > 900, f"картинка {im.size}"); SH = os.environ.get("SHOTS"); SH and im.save(SH + "/kartka-png.png")
+        png = open(d.value.path(), "rb").read(); wh = (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")); t.check(png[:4] == b"\x89PNG" and wh[0] == 1080 and wh[1] > 900, f"картинка {wh}"); SH = os.environ.get("SHOTS"); SH and open(SH + "/kartka-png.png", "wb").write(png)
         u = sp.evaluate("KARTKA.parse(window.__urow?__urow('Коваль Оля','5-А'):G5line('Коваль Оля','5-А')).url"); S.tap('#kart [data-a="x"]'); t.check("сама не надсилалася" in sp.inner_text("#jMsg"), "після картки під кнопкою не сказано, що оцінку не надіслано")
         vp, V = go(t, u.replace("https://urokinfo.com.ua", ""), 900, touch=False, ctx=tc); t.check(f"Оцінка {g} з 12" in vp.inner_text("#out"), "сторінка перевірки не визнала код з картки: " + vp.inner_text("#out")[:90]); t.shot(vp, "perevirka"); done(t)
     finally: [c.close() for c in (tc, s1, s2)]

@@ -686,7 +686,7 @@ function decOf(raw){const m=String(raw).trim().match(/[.,](\d+)$/);return m?m[1]
 function grouped(n,d){const s=Math.abs(n).toFixed(d).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return(n<0?"-":"")+s.join(",");}
 const p2=n=>String(n).padStart(2,"0");
 function show(c){
-  const p=parseRaw(c.raw);if(p.kind==="empty")return"";if(p.kind==="text")return p.err?"#ЗНАЧ!":c.raw;
+  const p=parseRaw(c.raw);if(p.kind==="empty")return"";if(p.kind==="text")return p.err?"#VALUE!":c.raw;
   const v=p.v,f=c.fmt;
   if(f==="date-short"||f==="date-long"){const d=fromSerial(v);if(f==="date-short")return p2(d.getUTCDate())+"."+p2(d.getUTCMonth()+1)+"."+d.getUTCFullYear();return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()+" р.";}
   if(f==="time"){let sec=Math.round((v-Math.floor(v))*86400);const hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;return hh+":"+p2(mm)+":"+p2(ss);}

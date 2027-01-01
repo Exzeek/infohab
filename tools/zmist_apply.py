@@ -4,7 +4,7 @@ data/zmist/chomu.json — {id сторінки: {kod, e:[«чому» до ко�
 data/zmist/opts.json  — разові правки варіантів відповідей (надто довгі хибні), вже внесені просто в текст сторінок.
 data/zmist/pravky.json — [[id, було, стало]…] точкові правки фактів.
 Дані лягають окремим <script id="ihZm"> одразу після window.L, рушій уроку показує їх сам."""
-import glob, json, pathlib, re
+import datetime, glob, json, pathlib, re
 R = pathlib.Path("/home/claude/infohab")
 Z = R / "tools/data/zmist"
 CH = json.loads((Z / "chomu.json").read_text(encoding="utf-8"))
@@ -23,6 +23,14 @@ ENG = [
     ('el("div",{class:"card"},\n        el("h2",{},"Рейтинг класу"),', 'el("div",{class:"card",hidden:true},\n        el("h2",{},"Рейтинг класу"),'),
     ('" Підіймайся в рейтингу класу!"', '" Вони допоможуть у місії."'),
 ]
+# картки: старе правило «кожна помилка понад дві знімає бали» вже не діє (оцінку рахує site/otsinka.js)
+ENG.append(('"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")', '"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")'))
+# дата, коли зміст уроку перевірив учитель: {код: "РРРР-ММ-ДД"}; записуємо лише справжню перевірку, порожньо — рядка на сторінці немає
+PER = json.loads((Z / "perevireno.json").read_text(encoding="utf-8"))
+COD = {v.split("#")[0].strip("/").split("/")[-1]: k for k, v in json.loads((R / "site/codes.json").read_text(encoding="utf-8")).items() if re.match(r"^/?a/[A-Za-z0-9]{20,24}/?$", v.split("#")[0])}
+for k, d in PER.items():
+    assert k in COD.values() and datetime.date.fromisoformat(d) <= datetime.date.today(), f"perevireno.json: {k} {d}"
+PM = re.compile(r'<meta name="zmist-perevireno"[^>]*>')
 SET = ('(function(z){var L=window.L;(L.ex||[]).forEach(function(x,i){var P=function(y,p){if(p){if(!y.e)y.e=p[0];if(!y.hint)y.hint=p[1]}},b=[z.e[i],z.h[i]];if(x.v&&x.v.length)x.v.forEach(function(y,j){P(y,j?(z.v[i]||{})[j]:b)});else P(x,b)});'
        'var f=(L.mission||{}).finale;if(f){if(!f.learned)f.learned=z.learned;if(!f.reflect)f.reflect=z.reflect}})(')
 n = bez = 0
@@ -55,6 +63,9 @@ for p in sorted(glob.glob(str(R / "a/*/index.html"))):
     SP = '<script src="/site/spokii.js" defer></script>'
     if SP not in s and LF in s:
         s = s.replace(LF, LF + SP, 1)
+    s = PM.sub("", s)
+    if COD.get(i) in PER:
+        s = s.replace("</head>", '<meta name="zmist-perevireno" content="%s"></head>' % PER[COD[i]], 1)
     if s != o:
         open(p, "w", encoding="utf-8").write(s)
         n += 1

@@ -649,28 +649,28 @@ const ensure=k=>S.lab.cells[k]||(S.lab.cells[k]=seedCell(""));
 class XErr{constructor(c){this.code=c;}}
 const numList=args=>{const o=[];args.forEach(a=>{if(a&&a.range)a.range.forEach(x=>{if(typeof x==="number")o.push(x);});else if(typeof a==="number")o.push(a);});return o;};
 const toStr=v=>typeof v==="number"?String(Math.round(v*1e9)/1e9).replace(".",","):String(v);
-const toNum=v=>{if(typeof v==="number")return v;const t=String(v).trim().replace(",",".");if(/^-?\d+(\.\d+)?$/.test(t))return parseFloat(t);throw new XErr("#ЗНАЧ!");};
-const one=a=>{if(a&&a.range){if(a.range.length!==1)throw new XErr("#ЗНАЧ!");return a.range[0]==null?"":a.range[0];}return a;};
+const toNum=v=>{if(typeof v==="number")return v;const t=String(v).trim().replace(",",".");if(/^-?\d+(\.\d+)?$/.test(t))return parseFloat(t);throw new XErr("#VALUE!");};
+const one=a=>{if(a&&a.range){if(a.range.length!==1)throw new XErr("#VALUE!");return a.range[0]==null?"":a.range[0];}return a;};
 function todaySerial(){const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5);}
 function serialToDate(n){const d=new Date(Date.UTC(1899,11,30)+n*864e5);return String(d.getUTCDate()).padStart(2,"0")+"."+String(d.getUTCMonth()+1).padStart(2,"0")+"."+d.getUTCFullYear();}
 const FN={
   SUM:a=>numList(a).reduce((s,x)=>s+x,0),
-  AVERAGE:a=>{const n=numList(a);if(!n.length)throw new XErr("#ДІЛ/0!");return n.reduce((s,x)=>s+x,0)/n.length;},
+  AVERAGE:a=>{const n=numList(a);if(!n.length)throw new XErr("#DIV/0!");return n.reduce((s,x)=>s+x,0)/n.length;},
   MAX:a=>{const n=numList(a);return n.length?Math.max(...n):0;},
   MIN:a=>{const n=numList(a);return n.length?Math.min(...n):0;},
   COUNT:a=>numList(a).length,
   COUNTA:a=>{let c=0;a.forEach(x=>{if(x&&x.range)x.range.forEach(v=>{if(v!=null&&v!=="")c++;});else c++;});return c;},
-  TODAY:a=>{if(a.length)throw new XErr("#ЗНАЧ!");return todaySerial();},
+  TODAY:a=>{if(a.length)throw new XErr("#VALUE!");return todaySerial();},
   CONCATENATE:a=>a.map(x=>toStr(one(x))).join(""),
   CONCAT:a=>a.map(x=>x&&x.range?x.range.filter(v=>v!=null).map(toStr).join(""):toStr(x)).join(""),
-  LEFT:a=>{const s=toStr(one(a[0])),n=a.length>1?toNum(one(a[1])):1;if(n<0)throw new XErr("#ЗНАЧ!");return s.slice(0,n);},
-  RIGHT:a=>{const s=toStr(one(a[0])),n=a.length>1?toNum(one(a[1])):1;if(n<0)throw new XErr("#ЗНАЧ!");return n?s.slice(-n):"";},
-  MID:a=>{if(a.length!==3)throw new XErr("#ЗНАЧ!");const s=toStr(one(a[0])),p=toNum(one(a[1])),n=toNum(one(a[2]));if(p<1||n<0)throw new XErr("#ЗНАЧ!");return s.substr(p-1,n);},
-  SUBSTITUTE:a=>{if(a.length<3)throw new XErr("#ЗНАЧ!");const s=toStr(one(a[0])),o=toStr(one(a[1])),n=toStr(one(a[2]));return o?s.split(o).join(n):s;},
-  POWER:a=>{if(a.length!==2)throw new XErr("#ЗНАЧ!");return Math.pow(toNum(one(a[0])),toNum(one(a[1])));},
+  LEFT:a=>{const s=toStr(one(a[0])),n=a.length>1?toNum(one(a[1])):1;if(n<0)throw new XErr("#VALUE!");return s.slice(0,n);},
+  RIGHT:a=>{const s=toStr(one(a[0])),n=a.length>1?toNum(one(a[1])):1;if(n<0)throw new XErr("#VALUE!");return n?s.slice(-n):"";},
+  MID:a=>{if(a.length!==3)throw new XErr("#VALUE!");const s=toStr(one(a[0])),p=toNum(one(a[1])),n=toNum(one(a[2]));if(p<1||n<0)throw new XErr("#VALUE!");return s.substr(p-1,n);},
+  SUBSTITUTE:a=>{if(a.length<3)throw new XErr("#VALUE!");const s=toStr(one(a[0])),o=toStr(one(a[1])),n=toStr(one(a[2]));return o?s.split(o).join(n):s;},
+  POWER:a=>{if(a.length!==2)throw new XErr("#VALUE!");return Math.pow(toNum(one(a[0])),toNum(one(a[1])));},
   LEN:a=>toStr(one(a[0])).length
 };
-function addr(t){const m=t.toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;const c=COLS.indexOf(m[1]),r=+m[2]-1;if(c<0||r<0||r>=NR)throw new XErr("#ПОСИЛ!");return{r,c};}
+function addr(t){const m=t.toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;const c=COLS.indexOf(m[1]),r=+m[2]-1;if(c<0||r<0||r>=NR)throw new XErr("#REF!");return{r,c};}
 function parseLiteral(raw){const t=raw.replace(/[\s  ]/g,"");const pm=t.match(/^(-?\d+(?:[.,]\d+)?)%$/);if(pm)return parseFloat(pm[1].replace(",","."))/100;const u=t.replace(",",".");if(/^-?\d+(\.\d+)?$/.test(u))return parseFloat(u);return null;}
 function cellVal(k,d){ // повертає число, рядок або null (порожня)
   if(d>40)throw new XErr("#ЦИКЛ!");
@@ -679,40 +679,40 @@ function cellVal(k,d){ // повертає число, рядок або null (�
   const n=parseLiteral(raw);return n!=null?n:raw;
 }
 function tokenize(s){const out=[];const re=/\s*("(?:[^"]|"")*"|\d+(?:[.,]\d+)?|[A-Za-z]+\d+(?::[A-Za-z]+\d+)?|[A-Za-z]+|[^\s\x00-\x7F"]+\d*|[-+*/^&();:%])/y;let m;re.lastIndex=0;
-  while(re.lastIndex<s.length){const st=re.lastIndex;m=re.exec(s);if(!m){if(/^\s*$/.test(s.slice(st)))break;throw new XErr(/"/.test(s.slice(st))?"#ЗНАЧ!":"#ІМ'Я?");}out.push(m[1]);}return out;}
+  while(re.lastIndex<s.length){const st=re.lastIndex;m=re.exec(s);if(!m){if(/^\s*$/.test(s.slice(st)))break;throw new XErr(/"/.test(s.slice(st))?"#VALUE!":"#NAME?");}out.push(m[1]);}return out;}
 function evalF(src,d){
   const T=tokenize(src);let i=0;
   const peek=()=>T[i],next=()=>T[i++];
   const N=v=>{if(v==null)return 0;return toNum(v);};
-  function primary(){const t=next();if(t==null)throw new XErr("#ЗНАЧ!");
+  function primary(){const t=next();if(t==null)throw new XErr("#VALUE!");
     if(t==="-")return -N(unary());if(t==="+")return N(unary());
-    if(t==="("){const v=concat();if(next()!==")")throw new XErr("#ЗНАЧ!");return v;}
+    if(t==="("){const v=concat();if(next()!==")")throw new XErr("#VALUE!");return v;}
     if(t[0]==='"')return t.slice(1,-1).replace(/""/g,'"');
     if(/^\d/.test(t)){let v=parseFloat(t.replace(",","."));if(peek()==="%"){next();v/=100;}return v;}
-    if(/[^\x00-\x7F]/.test(t))throw new XErr("#ІМ'Я?");
-    if(/^[A-Za-z]+$/.test(t)){const f=FN[t.toUpperCase()];if(!f)throw new XErr("#ІМ'Я?");if(next()!=="(")throw new XErr("#ІМ'Я?");
+    if(/[^\x00-\x7F]/.test(t))throw new XErr("#NAME?");
+    if(/^[A-Za-z]+$/.test(t)){const f=FN[t.toUpperCase()];if(!f)throw new XErr("#NAME?");if(next()!=="(")throw new XErr("#NAME?");
       const args=[];if(peek()!==")"){for(;;){const a=peek();
         if(/^[A-Za-z]+\d+:[A-Za-z]+\d+$/.test(a)){next();args.push({range:rangeVals(a)});}
         else if(/^[A-Za-z]+\d+$/.test(a)&&(T[i+1]===";"||T[i+1]===")")){next();const p=addr(a);args.push({range:[cellVal(K(p.r,p.c),d)]});}
         else args.push(concat());
-        const s=next();if(s===")")break;if(s===",")throw new XErr("#ЗНАЧ!");if(s!==";")throw new XErr("#ЗНАЧ!");}}else next();
+        const s=next();if(s===")")break;if(s===",")throw new XErr("#VALUE!");if(s!==";")throw new XErr("#VALUE!");}}else next();
       return f(args);}
     if(/^[A-Za-z]+\d+$/.test(t)){const p=addr(t);const v=cellVal(K(p.r,p.c),d);return v==null?0:v;}
-    throw new XErr("#ЗНАЧ!");}
+    throw new XErr("#VALUE!");}
   function rangeVals(a){const [x,y]=a.split(":").map(addr);const o=[];for(let r=Math.min(x.r,y.r);r<=Math.max(x.r,y.r);r++)for(let c=Math.min(x.c,y.c);c<=Math.max(x.c,y.c);c++)o.push(cellVal(K(r,c),d));return o;}
   function unary(){return primary();}
   function power(){let v=unary();while(peek()==="^"){next();v=Math.pow(N(v),N(unary()));}return v;}
-  function term(){let v=power();while(peek()==="*"||peek()==="/"){const op=next(),b=N(power());const a=N(v);if(op==="/"&&b===0)throw new XErr("#ДІЛ/0!");v=op==="*"?a*b:a/b;}return v;}
+  function term(){let v=power();while(peek()==="*"||peek()==="/"){const op=next(),b=N(power());const a=N(v);if(op==="/"&&b===0)throw new XErr("#DIV/0!");v=op==="*"?a*b:a/b;}return v;}
   function add(){let v=term();while(peek()==="+"||peek()==="-"){const op=next(),b=N(term());v=op==="+"?N(v)+b:N(v)-b;}return v;}
   function concat(){let v=add();while(peek()==="&"){next();v=toStr(v==null?"":v)+toStr(add());}return v;}
-  const v=concat();if(i<T.length)throw new XErr(/[^\x00-\x7F]/.test(T[i])?"#ІМ'Я?":"#ЗНАЧ!");return v;
+  const v=concat();if(i<T.length)throw new XErr(/[^\x00-\x7F]/.test(T[i])?"#NAME?":"#VALUE!");return v;
 }
 function valueOf(k){try{const x=cellVal(k,0);return typeof x==="number"?x:null;}catch(e){return null;}}
 function textOf(k){try{const x=cellVal(k,0);return typeof x==="string"?x:null;}catch(e){return null;}}
 function isFormula(k){return String(getC(k).raw).trim().startsWith("=");}
 function show(c){
   const raw=String(c.raw).trim();if(raw==="")return"";
-  let v;if(raw[0]==="="){try{v=evalF(raw.slice(1),1);}catch(e){return e instanceof XErr?e.code:"#ЗНАЧ!";}if(v==null)v=0;}
+  let v;if(raw[0]==="="){try{v=evalF(raw.slice(1),1);}catch(e){return e instanceof XErr?e.code:"#VALUE!";}if(v==null)v=0;}
   else{const n=parseLiteral(raw);if(n==null)return raw;v=n;if(/%$/.test(raw)&&c.fmt==="general")return Math.round(v*1e6)/1e4+"%";}
   if(typeof v==="string")return v;
   if(c.fmt==="percent"){const d=c.dec!=null?c.dec:0;return (v*100).toFixed(d).replace(".",",")+"%";}

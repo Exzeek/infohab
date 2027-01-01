@@ -361,7 +361,7 @@ const EX = [
   items:[["Скільки голів забила вся ліга",0],["Загальна сума внесків гравців",0],["Середня кількість очок команди",1],["Середній зріст гравців",1],["Рекорд голів за один матч",2],["Найвища температура тижня",2],["Найнижча температура тижня",3],["Найменше пропущених голів",3]],
   why:"Разом — SUM, середнє — AVERAGE, найбільше — MAX, найменше — MIN."},
  {id:"e14", tier:3, type:"mc", q:"У B4 змінили 2 на 3. Що станеться з результатом у F4, де формула =B4*3+C4?",
-  opts:["Результат перерахується сам","Формулу треба ввести заново","Комірка покаже помилку #ЗНАЧ!","Excel видалить стару формулу"], ans:0,
+  opts:["Результат перерахується сам","Формулу треба ввести заново","Комірка покаже помилку #VALUE!","Excel видалить стару формулу"], ans:0,
   why:"Коли змінюються дані в комірках, на які посилається формула, результат оновлюється автоматично."}
 ];
 
@@ -613,8 +613,8 @@ const ensure=k=>S.lab.cells[k]||(S.lab.cells[k]=seedCell(""));
 
 /* обчислення */
 class XErr{constructor(c){this.code=c;}}
-const FN={SUM:a=>a.reduce((s,x)=>s+x,0),AVERAGE:a=>{if(!a.length)throw new XErr("#ДІЛ/0!");return a.reduce((s,x)=>s+x,0)/a.length;},MAX:a=>a.length?Math.max(...a):0,MIN:a=>a.length?Math.min(...a):0};
-function addr(t){const m=t.toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;const c=COLS.indexOf(m[1]),r=+m[2]-1;if(c<0||r<0||r>=NR)throw new XErr("#ПОСИЛ!");return{r,c};}
+const FN={SUM:a=>a.reduce((s,x)=>s+x,0),AVERAGE:a=>{if(!a.length)throw new XErr("#DIV/0!");return a.reduce((s,x)=>s+x,0)/a.length;},MAX:a=>a.length?Math.max(...a):0,MIN:a=>a.length?Math.min(...a):0};
+function addr(t){const m=t.toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;const c=COLS.indexOf(m[1]),r=+m[2]-1;if(c<0||r<0||r>=NR)throw new XErr("#REF!");return{r,c};}
 function cellVal(k,d){
   if(d>40)throw new XErr("#ЦИКЛ!");
   const raw=String(getC(k).raw).trim();if(raw==="")return{empty:true,v:0};
@@ -623,34 +623,34 @@ function cellVal(k,d){
   return{text:true};
 }
 function tokenize(s){const out=[];const re=/\s*(\d+(?:[.,]\d+)?|[A-Za-z]+\d+(?::[A-Za-z]+\d+)?|[A-Za-z]+|[^\s\x00-\x7F]+\d*|[-+*/();:])/y;let m;re.lastIndex=0;
-  while(re.lastIndex<s.length){const st=re.lastIndex;m=re.exec(s);if(!m){if(/^\s*$/.test(s.slice(st)))break;throw new XErr("#ІМ'Я?");}out.push(m[1]);}return out;}
+  while(re.lastIndex<s.length){const st=re.lastIndex;m=re.exec(s);if(!m){if(/^\s*$/.test(s.slice(st)))break;throw new XErr("#NAME?");}out.push(m[1]);}return out;}
 function evalF(src,d){
   const T=tokenize(src);let i=0;
   const peek=()=>T[i],next=()=>T[i++];
-  function num(x){if(x.text)throw new XErr("#ЗНАЧ!");return x.v;}
-  function factor(){const t=next();if(t==null)throw new XErr("#ЗНАЧ!");
+  function num(x){if(x.text)throw new XErr("#VALUE!");return x.v;}
+  function factor(){const t=next();if(t==null)throw new XErr("#VALUE!");
     if(t==="-")return -factor();if(t==="+")return factor();
-    if(t==="("){const v=expr();if(next()!==")")throw new XErr("#ЗНАЧ!");return v;}
+    if(t==="("){const v=expr();if(next()!==")")throw new XErr("#VALUE!");return v;}
     if(/^\d/.test(t))return parseFloat(t.replace(",","."));
-    if(/[^\x00-\x7F]/.test(t))throw new XErr("#ІМ'Я?");
-    if(/^[A-Za-z]+$/.test(t)){const f=FN[t.toUpperCase()];if(!f||next()!=="(")throw new XErr("#ІМ'Я?");
+    if(/[^\x00-\x7F]/.test(t))throw new XErr("#NAME?");
+    if(/^[A-Za-z]+$/.test(t)){const f=FN[t.toUpperCase()];if(!f||next()!=="(")throw new XErr("#NAME?");
       const vals=[];if(peek()!==")"){for(;;){const a=peek();if(/^[A-Za-z]+\d+:[A-Za-z]+\d+$/.test(a)){next();rangeVals(a,vals);}
         else if(/^[A-Za-z]+\d+$/.test(a)&&(T[i+1]===";"||T[i+1]===")")){next();const p=addr(a);const x=cellVal(K(p.r,p.c),d);if(!x.empty&&!x.text)vals.push(x.v);}
         else vals.push(expr());
-        const s=next();if(s===")")break;if(s!==";")throw new XErr("#ЗНАЧ!");}}else next();
+        const s=next();if(s===")")break;if(s!==";")throw new XErr("#VALUE!");}}else next();
       return f(vals);}
     if(/^[A-Za-z]+\d+$/.test(t)){const p=addr(t);return num(cellVal(K(p.r,p.c),d));}
-    throw new XErr("#ЗНАЧ!");}
+    throw new XErr("#VALUE!");}
   function rangeVals(a,vals){const [x,y]=a.split(":").map(addr);for(let r=Math.min(x.r,y.r);r<=Math.max(x.r,y.r);r++)for(let c=Math.min(x.c,y.c);c<=Math.max(x.c,y.c);c++){const v=cellVal(K(r,c),d);if(!v.empty&&!v.text)vals.push(v.v);}}
-  function term(){let v=factor();while(peek()==="*"||peek()==="/"){const op=next(),b=factor();if(op==="/"&&b===0)throw new XErr("#ДІЛ/0!");v=op==="*"?v*b:v/b;}return v;}
+  function term(){let v=factor();while(peek()==="*"||peek()==="/"){const op=next(),b=factor();if(op==="/"&&b===0)throw new XErr("#DIV/0!");v=op==="*"?v*b:v/b;}return v;}
   function expr(){let v=term();while(peek()==="+"||peek()==="-"){const op=next(),b=term();v=op==="+"?v+b:v-b;}return v;}
-  const v=expr();if(i<T.length)throw new XErr(/[^\x00-\x7F]/.test(T[i])?"#ІМ'Я?":"#ЗНАЧ!");return v;
+  const v=expr();if(i<T.length)throw new XErr(/[^\x00-\x7F]/.test(T[i])?"#NAME?":"#VALUE!");return v;
 }
 function valueOf(k){try{const x=cellVal(k,0);return x.text||x.empty?null:x.v;}catch(e){return null;}}
 function isFormula(k){return String(getC(k).raw).trim().startsWith("=");}
 function show(c){
   const raw=String(c.raw).trim();if(raw==="")return"";
-  let v;if(raw[0]==="="){try{v=evalF(raw.slice(1),1);}catch(e){return e instanceof XErr?e.code:"#ЗНАЧ!";}}
+  let v;if(raw[0]==="="){try{v=evalF(raw.slice(1),1);}catch(e){return e instanceof XErr?e.code:"#VALUE!";}}
   else{const t=raw.replace(/[\s  ]/g,"").replace(",",".");if(!/^-?\d+(\.\d+)?$/.test(t))return raw;v=parseFloat(t);}
   const d=c.dec!=null?c.dec:(c.fmt==="number"?2:null);
   if(d!=null)return v.toFixed(d).replace(".",",");

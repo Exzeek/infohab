@@ -249,8 +249,8 @@ const XL=(()=>{
    if(x.k==="ref") return {t:"ref",v:x.v}; if(x.k==="rng") return {t:"rng",v:x.v};
    if(x.k==="op"&&x.v==="("){ const e=cmp(); if(!isop(")")) throw new Error("#ПОМИЛКА: бракує «)»"); nx(); return e; }
    if(x.k==="name"){ if(x.v==="TRUE"||x.v==="ІСТИНА") return {t:"num",v:true}; if(x.v==="FALSE"||x.v==="ХИБНІСТЬ") return {t:"num",v:false};
-     if(!isop("(")) throw new Error("#ІМ'Я? «"+x.v+"»"); nx(); const args=[]; if(!isop(")")){ args.push(cmp()); while(pk()&&pk().k==="sep"){ nx(); args.push(cmp()); } } if(!isop(")")) throw new Error("#ПОМИЛКА: бракує «)»"); nx();
-     const f=FN[x.v.replace(/\./g,"")]; if(!f) throw new Error("#ІМ'Я? функції «"+x.v+"» немає"); return {t:"fn",f,args}; }
+     if(!isop("(")) throw new Error("#NAME? «"+x.v+"»"); nx(); const args=[]; if(!isop(")")){ args.push(cmp()); while(pk()&&pk().k==="sep"){ nx(); args.push(cmp()); } } if(!isop(")")) throw new Error("#ПОМИЛКА: бракує «)»"); nx();
+     const f=FN[x.v.replace(/\./g,"")]; if(!f) throw new Error("#NAME? функції «"+x.v+"» немає"); return {t:"fn",f,args}; }
    throw new Error("#ПОМИЛКА у формулі"); }
   const e=cmp(); if(p<tk.length) throw new Error("#ПОМИЛКА: зайві символи"); return e; }
  function addrRC(a){ const m=a.replace(/\$/g,"").match(/^([A-Z]+)(\d+)$/); return [parseInt(m[2])-1,colN(m[1])]; }
@@ -259,7 +259,7 @@ const XL=(()=>{
   const [r,c]=addrRC(a); const v=(data[r]||[])[c]; if(typeof v==="string"&&v.startsWith("=")) return evalStr(v,data,formulaOf,stack.concat(a)); return v==null?"":v; }
  function evalStr(f,data,formulaOf,stack){ const ast=parse(tok(f.replace(/^=/,""))); return ev(ast,{data,formulaOf,stack}); }
  function range(rng,E){ const [a,b]=rng.split(":"); const [r1,c1]=addrRC(a),[r2,c2]=addrRC(b); const out=[]; for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++) for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++) out.push(cellVal(E.data,colL(c)+(r+1),E.formulaOf,E.stack)); return out; }
- const num=v=>{ if(typeof v==="number") return v; if(typeof v==="boolean") return v?1:0; if(v===""||v==null) return 0; const n=parseFloat(String(v).replace(",",".")); if(isNaN(n)) throw new Error("#ЗНАЧ! текст замість числа"); return n; };
+ const num=v=>{ if(typeof v==="number") return v; if(typeof v==="boolean") return v?1:0; if(v===""||v==null) return 0; const n=parseFloat(String(v).replace(",",".")); if(isNaN(n)) throw new Error("#VALUE! текст замість числа"); return n; };
  const flat=(args,E)=>args.flatMap(x=> x.t==="rng"? range(x.v,E) : [ev(x,E)]);
  const nums=(args,E)=>args.flatMap(x=> x.t==="rng"? range(x.v,E).filter(v=>typeof v==="number") : [num(ev(x,E))]);
  function crit(c){ if(typeof c==="number") return v=>v===c; const m=String(c).match(/^(<>|<=|>=|<|>|=)?(.*)$/); const op=m[1]||"=", rhs=m[2]; const rn=parseFloat(rhs.replace(",","."));
@@ -268,20 +268,20 @@ const XL=(()=>{
  function ev(n,E){ switch(n.t){
   case "num": case "str": return n.v;
   case "ref": return cellVal(E.data,n.v,E.formulaOf,E.stack);
-  case "rng": throw new Error("#ЗНАЧ! діапазон без функції");
+  case "rng": throw new Error("#VALUE! діапазон без функції");
   case "neg": return -num(ev(n.a,E));
   case "bin": { const a=ev(n.a,E), b=ev(n.b,E);
     switch(n.o){ case "+": return num(a)+num(b); case "-": return num(a)-num(b); case "*": return num(a)*num(b);
-     case "/": if(num(b)===0) throw new Error("#ДІЛ/0!"); return num(a)/num(b); case "^": return Math.pow(num(a),num(b)); case "&": return String(a)+String(b);
+     case "/": if(num(b)===0) throw new Error("#DIV/0!"); return num(a)/num(b); case "^": return Math.pow(num(a),num(b)); case "&": return String(a)+String(b);
      default: { const A_=typeof a==="string"?a.toLowerCase():a, B_=typeof b==="string"?b.toLowerCase():b; return {"=":A_==B_,"<>":A_!=B_,"<":A_<B_,">":A_>B_,"<=":A_<=B_,">=":A_>=B_}[n.o]; } } }
   case "fn": { const a=n.args;
    switch(n.f){
     case "SUM": return nums(a,E).reduce((s,x)=>s+x,0);
-    case "AVERAGE": { const v=nums(a,E); if(!v.length) throw new Error("#ДІЛ/0!"); return v.reduce((s,x)=>s+x,0)/v.length; }
+    case "AVERAGE": { const v=nums(a,E); if(!v.length) throw new Error("#DIV/0!"); return v.reduce((s,x)=>s+x,0)/v.length; }
     case "MAX": return Math.max(...nums(a,E)); case "MIN": return Math.min(...nums(a,E));
     case "COUNT": return flat(a,E).filter(v=>typeof v==="number").length;
     case "COUNTA": return flat(a,E).filter(v=>v!==""&&v!=null).length;
-    case "COUNTIF": { if(a[0].t!=="rng") throw new Error("#ЗНАЧ! перший аргумент — діапазон"); const f=crit(ev(a[1],E)); return range(a[0].v,E).filter(f).length; }
+    case "COUNTIF": { if(a[0].t!=="rng") throw new Error("#VALUE! перший аргумент — діапазон"); const f=crit(ev(a[1],E)); return range(a[0].v,E).filter(f).length; }
     case "SUMIF": { const f=crit(ev(a[1],E)); const r=range(a[0].v,E), s=a[2]?range(a[2].v,E):r; return r.reduce((t,v,k)=>t+(f(v)?num(s[k]):0),0); }
     case "IF": { const c=ev(a[0],E); const tr=(typeof c==="boolean")?c:num(c)!==0; return tr? (a[1]?ev(a[1],E):true) : (a[2]?ev(a[2],E):false); }
     case "AND": return flat(a,E).every(v=>v===true||(typeof v==="number"&&v!==0));
@@ -584,7 +584,7 @@ root.append(
         el("h2",{class:"why-t"},"Картки — твоя законна шпаргалка!"),
         el("ul",{class:"why-l"},
           el("li",{},el("b",{},"🎯 Усі відповіді — тут."),el("span",{}," Вправи й місія складені з цих термінів.")),
-          el("li",{},el("b",{},"📉 Менше помилок — вища оцінка."),el("span",{}," Кожна помилка понад дві знімає бали, а 3 хвилини з картками їх рятують.")),
+          el("li",{},el("b",{},"🃏 Спершу картки, потім вправи."),el("span",{}," 3 хвилини з картками допоможуть відповідати з першої спроби.")),
           el("li",{},el("b",{},"🧠 Спершу пригадай — потім відкрий."),el("span",{}," Коли пробуєш згадати сам, мозок запам'ятовує набагато міцніше, ніж від простого читання.")),
           el("li",{},el("b",{},"⭐ +2 XP за кожну картку, +10 XP за всі."),el("span",{}," Вони допоможуть у місії."))),
         L.cardsWhy?el("p",{class:"why-topic",html:"🌱 "+L.cardsWhy}):null,

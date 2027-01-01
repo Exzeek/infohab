@@ -19,7 +19,7 @@ var css=mk("style");css.id="spCss";css.textContent=
 /* етапи уроку = загальний прогрес */
 "html.sp nav.tabs{gap:6px!important;padding:6px 0!important;flex-wrap:nowrap!important;overflow:visible}"+
 "html.sp nav.tabs button{flex:1 1 0!important;min-width:0!important;min-height:44px;padding:6px 2px 12px!important;border:0;border-radius:0;color:var(--muted);font-size:15px!important;letter-spacing:0;text-align:left;white-space:nowrap;background:linear-gradient(var(--class),var(--class)) 0 100%/var(--f,0%) 6px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 6px no-repeat}"+
-"html.sp nav.tabs button.star::after{content:none}html.sp nav.tabs button[aria-selected=true]{color:var(--ink);font-weight:800;background:linear-gradient(var(--class),var(--class)) 0 100%/var(--f,0%) 6px no-repeat,linear-gradient(color-mix(in srgb,var(--class) 30%,var(--line)),color-mix(in srgb,var(--class) 30%,var(--line))) 0 100%/100% 6px no-repeat}"+
+"html.sp nav.tabs button.star::after{content:none}html.sp nav.tabs button[aria-selected=true]{color:var(--ink)!important;font-weight:800;background:linear-gradient(var(--class),var(--class)) 0 100%/var(--f,0%) 6px no-repeat,linear-gradient(color-mix(in srgb,var(--class) 30%,var(--line)),color-mix(in srgb,var(--class) 30%,var(--line))) 0 100%/100% 6px no-repeat}"+
 ".sp-e{margin:0;font-size:15px;font-weight:700;color:var(--muted)}.sp-e b{color:var(--ink)}html.sp:not(.lf) .sp-e{display:none}"+
 /* номери завдань: тонка смужка, номер лишається для вчителя */
 "html.sp .lf-p{gap:5px}html.sp .lf-n{height:34px;max-width:none;border:0;border-radius:0;padding:0 0 8px;font-size:14px;font-weight:700;color:var(--muted);background:linear-gradient(var(--line),var(--line)) 0 100%/100% 5px no-repeat}"+

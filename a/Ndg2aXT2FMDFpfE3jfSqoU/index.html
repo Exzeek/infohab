@@ -702,12 +702,11 @@ function compute(){
   if(G.fin) return G.fin;
   const E=exPts()/EX.length, L=G.lab.score, P=0.6*E+0.4*L;
   const errors=exErrs()+G.lab.errs, T=totalT();
-  const errPen=Math.min(3,Math.max(0,errors-2)*0.25);
   const timePen=T<=NORM_TOTAL*1.5?0:1;
-  let grade=Math.max(1,Math.round(12*P-errPen-timePen));
-  const elite=P>=0.95&&errors<=2&&T<=NORM_TOTAL; if(grade>=12&&!elite) grade=11; grade=Math.min(12,grade);
+  let grade=Math.max(1,Math.round(12*P-timePen));
+  const elite=P>=0.95&& T<=NORM_TOTAL; if(grade>=12&&!elite) grade=11; grade=Math.min(12,grade);
   const done=Object.values(G.ex).filter(x=>x.done).length;
-  return {E,L,P,errors,T,tEx:G.tEx,tLab:G.tLab,errPen,timePen,grade,done,tooFast:T>0&&T<NORM_TOTAL*0.3,labSub:G.lab.submits};
+  return {E,L,P,errors,T,tEx:G.tEx,tLab:G.tLab,timePen,grade,done,tooFast:T>0&&T<NORM_TOTAL*0.3,labSub:G.lab.submits};
 }
 function hud(){
   const r=compute(), T=totalT();
@@ -729,7 +728,7 @@ function renderRes(){
   row("Вправи: "+dec(exPts(),1).replace(",0","")+" з 14 балів ("+Math.round(r.E*100)+"%) × 0,6", dec(12*0.6*r.E));
   row("Лабораторія: "+Math.round(r.L*100)+"% × 0,4", dec(12*0.4*r.L));
   row("Основа (з 12)", dec(12*r.P));
-  row("Помилки: "+r.errors+" (перші 2 без штрафу, далі −0,25, макс. −3)", r.errPen?"−"+dec(r.errPen,2):"0", r.errPen>0);
+ row("Помилок: "+r.errors+". Кожна вже зменшила бал за свою вправу","",false);
   row("Час: "+fmt(r.T)+" з норми "+fmt(NORM_TOTAL)+" (вправи "+fmt(r.tEx)+", лабораторія "+fmt(r.tLab)+")", r.timePen?"−"+r.timePen:"0", r.timePen>0);
   row("Спроба №", String(G.attempt));
   row("Варіант №", String(SEED));
@@ -747,8 +746,8 @@ function renderRes(){
   $("#csv").value=csvLine(); updSend();
 }
 function csvLine(){const r=compute(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const H=["Ім'я","Клас","Тема","Спроба","Вправи (бали з 14)","Лабораторія %","Здач лабораторії","Помилок","Час вправи","Час лабораторія","Час разом","Норма","Основа","Штраф помилки","Штраф час","Оцінка","Позначка","Статус","Зірки квесту","XP","Варіант","Завдання (помилок; н — не виконано)"];
-  const V=[q($("#stName").value||"—"),q($("#stClass").value||GRADE_CLASS),q(TOPIC),G.attempt,dec(exPts(),1),Math.round(r.L*100),G.lab.submits,r.errors,fmt(r.tEx),fmt(r.tLab),fmt(r.T),fmt(NORM_TOTAL),dec(12*r.P),dec(r.errPen,2),r.timePen,r.grade,r.tooFast?"занадто швидко":"",G.fin?"завершено":"не завершено",G.q.stars.reduce((a,b)=>a+(b||0),0),G.xp,SEED,q(taskStr())];
+  const H=["Ім'я","Клас","Тема","Спроба","Вправи (бали з 14)","Лабораторія %","Здач лабораторії","Помилок","Час вправи","Час лабораторія","Час разом","Норма","Основа","Штраф час","Оцінка","Позначка","Статус","Зірки квесту","XP","Варіант","Завдання (помилок; н — не виконано)"];
+  const V=[q($("#stName").value||"—"),q($("#stClass").value||GRADE_CLASS),q(TOPIC),G.attempt,dec(exPts(),1),Math.round(r.L*100),G.lab.submits,r.errors,fmt(r.tEx),fmt(r.tLab),fmt(r.T),fmt(NORM_TOTAL),dec(12*r.P),r.timePen,r.grade,r.tooFast?"занадто швидко":"",G.fin?"завершено":"не завершено",G.q.stars.reduce((a,b)=>a+(b||0),0),G.xp,SEED,q(taskStr())];
   return H.join(";")+"\n"+V.join(";")}
 // ---------- ЖУРНАЛ: деталі по кожному завданню ----------
 // число = скільки помилок у завданні (0 — з першої спроби), «н» — не виконано

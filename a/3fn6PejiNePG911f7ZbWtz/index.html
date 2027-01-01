@@ -843,17 +843,15 @@ function errorsTotal(){return EX.reduce((s,e)=>s+((S.ex[e.id]&&S.ex[e.id].tries)
 function calc(){
   const T=elapsed(),exShare=exPts()/EX.length,labShare=S.labScore||0,share=0.6*exShare+0.4*labShare;
   const base=12*share,errs=errorsTotal();
-  const penErr=Math.min(3,Math.max(0,errs-2)*0.25);
   const penTime=T<=NORM_TOTAL?0:T<=1.5*NORM_TOTAL?1:2;
-  let g=(!exPts()&&!S.labSubs)?0:Math.max(1,Math.round(base-penErr-penTime));
-  if(g===12&&!(share>=0.95&&errs<=2&&T<=NORM_TOTAL))g=11;
+  let g=(!exPts()&&!S.labSubs)?0:Math.max(1,Math.min(12,Math.round(base-penTime)));
   const fast=T>0&&T<0.3*NORM_TOTAL;
-  return {T,exShare,labShare,base,errs,penErr,penTime,g,fast};
+  return {T,exShare,labShare,base,errs,penTime,g,fast};
 }
 function grade(){return (S.final?S.final.r:calc()).g;}
 function updateScore(){$("#sEx").textContent=fmtN(exPts());$("#sStars").textContent=stars();$("#sXp").textContent=S.quest.xp;$("#sLab").textContent=(S.labOk||0)+"/"+LABN;}
-function csvLine(){const r=S.final?S.final.r:calc();const d=new Date();return[S.name||"—",S.cls||"—","Складні розрахунки (8 кл, Р2 Т4)",S.attempt,fmtN(exPts())+"/14",Math.round(r.labShare*100)+"%",r.errs,fmtHM(S.tEx),fmtHM(S.tLab),fmtHM(r.T),r.penErr?("-"+fmtN(r.penErr)):"0",r.penTime?("-"+r.penTime):"0",r.fast?"⚠ занадто швидко":"",stars()+"/15",S.quest.xp,r.g+"/12",d.toLocaleDateString("uk-UA")].join(";");}
-const CSV_HEAD="Ім'я;Клас;Тема;Спроба;Вправи;Лабораторія;Помилки;Час вправ;Час лаб.;Час разом;Штраф помилки;Штраф час;Позначка;Зірки;XP;Оцінка;Дата";
+function csvLine(){const r=S.final?S.final.r:calc();const d=new Date();return[S.name||"—",S.cls||"—","Складні розрахунки (8 кл, Р2 Т4)",S.attempt,fmtN(exPts())+"/14",Math.round(r.labShare*100)+"%",r.errs,fmtHM(S.tEx),fmtHM(S.tLab),fmtHM(r.T),r.penTime?("-"+r.penTime):"0",r.fast?"⚠ занадто швидко":"",stars()+"/15",S.quest.xp,r.g+"/12",d.toLocaleDateString("uk-UA")].join(";");}
+const CSV_HEAD="Ім'я;Клас;Тема;Спроба;Вправи;Лабораторія;Помилки;Час вправ;Час лаб.;Час разом;Штраф час;Позначка;Зірки;XP;Оцінка;Дата";
 function renderRes(){
   flushSeg();const r=S.final?S.final.r:calc();
   $("#grade").textContent=r.g||"—";
@@ -861,7 +859,7 @@ function renderRes(){
   const t=$("#resTable");t.innerHTML="";
   [["Вправи",fmtN(exPts())+" з 14 ("+Math.round(r.exShare*100)+"%)"],["Лабораторія «Статистика сезону»",S.labSubs?Math.round(r.labShare*100)+"% (здано "+S.labSubs+" р.)":"не здано"],
    ["Помилки (вправи + лабораторія)",r.errs],["Час: вправи / лабораторія",fmtHM(S.tEx)+" / "+fmtHM(S.tLab)],["Час разом (норма "+NORM_TOTAL/60+" хв)",fmtHM(r.T)],
-   ["Основа = 12 × (0,6·вправи + 0,4·лаб.)",fmtN(r.base)],["Штраф за помилки (понад 2)",r.penErr?"−"+fmtN(r.penErr):"0"],["Штраф за час",r.penTime?"−"+r.penTime:"0"],
+   ["Основа = 12 × (0,6·вправи + 0,4·лаб.)",fmtN(r.base)],["Штраф за час",r.penTime?"−"+r.penTime:"0"],
    ["Квест: зірки / XP",stars()+" з 15 · "+S.quest.xp+" XP"],["Картки: знаю",S.cards+" з "+CARDS.length]].forEach(([a,b])=>t.append(h("tr",null,h("td",null,a),h("td",null,String(b)))));
   if(r.fast)t.append(h("tr",null,h("td",null,"Позначка для вчителя"),h("td",null,"⚠ занадто швидко")));
   $("#pName").value=S.name;$("#pClass").value=S.cls;$("#nick").value=S.nick;$("#csv").value=CSV_HEAD+"\n"+csvLine();

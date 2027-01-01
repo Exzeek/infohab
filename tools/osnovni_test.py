@@ -210,6 +210,7 @@ def _(t):
         try: p.tap(None, "Наступний день|Завершити", wait=600)
         except Fail:
             if not pg.evaluate(OV): raise
+    pg.wait_for_timeout(700)   # вікно фіналу проявляється плавно
     t.shot(pg, "ferma"); t.check(end and p.sees("#ov button"), "фіналу місії немає"); done(t)
 @scenario("Кібер-фортеця: місія доходить до фіналу")
 def _(t):
@@ -225,6 +226,7 @@ def _(t):
                 except Fail: pass        # гінець саме дійшов до воріт, кнопки змінились
                 break
         else: pg.wait_for_timeout(300)
+    pg.wait_for_timeout(700)   # вікно фіналу проявляється плавно
     t.shot(pg, "fort"); t.check(end and p.sees("#ov button"), "фіналу місії немає"); done(t)
 @scenario("Космодиспетчер: скласти програму, пуск, вікно результату")
 def _(t):

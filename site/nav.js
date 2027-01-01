@@ -41,7 +41,7 @@
    var k=b.querySelector("button"),op=function(o){m.classList.toggle("on",o);k.setAttribute("aria-expanded",o);if(o)m.querySelector("a").focus({preventScroll:true})};
    k.onclick=function(){op(!m.classList.contains("on"))};m.onclick=function(e){if(e.target===m)op(false);if(e.target.closest("[data-sh]")){op(false);h.querySelector("#unSh").click()}};
    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("on")){op(false);k.focus()}})})();document.documentElement.classList.remove("ub-w"); /* .ub-w — місце під шапку, tools/bar_space.py */
-  (function(){var d=new Date(),m=d.getMonth();if(m===11||m===0&&d.getDate()<=29||/[?&]season=/.test(location.search)){var z=document.createElement("script");z.src="/site/season.js?v=1";z.defer=true;document.head.appendChild(z)}})();
+  (function(){var d=new Date(),m=d.getMonth();if(m===11||m===0&&d.getDate()<=29||/[?&]season=/.test(location.search)){var z=document.createElement("script");z.src="/site/season.js?v=2";z.defer=true;document.head.appendChild(z)}})();
   var f=h.querySelector("form"),i=h.querySelector("input"),m=h.querySelector(".m"),C=null;
   function say(t){m.textContent=t;m.classList.add("on");setTimeout(function(){m.classList.remove("on")},2500)}
   f.onsubmit=function(e){e.preventDefault();var c=i.value.replace(/\D/g,"");if(c.length<3){say("У коді 3, 4 або 5 цифр");return}

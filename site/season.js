@@ -1,4 +1,5 @@
 /* Святкове оформлення сторінок зі спільною шапкою (nav.js підключає лише в сезон).
+   На сторінках учителя оздоби за замовчуванням немає.
    1 грудня – 14 січня: гірлянда під шапкою, ялинка біля логотипа, легкий сніг (можна вимкнути ❄), на головній — блок «Новорічне» і сніговик (site/snihovyk.js).
    15–29 січня: на головній — блок «Друк Єдності 29 січня».
    Перевірка в інший час: ?season=ny | ?season=unity. Сніг сам іде лише на головній (на інших сторінках вмикається кнопкою ❄); не йде при prefers-reduced-motion і після вимкнення (localStorage "snow-off"). */
@@ -6,6 +7,9 @@
   var q=(location.search.match(/[?&]season=(\w+)/)||[])[1],d=new Date(),m=d.getMonth(),dd=d.getDate();
   var S=q||(m===11||(m===0&&dd<=14)?"ny":m===0&&dd<=29?"unity":"");
   if(!S||S==="off")return;
+  /* сторінки вчителя спокійні: без гірлянди, ялинки й снігу, доки сам не ввімкнув сніг ❄ на іншій сторінці (аудит, робота 6) */
+  var adult=/^\/(vchyteliu|provesty|kody|konstruktor|start|tyzhden|pult|zhurnal|ktp|dani|prohrama|kontrolna|yak-korystuvatysia|pro-proekt|spivpratsia|vidhuky|perevirka|tema|urok)(\/|$)/.test(location.pathname),sn="";try{sn=localStorage.getItem("snow-off")}catch(e){}
+  if(adult&&!q&&sn!=="0")return;
   var home=location.pathname==="/",tel=matchMedia("(max-width:640px)").matches,h=document.querySelector("header.un"),st=document.createElement("style");
   var red=matchMedia("(prefers-reduced-motion:reduce)").matches,ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
   st.textContent=
@@ -24,6 +28,7 @@
    '.xmb .xl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}'+
    '.xmb .xl a{display:block;background:#ffffff1f;border:1px solid #ffffff38;border-radius:14px;padding:10px 12px;color:#fff;text-decoration:none;font:800 15px Nunito,system-ui,sans-serif}'+
    '.xmb .xl a span{display:block;font-weight:600;font-size:13px;opacity:.85;margin-top:2px}.xmb .xl a:hover{background:#ffffff33}'+
+   '@media(max-width:640px){.xmb{padding:14px;margin:14px 0 4px}.xmb p,.xmb .xl a span{display:none}.xmb h2{margin:0 0 10px;font-size:19px}.xmb .xl{grid-template-columns:1fr 1fr;gap:8px}.xmb .xl a{min-height:44px;display:flex;align-items:center}}'+
    '.xmb:after{content:"❄";position:absolute;right:-6px;top:-22px;font-size:120px;opacity:.10;line-height:1}';
   document.head.appendChild(st);
 
@@ -54,16 +59,6 @@
 
   if(home){
     var at=document.getElementById("showH");at=at&&(at.closest("section")||at);if(!at)return;
-    /* телефон: замість окремого блока — картка в каруселі «Новинки», другою */
-    var nov=document.getElementById("nov");
-    if(tel&&nov&&nov.nvAdd){var li=document.createElement("li"),N=S==="ny"?
-      ["#1f7a55","multstudiia","/seredovyshcha/multstudiia/?set=ny","🎄 Новорічне на urokinfo","Завдання на останні уроки року й канікули: мультик, листівка, гра й вікторина.",
-       [["/seredovyshcha/multstudiia/?set=ny","🎬 Мультик"],["/barvynka/?set=r3","💌 Листівка"],["/hramaisternia/","🎮 Своя гра"],["/infobytva/","⚔️ Вікторина"]]]:
-      ["#0b6bd3","rybalka","/a/R1hKcX7fSJvsc1xJVEzuM4/","⌨️ 29 січня — Друк Єдності","Готовий урок на 15–20 хвилин для 2–6 класу: розминка, замір швидкості й листівка учасника.",
-       [["/a/R1hKcX7fSJvsc1xJVEzuM4/","⌨️ Урок"],["/rybalka/","🎣 Рибалка 3D"]]];
-      li.className="nvi";li.style.setProperty("--c",N[0]);li.dataset.v="/media/demo/"+N[1]+".mp4";li.dataset.p="/media/demo/"+N[1]+".jpg";
-      li.innerHTML='<a href="'+N[2]+'"><b>'+N[3]+'</b><span>'+N[4]+'</span></a><div class="nvx">'+N[5].map(function(x){return'<a href="'+x[0]+'">'+x[1]+'</a>'}).join("")+'</div>';
-      nov.nvAdd(li,1);return}
     var box=document.createElement("section");
     if(S==="ny"){box.className="xmb";box.innerHTML='<h2>🎄 Новорічне на urokinfo</h2><p>Святкові завдання на останні уроки року: мультик для рідних, листівка, гра й вікторина для всього класу.</p><div class="xl">'+
       '<a href="/seredovyshcha/multstudiia/?set=ny">🎬 Новорічний мультик<span>МультСтудія 3D: Сніговик, Ялинка, Миколай і «Щедрик»</span></a>'+

@@ -199,6 +199,15 @@ def _(t):
     t.check(ok, "рибу не спіймати"); t.shot(pg, "ryba")
     pg, p = go(t, "/rybalka/#sadok", 1500); y = pg.evaluate("()=>{const a=document.getElementById('colA');return a?a.getBoundingClientRect().bottom:9e9}")
     t.check(y < 654, "акваріум не на першому екрані садка"); done(t)
+@scenario("Рибалка на час: вибрати заїзд, друкувати до сигналу, підсумок і ще один заїзд")
+def _(t):
+    pg, p = go(t, "/rybalka/?k=4", 2200); p.tap(None, "На час", wait=500); p.tap(None, "1 хв", wait=800)
+    for _ in range(8):
+        x, i = pg.evaluate("()=>{const r=__ryb.chas.run;return [r.text,r.pos]}")
+        for ch in x[i:]: pg.keyboard.type(ch)
+        pg.wait_for_timeout(150)
+    t.shot(pg, "ryba-na-chas"); pg.evaluate("()=>__ryb.chas.test.skip(70)"); p.till("()=>__ryb.state==='card'", "заїзд не закінчився"); pg.wait_for_timeout(900)
+    t.check("100%" in pg.inner_text(".rc") and "рибок" in pg.inner_text(".rc"), "у підсумку немає точності чи улову"); t.shot(pg, "ryba-na-chas-kinets"); p.tap("#cNext", wait=600); t.check(pg.evaluate("__ryb.state") == "run", "«Ще раз» не починає заїзд"); done(t)
 @scenario("Цифрова ферма: місія доходить до фіналу з кнопкою далі")
 def _(t):
     pg, p = go(t, "/ferma/?k=6", 2500); misii(p); end = ""

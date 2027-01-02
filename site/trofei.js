@@ -7,6 +7,10 @@ function W(defs,body){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 function lg(id,a,b,c,x2,y2){return'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(x2||0)+'" y2="'+(y2==null?1:y2)+'"><stop offset="0" stop-color="'+a+'"/>'+(c?'<stop offset=".5" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/>':'<stop offset="1" stop-color="'+b+'"/>')+'</linearGradient>'}
 function spark(x,y,s,c){return'<path d="M'+x+' '+(y-s)+'Q'+(x+s*.18)+' '+(y-s*.18)+' '+(x+s)+' '+y+'Q'+(x+s*.18)+' '+(y+s*.18)+' '+x+' '+(y+s)+'Q'+(x-s*.18)+' '+(y+s*.18)+' '+(x-s)+' '+y+'Q'+(x-s*.18)+' '+(y-s*.18)+' '+x+' '+(y-s)+'Z" fill="'+(c||"#fff")+'"/>'}
 var ART={
+likht:W(lg("l1","#ffe066","#f59f00","#a85d00",1,0)+lg("l2","#fffbe6","#ffd43b","#ff922b")+lg("l3","#74c0fc","#1864ab"),
+ '<circle cx="128" cy="140" r="116" fill="url(#gl)"/><path d="M76 84Q72 18 128 18T180 84" fill="none" stroke="#1b1e28" stroke-width="16" stroke-linecap="round"/><path d="M76 84Q72 18 128 18T180 84" fill="none" stroke="#dee2e6" stroke-width="6" stroke-linecap="round"/>'+
+ '<path d="M104 50h48l16 30H88z" fill="url(#l1)" '+O+'/><path d="M82 86h92q18 44 0 96H82q-18-52 0-96z" fill="url(#l2)" '+O+'/><path d="M128 104q30 32 14 56q-14 18-28 0q-10-16 4-28q2 10 8 8q6-12 2-36z" fill="#f03e3e" stroke="#c92a2a" stroke-width="4" stroke-linejoin="round"/><path d="M127 140q14 14 4 24q-10 4-10-8q0-8 6-16z" fill="#ffe066"/>'+
+ '<path d="M108 86q-12 46 0 96M148 86q12 46 0 96" fill="none" stroke="#1b1e28" stroke-opacity=".55" stroke-width="5"/><path d="M92 102q-8 30-2 58" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><rect x="70" y="180" width="116" height="20" rx="8" fill="url(#l1)" '+O+'/><path d="M62 200h132l10 34H52z" fill="url(#l3)" '+O+'/><path d="M66 218q14-10 28 0t28 0 28 0 28 0 12-2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'+spark(218,66,14,"#ffd43b")+spark(38,84,10,"#ffd43b")+spark(222,160,9)),
 kompas:W(lg("k1","#fff3bf","#fcc419","#b36b00")+lg("k2","#e7f5ff","#a5d8ff","#4dabf7")+lg("k3","#ff8787","#e03131"),
  '<circle cx="128" cy="128" r="118" fill="url(#gl)"/><path d="M112 44h32v-14a16 16 0 0 0-32 0z" fill="url(#k1)" '+O+'/><circle cx="128" cy="140" r="98" fill="url(#k1)" '+O+'/><circle cx="128" cy="140" r="76" fill="url(#k2)" '+O+'/>'+
  [0,45,90,135,180,225,270,315].map(function(a){return'<path d="M128 72v'+(a%90?9:16)+'" transform="rotate('+a+' 128 140)" stroke="#1b1e28" stroke-width="'+(a%90?4:7)+'" stroke-linecap="round"/>'}).join("")+
@@ -157,12 +161,13 @@ var L=[
  {k:"fortetsia",a:"shchyt",n:"Кібер-щит",env:"Кібер-фортеця",how:"Пройди всі 11 рівнів фортеці для свого класу",d:"Тримає удар вірусів і фішингових листів. На ньому замок, бо сильний пароль захищає найкраще."},
  {k:"kosmos",a:"marsokhid",n:"Золотий марсохід",env:"Космодиспетчер",how:"Пройди всі 10 рівнів Космодиспетчера для свого класу",d:"Їде лише за програмою і сам обминає скелі. Дістається диспетчеру, який довів марсохід до бази на всіх рівнях."},
  {k:"rybalka",a:"rybka",n:"Золота рибка",env:"Рибалка",how:"Злови велику рибу-боса",d:"Найхитріша риба озера. Клює лише на швидкі й точні пальці."},
+ {k:"likhtar",a:"likht",n:"Штормовий ліхтар",env:"Рибалка на час",how:"Пройди всі три заїзди на час: Зграю, Шторм і Турнір",d:"Не гасне на жодному вітрі. Світить тому, хто дійшов до фінішу, хоч би як швидко він друкував."},
  {k:"ferma",a:"kapibara",n:"Капібара-талісман",env:"Цифрова ферма",how:"Пройди всі 7 місій ферми для свого класу",d:"Найспокійніша капібара з мандаринкою на голові. Їй добре там, де датчики й умови працюють самі."},
  {k:"atelie",a:"naper",n:"Золотий наперсток",env:"Ательє героя",how:"Виконай три місії свого класу",d:"Ним користуються майстри, чий одяг пройшов дощ, сніг і навіть погляд сови."},
  {k:"ekspedytsiia",a:"kompas",n:"Компас мандрівника",env:"Експедиція тижня",how:"Пройди одну експедицію тижня до кінця",d:"Стрілка показує не на північ, а туди, де ще не ступала твоя нога. Дістається тому, хто довів історію до кінця."},
  {k:"fririder",a:"sholom",n:"Шолом фрірайдера",env:"Фрірайдер",how:"Пройди всі траси",d:"Подряпин безліч, а цілий. Шолом того, хто проїхав усі траси й жодної не кинув."}];
 /* сила трофея живе в site/syla.js: довантажуємо поруч, де її ще немає */
-function needSyla(){return window.SYLA?Promise.resolve():new Promise(function(res,rej){var s=document.createElement("script");s.src=(window.SKR&&SKR.href?SKR.href("/site/syla.js"):"/site/syla.js")+"?v=1";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function needSyla(){return window.SYLA?Promise.resolve():new Promise(function(res,rej){var s=document.createElement("script");s.src=(window.SKR&&SKR.href?SKR.href("/site/syla.js"):"/site/syla.js")+"?v=2";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 var TROF={list:L,by:function(k){return L.filter(function(t){return t.k===k})[0]||null},
  svg:function(k){var t=TROF.by(k);return t?(t.ost?TROF.yearSvg(t.ost):ART[t.a]):""},
  url:function(k){return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(TROF.svg(k))}};

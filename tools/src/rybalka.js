@@ -1,6 +1,7 @@
 // Гра «Рибалка» — клавіатурний тренажер у 3D (three.js). Збірка: bash tools/build_rybalka.sh
 import * as THREE from 'three';
 import { legenda } from "./legenda.js";
+import { chas } from "./rybalka_chas.js"; /* ⏱ режим «На час»: 1, 3 і 5 хвилин */
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /* ================== ДАНІ ================== */
@@ -12,7 +13,7 @@ const FG = {};[["lp","Backquote Digit1 KeyQ KeyA KeyZ"],["lr","Digit2 KeyW KeyS 
 function codeFor(ch){ if(ch==null) return null; const low=ch.toLowerCase(); for(const c in UA) if(UA[c]===ch) return {c,sh:false}; for(const c in SH) if(SH[c]===ch) return {c,sh:true}; for(const c in UA) if(UA[c]===low && low!==ch) return {c,sh:true}; return null; }
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const STAT = ls.get("kbd-stat",{});
-function stat(ch,ok){window.GL&&!isFree()&&GL.cnt(ok?"ok":"bad",1,ok?null:(ch===" "?"пробіл":ch));const t=codeFor(ch);if(!t)return;const s=STAT[t.c]||(STAT[t.c]={n:0,e:0});s.n++;if(!ok)s.e++;ls.set("kbd-stat",STAT)}
+function stat(ch,ok){window.GL&&!isFree()&&!isRun()&&GL.cnt(ok?"ok":"bad",1,ok?null:(ch===" "?"пробіл":ch));const t=codeFor(ch);if(!t)return;const s=STAT[t.c]||(STAT[t.c]={n:0,e:0});s.n++;if(!ok)s.e++;ls.set("kbd-stat",STAT)}
 function weakLetters(n){return Object.keys(STAT).filter(c=>UA[c]&&/[а-яіїєґ]/.test(UA[c])&&STAT[c].n>=3).sort((a,b)=>(STAT[b].e/STAT[b].n)-(STAT[a].e/STAT[a].n)).slice(0,n).map(c=>UA[c])}
 
 // Класи: кількість літер-приманки, секунд на знак, тексти для риб різного розміру
@@ -28,15 +29,15 @@ const GR = {
  4:{bait:3,spc:1.1,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєф",t:[
    ["Окунь клює.","Тиха вода.","Ранок на озері.","Ось і щука!","Поплавець тоне.","Плітка срібна.","Тягни сильніше!","Чапля летить.","Хвиля біжить.","Лин ховається.","Сонце сходить.","Вудка гнеться.","Клює карась!","Шумить очерет.","Чистий ставок."],
    ["Біт ловить рибу.","Над озером туман.","Щука любить глибину.","Сом живе під корчем.","Лящ клює на світанку.","Тато чистить рибу.","Човен пливе до острова.","Ми взяли черв'ячків.","Окунь вистрибнув з води.","Рибалка зварив юшку.","На гачку блищить плітка.","Вітер жене хвилі.","Чайка кружляє над водою.","Поплавець ледь гойдається."],
-   ["Вранці над озером стоїть густий туман.","Справжній рибалка не поспішає.","Карась ховається серед латаття.","Біля старого містка клює великий окунь.","Дідусь навчив мене в'язати гачок.","Сонце золотить воду в тихій затоці.","Щука схопила блешню біля очерету.","Ми відпустили малу рибку назад у річку.","Під вечір над водою літають ластівки.","Чистий берег — гордість кожного рибалки."]]},
+   ["Вранці над озером стоїть густий туман.","Справжній рибалка не поспішає.","Карась ховається серед латаття.","Біля старого містка клює великий окунь.","Дідусь навчив мене в'язати гачок.","Сонце золотить воду в тихій затоці.","Щука схопила блешню біля очерету.","Ми відпустили малу рибку назад у річку.","Під вечір над водою літають ластівки.","Чистий берег радує кожного рибалку."]]},
  5:{bait:3,spc:.85,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєфйґ",t:[
-   ["Файл зберігся.","Риба клює!","Пароль надійний?","Тисни Enter.","Папка порожня.","Біт працює.","Миша клацнула.","Новий слайд.","Вудка готова.","Сайт відкрито.","Ґанок біля води.","Курсор блимає.","Лист надіслано.","Диск заповнено.","Щука близько!"],
-   ["Інформацію зберігають у файлах.","Щука чатує біля берега.","Браузер відкриває сайти.","Папки допомагають навести лад.","Робот Біт рахує улов.","Клавіатура — пристрій введення.","Монітор показує зображення.","Короп виринув біля ґанку.","Лящ тримається глибини.","Повідомлення прийшло на пошту.","Ярлик відкриває програму.","Рибалка записав улов у таблицю.","Принтер друкує звіт.","Документ треба зберегти."],
+   ["Файл зберігся.","Риба клює!","Пароль надійний?","Тисни пробіл.","Папка порожня.","Біт працює.","Миша клацнула.","Новий слайд.","Вудка готова.","Сайт відкрито.","Ґанок біля води.","Курсор блимає.","Лист надіслано.","Диск заповнено.","Щука близько!"],
+   ["Інформацію зберігають у файлах.","Щука чатує біля берега.","Браузер відкриває сайти.","Папки допомагають навести лад.","Робот Біт рахує улов.","Клавіатура вводить текст у комп'ютер.","Монітор показує зображення.","Короп виринув біля ґанку.","Лящ тримається глибини.","Повідомлення прийшло на пошту.","Ярлик відкриває програму.","Рибалка записав улов у таблицю.","Принтер друкує звіт.","Документ треба зберегти."],
    ["Надійний пароль має бути довгим і складним.","Рибалка тихо сидить на дерев'яному містку.","Операційна система керує роботою комп'ютера.","Не відкривай листи від незнайомих людей.","Біт зберіг фото улову в окрему папку.","Вранці над озером кружляють білі чайки.","Перевіряй інформацію в кількох джерелах.","Великий короп довго не здавався рибалці.","Створюй резервні копії важливих файлів.","Ґава сіла на човен і дивиться на воду."]]},
  6:{bait:3,spc:.7,pool:"аоілвнмкрстдупеяигзбьшчхжюцщїєфйґ",t:[
    ["Алгоритм виконано.","Клює окунь!","Змінна змінилась.","Цикл завершено.","Умова істинна.","Спрайт рухається.","Блок вставлено.","Таблиця готова.","Формула працює.","Слайд додано.","Щука на гачку!","Лічильник +1.","Сцена змінилась.","Код запущено.","Помилку знайдено."],
-   ["Цикл повторює команди кілька разів.","На світанку риба клює найкраще.","Презентація складається зі слайдів.","Змінна зберігає значення.","Спрайт виконує команди зі скрипту.","Умова перевіряє, чи правда це.","Рибалка рахує улов у таблиці.","Формула починається зі знака рівності.","Короп повільно пливе під лататтям.","Алгоритм має чіткий порядок дій.","Діаграма показує дані наочно.","Сом ховається під старим корчем.","Блоки в Scratch з'єднуються як пазли.","Для пошуку додай ключові слова."],
-   ["Умова в алгоритмі допомагає вибрати правильну дію.","Велика щука несподівано схопила блешню біля очерету.","Електронна таблиця сама обчислює формули й будує діаграми.","Програма в Scratch складається зі спрайтів, сцен і скриптів.","Досвідчений рибалка знає, де риба ховається вдень.","Цикл із лічильником повторює дії задану кількість разів.","Гарна презентація має мало тексту й зрозумілі схеми.","На світанку над річкою стелиться густий білий туман.","Перед тим як запускати програму, перевір її алгоритм.","Дані в таблиці можна сортувати й фільтрувати за умовою."]]}
+   ["Цикл повторює команди кілька разів.","На світанку риба клює найкраще.","Презентація складається зі слайдів.","Змінна зберігає значення.","Спрайт виконує команди зі скрипту.","Умова перевіряє, чи правда це.","Рибалка рахує улов у таблиці.","Формула починається зі знака рівності.","Короп повільно пливе під лататтям.","Алгоритм має чіткий порядок дій.","Діаграма показує дані наочно.","Сом ховається під старим корчем.","Блоки скрипту з'єднуються як пазли.","Для пошуку додай ключові слова."],
+   ["Умова в алгоритмі допомагає вибрати правильну дію.","Велика щука несподівано схопила блешню біля очерету.","Електронна таблиця сама обчислює формули й будує діаграми.","Проєкт складається зі спрайтів, сцен і скриптів.","Досвідчений рибалка знає, де риба ховається вдень.","Цикл із лічильником повторює дії задану кількість разів.","Гарна презентація має мало тексту й зрозумілі схеми.","На світанку над річкою стелиться густий білий туман.","Перед тим як запускати програму, перевір її алгоритм.","Дані в таблиці можна сортувати й фільтрувати за умовою."]]}
 };
 // Види риб: ярус (довжина тексту), вага, кольори, візерунок
 const FISH = [
@@ -118,36 +119,38 @@ const HOR = new THREE.Color("#ffd9b0"), TOP = new THREE.Color("#4a86c9"), FOGC =
 scene.fog = new THREE.Fog(FOGC, 35, 230);
 
 // Небо
+const SUNP = {value:1}; /* яскравість сонця: у шторм воно за хмарами */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
  side:THREE.BackSide, depthWrite:false, fog:false,
- uniforms:{uTop:{value:TOP},uHor:{value:HOR},uSun:{value:SUN}},
+ uniforms:{uTop:{value:TOP},uHor:{value:HOR},uSun:{value:SUN},uS:SUNP},
  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform vec3 uTop,uHor,uSun;varying vec3 vD;void main(){float y=max(vD.y,0.);vec3 c=mix(uHor,uTop,pow(y,.55));float s=max(dot(normalize(vD),uSun),0.);c+=vec3(1.,.8,.55)*pow(s,350.)*3.+vec3(1.,.7,.45)*pow(s,8.)*.35;gl_FragColor=vec4(c,1.);}`
+ fragmentShader:`uniform vec3 uTop,uHor,uSun;uniform float uS;varying vec3 vD;void main(){float y=max(vD.y,0.);vec3 c=mix(uHor,uTop,pow(y,.55));float s=max(dot(normalize(vD),uSun),0.);c+=(vec3(1.,.8,.55)*pow(s,350.)*3.+vec3(1.,.7,.45)*pow(s,8.)*.35)*uS;gl_FragColor=vec4(c,1.);}`
 }));
 scene.add(sky);
 
 // Світло
-scene.add(new THREE.HemisphereLight("#cfe6ff", "#4a5a3a", 1.1));
+const hemi = new THREE.HemisphereLight("#cfe6ff", "#4a5a3a", 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight("#ffe2bd", 2.2); sun.position.copy(SUN).multiplyScalar(50).setY(30); scene.add(sun);
 const showL = new THREE.DirectionalLight("#fff1dc", 0); showL.position.set(2.5,5,9); scene.add(showL); scene.add(showL.target);
 
 // Вода (хвилі в шейдері; та сама функція h() у JS для поплавця)
-const W = (x,z,t)=> Math.sin(x*.29+z*.17+t*1.1)*.11 + Math.sin(-x*.21+z*.43+t*1.4)*.07 + Math.sin(x*.83+z*.37+t*2.1)*.035 + Math.sin((x*1.7-z*1.3)+t*2.7)*.022;
-const waterU = {uT:{value:0},uSun:{value:SUN},uDeep:{value:new THREE.Color("#0f3b4f")},uShal:{value:new THREE.Color("#2f7f86")},uSky:{value:TOP},uHor:{value:HOR},uFog:{value:FOGC},uFN:{value:35},uFF:{value:230},uRip:{value:new THREE.Vector4(0,0,-99,0)}};
+let WA = 1; /* висота хвиль: у шторм більша */
+const W = (x,z,t)=> (Math.sin(x*.29+z*.17+t*1.1)*.11 + Math.sin(-x*.21+z*.43+t*1.4)*.07 + Math.sin(x*.83+z*.37+t*2.1)*.035 + Math.sin((x*1.7-z*1.3)+t*2.7)*.022)*WA;
+const waterU = {uT:{value:0},uA:{value:1},uS:SUNP,uSun:{value:SUN},uDeep:{value:new THREE.Color("#0f3b4f")},uShal:{value:new THREE.Color("#2f7f86")},uSky:{value:TOP},uHor:{value:HOR},uFog:{value:FOGC},uFN:{value:35},uFF:{value:230},uRip:{value:new THREE.Vector4(0,0,-99,0)}};
 const water = new THREE.Mesh(new THREE.PlaneGeometry(600, 600, 160, 160), new THREE.ShaderMaterial({
  uniforms:waterU, fog:false,
- vertexShader:`uniform float uT;uniform vec4 uRip;varying vec3 vW;varying vec3 vN;
+ vertexShader:`uniform float uT,uA;uniform vec4 uRip;varying vec3 vW;varying vec3 vN;
  float h(vec2 p){float r=0.;float d=distance(p,uRip.xy);float a=uT-uRip.z;if(a>0.&&a<3.)r=sin(d*7.-a*9.)*.06*exp(-d*.6)*(1.-a/3.)*smoothstep(a*3.2+.3,a*3.2-.6,d);
-  return sin(p.x*.29+p.y*.17+uT*1.1)*.11+sin(-p.x*.21+p.y*.43+uT*1.4)*.07+sin(p.x*.83+p.y*.37+uT*2.1)*.035+sin((p.x*1.7-p.y*1.3)+uT*2.7)*.022+r;}
+  return (sin(p.x*.29+p.y*.17+uT*1.1)*.11+sin(-p.x*.21+p.y*.43+uT*1.4)*.07+sin(p.x*.83+p.y*.37+uT*2.1)*.035+sin((p.x*1.7-p.y*1.3)+uT*2.7)*.022)*uA+r;}
  void main(){vec4 w=modelMatrix*vec4(position,1.);float e=.06;float y=h(w.xz);float hx=h(w.xz+vec2(e,0.))-y;float hz=h(w.xz+vec2(0.,e))-y;vN=normalize(vec3(-hx/e,1.,-hz/e));w.y+=y;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT,uFN,uFF;uniform vec3 uSun,uDeep,uShal,uSky,uHor,uFog;uniform vec4 uRip;varying vec3 vW;varying vec3 vN;
+ fragmentShader:`uniform float uT,uA,uS,uFN,uFF;uniform vec3 uSun,uDeep,uShal,uSky,uHor,uFog;uniform vec4 uRip;varying vec3 vW;varying vec3 vN;
  float h(vec2 p){float r=0.;float d=distance(p,uRip.xy);float a=uT-uRip.z;if(a>0.&&a<3.)r=sin(d*7.-a*9.)*.06*exp(-d*.6)*(1.-a/3.)*smoothstep(a*3.2+.3,a*3.2-.6,d);
-  return sin(p.x*.29+p.y*.17+uT*1.1)*.11+sin(-p.x*.21+p.y*.43+uT*1.4)*.07+sin(p.x*.83+p.y*.37+uT*2.1)*.035+sin((p.x*1.7-p.y*1.3)+uT*2.7)*.022+r;}
+  return (sin(p.x*.29+p.y*.17+uT*1.1)*.11+sin(-p.x*.21+p.y*.43+uT*1.4)*.07+sin(p.x*.83+p.y*.37+uT*2.1)*.035+sin((p.x*1.7-p.y*1.3)+uT*2.7)*.022)*uA+r;}
  void main(){vec3 v=normalize(cameraPosition-vW);vec2 q=vW.xz;float e0=.04,y0=h(q);vec3 pn=normalize(vec3(-(h(q+vec2(e0,0.))-y0)/e0,1.,-(h(q+vec2(0.,e0))-y0)/e0));
   vec3 n=normalize(pn+vec3(sin(q.x*6.1+q.y*2.3+uT*3.)*.035+sin(q.y*8.7-q.x*3.1-uT*2.3)*.025+sin((q.x*13.+q.y*17.)+uT*4.1)*.012,0.,cos(q.y*7.3+q.x*1.7+uT*2.6)*.035+sin(q.x*10.9-q.y*4.4+uT*1.7)*.025+cos((q.x*15.-q.y*11.)-uT*3.7)*.012));
   float fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);vec3 sk=mix(uHor,uSky,clamp(r.y*1.6,0.,1.));
   vec3 c=mix(uShal,uDeep,clamp(length(q-vec2(0.,6.))/40.,0.,1.));c=mix(c,sk,clamp(fr*.9+.12,0.,1.));
-  float sp=pow(max(dot(r,uSun),0.),260.)*2.2+pow(max(dot(r,uSun),0.),20.)*.18;c+=vec3(1.,.85,.6)*sp;
+  float sp=pow(max(dot(r,uSun),0.),260.)*2.2+pow(max(dot(r,uSun),0.),20.)*.18;c+=vec3(1.,.85,.6)*sp*uS;
   float d=distance(cameraPosition,vW);c=mix(c,uFog,smoothstep(uFN,uFF,d));gl_FragColor=vec4(c,1.);}`
 }));
 water.rotation.x = -Math.PI/2; scene.add(water);
@@ -297,7 +300,7 @@ let K = +(new URLSearchParams(location.search).get("k")) || ls.get("ryb-k",3); i
 const mob=$("#mob");
 const SAVE = Object.assign({caught:{},total:0,lost:0,best:{},xp:0,junk:{},trophy:{},bossCD:0}, ls.get("ryb-save",{}));
 let FREE=(()=>{try{return sessionStorage.getItem("ryb-mode")}catch(e){return null}})(); /* null — ще не вибрано; "1" — вільно; "0" — місії */
-const isFree=()=>FREE==="1";
+const isFree=()=>FREE==="1", isRun=()=>FREE==="2"; /* "2" — на час */
 /* ⚡ сила трофея (site/syla.js): helped — рибу витягнуто завдяки силі, тоді вона є в садку, але в залік учителеві не йде */
 let SY="", saved=false, helped=false, xtra=0;
 const sila=()=>window.SYLA?SYLA.kind("rybalka"):"";
@@ -393,22 +396,34 @@ function onChar(ch,code){ if(state==="wait"){ if(baitPos>=bait.length) return; /
    else { errs++; tLeft-=.6; SFX.bad(); camShake=.25; ui.tgt.classList.remove("shake"); void ui.tgt.offsetWidth; ui.tgt.classList.add("shake"); if(errs>Math.max(4,Math.round((typedAll+text.length)*diff().errK*(isFree()?1.6:1)))) lost("Волосінь не витримала — забагато помилок. Риба зірвалася!"); }
  } }
 function flashKey(ok){ ui.tgt.style.boxShadow=ok?"0 0 0 3px #40c05788":"0 0 0 3px #fa525288"; clearTimeout(flashKey.h); flashKey.h=setTimeout(()=>ui.tgt.style.boxShadow="",180); }
-document.addEventListener("keydown",e=>{ if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1)) return; /* AltGr (Ctrl+Alt у Windows) потрібен для Ґ */ if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
+document.addEventListener("keydown",e=>{ if(isRun()&&state==="run"&&e.repeat){ e.preventDefault(); return; } /* затиснута клавіша не друкує й не рахується помилкою */
+ if(e.metaKey||(e.ctrlKey||e.altKey)&&!((e.ctrlKey&&e.altKey||e.getModifierState&&e.getModifierState("AltGraph"))&&e.key&&e.key.length===1)) return; /* AltGr (Ctrl+Alt у Windows) потрібен для Ґ */ if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=="mob") return;
+ if(isRun()&&(state==="runend"||state==="card"||state==="idle"||state==="done")){ if(e.target&&e.target.tagName==="BUTTON"&&state!=="runend") return; if(e.code==="Enter"&&state==="card") $("#cNext").click(); if(e.code==="Space"||e.code==="Enter"||state==="runend") e.preventDefault(); return; } /* хто ще друкує після сигналу, не закриє результат пробілом */
  if((e.code==="Space"||e.code==="Enter")&&(state==="idle"||state==="done"||state==="card")){ e.preventDefault(); if(state==="card") $("#cNext").click(); else if(FREE==null){ setMode("0"); modeEl.hidden=true; ui.btn.hidden=false; cast(); } else cast(); return; }
- if(state!=="wait"&&state!=="reel") return;
+ if(state!=="wait"&&state!=="reel"&&state!=="run"||state==="run"&&!$("#colm").hidden) return;
  let ch=null; const k=e.key;
  if(k&&k.length===1){ if(/[a-z]/i.test(k)&&UA[e.code]){ const caps=e.getModifierState&&e.getModifierState("CapsLock"); const u=UA[e.code]; ch=/[а-яіїєґ]/.test(u)?((e.shiftKey!==caps)?u.toUpperCase():u):(e.shiftKey&&SH[e.code]?SH[e.code]:u); ui.lay.textContent="Перемкни розкладку на УКР: Alt + Shift або Win + Пробіл"; }
   else { ch=/[ʼ’`]/.test(k)?"'":k; if(/[а-яіїєґ]/i.test(k)) ui.lay.textContent=""; } }
- if(ch==null) return; e.preventDefault(); onChar(ch,e.code); });
-mob.addEventListener("input",()=>{ const v=mob.value.replace(/\n/g,""); mob.value=""; for(const c of v) onChar(/[ʼ’`]/.test(c)?"'":c); });
-$("#stage").addEventListener("pointerdown",()=>{ if(matchMedia("(pointer:coarse)").matches&&(state==="wait"||state==="reel")) mob.focus(); });
-ui.btn.onclick=()=>{ if(FREE==null) return modeAsk(); cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); };
+ if(ch==null) return; e.preventDefault(); if(state==="run") CH.onChar(ch,!e.code||document.documentElement.classList.contains("kbd-open")?"t":"k"); else onChar(ch,e.code); });
+mob.addEventListener("input",()=>{ const v=mob.value.replace(/\n/g,""); mob.value=""; for(const c of v){ const q=/[ʼ’`]/.test(c)?"'":c; if(state==="run") CH.onChar(q,"t"); else onChar(q); } });
+$("#stage").addEventListener("pointerdown",()=>{ if(matchMedia("(pointer:coarse)").matches&&(state==="wait"||state==="reel"||state==="run")) mob.focus(); });
+ui.btn.onclick=()=>{ if(FREE==null) return modeAsk(); if(isRun()) return runAsk(); cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); };
 /* ---- 🎯 Місії чи 🌿 Вільно: один вибір перед першим закиданням (у садку його можна змінити) ---- */
-const modeEl=document.createElement("div"); modeEl.className="mode"; modeEl.hidden=true; modeEl.innerHTML='<button type="button" data-m="0">🎯 Місії<small>рівні, боси, залік учителю</small></button><button type="button" data-m="1">🌿 Вільно<small>без таймера, у своєму темпі</small></button>'; ui.btn.before(modeEl);
+const modeEl=document.createElement("div"); modeEl.className="mode"; modeEl.hidden=true; modeEl.innerHTML='<button type="button" data-m="0">🎯 Місії<small>рівні, боси, залік учителю</small></button><button type="button" data-m="1">🌿 Вільно<small>без таймера, у своєму темпі</small></button><button type="button" data-m="2">⏱ На час<small>друк на швидкість: 1, 3 або 5 хвилин</small></button>'; const MODE0=modeEl.innerHTML; ui.btn.before(modeEl);
 function setMode(m){ FREE=m; try{sessionStorage.setItem("ryb-mode",m)}catch(e){} document.documentElement.classList.toggle("ryb-free",m==="1"); }
-function modeAsk(){ if(state!=="idle") return; ui.btn.hidden=true; modeEl.hidden=false; say("Як рибалимо сьогодні?"); }
-modeEl.addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; setMode(b.dataset.m); modeEl.hidden=true; ui.btn.hidden=false; cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); });
-if(FREE==null) modeAsk(); else setMode(FREE);
+function modeAsk(){ if(state!=="idle") return; ui.btn.hidden=true; modeEl.innerHTML=MODE0; modeEl.className="mode"; modeEl.hidden=false; say("Як рибалимо сьогодні?"); }
+function runAsk(){ state="idle"; ui.btn.hidden=true; ui.tgt.innerHTML=""; modeEl.innerHTML=CH.menu(K); modeEl.className="mode runs"; modeEl.hidden=false; say("⏱ Обери заїзд"); }
+const mobFocus=()=>{ if(matchMedia("(pointer:coarse)").matches) mob.focus(); };
+modeEl.addEventListener("click",e=>{ const d=e.target.closest("[data-d]"); if(d){ modeEl.hidden=true; ac(); CH.start(+d.dataset.d,K); mobFocus(); return; } const b=e.target.closest("[data-m]"); if(!b) return; setMode(b.dataset.m); if(isRun()) return runAsk(); modeEl.hidden=true; ui.btn.hidden=false; cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); });
+/* ⏱ частини гри, які бере заїзд на час */
+const CH=chas({scene,camera,FISH,ls,ui,SFX,$,mob,W,makeFish,say,stat,flashKey,paintTarget,splash:doSplash,ring,sila,pick:runAsk,focus:mobFocus,thunder:()=>{ nz(2.2,.2,"lowpass",240,50,.25); },
+ waves:v=>{ WA=v; waterU.uA.value=v; }, sunP:SUNP, cam:v=>{ camShake=Math.max(camShake,v); }, setState:s=>{ state=s; }, saved:()=>{ ls.set("ryb-save",SAVE); updHud(); }, closeCards:()=>{ clearFish(); bossEl.hidden=true; $("#card").hidden=true; },
+ shake:el=>{ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); },
+ keep:(F,kg)=>{ const r=SAVE.caught[F.id]||{n:0,best:0}; r.n++; r.best=Math.max(r.best,kg||+rnd(F.w[0],F.w[1]).toFixed(F.w[1]<1?2:1)); SAVE.caught[F.id]=r; SAVE.total++; },
+ shot:(g,s)=>{ renderer.render(scene,camera); const w=canvas.width,h=canvas.height,q=Math.min(w,h); g.drawImage(canvas,(w-q)/2,(h-q)/2,q,q,0,0,s,s); },
+ toBag:(o,nm)=>dataBlob(o).then(b=>needSkr().then(S=>S.put({kind:"poster",name:nm,img:b,from:"rybalka"}))).then(()=>{ bagToast("📸 Грамота в рюкзаку"); const p=$("#cPhoto"); if(p){ p.disabled=true; p.textContent="✓ Грамота в рюкзаку"; } },()=>bagToast("Не вдалося покласти грамоту в рюкзак")),
+ env:{top:TOP,hor:HOR,fog:FOGC,deep:waterU.uDeep.value,shal:waterU.uShal.value,sun,hemi,clouds:CLOUDS}});
+if(FREE==null) modeAsk(); else { setMode(FREE); if(isRun()) runAsk(); }
 /* ---- поворот риби на картці улову ---- */
 let fishRot=0, fishDrag=null; canvas.style.touchAction="none";
 canvas.addEventListener("pointerdown",e=>{ if(state==="card"&&fish){ fishDrag={x:e.clientX,r:fishRot}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); } });
@@ -464,8 +479,8 @@ function aquarium(){ const caught=FISH.filter(f=>SAVE.caught[f.id]); const ov=do
  return ov; }
 
 /* ================== HUD ================== */
-const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); glInit(); if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
-$("#rst").onclick=()=>restartGame();
+const ksel=$("#ksel"); ksel.value=String(K); ksel.onchange=()=>{ K=+ksel.value; ls.set("ryb-k",K); history.replaceState(null,"","?k="+K); glInit(); if(isRun()){ CH.stop(); $("#card").hidden=true; runAsk(); return; } if(state==="wait"||state==="reel"){ clearFish(); state="done"; bossEl.hidden=true; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; say("Клас змінено. Закинь вудку!"); ui.tgt.innerHTML=""; ui.bar.hidden=true; } };
+$("#rst").onclick=()=>{ CH.hold("Пауза. Друкуй далі, і час піде знову."); restartGame(); };
 function glInit(){ window.GL&&GL.init({id:"rybalka",title:"Рибалка",k:K,set:K+" клас",total:10,unit:"рибок",mode:"fish"}); } glInit();
 const sb=$("#snd"); const sndUpd=()=>{ sb.textContent=soundOn?"🔊":"🔇"; sb.setAttribute("aria-pressed",soundOn); }; sndUpd(); sb.onclick=()=>{ soundOn=!soundOn; ls.set("ryb-sound",soundOn); sndUpd(); if(soundOn){ ac(); SFX.nibble(); } else ambStop(); };
 const lvEl=document.createElement("span"); lvEl.className="glass lv"; lvEl.title="Рівень рибалки: кожні 3 рибини — новий рівень"; $("#col").before(lvEl);
@@ -479,14 +494,15 @@ function fishPics(){ if(PICS) return PICS; PICS={}; let R; try{ R=new THREE.WebG
   cam.left=-hw; cam.right=hw; cam.top=hw/2; cam.bottom=-hw/2; cam.position.set(c.x,c.y,8); cam.updateProjectionMatrix(); R.render(sc,cam); PICS[id]=R.domElement.toDataURL("image/png");
   sc.remove(f); f.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ o.material.map&&o.material.map.dispose(); o.material.dispose(); } }); };
  FISH.forEach(F=>snap(F.id,F)); BOSSES.forEach(b=>snap(b.id,FISH.find(f=>f.id===b.base),b)); R.dispose(); R.forceContextLoss&&R.forceContextLoss(); return PICS; }
-$("#col").onclick=()=>{ const m=$("#colm"); m.hidden=false; mob.blur(); const P=fishPics(), got=FISH.filter(f=>SAVE.caught[f.id]).length;
+$("#col").onclick=()=>{ CH.hold("Пауза. Друкуй далі, і час піде знову."); const m=$("#colm"); m.hidden=false; mob.blur(); const P=fishPics(), got=FISH.filter(f=>SAVE.caught[f.id]).length;
  const fc=(cls,id,name,sub,emoji)=>`<div class="fc ${cls}">${emoji?`<span class="em">${emoji}</span>`:P[id]?`<img src="${P[id]}" alt="" width="150" height="75">`:`<span class="em">🐟</span>`}<b>${name}</b><small>${sub}</small></div>`;
  m.innerHTML=`<div class="cd wide sadok"><button type="button" class="sx" id="colX2" aria-label="Закрити садок">✕</button><div class="ct">🐟 Мій садок · ${got} з ${FISH.length} видів<br>⭐ рівень ${lvl()}</div>
  <button type="button" class="aqb" id="colA"><span class="aqf" aria-hidden="true">${FISH.filter(f=>SAVE.caught[f.id]&&P[f.id]).slice(0,4).map((f,i)=>`<img src="${P[f.id]}" alt="" style="--i:${i};--y:${i%2?46:6}px">`).join("")}</span><b>🐠 Мій акваріум</b><small>${got?"Подивись, як плавають твої риби":"Спіймай рибу, і вона попливе тут"}</small></button><div class="grid">${FISH.map(f=>{const r=SAVE.caught[f.id];return fc(r?"":"un",f.id,r?f.n:"???",r?`спіймано: ${r.n} · рекорд ${r.best} кг`:(f.rare?"рідкісна":"ще не спіймано"))}).join("")}</div>
  <div class="ct">🏆 Трофеї</div><div class="grid">${BOSSES.map((b,i)=>{const r=SAVE.trophy[b.id];return fc(r?"tr":"un",b.id,r?"👑 "+b.n:"???",r?`переможено: ${r.n} · ${r.best} кг`:`з’являється на ${3*(i+1)} рівні`)}).join("")}</div>
  <div class="ct">🧺 Мотлох і скарби</div><div class="grid">${JUNK.map(j=>{const n=SAVE.junk[j.id];return fc(n?"":"un","",n?j.n:"???",n?`витягнуто: ${n}`:"ще не траплялось",j.e)}).join("")}</div>
- <div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div>${window.DANI&&DANI.enough("ryb")?`<button type="button" id="colT">${DANI.G.ryb.btn} (${DANI.word("ryb",DANI.n("ryb"))})</button>`:""}<div class="cs">Режим: <b>${isFree()?"🌿 Вільно":"🎯 Місії"}</b> <button type="button" id="colM" class="sec">${isFree()?"🎯 Перейти на місії":"🌿 Рибалити вільно"}</button></div><button type="button" id="colX">Закрити</button> <button type="button" id="colR" style="background:#e9ecef;color:#1b1e28">🔄 Почати гру заново</button></div>`;
- $("#colX").onclick=$("#colX2").onclick=()=>m.hidden=true; $("#colA").onclick=()=>{ m.hidden=true; aquarium(); }; if($("#colT")) $("#colT").onclick=e=>DANI.offer("ryb",e.currentTarget); $("#colM").onclick=()=>{ setMode(isFree()?"0":"1"); m.hidden=true; say(isFree()?"🌿 Вільний режим: без таймера, у своєму темпі. Улов не йде в залік.":"🎯 Місії: рівні, боси й залік учителю."); }; $("#colR").onclick=()=>{ m.hidden=true; restartGame(); }; };
+ <div class="cs">Усього риб: ${SAVE.total} · зірвалося: ${SAVE.lost} · найкраща швидкість: ${SAVE.best.cpm||0} знаків/хв</div>${window.DANI&&DANI.enough("ryb")?`<button type="button" id="colT">${DANI.G.ryb.btn} (${DANI.word("ryb",DANI.n("ryb"))})</button>`:""}${CH.bests(K)?`<div class="cs">${CH.bests(K)}</div>`:""}<div class="cs">Режим: <b>${MODES[FREE||"0"]}</b> ${Object.keys(MODES).filter(k=>k!==(FREE||"0")).map(k=>`<button type="button" data-mm="${k}" class="sec">${MODES[k]}</button>`).join(" ")}</div><button type="button" id="colX">Закрити</button> <button type="button" id="colR" style="background:#e9ecef;color:#1b1e28">🔄 Почати гру заново</button></div>`;
+ $("#colX").onclick=$("#colX2").onclick=()=>m.hidden=true; $("#colA").onclick=()=>{ m.hidden=true; aquarium(); }; if($("#colT")) $("#colT").onclick=e=>DANI.offer("ryb",e.currentTarget); m.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{ const was=isRun(); if(was){ CH.stop(); $("#card").hidden=true; } setMode(b.dataset.mm); m.hidden=true; if(isRun()){ clearFish(); bossEl.hidden=true; $("#card").hidden=true; ui.bar.hidden=true; runAsk(); return; } modeEl.hidden=true; if(was){ state="done"; ui.tgt.innerHTML=""; ui.btn.hidden=false; ui.btn.textContent="🎣 Закинути вудку"; } else if(state==="idle") ui.btn.hidden=false; say(isFree()?"🌿 Вільний режим: без таймера, у своєму темпі. Улов не йде в залік.":"🎯 Місії: рівні, боси й залік учителю."); }); $("#colR").onclick=()=>{ m.hidden=true; restartGame(); }; };
+const MODES={"0":"🎯 Місії","1":"🌿 Вільно","2":"⏱ На час"};
 function restartGame(){ if(!confirm("Почати гру заново? Рівень, улов, трофеї й мотлох скинуться на нуль.")) return; Object.assign(SAVE,{caught:{},total:0,lost:0,best:{},xp:0,junk:{},trophy:{},bossCD:0,dry:0}); ls.set("ryb-save",SAVE); try{localStorage.removeItem("ryb-recent")}catch(e){} location.reload(); }
 updHud();
 
@@ -504,6 +520,7 @@ function addCrown(f){ const gold=new THREE.MeshStandardMaterial({color:"#ffd43b"
  c.position.set(.45*1.45,.3,0); f.add(c); }
 
 /* ================== ЦИКЛ АНІМАЦІЇ ================== */
+let KB=0, kbOn=0; /* висота клавіатури телефона: у заїзді на час озеро підсуваємо вгору, щоб риб було видно над нею */
 let camShake=0, fpsAcc=0, fpsN=0, lowQ=false;
 const tmpV=new THREE.Vector3(), tipW=new THREE.Vector3(), mouthW=new THREE.Vector3();
 function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w/h<1 ? 68 : 52; camera.updateProjectionMatrix(); }
@@ -519,6 +536,7 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
  PADS.forEach((p,i)=>{ p.position.y=W(p.position.x,p.position.z,t)+.01; });
  // камера
  camShake=Math.max(0,camShake-dt*1.5); camera.position.set(CAM0.x+Math.sin(t*.4)*.06+(Math.random()-.5)*camShake*.12, CAM0.y+Math.sin(t*.7)*.04+(Math.random()-.5)*camShake*.12, CAM0.z); camera.lookAt(0,.7,-6);
+ { const o=CH.active&&KB>120&&state==="run"?KB*.2:0; if(o||kbOn){ kbOn+=(o-kbOn)*Math.min(1,dt*6); if(!o&&kbOn<1){ kbOn=0; camera.clearViewOffset(); } else camera.setViewOffset(canvas.clientWidth,canvas.clientHeight,0,kbOn,canvas.clientWidth,canvas.clientHeight); } }
  // поплавець
  if(state==="cast"){ castT+=dt/1.1; const k=Math.min(castT,1); rod.rotation.x=-.95+Math.sin(k*Math.PI)*.75; tip.getWorldPosition(tipW);
    bobPos.lerpVectors(tipW,bobTarget,k); bobPos.y=tipW.y*(1-k)+Math.sin(k*Math.PI)*3.2*(1-k*.3); if(k>=1){ bobPos.y=0; SFX.plop(); doSplash(bobPos,14,.4); ring(bobPos); startWait(); } }
@@ -529,27 +547,27 @@ function loop(){ requestAnimationFrame(loop); if(document.hidden) return;
    bob.position.set(bobPos.x,h+dip+.02,bobPos.z); bob.rotation.z=Math.sin(t*2)*.08; bob.visible = !(state==="jump"||state==="card");
    if(state==="idle"||state==="done"){ bob.visible=state==="done"&&false; } }
  else { bob.position.copy(bobPos); bob.visible=true; }
- if(state==="idle"){ bob.visible=false; }
+ const runEnd=CH.tick(dt,t), run=CH.active; if(state==="idle"||run){ bob.visible=false; }
  shadow.material.opacity = state==="wait" ? shadow.material.opacity : Math.max(0,shadow.material.opacity-dt);
  // риба
- showL.intensity+=(((state==="jump"||state==="card")&&fish?2.4:0)-showL.intensity)*Math.min(1,dt*4); if(fish) showL.target.position.copy(fish.position);
+ showL.intensity+=(((state==="jump"||state==="card")&&fish?2.4:CH.active?1.5-CH.wx*.6:0)-showL.intensity)*Math.min(1,dt*4); if(fish) showL.target.position.copy(fish.position); else if(CH.active) showL.target.position.set(0,0,-3);
  if(fish){ fishT+=dt; const tl=fish.userData.tail; tl.rotation.y=Math.sin(t*(state==="reel"?16:9))*.55;
    if(state==="reel"){ {const S0=fish.userData.s||1; fish.scale.setScalar(Math.min(S0,fish.scale.x+dt*3*S0));} fish.position.lerp(tmpV.set(bobPos.x+Math.sin(t*3)*.25,-.32+Math.sin(t*5)*.05,bobPos.z-.25),dt*4); fish.rotation.y=Math.atan2(-(fish.position.x-0),(fish.position.z-6))+Math.sin(t*4)*.3+Math.PI/2; fish.rotation.z=Math.sin(t*6)*.15; if(fish.userData.br>0){ fish.userData.br=Math.max(0,fish.userData.br-dt); const q=1-fish.userData.br/1.2; fish.position.y=-.32+Math.sin(q*Math.PI)*2; fish.rotation.z=Math.sin(q*Math.PI)*1.2; } }
    if(state==="jump"||state==="card"){ const k=Math.min(fishT/1.1,1); const s=new THREE.Vector3(bobPos.x,0,bobPos.z), e=camera.aspect<1?new THREE.Vector3(0,1.5,4.2):new THREE.Vector3(-.1,2.6,3.6); /* на телефоні картка вгорі, тож рибу тримаємо нижче */ fish.scale.setScalar((fish.userData.s||1)*(1-k*(fish.userData.boss?.6:.35))); fish.position.lerpVectors(s,e,k); fish.position.y+=Math.sin(k*Math.PI)*1.6; const face=Math.atan2(camera.position.x-fish.position.x,camera.position.z-fish.position.z); /* боком до камери: у профіль видно одне око */ fish.rotation.set(0,face*k+fishRot+(fishDrag?0:.15*Math.sin(t*1.5))*k+(1-k)*1.4,Math.sin(t*10)*.25*(1-k)+.15+Math.sin(t*3)*.08*k); if(k>=1){ fish.position.y+=Math.sin(t*2.2)*.04; } }
    if(state==="lose"){ const k=Math.min(fishT/1.2,1); fish.position.y=-.3+Math.sin(k*Math.PI)*1.4; fish.position.z-=dt*3; fish.rotation.z=k*3; if(k>=1) clearFish(); } }
  // вудка гнеться
- const bend = state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tFrac())*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
- reel.rotation.x += state==="reel"&&pos>0 ? dt*18 : 0;
+ const bend = run&&runEnd ? -.72-Math.sin(t*12)*.03-CH.prog*.08 : state==="reel" ? -.75-Math.sin(t*12)*.03 - (1-tFrac())*.1 : state==="cast" ? rod.rotation.x : -.95+Math.sin(t*.8)*.01; if(state!=="cast") rod.rotation.x += (bend-rod.rotation.x)*dt*6;
+ reel.rotation.x += state==="reel"&&pos>0||run&&CH.prog>0 ? dt*18 : 0;
  // волосінь
- tip.getWorldPosition(tipW); const held=(state==="jump"||state==="card")&&fish, end = held ? (fish.userData.mouth?fish.userData.mouth.getWorldPosition(mouthW):fish.position) : bob.position, yo=held?0:.16; const lp=line.geometry.attributes.position; const sag = state==="reel"?.05: state==="cast"?.2:.7;
- line.visible = state!=="idle";
+ tip.getWorldPosition(tipW); const held=(state==="jump"||state==="card")&&fish, end = run&&runEnd ? runEnd : held ? (fish.userData.mouth?fish.userData.mouth.getWorldPosition(mouthW):fish.position) : bob.position, yo=held||run?0:.16; const lp=line.geometry.attributes.position; const sag = state==="reel"||run?.05: state==="cast"?.2:.7;
+ line.visible = run ? !!runEnd : state!=="idle";
  for(let i=0;i<LINE_N;i++){ const a=i/(LINE_N-1); lp.setXYZ(i, tipW.x+(end.x-tipW.x)*a, tipW.y+(end.y+yo-tipW.y)*a - Math.sin(a*Math.PI)*(held?.04:sag), tipW.z+(end.z-tipW.z)*a); } lp.needsUpdate=true;
  // бризки й кола
  for(let i=0;i<SPL_N;i++){ if(splL[i]<=0){ splP[i*3+1]=-50; continue; } splL[i]-=dt*.9; splV[i*3+1]-=9.8*dt; splP[i*3]+=splV[i*3]*dt; splP[i*3+1]+=splV[i*3+1]*dt; splP[i*3+2]+=splV[i*3+2]*dt; if(splP[i*3+1]<0) splL[i]=0; } splG.attributes.position.needsUpdate=true;
  for(let i=RINGS.length-1;i>=0;i--){ const r=RINGS[i]; r.t+=dt; r.m.scale.setScalar(.15+r.t*1.6); r.m.material.opacity=.55*(1-r.t/1.4); if(r.t>1.4){ scene.remove(r.m); RINGS.splice(i,1); } }
  renderer.render(scene,camera); }
-say("Натисни «Закинути вудку» або Пробіл 🎣"); loop();
+if(FREE!=null&&!isRun()) say("Натисни «Закинути вудку» або Пробіл 🎣"); loop(); /* без вибраного режиму лишається запитання «Як рибалимо сьогодні?» */
 if(location.hash==="#sadok") $("#col").click(); /* «Трофей у Рибалці» з рюкзака веде одразу в садок */
 // Екранна клавіатура телефона: піднімаємо панель з текстом над клавіатурою
-(function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px");R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
-window.__ryb={aquarium,get lineGap(){ if(!fish||!fish.userData.mouth) return -1; const a=line.geometry.attributes.position, n=a.count-1, m=fish.userData.mouth.getWorldPosition(new THREE.Vector3()); return Math.hypot(a.getX(n)-m.x,a.getY(n)-m.y,a.getZ(n)-m.z); },get sag(){ const a=line.geometry.attributes.position, n=a.count-1; let lo=1e9; for(let i=0;i<=n;i++) lo=Math.min(lo,a.getY(i)); return Math.min(a.getY(0),a.getY(n))-lo; },get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},get tl(){return [tLeft,tMax,xtra,helped]},set left(v){tLeft=v},onChar};
+(function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px"); KB=kb;R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
+window.__ryb={aquarium,chas:CH,get lineGap(){ if(!fish||!fish.userData.mouth) return -1; const a=line.geometry.attributes.position, n=a.count-1, m=fish.userData.mouth.getWorldPosition(new THREE.Vector3()); return Math.hypot(a.getX(n)-m.x,a.getY(n)-m.y,a.getZ(n)-m.z); },get sag(){ const a=line.geometry.attributes.position, n=a.count-1; let lo=1e9; for(let i=0;i<=n;i++) lo=Math.min(lo,a.getY(i)); return Math.min(a.getY(0),a.getY(n))-lo; },get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},get tl(){return [tLeft,tMax,xtra,helped]},set left(v){tLeft=v},onChar};

@@ -41,6 +41,8 @@ python3 tools/ekrany_test.py http://localhost:$PORT || { echo "❌ «Екран�
 python3 tools/shliakh_test.py http://localhost:$PORT tel
 python3 tools/stezhka_test.py http://localhost:$PORT   # «Стежка Піксика»: п'ять днів від початку до рюкзака на 4 екранах
 python3 tools/smoke.py http://localhost:$PORT
+P=(); for i in 1 2 3; do SHARD=$i/3 python3 -u tools/ryb_chas_test.py http://localhost:$PORT >/tmp/rybchas.$i 2>&1 & P+=($!); done   # Рибалка на час: 1, 3 і 5 хвилин, паузи, трофей, таблиця
+R=0; for p in "${P[@]}"; do wait $p || R=1; done; cat /tmp/rybchas.[1-3]; [ $R = 0 ] || { echo "❌ Рибалка на час не проходиться"; exit 1; }
 python3 tools/kartka_ihry_test.py http://localhost:$PORT   # старий результат не лягає поверх гри, акваріум угорі садка
 python3 tools/vidhuk_test.py http://localhost:$PORT   # відгук на паузі: коли питає й коли мовчить
 # лічильник кроків: урок, острів, середовище й ігри дотиком, що саме пораховано й що йде в базу

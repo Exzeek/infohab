@@ -68,7 +68,7 @@ function aRow(){var f=findRow();if(!f)return null;var r;try{r=String(f("·","·"
 function aGame(){var g=window.GL,q;if(!g||!g.calc||!g.row)return null;try{q=g.calc()}catch(e){return null}if(!q||!(q.t>1))return null;
  var k=String(g.row("·","·")).split("|")[1]||"",it=[],i,cur,txt=function(id){var e=D.getElementById(id);return e?parseInt(e.textContent,10):0},ses=function(n){try{return sessionStorage.getItem(n)}catch(e){return null}};
  for(i=0;i<q.t;i++)it.push({k:"r"+(i+1),d:false,e:0});
- if(top1==="rybalka"){it.forEach(function(x,j){x.d=j<q.d});cur=ses("ryb-mode")==="1"?"free":"r"+Math.min(q.t,q.d+1)}
+ if(top1==="rybalka"){it.forEach(function(x,j){x.d=j<q.d});cur=ses("ryb-mode")==="1"?"free":ses("ryb-mode")==="2"?"chas":"r"+Math.min(q.t,q.d+1)}
  else{parse(q.x).forEach(function(x){var j=+x.k.slice(1)-1;if(it[j]){it[j].d=x.d;it[j].e=x.e}});
   var n=top1==="kosmos"?((ls("kos-cur")||{})[k]||0)+1:top1==="ferma"?txt("msn"):top1==="fortetsia"?txt("stn"):0;
   if(top1==="kosmos"&&ses("kos-mode")==="free"||top1==="ferma"&&ses("ferma-mode")==="1"||top1==="fortetsia"&&ses("fort-mode")==="1")cur="free";

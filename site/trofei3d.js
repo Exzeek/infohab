@@ -167,6 +167,14 @@ robotmuz(g,k){const{M,B,C,S,O,U,E,sh,Grp,tk}=k,q=Grp(g,0,-.02,0),vl=M(0x8f6bf0,{
  C(g,.72,.8,.08,M(0x3b2f73,{m:.4,r:.4}),0,-.96,0,36);O(g,.74,.02,M(0xffd43b,{e:.7}),0,-.92,0).rotation.x=PI/2;
  tk.push(t=>{R.rotation.z=2.35+Math.sin(t*3.2)*.28;h.rotation.y=Math.sin(t*.7)*.22;h.rotation.z=Math.sin(t*1.1)*.03;const b=(t%3.6)<.12?.12:1;ey.forEach(e=>e.scale.y=b);hr.scale.setScalar(1+Math.max(0,Math.sin(t*4))*.08);an.rotation.y=t*2})}
 };
+/* 🏮 штормовий ліхтар: Рибалка на час */
+MK.likhtar=(g,k)=>{const{T,M,C,O,S,L,U,Grp,tk}=k,q=Grp(g,0,-.08,0),go=M(0xffc42e,GO),bl=M(0x1c7ed6,{m:.35,r:.3,e:.15}),st=M(0xdee2e6,{m:.5,r:.25,e:.12});
+ C(q,.56,.7,.28,bl,0,-.84,0,36);O(q,.63,.05,go,0,-.7,0).rotation.x=PI/2;C(q,.5,.5,.1,go,0,-.62,0,36);
+ L(q,[[.34,-.56],[.5,-.3],[.55,0],[.48,.28],[.3,.46]],M(0xfff3bf,{r:.08,o:.38,e:.35,ec:0xffe066,s:1}),0,0,0,36);
+ for(let i=0;i<4;i++){const a=i*PI/2+PI/4,c=Math.cos(a),s=Math.sin(a);U(q,[[c*.46,-.58,s*.46],[c*.64,0,s*.64],[c*.36,.5,s*.36]],.028,st,20)}
+ const f=Grp(q,0,-.16,0);S(f,.19,M(0xff6b35,{e:.9}),0,-.06,0,1,1.25,1);S(f,.11,M(0xffe066,{e:1}),0,-.1,0,1,1.3,1);const tp=C(f,0,.13,.34,M(0xff6b35,{e:.9}),0,.26,0,18);
+ C(q,.2,.42,.26,go,0,.6,0,36);C(q,.14,.2,.14,go,0,.79,0,30);S(q,.1,go,0,.9,0);U(q,[[-.6,-.1,0],[-.78,.62,0],[-.42,1.14,0],[0,1.26,0],[.42,1.14,0],[.78,.62,0],[.6,-.1,0]],.035,st,40);
+ tk.push(t=>{const w=1+Math.sin(t*9)*.07+Math.sin(t*5.3)*.06;f.scale.set(2-w,w,2-w);tp.rotation.z=Math.sin(t*4)*.16;g.rotation.z=Math.sin(t*1.6)*.07})};
 /* 📰 камера репортера: режим «Репортер» у ФотоЛабі */
 MK.reporter=(g,k)=>{const{T,M,B,C,O,S,U,E,Grp,sh,tk}=k,q=Grp(g,0,-.16,0),red=M(0xe03131,{r:.38,e:.14}),st=M(0xdee2e6,{m:.5,r:.25,e:.12}),go=M(0xffc42e,GO),dk=M(0x1b1e28,{r:.3});
  B(q,1.9,1.16,.56,red,0,-.1,0,.13);B(q,1.92,.13,.58,st,0,.22,0,.03);E(q,sh([[-.4,0],[.4,0],[.27,.27],[-.27,.27]]),.4,st,0,.46,0,.04);

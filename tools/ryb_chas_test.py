@@ -46,7 +46,10 @@ def typ(g, n, tel=False, lat=False, pause=0):
 def word(g, tel=False): typ(g, g.evaluate("()=>__ryb.chas.run.text.length-__ryb.chas.run.pos"), tel)
 WRONG = "()=>{const r=__ryb.chas.run;__ryb.chas.onChar(r.text[r.pos]==='ь'?'й':'ь','k')}"
 run = lambda g, x: g.evaluate("()=>__ryb.chas.run." + x)
-def finish(g): g.evaluate("()=>__ryb.chas.test.skip(400)"); g.wait_for_function("__ryb.state==='card'", timeout=20000); g.wait_for_timeout(900)
+def card(g):
+    """підсумок на екрані: картка виросла до повного розміру (на повільному ПК анімація триває довше), а кнопка «Ще раз» уже діє"""
+    g.wait_for_function("__ryb.state==='card'", timeout=20000); g.wait_for_timeout(800); g.wait_for_function("()=>{const c=document.querySelector('.rc');return c&&c.getAnimations().every(a=>a.playState==='finished')}", timeout=8000)
+def finish(g): g.evaluate("()=>__ryb.chas.test.skip(400)"); card(g)
 def bag(g, js, s=20):
     """id речі в рюкзаку, щойно вона там з'явиться; None, якщо за s секунд не з'явилась"""
     return g.evaluate("async([f,n])=>{f=eval(f);for(;n>0;n--){const r=window.SKR&&(await SKR.list()).find(f);if(r)return r.id;await new Promise(k=>setTimeout(k,250))}return null}", [js, s * 4])
@@ -68,7 +71,7 @@ def full(d, k, tel):
         if REAL:
             t0 = time.time(); typ(g, 1, tel); t0 = time.time()
             while run(g, "over") is False and time.time() - t0 < d * 60 + 20: typ(g, 6, tel, lat=n % 3 == 0, pause=90); n += 1
-            dt = time.time() - t0; t.ok(abs(dt - d * 60) < 4, f"заїзд тривав {dt:.1f} с замість {d * 60}"); g.wait_for_function("__ryb.state==='card'", timeout=20000); g.wait_for_timeout(900)
+            dt = time.time() - t0; t.ok(abs(dt - d * 60) < 4, f"заїзд тривав {dt:.1f} с замість {d * 60}"); card(g)
         else:
             for i in range(d * 6 - 1):
                 typ(g, 7 + i % 5, tel, lat=i % 3 == 0)
@@ -92,7 +95,7 @@ def _(t):
     t.ok(run(g, "gold") == 1, f"золота рибка: {run(g, 'gold')}"); g.evaluate("()=>__kd(' ')"); t.ok(run(g, "bad") == 1, "пробіл після слова порахований помилкою"); finish(g); a = saved(g)[0]; t.ok(90 <= a["acc"] < 100 and a["n"] == 7, f"{a}"); t.ok("найважча" in g.inner_text(".r3"), "немає підказки про клавішу")
     g = t.open(2); go(g, 1); g.evaluate(WRONG); t.ok(not run(g, "gone"), "2 клас: рибка втекла з першої помилки"); g.evaluate(WRONG); t.ok(run(g, "gone"), "2 клас: з другої не втекла")
     g = t.open(4); go(g, 3); typ(g, 2); g.evaluate(WRONG); t.ok(run(g, "boat.userData.left") == 2, "хвиля не змила рибу"); word(g); t.ok(run(g, "boats") == 1 and run(g, "n") == 2, "човен не доплив з двома рибами")
-    g = t.open(4); go(g, 5); typ(g, 2); [g.evaluate(WRONG) for _ in range(3)]; g.wait_for_timeout(700); t.ok(run(g, "lostF") == 1 and run(g, "pos") == 0 and run(g, "sc") == 0, "третя помилка не зірвала рибу"); L = run(g, "text.length"); word(g); t.ok(abs(run(g, "sc") - round(L) / 10) < .06, "вага не за довжиною речення")
+    g = t.open(4); go(g, 5); typ(g, 2); [g.evaluate(WRONG) for _ in range(3)]; t.ok(run(g, "gone"), "третя помилка не зірвала рибу"); g.wait_for_function("!__ryb.chas.run.gone", timeout=8000); t.ok(run(g, "lostF") == 1 and run(g, "pos") == 0 and run(g, "sc") == 0, "третя помилка не зірвала рибу"); L = run(g, "text.length"); word(g); t.ok(abs(run(g, "sc") - round(L) / 10) < .06, "вага не за довжиною речення")
 
 @sc("пауза: вкладка, садок, довга тиша; годинник стоїть")
 def _(t):
@@ -115,7 +118,7 @@ def _(t):
 def _(t):
     g = t.open(4); go(g, 1); typ(g, 12); b = run(g, "ok+__ryb.chas.run.bad"); g.evaluate("()=>{for(let i=0;i<9;i++)document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'а',code:'KeyF',repeat:true,bubbles:true}))}"); t.ok(run(g, "ok+__ryb.chas.run.bad") == b, "автоповтор рахується"); finish(g)
     [g.evaluate("()=>__kd(' ')") for _ in range(3)]; t.ok(g.locator(".rc").is_visible(), "пробіл закрив підсумок"); g.evaluate("()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}))"); g.wait_for_timeout(300); t.ok(g.evaluate("__ryb.state") == "run", "Enter не починає знову")
-    g.select_option("#ksel", "5"); t.ok(g.locator('.mode [data-d="1"]').is_visible() and g.evaluate("!__ryb.chas.active"), "зміна класу не повертає до вибору"); go(g, 3); g.click("#col"); g.click('[data-mm="0"]'); g.wait_for_timeout(200); t.ok(g.locator("#cast").is_visible(), "немає кнопки місій"); g.click("#cast"); g.wait_for_function("__ryb.state==='wait'", timeout=15000); t.ok(g.evaluate("__ryb.chas.wx") < .6, "погода не повертається")
+    g.select_option("#ksel", "5"); t.ok(g.locator('.mode [data-d="1"]').is_visible() and g.evaluate("!__ryb.chas.active"), "зміна класу не повертає до вибору"); go(g, 3); g.click("#col"); g.click('[data-mm="0"]'); g.wait_for_timeout(200); t.ok(g.locator("#cast").is_visible(), "немає кнопки місій"); g.click("#cast"); g.wait_for_function("__ryb.state==='wait'", timeout=15000); g.wait_for_function("__ryb.chas.wx<.1", timeout=40000)   # погода повертається
 
 RUNS = lambda k, dev, ds: {"runs": [{"d": d, "k": k, "dev": dev, "t": 1, "cpm": 44, "acc": 88, "n": 6, "sc": 20, "b": 5, "g": 0, "l": 1} for d in ds], "tl": {f"{d}-{k}-{dev}": [[i, i] for i in range(1, 31)] for d in ds}, "dev": dev}
 @sc("телефон і клавіатура мають окремі результати; суперник міняється з першою літерою")

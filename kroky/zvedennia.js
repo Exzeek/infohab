@@ -28,7 +28,7 @@ var ORD={w:1,c:2,vybir:3,v:4,k:5,m:6,l:7,z:8,s:9,p:10,r:11,t:12,b:13,bii:14,vezh
 function ord(s){var m=/^([a-z]+)([\d_]*)$/.exec(s)||[],n=(m[2]||"0").split("_");return(ORD[s]||ORD[m[1]]||50)*1e6+(+n[0]||0)*1e3+(+n[1]||0)}
 /* ---------- числа ---------- */
 function merge(){var o={};(M?[M]:Object.keys(D)).forEach(function(m){var r=D[m]||{};Object.keys(r).forEach(function(k){var g=o[k]=o[k]||{};Object.keys(r[k]||{}).forEach(function(s){var z=g[s]=g[s]||{};Object.keys(r[k][s]||{}).forEach(function(x){z[x]=(z[x]||0)+(+r[k][s][x]||0)})})})});return o}
-function pages(){var o=merge();return Object.keys(o).map(function(k){var p=info(k),r=o[k],z=r["0"]||{},S=Object.keys(r).filter(function(s){return s!=="0"}).sort(function(a,b){return ord(a)-ord(b)}).map(function(s){var q=r[s],v=q.v||0,x=Math.max(0,(q.x||0)-(q.r||0)),d=Math.min(v,q.d||0),n=step(p,s);
+function pages(){var o=merge();return Object.keys(o).filter(function(k){return k!==UP}).map(function(k){var p=info(k),r=o[k],z=r["0"]||{},S=Object.keys(r).filter(function(s){return s!=="0"}).sort(function(a,b){return ord(a)-ord(b)}).map(function(s){var q=r[s],v=q.v||0,x=Math.max(0,(q.x||0)-(q.r||0)),d=Math.min(v,q.d||0),n=step(p,s);
    return{s:s,w:n.w,q:n.q,v:v,d:d,x:Math.min(x,v-d>0?v-d:0),sk:q.s||0,h:q.h||0,e:q.e||0,t:med(q)}});
   p.v=z.v||0;p.d=Math.min(p.v,z.d||0);p.z=z;p.S=S;var L=S.filter(function(q){return q.x&&q.s!=="menu"}).sort(function(a,b){return b.x-a.x||b.x/b.v-a.x/a.v});p.bad=L[0]||null;return p}).filter(function(p){return p.v&&(!G||p.g===G)})}
 /* середній час: у який проміжок потрапляє половина тих, хто пройшов */
@@ -45,8 +45,17 @@ function body(p){var h="",mx=p.bad&&p.bad.s;
  if(B.length)h+="<h3>Що натискали</h3><ul class=\"ch\">"+B.map(function(b){return"<li>"+BTN[b]+": <b>"+pct(p.z["b"+b],p.v)+"%</b></li>"}).join("")+"</ul>";
  return h+'<p style="margin-top:14px"><a href="'+esc(p.u)+'">Відкрити сторінку →</a></p>'}
 
+/* ---------- вдалі уроки за тиждень: пише site/urokiv.js у «сторінку» ~pult~urok ---------- */
+var UP="~pult~urok";
+function weeks(){var o={};Object.keys(D).forEach(function(m){var r=(D[m]||{})[UP]||{};Object.keys(r).forEach(function(w){if(!/^\d{4}-w\d\d$/.test(w))return;var z=o[w]=o[w]||{w:w,v:0,m3:0,d:0};["v","m3","d"].forEach(function(k){z[k]+=+r[w][k]||0})})});return Object.keys(o).sort().reverse().map(function(w){return o[w]})}
+function monday(w){var y=+w.slice(0,4),n=+w.slice(6),d=new Date(y,0,4);d.setDate(d.getDate()-(d.getDay()+6)%7+(n-1)*7);return d}
+function span(w){var a=monday(w),b=new Date(a);b.setDate(b.getDate()+6);var f=function(d,o){return d.toLocaleDateString("uk-UA",o||{day:"numeric",month:"long"})};return(a.getMonth()===b.getMonth()?a.getDate():f(a))+" – "+f(b)}
+function lessons(){var W=weeks(),t=new Date(),now=W.filter(function(x){var a=monday(x.w);return t>=a&&t-a<7*864e5})[0]||{v:0,m3:0,d:0};
+ return'<div class="box" id="uroky"><h2>Вдалі уроки за тиждень</h2><p class="mut">Урок у Пульті вдався, якщо приєдналися троє учнів чи більше й результати прийшли хоча б від половини з них.</p><div class="kp"><div><b>'+now.d+"</b><span>вдалих цього тижня</span></div><div><b>"+now.m3+"</b><span>де було троє учнів і більше</span></div><div><b>"+now.v+"</b><span>почали в Пульті</span></div></div>"+
+  (W.length?'<h3>За тижнями</h3><ul class="ch" style="display:block">'+W.slice(0,8).map(function(x){return'<li style="margin:6px 0"><div class="r1"><span>'+span(x.w)+"</span><strong>"+pl(x.d,["вдалий","вдалі","вдалих"])+" з "+x.v+"</strong></div></li>"}).join("")+"</ul>":"")+"</div>"}
 function draw(){document.querySelectorAll("[data-g]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g===G)});
  var L=pages().sort(function(a,b){return b.v-a.v}),h=DEM?'<div class="box dem"><b>Приклад із вигаданими числами.</b> Так виглядатиме зведення, коли попрацюють учні.</div>':!HOST?'<div class="box dem"><b>Пробна копія.</b> Тут лише ваші власні заходи з цього браузера.</div>':"";
+ if(!G)h+=lessons();
  if(!L.length){$("#out").innerHTML=h+'<div class="box"><h2>Ще немає даних</h2><p class="mut">Числа з\'являться, щойно учні відкриють урок, середовище чи гру за цей час.</p></div>';return}
  var W=L.filter(function(p){return p.S.length}),v=0,vs=0,d=0,x=0;L.forEach(function(p){v+=p.v});W.forEach(function(p){vs+=p.v;d+=p.d;p.S.forEach(function(q){if(q.s!=="menu")x+=q.x})});
  h+='<div class="box kp"><div><b>'+v+"</b><span>"+pl(v,["захід","заходи","заходів"]).replace(/^\d+ /,"")+" учнів</span></div><div><b>"+pct(d,vs)+"%</b><span>дійшли до кінця</span></div><div><b>"+pct(x,vs)+"%</b><span>пішли посеред завдання</span></div></div>";
@@ -74,7 +83,8 @@ function demo(){function run(v,S,b){var o={"0":Object.assign({v:v},b)},n=v;S.for
  m["~seredovyshcha~tablytsi~liga"]=run(57,[["s1",.07],["s2",.05],["s3",.26,1,0,0,7,5],["s4",.06],["s5",.03],["f",.09]],{m1:50,m3:41,m5:36,m10:20,m20:7,bprop:12,bzdat:24,bryuk:11,bzvuk:4});
  m["~kosmos~k5"]=run(66,[["r1",.05],["r2",.06],["r3",.08],["r4",.24,1,19,0,0,5],["r5",.05],["r6",.1],["menu",.2,0]],{m1:63,m3:58,m5:47,m10:31,m20:12,bznov:28});
  m["~a~Uwp87XtSAtqkAf14gCRYmR~t04"]=run(38,[["z1",.05],["z2",.11],["z3",.03],["z4",.06]],{m1:37,m3:34,m5:30,m10:21,m20:3,bzvuk:30,bpidk:8});
- m["~barvynka~"]={"0":{v:92,m1:81,m3:70,m5:61,m10:44,m20:21,d:33,bryuk:35,bzvuk:3}};return{"2026-12":m}}
+ m["~barvynka~"]={"0":{v:92,m1:81,m3:70,m5:61,m10:44,m20:21,d:33,bryuk:35,bzvuk:3}};var t=new Date(),q={},wk=function(n){var d=new Date(t);d.setDate(d.getDate()-7*n);d.setDate(d.getDate()+3-(d.getDay()+6)%7);var y=d.getFullYear(),f=new Date(y,0,4);f.setDate(f.getDate()+3-(f.getDay()+6)%7);return y+"-w"+("0"+(1+Math.round((d-f)/6048e5))).slice(-2)};
+ [[9,7,6],[14,11,9],[6,4,3]].forEach(function(a,i){q[wk(i)]={v:a[0],m3:a[1],d:a[2]}});m[UP]=q;return{"2026-12":m}}
 document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){G=b.dataset.g;LIM=20;draw()}});$("#mo").onchange=function(){M=this.value;draw()};addEventListener("hashchange",function(){location.reload()});
 function load(){if(DEM)return Promise.resolve(demo());if(!HOST){try{return Promise.resolve(JSON.parse(localStorage.getItem("kr-log")||"{}"))}catch(e){return Promise.resolve({})}}return LIVE.api("kr")}
 function start(){fetch("/site/catalog.json").then(function(r){return r.json()}).then(function(c){c.forEach(function(x){var u=String(x.u||""),b=u.split(/[?#]/)[0];if(u&&!CAT[u])CAT[u]=x;if(b&&!CAT[b])CAT[b]=x})},function(){}).then(load).then(function(d){D=d||{};months();draw()},function(e){var no=e&&(e.status===401||e.status===403);

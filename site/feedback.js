@@ -27,7 +27,7 @@ function openT(){if(document.querySelector(".ufb-w"))return;if(!document.getElem
  '<label>Чого бракує або що незручно? *<textarea name="m" required minlength="3" placeholder="Напр.: немає теми …, на інтерактивній дошці дрібний шрифт, хочу друковані картки"></textarea></label>'+
  '<label>Ім\'я, школа, місто (необов\'язково)<input type="text" name="n" maxlength="100"></label>'+
  '<label>Куди відповісти (необов\'язково)<input type="text" name="c" maxlength="80" placeholder="Пошта або Telegram"></label>'+
- '<div class="ty"><label><input type="checkbox" name="beta" value="так">🚀 Хочу першим пробувати нові уроки</label></div>'+
+ '<div class="ty"><label><input type="checkbox" name="beta" value="так">🚀 Хочу першим пробувати нові уроки</label><label><input type="checkbox" name="pub" value="так">📣 Дозволяю показати мій відгук на сайті з ім\'ям і школою</label></div>'+
  '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">'+
  '<div class="row"><button type="button" class="no">Скасувати</button><button type="submit" class="go">Надіслати відгук</button></div><div class="msg" role="status"></div>';
  document.body.appendChild(w);
@@ -35,12 +35,13 @@ function openT(){if(document.querySelector(".ufb-w"))return;if(!document.getElem
  document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
  f.onsubmit=function(e){e.preventDefault();var M=f.querySelector(".msg");if(f.botcheck.checked)return;
   var txt=f.m.value.trim();if(txt.length<3){M.className="msg bad";M.textContent="Напишіть хоч кілька слів, чого бракує";return}
+  if(f.pub.checked&&f.n.value.trim().length<3){M.className="msg bad";M.textContent="Щоб показати відгук на сайті, впишіть ім'я та школу";f.n.focus();return}
   var last=+(localStorage.getItem("ufb-last")||0);if(Date.now()-last<30000){M.className="msg bad";M.textContent="Зачекайте пів хвилини перед наступним повідомленням";return}
   var kl=[].map.call(f.querySelectorAll("input[name=k]:checked"),function(x){return x.value}).join(", ")||"—",b=f.querySelector(".go");b.disabled=true;b.textContent="Надсилаю…";
   var r=f.querySelector("input[name=r]:checked").value;
   var data={access_key:KEY,subject:"urokinfo · Відгук учителя · "+r+"⭐ · класи "+kl,from_name:"urokinfo.com.ua","Тип":"Відгук учителя","Класи":kl,
    "Досвід":f.querySelector("input[name=u]:checked").value,"Оцінка":r+" з 5","Сподобалось":f.g.value.trim()||"—","Бракує":txt,"Хто":f.n.value.trim()||"—","Контакт":f.c.value.trim()||"—",
-   "Бета-тестер":f.beta.checked?"так":"ні","Звідки":document.referrer||"—","Сторінка":location.href,"Екран":innerWidth+"×"+innerHeight,"Час":new Date().toLocaleString("uk-UA")};
+   "Бета-тестер":f.beta.checked?"так":"ні","Дозвіл на публікацію":f.pub.checked?"так":"ні","Звідки":document.referrer||"—","Сторінка":location.href,"Екран":innerWidth+"×"+innerHeight,"Час":new Date().toLocaleString("uk-UA")};
   fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)})
    .then(function(x){return x.json()}).then(function(j){if(!j.success)throw 0;localStorage.setItem("ufb-last",Date.now());localStorage.setItem("ufb-teacher","1");M.className="msg ok";M.textContent="Дякуємо! Ваш відгук уже в автора 💌";setTimeout(close,2000)})
    .catch(function(){b.disabled=false;b.textContent="Надіслати відгук";M.className="msg bad";M.textContent="Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз."})};

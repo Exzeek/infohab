@@ -78,6 +78,6 @@ function paint(){P.forEach(function(o){o.draw()});fab();T.forEach(function(b){b.
  window.UFB_CTX={set:((t?t.getAttribute("aria-label")||t.textContent:"")+(n?" · завдання "+n:"")+(h?" · «"+h.textContent.trim().slice(0,160)+"»":"")).trim()};
  if(window.UFBgo)UFBgo("bug")};p.append(b)});
 /* дата, коли зміст перевірив учитель (tools/data/zmist/perevireno.json). Немає дати — немає рядка */
-var pv=$('meta[name="zmist-perevireno"]');if(pv){var pd=new Date(pv.content+"T12:00:00");if(!isNaN(pd))go.before(mk("p","lf-v","✓ Зміст перевірив учитель: "+pd.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})))}
+var pv=$('meta[name="zmist-perevireno"]');if(pv){var pd=new Date(pv.content+"T12:00:00");if(!isNaN(pd)){var pa=mk("a","","✓ Зміст перевірив учитель: "+pd.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}));pa.href="/pro-proekt/#perevirka";pa.style.color="inherit";var pp=mk("p","lf-v");pp.append(pa);go.before(pp)}}
 paint();
 })();

@@ -41,7 +41,7 @@ TD = {
    "3D-моделювання для дітей у браузері: лінії в повітрі, фігури, малюнок-контур → 3D-модель і файл STL для 3D-друку. 2–9 клас, без реєстрації."),
  "seredovyshcha/multstudiia": ("Створити мультик онлайн безкоштовно — МультСтудія 3D для дітей",
    "Створи мультфільм онлайн сам: 3D-сцена, свій намальований герой, алгоритм дій, озвучка й відео. Без реєстрації, для 2–7 класу й уроків інформатики."),
- "seredovyshcha/tablytsi": ("ТаблиціЛаб — тренажер Excel і електронних таблиць онлайн",
+ "seredovyshcha/tablytsi": ("ТаблиціЛаб — тренажер Excel українською онлайн, 7–9 клас",
    "Безкоштовний тренажер електронних таблиць, як Excel, у браузері: формули, сортування, фільтр, діаграми, файл .xlsx. Автоперевірка, 7–9 клас."),
  "seredovyshcha/dokument": ("ДокументЛаб — тренажер Word онлайн для учнів 5–9 класу",
    "Безкоштовний тренажер текстового редактора, як Word, у браузері: шрифти, абзаци, списки, таблиці, файл .docx. Завдання з автоперевіркою."),
@@ -298,6 +298,7 @@ FAQ = {
    [("Барвинка", "/barvynka/"), ("Святкові розмальовки", "/rozmalovky/svyata/"), ("Простір 3D", "/prostir-3d/"), ("ФотоЛаб", "/seredovyshcha/fotolab/")]),
  "seredovyshcha/tablytsi": ([
    ("Чи схожий ТаблиціЛаб на Excel?", "Так: ті самі клітинки, формули, сортування, фільтр і діаграми. Файл зберігається у .xlsx і відкривається в Excel чи LibreOffice."),
+   ("Якою мовою функції?", "Як в українському Excel: SUM, AVERAGE, IF, COUNTIF. Меню, підказки й завдання українською. Українські назви функцій тренажер теж розуміє."),
    ("Чи можна без встановлення Excel?", "Так, усе працює в браузері на будь-якому шкільному комп'ютері, планшеті чи Chromebook."),
    ("Як перевіряються завдання?", "Сторінка сама рахує й перевіряє відповіді, а вчитель бачить результат кожного учня в Пульті.")],
    [("ДокументЛаб", "/seredovyshcha/dokument/"), ("ПрезентаціяЛаб", "/seredovyshcha/prezentatsiia/"), ("Кав'ярня «Байт»", "/seredovyshcha/kaviarnia/")]),
@@ -467,7 +468,7 @@ def class_links(made):
         s = re.sub(r"<!--seoccls-->.*?<!--/seoccls-->", "", s, flags=re.S)
         links = "".join(f'<a href="/{pp}/">За підручником {E(sh)}</a>' for sh, pp in by.get(str(k), []))
         if str(k) in {"5", "6", "7", "8", "9"}:
-            links = f'<a href="/ktp/{k}/">📅 КТП {k} клас</a>' + links
+            links = f'<a href="/{k}-klas/praktychni/">Практичні роботи {k} клас</a><a href="/ktp/{k}/">📅 КТП {k} клас</a>' + links
         links += f'<a href="/{k}-klas/ihry/">Ігри з інформатики {k} клас</a><a href="/kvesty/">Квести й ігри</a>'
         pj = PROJ5 if k == 5 else ""
         blk = f'<!--seoccls-->{PAGE_CSS}{pj}<section class="sc-sec"><h2>Ще для {k} класу</h2><p class="sc-links">{links}</p></section><!--/seoccls-->'
@@ -580,6 +581,51 @@ def svyata_page():
     return "rozmalovky/svyata"
 
 
+# ---------------------------------------------------------------- 6а. «Практичні роботи з інформатики N клас» (аудит, робота 8)
+def prak_pages():
+    """/N-klas/praktychni/ для 5–9 класів: майстерня кожного уроку й набори середовищ із кодами, за розділами підручника."""
+    D = json.load(open("/tmp/topics.json")); LS = json.load(open("/tmp/Ls.json")); codes = {}
+    for c, u in json.loads(rd("site/codes.json")).items():
+        codes.setdefault("/" + u.lstrip("/"), c)
+    made = []
+    for k in range(5, 10):
+        names = {x[0]: x[1] for x in D["S"][str(k)]}; secs = []; np = ns = 0
+        for r in [x for x in names if isinstance(x, int)]:
+            lis = []
+            for t in [t for t in D["T"] if t["k"] == k and t["r"] == r]:
+                out = []; env = []
+                for m in t.get("res") or []:
+                    u = "/" + m["url"].lstrip("/"); aid = u.split("/")[2] if u.startswith("/a/") else ""
+                    if m["kind"] == "Урок" and aid and re.fullmatch(r"/a/[A-Za-z0-9]{20,24}/?", u):
+                        s = rd(f"a/{aid}/index.html"); g = re.search(r"mission:\s*\{(.*?)(?:stages|steps|items)\b", s, re.S); q = LS.get(aid, {}).get("mission") or {}
+                        f = lambda n: q.get(n) or (lambda z: z and z[1] or "")(g and re.search(r'"?\b' + n + r'"?:\s*"((?:[^"\\]|\\.)*)"', g[1]))
+                        tt, intro = f("title"), re.sub(r"<[^>]+>", "", f("intro")); mi = re.search(r"mission:\s*(\d+)", s)
+                        if tt and intro:
+                            np += 1; c = codes.get(f"/a/{aid}/") or codes.get(f"/a/{aid}")
+                            out.append(f'<a href="/a/{aid}/">{E(tt)}</a><p>{E(intro)}</p><small>Майстерня в уроці' + (f", {mi[1]} хв" if mi else "") + (f", код {c}" if c else "") + "</small>")
+                    elif m["kind"] == "Середовище" and "?set=" in u:
+                        ns += 1; c = codes.get(u); env.append(f'<a href="{E(u)}">{E(re.sub("⭐", "", m["label"]).strip())}</a>' + (f" <small>код {c}</small>" if c else ""))
+                if out or env:
+                    ti = t["title"]; lis.append(f'<li><b>{E(ti)}</b>{"".join(out)}' + (f'<p class="pr-e"><small>Ще практика:</small> {" ".join(env)}</p>' if env else "") + "</li>")
+            if lis:
+                secs.append(f'<section class="sc-sec"><h2>{E(names[r])}</h2><ul class="sc-t pr">{"".join(lis)}</ul></section>')
+        path = f"{k}-klas/praktychni"; n = np + ns
+        title = f"Практичні роботи з інформатики {k} клас НУШ онлайн"
+        desc = f"{pl(n, 'практична робота', 'практичні роботи', 'практичних робіт')} з інформатики для {k} класу НУШ за темами: учень працює в браузері, перевірка одразу, оцінка йде вчителю. Безкоштовно."[:160]
+        lead = f"Тут зібрано практику до кожної теми {k} класу. Учень працює сам: форматує, рахує, складає програму, налаштовує. Нічого встановлювати не треба."
+        css = '<style>.pr p{margin:4px 0}.pr>li>a{font-size:1.05rem}.pr .pr-e{margin-top:8px}.pr-h{padding-left:20px}.pr-h li{margin:6px 0}</style>'
+        body = (css + f'<p class="sc-links"><a href="/{k}-klas/">Усі уроки {k} класу</a><a href="/ktp/{k}/">📅 КТП {k} клас</a><a href="/kontrolna/">Семестрова контрольна</a></p>'
+                '<section class="sc-sec"><h2>Як провести практичну роботу</h2><ol class="pr-h"><li>Відкрийте <a href="/pult/">Пульт</a> і додайте роботу зі списку нижче за її кодом.</li>'
+                '<li>Учні вводять 5 цифр з екрана й своє ім\'я. Реєстрація не потрібна.</li><li>Ви бачите, хто на якому кроці, а після здачі оцінка з\'являється в журналі.</li></ol>'
+                '<p class="sc-note">Без Пульта учень відкриває роботу за коротким кодом на головній і показує картку результату.</p></section>' + "".join(secs))
+        out = page(path, f"{k}-klas/index.html", title, desc, [("Головна", "/"), (f"{k} клас", f"/{k}-klas/"), ("Практичні роботи", f"/{path}/")], f"Практичні роботи з інформатики, {k} клас", f"{k} клас · практика", lead, body)
+        os.makedirs(os.path.join(ROOT, path), exist_ok=True); p = f"{path}/index.html"
+        if not os.path.exists(os.path.join(ROOT, p)) or rd(p) != out:
+            wr(p, out)
+        made.append(path); print(f"  {path}: майстерень {np}, наборів {ns}")
+    return made
+
+
 # ---------------------------------------------------------------- 7. sitemap
 def sitemap(paths):
     sm = rd("sitemap.xml"); o = sm
@@ -644,8 +690,9 @@ def main():
     made = author_pages()
     cl = class_links(made)
     kvesty()
+    pr = prak_pages()
     sv = svyata_page()
-    sm = sitemap(["kvesty", "hramaisternia/tankodrom", "hramaisternia/sklad", "tyzhden", "ekspedytsiia"] + [m[3] for m in made] + ([sv] if sv else []))
+    sm = sitemap(["kvesty", "hramaisternia/tankodrom", "hramaisternia/sklad", "tyzhden", "ekspedytsiia"] + [m[3] for m in made] + pr + ([sv] if sv else []))
     print(f"seo_core: сторінок {n}, заголовків тем {lt}, сторінок авторів {len(made)}, класів з посиланнями {cl}, нових у sitemap {sm}")
 
 

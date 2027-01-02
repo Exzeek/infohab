@@ -24,6 +24,8 @@ cp /home/claude/infohab/tools/data/codes.json /tmp/codes_prev.json
 python3 /home/claude/infohab/tools/codes.py >/dev/null
 # головна: «Теми 2 семестру» за класами
 python3 /home/claude/infohab/tools/sem2.py
+# «Як учителі використовують urokinfo» (лише справжні історії з дозволом) і «Як ми перевіряємо матеріали»
+python3 /home/claude/infohab/tools/dovira.py
 python3 /home/claude/infohab/tools/build_pages.py >/dev/null
 node /home/claude/infohab/tools/build_lib.js >/dev/null
 # назви за кодом для вікна «Я учень» на головній

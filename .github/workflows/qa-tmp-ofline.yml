@@ -1,0 +1,36 @@
+name: Урок без інтернету на живому сайті (тимчасово)
+on:
+  push:
+    branches: ["qa-tmp/ofline-live"]
+jobs:
+  ofline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["dii", "0/4", "1/4", "2/4", "3/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Зберегти урок кнопкою, вимкнути мережу, відкрити
+        env:
+          SHOTS: shots
+        run: |
+          mkdir -p shots
+          P="${{ matrix.part }}"; [ "$P" = dii ] && P="dii"
+          python -u tools/ofline_test.py https://urokinfo.com.ua $P
+      - name: Знімки екранів
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofline-${{ strategy.job-index }}
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7

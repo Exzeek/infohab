@@ -66,7 +66,7 @@ const WHITE=new THREE.Color("#ffffff");
    role: shoal — у зграї, hook — на гачку, fly — летить у садок, net — плаває в садку, run — втікає, off — чекає черги */
 const tmp=new THREE.Vector3(), lineAt=new THREE.Vector3(), HK=new THREE.Vector3();
 /* риби одного виду ділять форму й малюнок: зграя з’являється без ривка */
-const MOLD={}; function twin(F){ const a=MOLD[F.id]||(MOLD[F.id]=A.makeFish(F,1)), m=a.clone(); m.userData={tail:m.children[a.children.indexOf(a.userData.tail)],mouth:m.children[a.children.indexOf(a.userData.mouth)]}; return m; }
+const MOLD={}; function twin(F){ const a=MOLD[F.id]||(MOLD[F.id]=A.makeFish(F,1)), u=a.userData; a.userData={}; const m=a.clone(); a.userData=u; /* clone() переписує userData через JSON, а там хвіст і рот: без цього кожна риба щоразу пакувала свої малюнки в PNG і гра завмирала */ m.userData={tail:m.children[a.children.indexOf(a.userData.tail)],mouth:m.children[a.children.indexOf(a.userData.mouth)]}; return m; }
 function school(){ if(P.pool) return; const S={plitka:.62,karas:.62,okun:.62,zolota:.95,lyashch:1.1,korop:1.15,sudak:1.15,shchuka:.95,som:.7};
  P.pool=(R.d===5?["lyashch","korop","sudak","shchuka","lyashch","korop"]:["plitka","karas","okun","plitka","karas","okun","plitka","karas","okun","zolota"]).map((id,i)=>{ const F=FISH.find(f=>f.id===id), m=twin(F); m.userData.s0=S[id]; G.add(m); return {F,m,role:"off",t:0,ph:i*1.7,a:i/9*Math.PI*2}; }); }
 function dropSchool(){ if(!P.pool) return; P.pool.forEach(o=>G.remove(o.m)); P.pool=null; }

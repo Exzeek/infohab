@@ -97,6 +97,14 @@ def _(t):
     g = t.open(4); go(g, 3); typ(g, 2); g.evaluate(WRONG); t.ok(run(g, "boat.userData.left") == 2, "хвиля не змила рибу"); word(g); t.ok(run(g, "boats") == 1 and run(g, "n") == 2, "човен не доплив з двома рибами")
     g = t.open(4); go(g, 5); typ(g, 2); [g.evaluate(WRONG) for _ in range(3)]; t.ok(run(g, "gone"), "третя помилка не зірвала рибу"); g.wait_for_function("!__ryb.chas.run.gone", timeout=8000); t.ok(run(g, "lostF") == 1 and run(g, "pos") == 0 and run(g, "sc") == 0, "третя помилка не зірвала рибу"); L = run(g, "text.length"); word(g); t.ok(abs(run(g, "sc") - round(L) / 10) < .06, "вага не за довжиною речення")
 
+@sc("старт заїзду й новий човен не пакують малюнки риб: від цього гра завмирала на кілька секунд")
+def _(t):
+    for d in (1, 3, 5):
+        g = t.open(4); g.evaluate("()=>{window.__png=0;const f=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(...a){__png++;return f.apply(this,a)}}"); go(g, d)
+        if d == 3: word(g); word(g); t.ok(run(g, "boats") == 2, "другий човен не вийшов")
+        n = g.evaluate("__png"); t.ok(n == 0, f"заїзд {d} хв: малюнків запаковано {n}")
+        if d == 3: t.ok(g.evaluate("()=>{let n=0;__ryb.chas.run.boat.traverse(o=>{const u=o.userData;if(u&&u.tail&&u.mouth&&u.tail.parent===o)n++});return n}") == 3, "у човні не три риби з хвостом")
+
 @sc("пауза: вкладка, садок, довга тиша; годинник стоїть")
 def _(t):
     g = t.open(4); go(g, 1); typ(g, 3); g.evaluate("()=>dispatchEvent(new Event('blur'))"); e = run(g, "el"); g.wait_for_timeout(1500); t.ok(run(g, "el") == e and "Пауза" in g.inner_text("#msg"), "годинник іде без учня"); t.shot(g, "pauza"); typ(g, 1); t.ok(not run(g, "pause"), "літера не зняла паузу"); g.wait_for_function("e=>__ryb.chas.run.el>e", arg=e, timeout=8000)

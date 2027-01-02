@@ -13,6 +13,10 @@ on:
         description: "Живий сайт після викладання: https://urokinfo.com.ua (порожньо = файли гілки)"
         type: string
         default: ""
+      raziv:
+        description: "Рибалка на час: скільки разів поспіль пройти кожен сценарій (шукати рідкісний збій), до 6"
+        type: string
+        default: "1"
 concurrency:
   group: osnovni-${{ github.ref }}-${{ inputs.base }}
   cancel-in-progress: true
@@ -93,6 +97,7 @@ jobs:
         env:
           SHARD: ${{ matrix.part }}
           SHOTS: shots
+          RAZIV: ${{ inputs.raziv || '1' }}
         run: mkdir -p shots && python -u tools/ryb_chas_test.py "${{ inputs.base || 'http://localhost:8765' }}"
       - name: Знімки екранів
         if: always()

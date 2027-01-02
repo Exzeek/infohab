@@ -13,10 +13,10 @@ var KIND={
  sts:{e:"🎆",n:"Сцена",d:"Святкові ефекти в іграх і твоїх роботах.",c:"#da77f2"}};
 var OF={fririder:"zah",fortetsia:"zah",dvobii:"zah",raketa:"chas",korabel:"chas",kosmos:"chas",dokument:"pid",tablytsi:"pid",robotmuz:"pid",rybalka:"uda",ferma:"uda",prezentatsiia:"sts",dyzain:"sts",kodstudiia:"sts",
  bdzhilka:"uda",myshka:"uda",klaviatura:"chas",poshta:"pid",providnyk:"pid",rozum:"pid",internet:"chas",merezha:"zah",git:"zah",sortuvannia:"uda",istoriialab:"sts",kibershchyt:"zah",hralab:"chas",
- roboarena:"zah",pk:"pid",fizlab:"uda",kaviarnia:"chas",vektor:"sts",fotolab:"pid",hramaisternia:"zah",atelie:"sts",ekspedytsiia:"uda"};
+ roboarena:"zah",pk:"pid",fizlab:"uda",kaviarnia:"chas",vektor:"sts",fotolab:"pid",multstudiia:"sts",hramaisternia:"zah",atelie:"sts",ekspedytsiia:"uda"};
 var NM={ekspedytsiia:"Компас мандрівника",fririder:"Шолом фрірайдера",fortetsia:"Кібер-щит",dvobii:"Корона Семестрона",raketa:"Поштова ракета Тимка",korabel:"Корабель Піксика",kosmos:"Золотий марсохід",dokument:"Перо фенікса",tablytsi:"Кристал даних",robotmuz:"Робот-хранитель музею",rybalka:"Золота рибка",ferma:"Капібара-талісман",prezentatsiia:"Неоновий мікрофон",dyzain:"Веселковий пензель",kodstudiia:"Котячі RGB-навушники",
  bdzhilka:"Медова бджілка",myshka:"Кришталева мишка",klaviatura:"Вогняна клавіша",poshta:"Голуб-листоноша",providnyk:"Ключ від усіх папок",rozum:"Лампа здогадів",internet:"Супутник зв'язку",merezha:"Роутер-маяк",git:"Годинник версій",sortuvannia:"Золоті терези",istoriialab:"Книга, що оживає",kibershchyt:"Замок-охоронець",hralab:"Золотий геймпад",
- roboarena:"Кубок робочемпіона",pk:"Вікно у світ",fizlab:"Яблуко влучності",kaviarnia:"Чарівна чашка «Байту»",vektor:"Зоря з вузликів",fotolab:"Зіркий об'єктив",hramaisternia:"Чарівна цеглинка",atelie:"Золотий наперсток"};
+ roboarena:"Кубок робочемпіона",pk:"Вікно у світ",fizlab:"Яблуко влучності",kaviarnia:"Чарівна чашка «Байту»",vektor:"Зоря з вузликів",fotolab:"Зіркий об'єктив",multstudiia:"Золота хлопавка",hramaisternia:"Чарівна цеглинка",atelie:"Золотий наперсток"};
 /* де сила діє: [значок, назва, адреса, {сила: що робить}] */
 var FX={
  atelie:["👗","Ательє героя","/atelie/",{zah:"перша невдала спроба в місії не рахується",chas:"перед виходом нагадає, що ще не виконано",pid:"перша підказка до умови видно одразу",uda:"за замовлення дня дві нашивки",sts:"конфеті після вдалого виходу"}],

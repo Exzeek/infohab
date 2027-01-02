@@ -431,6 +431,24 @@ def _(t):
         jp, J = go(t, "/zhurnal/", touch=False, ctx=tc); r = jp.evaluate("[document.querySelector('#fCls').value,document.querySelectorAll('#sOut tbody tr').length]"); t.check(r == ["5-Б", 2], f"журнал показав {r}, а має 5-Б і двох учнів"); t.shot(jp, "zhurnal"); done(t)
     finally: [c.close() for c in (tc, s1, s2)]
 
+@scenario("Урок «Герой за одне заняття»: код 5151 у Пульті → учень → оцінка в Пульті й у журналі, помилка знижує раз")
+def _(t):
+    db, tc, (s1, s2) = klas(t)
+    try:
+        tp, T = go(t, "/pult/", touch=False, ctx=tc); T.type("#lbl", "5-Б"); T.tap("#new", wait=900); code = T.till(CD, "код уроку не з'явився")
+        if not T.sees("#tq"): T.tap("#add summary")
+        T.type("#tq", "5151"); tp.wait_for_timeout(900); T.tap("#res button", "Герой за одне", wait=900)
+        sp, S = go(t, "/klas/", ctx=s1); S.type("#code", code); S.type("#name", "Оля К."); S.tap("#b", wait=1500)
+        S.till("()=>{const g=document.querySelector('#go');return g&&!g.hidden&&/heroi/.test(g.href)&&g.getBoundingClientRect().height>20}", "учень не отримав урок про героя", 20000)
+        S.tap("#go", wait=3500); t.check("/heroi/" in sp.url, "урок про героя не відкрився: " + sp.url); sp.wait_for_function("window.__H&&window.LIVE", timeout=20000)
+        # малювання й зйомку проходить heroi_test.py; тут готовий герой, останній крок і надсилання
+        sp.evaluate("()=>{const S=__H.S;S.g.ok=1;S.g.pr='b';S.g.err=9;S.h={id:0,name:'Кіт',th:'',pic:'/heroi/kontury/zvir.svg',p:{head:1,armL:1,armR:1,legs:1},src:'bag'};S.sc={name:'Кіт',trait:'сміливий',say:'Хто взяв рибку?',ok:1};[0,1,2,3,4].forEach(i=>S.f.done[i]=1);S.f.len=5;S.tm=6e4;__H.open(5)}"); sp.wait_for_timeout(900)
+        S.type("#q1", "просвіт"); S.type("#q2", "намалювати кота"); S.type("#q3", "додам музику"); S.tap("#fin", wait=3000); g = sp.evaluate("__H.S.res.g"); s = sp.evaluate("__H.S.res.sum")
+        t.check(s == 11.5, f"дев'ять помилок на пробі мають забрати пів бала один раз, а сума {s}"); t.shot(sp, "heroi-trofei"); S.tap("button", "Закрити", wait=600); t.shot(sp, "heroi-ocinka"); S.tap("#send", wait=2500)
+        tp.reload(wait_until="load"); tp.wait_for_timeout(2500); t.check("Оля К." in tp.inner_text("body"), "у Пульті немає учня")
+        tp.wait_for_function("g=>{const J=JSON.parse(localStorage.getItem('pult-jrnl')||'null');return!!J&&Object.values(J.L).flatMap(l=>Object.values(l.st)).some(x=>x.n==='Оля К.'&&x.g===g)}", arg=g, timeout=9000); t.shot(tp, "heroi-pult"); done(t)
+    finally: [c.close() for c in (tc, s1, s2)]
+
 def mk_novyi(tel):
     @scenario(f"Новий учитель {'з телефона' if tel else 'на ПК'}: головна → клас → тема → план → «Почати урок» → код → оцінка учня")
     def _(t):

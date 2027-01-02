@@ -33,6 +33,13 @@ ekspedytsiia(g,k){const{T,M,C,O,Grp,E,S,sh,pic,add,tk}=k,go=M(0xffc42e,GO),q=Grp
  const f=add(q,new T.CircleGeometry(.8,44),new T.MeshStandardMaterial({map:pic(256,256,x=>{const r=x.createRadialGradient(128,128,10,128,128,128);r.addColorStop(0,"#e7f5ff");r.addColorStop(1,"#74c0fc");x.fillStyle=r;x.fillRect(0,0,256,256);x.fillStyle="#1b1e28";x.font="800 34px Unbounded,sans-serif";x.textAlign="center";x.textBaseline="middle";[["Пн",0,-1],["Сх",1,0],["Пд",0,1],["Зх",-1,0]].forEach(d=>x.fillText(d[0],128+d[1]*92,128+d[2]*94));x.strokeStyle="#1b1e28";for(let i=0;i<24;i++){const a=i*PI/12,l=i%6?10:0;if(!l)continue;x.lineWidth=i%3?2:5;x.beginPath();x.moveTo(128+Math.cos(a)*122,128+Math.sin(a)*122);x.lineTo(128+Math.cos(a)*(122-l),128+Math.sin(a)*(122-l));x.stroke()}}),roughness:.35,emissive:0x4dabf7,emissiveIntensity:.12}),0,0,.135);
  const n=Grp(q,0,0,.2),a=(c,s)=>{const m=E(n,sh([[-.11,0],[.11,0],[0,.6*s]]),.05,M(c,{e:.25}),0,0,0,.01);return m};a(0xe03131,1);a(0xffffff,-1);S(n,.075,go,0,0,.05,1,1,.6);
  tk.push(t=>n.rotation.z=-.5+Math.sin(t*1.3)*.5+Math.sin(t*3.1)*.12)},
+multstudiia(g,k){const{M,C,B,E,Grp,sh,tk}=k,go=M(0xffc42e,GO),dk=M(0x2b3048,{m:.35,r:.4}),wh=M(0xfff6d8,{r:.4,e:.15});
+ B(g,1.7,1.02,.2,dk,0,-.32,0,.05);B(g,1.72,.27,.24,go,0,.06,0,.04);
+ const bar=q=>{for(let i=0;i<4;i++)[1,-1].forEach(s=>E(q,sh([[-.11,-.115],[.07,-.115],[.13,.115],[-.05,.115]]),.012,M(0x1b1e28),-.6+i*.4,0,s*.128,0))},lo=Grp(g,0,.06,0);bar(lo);
+ const up=Grp(g,-.84,.22,0),b=Grp(up,.86,.14,0);B(b,1.72,.25,.24,go,0,0,0,.04);bar(b);C(g,.1,.1,.32,M(0xdfe3ee,{m:.6,r:.25}),-.8,.17,0,18).rotation.x=PI/2;
+ const st=[];for(let i=0;i<10;i++){const a=PI/2+i*PI/5,r=i%2?.14:.32;st.push([Math.cos(a)*r,Math.sin(a)*r])}[1,-1].forEach(s=>E(g,sh(st),.05,go,0,-.42,s*.125,.02));
+ [[-.62,-.3,.3],[-.66,-.46,.22],[.62,-.38,.3],[.66,-.56,.22]].forEach(([x,y,w])=>[1,-1].forEach(s=>B(g,w,.045,.02,wh,x*s,y,s*.108,.008)));
+ tk.push(t=>{const u=t*.55%1;up.rotation.z=u<.72?.42+Math.sin(t*2)*.03:u<.78?.42*(1-(u-.72)/.06):u<.84?0:.42*Math.min(1,(u-.84)/.12)})},
 prezentatsiia(g,k){const{M,S,C,O,Grp,paint,mix,tk}=k,h=paint(S(g,.56,M(0xffffff,{v:1,r:.35,m:.3,e:.18,ec:0xb15cff}),0,.52,0),(x,y)=>mix([0x5b3cc4,0xb15cff,0xff8de1],(y+.56)/1.12));
  const w=M(0xffe3fb,{m:.6,r:.3});for(let i=1;i<6;i++){const y=-.56+i*.187,r=Math.sqrt(.5625*.5625-y*y);O(g,r,.012,w,0,.52+y,0).rotation.x=PI/2}for(let i=0;i<6;i++)O(g,.562,.012,w,0,.52,0).rotation.y=i*PI/6;
  O(g,.5,.07,M(0xdfe3ee,GO),0,.27,0).rotation.x=PI/2;C(g,.42,.36,.16,M(0xc9cede,GO),0,.1,0);C(g,.33,.2,.86,M(0x23263a,{m:.5,r:.3}),0,-.4,0);

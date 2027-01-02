@@ -91,6 +91,28 @@ jobs:
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Кожен день від початку до речі в рюкзаку
         run: python -u tools/stezhka_test.py "${{ inputs.base || 'http://localhost:8765' }}" ${{ matrix.ekran }}
+  heroi:
+    name: Урок «Герой за одне заняття»
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ekran: ["tel", "pc"]
+        shliakh: ["5", "7", "і"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановити Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Запустити локальний сервер
+        run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+      - name: Від малюнка до мультика й оцінки
+        run: python -u tools/heroi_test.py "${{ inputs.base || 'http://localhost:8765' }}" ${{ matrix.ekran }} ${{ matrix.shliakh }}
   faily:
     name: Живі файли збігаються з main
     if: inputs.base != ''

@@ -154,7 +154,7 @@ for a in AU:
         os.makedirs(f"{ROOT}/ktp/{k}/{a}", exist_ok=True)
         open(f"{ROOT}/ktp/{k}/{a}/index.html", 'w', encoding='utf-8').write(page)
 
-title = "КТП з інформатики 5–9 клас НУШ " + YEAR + " — усі програми"
+title = "Календарне планування з інформатики 5–9 клас НУШ " + YEAR
 desc = "Готові КТП з інформатики для 5–9 класів НУШ за програмами Біос, Морзе й Барни, Ривкінда, Коршунової й Завадського: дати, готовий інтерактивний урок до кожної теми, Word і Excel."
 cards = "".join(f'<a class="c" href="/ktp/{k}/"><b>{k} клас</b><span>{pl(sum(len(s["rows"]) for s in D[k]),'тема','теми','тем')} · {pl(len(D[k]),'розділ','розділи','розділів')}</span></a>' for k in ['5', '6', '7', '8', '9'])
 hub = head(title, desc, "/ktp/") + f'''</head><body><main><h1>Календарно-тематичне планування з інформатики</h1>

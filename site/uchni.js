@@ -2,7 +2,7 @@
    Коли за кодом входить інший учень, UCHNI.swap(хто був, хто прийшов) прибирає прогрес попереднього в «sp-<ім'я>» і дістає свій, якщо він тут уже був.
    Великі чернетки й роботи рюкзака не чіпаємо: для них є «🧑‍🎓 Новий учень» у рюкзаку. PUPIL — той самий перелік, що в site/skrynia.js (звіряє tools/zberezhennia_test.py). */
 (function(){"use strict";if(window.UCHNI)return;
-var PUPIL=/^(atelie(-im)?$|env-|mh-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names|hero)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga|isl-|g2:|u-badges-|prak-)|^(ih-xp|ih-name|inv-eq|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
+var PUPIL=/^(atelie(-im)?$|heroi-|env-|mh-|aw-|proj-|fririder-|hra-(draft|mine|pass|myhero|shared-)|fort-(save|cur|k$|seen-)|ferma-(save|cur|k$)|kos-(own|pilot|cur|badge|seen|save|k$|view)|ryb-(save|recent|k$)|sklad-(ed|prog|code)$|dv-(xp|vezha|vz-own|vz-set|names|hero)$|tank-(ed|won)$|p3-(set|scene)$|ost-[nc]$|liga|isl-|g2:|u-badges-|prak-)|^(ih-xp|ih-name|inv-eq|trofei|ui-hist|skr-saved|u-proj|live|live-name|gl-name|kbd-stat|sortyk_rw|ostrovy|quiz8v1|match8-sec|mbit4|htmllab8|gramota|mv-gal|fz-reps)$/;
 /* сліди уроків, яких немає в рюкзаку: спроби, здані контрольні, зроблені завдання уроку */
 var LES=/^(g\d+-|kontr-|arc:|chyt|liga|pylab-|flow-|scratchlab|brauzer3|live-done-|ots-k$|ih-proof$|shl-pic$)/;
 var BIG=6e4,MAX=15e5,S=localStorage;

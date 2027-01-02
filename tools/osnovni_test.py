@@ -442,7 +442,7 @@ def _(t):
         S.till("()=>{const g=document.querySelector('#go');return g&&!g.hidden&&/heroi/.test(g.href)&&g.getBoundingClientRect().height>20}", "учень не отримав урок про героя", 20000)
         S.tap("#go", wait=3500); t.check("/heroi/" in sp.url, "урок про героя не відкрився: " + sp.url); sp.wait_for_function("window.__H&&window.LIVE", timeout=20000)
         # малювання й зйомку проходить heroi_test.py; тут готовий герой, останній крок і надсилання
-        sp.evaluate("()=>{const S=__H.S;S.g.ok=1;S.g.pr='b';S.g.err=9;S.h={id:0,name:'Кіт',th:'',pic:'/heroi/kontury/zvir.svg',p:{head:1,armL:1,armR:1,legs:1},src:'bag'};S.sc={name:'Кіт',trait:'сміливий',say:'Хто взяв рибку?',ok:1};[0,1,2,3,4].forEach(i=>S.f.done[i]=1);S.f.len=5;S.tm=6e4;__H.open(5)}"); sp.wait_for_timeout(900)
+        sp.evaluate("()=>{const S=__H.S;S.g.ok=1;S.g.pr='b';S.g.err=9;S.h={id:0,name:'Кіт',th:'/heroi/kontury/zvir.svg',p:{head:1,armL:1,armR:1,legs:1},src:'bag'};S.sc={name:'Кіт',trait:'сміливий',say:'Хто взяв рибку?',ok:1};[0,1,2,3,4].forEach(i=>S.f.done[i]=1);S.f.len=5;S.tm=6e4;__H.open(5)}"); sp.wait_for_timeout(900)
         S.type("#q1", "просвіт"); S.type("#q2", "намалювати кота"); S.type("#q3", "додам музику"); S.tap("#fin", wait=3000); g = sp.evaluate("__H.S.res.g"); s = sp.evaluate("__H.S.res.sum")
         t.check(s == 11.5, f"дев'ять помилок на пробі мають забрати пів бала один раз, а сума {s}"); t.shot(sp, "heroi-trofei"); S.tap("button", "Закрити", wait=600); t.shot(sp, "heroi-ocinka"); S.tap("#send", wait=2500)
         tp.reload(wait_until="load"); tp.wait_for_timeout(2500); t.check("Оля К." in tp.inner_text("body"), "у Пульті немає учня")

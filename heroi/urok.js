@@ -11,8 +11,8 @@ const FILM={5:["Твій герой на сцені","Фон, де він жив
 const BOARD={5:["Герой <b>виходить</b> на сцену.","<b>Махає</b> рукою глядачам.","<b>Каже</b> свою фразу."],6:["Герой <b>виходить</b> і робить щось цікаве.","З'являється <b>другий герой</b>. Вони вітаються.","Твій герой каже фразу, другий <b>чекає й відповідає</b>."],7:["<b>Сцена 1.</b> Двоє героїв. Щось пішло не так.","Герой каже, <b>що сталося</b>.","<b>Сцена 2.</b> Герой діє, і все вирішено."]}[K];
 const NAMES=["Проба","Герой","Роль","Мультик","Показ"],PARTS=[["head","Голова","киває","не киває: зроби тонку шию"],["armL","Ліва рука","махає","не махає: тулуб ширше, а руку відсунь"],["armR","Права рука","махає","не махає: тулуб ширше, а руку відсунь"],["legs","Ноги","крокують","не крокують: лиши між ними просвіт"]];
 /* назви, які середовища дають самі */const DEFN=/^(мій )?(герой|малюнок)|розмальовк|аркуш|^робота/i;
-const fresh=()=>({v:1,st:1,max:1,g:{p:{...G0},err:0,ok:0,pr:null},h:null,sc:{},f:{d:0,done:{}},q:{err:0},tm:0,at:Date.now(),n:ls.g(KEY+"-n",0)+1,res:null});
-let S=ls.g(KEY,null);if(!S||S.v!==1)S=fresh();
+const fresh=()=>({v:1,sid:Math.random().toString(36).slice(2),st:1,max:1,g:{p:{...G0},err:0,ok:0,pr:null},h:null,sc:{},f:{d:0,done:{}},q:{err:0},tm:0,at:Date.now(),n:ls.g(KEY+"-n",0)+1,res:null});
+let S=ls.g(KEY,null);/* нова робота: сцена попереднього учня за цим комп'ютером не потрапляє в чужий мультик */if(!S||S.v!==1){S=fresh();clearEnv()}
 let T0=0;const save=()=>{S.at=Date.now();ls.s(KEY,S)},touch=()=>{if(!T0)T0=1};
 const hm=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+" хв "+String(s%60).padStart(2,"0")+" с"};
 /* час роботи: лише коли учень щось робить (у вікні середовища дії рахує вбудована сторінка) */
@@ -39,7 +39,7 @@ const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.on
 const skr=()=>window.SKR?Promise.resolve(SKR):new Promise((ok,no)=>{let n=0;const t=setInterval(()=>{if(window.SKR){clearInterval(t);ok(SKR)}else if(++n>80){clearInterval(t);no(new Error("skr"))}},100)});
 /* герой учня: з рюкзака за id, а якщо його там уже немає — зі збереженої картинки уроку */
 async function showHero(){if(!S.h)return none(true),null;let r=null;try{const K=await skr();r=S.h.id&&await K.get(S.h.id)}catch(e){}
- let p=null;try{if(G){if(r&&r.look)p=await G.doll(r.look);if(!p){const u=r&&r.blob?URL.createObjectURL(r.blob):S.h.pic;const i=await img(u);p=G.draw(i);if(u!==S.h.pic)URL.revokeObjectURL(u)}}}catch(e){}
+ let p=null;try{if(G){if(r&&r.look)p=await G.doll(r.look);if(!p){const u=r&&r.blob?URL.createObjectURL(r.blob):S.h.th;const i=await img(u);p=G.draw(i);if(r&&r.blob)URL.revokeObjectURL(u)}}}catch(e){}
  if(p)none(false);return p}
 const flat=p=>p&&{head:p.head,armL:p.armL,armR:p.armR,legs:p.legL&&p.legR};
 
@@ -94,7 +94,7 @@ function got(){const h=S.h,p=h.p,n=PARTS.filter(q=>p[q[0]]).length,barv=h.src===
 /* новий герой прийшов: r — запис рюкзака */
 async function take(r,src){const u=URL.createObjectURL(r.blob);let th="";try{const i=await img(u),f=window.SKR&&SKR.heroFit&&!r.look?await SKR.heroFit(u):{ok:true};if(!f.ok&&!/занадто широкий/.test(f.why)){note("<b>Герой не вийшов:</b> "+esc(f.why)+".");return false}
    const c=document.createElement("canvas"),k=150/Math.max(i.width,i.height);c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);th=c.toDataURL("image/png")}catch(e){note("Цю картинку не вдалося відкрити.");return false}finally{setTimeout(()=>URL.revokeObjectURL(u),4000)}
- const same=S.h&&S.h.id===r.id;S.h={id:r.id,name:r.name||"",th,pic:th,p:{},src,m:same?S.h.m:0};const p=flat(await showHero());if(!p){S.h=null;none(true);save();note("<b>Героя замало видно.</b> Намалюй його більшим, майже на весь аркуш.");return false}
+ const same=S.h&&S.h.id===r.id;S.h={id:r.id,name:r.name||"",th,p:{},src,m:same?S.h.m:0};const p=flat(await showHero());if(!p){S.h=null;none(true);save();note("<b>Героя замало видно.</b> Намалюй його більшим, майже на весь аркуш.");return false}
  S.h.p=p;save();strip();got();go("wave",3.4);setTimeout(()=>{if(S.st===2&&p.legs)go("walk",2.6)},3500);seen($("#got"));live();return true}
 
 /* ---------- 3. Характер ---------- */
@@ -128,7 +128,7 @@ async function s5(){const q=S.q;main.innerHTML=`<h2>Прем'єра!</h2><div id
  $("#fin").onclick=()=>{const er=(i,t)=>{const s=$("#e"+i);s.textContent=t;s.style.color="var(--bad)";$("#q"+i).focus()};if(!(q.a||"").trim())return er(1,"Впиши слово");if(!NEED.test(q.a)&&!q.x){q.err++;if(q.err>1){q.x=1;er(1,"Правильно: просвіт. Без нього рука й тулуб стають однією плямою.")}else er(1,"Згадай Глека: що з'явилося між рукою й тулубом, коли він ожив?");save();return}
   if((q.b||"").trim().length<4)return er(2,"Напиши хоча б два слова");if((q.c||"").trim().length<4)return er(3,"Напиши хоча б два слова");finish()};
  await kino()}
-async function kino(){const k=$("#kn");if(!k)return;if(!film)film=await vid("get");if(!k.isConnected)return;
+async function kino(){const k=$("#kn");if(!k)return;if(!film)film=await vid("get");if(film&&film.sid!==S.sid)film=null;/* мультик іншого учня */if(!k.isConnected)return;
  if(film&&film.blob){const u=URL.createObjectURL(film.blob);k.innerHTML=`<div class="kino"><video src="${u}" controls playsinline preload="metadata" ${S.f.th?`poster="${S.f.th}"`:""}></video></div><p><b>${esc(S.f.title||"Мій мультик")}</b>. Покажи сусідові або класу на великому екрані.</p><div class="row" style="margin:0 0 6px"><a class="btn g" href="${u}" download="multyk.${film.ext||"webm"}">⬇ Зберегти відео</a>${S.res?"":'<button type="button" class="btn g" id="re">🎬 Перезняти</button>'}</div>`}
  else k.innerHTML=`<div class="fb">Відео на цьому пристрої немає. Відкрий МультСтудію й покажи мультик кнопкою ▶ Грати.</div>${S.res?"":'<div class="row"><button type="button" class="btn g" id="re">🎬 Відкрити МультСтудію</button></div>'}`;
  if($("#re"))$("#re").onclick=ovMult}
@@ -179,7 +179,7 @@ function readMult(){try{const d=ls.g("env-multstudiia-h"+K,null);if(d&&d.done)Ob
 addEventListener("message",async e=>{if(e.origin!==location.origin||!ov)return;const d=e.data||{},w=$("iframe",ov);if(!w||e.source!==w.contentWindow)return;
  if(d.src==="barvynka"&&d.type==="art"&&d.kind==="hero"){const o=ov;try{const K=await skr(),id=await K.put({id:S.h&&S.h.src==="barvynka"&&S.h.id||undefined,kind:"hero",name:S.sc.name||d.title&&!DEFN.test(d.title)&&d.title||"Мій герой",from:"barvynka",img:d.png}),r=await K.get(id);if(ov===o)closeOv();await take(r,"barvynka");if(S.h&&S.h.id===id)S.h.m=0,save()}catch(x){closeOv();note("Героя не вдалося зберегти. Перевір, чи є місце в рюкзаку.")}return}
  if(d.type==="kit-progress"&&d.id==="multstudiia"&&d.set==="h"+K){const n=filmN();readMult();if(S.h&&!S.h.m){const st=ls.g("env-data-multstudiia-h"+K,null);if(st&&st.D&&(st.D.heroes||[]).some(h=>h.skr===S.h.id))S.h.m=1,save()}if(filmN()!==n){cntOv();live()}return}
- if(d.type==="ms-film"&&d.blob){film={blob:d.blob,ext:d.ext};vid("put",film);S.f.len=Math.round(d.len);S.f.title=String(d.title||"").slice(0,60);S.f.th=d.thumb;save();strip();const b=$("#oF");if(b){b.disabled=false;b.classList.add("bl")}live()}});
+ if(d.type==="ms-film"&&d.blob){film={blob:d.blob,ext:d.ext,sid:S.sid};vid("put",film);S.f.len=Math.round(d.len);S.f.title=String(d.title||"").slice(0,60);S.f.th=d.thumb;save();strip();const b=$("#oF");if(b){b.disabled=false;b.classList.add("bl")}live()}});
 
 /* ---------- старт ---------- */
 $$("#kls button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.k===K);b.onclick=()=>{if(+b.dataset.k!==K)location.search="?k="+b.dataset.k}});

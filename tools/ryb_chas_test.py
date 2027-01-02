@@ -2,8 +2,11 @@
 """⏱ Рибалка на час: друк на швидкість 1, 3 і 5 хвилин, від вибору до підсумку (tools/src/rybalka_chas.js).
 Телефон 360×654 дотиками й через екранну клавіатуру, ПК справжніми подіями клавіш (і з англійською розкладкою).
 Запуск: python3 tools/ryb_chas_test.py [http://localhost:8765] [слово з назви]   SHARD=1/3, SHOTS=тека, CHROME_PATH=/шлях
-NASPRAVDI=1 — заїзди справжньої довжини (1, 3 і 5 хвилин), без перемотування годинника."""
-import json, os, sys, time
+NASPRAVDI=1 — заїзди справжньої довжини (1, 3 і 5 хвилин), без перемотування годинника.
+POVILNO=6 — процесор у 6 разів повільніший; RAZIV=10 — кожен сценарій стільки разів поспіль.
+Чекаємо на саму подію, а не сталий час: кадр на слабкому ПК може тривати й пів секунди. wait_for_function не чекає на Promise,
+тож для рюкзака є bag(): інакше перевірка проходить до того, як річ справді лягла."""
+import json, os, sys, time; SLOW = float(os.environ.get("POVILNO", 0))
 from playwright.sync_api import sync_playwright
 A = sys.argv[1:]; BASE = next((a for a in A if a.startswith("http")), "http://localhost:8765").rstrip("/"); ONLY = next((a.lower() for a in A if not a.startswith("http")), "")
 SHOTS, REAL, SC = os.environ.get("SHOTS"), os.environ.get("NASPRAVDI"), []
@@ -23,7 +26,7 @@ class T:
         s.cs = []; c = s.b.new_context(viewport={"width": w or (360 if tel else 1366), "height": h or (654 if tel else 768)}, has_touch=tel, is_mobile=tel); s.cs.append(c)
         c.route("**/*", lambda r: r.continue_() if r.request.url.startswith((BASE, "data:", "blob:")) else r.abort())
         c.add_init_script("(()=>{const L=%s,S=%s;for(const k in L)if(localStorage.getItem(k)==null)localStorage.setItem(k,JSON.stringify(L[k]));for(const k in S)if(sessionStorage.getItem(k)==null)sessionStorage.setItem(k,S[k])})();" % (json.dumps(ls or {}), json.dumps(ses or {})) + KEYS)
-        g = c.new_page(); g.on("pageerror", lambda e: s.errs.append(str(e)[:200])); g.goto(f"{BASE}/rybalka/?k={k}", wait_until="domcontentloaded", timeout=40000)
+        g = c.new_page(); SLOW and c.new_cdp_session(g).send("Emulation.setCPUThrottlingRate", {"rate": SLOW}); g.on("pageerror", lambda e: s.errs.append(str(e)[:200])); g.goto(f"{BASE}/rybalka/?k={k}", wait_until="domcontentloaded", timeout=40000)
         g.wait_for_function("window.__ryb&&window.GL&&window.SYLA&&window.DANI", timeout=40000); g.wait_for_timeout(600)
         g.evaluate("()=>{window.__cnt=[];const f=GL.cnt;GL.cnt=(...a)=>{__cnt.push(a[0]);return f&&f.apply(GL,a)}}"); return g
     def shot(s, g, n):
@@ -44,6 +47,9 @@ def word(g, tel=False): typ(g, g.evaluate("()=>__ryb.chas.run.text.length-__ryb.
 WRONG = "()=>{const r=__ryb.chas.run;__ryb.chas.onChar(r.text[r.pos]==='ь'?'й':'ь','k')}"
 run = lambda g, x: g.evaluate("()=>__ryb.chas.run." + x)
 def finish(g): g.evaluate("()=>__ryb.chas.test.skip(400)"); g.wait_for_function("__ryb.state==='card'", timeout=20000); g.wait_for_timeout(900)
+def bag(g, js, s=20):
+    """id речі в рюкзаку, щойно вона там з'явиться; None, якщо за s секунд не з'явилась"""
+    return g.evaluate("async([f,n])=>{f=eval(f);for(;n>0;n--){const r=window.SKR&&(await SKR.list()).find(f);if(r)return r.id;await new Promise(k=>setTimeout(k,250))}return null}", [js, s * 4])
 def saved(g): return g.evaluate("()=>JSON.parse(localStorage.getItem('ryb-chas')||'{}').runs||[]")
 
 @sc("слова: кожен знак є на клавіатурі, трьох наборів вистачає кожному класу")
@@ -90,8 +96,20 @@ def _(t):
 
 @sc("пауза: вкладка, садок, довга тиша; годинник стоїть")
 def _(t):
-    g = t.open(4); go(g, 1); typ(g, 3); g.evaluate("()=>dispatchEvent(new Event('blur'))"); e = run(g, "el"); g.wait_for_timeout(1500); t.ok(run(g, "el") == e and "Пауза" in g.inner_text("#msg"), "годинник іде без учня"); t.shot(g, "pauza"); typ(g, 1); g.wait_for_timeout(500); t.ok(run(g, "el") > e and not run(g, "pause"), "після паузи не пішов")
+    g = t.open(4); go(g, 1); typ(g, 3); g.evaluate("()=>dispatchEvent(new Event('blur'))"); e = run(g, "el"); g.wait_for_timeout(1500); t.ok(run(g, "el") == e and "Пауза" in g.inner_text("#msg"), "годинник іде без учня"); t.shot(g, "pauza"); typ(g, 1); t.ok(not run(g, "pause"), "літера не зняла паузу"); g.wait_for_function("e=>__ryb.chas.run.el>e", arg=e, timeout=8000)
     g.click("#col"); e = run(g, "el"); g.wait_for_timeout(700); t.ok(run(g, "el") == e, "садок не ставить паузу"); t.ok("На час" in g.inner_text(".sadok"), "садок не показує режим"); g.click("#colX2"); typ(g, 1); g.evaluate("()=>{__ryb.chas.run.idle=21}"); g.wait_for_function("__ryb.chas.run.pause", timeout=5000)
+
+@sc("повільна мережа: таблиця лягає в рюкзак із запізненням, а без зв'язку кнопка лишається й можна повторити")
+def _(t):
+    d = {"v": 1, "druk": [[i, "Зграя", 50 + i, 94 + i, 1] for i in range(1, 4)], "nw": {"druk": 3}}; F = lambda u: u.split("?")[0].endswith(("/zip.js", "/xlsx.js", "/skrynia.js"))
+    def slow(r): time.sleep(1.5); r.continue_()
+    for bad in (False, True):
+        g = t.open(4, True, ls={"env-dani": d}); go(g, 1, True); typ(g, 20, True); finish(g)
+        if bad: g.route(lambda u: u.split("?")[0].endswith("/xlsx.js"), lambda r: r.abort())
+        else: g.route(F, slow)
+        g.tap("#cTab"); t.ok(g.locator("#cTab").is_disabled(), "кнопка не показує, що таблиця складається")
+        if bad: g.wait_for_function("!document.querySelector('#cTab').disabled", timeout=20000); t.ok(not bag(g, "r=>r.open==='ihry_druk'", 1), "у рюкзаку зламана таблиця"); g.unroute_all(); g.tap("#cTab")
+        t.ok(bag(g, "r=>r.open==='ihry_druk'"), "таблиця не лягла в рюкзак"); g.wait_for_function("/рюкзаку/.test(document.querySelector('#cTab').textContent)", timeout=8000)
 
 @sc("кінець заїзду: пробіл не закриває підсумок, Enter починає знову, затиснута клавіша не рахується")
 def _(t):
@@ -108,8 +126,8 @@ def _(t):
 @sc("рюкзак: грамота, таблиця заїздів у ТаблиціЛаб, трофей за три заїзди")
 def _(t):
     d = {"v": 1, "druk": [[i, "Зграя", 50 + i, 94 + i, 1] for i in range(1, 4)], "nw": {"druk": 3}}
-    g = t.open(4, True); go(g, 1, True); typ(g, 20, True); finish(g); g.tap("#cPhoto"); g.wait_for_function("document.querySelector('#cPhoto').disabled", timeout=20000); t.ok(g.evaluate("()=>SKR.list().then(a=>a.some(r=>r.kind==='poster'&&/на час/.test(r.name)&&r.from==='rybalka'))"), "грамоти немає в рюкзаку")
-    g = t.open(4, True, ls={"env-dani": d, "ryb-chas": RUNS(4, "t", [3, 5])}); go(g, 1, True); typ(g, 20, True); finish(g); t.ok("трофей" in g.inner_text(".rc"), "не сказано про трофей"); g.tap("#cTab"); i = g.evaluate("""async()=>{for(let n=0;n<80;n++){const r=window.SKR&&(await SKR.list()).find(r=>r.open==='ihry_druk');if(r)return r.id;await new Promise(k=>setTimeout(k,250))}}"""); t.ok(i, "таблиця не лягла в рюкзак"); g.wait_for_timeout(1200)
+    g = t.open(4, True); go(g, 1, True); typ(g, 20, True); finish(g); g.tap("#cPhoto"); g.wait_for_function("document.querySelector('#cPhoto').disabled", timeout=20000); t.ok(bag(g, "r=>r.kind==='poster'&&/на час/.test(r.name)&&r.from==='rybalka'"), "грамоти немає в рюкзаку")
+    g = t.open(4, True, ls={"env-dani": d, "ryb-chas": RUNS(4, "t", [3, 5])}); go(g, 1, True); typ(g, 20, True); finish(g); t.ok("трофей" in g.inner_text(".rc"), "не сказано про трофей"); g.tap("#cTab"); i = bag(g, "r=>r.open==='ihry_druk'"); t.ok(i, "таблиця не лягла в рюкзак"); g.wait_for_timeout(1200)
     g.evaluate("()=>document.getElementById('cOther').click()"); g.wait_for_function("()=>!!JSON.parse(localStorage.getItem('trofei')||'{}').likhtar", timeout=20000); g.wait_for_timeout(1500); t.shot(g, "trofei")
     g.goto(BASE + "/seredovyshcha/tablytsi/?set=ihry_druk#skr=" + i, wait_until="load"); g.wait_for_timeout(2200); v = g.evaluate("()=>[V('A1'),V('D1'),V('A5'),typeof V('D5')]"); t.ok(v[0] == "Заїзд" and v[1] == "Знаків/хв" and "Зграя" in v[2] and v[3] == "number", f"таблиця: {v}"); t.shot(g, "tablytsia")
     g.evaluate("""()=>{const s=(r,x)=>{S(r).raw=x};try{[["G2","=МАКС(D2:D5)"],["G4","=МАКС(C2:C5)"],["G5",'=РАХУНОКЯКЩО(C2:C5;">95")']].forEach(a=>setRaw?setRaw(...a):0)}catch(e){}}"""); g.goto(BASE + "/rybalka/?k=4", wait_until="load"); g.wait_for_function("window.__leg==='likhtar'", timeout=30000); g.wait_for_timeout(700); t.shot(g, "likhtar")
@@ -125,7 +143,7 @@ def _(t):
     g = t.open(4, ls={**LS("fririder"), "live": {"name": "Оля", "at": int(time.time() * 1000), "code": "1"}}); go(g, 1); g.evaluate(WRONG); t.ok(run(g, "gone"), "на живому уроці сила має спати")
 
 if __name__ == "__main__":
-    i, n = map(int, os.environ.get("SHARD", "1/1").split("/")); L = [s for s in SC if ONLY in s[0].lower()][i - 1::n]; bad = 0
+    i, n = map(int, os.environ.get("SHARD", "1/1").split("/")); L = [s for s in SC if ONLY in s[0].lower()][i - 1::n] * int(os.environ.get("RAZIV", 1)); bad = 0
     with sync_playwright() as p:
         ex = os.environ.get("CHROME_PATH"); b = p.chromium.launch(args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] + (["--headless=shell"] if ex else []), **({"executable_path": ex} if ex else {}))
         for name, f in L:

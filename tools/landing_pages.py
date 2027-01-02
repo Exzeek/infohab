@@ -168,6 +168,8 @@ for ks, secs in KTP.items():
                     body += (f'<details class="card plp"><summary>З практикою: {E(en)} замість гри, теж {T_} хвилин</summary><table class="plan">{rows_of(rdd["p"])}</table>'
                              f'<p class="cta"><a class="btn" href="/konstruktor/#r={rd}&p=1">🧩 Відкрити цей план у Конструкторі</a></p></details>')
                 if nr: body += f'<p class="nt">На сам інтерактивний урок норма {sum(nr)} хв.</p>'
+                # скорочений урок (site/korotko.js): той самий план на 35 або 30 хвилин
+                body += f'<p class="sk">Урок скорочено? Візьміть цю ж тему за <a href="/provesty/#r={rd}&t=35">35 хвилин</a> або <a href="/provesty/#r={rd}&t=30">30 хвилин</a>.</p>'
             body += '<h2>Очікувані результати</h2><p>Після уроку учень:</p><ul class="ok">' + ''.join(f'<li>{g}</li>' for g in goals) + '</ul>'
             if inside: body += '<h2>Що є в інтерактивному уроці</h2><ul class="ok">' + ''.join(f'<li>{x}</li>' for x in inside) + '</ul>'
             mats = [f'<li><a href="/a/{aid}/">Інтерактивний урок «{E(title)}»</a><span class="cd">{E(code)}</span></li>']

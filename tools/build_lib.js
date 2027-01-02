@@ -220,6 +220,7 @@ function ap(){const q=st.q.trim().toLowerCase(),gm=st.t==='game',F=find(st.q);if
   let b=s.querySelector('.mr');if(L.length>m){if(!b){b=document.createElement('button');b.type='button';b.className='mr';b.onclick=()=>{const v=[...s.querySelectorAll('.c:not(.hide)')],k=v.findIndex(c=>c.classList.contains('cut'));LIM[s.dataset.k]=k+24;ap();const f=v[k]&&(v[k].matches('a')?v[k]:v[k].querySelector('a'));f&&f.focus({preventScroll:true})};s.append(b)}b.textContent='Показати ще (залишилось '+(L.length-m)+')';b.hidden=false}else if(b)b.remove()});
  if(pick)$('#pk').innerHTML='<h2>Який клас?</h2>'+[...document.querySelectorAll('#fk button')].slice(1).map(b=>{const c=[...document.querySelectorAll('section[data-k="'+b.dataset.k+'"] .c:not(.hide)')].length;return c?'<button type="button" data-k="'+b.dataset.k+'" style="'+(b.getAttribute('style')||'')+'">'+b.textContent+'<small>матеріалів: '+c+'</small></button>':''}).join('')+'<button type="button" class="al" data-k="all">Показати всі класи разом</button>';
  $('#n').textContent=q||!pick?n+' '+pl(n,['картка','картки','карток']):'';$('#none').classList.toggle('hide',n>0||bn>0);PK=pick}
+ window.NEMA&&NEMA(F.t||'',!!F.t&&!(n>0||bn>0),'бібліотека')
  document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===F.k:!F.k&&(gm||!PK)));
  document.querySelectorAll('#ft button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.t));
  $('#w').value=st.w;$('#q').value!==st.q&&($('#q').value=st.q);
@@ -271,7 +272,7 @@ $('#uX').onclick=()=>{UK.forEach(x=>st[x]='');if(uW){st.w='s';uW=0}LIM={};ap();$
 $('#uB').onclick=()=>{const o=$('#fu').classList.toggle('on');$('#uB').setAttribute('aria-expanded',o)};
 $('#w').onchange=e=>{st.w=e.target.value;ap()};$('#q').onfocus=need;$('#q').oninput=e=>{st.q=e.target.value;LIM={};ap()};ap();if(st.q&&!window.POM)addEventListener('DOMContentLoaded',()=>ap());
 </script>
-<script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script>
+<script src="/site/nav.js" defer></script><script src="/site/pomichnyk.js" defer></script><script src="/site/porozhno.js" defer></script>
 </body></html>`;
 fs.writeFileSync('/home/claude/infohab/vse/index.html',html);
-{const seen=new Set(),out=CAT.filter(x=>!seen.has(x.i)&&seen.add(x.i));fs.writeFileSync('/home/claude/infohab/site/catalog.json',JSON.stringify(out));fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify({...cnt,cards:Object.values(cnt).reduce((a,b)=>a+b,0),items:out.length,codes:Object.keys(C).length,gk:Object.fromEntries(ORDER.map(k=>[k,GAMES.filter(g=>g.k.includes(k)).length]).filter(x=>x[1]))}));console.log('catalog',out.length,CAT.length)}console.log(total,cnt);
+{const seen=new Set(),out=CAT.filter(x=>!seen.has(x.i)&&seen.add(x.i));fs.writeFileSync('/home/claude/infohab/site/catalog.json',JSON.stringify(out));fs.writeFileSync('/home/claude/infohab/site/stats.json',JSON.stringify({...cnt,cards:Object.values(cnt).reduce((a,b)=>a+b,0),items:out.length,k10:out.filter(x=>x.k===10&&x.y==='ex'&&x.w==='s').length,codes:Object.keys(C).length,gk:Object.fromEntries(ORDER.map(k=>[k,GAMES.filter(g=>g.k.includes(k)).length]).filter(x=>x[1]))}));console.log('catalog',out.length,CAT.length)}console.log(total,cnt);

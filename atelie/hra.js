@@ -66,7 +66,7 @@ const opened=m=>{if(VSE)return true;const G=MIS.filter(q=>q.g===m.g),i=G.indexOf
 const patches=()=>Object.values(S.day).reduce((a,b)=>a+(+b||0),0);
 function list(){const d=order(),dd=S.day[d.day];$("#pt").textContent="🧵 "+patches();$("#pt").title="Нашивки за замовлення дня";
  $("#ml").innerHTML=`<h3>Замовлення дня</h3><div class="mg"><button class="mc day" data-a="mday"><i>${dd?"✅":"📮"}</i><b>${esc(d.n)}</b><small>${esc(d.who)}. ${dd?"Виконано! Завтра буде нове":"За виконане: нашивка 🧵"}</small></button></div>`+
- [2,3,4].map(g=>`<h3>${GR[g]}</h3><div class="mg">`+MIS.filter(m=>m.g===g).map(m=>{const o=opened(m),d=S.done[m.id];return`<button class="mc${d?" done":""}${o?"":" lock"}" data-a="m" data-m="${m.id}"><i>${o?m.em:"🔒"}</i><b>${esc(m.n)}</b><small>${o?(d?"Виконано ✓ ":"Відкриє: ")+esc(m.give[2]):"Спершу пройди попередню"}</small></button>`}).join("")+"</div>").join("")}
+ [2,3,4].map(g=>`<h3 data-g="${g}">${GR[g]}</h3><div class="mg">`+MIS.filter(m=>m.g===g).map(m=>{const o=opened(m),d=S.done[m.id];return`<button class="mc${d?" done":""}${o?"":" lock"}" data-a="m" data-m="${m.id}"><i>${o?m.em:"🔒"}</i><b>${esc(m.n)}</b><small>${o?(d?"Виконано ✓ ":"Відкриє: ")+esc(m.give[2]):"Спершу пройди попередню"}</small></button>`}).join("")+"</div>").join("")}
 const cta=(t,a,c="",d="")=>`<button class="btn ${c}" data-a="${a}" ${d}>${t}</button>`;
 function sheet(h,op){const s=$("#sh"),b=s.firstElementChild;b.innerHTML=`<button class="ib x" data-a="x" aria-label="Закрити">✕</button>`+h;b.scrollTop=0;s.hidden=false;s._x=op&&op.x;const f=b.querySelector(".btn");if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function closeSh(){const s=$("#sh");if(s.hidden)return;s.hidden=true;s.firstElementChild.innerHTML="";fitS=null;const f=s._x;s._x=null;if(f)f()}
@@ -232,5 +232,7 @@ async function hash(){const h=decodeURIComponent(location.hash.slice(1));let m;i
  else if(m=/^skr=(.+)$/.exec(h)){history.replaceState(null,"",location.pathname);const K=await skr(),r=K&&await K.get(m[1]).catch(()=>null);open(null);if(r)(r.kind==="hero"?takeMine:takeItem)(m[1])}
  else if(m=/^tr=([a-z]+)$/.exec(h)){history.replaceState(null,"",location.pathname);await skr();open(null);ui.slot="tr";if(TROF.by(m[1])&&(VSE||tgot()[m[1]])){snap();putTr(m[1],place(m[1]));sfx("put");changed()}panel()}
  else if(m=/^m=(m[1-9])$/.exec(h))open(mis(m[1]));else if(h==="misii")show("mis")}
-show("home");bars();requestAnimationFrame(tick);hash();addEventListener("hashchange",hash);
+/* ?k=2…4 — код уроку свого класу: одразу місії, свій клас угорі */
+const KL=(/[?&]k=([234])(?!\d)/.exec(location.search)||[])[1];
+show("home");bars();requestAnimationFrame(tick);if(KL&&!location.hash){show("mis");const h=$("#ml").querySelector(`[data-g="${KL}"]`);h&&h.scrollIntoView()}hash();addEventListener("hashchange",hash);
 window.__at={S,look3,real,takeMine,get cur(){return cur},ui,L,open,panel,mis,A,changed,setW(w){cur.w=okW(w);changed();panel()}};

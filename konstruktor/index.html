@@ -55,6 +55,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 .share input{flex:1;min-width:0;width:100%;font:14px ui-monospace,Menlo,monospace}.share .acts{gap:8px}
 .ready{margin:0 0 16px;border-bottom:1px solid var(--line)}.ready>summary{font-weight:800;font-size:16px;cursor:pointer;padding:12px 0;min-height:48px}.ready>summary small{font-weight:400;font-size:15px;color:var(--mut)}
 .pls{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 4px;font-size:15px;color:var(--mut)}.pls[hidden]{display:none}.pls .btn{border-color:transparent;background:none;color:var(--mut)}.pls .btn[aria-pressed=true]{background:var(--line);color:var(--ink)}
+.pls .pl2{margin-left:12px}.pls small{flex-basis:100%;font-size:15px;line-height:1.4;margin:2px 0 6px}
 .ready .f{margin:4px 0 8px;grid-template-columns:150px 1fr}.ready .f input{grid-column:auto}.rl{max-height:380px;overflow:auto}.rl .it{grid-template-columns:1fr auto auto;gap:4px}
 @media (max-width:520px){.rl .it{grid-template-columns:auto 1fr}.rl .it .btn{justify-self:start;padding-left:0;padding-right:16px}.rl .it>div{grid-column:1/-1}}
 .mine{margin-top:28px}.mine .mh{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 4px}.mine ul{list-style:none;margin:0;padding:0}
@@ -110,7 +111,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
   <div class="mine" id="mine"></div>
  </section>
  <section class="box lib" id="lib" aria-label="Матеріали">
-  <h2>Матеріали <small id="cnt" style="font:400 15px Nunito;color:var(--mut)"><span data-st="items">1036</span> <span data-pl="items" data-f="матеріал|матеріали|матеріалів">матеріалів</span></small></h2>
+  <h2>Матеріали <small id="cnt" style="font:400 15px Nunito;color:var(--mut)"><span data-st="items">1039</span> <span data-pl="items" data-f="матеріал|матеріали|матеріалів">матеріалів</span></small></h2>
   <div class="f"><select id="fk" aria-label="Клас"></select><select id="fy" aria-label="Тип"><option value="">усі типи</option><option value="ex">уроки й вправи</option><option value="game">ігри</option><option value="env">середовища</option><option value="proj">проєкти</option><option value="slides">презентації</option><option value="other">інше</option></select>
    <input type="search" id="fq" placeholder="Пошук: тема, слово, код…" aria-label="Пошук"></div>
   <div class="res" id="res"><p class="lead">Завантаження каталогу…</p></div>
@@ -118,7 +119,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="/site/qrcode.js"></script>
+<script src="/site/qrcode.js"></script><script src="/site/korotko.js"></script>
 <script>
 /* посилання з чужого #d=… — лише http(s) або адреса сайту, без javascript: */
 const safeU=u=>/^(https?:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"#";
@@ -134,7 +135,8 @@ const PL=(n,a)=>{const m=n%10,h=n%100;return a[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||
 let TOT=0,CAT=[],BY={},L=ls.get("kb-draft",null)||{n:"",k:"",b:[],id:null};
 const opts=(sel,first)=>sel.innerHTML=first+Object.keys(CN).sort((a,b)=>[2,3,4,5,6,7,8,9,10,12,1,0].indexOf(+a)-[2,3,4,5,6,7,8,9,10,12,1,0].indexOf(+b)).map(k=>`<option value="${k}">${CN[k]}</option>`).join("");
 opts($("#fk"),'<option value="">усі класи</option>');opts($("#lk"),'<option value="">клас…</option>');
-const LEN=()=>["2","3","4"].includes(String(L.k))?40:45;
+/* L.T — тривалість, яку вибрав учитель (скорочений урок); без неї звичайна для класу */
+const FULL=()=>["2","3","4"].includes(String(L.k))?40:45,LEN=()=>L.T||FULL();
 function save(){ls.set("kb-draft",L)}
 function data(){return{n:L.n,k:L.k,b:L.b.map(x=>x.o!==undefined?(x.u?["_",x.m,x.t||"",x.o,x.u]:["_",x.m,x.t||"",x.o]):[x.i,x.m,x.t||""])}}
 function link(teacher){return location.origin+"/urok/#d="+b64e(JSON.stringify(data()))+(teacher?"&v=t":"")}
@@ -144,7 +146,7 @@ function renderRes(){const k=$("#fk").value,y=$("#fy").value,q=$("#fq").value.tr
  const inL=new Set(L.b.map(x=>x.i));
  const r=CAT.filter(x=>(!k||String(x.k)===k)&&(!y||x.y===y)&&(!q||(x.ti+" "+x.l+" "+x.n+" "+x.c+" "+x.s).toLowerCase().includes(q)));
  $("#cnt").textContent=r.length===TOT?r.length+" "+PL(r.length,["матеріал","матеріали","матеріалів"]):r.length+" з "+TOT;
- $("#res").innerHTML=r.slice(0,LIM).map(x=>`<div class="it">${IC(x.y)}<div><b>${esc(NE(x.ti))}</b><small>${esc(XE(x.l))}${x.w==="t"?" · вчителю":""}</small><small>${CN[x.k]}${x.s?" · "+esc(XE(x.s)):""}${x.c?` · <span class="cd">код ${x.c}</span>`:""}</small></div><button class="add${inL.has(x.i)?" in":""}" data-i="${x.i}" aria-label="Додати «${esc(x.ti)}» до уроку">${IC(inL.has(x.i)?"ok":"plus")}</button></div>`).join("")+(r.length>LIM?`<button class="btn q more" type="button">Показати ще (${r.length-LIM})</button>`:"")+(r.length?"":'<p class="lead">Нічого не знайдено.</p>')}
+ $("#res").innerHTML=r.slice(0,LIM).map(x=>`<div class="it">${IC(x.y)}<div><b>${esc(NE(x.ti))}</b><small>${esc(XE(x.l))}${x.w==="t"?" · вчителю":""}</small><small>${CN[x.k]}${x.s?" · "+esc(XE(x.s)):""}${x.c?` · <span class="cd">код ${x.c}</span>`:""}</small></div><button class="add${inL.has(x.i)?" in":""}" data-i="${x.i}" aria-label="Додати «${esc(x.ti)}» до уроку">${IC(inL.has(x.i)?"ok":"plus")}</button></div>`).join("")+(r.length>LIM?`<button class="btn q more" type="button">Показати ще (${r.length-LIM})</button>`:"")+(r.length?"":'<p class="lead">Нічого не знайдено.</p>');window.NEMA&&NEMA($("#fq").value,!!q&&!r.length,"Конструктор")}
 $("#res").onclick=e=>{if(e.target.closest(".more")){LIM+=L0*2;renderRes();return}const b=e.target.closest(".add");if(!b)return;const x=BY[b.dataset.i];L.b.push({i:x.i,m:DM[x.y]||10,t:""});if(!L.k)L.k=String(x.k);save();draw();toast("Додано: "+NE(x.ti))};
 ["#fk","#fy"].forEach(s=>$(s).onchange=()=>{LIM=L0;renderRes()});$("#fq").oninput=()=>{LIM=L0;renderRes()};
 /* на телефоні смуга «Провести наживо» стоїть над нижнім меню */
@@ -162,7 +164,7 @@ function draw(){$("#ln").value=L.n;$("#lk").value=L.k;
  const tot=L.b.reduce((s,x)=>s+(+x.m||0),0),t=$("#tm");t.querySelector("i").style.width=Math.min(100,tot/LEN()*100)+"%";t.classList.toggle("over",tot>LEN());
  t.querySelector("span").textContent=TX(tot);
  $("#sh").classList.remove("on");renderPls();renderRes();renderMine()}
-$("#ln").oninput=e=>{L.n=e.target.value;save()};$("#lk").onchange=e=>{L.k=e.target.value;save()};
+$("#ln").oninput=e=>{L.n=e.target.value;save()};$("#lk").onchange=e=>{L.k=e.target.value;save();draw()};
 $("#bl").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const j=+e.target.closest(".bl").dataset.j;L.b[j][f]=f==="m"?Math.max(1,Math.min(90,+e.target.value||1)):f==="o"?EM(L.b[j].o)+e.target.value:e.target.value;save();if(f==="m"){const tot=L.b.reduce((s,x)=>s+(+x.m||0),0),t=$("#tm");t.querySelector("i").style.width=Math.min(100,tot/LEN()*100)+"%";t.classList.toggle("over",tot>LEN());t.querySelector("span").textContent=TX(tot)}});
 $("#bl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const j=+b.closest(".bl").dataset.j,a=b.dataset.a;
  if(a==="rm")L.b.splice(j,1);else{const k=a==="up"?j-1:j+1;if(k<0||k>=L.b.length)return;[L.b[j],L.b[k]]=[L.b[k],L.b[j]]}save();draw()};
@@ -202,13 +204,17 @@ function renderReady(){const k=$("#rk").value,q=$("#rq").value.trim().toLowerCas
  const r=READY.filter(x=>(!k||String(x.k)===k)&&(!q||(x.ti+" "+x.id+" "+x.s+" "+x.l).toLowerCase().includes(q)));
  $("#rl").innerHTML=r.slice(0,60).map(x=>`<div class="it"><div><b>${esc(NE(x.ti))}</b><small>${CN[x.k]}${x.s?" · "+esc(XE(x.s)):""} · код ${esc(x.id)} · ${x.d.b.length} ${PL(x.d.b.length,["етап","етапи","етапів"])}, ${x.d.b.reduce((s,y)=>s+y[1],0)} хв</small></div><button class="btn q" data-ro="${esc(x.id)}">Відкрити</button>${x.screen?`<button class="btn q" data-rs="${esc(x.id)}" title="Великий екран з таймером по етапах">На екрані</button>`:`<button class="btn q" data-rg="${esc(x.id)}" title="Одразу в Пульт: учні входять за кодом">Наживо</button>`}</div>`).join("")||'<p class="lead" style="display:block">Нічого не знайдено.</p>'}
 /* plan: "p" — з практикою (site/ready.json), інакше базовий */
-const rb=(x,pr)=>(pr&&x.p||x.d.b);
-function renderPls(){const x=L.rid!=null&&READY.find(r=>String(r.id)===String(L.rid)),e=$("#pls");e.hidden=!(x&&x.p);if(e.hidden)return;
- e.innerHTML='<span>План</span>'+[["","Базовий"],["p","З практикою"]].map(([v,t])=>`<button type="button" class="btn" data-pl="${v}" aria-pressed="${(L.rp||"")===v}">${t}</button>`).join("")}
-$("#pls").onclick=e=>{const b=e.target.closest("[data-pl]");if(!b||b.dataset.pl===(L.rp||""))return;const x=READY.find(r=>String(r.id)===String(L.rid)),was=JSON.stringify(data().b),pure=JSON.stringify(rb(x,L.rp).filter(y=>y[0]==="_"||BY[y[0]]));
- if(was!==pure&&!confirm("Ви вже змінили цей план. Замінити його іншим?"))return;loadReady(L.rid,b.dataset.pl)};
-function loadReady(id,pr){const x=READY.find(r=>String(r.id)===String(id));if(!x)return null;if(!x.p)pr="";
- L={n:x.d.n+(pr?" з практикою":""),k:x.d.k,id:null,rid:x.id,rp:pr||"",b:rb(x,pr).filter(y=>y[0]==="_"||BY[y[0]]).map(y=>y[0]==="_"?Object.assign({o:y[3],m:y[1],t:y[2]},y[4]?{u:y[4]}:{}):{i:y[0],m:y[1],t:y[2]})};save();draw();return x}
+const rb=(x,pr,t)=>t?KOROTKO.plan(x,t,BY):(pr&&x.p||x.d.b);
+function renderPls(){const x=L.rid!=null&&READY.find(r=>String(r.id)===String(L.rid)),e=$("#pls");e.hidden=!L.b.length;if(e.hidden)return;
+ const B=(a,v,t,on)=>`<button type="button" class="btn" data-${a}="${v}" aria-pressed="${on}">${t}</button>`;
+ e.innerHTML='<span>Тривалість</span>'+[FULL()].concat(KOROTKO.T).map(m=>B("tv",m===FULL()?"":m,m+" хв",LEN()===m)).join("")+(x&&x.p&&!L.T?'<span class="pl2">План</span>'+[["","Базовий"],["p","З практикою"]].map(([v,t])=>B("pl",v,t,(L.rp||"")===v)).join(""):"")+(x&&L.T?`<small>${esc(KOROTKO.note(x,L.T,BY))}</small>`:"")}
+$("#pls").onclick=e=>{const b=e.target.closest("[data-pl],[data-tv]");if(!b||b.getAttribute("aria-pressed")==="true")return;const x=L.rid!=null&&READY.find(r=>String(r.id)===String(L.rid)),T=b.dataset.tv===undefined?0:+b.dataset.tv||0,pr=b.dataset.pl||"";
+ /* свій урок: змінюється лише межа часу, етапи править учитель; готовий план перебудовується */
+ if(!x){L.T=T;save();draw();$('#pls [data-tv="'+(T||"")+'"]').focus();return}
+ const was=JSON.stringify(data().b),pure=JSON.stringify(rb(x,L.rp,L.T).filter(y=>y[0]==="_"||BY[y[0]]));
+ if(was!==pure&&!confirm("Ви вже змінили цей план. Замінити його готовим?"))return;loadReady(L.rid,pr,T);const f=$("#pls [aria-pressed=true]"+(b.dataset.pl===undefined?"":"[data-pl]"));if(f)f.focus()};
+function loadReady(id,pr,t){const x=READY.find(r=>String(r.id)===String(id));if(!x)return null;if(!x.p||t)pr="";
+ L={n:t?KOROTKO.name(x,t):x.d.n+(pr?" з практикою":""),k:x.d.k,id:null,rid:x.id,rp:pr||"",b:rb(x,pr,t).filter(y=>y[0]==="_"||BY[y[0]]).map(y=>y[0]==="_"?Object.assign({o:y[3],m:y[1],t:y[2]},y[4]?{u:y[4]}:{}):{i:y[0],m:y[1],t:y[2]})};if(t)L.T=t;save();draw();return x}
 $("#rl").onclick=e=>{const o=e.target.closest("[data-ro]"),g=e.target.closest("[data-rg]");
  if(o&&loadReady(o.dataset.ro)){$("#ready").open=false;toast("Готовий урок відкрито — змініть під себе й збережіть")}
  if(g&&loadReady(g.dataset.rg))location.href="/pult/#d="+b64e(JSON.stringify(data()));
@@ -221,10 +227,10 @@ Promise.all([fetch("/site/catalog.json").then(r=>r.json()),fetch("/site/ready.js
  const ks=new Set(rd.map(x=>String(x.k)));[...$("#rk").options].forEach(o=>{if(o.value&&!ks.has(o.value))o.remove()});
  if(location.hash==="#ready"){const R=document.getElementById("ready");if(R){R.open=true;setTimeout(()=>R.scrollIntoView({block:"start"}),50)}}
  const m=/[#&]r=([0-9a-z]+)/.exec(location.hash),go=(/[#&]go=(1|hw)/.exec(location.hash)||[])[1];imp();
- const pr=/[#&]p=1/.test(location.hash)?"p":"";
- if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1],pr)){if(go){location.replace("/pult/#d="+b64e(JSON.stringify(data()))+(go==="hw"?"&hw=1":""));return}toast("Готовий урок відкрито")}}
+ const pr=/[#&]p=1/.test(location.hash)?"p":"",T=+(/[#&]t=(30|35)\b/.exec(location.hash)||[])[1]||0;
+ if(m){history.replaceState(null,"",location.pathname);if(loadReady(m[1],pr,T)){if(go){location.replace("/pult/#d="+b64e(JSON.stringify(data()))+(go==="hw"?"&hw=1":""));return}toast("Готовий урок відкрито")}}
  else if(!L.b.length)$("#ready").open=true;
  renderReady();draw()}).catch(()=>{$("#res").innerHTML='<p class="lead">Не вдалося завантажити каталог. Оновіть сторінку.</p>'});
 </script>
-<script src="/site/share.js"></script><script src="/site/nav.js" defer></script>
+<script src="/site/share.js"></script><script src="/site/nav.js" defer></script><script src="/site/porozhno.js" defer></script>
 </body></html>

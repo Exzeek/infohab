@@ -64,12 +64,13 @@ def page(path,title,desc,h1,lead,body,crumbs,k=None,top=''):
   cp={"@context":"https://schema.org","@type":"CollectionPage","name":h1,"description":desc,"url":url,"inLanguage":"uk","isAccessibleForFree":True}
   bc=' › '.join(f'<a href="{u}">{E(n)}</a>' if j<len(crumbs)-1 else E(n) for j,(n,u) in enumerate(crumbs))
   cls=''.join(f'<a href="/{CL[q][0]}/"{" class=on" if path.startswith("/"+CL[q][0]+"/") else ""}>{CL[q][1]}</a>' for q in ORDER)
+  za='«ШІ-лабораторія» — власний курс urokinfo для старших класів.' if k==10 else 'Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками Біос.'
   h=f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Інтерактивні уроки інформатики"><meta property="og:locale" content="uk_UA"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
 <script type="application/ld+json">{json.dumps(bl,ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(cp,ensure_ascii=False)}</script>
 {CSS}{cvars(k)}</head><body><main><nav class="bc">{bc}</nav><header class="hero">{top}<h1>{E(h1)}</h1><p class="lead">{lead}</p><nav class="cl">{cls}</nav></header>{body}
-<footer>Безкоштовні інтерактивні уроки інформатики для 2–11 класу за підручниками Біос. Відкриваються без реєстрації — посилання можна давати учням. <a href="/vse/">Усі матеріали одним списком</a> · <a href="/bah-dnia/">Баг дня</a> · <a href="/tyzhden/">Мій тиждень для вчителя</a> · <a href="/">Головна</a></footer></main></body></html>'''
+<footer>{za} Відкриваються без реєстрації — посилання можна давати учням. <a href="/vse/">Усі матеріали одним списком</a> · <a href="/bah-dnia/">Баг дня</a> · <a href="/tyzhden/">Мій тиждень для вчителя</a> · <a href="/">Головна</a></footer></main></body></html>'''
   d=ROOT+path;os.makedirs(d,exist_ok=True);open(d+'index.html','w',encoding='utf8').write(h)
 # «усе до теми»: матеріали теми + середовища з готового уроку + план у Конструкторі
 CODES=json.load(open(ROOT+'/tools/data/codes.json'));U2C={}
@@ -194,6 +195,12 @@ for k in ORDER:
     lead=E(f'{len(tk)} {(lambda n:"тема" if n%10==1 and n%100!=11 else "теми" if 2<=n%10<=4 and not 12<=n%100<=14 else "тем")(len(tk))} і матеріали до них за розділами підручника. Оберіть розділ, натисніть на тему — і побачите все до неї: урок із кодом і середовища для учнів, презентацію й готовий план для вчителя. Учні відкривають сторінки в браузері на телефоні чи комп\'ютері й надсилають результат учителю.')
     title=f'Інформатика {cname} — інтерактивні уроки, вправи та ігри'
     h1=f'Інформатика {cname}: інтерактивні уроки'
+    if k==10:  # власний курс «ШІ-лабораторія», не підручник; 10–12 клас ще розробляємо
+      nu=sum(1 for t in tk for r in t.get('res',[]) if str(r.get('kind','')).startswith('Урок') and r.get('who')!='t')
+      nw=(lambda n:"урок" if n%10==1 and n%100!=11 else "уроки" if 2<=n%10<=4 and not 12<=n%100<=14 else "уроків")(nu)
+      desc=f'{nu} {nw} інформатики для старших класів: нейромережі, промпти, дипфейки, безпека ШІ, дані, Telegram-бот на Python і ШІ-агент. Безкоштовно, без реєстрації.'
+      lead=E(f'«ШІ-лабораторія» — власний курс urokinfo про штучний інтелект і Python. Зараз відкрито {nu} {nw} у 10 темах, а курс для 10–12 класу ми розробляємо й оновлюємо. Оберіть тему й побачите все до неї: урок із кодом для учнів, презентацію й готовий план для вчителя.').replace('у 10 темах',f'у {len([t for t in tk if isinstance(t.get("r"),int) and not t.get("sum")])} темах')
+      title='Уроки інформатики 10–11 клас: штучний інтелект і Python';h1='Інформатика 10–11 клас: ШІ та Python'
   else:
     desc=f'{cname}: інтерактивні матеріали й ігри для уроку. Безкоштовно, без реєстрації.';lead=E(desc);title=f'{cname} — інтерактивні матеріали для уроку';h1=cname
   sk=PR['grades'].get(str(k))

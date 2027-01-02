@@ -16,7 +16,8 @@ python3 tools/slova_scratch.py || { echo "❌ назва блока не так�
 node tools/vyrazy_test.js || { echo "❌ шаблон відповіді, якого браузер не розуміє"; exit 1; }
 python3 tools/biblioteka_test.py http://localhost:$PORT || { echo "❌ пошук у бібліотеці не знаходить теми з аудиту"; exit 1; }
 python3 tools/pershyi_urok_test.py http://localhost:$PORT || { echo "❌ перший урок нового вчителя: план, час або демоурок"; exit 1; }
-node --check site/otsinka.js && node --check site/rezhym.js
+node --check site/otsinka.js && node --check site/rezhym.js && node --check site/korotko.js && node --check site/porozhno.js
+python3 tools/zruchnist_test.py http://localhost:$PORT || { echo "❌ скорочений урок, порожні пошуки або сторінка для батьків"; exit 1; }
 python3 tools/holovna_kod_test.py http://localhost:$PORT || { echo "❌ вікно «Я учень» на головній"; exit 1; }   # порожній, хибний, 3, 4 і 5 цифр на чотирьох екранах
 # пояснення після помилки: кожна вправа 29 уроків 5 класу на двох екранах; режими, контрольна від учителя до Пульта, відповіді відкриває вчитель
 # одна помилка знижує оцінку лише раз: кожен урок, лабораторія й квест

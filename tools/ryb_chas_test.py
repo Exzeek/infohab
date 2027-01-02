@@ -118,7 +118,7 @@ LS = lambda k: {"trofei": {k: 1}, "inv-eq": {"trofK": k}}
 @sc("сила трофеїв: додає рибу, не міняє швидкості й точності")
 def _(t):
     g = t.open(4, ls=LS("fririder")); go(g, 1); g.evaluate(WRONG); t.ok(not run(g, "gone") and run(g, "bad") == 1, "захист"); word(g); t.ok(run(g, "n") == 1, "захист: рибки немає"); g.evaluate(WRONG); t.ok(run(g, "gone"), "захист діє двічі")
-    g = t.open(4, ls=LS("likhtar")); go(g, 1); word(g); typ(g, 2); g.evaluate("()=>__ryb.chas.test.skip(61)"); g.wait_for_timeout(250); t.ok(run(g, "grace") == 1, "час: немає допису"); n, o = run(g, "n"), run(g, "ok"); word(g); g.wait_for_timeout(200); t.ok(run(g, "n") == n + 1 and run(g, "ok") == o, "час: риба чи швидкість"); g.wait_for_function("__ryb.state==='card'", timeout=9000)
+    g = t.open(4, ls=LS("likhtar")); go(g, 1); word(g); typ(g, 2); g.evaluate("()=>__ryb.chas.test.skip(61)"); g.wait_for_function("__ryb.chas.run.grace||__ryb.chas.run.over", timeout=5000); t.ok(run(g, "grace") == 1, "час: немає допису"); n, o = run(g, "n"), run(g, "ok"); word(g); g.wait_for_timeout(200); t.ok(run(g, "n") == n + 1 and run(g, "ok") == o, "час: риба чи швидкість"); g.wait_for_function("__ryb.state==='card'", timeout=9000)
     g = t.open(4, ls=LS("likhtar")); go(g, 1); typ(g, 2); g.evaluate("()=>__ryb.chas.test.skip(61)"); g.wait_for_function("__ryb.state==='card'", timeout=12000)
     g = t.open(4, ls=LS("rybalka")); go(g, 1); [word(g) for _ in range(4)]; t.ok(run(g, "gold") == 1, "удача")
     g = t.open(4, ls=LS("dokument")); go(g, 1); [word(g) for _ in range(4)]; t.ok("✨" in g.inner_text("#hint"), "підказка")

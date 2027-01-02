@@ -256,7 +256,7 @@ function finTex(col){ const c=document.createElement("canvas"); c.width=c.height
  g.strokeStyle="rgba(0,0,0,.35)"; g.lineWidth=2; for(let x=4;x<128;x+=10){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,128); g.stroke(); }
  g.strokeStyle="rgba(255,255,255,.25)"; g.lineWidth=1; for(let x=8;x<128;x+=10){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,128); g.stroke(); }
  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
-function bodyGeo(S,L){ const M=44,N=28,pos=[],uv=[],idx=[]; const len=1.6*L, peduncle=.13;
+function bodyGeo(S,L,lite){ const M=lite?22:44,N=lite?14:28,pos=[],uv=[],idx=[]; const len=1.6*L, peduncle=.13;
  const prof=u=>{ const head=Math.pow(Math.max(0,1-u),.30+S.snout*.45), tail=Math.pow(u,.55); return Math.max(peduncle*(1-u*2),head*tail*1.75); };
  for(let i=0;i<=M;i++){ const u=i/M, x=-len/2+u*len, h=S.d*L*prof(u), yt=h*(1+S.hump*Math.sin(Math.PI*u)), yb=h*(1-S.hump*.35), w=h*S.th*(S.flatHead&&u>.7?1.6:1)*(S.duck&&u>.85?.7:1);
   for(let j=0;j<=N;j++){ const a=j/N*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a); const y=ca>0?ca*yt:ca*yb; pos.push(x,y,sa*w); uv.push(u,1-(1-ca)/2); } }
@@ -264,10 +264,10 @@ function bodyGeo(S,L){ const M=44,N=28,pos=[],uv=[],idx=[]; const len=1.6*L, ped
  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); g.userData.prof=prof; return g; }
 function finMesh(pts,mat,sx){ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++){ const p=pts[i]; if(p.length===4) s.quadraticCurveTo(p[0],p[1],p[2],p[3]); else s.lineTo(p[0],p[1]); } const g=new THREE.ShapeGeometry(s,12);
  const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*(sx||4),uv.getY(i)*4); return new THREE.Mesh(g,mat); }
-function makeFish(F){ const S=SHAPE[F.id]||SHAPE[F.boss&&F.boss.base]||SHAPE.karas, g=new THREE.Group(), L=(F.long||1)*(F.big||1), len=1.6*L;
- const hi=!lowQ, M=hi?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
+function makeFish(F,lite){ /* lite — легша риба для зграї: менше трикутників, простіший матеріал */ const S=SHAPE[F.id]||SHAPE[F.boss&&F.boss.base]||SHAPE.karas, g=new THREE.Group(), L=(F.long||1)*(F.big||1), len=1.6*L;
+ const hi=!lowQ&&!lite, M=hi?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
  const mat=new M(Object.assign({map:fishTex(F,S),roughness:.42,metalness:S.gold||F.gold?.45:.12,emissive:S.gold?"#5a2200":"#000",emissiveIntensity:S.gold?.25:0},hi?{clearcoat:.8,clearcoatRoughness:.28}:{}));
- const geo=bodyGeo(S,L), body=new THREE.Mesh(geo,mat); g.add(body); const prof=geo.userData.prof, H=u=>S.d*L*prof(u);
+ const geo=bodyGeo(S,L,lite), body=new THREE.Mesh(geo,mat); g.add(body); const prof=geo.userData.prof, H=u=>S.d*L*prof(u);
  const finCol=F.fin||S.fin, finM=new THREE.MeshStandardMaterial({map:finTex(finCol),roughness:.55,side:THREE.DoubleSide,transparent:true,opacity:.86,depthWrite:false});
  const X=u=>-len/2+u*len, top=u=>H(u)*(1+S.hump*Math.sin(Math.PI*u)), bot=u=>-H(u)*(1-S.hump*.35);
  // спинний плавець (у окуня й судака колючий: зубці)
@@ -417,7 +417,8 @@ const mobFocus=()=>{ if(matchMedia("(pointer:coarse)").matches) mob.focus(); };
 modeEl.addEventListener("click",e=>{ const d=e.target.closest("[data-d]"); if(d){ modeEl.hidden=true; ac(); CH.start(+d.dataset.d,K); mobFocus(); return; } const b=e.target.closest("[data-m]"); if(!b) return; setMode(b.dataset.m); if(isRun()) return runAsk(); modeEl.hidden=true; ui.btn.hidden=false; cast(); if(matchMedia("(pointer:coarse)").matches) setTimeout(()=>mob.focus(),400); });
 /* ⏱ частини гри, які бере заїзд на час */
 const CH=chas({scene,camera,FISH,ls,ui,SFX,$,mob,W,makeFish,say,stat,flashKey,paintTarget,splash:doSplash,ring,sila,pick:runAsk,focus:mobFocus,thunder:()=>{ nz(2.2,.2,"lowpass",240,50,.25); },
- waves:v=>{ WA=v; waterU.uA.value=v; }, sunP:SUNP, cam:v=>{ camShake=Math.max(camShake,v); }, setState:s=>{ state=s; }, saved:()=>{ ls.set("ryb-save",SAVE); updHud(); }, closeCards:()=>{ clearFish(); bossEl.hidden=true; $("#card").hidden=true; },
+ waves:v=>{ WA=v; waterU.uA.value=v; }, sunP:SUNP, warm:g=>{ const hid=[]; g.traverse(o=>{ if(!o.visible){ hid.push(o); o.visible=true; } if(o.material&&o.material.map) renderer.initTexture(o.material.map); }); renderer.compile(scene,camera); hid.forEach(o=>{ o.visible=false; }); }, /* готуємо малюнки й шейдери до першої літери */
+ cam:v=>{ camShake=Math.max(camShake,v); }, setState:s=>{ state=s; }, saved:()=>{ ls.set("ryb-save",SAVE); updHud(); }, closeCards:()=>{ clearFish(); bossEl.hidden=true; $("#card").hidden=true; },
  shake:el=>{ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); },
  keep:(F,kg)=>{ const r=SAVE.caught[F.id]||{n:0,best:0}; r.n++; r.best=Math.max(r.best,kg||+rnd(F.w[0],F.w[1]).toFixed(F.w[1]<1?2:1)); SAVE.caught[F.id]=r; SAVE.total++; },
  shot:(g,s)=>{ renderer.render(scene,camera); const w=canvas.width,h=canvas.height,q=Math.min(w,h); g.drawImage(canvas,(w-q)/2,(h-q)/2,q,q,0,0,s,s); },
@@ -570,4 +571,4 @@ if(FREE!=null&&!isRun()) say("Натисни «Закинути вудку» а�
 if(location.hash==="#sadok") $("#col").click(); /* «Трофей у Рибалці» з рюкзака веде одразу в садок */
 // Екранна клавіатура телефона: піднімаємо панель з текстом над клавіатурою
 (function(){const vv=window.visualViewport;if(!vv)return;const R=document.documentElement;const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty("--kb",kb+"px"); KB=kb;R.classList.toggle("kbd-open",kb>120)};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd);})();
-window.__ryb={aquarium,chas:CH,get lineGap(){ if(!fish||!fish.userData.mouth) return -1; const a=line.geometry.attributes.position, n=a.count-1, m=fish.userData.mouth.getWorldPosition(new THREE.Vector3()); return Math.hypot(a.getX(n)-m.x,a.getY(n)-m.y,a.getZ(n)-m.z); },get sag(){ const a=line.geometry.attributes.position, n=a.count-1; let lo=1e9; for(let i=0;i<=n;i++) lo=Math.min(lo,a.getY(i)); return Math.min(a.getY(0),a.getY(n))-lo; },get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},get tl(){return [tLeft,tMax,xtra,helped]},set left(v){tLeft=v},onChar};
+window.__ryb={aquarium,chas:CH,get info(){ return [renderer.info.render.calls,renderer.info.render.triangles]; },get lineGap(){ if(!fish||!fish.userData.mouth) return -1; const a=line.geometry.attributes.position, n=a.count-1, m=fish.userData.mouth.getWorldPosition(new THREE.Vector3()); return Math.hypot(a.getX(n)-m.x,a.getY(n)-m.y,a.getZ(n)-m.z); },get sag(){ const a=line.geometry.attributes.position, n=a.count-1; let lo=1e9; for(let i=0;i<=n;i++) lo=Math.min(lo,a.getY(i)); return Math.min(a.getY(0),a.getY(n))-lo; },get free(){return isFree()},sim(n){const o=[];for(let i=0;i<n;i++){const c=pickCatch();o.push(c.junk?"🧺"+c.n:c.n+": "+pickText(c));if(c.junk)SAVE.junk[c.id]=1;}return o},set force(v){FORCE=v},get phase(){return phase},get lvl(){return lvl()},get state(){return state},get text(){return text},get bait(){return bait},get pos(){return pos},get tl(){return [tLeft,tMax,xtra,helped]},set left(v){tLeft=v},onChar};

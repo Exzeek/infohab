@@ -719,10 +719,10 @@ def ryb_catch(pg, force=None):
 def ryb_save(pg):
     return pg.evaluate("()=>JSON.parse(localStorage.getItem('ryb-save')||'{}')")
 
-@scenario("Рибалка на телефоні: на старті лише вибір «Місії» чи «Вільно», під час гри нових кнопок немає, «Вчителю» нічого не закриває, волосінь іде до рота", w=390, h=844, touch=True)
+@scenario("Рибалка на телефоні: на старті лише вибір «Місії», «Вільно» чи «На час», під час гри нових кнопок немає, «Вчителю» нічого не закриває, волосінь іде до рота", w=390, h=844, touch=True)
 def _(t):
     pg = ryb_open(t)
-    t.check(pg.locator(".mode button").count() == 2 and pg.locator(".mode").is_visible(), "на старті немає вибору «Місії» / «Вільно»")
+    t.check(pg.locator(".mode button").count() == 3 and pg.locator(".mode").is_visible(), "на старті немає вибору «Місії» / «Вільно» / «На час»")
     t.check(not pg.locator("#cast").is_visible(), "поруч із вибором режиму видно ще й кнопку «Закинути вудку»")
     t.shot(pg, "rybalka-start")
     pg.click('.mode [data-m="1"]'); pg.wait_for_timeout(2500)

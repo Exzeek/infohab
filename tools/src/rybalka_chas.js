@@ -42,7 +42,7 @@ function boatOf(){ const C=["#e03131","#1971c2","#2f9e44","#f08c00"][(P.bn=(P.bn
  const sail=new THREE.Mesh(new THREE.ShapeGeometry((()=>{ const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(0,.95); s.quadraticCurveTo(.5,.5,.85,.05); s.closePath(); return s; })()),std("#fff8e7",{side:THREE.DoubleSide,emissive:"#8a7f6a",emissiveIntensity:.8})); sail.position.set(-.5,.85,0); b.add(sail);
  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshBasicMaterial({color:"#ffd43b"})); lamp.position.set(-.55,1.95,0); b.add(lamp);
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:"#ffd98a",transparent:true,opacity:.75,depthWrite:false,fog:false})); glow.scale.setScalar(1.5); glow.position.copy(lamp.position); b.add(glow);
- const fish=[0,1,2].map(i=>{ const f=A.makeFish(FISH[[0,2,1][i]]); f.scale.setScalar(.48); f.position.set(.62-i*.36,.62,i===1?.12:-.1); f.rotation.set(.5,.5+i*.5,.12); b.add(f); return f; });
+ const fish=[0,1,2].map(i=>{ const f=twin(FISH[[0,2,1][i]]); f.scale.setScalar(.48); f.position.set(.62-i*.36,.62,i===1?.12:-.1); f.rotation.set(.5,.5+i*.5,.12); b.add(f); return f; });
  b.userData={fish,bow:new THREE.Vector3(1.4,.45,0)}; G.add(b); return b; }
 function glowTex(){ if(P.gt) return P.gt; const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d"), r=g.createRadialGradient(32,32,2,32,32,32); r.addColorStop(0,"#fff"); r.addColorStop(.3,"rgba(255,255,255,.5)"); r.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=r; g.fillRect(0,0,64,64); return P.gt=new THREE.CanvasTexture(c); }
 /* щогли з прапорами: висота прапора — кілограми */
@@ -65,9 +65,11 @@ const WHITE=new THREE.Color("#ffffff");
 /* ================== РИБИ ЗАЇЗДУ ==================
    role: shoal — у зграї, hook — на гачку, fly — летить у садок, net — плаває в садку, run — втікає, off — чекає черги */
 const tmp=new THREE.Vector3(), lineAt=new THREE.Vector3(), HK=new THREE.Vector3();
+/* риби одного виду ділять форму й малюнок: зграя з’являється без ривка */
+const MOLD={}; function twin(F){ const a=MOLD[F.id]||(MOLD[F.id]=A.makeFish(F,1)), m=a.clone(); m.userData={tail:m.children[a.children.indexOf(a.userData.tail)],mouth:m.children[a.children.indexOf(a.userData.mouth)]}; return m; }
 function school(){ if(P.pool) return; const S={plitka:.62,karas:.62,okun:.62,zolota:.95,lyashch:1.1,korop:1.15,sudak:1.15,shchuka:.95,som:.7};
- P.pool=(R.d===5?["lyashch","korop","sudak","shchuka","lyashch","korop"]:["plitka","karas","okun","plitka","karas","okun","plitka","karas","okun","zolota"]).map((id,i)=>{ const F=FISH.find(f=>f.id===id), m=A.makeFish(F); m.userData.s0=S[id]; G.add(m); return {F,m,role:"off",t:0,ph:i*1.7,a:i/9*Math.PI*2}; }); }
-function dropSchool(){ if(!P.pool) return; P.pool.forEach(o=>{ G.remove(o.m); o.m.traverse(x=>{ if(x.geometry) x.geometry.dispose(); if(x.material){ x.material.map&&x.material.map.dispose(); x.material.dispose(); } }); }); P.pool=null; }
+ P.pool=(R.d===5?["lyashch","korop","sudak","shchuka","lyashch","korop"]:["plitka","karas","okun","plitka","karas","okun","plitka","karas","okun","zolota"]).map((id,i)=>{ const F=FISH.find(f=>f.id===id), m=twin(F); m.userData.s0=S[id]; G.add(m); return {F,m,role:"off",t:0,ph:i*1.7,a:i/9*Math.PI*2}; }); }
+function dropSchool(){ if(!P.pool) return; P.pool.forEach(o=>G.remove(o.m)); P.pool=null; }
 const netPos=()=>portrait()?new THREE.Vector3(1.15,0,.3):R&&R.d===5?new THREE.Vector3(3.7,0,-3):new THREE.Vector3(2.85,0,-.4);
 function hook(gold){ const L=P.pool, ok=o=>o.role!=="hook"&&o.role!=="fly"&&(o.F.id==="zolota")===!!gold; let o;
  if(R.d===5){ const c=L.filter(x=>ok(x)&&R.kg>=x.F.w[0]&&R.kg<=x.F.w[1]); o=(c.length?c:L.filter(ok)).sort((a,b)=>b.t-a.t)[0]; } else { const c=L.filter(ok); o=c.filter(x=>x.role==="shoal").sort((a,b)=>b.m.position.z-a.m.position.z)[0]||c.sort((a,b)=>b.t-a.t)[0]; }
@@ -97,7 +99,7 @@ function start(d,k){ stop(); A.closeCards(); const sy=A.sila(); R={d,k,T:d*60,el
  if(P.for!==d){ dropSchool(); P.for=d; } G.visible=true; document.documentElement.classList.add("ryb-run"); hud(true); keepnet().visible=d!==3; if(d!==3) school(); if(d===5&&!P.f1){ P.f1=flag("Ти","#2b8a3e"); P.f2=flag("Раніше","#1c7ed6"); } if(P.f1) P.f1.visible=P.f2.visible=d===5; rival(); if(d===5) P.f2.visible=true;
  if(d===3){ rain().visible=true; wxTo=.55; } else { wxTo=0; if(P.rain) P.rain.visible=false; }
  if(P.pool) P.pool.forEach((o,i)=>{ o.t=0; if(d===1&&i<7){ o.role="shoal"; o.m.scale.setScalar(.01); const a=o.a; o.m.position.set(Math.cos(a)*3,-.3,-5+Math.sin(a)*2); } else { o.role="off"; o.m.visible=false; } });
- R.next=R.draw(); nextText(); ui.bar.hidden=false; ui.btn.hidden=true; A.say(RULE()+" Час піде з першої літери."); A.setState("run"); bar(); }
+ R.next=R.draw(); nextText(); ui.bar.hidden=false; ui.btn.hidden=true; A.say(RULE()+" Час піде з першої літери."); A.setState("run"); bar(); A.warm(G); }
 
 function nextText(){ R.text=R.next; R.next=R.draw(); R.pos=0; R.er=0; R.gone=false; R.isGold=R.d===1&&R.streak>0&&R.streak%goldEvery()===0; if(R.d===5) R.kg=R.text.length/10;
  if(R.d===3) launch(); else R.h=hook(R.isGold); paint(); }
@@ -173,7 +175,7 @@ function poster(r){ const c=r.rec, o=document.createElement("canvas"); o.width=o
  A.toBag(o,`Рибалка на час: ${c.cpm} ${plur(c.cpm,"знак","знаки","знаків")} за хвилину`); }
 
 /* ================== КАДР ================== */
-function tick(dt,t){ weather(dt); if(!R){ return false; } clock(); if(!R) return false; if(R.grace&&performance.now()>R.lock) finish(); if(R.noteT>0){ R.noteT-=dt; if(R.noteT<=0) R.shown=-1; } if(R.on&&!R.pause&&!R.over){ pill(); bar(); }
+function tick(dt,t){ weather(dt); if(!R){ return false; } clock(); if(!R) return false; if(R.grace&&performance.now()>R.lock) finish(); if(R.noteT>0){ R.noteT-=dt; if(R.noteT<=0) R.shown=-1; } if(R.on&&!R.pause&&!R.over){ pill(); if(t>(R.bt||0)){ R.bt=t+.25; bar(); } } /* смугу рухаємо чотири рази на секунду: на слабкому ПК сторінка дорожча за саме озеро */
  const net=P.net; if(net&&net.visible){ const q=netPos(); net.position.set(q.x,A.W(q.x,q.z,t),q.z); net.rotation.set(Math.sin(t*1.2)*.05,t*.1,Math.cos(t)*.05); }
  if(P.pool) P.pool.forEach(o=>fishTick(o,dt,t)); let held=null; if(R.h){ held=(R.h.m.userData.mouth||R.h.m).getWorldPosition(lineAt); }
  if(R.d===3){ const pr=R.el/R.T; wxTo=R.over?0:R.on?(pr<.33?.55:pr<.66?.8:1):.45; /* хвилина за хвилиною сильніше */
@@ -185,7 +187,7 @@ function tick(dt,t){ weather(dt); if(!R){ return false; } clock(); if(!R) return
   R.over3.forEach(o=>{ o.t+=dt; const k=Math.min(1,o.t/.8); o.f.position.set(o.p.x-1.4*k,lerp(o.p.y,-.4,k)+Math.sin(k*Math.PI)*1.3,o.p.z+.8*k); o.f.rotation.z=k*5; if(k>=1&&!o.end){ o.end=1; A.splash(tmp.set(o.f.position.x,0,o.f.position.z),16,.7); scene.remove(o.f); } }); R.over3=R.over3.filter(o=>!o.end); }
  if(R.d===5&&P.f1){ const ph=portrait(), g=ghostAt(1), mx=Math.max(4,R.sc,+(R.gh.tl[N_TL-1]||[])[1]||0)*1.05; [[P.f1,R.sc,ph?-1.75:-4.1],[P.f2,g,ph?-.55:-2.5]].forEach(([f,v,x],i)=>{ const u=f.userData, z=ph?-4.2:-3.2; f.position.set(x,A.W(x,z,t)+.05,z); f.rotation.z=Math.sin(t*1.1+i)*.03; f.scale.setScalar(ph?.62:1); u.y+=(.7+v/mx*2.6-u.y)*Math.min(1,dt*3); u.f.position.y=u.y; u.set(num(v)+" кг"); const p=u.f.geometry.attributes.position; for(let j=0;j<p.count;j++) p.setZ(j,Math.sin(u.base[j*3]*4-t*5+i)*.09*u.base[j*3]); p.needsUpdate=true; }); }
  return held&&!R.over?held:null; }
-function kill(b){ G.remove(b); b.traverse(x=>{ if(x.geometry) x.geometry.dispose(); if(x.material&&x.material!==undefined){ x.material.map&&x.material.map!==P.gt&&x.material.map.dispose(); x.material.dispose(); } }); }
+function kill(b){ b.userData.fish.forEach(f=>b.remove(f)); G.remove(b); b.traverse(x=>{ if(x.geometry) x.geometry.dispose(); if(x.material&&x.material!==undefined){ x.material.map&&x.material.map!==P.gt&&x.material.map.dispose(); x.material.dispose(); } }); }
 function stop(){ if(R){ if(R.boat) kill(R.boat); R.gone0.forEach(kill); R.over3.forEach(o=>scene.remove(o.f)); } R=null; wxTo=0; document.documentElement.classList.remove("ryb-run"); G.visible=false; if(P.rain) P.rain.visible=false; hud(false); ui.bar.hidden=true; ui.hint.textContent=""; }
 /* вибір заїзду: три картки на місці «Місії / Вільно» */
 function menu(k){ const dv=devNow(); return [1,3,5].map(d=>{ const r=last(d,k,dv), n=NAME[d]; return `<button type="button" data-d="${d}">${n[0]} ${d} хв<small><b>${n[1]}</b>${n[2]}${r?`<br>минулого разу ${r.cpm}`:""}</small></button>`; }).join(""); }
